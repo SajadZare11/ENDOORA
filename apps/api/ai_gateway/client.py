@@ -129,7 +129,7 @@ class OpenRouterClient:
         headers = {
             "Content-Type": "application/json",
             "Authorization": f"Bearer {api_key}",
-            "HTTP-Referer": "https://endoora.com",
+            "HTTP-Referer": "https://endoora.ir",
             "X-Title": "Endoora Pedagogical Engine",
             "User-Agent": "Endoora-Backend-AI-Gateway/1.0",
         }

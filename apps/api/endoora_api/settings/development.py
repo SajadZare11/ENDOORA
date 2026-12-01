@@ -11,4 +11,12 @@ if os.getenv("ENDOORA_USE_POSTGRES", "false").lower() not in {"1", "true", "yes"
         }
     }
 
+if not env_bool("ENDOORA_USE_REDIS", default=False):
+    CACHES = {
+        "default": {
+            "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+            "LOCATION": "endoora-dev-cache",
+        }
+    }
+
 ENDOORA_DEMO_OPERATIONS = True

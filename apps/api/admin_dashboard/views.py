@@ -461,6 +461,17 @@ class AdminUserActionView(APIView):
             if new_role not in User.Role.values:
                 return Response({"success": False, "error": f"نقش {new_role} نامعتبر است."}, status=status.HTTP_400_BAD_REQUEST)
 
+            involves_admin_privilege = (
+                new_role == User.Role.ADMINISTRATOR
+                or target_user.role == User.Role.ADMINISTRATOR
+                or target_user.is_superuser
+            )
+            if involves_admin_privilege and not request.user.is_superuser:
+                return Response(
+                    {"success": False, "error": "تغییر نقش مدیر ارشد فقط توسط سوپریوزر مجاز است."},
+                    status=status.HTTP_403_FORBIDDEN,
+                )
+
             with transaction.atomic():
                 before_role = target_user.role
                 target_user.role = new_role

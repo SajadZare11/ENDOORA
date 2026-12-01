@@ -17,6 +17,14 @@ if os.getenv("ENDOORA_TEST_DATABASE", "sqlite") == "sqlite":
         }
     }
 
+if not env_bool("ENDOORA_USE_REDIS", default=False):
+    CACHES = {
+        "default": {
+            "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+            "LOCATION": "endoora-test-cache",
+        }
+    }
+
 REST_FRAMEWORK = {
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
     "DEFAULT_AUTHENTICATION_CLASSES": [

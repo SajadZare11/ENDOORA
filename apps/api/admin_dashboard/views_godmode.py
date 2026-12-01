@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import re
 import time
 import uuid
 from decimal import Decimal
@@ -227,12 +228,57 @@ DEFAULT_FALLBACK_CMS: dict[str, Any] = {
 class AdminPinVerifyView(APIView):
     permission_classes = [IsAdministratorOrStaff]
 
+def _require_configured_pin(config: AdminSecurityConfig, pin: str | None) -> Response | None:
+    if not config.is_pin_configured:
+        return Response(
+            {
+                "success": False,
+                "pinUnconfigured": True,
+                "error": "پین امنیتی مدیر ارشد هنوز پیکربندی نشده است. از دستور set_admin_pin یا ENDOORA_ADMIN_MASTER_PIN استفاده کنید.",
+            },
+            status=status.HTTP_428_PRECONDITION_REQUIRED,
+        )
+    if config.is_locked():
+        return Response(
+            {
+                "success": False,
+                "error": "حالت امنیتی به دلیل دفعات اشتباه متوالی قفل شده است. لطفاً ۱۵ دقیقه دیگر تلاش کنید.",
+                "isLocked": True,
+            },
+            status=status.HTTP_423_LOCKED,
+        )
+    if not pin or not config.verify_pin(pin):
+        remaining = max(0, 5 - config.failed_attempts)
+        return Response(
+            {
+                "success": False,
+                "error": f"پین امنیتی معتبر الزامی است. {remaining} تلاش دیگر باقی مانده است.",
+                "remainingAttempts": remaining,
+                "isLocked": config.is_locked(),
+            },
+            status=status.HTTP_403_FORBIDDEN,
+        )
+    return None
+
+
+class AdminPinVerifyView(APIView):
+    permission_classes = [IsAdministratorOrStaff]
+
     def post(self, request):
         serializer = AdminSecurityPinVerifySerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         raw_pin = serializer.validated_data["pin"]
 
         config = AdminSecurityConfig.get_instance()
+        if not config.is_pin_configured:
+            return Response(
+                {
+                    "success": False,
+                    "pinUnconfigured": True,
+                    "error": "پین امنیتی مدیر ارشد هنوز تنظیم نشده است.",
+                },
+                status=status.HTTP_428_PRECONDITION_REQUIRED,
+            )
         if config.is_locked():
             return Response(
                 {
@@ -273,10 +319,15 @@ class AdminPinChangeView(APIView):
         serializer.is_valid(raise_exception=True)
 
         config = AdminSecurityConfig.get_instance()
-        if not config.verify_pin(serializer.validated_data["current_pin"]):
+        if config.is_pin_configured and not config.verify_pin(serializer.validated_data["current_pin"]):
             return Response(
                 {"success": False, "error": "پین امنیتی فعلی نادرست است."},
                 status=status.HTTP_400_BAD_REQUEST,
+            )
+        if not config.is_pin_configured and not request.user.is_superuser:
+            return Response(
+                {"success": False, "error": "تنظیم اولیه پین امنیتی فقط توسط سوپریوزر مجاز است."},
+                status=status.HTTP_403_FORBIDDEN,
             )
 
         config.set_pin(serializer.validated_data["new_pin"])
@@ -475,6 +526,22 @@ class AdminCmsView(APIView):
                 status=status.HTTP_200_OK,
             )
 
+        elif action == "discard_draft":
+            live_snapshot = SiteCmsSnapshot.objects.filter(is_live=True).first()
+            live_content = live_snapshot.content_json if live_snapshot else DEFAULT_FALLBACK_CMS
+            draft, _ = SiteCmsDraft.objects.get_or_create(id=1)
+            draft.content_json = live_content
+            draft.updated_by = user
+            draft.save()
+            return Response(
+                {
+                    "success": True,
+                    "message": "پیش‌نویس لغو شد و نسخه زنده فعلی بازیابی گردید.",
+                    "draft": draft.content_json,
+                },
+                status=status.HTTP_200_OK,
+            )
+
         elif action == "reset_default":
             latest_version = SiteCmsSnapshot.objects.order_by("-version").values_list("version", flat=True).first() or 0
             new_version = latest_version + 1
@@ -654,14 +721,17 @@ class AdminImpersonateView(APIView):
 
     def post(self, request, user_id):
         target_user = get_object_or_404(User, id=user_id)
+        if (target_user.is_superuser or target_user.is_staff or target_user.role == User.Role.ADMINISTRATOR) and not request.user.is_superuser:
+            return Response(
+                {"success": False, "error": "شبیه‌سازی نشست مدیران فقط توسط سوپریوزر مجاز است."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
 
         pin = request.data.get("pin")
         config = AdminSecurityConfig.get_instance()
-        if not pin or not config.verify_pin(pin):
-            return Response(
-                {"success": False, "error": "تأیید پین امنیتی مدیر ارشد برای ورود نیابتی الزامی است."},
-                status=status.HTTP_403_FORBIDDEN,
-            )
+        pin_err = _require_configured_pin(config, pin)
+        if pin_err is not None:
+            return pin_err
 
         # Store original admin in session
         original_admin_id = str(request.user.id)
@@ -967,6 +1037,40 @@ class AdminServerOpsTableDataView(APIView):
         )
 
 
+ALLOWED_MUTABLE_FIELDS: dict[str, set[str]] = {
+    "users": {"first_name", "last_name", "is_active"},
+    "courses": {"title_fa", "title_en", "status", "cefr_level", "price_toman", "is_published"},
+    "questions": {"status", "cefr_level", "skill"},
+    "feature_flags": {"enabled", "rollout_percentage", "kill_switch_behavior"},
+    "ledger": set(),
+    "audit_logs": set(),
+    "media": set(),
+    "cms_snapshots": set(),
+}
+
+_SQL_LINE_COMMENT_RE = re.compile(r"--[^\n]*")
+_SQL_BLOCK_COMMENT_RE = re.compile(r"/\*.*?\*/", re.DOTALL)
+_SQL_FORBIDDEN_KW_RE = re.compile(
+    r"\b(INSERT|UPDATE|DELETE|DROP|ALTER|TRUNCATE|CREATE|GRANT|REVOKE|COPY|CALL|DO|EXECUTE|INTO|ATTACH|DETACH|PRAGMA|VACUUM)\b",
+    re.IGNORECASE,
+)
+
+
+def _validate_readonly_sql(raw_query: str) -> str:
+    without_comments = _SQL_BLOCK_COMMENT_RE.sub(" ", _SQL_LINE_COMMENT_RE.sub(" ", raw_query)).strip()
+    cleaned = without_comments.rstrip(";").strip()
+    if not cleaned:
+        raise ValueError("کوئری SQL خالی است.")
+    if ";" in cleaned:
+        raise ValueError("اجرای همزمان چند دستور SQL مجاز نیست.")
+    first_token = cleaned.split(None, 1)[0].upper()
+    if first_token not in {"SELECT", "EXPLAIN"}:
+        raise ValueError("کنسول وب فقط دستورات فقط‌خواندنی SELECT و EXPLAIN را می‌پذیرد.")
+    if _SQL_FORBIDDEN_KW_RE.search(cleaned):
+        raise ValueError("کلمات کلیدی تغییردهنده یا DDL در کنسول وب مسدود شده‌اند.")
+    return cleaned
+
+
 class AdminServerOpsTableMutateView(APIView):
     permission_classes = [IsAdministratorOrStaff]
 
@@ -976,6 +1080,17 @@ class AdminServerOpsTableMutateView(APIView):
 
         meta = TABLE_MODEL_MAPPING[table_name]
         model = meta["model"]
+        allowed_fields = ALLOWED_MUTABLE_FIELDS.get(table_name, set())
+        if not allowed_fields:
+            return Response(
+                {"success": False, "error": f"جدول {table_name} تغییرناپذیر (Append-Only) است."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+        if table_name == "users" and not request.user.is_superuser:
+            return Response(
+                {"success": False, "error": "ویرایش مستقیم رکورد کاربر نیازمند دسترسی سوپریوزر است."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
 
         serializer = DatabaseRowMutationSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -983,20 +1098,27 @@ class AdminServerOpsTableMutateView(APIView):
 
         pin = vd.get("pin")
         config = AdminSecurityConfig.get_instance()
-        if not pin or not config.verify_pin(pin):
-            return Response({"success": False, "error": "تأیید پین امنیتی برای تغییر سطر دیتابیس الزامی است."}, status=status.HTTP_403_FORBIDDEN)
+        pin_err = _require_configured_pin(config, pin)
+        if pin_err is not None:
+            return pin_err
 
         row_id = vd["row_id"]
         updates = vd["updates"]
         reason = vd["reason"]
+
+        disallowed = [k for k in updates.keys() if k not in allowed_fields]
+        if disallowed:
+            return Response(
+                {"success": False, "error": f"تغییر فیلدهای حساس ({', '.join(disallowed)}) مجاز نیست."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
 
         obj = get_object_or_404(model, pk=row_id)
         before_summary = {k: str(getattr(obj, k, "")) for k in updates.keys()}
 
         with transaction.atomic():
             for k, v in updates.items():
-                if hasattr(obj, k):
-                    setattr(obj, k, v)
+                setattr(obj, k, v)
             obj.save()
 
             after_summary = {k: str(getattr(obj, k, "")) for k in updates.keys()}
@@ -1024,6 +1146,12 @@ class AdminServerOpsSqlView(APIView):
     permission_classes = [IsAdministratorOrStaff]
 
     def post(self, request):
+        if not request.user.is_superuser:
+            return Response(
+                {"success": False, "error": "اجرای کوئری SQL فقط برای سوپریوزر مجاز است."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
         serializer = RawSqlExecutionSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         vd = serializer.validated_data
@@ -1032,34 +1160,23 @@ class AdminServerOpsSqlView(APIView):
         is_dry_run = vd["is_dry_run"]
         pin = vd.get("pin", "")
 
-        is_mutation = any(raw_query.upper().startswith(kw) for kw in ["UPDATE", "DELETE", "INSERT", "DROP", "ALTER", "TRUNCATE"])
-        if is_mutation and not is_dry_run:
-            config = AdminSecurityConfig.get_instance()
-            if not pin or not config.verify_pin(pin):
-                return Response(
-                    {"success": False, "error": "اجرای کوئری‌های تغییردهنده (Mutation) نیازمند تأیید پین امنیتی مدیر ارشد است."},
-                    status=status.HTTP_403_FORBIDDEN,
-                )
+        config = AdminSecurityConfig.get_instance()
+        pin_err = _require_configured_pin(config, pin)
+        if pin_err is not None:
+            return pin_err
+
+        try:
+            validated_query = _validate_readonly_sql(raw_query)
+        except ValueError as exc:
+            return Response({"success": False, "error": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
 
         t_start = time.perf_counter()
         try:
-            if is_dry_run:
-                with transaction.atomic():
-                    with connection.cursor() as cursor:
-                        cursor.execute(raw_query)
-                        if cursor.description:
-                            cols = [c[0] for c in cursor.description]
-                            rows = [dict(zip(cols, r)) for r in cursor.fetchmany(100)]
-                            row_count = len(rows)
-                        else:
-                            cols = ["affected_rows"]
-                            row_count = cursor.rowcount
-                            rows = [{"affected_rows": row_count}]
-                    # Always rollback in dry-run
-                    transaction.set_rollback(True)
-            else:
+            with transaction.atomic():
                 with connection.cursor() as cursor:
-                    cursor.execute(raw_query)
+                    if connection.vendor == "postgresql":
+                        cursor.execute("SET LOCAL TRANSACTION READ ONLY")
+                    cursor.execute(validated_query)
                     if cursor.description:
                         cols = [c[0] for c in cursor.description]
                         rows = [dict(zip(cols, r)) for r in cursor.fetchmany(100)]
@@ -1068,25 +1185,27 @@ class AdminServerOpsSqlView(APIView):
                         cols = ["affected_rows"]
                         row_count = cursor.rowcount
                         rows = [{"affected_rows": row_count}]
+                if is_dry_run:
+                    transaction.set_rollback(True)
 
-                AuditEvent.objects.create(
-                    actor=request.user,
-                    action=AuditEvent.Action.UPDATE,
-                    target_app="database",
-                    target_model="RawSQL",
-                    target_pk="live_console",
-                    before_summary={},
-                    after_summary={"query": raw_query[:200], "row_count": row_count},
-                    reason="اجرای مستقیم کوئری SQL در کنسول سرور",
-                    request_method=request.method,
-                    request_path=request.path,
-                )
+            AuditEvent.objects.create(
+                actor=request.user,
+                action=AuditEvent.Action.UPDATE,
+                target_app="database",
+                target_model="RawSQL",
+                target_pk="readonly_console",
+                before_summary={},
+                after_summary={"query": validated_query[:200], "row_count": row_count, "dry_run": bool(is_dry_run)},
+                reason="اجرای کوئری بازرسی فقط‌خواندنی SQL در کنسول سرور",
+                request_method=request.method,
+                request_path=request.path,
+            )
 
             duration_ms = round((time.perf_counter() - t_start) * 1000, 2)
             return Response(
                 {
                     "success": True,
-                    "isDryRun": is_dry_run,
+                    "isDryRun": bool(is_dry_run),
                     "columns": cols,
                     "rows": rows,
                     "rowCount": row_count,
@@ -1153,11 +1272,9 @@ class AdminServerOpsMaintenanceView(APIView):
     def post(self, request):
         pin = request.data.get("pin", "")
         config = AdminSecurityConfig.get_instance()
-        if not pin or not config.verify_pin(pin):
-            return Response(
-                {"success": False, "error": "تأیید پین امنیتی برای تغییر وضعیت حالت تعمیرات الزامی است."},
-                status=status.HTTP_403_FORBIDDEN,
-            )
+        pin_err = _require_configured_pin(config, pin)
+        if pin_err is not None:
+            return pin_err
 
         is_enabled = bool(request.data.get("isEnabled", False))
         flag, _ = FeatureFlag.objects.get_or_create(

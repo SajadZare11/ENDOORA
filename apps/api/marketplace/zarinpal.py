@@ -120,6 +120,9 @@ class ZarinPalGateway:
                 "is_sandbox": True,
             }
 
+        if not self.merchant_id or self.merchant_id == "00000000-0000-0000-0000-000000000000":
+            raise PaymentGatewayError("شناسه پذیرنده زرین‌پال (ZARINPAL_MERCHANT_ID) پیکربندی نشده است.")
+
         payload = {
             "merchant_id": self.merchant_id,
             "amount": amount_rial,
@@ -190,6 +193,9 @@ class ZarinPalGateway:
                 "code": 100,
                 "is_sandbox": True,
             }
+
+        if not self.merchant_id or self.merchant_id == "00000000-0000-0000-0000-000000000000":
+            raise PaymentVerificationError("شناسه پذیرنده زرین‌پال (ZARINPAL_MERCHANT_ID) پیکربندی نشده است.")
 
         payload = {
             "merchant_id": self.merchant_id,

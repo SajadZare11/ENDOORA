@@ -31,12 +31,14 @@ class AdminGodModeTests(TestCase):
             role=User.Role.LEARNER,
         )
         self.security_config = AdminSecurityConfig.get_instance()
-        # Default pin is 123456
+        self.assertFalse(self.security_config.is_pin_configured)
+        self.assertFalse(self.security_config.verify_pin("123456"))
+        self.security_config.set_pin("948271")
         self.client.force_authenticate(user=self.admin)
 
     def test_pin_verification_and_change(self):
         # 1. Correct PIN
-        res = self.client.post("/api/admin-ops/security/pin/verify/", {"pin": "123456"}, format="json")
+        res = self.client.post("/api/admin-ops/security/pin/verify/", {"pin": "948271"}, format="json")
         self.assertEqual(res.status_code, status.HTTP_200_OK)
         self.assertTrue(res.data["success"])
 
@@ -48,7 +50,7 @@ class AdminGodModeTests(TestCase):
         # 3. Change PIN
         res_change = self.client.post(
             "/api/admin-ops/security/pin/change/",
-            {"current_pin": "123456", "new_pin": "654321"},
+            {"current_pin": "948271", "new_pin": "654321"},
             format="json",
         )
         self.assertEqual(res_change.status_code, status.HTTP_200_OK)
@@ -135,7 +137,7 @@ class AdminGodModeTests(TestCase):
         # 2. Impersonate user with valid PIN -> 200 OK
         res_imp = self.client.post(
             f"/api/admin-ops/users/{self.learner.id}/impersonate/",
-            {"pin": "123456"},
+            {"pin": "948271"},
             format="json",
         )
         self.assertEqual(res_imp.status_code, status.HTTP_200_OK)
@@ -167,12 +169,40 @@ class AdminGodModeTests(TestCase):
         self.assertEqual(res_rows.status_code, status.HTTP_200_OK)
         self.assertGreaterEqual(len(res_rows.data["rows"]), 2)
 
-        # 3. Execute dry-run SQL
+        # 3. Execute dry-run read-only SQL with PIN
         res_sql = self.client.post(
             "/api/admin-ops/server-ops/sql/",
-            {"query": "SELECT email, role FROM accounts_user LIMIT 5;", "is_dry_run": True},
+            {"query": "SELECT email, role FROM accounts_user LIMIT 5;", "is_dry_run": True, "pin": "948271"},
             format="json",
         )
         self.assertEqual(res_sql.status_code, status.HTTP_200_OK)
         self.assertTrue(res_sql.data["success"])
         self.assertIn("email", res_sql.data["columns"])
+
+        # 4. Reject SQL bypass attempts and table privilege escalation
+        res_sqli = self.client.post(
+            "/api/admin-ops/server-ops/sql/",
+            {"query": "/*bypass*/ DELETE FROM accounts_user;", "is_dry_run": True, "pin": "948271"},
+            format="json",
+        )
+        self.assertEqual(res_sqli.status_code, status.HTTP_400_BAD_REQUEST)
+
+        res_cte = self.client.post(
+            "/api/admin-ops/server-ops/sql/",
+            {"query": "WITH x AS (DELETE FROM accounts_user) SELECT * FROM x;", "is_dry_run": False, "pin": "948271"},
+            format="json",
+        )
+        self.assertEqual(res_cte.status_code, status.HTTP_400_BAD_REQUEST)
+
+        res_esc = self.client.post(
+            "/api/admin-ops/server-ops/tables/users/mutate/",
+            {
+                "table": "users",
+                "row_id": str(self.learner.id),
+                "updates": {"is_superuser": True, "role": "administrator"},
+                "reason": "privilege escalation test",
+                "pin": "948271",
+            },
+            format="json",
+        )
+        self.assertEqual(res_esc.status_code, status.HTTP_403_FORBIDDEN)

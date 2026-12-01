@@ -1,3 +1,4 @@
+from django.db import transaction
 import json
 from pathlib import Path
 from typing import Any
@@ -619,12 +620,14 @@ def resolve_mission_next_action(user, mission: DailyMission) -> dict[str, str]:
         "reason_en": "Today's mission is complete; review your 6-skill progress roadmap in your personal path.",
     }
 
+@transaction.atomic
 def submit_mission_step(user, task_id: str, selected_option_id: str) -> dict[str, Any]:
     today = timezone.localdate()
     mission = DailyMission.objects.filter(user=user, mission_date=today).first()
     if not mission:
         mission = build_daily_mission(user)
 
+    mission = DailyMission.objects.select_for_update().get(pk=mission.pk)
     tasks = mission.get_tasks()
     task = next((t for t in tasks if str(t.get("id")) == str(task_id)), None)
     if not task:

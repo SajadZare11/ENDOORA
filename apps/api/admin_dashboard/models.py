@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import uuid
 from django.conf import settings
 from django.contrib.auth.hashers import check_password, make_password
@@ -25,10 +26,18 @@ class AdminSecurityConfig(models.Model):
     def get_instance(cls) -> "AdminSecurityConfig":
         obj, _ = cls.objects.get_or_create(id=1)
         if not obj.pin_hash:
-            # Default fallback PIN is "123456" until changed by admin
-            obj.pin_hash = make_password("123456")
-            obj.save(update_fields=["pin_hash"])
+            env_pin = (
+                getattr(settings, "ENDOORA_ADMIN_MASTER_PIN", "")
+                or os.getenv("ENDOORA_ADMIN_MASTER_PIN", "")
+            ).strip()
+            if len(env_pin) >= 6:
+                obj.pin_hash = make_password(env_pin)
+                obj.save(update_fields=["pin_hash"])
         return obj
+
+    @property
+    def is_pin_configured(self) -> bool:
+        return bool(self.pin_hash)
 
     def is_locked(self) -> bool:
         if self.locked_until and self.locked_until > timezone.now():
@@ -36,7 +45,7 @@ class AdminSecurityConfig(models.Model):
         return False
 
     def verify_pin(self, raw_pin: str) -> bool:
-        if self.is_locked():
+        if not self.pin_hash or self.is_locked():
             return False
 
         if check_password(str(raw_pin).strip(), self.pin_hash):

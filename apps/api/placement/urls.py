@@ -4,6 +4,7 @@ from . import views
 
 urlpatterns = [
     path("sessions/", views.PlacementSessionListCreateView.as_view(), name="placement-sessions"),
+    path("sessions/latest-completed/", views.LatestCompletedSummaryView.as_view(), name="placement-latest-completed"),
     path("sessions/current/", views.PlacementCurrentSessionView.as_view(), name="placement-session-current"),
     path("sessions/<uuid:pk>/", views.PlacementSessionDetailView.as_view(), name="placement-session-detail"),
     path("sessions/<uuid:session_pk>/answers/", views.PlacementAnswerSaveView.as_view(), name="placement-answer-save"),

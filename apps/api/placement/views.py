@@ -3,6 +3,8 @@ import uuid
 from pathlib import Path
 
 from django.conf import settings
+from django.db import transaction
+from rest_framework.exceptions import APIException, NotFound
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework import permissions, status
@@ -32,6 +34,26 @@ from .serializers import (
 CORE_ITEMS_PATH = getattr(settings, "REPO_ROOT", Path(__file__).resolve().parents[3]) / "data" / "placement" / "core-items.json"
 
 
+class ScoringUnavailable(APIException):
+    status_code = 503
+    default_detail = "Placement scoring is temporarily unavailable. Retry this attempt."
+
+
+def read_bank():
+    try:
+        items = json.loads(CORE_ITEMS_PATH.read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError) as exc:
+        raise ScoringUnavailable() from exc
+    if not isinstance(items, list) or not items:
+        raise ScoringUnavailable()
+    return items
+
+
+def answer_grades(items, answers):
+    grades = evaluate_placement_answers(items, answers)["evidence"]
+    return {row["item_id"]: row["is_correct"] for row in grades if row["has_answered"]}
+
+
 class PlacementSessionListCreateView(APIView):
     """
     GET /api/placement/sessions/
@@ -51,9 +73,11 @@ class PlacementSessionListCreateView(APIView):
 
     def post(self, request):
         session, created = PlacementSession.get_or_create_active_session(user=request.user)
+        answers = {answer.question_key: answer.answer_value for answer in session.answers.all()}
+        grades = answer_grades(read_bank(), answers) if answers else {}
         serializer = PlacementSessionSerializer(session)
         http_status = status.HTTP_201_CREATED if created else status.HTTP_200_OK
-        return Response(serializer.data, status=http_status)
+        return Response({**serializer.data, "answer_grades": grades}, status=http_status)
 
 
 class PlacementCurrentSessionView(APIView):
@@ -115,9 +139,10 @@ class PlacementAnswerListCreateView(APIView):
         serializer = PlacementAnswerSerializer(answers, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
 
+    @transaction.atomic
     def post(self, request, session_pk=None, pk=None):
         actual_pk = session_pk or pk
-        session = get_object_or_404(PlacementSession, pk=actual_pk, user=request.user)
+        session = get_object_or_404(PlacementSession.objects.select_for_update(), pk=actual_pk, user=request.user)
         session.check_expiration()
 
         if not session.is_active:
@@ -151,7 +176,9 @@ class PlacementAnswerListCreateView(APIView):
             },
         )
         http_status = status.HTTP_201_CREATED if created else status.HTTP_200_OK
-        return Response(PlacementAnswerSerializer(answer).data, status=http_status)
+        items = [item for item in read_bank() if item["id"] == question_key]
+        grades = answer_grades(items, {question_key: answer_value})
+        return Response({**PlacementAnswerSerializer(answer).data, "is_correct": grades.get(question_key)}, status=http_status)
 
 
 PlacementAnswerSaveView = PlacementAnswerListCreateView
@@ -183,9 +210,10 @@ class PlacementSectionAdvanceView(APIView):
         "writing": 5,
     }
 
+    @transaction.atomic
     def post(self, request, session_pk=None, pk=None):
         actual_pk = session_pk or pk
-        session = get_object_or_404(PlacementSession, pk=actual_pk, user=request.user)
+        session = get_object_or_404(PlacementSession.objects.select_for_update(), pk=actual_pk, user=request.user)
         session.check_expiration()
 
         if session.status == PlacementSession.Status.SUBMITTED:
@@ -396,12 +424,7 @@ class PlacementSectionAdvanceView(APIView):
         return theta
 
     def _compute_and_save_result(self, session, user):
-        if not CORE_ITEMS_PATH.is_file():
-            return None
-        try:
-            raw_items = json.loads(CORE_ITEMS_PATH.read_text(encoding="utf-8-sig"))
-        except Exception:
-            return None
+        raw_items = read_bank()
 
         answers_map = {}
         answers_raw_map = {}
@@ -435,9 +458,8 @@ class PlacementSectionAdvanceView(APIView):
                 "difficulty_b": float(itm.get("difficulty_b", 0.0)),
                 "discrimination_a": float(itm.get("discrimination_a", 1.0)),
             })
-            # Persist to PlacementResponse audit log
-            try:
-                PlacementResponse.objects.update_or_create(
+            # Persist the evidence and result in the same transaction.
+            PlacementResponse.objects.update_or_create(
                     user_id=user.id,
                     section=itm.get("section", "grammar"),
                     item_id=item_key_to_uuid(q_key),
@@ -445,9 +467,7 @@ class PlacementSectionAdvanceView(APIView):
                         "answer": {"response": user_resp},
                         "is_correct": is_corr,
                     },
-                )
-            except Exception:
-                pass
+            )
 
         theta, se = estimate_theta_rasch(responses_for_irt)
 
@@ -513,11 +533,14 @@ class PlacementSessionSubmitView(APIView):
     """
     permission_classes = [permissions.IsAuthenticated]
 
+    @transaction.atomic
     def post(self, request, session_pk=None, pk=None):
         actual_pk = session_pk or pk
-        session = get_object_or_404(PlacementSession, pk=actual_pk, user=request.user)
+        session = get_object_or_404(PlacementSession.objects.select_for_update(), pk=actual_pk, user=request.user)
 
         if session.status == PlacementSession.Status.SUBMITTED:
+            if not PlacementResult.objects.filter(session=session).exists():
+                PlacementSectionAdvanceView()._compute_and_save_result(session, request.user)
             return Response(PlacementSessionSerializer(session).data, status=status.HTTP_200_OK)
 
         session.check_expiration()
@@ -802,3 +825,13 @@ class PlacementSessionSummaryView(APIView):
 
         serializer = PlacementSessionSummarySerializer(payload)
         return Response(serializer.data, status=status.HTTP_200_OK)
+
+
+class LatestCompletedSummaryView(PlacementSessionSummaryView):
+    def get(self, request):
+        pk = (PlacementSession.objects.filter(user=request.user, status=PlacementSession.Status.SUBMITTED,
+                                               result__isnull=False)
+              .order_by("-completed_at", "-started_at").values_list("pk", flat=True).first())
+        if pk is None:
+            raise NotFound("No completed placement result.")
+        return super().get(request, pk=pk)

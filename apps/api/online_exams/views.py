@@ -281,12 +281,13 @@ class ExamSubmissionViewSet(viewsets.ModelViewSet):
     @action(detail=True, methods=['post'])
     @transaction.atomic
     def submit(self, request, exam_id=None, pk=None):
-        submission = self.get_object()
-        submission = ExamSubmission.objects.select_for_update().get(pk=submission.pk)
+        submission = get_object_or_404(ExamSubmission.objects.select_for_update(), pk=pk, exam_id=exam_id)
+        self.check_object_permissions(request, submission)
         if submission.student_id != request.user.id and not request.user.is_staff and not request.user.is_superuser:
             raise PermissionDenied("فقط زبان‌آموز شرکت‌کننده مجاز به ثبت نهایی پاسخنامه است.")
 
-        if submission.status == ExamSubmission.SubmissionStatus.IN_PROGRESS:
+        if submission.status == ExamSubmission.SubmissionStatus.IN_PROGRESS or (
+                submission.status == ExamSubmission.SubmissionStatus.TIMED_OUT and not submission.submitted_at):
             submission.status = ExamSubmission.SubmissionStatus.SUBMITTED
             submission.submitted_at = timezone.now()
             submission.save(update_fields=['status', 'submitted_at', 'updated_at'])
@@ -307,7 +308,7 @@ class ExamSubmissionViewSet(viewsets.ModelViewSet):
             serializer = ExamSubmissionDetailSerializer(submission, context={'request': request})
             return Response(serializer.data)
 
-        return Response({'error': 'Submission already submitted.'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(ExamSubmissionDetailSerializer(submission, context={'request': request}).data)
 
     @action(detail=True, methods=['get'])
     def export_pdf(self, request, exam_id=None, pk=None):

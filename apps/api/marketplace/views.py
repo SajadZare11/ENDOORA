@@ -1003,7 +1003,7 @@ def checkout_initiate_view(request):
             order_id=data.get("order_id"),
             amount_toman=data.get("amount_toman"),
             gateway_provider=data.get("gateway_provider", "zarinpal"),
-            callback_url=data.get("callback_url") or request.build_absolute_uri("/checkout/callback"),
+            callback_url=f"{settings.ENDOORA_PUBLIC_ORIGIN}/checkout/callback",
             idempotency_key=data.get("idempotency_key", ""),
         )
     except IdempotencyConflictError as e:

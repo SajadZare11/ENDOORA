@@ -3,7 +3,6 @@ import os
 from django.core.exceptions import ImproperlyConfigured
 
 DEBUG = False
-ZARINPAL_SANDBOX = False
 
 # Trusted reverse proxy / HTTPS configuration (F11)
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
@@ -12,9 +11,14 @@ USE_X_FORWARDED_PORT = True
 
 SECURE_SSL_REDIRECT = True
 # Nginx overwrites this header and the API is internal to the Compose network.
-SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 ZARINPAL_SANDBOX = env_bool('ZARINPAL_SANDBOX', default=False)
 ENDOORA_OTP_PROVIDER = os.getenv('ENDOORA_OTP_PROVIDER', 'kavenegar')
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.redis.RedisCache",
+        "LOCATION": ENDOORA_REDIS_URL,
+    }
+}
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
 SECURE_HSTS_SECONDS = 31536000
@@ -35,8 +39,19 @@ ENDOORA_SUBSCRIPTION_SALES_OPEN = env_bool("ENDOORA_SUBSCRIPTION_SALES_OPEN", de
 MIDDLEWARE = list(MIDDLEWARE)
 MIDDLEWARE.insert(MIDDLEWARE.index("django.middleware.security.SecurityMiddleware") + 1, "whitenoise.middleware.WhiteNoiseMiddleware")
 
-# Enable registration after publishing the corresponding approved legal text.
+# Enable registration with approved legal versions published in public-site.ts.
 ENDOORA_REQUIRE_APPROVED_POLICIES = True
-ENDOORA_APPROVED_POLICY_VERSIONS = os.getenv("ENDOORA_APPROVED_POLICY_VERSIONS", "")
+ENDOORA_APPROVED_POLICY_VERSIONS = os.getenv(
+    "ENDOORA_APPROVED_POLICY_VERSIONS",
+    f"{ENDOORA_TERMS_VERSION},{ENDOORA_PRIVACY_VERSION}",
+)
 
-ENDOORA_COMMUNITY_CLOSED = True
+ENDOORA_COMMUNITY_CLOSED = env_bool("ENDOORA_COMMUNITY_CLOSED", default=False)
+
+from urllib.parse import urlsplit
+
+_merchant_origin = urlsplit(ENDOORA_PUBLIC_ORIGIN)
+if (_merchant_origin.scheme != "https" or not _merchant_origin.hostname
+        or _merchant_origin.username is not None or _merchant_origin.password is not None
+        or _merchant_origin.path or _merchant_origin.query or _merchant_origin.fragment):
+    raise ImproperlyConfigured("ENDOORA_PUBLIC_ORIGIN must be a public HTTPS origin.")

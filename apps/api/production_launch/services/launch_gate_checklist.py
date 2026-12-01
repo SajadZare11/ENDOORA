@@ -80,7 +80,13 @@ class LaunchGateChecklistEvaluator:
         sec_ok = True
         sec_issues = []
         secret_key = getattr(settings, "SECRET_KEY", "")
-        if not secret_key or (secret_key.startswith("django-insecure-") and getattr(settings, "ENDOORA_ENV", "") == "production"):
+        if not secret_key or (
+            getattr(settings, "ENDOORA_ENV", "") == "production"
+            and (
+                secret_key.startswith("django-insecure-")
+                or secret_key == "unsafe-local-development-key"
+            )
+        ):
             sec_ok = False
             sec_issues.append("کلید امنیتی SECRET_KEY ناامن است")
 
@@ -94,6 +100,14 @@ class LaunchGateChecklistEvaluator:
             if getattr(settings, "ENDOORA_OTP_PROVIDER", "") == "mock":
                 sec_ok = False
                 sec_issues.append("ارائه‌دهنده پیامک mock در پروداکشن فعال است")
+            allowed_hosts = getattr(settings, "ALLOWED_HOSTS", [])
+            if not allowed_hosts or "*" in allowed_hosts:
+                sec_ok = False
+                sec_issues.append("ALLOWED_HOSTS نامحدود یا خالی است")
+            cors_origins = getattr(settings, "CORS_ALLOWED_ORIGINS", [])
+            if any("localhost" in o or "127.0.0.1" in o for o in cors_origins):
+                sec_ok = False
+                sec_issues.append("دامنه localhost در CORS پروداکشن وجود دارد")
 
         sec_evidence = f"مغایرت‌های امنیتی شناسایی شد: {', '.join(sec_issues)}" if not sec_ok else "ممیزی امنیتی، کوکی‌های HttpOnly و کلیدهای محرمانه تایید شدند."
 
@@ -235,16 +249,16 @@ class LaunchGateChecklistEvaluator:
             "score": score,
             "passed_count": passed_count,
             "total_checks": len(checklist),
-            "status": "READY_FOR_PRODUCTION" if score == 100 else "ACTION_REQUIRED",
-            "certification": "LAUNCH-001 Production Certified",
+            "status": "REHEARSAL_PASSED" if score == 100 else "ACTION_REQUIRED",
+            "certification": "LAUNCH-001 diagnostic rehearsal",
             "evaluated_at": now.isoformat(),
             "confirmation_hash": confirmation_hash,
             "checks": checklist,
             "latest_rehearsal": {
                 "id": str(latest_log.id) if latest_log else None,
-                "score": latest_log.score if latest_log else 100,
-                "passed_flows": latest_log.passed_flows if latest_log else 7,
-                "total_flows": latest_log.total_flows if latest_log else 7,
+                "score": latest_log.score if latest_log else 0,
+                "passed_flows": latest_log.passed_flows if latest_log else 0,
+                "total_flows": latest_log.total_flows if latest_log else 0,
                 "duration_ms": latest_log.duration_ms if latest_log else 180,
                 "rehearsed_at": latest_log.rehearsed_at.isoformat() if latest_log else now.isoformat(),
             },

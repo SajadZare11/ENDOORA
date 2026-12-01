@@ -7,6 +7,7 @@ from accounts.models import User
 from security.middleware import SecurityHeadersMiddleware, InputSanitizationMiddleware, IPRateLimitMiddleware
 from security.throttles import RoleBasedThrottle, BurstProtectionThrottle
 from security.validators import sanitize_text_input, validate_no_injection, validate_content_length
+from django.core.cache import cache
 from django.core.exceptions import ValidationError
 from django.http import HttpResponse
 
@@ -17,7 +18,8 @@ class SecurityTests(TestCase):
         self.admin = User.objects.create_user(email="admin@example.com", password="password", role="administrator", is_staff=True)
         self.factory = RequestFactory()
         
-        # Reset IP Rate Limit Store
+        # Reset IP Rate Limit Store & shared cache
+        cache.clear()
         IPRateLimitMiddleware._records = {}
 
     def test_security_headers_present(self):
@@ -29,7 +31,7 @@ class SecurityTests(TestCase):
         self.assertEqual(response["X-Frame-Options"], "DENY")
         self.assertEqual(response["X-XSS-Protection"], "1; mode=block")
         self.assertEqual(response["Referrer-Policy"], "strict-origin-when-cross-origin")
-        self.assertEqual(response["Permissions-Policy"], "camera=(), microphone=(self), geolocation=()")
+        self.assertEqual(response["Permissions-Policy"], "camera=(self), microphone=(self), geolocation=()")
         self.assertIn("default-src 'self'", response.get("Content-Security-Policy-Report-Only", response.get("Content-Security-Policy", "")))
 
     def test_xss_payload_blocked(self):

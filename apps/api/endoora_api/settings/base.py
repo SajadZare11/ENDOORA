@@ -13,6 +13,9 @@ REPO_ROOT = API_DIR.parents[1]
 
 load_dotenv(REPO_ROOT / ".env")
 
+# Checkout return addresses are constructed from deployment configuration.
+ENDOORA_PUBLIC_ORIGIN = os.environ.get("ENDOORA_PUBLIC_ORIGIN", "https://endoora.ir").rstrip("/")
+
 
 def env_bool(name: str, default: bool = False) -> bool:
     value = os.getenv(name)
@@ -167,6 +170,14 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 ENDOORA_ENV = os.getenv("ENDOORA_ENV", "development")
 ENDOORA_REDIS_URL = os.getenv("ENDOORA_REDIS_URL", "redis://127.0.0.1:6379/0")
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.redis.RedisCache",
+        "LOCATION": ENDOORA_REDIS_URL,
+    }
+}
+ENDOORA_MEDIA_CDN_URL = os.getenv("ENDOORA_MEDIA_CDN_URL", "").rstrip("/")
+ENDOORA_ADMIN_MASTER_PIN = os.getenv("ENDOORA_ADMIN_MASTER_PIN", "")
 ENDOORA_SEARCH_MODEL_DIR = os.getenv("ENDOORA_SEARCH_MODEL_DIR", "")
 ENDOORA_SMS_API_KEY = os.getenv("ENDOORA_SMS_API_KEY", "")
 ENDOORA_SMS_TEMPLATE = os.getenv("ENDOORA_SMS_TEMPLATE", "")
@@ -191,8 +202,8 @@ DEFAULT_FROM_EMAIL = os.getenv("ENDOORA_DEFAULT_FROM_EMAIL", "no-reply@endoora.i
 ENDOORA_ACCOUNT_DELETE_DELAY_DAYS = int(
     os.getenv("ENDOORA_ACCOUNT_DELETE_DELAY_DAYS", "7")
 )
-ENDOORA_TERMS_VERSION = os.getenv("ENDOORA_TERMS_VERSION", "day07-2026-08-24")
-ENDOORA_PRIVACY_VERSION = os.getenv("ENDOORA_PRIVACY_VERSION", "day07-2026-08-24")
+ENDOORA_TERMS_VERSION = os.getenv("ENDOORA_TERMS_VERSION", "2026-11-27-v1")
+ENDOORA_PRIVACY_VERSION = os.getenv("ENDOORA_PRIVACY_VERSION", "2026-11-27-v1")
 CORS_ALLOWED_ORIGINS = env_list(
     "ENDOORA_CORS_ALLOWED_ORIGINS",
     "http://localhost:3000,http://127.0.0.1:3000",
@@ -243,7 +254,11 @@ TEACHER_MAX_CLASSES_DEFAULT = env_int("ENDOORA_TEACHER_MAX_CLASSES_DEFAULT", def
 TEACHER_DEFAULT_SESSION_DURATION_MINUTES = env_int("ENDOORA_TEACHER_DEFAULT_SESSION_DURATION_MINUTES", default=60)
 
 # Payment Gateway & Marketplace Financials (Day 42)
-ZARINPAL_MERCHANT_ID = os.getenv("ZARINPAL_MERCHANT_ID", "00000000-0000-0000-0000-000000000000")
+ZARINPAL_MERCHANT_ID = (
+    os.getenv("ZARINPAL_MERCHANT_ID")
+    or os.getenv("ENDOORA_ZARINPAL_MERCHANT_ID")
+    or "00000000-0000-0000-0000-000000000000"
+)
 ZARINPAL_SANDBOX = env_bool("ZARINPAL_SANDBOX", default=False)
 TESTING = False
 MARKETPLACE_COMMISSION_RATE = Decimal(os.getenv("MARKETPLACE_COMMISSION_RATE", "0.15"))

@@ -1,5 +1,6 @@
 import logging
 import math
+import pathlib
 from datetime import timedelta
 from typing import Any, Dict, Optional
 
@@ -10,6 +11,32 @@ from django.db import transaction
 from .models import VoicePreference, VoiceRecording
 
 logger = logging.getLogger(__name__)
+_WHISPER_MODEL = None
+
+
+def _get_local_whisper_model():
+    global _WHISPER_MODEL
+    if _WHISPER_MODEL is not None:
+        return _WHISPER_MODEL
+
+    repo_root = pathlib.Path(settings.BASE_DIR).parent.parent
+    whisper_dir = repo_root / "scripts" / "whisper-tiny.en"
+    if not (whisper_dir / "model.bin").exists():
+        return None
+
+    try:
+        from faster_whisper import WhisperModel  # type: ignore
+
+        _WHISPER_MODEL = WhisperModel(
+            str(whisper_dir),
+            device="cpu",
+            compute_type="int8",
+            local_files_only=True,
+        )
+        return _WHISPER_MODEL
+    except Exception as exc:
+        logger.info("Local Whisper STT engine unavailable (%s); relying on client transcript.", exc)
+        return None
 
 
 class VoicePipelineService:
@@ -163,11 +190,23 @@ class VoicePipelineService:
     ) -> str:
         """
         Generates Speech-to-Text transcript. If client Web Speech provided stt_hint,
-        verifies and incorporates it. Otherwise falls back to mock/AI transcription.
+        verifies and incorporates it. Otherwise runs local offline Whisper-tiny.en
+        from scripts/whisper-tiny.en when faster-whisper is installed.
         """
         clean_hint = stt_hint.strip()
         if clean_hint:
             return clean_hint
+
+        if recording.audio_file:
+            model = _get_local_whisper_model()
+            if model is not None:
+                try:
+                    segments, _ = model.transcribe(recording.audio_file.path, language="en")
+                    transcript = " ".join(seg.text.strip() for seg in segments if seg.text).strip()
+                    if transcript:
+                        return transcript
+                except Exception as exc:
+                    logger.warning("Local Whisper transcription failed for recording %s: %s", recording.pk, exc)
 
         return ""
 
@@ -194,18 +233,21 @@ class VoicePipelineService:
         speed: float = 1.0,
     ) -> Dict[str, Any]:
         """
-        Produces TTS synthesis metadata and audio streaming descriptors.
+        Produces TTS synthesis metadata. Only advertises server audio URLs when
+        an explicit domestic TTS backend (ENDOORA_TTS_SERVICE_URL) is configured;
+        otherwise directs the client to browser SpeechSynthesis cleanly.
         """
         clamped_speed = max(0.5, min(2.0, speed))
         accent = voice_accent if voice_accent in ["US", "UK", "AU"] else "US"
+        tts_service_url = getattr(settings, "ENDOORA_TTS_SERVICE_URL", "").strip()
 
         return {
             "text": text,
             "accent": accent,
             "speed": clamped_speed,
-            "format": "audio/mp3",
-            "speech_synthesis_supported": True,
-            "stream_url": f"/api/voice/tts/stream/?accent={accent}&speed={clamped_speed}",
+            "format": "audio/mp3" if tts_service_url else "client/web-speech",
+            "speech_synthesis_supported": bool(tts_service_url),
+            "client_speech_fallback": not bool(tts_service_url),
             "sample_rate_hz": 24000,
         }
 

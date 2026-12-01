@@ -4,6 +4,7 @@ import re
 import threading
 import time
 from django.conf import settings
+from django.core.cache import cache
 from django.http import JsonResponse
 
 class SecurityHeadersMiddleware:
@@ -16,7 +17,7 @@ class SecurityHeadersMiddleware:
         response["X-Frame-Options"] = "DENY"
         response["X-XSS-Protection"] = "1; mode=block"
         response["Referrer-Policy"] = "strict-origin-when-cross-origin"
-        response["Permissions-Policy"] = "camera=(), microphone=(self), geolocation=()"
+        response["Permissions-Policy"] = "camera=(self), microphone=(self), geolocation=()"
         
         csp_report_only = getattr(settings, "ENDOORA_CSP_REPORT_ONLY", True)
         if csp_report_only:
@@ -78,31 +79,49 @@ class IPRateLimitMiddleware:
         self.window = 60
 
     def __call__(self, request):
-        ip = self.get_client_ip(request)
+        ip = self.get_client_ip(request) or "unknown"
         now = time.time()
-        
-        with self._lock:
-            self.__class__._cleanup_counter += 1
-            if self.__class__._cleanup_counter > 100:
-                self.cleanup(now)
-                self.__class__._cleanup_counter = 0
+        bucket = int(now // self.window)
+        cache_key = f"ip_rl:{bucket}:{ip}"
+        count = None
+        retry_after = max(1, int((bucket + 1) * self.window - now))
 
-            record = self.__class__._records.get(ip, {"count": 0, "start": now})
-            if now - record["start"] > self.window:
-                record = {"count": 1, "start": now}
+        try:
+            if cache.add(cache_key, 1, timeout=self.window + 5):
+                count = 1
             else:
-                record["count"] += 1
+                try:
+                    count = cache.incr(cache_key)
+                except ValueError:
+                    cache.set(cache_key, 1, timeout=self.window + 5)
+                    count = 1
+        except Exception:
+            count = None
 
-            self.__class__._records[ip] = record
+        if count is None:
+            with self._lock:
+                self.__class__._cleanup_counter += 1
+                if self.__class__._cleanup_counter > 100:
+                    self.cleanup(now)
+                    self.__class__._cleanup_counter = 0
 
-            if record["count"] > self.limit:
-                retry_after = int(self.window - (now - record["start"]))
-                response = JsonResponse(
-                    {"detail": "تعداد درخواستها بیش از حد مجاز است. لطفاً کمی صبر کنید.", "code": "IP_RATE_LIMIT_EXCEEDED", "retry_after": retry_after},
-                    status=429
-                )
-                response["Retry-After"] = str(retry_after)
-                return response
+                record = self.__class__._records.get(ip, {"count": 0, "start": now})
+                if now - record["start"] > self.window:
+                    record = {"count": 1, "start": now}
+                else:
+                    record["count"] += 1
+
+                self.__class__._records[ip] = record
+                count = record["count"]
+                retry_after = max(1, int(self.window - (now - record["start"])))
+
+        if count > self.limit:
+            response = JsonResponse(
+                {"detail": "تعداد درخواستها بیش از حد مجاز است. لطفاً کمی صبر کنید.", "code": "IP_RATE_LIMIT_EXCEEDED", "retry_after": retry_after},
+                status=429
+            )
+            response["Retry-After"] = str(retry_after)
+            return response
 
         return self.get_response(request)
 

@@ -177,8 +177,7 @@ class TeacherClass(models.Model):
     def effective_meeting_url(self):
         if self.meeting_url and self.meeting_url.strip():
             return self.meeting_url.strip()
-        clean_id = str(self.id).replace("-", "")[:8]
-        return f"https://live.endoora.com/class-{clean_id}"
+        return f"/classroom/{self.id}"
 
     @property
     def effective_adobe_connect_app_url(self):

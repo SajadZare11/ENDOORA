@@ -53,7 +53,7 @@ class ProductionSignoffView(APIView):
 
         scorecard = LaunchGateChecklistEvaluator.evaluate_readiness()
         confirmation_hash = scorecard.get("confirmation_hash", "")
-        if not confirmation_hash or scorecard.get("status") != "READY_FOR_PRODUCTION" or scorecard.get("score") != 100:
+        if not confirmation_hash or scorecard.get("status") != "REHEARSAL_PASSED" or scorecard.get("score") != 100:
             return Response({"detail": "Launch evidence is incomplete."}, status=status.HTTP_409_CONFLICT)
 
         signoff = ProductionLaunchSignoff.objects.create(
@@ -61,7 +61,7 @@ class ProductionSignoffView(APIView):
             engineer_name=serializer.validated_data["engineer_name"],
             role=serializer.validated_data.get("role", "Principal Launch Architect"),
             checklist_version="day60-launch-v1.0",
-            status=ProductionLaunchSignoff.Status.APPROVED,
+            status=ProductionLaunchSignoff.Status.CONDITIONAL,
             verification_score=scorecard["score"],
             confirmation_hash=confirmation_hash,
             notes=serializer.validated_data.get("notes", ""),

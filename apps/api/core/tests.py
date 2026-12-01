@@ -125,3 +125,29 @@ class TrustedHttpsProxyHandlingTests(SimpleTestCase):
         # Plain HTTP must redirect to HTTPS
         self.assertEqual(res.status_code, 301)
         self.assertTrue(res["Location"].startswith("https://endoora.ir/"))
+
+
+class MaintenanceWorkerCommandTests(SimpleTestCase):
+    @patch("core.management.commands.run_maintenance_worker.call_command")
+    def test_maintenance_worker_once_executes_scheduled_jobs(self, mock_call_command) -> None:
+        from django.core.management import call_command as invoke_cmd
+
+        invoke_cmd("run_maintenance_worker", once=True)
+        invoked = [c.args[0] for c in mock_call_command.call_args_list]
+        self.assertEqual(
+            invoked,
+            [
+                "cleanup_expired_audio",
+                "purge_expired_data",
+                "purge_stale_drafts",
+                "generate_analytics_rollup",
+                "run_database_backup",
+            ],
+        )
+
+    @patch("core.management.commands.run_maintenance_worker.call_command", side_effect=[RuntimeError("transient"), None, None, None, None])
+    def test_maintenance_worker_continues_when_one_job_fails(self, mock_call_command) -> None:
+        from django.core.management import call_command as invoke_cmd
+
+        invoke_cmd("run_maintenance_worker", once=True)
+        self.assertEqual(mock_call_command.call_count, 5)

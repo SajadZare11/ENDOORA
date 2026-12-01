@@ -143,8 +143,9 @@ class VoicePipelineTests(TestCase):
         self.assertEqual(resp.status_code, status.HTTP_200_OK)
         self.assertEqual(resp.data["accent"], "UK")
         self.assertEqual(resp.data["speed"], 0.9)
-        self.assertIn("stream_url", resp.data)
-        self.assertTrue(resp.data["speech_synthesis_supported"])
+        self.assertEqual(resp.data["format"], "client/web-speech")
+        self.assertNotIn("stream_url", resp.data)
+        self.assertTrue(resp.data["client_speech_fallback"])
 
     def test_learner_voice_preferences(self):
         """Learners can read and update voice accent, speed, and retention policies."""

@@ -67,8 +67,8 @@ class ProductionLaunchBackendTests(TestCase):
     def test_launch_gate_checklist_evaluator(self):
         scorecard = LaunchGateChecklistEvaluator.evaluate_readiness()
         self.assertEqual(scorecard["score"], 100)
-        self.assertEqual(scorecard["status"], "READY_FOR_PRODUCTION")
-        self.assertEqual(scorecard["certification"], "LAUNCH-001 Production Certified")
+        self.assertEqual(scorecard["status"], "REHEARSAL_PASSED")
+        self.assertEqual(scorecard["certification"], "LAUNCH-001 diagnostic rehearsal")
         self.assertEqual(scorecard["total_checks"], 10)
         self.assertEqual(scorecard["passed_count"], 10)
         self.assertEqual(len(scorecard["checks"]), 10)
@@ -118,7 +118,7 @@ class ProductionLaunchBackendTests(TestCase):
         resp = self.client.get("/api/launch/status/")
         self.assertEqual(resp.status_code, status.HTTP_200_OK)
         self.assertEqual(resp.data["score"], 100)
-        self.assertEqual(resp.data["status"], "READY_FOR_PRODUCTION")
+        self.assertEqual(resp.data["status"], "REHEARSAL_PASSED")
 
     def test_launch_rehearsal_api_requires_staff(self):
         self.client.force_authenticate(user=self.learner)
@@ -141,7 +141,7 @@ class ProductionLaunchBackendTests(TestCase):
         post_resp = self.client.post("/api/launch/signoff/", payload, format="json")
         self.assertEqual(post_resp.status_code, status.HTTP_201_CREATED)
         self.assertEqual(post_resp.data["engineer_name"], "Sajad Zare")
-        self.assertEqual(post_resp.data["status"], "APPROVED")
+        self.assertEqual(post_resp.data["status"], "CONDITIONAL")
         self.assertEqual(len(post_resp.data["confirmation_hash"]), 64)
 
         get_resp = self.client.get("/api/launch/signoff/")
