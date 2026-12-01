@@ -40,9 +40,11 @@ services:
     restart: always
     environment:
       ENDOORA_ENV: production
-      ENDOORA_TERMS_VERSION: ${ENDOORA_TERMS_VERSION:-}
-      ENDOORA_PRIVACY_VERSION: ${ENDOORA_PRIVACY_VERSION:-}
-      ENDOORA_APPROVED_POLICY_VERSIONS: ${ENDOORA_APPROVED_POLICY_VERSIONS:-}
+      ENDOORA_PUBLIC_ORIGIN: ${ENDOORA_PUBLIC_ORIGIN:-https://endoora.ir}
+      ENDOORA_TERMS_VERSION: ${ENDOORA_TERMS_VERSION:-2026-11-27-v1}
+      ENDOORA_PRIVACY_VERSION: ${ENDOORA_PRIVACY_VERSION:-2026-11-27-v1}
+      ENDOORA_APPROVED_POLICY_VERSIONS: ${ENDOORA_APPROVED_POLICY_VERSIONS:-2026-11-27-v1,2026-11-27-v1}
+      ENDOORA_COMMUNITY_CLOSED: ${ENDOORA_COMMUNITY_CLOSED:-0}
       DJANGO_SETTINGS_MODULE: endoora_api.settings.production
       ENDOORA_DEBUG: "0"
       ENDOORA_DJANGO_SECRET_KEY: ${ENDOORA_DJANGO_SECRET_KEY:?Set a Django secret}
@@ -58,9 +60,9 @@ services:
       ENDOORA_REDIS_URL: redis://redis:6379/0
       ENDOORA_OPENROUTER_API_KEY: ${ENDOORA_OPENROUTER_API_KEY:-}
       ENDOORA_OTP_PROVIDER: ${ENDOORA_OTP_PROVIDER:-kavenegar}
-      ENDOORA_SMS_TEMPLATE: ${ENDOORA_SMS_TEMPLATE}
-      ENDOORA_SMS_API_KEY: ${ENDOORA_SMS_API_KEY}
-      ENDOORA_KAVENEGAR_API_KEY: ${ENDOORA_KAVENEGAR_API_KEY:-${ENDOORA_SMS_API_KEY}}
+      ENDOORA_SMS_TEMPLATE: ${ENDOORA_SMS_TEMPLATE:-endoora-otp}
+      ENDOORA_SMS_API_KEY: ${ENDOORA_SMS_API_KEY:-}
+      ENDOORA_KAVENEGAR_API_KEY: ${ENDOORA_KAVENEGAR_API_KEY:-${ENDOORA_SMS_API_KEY:-}}
       ENDOORA_KAVENEGAR_SENDER: ${ENDOORA_KAVENEGAR_SENDER:-}
       ENDOORA_KAVENEGAR_TIMEOUT_SECONDS: ${ENDOORA_KAVENEGAR_TIMEOUT_SECONDS:-10}
       ENDOORA_EMAIL_HOST: ${ENDOORA_EMAIL_HOST:-}
@@ -72,9 +74,12 @@ services:
       LIVEKIT_URL: ${LIVEKIT_URL:-}
       LIVEKIT_API_KEY: ${LIVEKIT_API_KEY:-}
       LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:-}
-      ZARINPAL_MERCHANT_ID: ${ZARINPAL_MERCHANT_ID}
+      ZARINPAL_MERCHANT_ID: ${ZARINPAL_MERCHANT_ID:-${ENDOORA_ZARINPAL_MERCHANT_ID:-}}
+      ENDOORA_ZARINPAL_MERCHANT_ID: ${ENDOORA_ZARINPAL_MERCHANT_ID:-${ZARINPAL_MERCHANT_ID:-}}
       ENDOORA_SUBSCRIPTION_SALES_OPEN: ${ENDOORA_SUBSCRIPTION_SALES_OPEN:-0}
       ZARINPAL_SANDBOX: ${ZARINPAL_SANDBOX:-0}
+      ENDOORA_MEDIA_CDN_URL: ${ENDOORA_MEDIA_CDN_URL:-}
+      ENDOORA_ADMIN_MASTER_PIN: ${ENDOORA_ADMIN_MASTER_PIN:-}
       ENDOORA_STATIC_ROOT: /app/staticfiles
       ENDOORA_MEDIA_ROOT: /app/media
     volumes:
@@ -89,16 +94,57 @@ services:
     networks:
       - endoora-internal
 
+  worker:
+    build:
+      context: ..
+      dockerfile: apps/api/Dockerfile
+    container_name: endoora-prod-worker
+    restart: always
+    command: ["python", "manage.py", "run_maintenance_worker", "--interval", "3600", "--backup-interval", "86400"]
+    environment:
+      ENDOORA_ENV: production
+      DJANGO_SETTINGS_MODULE: endoora_api.settings.production
+      ENDOORA_DEBUG: "0"
+      ENDOORA_DJANGO_SECRET_KEY: ${ENDOORA_DJANGO_SECRET_KEY:?Set a Django secret}
+      ENDOORA_TIMEZONE: Asia/Tehran
+      ENDOORA_ALLOWED_HOSTS: endoora.ir,www.endoora.ir,api.endoora.ir,api,web,localhost,127.0.0.1
+      ENDOORA_DB_NAME: ${ENDOORA_DB_NAME:-endoora}
+      ENDOORA_DB_USER: ${ENDOORA_DB_USER:-endoora}
+      ENDOORA_DB_PASSWORD: ${ENDOORA_DB_PASSWORD:?Set a database password}
+      ENDOORA_DB_HOST: postgres
+      ENDOORA_DB_PORT: "5432"
+      ENDOORA_REDIS_URL: redis://redis:6379/0
+      ENDOORA_STATIC_ROOT: /app/staticfiles
+      ENDOORA_MEDIA_ROOT: /app/media
+    volumes:
+      - endoora_prod_media:/app/media
+      - endoora_prod_backups:/app/vault/backups
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - endoora-internal
+
   web:
     build:
       context: ..
       dockerfile: apps/web/Dockerfile
+      args:
+        NEXT_PUBLIC_MEDIA_CDN_URL: ${NEXT_PUBLIC_MEDIA_CDN_URL:-${ENDOORA_MEDIA_CDN_URL:-}}
+        NEXT_PUBLIC_LIVEKIT_URL: ${NEXT_PUBLIC_LIVEKIT_URL:-${LIVEKIT_URL:-}}
     container_name: endoora-prod-web
     restart: always
     environment:
       NODE_ENV: production
       ENDOORA_PUBLIC_URL: https://endoora.ir
       ENDOORA_API_INTERNAL_URL: http://api:8000
+      NEXT_PUBLIC_MEDIA_CDN_URL: ${NEXT_PUBLIC_MEDIA_CDN_URL:-${ENDOORA_MEDIA_CDN_URL:-}}
+      NEXT_PUBLIC_LIVEKIT_URL: ${NEXT_PUBLIC_LIVEKIT_URL:-${LIVEKIT_URL:-}}
+      LIVEKIT_URL: ${LIVEKIT_URL:-}
+      LIVEKIT_API_KEY: ${LIVEKIT_API_KEY:-}
+      LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:-}
     depends_on:
       - api
     networks:

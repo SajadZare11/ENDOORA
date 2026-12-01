@@ -133,7 +133,9 @@ if (failures.length === 0) {
     if (!page.includes(route) || !sitemap.includes(route)) failures.push(`Current route reconciliation missing: ${route}`);
   }
 
-  if (!home.includes("Preview · no invented learner data") || /(?:72|58|81)%/.test(home)) {
+  const twinPreview = home.split('if (type === "twin")')[1]?.split('if (type === "mistakes")')[0] ?? "";
+  if (!twinPreview.includes("Learner Twin evidence preview") ||
+      !twinPreview.includes("Awaiting assessment") || /\d+(?:\.\d+)?%/.test(twinPreview)) {
     failures.push("Homepage Learner Twin preview contains fabricated score precision or lacks its honest preview label");
   }
   if (!home.includes("bodyEn:") || !home.includes("textEn:")) {

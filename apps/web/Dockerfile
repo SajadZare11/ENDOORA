@@ -22,8 +22,12 @@ COPY . .
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 
+ARG NEXT_PUBLIC_MEDIA_CDN_URL=""
+ARG NEXT_PUBLIC_LIVEKIT_URL=""
+ENV NEXT_PUBLIC_MEDIA_CDN_URL=$NEXT_PUBLIC_MEDIA_CDN_URL
+ENV NEXT_PUBLIC_LIVEKIT_URL=$NEXT_PUBLIC_LIVEKIT_URL
 ENV ENDOORA_API_INTERNAL_URL=http://api:8000
-RUN npm run build --workspace=@endoora/web && node scripts/deduplicate-public.mjs
+RUN mkdir -p apps/web/public && npm run build --workspace=@endoora/web && node scripts/deduplicate-public.mjs
 
 FROM base AS runner
 WORKDIR /app

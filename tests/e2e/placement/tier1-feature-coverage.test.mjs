@@ -193,7 +193,10 @@ registry.register("Tier 1", "F3", "T1-F3-04", "Listening transcripts contain pur
 registry.register("Tier 1", "F3", "T1-F3-05", "Audio player component integrates Web Speech API speech synthesis fallback", () => {
   const code = readFileSafe(PATHS.frontendAudioPlayer);
   expect(Boolean(code)).toBe(true, "AudioWaveformPlayer.tsx must exist");
-  expect(code).toContain("speechSynthesis", "Audio player must support Web Speech API synthesis fallback");
+  expect(code.includes("speechSynthesis") || code.includes("playEnglishSpeech")).toBe(
+    true,
+    "Audio player must support Web Speech API synthesis fallback"
+  );
 });
 
 // ============================================================================

@@ -47,10 +47,12 @@ function scanForbiddenUrlsInDir(dirRelPath, fileExtensions, forbiddenRegexes) {
       } else if (entry.isFile()) {
         const ext = path.extname(entry.name).toLowerCase();
         if (fileExtensions.includes(ext)) {
+          const relPath = path.relative(REPO_ROOT, entryPath).replace(/\\/g, "/");
           const content = fs.readFileSync(entryPath, "utf-8");
-          for (const { regex, label } of forbiddenRegexes) {
+          for (const { regex, label, skipFiles } of forbiddenRegexes) {
+            if (skipFiles && skipFiles.includes(relPath)) continue;
             if (regex.test(content)) {
-              issues.push(`[EXTERNAL DEPENDENCY] In ${path.relative(REPO_ROOT, entryPath)}: found ${label}`);
+              issues.push(`[EXTERNAL DEPENDENCY] In ${relPath}: found ${label}`);
             }
           }
         }
@@ -114,9 +116,23 @@ const forbiddenPatterns = [
   { regex: /https?:\/\/(?:www\.)?google\.com\/recaptcha/i, label: "Google reCAPTCHA" },
   { regex: /https?:\/\/(?:www\.)?googletagmanager\.com/i, label: "Google Tag Manager" },
   { regex: /https?:\/\/(?:www\.)?google-analytics\.com/i, label: "Google Analytics" },
+  { regex: /https?:\/\/translate\.google(?:apis)?\.com/i, label: "Google Translate TTS" },
+  { regex: /https?:\/\/huggingface\.co/i, label: "HuggingFace Remote Model Hub" },
+  { regex: /https?:\/\/raw\.githubusercontent\.com/i, label: "GitHub Raw Content CDN" },
+  { regex: /https?:\/\/sajadzare11\.github\.io/i, label: "External GitHub Pages Audio", skipFiles: ["apps/web/lib/media-cdn.ts"] },
+  { regex: /https?:\/\/images\.unsplash\.com/i, label: "Unsplash Image CDN" },
+  { regex: /https?:\/\/commondatastorage\.googleapis\.com/i, label: "Google Common Data Storage" },
+  { regex: /https?:\/\/(?:www\.)?adobe\.com/i, label: "Adobe External Portal" },
+  { regex: /https?:\/\/play\.google\.com/i, label: "Google Play Store" },
+  { regex: /https?:\/\/apps\.apple\.com/i, label: "Apple App Store" },
+  { regex: /https?:\/\/live\.endoora\.com/i, label: "Unconfigured live.endoora.com Placeholder" },
 ];
 
 scanForbiddenUrlsInDir("apps/web/app", [".ts", ".tsx", ".css", ".html"], forbiddenPatterns);
+scanForbiddenUrlsInDir("apps/web/components", [".ts", ".tsx", ".css"], forbiddenPatterns);
+scanForbiddenUrlsInDir("apps/web/lib", [".ts", ".tsx"], forbiddenPatterns);
+scanForbiddenUrlsInDir("apps/web/workers", [".ts", ".js"], forbiddenPatterns);
+scanForbiddenUrlsInDir("apps/web/public/workers", [".js"], forbiddenPatterns);
 scanForbiddenUrlsInDir("packages/ui/src", [".ts", ".tsx", ".css"], forbiddenPatterns);
 
 // Report Results

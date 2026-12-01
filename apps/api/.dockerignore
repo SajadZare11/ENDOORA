@@ -1,0 +1,13 @@
+.venv
+__pycache__
+*.pyc
+*.pyo
+db.sqlite3*
+.env
+.env.*
+media
+staticfiles
+voice_recordings
+vault
+.pytest_cache
+.mypy_cache

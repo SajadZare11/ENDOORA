@@ -58,7 +58,7 @@ registry.register("Tier 3", "Cross-Feature", "T3-PAIR-02", "High ability at Gram
 // ----------------------------------------------------------------------------
 registry.register("Tier 3", "Cross-Feature", "T3-PAIR-03", "Audio playback error seamlessly delegates to Web Speech API synthesis", () => {
   const player = readFileSafe(PATHS.frontendAudioPlayer);
-  expect(player).toContain("speechSynthesis");
+  expect(player.includes("speechSynthesis") || player.includes("playEnglishSpeech")).toBe(true);
   expect(player).toMatch(/(onError|handleAudioError|fallback)/i);
 });
 

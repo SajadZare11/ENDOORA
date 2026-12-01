@@ -1,0 +1,13 @@
+node_modules
+.next
+out
+.env
+.env.*
+!**/.env.example
+public/audio
+public/book-data
+public/models
+tests
+playwright-report
+test-results
+*.log

@@ -13,5 +13,12 @@ infra/ssl
 **/*.dump
 .idea
 
+backups/
+voice_recordings/
 apps/api/media/
 apps/api/staticfiles/
+apps/api/voice_recordings/
+apps/api/vault/
+apps/web/public/audio/
+apps/web/public/book-data/
+apps/web/public/models/

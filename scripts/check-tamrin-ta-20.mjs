@@ -114,26 +114,22 @@ for (const lessonNum of lessons) {
         `Question ${q.id}: detailedFa explanation is missing or too brief (minimum 15 characters required)`
       );
 
-      // Audio file presence check for Listening questions
+      // Audio file presence check for Listening questions (must be self-hosted locally)
       if (skill === "listening" || q.audioUrl) {
         assert(q.audioUrl, `Question ${q.id}: Listening question missing audioUrl`);
-        if (q.audioUrl.startsWith("http://") || q.audioUrl.startsWith("https://")) {
-          assert(
-            q.audioUrl.startsWith("https://sajadzare11.github.io/vision3-listening/audio/"),
-            `Question ${q.id}: Audio URL must point to GitHub Pages vision3-listening repository, got: ${q.audioUrl}`
-          );
-          audioFilesChecked++;
-        } else {
-          const cleanAudioPath = q.audioUrl.startsWith("/") ? q.audioUrl.slice(1) : q.audioUrl;
-          const physicalAudioPath = path.join(publicDir, cleanAudioPath);
-          assert(
-            fs.existsSync(physicalAudioPath),
-            `Question ${q.id}: Audio file does not exist on disk: ${physicalAudioPath}`
-          );
-          const stats = fs.statSync(physicalAudioPath);
-          assert(stats.size > 0, `Question ${q.id}: Audio file is 0 bytes: ${physicalAudioPath}`);
-          audioFilesChecked++;
-        }
+        assert(
+          !q.audioUrl.startsWith("http://") && !q.audioUrl.startsWith("https://"),
+          `Question ${q.id}: Audio URL must be local /audio/... path for Net Melli resilience, got: ${q.audioUrl}`
+        );
+        const cleanAudioPath = q.audioUrl.startsWith("/") ? q.audioUrl.slice(1) : q.audioUrl;
+        const physicalAudioPath = path.join(publicDir, cleanAudioPath);
+        assert(
+          fs.existsSync(physicalAudioPath),
+          `Question ${q.id}: Audio file does not exist on disk: ${physicalAudioPath}`
+        );
+        const stats = fs.statSync(physicalAudioPath);
+        assert(stats.size > 0, `Question ${q.id}: Audio file is 0 bytes: ${physicalAudioPath}`);
+        audioFilesChecked++;
       }
     }
     console.log(`  ✓ Lesson ${lessonNum} [${skill}]: ${batch.questions.length} questions verified (20 initial, ${batch.questions.length - 20} progressive)`);

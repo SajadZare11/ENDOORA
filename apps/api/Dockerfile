@@ -24,10 +24,11 @@ RUN --mount=type=secret,id=build_ca,target=/run/secrets/build_ca \
     chmod -R a+rX /app/apps/api /app/data /app/staticfiles; \
     addgroup --system --gid 1001 django; \
     adduser --system --uid 1001 --ingroup django django; \
+    chown -R django:django /app/staticfiles; \
     install -d -o django -g django /app/media /app/vault/backups
 
 USER django
 EXPOSE 8000
 ENV DJANGO_SETTINGS_MODULE=endoora_api.settings.production \
     WEB_CONCURRENCY=4
-CMD ["gunicorn", "endoora_api.wsgi:application", "--bind", "0.0.0.0:8000", "--timeout", "60"]
+CMD ["sh", "-ec", "python manage.py collectstatic --noinput && exec gunicorn endoora_api.wsgi:application --bind 0.0.0.0:8000 --timeout 60"]

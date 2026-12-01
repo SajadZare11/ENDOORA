@@ -129,14 +129,14 @@ for (const item of copySets) {
 }
 
 for (const key of legalKeys) {
-  if (!legalPages[key].fa.eyebrow.includes("پیش‌نویس") || !legalPages[key].en.eyebrow.includes("Draft")) {
-    throw new Error(`Legal placeholder ${key} must remain visibly marked as a draft.`);
+  if (!legalPages[key].fa.eyebrow.includes("نسخه رسمی") || !legalPages[key].en.eyebrow.includes("Published Policy")) {
+    throw new Error(`Published legal policy ${key} must include its version eyebrow.`);
   }
 }
 
 const robots = read("apps/web/app/robots.ts");
-if (!robots.includes('"/legal/"') || !robots.includes('"/design-system/"')) {
-  throw new Error("robots.ts must keep draft legal and developer routes out of indexing.");
+if (!robots.includes('"/admin/"') || !robots.includes('"/design-system/"')) {
+  throw new Error("robots.ts must keep private admin and developer routes out of indexing.");
 }
 
 const marketingDirectory = path.join(root, "apps/web/components/marketing");

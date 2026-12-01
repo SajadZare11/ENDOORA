@@ -179,7 +179,11 @@ for (const command of [
   "python manage.py makemigrations --check --dry-run",
   "python scripts/scan_secrets.py",
 ]) {
-  if (!workflow.includes(command)) failures.push(`CI is missing: ${command}`);
+  const matrix = workflow.match(/^\s*command:\s*\[([^\]]+)\]/m)?.[1] ?? "";
+  const commands = matrix.split(",").map(value => value.trim().replace(/['"]/g, ""));
+  const matrixRunsCommand = workflow.includes("npm run ${{ matrix.command }}") &&
+    command.startsWith("npm run ") && commands.includes(command.slice("npm run ".length));
+  if (!workflow.includes(command) && !matrixRunsCommand) failures.push(`CI is missing: ${command}`);
 }
 
 if (failures.length > 0) {
