@@ -10,7 +10,11 @@ permissions:
 
 jobs:
   frontend:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        command: [lint, typecheck, build, 'check:design', 'check:components', 'check:public', 'check:ia', 'check:day07', 'check:day08', 'check:day09', 'check:day10', 'check:day01-10']
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -20,21 +24,10 @@ jobs:
       - run: npm ci
         env:
           ONNXRUNTIME_NODE_INSTALL_CUDA: skip
-      - run: npm run lint
-      - run: npm run typecheck
-      - run: npm run check:design
-      - run: npm run check:components
-      - run: npm run check:public
-      - run: npm run check:ia
-      - run: npm run check:day07
-      - run: npm run check:day08
-      - run: npm run check:day09
-      - run: npm run check:day10
-      - run: npm run check:day01-10
-      - run: npm run build
+      - run: npm run ${{ matrix.command }}
 
   backend:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     services:
       postgres:
         image: postgres:17-alpine
@@ -88,7 +81,7 @@ jobs:
       - run: python manage.py test
 
   secret-scan:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
         with:
@@ -98,3 +91,13 @@ jobs:
           python-version-file: apps/api/.python-version
       - run: python -m unittest scripts.test_scan_secrets
       - run: python scripts/scan_secrets.py
+
+  release-smoke:
+    runs-on: ubuntu-24.04
+    env:
+      ENDOORA_DB_PASSWORD: local-ci-database-only
+      ENDOORA_DJANGO_SECRET_KEY: local-ephemeral-ci-release-smoke-only
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build and verify the release stack
+        run: bash scripts/check-release-stack.sh
