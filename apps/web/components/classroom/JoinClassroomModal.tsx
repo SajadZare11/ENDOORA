@@ -182,21 +182,21 @@ export function JoinClassroomModal({
                 <span className={styles.platformIcon}>💻</span>
                 <div>
                   <h3 className={styles.platformTitle}>
-                    {isFa ? "فضای داخلی سایت (Endoora Studio)" : "In-Site Studio (LiveKit)"}
+                    {isFa ? "کلاس زنده داخلی (Endoora Studio)" : "In-Site LiveKit Studio"}
                   </h3>
                   <p className={styles.platformSubtitle}>
                     {isFa
-                      ? "محیط اختصاصی کلاس آنلاین در مرورگر بدون نیاز به نصب هیچ نرم‌افزاری"
-                      : "Native web classroom with interactive studio and whiteboard"}
+                      ? "محیط اختصاصی کلاس آنلاین در مرورگر روی شبکه ملی بدون نیاز به نصب هیچ نرم‌افزاری"
+                      : "Native web classroom with interactive studio, LiveKit video, and whiteboard"}
                   </p>
                 </div>
               </div>
 
               <ul className={styles.platformFeatures}>
                 <li>✓ {isFa ? "تخته وایت‌برد هوشمند تعاملی" : "Interactive Smart Whiteboard"}</li>
-                <li>✓ {isFa ? "ارتباط صوتی و تصویری پرسرعت تحت وب" : "Ultra-fast Web Video & Audio"}</li>
+                <li>✓ {isFa ? "ارتباط صوتی و تصویری پرسرعت تحت وب" : "Low-Latency Web Video & Audio"}</li>
                 <li>✓ {isFa ? "کوئیز کلاسی و چت زنده متنی" : "Live Quizzes & Real-time Chat"}</li>
-                <li>✓ {isFa ? "ثبت حضور و غیاب و شواهد یادگیری" : "Automatic Attendance & Recap"}</li>
+                <li>✓ {isFa ? "ثبت حضور و غیاب و خلاصه جلسه" : "Automatic Attendance & Recap"}</li>
               </ul>
 
               <button
@@ -207,59 +207,55 @@ export function JoinClassroomModal({
               >
                 <span>🌐</span>
                 <span>
-                  {isFa ? "ورود به کلاس در فضای سایت (تب جدید)" : "Enter In-Site Classroom"}
+                  {isFa ? "ورود مستقیم به کلاس زنده ایندورا" : "Enter LiveKit Classroom"}
                 </span>
               </button>
             </div>
 
-            {/* Option 2: Adobe Connect */}
-            <div className={styles.platformCard}>
-              <div className={styles.platformHeader}>
-                <span className={styles.platformIcon}>🚀</span>
-                <div>
-                  <h3 className={styles.platformTitle}>
-                    {isFa ? "اتصال با Adobe Connect" : "Connect via Adobe Connect"}
-                  </h3>
-                  <p className={styles.platformSubtitle}>
-                    {isFa
-                      ? "اتصال از طریق اپلیکیشن دسکتاپ ادوبی کانکت یا نسخه وب HTML5"
-                      : "Join class room through Adobe Connect desktop or web"}
-                  </p>
+            {/* Option 2: Custom Domestic Virtual Room (Only when configured) */}
+            {links.isConfigured && (
+              <div className={styles.platformCard}>
+                <div className={styles.platformHeader}>
+                  <span className={styles.platformIcon}>🚀</span>
+                  <div>
+                    <h3 className={styles.platformTitle}>
+                      {isFa ? "اتاق سرور اختصاصی مدرس" : "External Class Server"}
+                    </h3>
+                    <p className={styles.platformSubtitle}>
+                      {isFa
+                        ? "اتصال از طریق سرور ویدئوکنفرانس اختصاصی ثبت‌شده توسط مدرس"
+                        : "Join via teacher's configured virtual room server"}
+                    </p>
+                  </div>
+                </div>
+
+                <div className={styles.adobeSubOptions}>
+                  <button
+                    type="button"
+                    className={styles.adobeLaunchBtn}
+                    onClick={handleLaunchAdobeApp}
+                    disabled={!canLaunch}
+                  >
+                    <span>💻</span>
+                    <span>{isFa ? "باز کردن در کلاینت دسکتاپ" : "Open Desktop Client"}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    className={styles.secondaryBtn}
+                    onClick={handleLaunchAdobeWeb}
+                    disabled={!canLaunch}
+                  >
+                    <span>🌐</span>
+                    <span>{isFa ? "ورود با مرورگر" : "Open in Web Browser"}</span>
+                  </button>
                 </div>
               </div>
-
-              <ul className={styles.platformFeatures}>
-                <li>✓ {isFa ? "قابلیت اتصال مستقیم اپلیکیشن دسکتاپ" : "Desktop Application Direct Link"}</li>
-                <li>✓ {isFa ? "پشتیبانی از نسخه HTML5 تحت وب" : "HTML5 Web Client Support"}</li>
-                <li>✓ {isFa ? "امکان کپی آدرس اختصاصی اتاق" : "Copy Direct Room URL"}</li>
-              </ul>
-
-              <div className={styles.adobeSubOptions}>
-                <button
-                  type="button"
-                  className={styles.adobeLaunchBtn}
-                  onClick={handleLaunchAdobeApp}
-                  disabled={!canLaunch}
-                >
-                  <span>💻</span>
-                  <span>{isFa ? "ورود با نرم‌افزار Adobe Connect" : "Launch Adobe App"}</span>
-                </button>
-
-                <button
-                  type="button"
-                  className={styles.secondaryBtn}
-                  onClick={handleLaunchAdobeWeb}
-                  disabled={!canLaunch}
-                >
-                  <span>🌐</span>
-                  <span>{isFa ? "ورود با نسخه وب (HTML5 مرورگر)" : "Open in Web Browser"}</span>
-                </button>
-              </div>
-            </div>
+            )}
           </div>
 
           {/* Copy Meeting URL row */}
-          {links.webUrl ? (
+          {links.isConfigured && links.webUrl ? (
             <div className={styles.copyRow}>
               <span>
                 🔗 {isFa ? "آدرس اتاق کلاس:" : "Room URL:"}{" "}
@@ -275,58 +271,12 @@ export function JoinClassroomModal({
             </div>
           ) : null}
 
-          {/* Desktop Protocol Notice */}
+          {/* Protocol Notice */}
           {promptNotice && (
             <div className={styles.promptNotice} role="status">
               ℹ️ {promptNotice}
             </div>
           )}
-
-          {/* Downloads section */}
-          <div className={styles.downloadsSection}>
-            <div className={styles.downloadsTitle}>
-              <span>📥</span>
-              <span>
-                {isFa
-                  ? "دانلود نرم‌افزار Adobe Connect (در صورت نیاز به نرم‌افزار خارجی):"
-                  : "Download Adobe Connect:"}
-              </span>
-            </div>
-            <div className={styles.downloadsGrid}>
-              <a
-                href="https://www.adobe.com/go/ConnectShell11"
-                target="_blank"
-                rel="noopener noreferrer"
-                className={styles.downloadLink}
-              >
-                🪟 {isFa ? "ویندوز" : "Windows"}
-              </a>
-              <a
-                href="https://www.adobe.com/go/ConnectMac11Plus"
-                target="_blank"
-                rel="noopener noreferrer"
-                className={styles.downloadLink}
-              >
-                🍏 {isFa ? "مک" : "macOS"}
-              </a>
-              <a
-                href="https://play.google.com/store/apps/details?id=air.com.adobe.connectpro"
-                target="_blank"
-                rel="noopener noreferrer"
-                className={styles.downloadLink}
-              >
-                🤖 {isFa ? "اندروید" : "Android"}
-              </a>
-              <a
-                href="https://apps.apple.com/app/adobe-connect/id430437503"
-                target="_blank"
-                rel="noopener noreferrer"
-                className={styles.downloadLink}
-              >
-                📱 {isFa ? "آیفون (iOS)" : "iOS"}
-              </a>
-            </div>
-          </div>
         </div>
       </div>
     </div>

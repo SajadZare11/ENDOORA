@@ -52,7 +52,7 @@ export interface LaunchStatusScorecard {
   score: number;
   passed_count: number;
   total_checks: number;
-  status: "READY_FOR_PRODUCTION" | "ACTION_REQUIRED";
+  status: "REHEARSAL_PASSED" | "ACTION_REQUIRED";
   certification: string;
   evaluated_at: string;
   confirmation_hash: string;

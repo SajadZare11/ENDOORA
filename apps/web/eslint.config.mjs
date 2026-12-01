@@ -16,5 +16,5 @@ export default defineConfig([
       "react-hooks/preserve-manual-memoization": "warn",
     },
   },
-  globalIgnores([".next/**", "out/**", "dist/**", "next-env.d.ts"]),
+  globalIgnores([".next/**", "out/**", "dist/**", "next-env.d.ts", "public/wasm/**"]),
 ]);

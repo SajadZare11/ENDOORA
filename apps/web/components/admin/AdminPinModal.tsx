@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
+import { endooraWithCsrf } from "@/lib/endoora-api";
 import styles from "./admin-pin-modal.module.css";
 
 interface AdminPinModalProps {
@@ -89,7 +90,7 @@ export function AdminPinModal({
     setError(null);
 
     try {
-      const res = await fetch("/api/admin/security/pin", {
+      const res = await endooraWithCsrf("/api/admin/security/pin", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "verify", pin }),
@@ -102,12 +103,7 @@ export function AdminPinModal({
         setError(data.error || "پین امنیتی اشتباه است.");
       }
     } catch {
-      // Fallback: If backend verify is offline, check standard default fallback
-      if (pin === "123456") {
-        onSuccess(pin);
-      } else {
-        setError("خطا در برقراری ارتباط با سرور. پین پیش‌فرض ۱۲۳۴۵۶ می‌باشد.");
-      }
+      setError("خطا در برقراری ارتباط با سرور برای تأیید پین امنیتی.");
     } finally {
       setIsVerifying(false);
     }

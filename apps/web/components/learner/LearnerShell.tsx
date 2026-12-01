@@ -20,6 +20,7 @@ import {
   type Locale,
 } from "../../lib/learner-dashboard";
 import { PublicHeader } from "../marketing/PublicHeader";
+import { setActiveUserId } from "../../lib/client-storage";
 import { setTwinLearnerScope } from "../../lib/ai/learner-twin-store";
 import {
   getStoredAvatarId,
@@ -414,7 +415,7 @@ export function LearnerShell({ children }: { children: ReactNode }) {
     if (!isStandaloneRoute) return;
     const controller=new AbortController();
     void fetchLearnerHome(controller.signal).then(result=>{
-      if(!controller.signal.aborted) setTwinLearnerScope(result.user_id);
+      if(!controller.signal.aborted) { setActiveUserId(result.user_id); setTwinLearnerScope(result.user_id); }
     }).catch(()=>{ if(!controller.signal.aborted) setTwinLearnerScope(null); });
     return ()=>controller.abort();
   }, [isStandaloneRoute]);
@@ -468,6 +469,7 @@ export function LearnerShell({ children }: { children: ReactNode }) {
       try {
         const result = await fetchLearnerHome(controller.signal);
         if (!mounted) return;
+        setActiveUserId(result.user_id);
         setTwinLearnerScope(result.user_id);
         setData(result);
         setLocale(result.preferred_locale ?? "fa");
@@ -498,6 +500,7 @@ export function LearnerShell({ children }: { children: ReactNode }) {
               : null;
 
         if (errStatus === 401) {
+          setActiveUserId(null);
           setStatus("login");
           return;
         }
@@ -569,6 +572,7 @@ export function LearnerShell({ children }: { children: ReactNode }) {
     } catch {
       // Proceed with redirect regardless of network status
     } finally {
+      setActiveUserId(null);
       setTwinLearnerScope(null);
       window.location.href = "/auth/login";
     }

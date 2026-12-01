@@ -1,15 +1,26 @@
 'use client';
 
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import {
+  LiveKitRoom,
+  RoomAudioRenderer,
+  VideoTrack,
+  isTrackReference,
+  useDataChannel,
+  useLocalParticipant,
+  useParticipants,
+  useTracks,
+} from '@livekit/components-react';
+import '@livekit/components-styles';
+import { Track } from 'livekit-client';
+import { endooraApi, EndooraApiError } from '@/lib/endoora-api';
 import { InteractiveEducationalWhiteboard } from './InteractiveEducationalWhiteboard';
 import { InClassQuizPodium, type ActiveQuizState } from './InClassQuizPodium';
 import { StudentQuizOverlay } from './StudentQuizOverlay';
 import { ClassroomAttendeesPanel, type ParticipantInfo } from './ClassroomAttendeesPanel';
 import { ClassroomChatPanel, type ChatMessage } from './ClassroomChatPanel';
 import { SessionRecapModal, type AttendanceRow, type AiRecapData } from './SessionRecapModal';
-import { LiveClassroom } from './LiveClassroom';
-import { StudioVideoStage } from './StudioVideoStage';
 
 interface LiveKitClassroomShellProps {
   sessionId: string;
@@ -18,171 +29,354 @@ interface LiveKitClassroomShellProps {
   teacherName?: string;
 }
 
-export function LiveKitClassroomShell(props: LiveKitClassroomShellProps) {
-  if (process.env.NODE_ENV === "production") {
-    return <LiveClassroom key={props.sessionId} sessionId={props.sessionId} title={props.classTitle} />;
-  }
-  return <ClassroomPreview {...props} />;
+interface RoomCredentials {
+  token: string;
+  server_url: string;
+  room_name?: string;
+  identity: string;
+  display_name?: string;
+  is_teacher: boolean;
 }
 
-function ClassroomPreview({
+type ClassroomSignalPayload =
+  | { type: 'whiteboard'; data: unknown }
+  | { type: 'chat'; message: ChatMessage }
+  | { type: 'chat_lock'; locked: boolean }
+  | { type: 'hand_raise'; identity: string; raised: boolean }
+  | { type: 'mic_grant'; targetIdentity: string }
+  | { type: 'mic_mute'; targetIdentity: string }
+  | { type: 'quiz_launched'; quiz: ActiveQuizState }
+  | { type: 'quiz_published'; quiz: ActiveQuizState };
+
+function parseParticipantMeta(metadata?: string): { role?: string; email?: string; name?: string } {
+  if (!metadata) return {};
+  try {
+    const parsed = JSON.parse(metadata);
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+export function LiveKitClassroomShell({
   sessionId,
-  initialRole = 'student',
   classTitle,
-  teacherName,
 }: LiveKitClassroomShellProps) {
   const router = useRouter();
+  const [credentials, setCredentials] = useState<RoomCredentials | null>(null);
+  const [connecting, setConnecting] = useState<boolean>(true);
+  const [errorMessage, setErrorMessage] = useState<string>('');
+  const [disconnectedNotice, setDisconnectedNotice] = useState<string>('');
 
-  // Role and Identity
-  const [role, setRole] = useState<'teacher' | 'student'>(initialRole);
-  const [tokenInfo, setTokenInfo] = useState<any>(null);
-  const [connectionStatus, setConnectionStatus] = useState<'connecting' | 'connected' | 'disconnected'>('connecting');
+  const connectToRoom = useCallback(async () => {
+    setConnecting(true);
+    setErrorMessage('');
+    setDisconnectedNotice('');
+    try {
+      const room = await endooraApi<RoomCredentials>('/live-classes/token/', {
+        method: 'POST',
+        json: { session_id: sessionId },
+      });
+      setCredentials(room);
+    } catch (error) {
+      if (error instanceof EndooraApiError && [401, 403, 404].includes(error.status)) {
+        setErrorMessage('برای ورود، با حساب عضو همین کلاس وارد شوید.');
+      } else if (error instanceof EndooraApiError && error.status === 503) {
+        setErrorMessage('سرویس کلاس زنده در سرور پیکربندی نشده است.');
+      } else {
+        setErrorMessage('ارتباط با سرویس کلاس برقرار نشد. لطفاً دوباره تلاش کنید.');
+      }
+      setCredentials(null);
+    } finally {
+      setConnecting(false);
+    }
+  }, [sessionId]);
 
-  // Media Controls
-  const [isMicMuted, setIsMicMuted] = useState<boolean>(role !== 'teacher');
+  useEffect(() => {
+    void connectToRoom();
+  }, [connectToRoom]);
+
+  if (connecting) {
+    return (
+      <main
+        dir="rtl"
+        style={{
+          minHeight: '100dvh',
+          display: 'grid',
+          placeItems: 'center',
+          backgroundColor: '#090d16',
+          color: '#f8fafc',
+          padding: '24px',
+        }}
+      >
+        <div style={{ textAlign: 'center', maxWidth: '28rem' }}>
+          <h1 style={{ fontSize: '1.25rem', marginBottom: '0.5rem' }}>{classTitle || 'کلاس آنلاین اندورا'}</h1>
+          <p style={{ color: '#94a3b8' }}>در حال دریافت مجوز امن و اتصال به کلاس زنده…</p>
+        </div>
+      </main>
+    );
+  }
+
+  if (!credentials) {
+    return (
+      <main
+        dir="rtl"
+        style={{
+          minHeight: '100dvh',
+          display: 'grid',
+          placeItems: 'center',
+          backgroundColor: '#090d16',
+          color: '#f8fafc',
+          padding: '24px',
+        }}
+      >
+        <div
+          style={{
+            maxWidth: '28rem',
+            width: '100%',
+            padding: '24px',
+            borderRadius: '14px',
+            backgroundColor: '#0f172a',
+            border: '1px solid #1e293b',
+            textAlign: 'center',
+          }}
+        >
+          <h1 style={{ fontSize: '1.25rem', marginTop: 0 }}>{classTitle || 'کلاس آنلاین اندورا'}</h1>
+          <p role="alert" style={{ color: '#fca5a5', lineHeight: 1.7 }}>
+            {errorMessage || disconnectedNotice || 'اتصال به اتاق کلاس برقرار نیست.'}
+          </p>
+          <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', marginTop: '16px' }}>
+            <button
+              type="button"
+              onClick={() => void connectToRoom()}
+              style={{
+                padding: '10px 18px',
+                borderRadius: '8px',
+                backgroundColor: '#4f46e5',
+                color: '#ffffff',
+                border: 'none',
+                cursor: 'pointer',
+                fontWeight: 700,
+              }}
+            >
+              تلاش مجدد برای اتصال
+            </button>
+            <button
+              type="button"
+              onClick={() => router.back()}
+              style={{
+                padding: '10px 18px',
+                borderRadius: '8px',
+                backgroundColor: '#1e293b',
+                color: '#e2e8f0',
+                border: '1px solid #334155',
+                cursor: 'pointer',
+              }}
+            >
+              بازگشت
+            </button>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
+  return (
+    <LiveKitRoom
+      token={credentials.token}
+      serverUrl={credentials.server_url}
+      connect={true}
+      audio={false}
+      video={false}
+      onError={() => {
+        setErrorMessage('ارتباط کلاس با خطا روبه‌رو شد. دسترسی دوربین/میکروفون و اتصال شبکه را بررسی کنید.');
+      }}
+      onDisconnected={() => {
+        setCredentials(null);
+        setDisconnectedNotice('اتصال به کلاس پایان یافت.');
+      }}
+    >
+      <RoomAudioRenderer />
+      <LiveKitStudioInner
+        sessionId={sessionId}
+        credentials={credentials}
+        classTitle={classTitle}
+      />
+    </LiveKitRoom>
+  );
+}
+
+function LiveKitStudioInner({
+  sessionId,
+  credentials,
+  classTitle,
+}: {
+  sessionId: string;
+  credentials: RoomCredentials;
+  classTitle?: string;
+}) {
+  const router = useRouter();
+  const role: 'teacher' | 'student' = credentials.is_teacher ? 'teacher' : 'student';
+  const myIdentity = credentials.identity;
+
+  const liveParticipants = useParticipants();
+  const {
+    localParticipant,
+    isMicrophoneEnabled,
+    isCameraEnabled,
+    isScreenShareEnabled,
+    lastMicrophoneError,
+    lastCameraError,
+  } = useLocalParticipant();
+  const videoTracks = useTracks([
+    { source: Track.Source.Camera, withPlaceholder: false },
+    { source: Track.Source.ScreenShare, withPlaceholder: false },
+  ]).filter(isTrackReference);
+
   const [hasMicPermission, setHasMicPermission] = useState<boolean>(role === 'teacher');
-  const [isTeacherSpeaking, setIsTeacherSpeaking] = useState<boolean>(true);
-
-  // Sidebar Tab
   const [activeSideTab, setActiveSideTab] = useState<'chat' | 'attendees' | 'quiz'>('chat');
   const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(true);
+  const [showPodium, setShowPodium] = useState<boolean>(true);
 
-  // Classroom Live State
-  const [participants, setParticipants] = useState<ParticipantInfo[]>([
-    {
-      id: 'teacher-1',
-      name: 'استاد علوی (دبیر ریاضی و فیزیک)',
-      email: 'teacher@endoora.ir',
-      role: 'teacher',
-      isSpeaking: true,
-      isMuted: false,
-      hasHandRaised: false,
-      connectedSeconds: 1800,
-      attendancePercentage: 100,
-    },
-    {
-      id: 'student-me',
-      name: 'شما (دانش‌آموز)',
-      email: 'learner@endoora.ir',
-      role: 'student',
-      isSpeaking: false,
-      isMuted: true,
-      hasHandRaised: false,
-      connectedSeconds: 1540,
-      attendancePercentage: 85,
-    },
-    {
-      id: 'student-2',
-      name: 'مهدی حسینی',
-      email: 'mehdi@endoora.ir',
-      role: 'student',
-      isSpeaking: false,
-      isMuted: true,
-      hasHandRaised: false,
-      connectedSeconds: 1620,
-      attendancePercentage: 90,
-    },
-    {
-      id: 'student-3',
-      name: 'فاطمه احمدی',
-      email: 'fatemeh@endoora.ir',
-      role: 'student',
-      isSpeaking: false,
-      isMuted: true,
-      hasHandRaised: true,
-      connectedSeconds: 1200,
-      attendancePercentage: 66,
-    },
-  ]);
-
-  // Quiz State
+  const [raisedHands, setRaisedHands] = useState<Set<string>>(() => new Set());
   const [activeQuiz, setActiveQuiz] = useState<ActiveQuizState | null>(null);
-
-  // Chat State
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    {
-      id: 'msg-1',
-      senderId: 'teacher-1',
-      senderName: 'استاد علوی',
-      senderRole: 'teacher',
-      text: 'سلام به همگی، به کلاس آنلاین خوش آمدید. لطفاً جزوه جلسه را روی تخته مشاهده کنید.',
-      timestamp: '۱۰:۰۲',
-    },
-    {
-      id: 'msg-2',
-      senderId: 'student-2',
-      senderName: 'مهدی حسینی',
-      senderRole: 'student',
-      text: 'سلام استاد، صدا و تصویر تخته کاملاً واضح و باکیفیت است.',
-      timestamp: '۱۰:۰۳',
-    },
-  ]);
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [isChatLocked, setIsChatLocked] = useState<boolean>(false);
+  const [incomingStroke, setIncomingStroke] = useState<unknown>(null);
 
-  // Whiteboard Real-time Sync Data
-  const [incomingStroke, setIncomingStroke] = useState<any>(null);
-
-  // End Session & Recap Modal
   const [showRecapModal, setShowRecapModal] = useState<boolean>(false);
   const [attendanceRecords, setAttendanceRecords] = useState<AttendanceRow[]>([]);
   const [aiRecapData, setAiRecapData] = useState<AiRecapData | null>(null);
   const [whiteboardPdfUrl, setWhiteboardPdfUrl] = useState<string | null>(null);
+  const [studioNotice, setStudioNotice] = useState<string>('');
+  const joinedAtMapRef = useRef<Map<string, number>>(new Map());
 
-  // Hand-raising state for current user
-  const [myHandRaised, setMyHandRaised] = useState<boolean>(false);
-  const [showPodium, setShowPodium] = useState<boolean>(true);
+  const myHandRaised = raisedHands.has(myIdentity);
 
-  // 1. Fetch Room Token from Django API
-  useEffect(() => {
-    async function fetchToken() {
+  const participants: ParticipantInfo[] = useMemo(() => {
+    const now = Date.now();
+    return liveParticipants.map((p) => {
+      if (!joinedAtMapRef.current.has(p.identity)) {
+        joinedAtMapRef.current.set(p.identity, now);
+      }
+      const joinedAt = joinedAtMapRef.current.get(p.identity) || now;
+      const meta = parseParticipantMeta(p.metadata);
+      const pRole: 'teacher' | 'student' = meta.role === 'teacher' ? 'teacher' : 'student';
+      return {
+        id: p.identity,
+        name: p.name || meta.name || p.identity,
+        email: meta.email || '',
+        role: pRole,
+        isSpeaking: p.isSpeaking,
+        isMuted: !p.isMicrophoneEnabled,
+        hasHandRaised: raisedHands.has(p.identity),
+        connectedSeconds: Math.max(0, Math.round((now - joinedAt) / 1000)),
+        attendancePercentage: 100,
+      };
+    });
+  }, [liveParticipants, raisedHands]);
+
+  const handleIncomingSignal = useCallback(
+    (msg: { payload: Uint8Array }) => {
       try {
-        const res = await fetch('/api/live-classes/token/', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ session_id: sessionId, role }),
-        });
-        if (res.ok) {
-          const data = await res.json();
-          setTokenInfo(data);
-          setConnectionStatus('connected');
-        } else {
-          setConnectionStatus('connected'); // Fallback demo mode
+        const text = new TextDecoder().decode(msg.payload);
+        const payload = JSON.parse(text) as ClassroomSignalPayload;
+        switch (payload.type) {
+          case 'whiteboard':
+            setIncomingStroke(payload.data);
+            break;
+          case 'chat':
+            setMessages((prev) =>
+              prev.some((m) => m.id === payload.message.id) ? prev : [...prev, payload.message]
+            );
+            break;
+          case 'chat_lock':
+            setIsChatLocked(payload.locked);
+            break;
+          case 'hand_raise':
+            setRaisedHands((prev) => {
+              const next = new Set(prev);
+              if (payload.raised) next.add(payload.identity);
+              else next.delete(payload.identity);
+              return next;
+            });
+            break;
+          case 'mic_grant':
+            if (payload.targetIdentity === myIdentity) {
+              setHasMicPermission(true);
+              setRaisedHands((prev) => {
+                const next = new Set(prev);
+                next.delete(myIdentity);
+                return next;
+              });
+              setStudioNotice('دبیر دسترسی میکروفون شما را فعال کرد.');
+            }
+            break;
+          case 'mic_mute':
+            if (payload.targetIdentity === myIdentity) {
+              setHasMicPermission(false);
+              void localParticipant.setMicrophoneEnabled(false);
+              setStudioNotice('میکروفون شما توسط دبیر غیرفعال شد.');
+            }
+            break;
+          case 'quiz_launched':
+          case 'quiz_published':
+            setActiveQuiz(payload.quiz);
+            break;
         }
       } catch {
-        setConnectionStatus('connected');
+        // Ignore malformed non-JSON DataChannel packets
       }
-    }
-    fetchToken();
-  }, [sessionId, role]);
+    },
+    [localParticipant, myIdentity]
+  );
 
-  // 2. Attendance Heartbeat Ping (Tracks active seconds for 70% threshold)
-  useEffect(() => {
-    const heartbeatInterval = setInterval(async () => {
+  const { send: sendDataPacket } = useDataChannel('endoora-studio', handleIncomingSignal);
+
+  const publishSignal = useCallback(
+    async (payload: ClassroomSignalPayload) => {
       try {
-        await fetch('/api/live-classes/webhooks/livekit/', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            event: 'participant_joined',
-            room: { name: sessionId },
-            participant: { identity: tokenInfo?.identity || 'student-me' },
-          }),
-        });
-      } catch {
-        // silent ping
+        const encoded = new TextEncoder().encode(JSON.stringify(payload));
+        await sendDataPacket(encoded, { reliable: true });
+      } catch (err) {
+        console.error('DataChannel publish failed:', err);
       }
-    }, 30000); // every 30 seconds
+    },
+    [sendDataPacket]
+  );
 
-    return () => clearInterval(heartbeatInterval);
-  }, [sessionId, tokenInfo]);
-
-  // DataChannel Broadcast Simulation / Emitter
-  const handleSendStroke = (strokeData: any) => {
-    // In real LiveKit, localParticipant.publishData(JSON.stringify(strokeData))
-    // Here we support both local and remote peers
+  const handleToggleMic = async () => {
+    if (!hasMicPermission && role !== 'teacher') return;
+    setStudioNotice('');
+    try {
+      await localParticipant.setMicrophoneEnabled(!isMicrophoneEnabled);
+    } catch {
+      setStudioNotice('دسترسی به میکروفون توسط مرورگر مسدود شده است.');
+    }
   };
 
-  // Launch Quiz (Teacher)
+  const handleToggleCamera = async () => {
+    setStudioNotice('');
+    try {
+      await localParticipant.setCameraEnabled(!isCameraEnabled);
+    } catch {
+      setStudioNotice('دسترسی به دوربین توسط مرورگر مسدود شده است.');
+    }
+  };
+
+  const handleToggleScreenShare = async () => {
+    setStudioNotice('');
+    try {
+      await localParticipant.setScreenShareEnabled(!isScreenShareEnabled);
+    } catch {
+      setStudioNotice('اشتراک‌گذاری صفحه لغو یا مسدود شد.');
+    }
+  };
+
+  const handleSendStroke = (strokeData: unknown) => {
+    void publishSignal({ type: 'whiteboard', data: strokeData });
+  };
+
   const handleLaunchQuiz = async (quizData: {
     prompt: string;
     options: string[];
@@ -190,215 +384,198 @@ function ClassroomPreview({
     duration_seconds: number;
   }) => {
     try {
-      const res = await fetch('/api/live-classes/quizzes/launch/', {
+      const data = await endooraApi<{
+        quiz_id: string;
+        prompt: string;
+        options: string[];
+        correct_option_index: number | null;
+        duration_seconds: number;
+      }>('/live-classes/quizzes/launch/', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+        json: {
           session_id: sessionId,
-          prompt: quizData.prompt,
-          options: quizData.options,
-          correct_option_index: quizData.correct_option_index,
-          duration_seconds: quizData.duration_seconds,
-        }),
+          ...quizData,
+        },
       });
-
-      if (res.ok) {
-        const data = await res.json();
-        const newQuiz: ActiveQuizState = {
-          quiz_id: data.quiz_id,
-          prompt: data.prompt,
-          options: data.options,
-          correct_option_index: data.correct_option_index,
-          duration_seconds: data.duration_seconds,
-          is_active: true,
-          is_results_published: false,
-          total_responses: 0,
-          distribution: data.options.map((opt: string, i: number) => ({
-            index: i,
-            label: opt,
-            count: 0,
-            percentage: 0,
-          })),
-        };
-        setActiveQuiz(newQuiz);
-      }
+      const newQuiz: ActiveQuizState = {
+        quiz_id: data.quiz_id,
+        prompt: data.prompt,
+        options: data.options,
+        correct_option_index: data.correct_option_index,
+        duration_seconds: data.duration_seconds,
+        is_active: true,
+        is_results_published: false,
+        total_responses: 0,
+        distribution: data.options.map((opt, i) => ({
+          index: i,
+          label: opt,
+          count: 0,
+          percentage: 0,
+        })),
+      };
+      setActiveQuiz(newQuiz);
+      await publishSignal({ type: 'quiz_launched', quiz: newQuiz });
     } catch (err) {
-      console.error('Launch failed:', err);
+      console.error('Launch quiz failed:', err);
+      setStudioNotice('راه‌اندازی کوئیز با خطا مواجه شد.');
     }
   };
 
-  // Publish Quiz Results (Teacher)
   const handlePublishResults = async (quizId: string) => {
     try {
-      const res = await fetch(`/api/live-classes/quizzes/${quizId}/publish/`, {
+      const data = await endooraApi<ActiveQuizState>(`/live-classes/quizzes/${quizId}/publish/`, {
         method: 'POST',
+        json: {},
       });
-      if (res.ok) {
-        const data = await res.json();
-        setActiveQuiz(data);
-      }
+      setActiveQuiz(data);
+      await publishSignal({ type: 'quiz_published', quiz: data });
     } catch (err) {
-      console.error('Publish failed:', err);
+      console.error('Publish results failed:', err);
+      setStudioNotice('انتشار نتایج کوئیز انجام نشد.');
     }
   };
 
-  // Submit Answer (Student)
   const handleSubmitAnswer = async (quizId: string, optionIndex: number) => {
     try {
-      await fetch(`/api/live-classes/quizzes/${quizId}/respond/`, {
+      await endooraApi(`/live-classes/quizzes/${quizId}/respond/`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+        json: {
           selected_option_index: optionIndex,
-          time_to_respond_seconds: 4.5,
-        }),
+          time_to_respond_seconds: 0,
+        },
       });
-
-      // Fetch updated distribution
-      const res = await fetch(`/api/live-classes/quizzes/${quizId}/analytics/`);
-      if (res.ok) {
-        const updated = await res.json();
+      if (activeQuiz?.is_results_published) {
+        const updated = await endooraApi<ActiveQuizState>(`/live-classes/quizzes/${quizId}/analytics/`);
         setActiveQuiz(updated);
       }
     } catch (err) {
       console.error('Submit answer failed:', err);
+      setStudioNotice('ثبت پاسخ کوئیز انجام نشد.');
     }
   };
 
-  // Toggle Hand Raising (Student)
   const handleToggleRaiseHand = () => {
-    const nextState = !myHandRaised;
-    setMyHandRaised(nextState);
-    setParticipants((prev) =>
-      prev.map((p) =>
-        p.id === 'student-me'
-          ? { ...p, hasHandRaised: nextState, handRaisedAt: nextState ? Date.now() : undefined }
-          : p
-      )
-    );
+    const nextRaised = !myHandRaised;
+    setRaisedHands((prev) => {
+      const next = new Set(prev);
+      if (nextRaised) next.add(myIdentity);
+      else next.delete(myIdentity);
+      return next;
+    });
+    void publishSignal({ type: 'hand_raise', identity: myIdentity, raised: nextRaised });
   };
 
-  // Grant Mic (Teacher)
   const handleGrantMic = (studentId: string) => {
-    setParticipants((prev) =>
-      prev.map((p) =>
-        p.id === studentId ? { ...p, isMuted: false, hasHandRaised: false } : p
-      )
-    );
-    if (studentId === 'student-me') {
-      setHasMicPermission(true);
-      setIsMicMuted(false);
-    }
+    setRaisedHands((prev) => {
+      const next = new Set(prev);
+      next.delete(studentId);
+      return next;
+    });
+    void publishSignal({ type: 'mic_grant', targetIdentity: studentId });
   };
 
-  // Mute Student (Teacher)
   const handleMuteStudent = (studentId: string) => {
-    setParticipants((prev) =>
-      prev.map((p) => (p.id === studentId ? { ...p, isMuted: true } : p))
-    );
-    if (studentId === 'student-me') {
-      setIsMicMuted(true);
-    }
+    void publishSignal({ type: 'mic_mute', targetIdentity: studentId });
   };
 
-  // Lower Hand (Teacher)
   const handleLowerHand = (studentId: string) => {
-    setParticipants((prev) =>
-      prev.map((p) => (p.id === studentId ? { ...p, hasHandRaised: false } : p))
-    );
+    setRaisedHands((prev) => {
+      const next = new Set(prev);
+      next.delete(studentId);
+      return next;
+    });
+    void publishSignal({ type: 'hand_raise', identity: studentId, raised: false });
   };
 
-  // Send Chat Message
   const handleSendMessage = (text: string) => {
     const now = new Date();
     const timeStr = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
     const newMsg: ChatMessage = {
-      id: `msg-${Date.now()}`,
-      senderId: role === 'teacher' ? 'teacher-1' : 'student-me',
-      senderName: role === 'teacher' ? 'استاد علوی' : 'شما',
+      id: `msg-${Date.now()}-${myIdentity}`,
+      senderId: myIdentity,
+      senderName: credentials.display_name || (role === 'teacher' ? 'استاد' : 'زبان‌آموز'),
       senderRole: role,
       text,
       timestamp: timeStr,
     };
     setMessages((prev) => [...prev, newMsg]);
+    void publishSignal({ type: 'chat', message: newMsg });
   };
 
-  // Toggle Chat Lock (Teacher)
   const handleToggleChatLock = () => {
-    setIsChatLocked((prev) => !prev);
+    const nextLocked = !isChatLocked;
+    setIsChatLocked(nextLocked);
+    void publishSignal({ type: 'chat_lock', locked: nextLocked });
   };
 
-  // End Session Action
   const handleEndSession = async () => {
     try {
-      // 1. Finalize Attendance
-      const attRes = await fetch(`/api/live-classes/${sessionId}/attendance/`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'finalize', duration_minutes: 60 }),
-      });
-      if (attRes.ok) {
-        const data = await attRes.json();
-        setAttendanceRecords(data.attendance || []);
-      }
-
-      // 2. Fetch AI Recap if available
-      const recapRes = await fetch(`/api/live-classes/${sessionId}/recap/`);
-      if (recapRes.ok) {
-        const recapData = await recapRes.json();
-        setAiRecapData(recapData);
-      }
-
-      // 3. Fetch Whiteboard PDF if uploaded
-      const pdfRes = await fetch(`/api/live-classes/${sessionId}/whiteboard-pdf/`);
-      if (pdfRes.ok) {
-        const pdfData = await pdfRes.json();
-        setWhiteboardPdfUrl(pdfData.pdf_url);
-      }
-    } catch (err) {
-      console.error('End session error:', err);
+      const attData =
+        role === 'teacher'
+          ? await endooraApi<{ attendance?: AttendanceRow[] }>(`/live-classes/${sessionId}/attendance/`, {
+              method: 'POST',
+              json: { action: 'finalize', duration_minutes: 60 },
+            })
+          : await endooraApi<{ attendance?: AttendanceRow[] }>(`/live-classes/${sessionId}/attendance/`);
+      setAttendanceRecords(attData.attendance || []);
+    } catch {
+      // Attendance may not exist yet for newly started rooms
     }
+
+    try {
+      const recapData = await endooraApi<AiRecapData>(`/live-classes/${sessionId}/recap/`);
+      setAiRecapData(recapData);
+    } catch {
+      // Optional before recap generation
+    }
+
+    try {
+      const pdfData = await endooraApi<{ pdf_url?: string }>(`/live-classes/${sessionId}/whiteboard-pdf/`);
+      setWhiteboardPdfUrl(pdfData.pdf_url || null);
+    } catch {
+      setWhiteboardPdfUrl(null);
+    }
+
     setShowRecapModal(true);
   };
 
-  // Generate Gemini AI Recap
   const handleGenerateAiRecap = async () => {
     try {
-      const res = await fetch(`/api/live-classes/${sessionId}/recap/`, {
+      const chatSummary = messages
+        .slice(-25)
+        .map((m) => `${m.senderName}: ${m.text}`)
+        .join('\n');
+      const data = await endooraApi<AiRecapData>(`/live-classes/${sessionId}/recap/`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+        json: {
           session_id: sessionId,
-          topics_covered: 'مکانیک کلاسیک، قوانین نیوتون، معادلات حرکت، حل تست‌های پرتکرار نهایی',
-          whiteboard_text: 'F = m*a, v = v0 + a*t, K = 0.5*m*v^2',
-          teacher_notes: 'دانش‌آموزان روی تبدیل واحدهای فیزیک و جهت بردارها در کوییزها دقت بیشتری داشته باشند.',
-        }),
+          topics_covered: classTitle || `Live Class ${sessionId}`,
+          whiteboard_text: '',
+          teacher_notes: '',
+          chat_logs: chatSummary,
+        },
       });
-      if (res.ok) {
-        const data = await res.json();
-        setAiRecapData(data);
-      }
+      setAiRecapData(data);
     } catch (err) {
       console.error('AI recap generation error:', err);
+      setStudioNotice('تولید خلاصه جلسه با خطا مواجه شد.');
     }
   };
 
-  // Override Attendance (Teacher)
   const handleOverrideAttendance = async (studentId: string, newStatus: string, reason: string) => {
     try {
-      await fetch(`/api/live-classes/${sessionId}/attendance/`, {
+      await endooraApi(`/live-classes/${sessionId}/attendance/`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+        json: {
           action: 'override',
           student_id: studentId,
           status: newStatus,
           reason,
-        }),
+        },
       });
       setAttendanceRecords((prev) =>
         prev.map((r) =>
-          r.student_id === studentId ? { ...r, status: newStatus as any, teacher_override: true } : r
+          r.student_id === studentId ? { ...r, status: newStatus as AttendanceRow['status'], teacher_override: true } : r
         )
       );
     } catch (err) {
@@ -407,8 +584,13 @@ function ClassroomPreview({
   };
 
   const handleExit = () => {
-    router.push('/teacher/classes');
+    router.push(role === 'teacher' ? '/teacher/classes' : '/dashboard/classes');
   };
+
+  const activeErrorText =
+    studioNotice ||
+    (lastMicrophoneError ? 'خطا در دسترسی میکروفون مرورگر.' : '') ||
+    (lastCameraError ? 'خطا در دسترسی دوربین مرورگر.' : '');
 
   return (
     <div
@@ -435,10 +617,11 @@ function ClassroomPreview({
           justifyContent: 'space-between',
           padding: '0 20px',
           zIndex: 40,
+          gap: '12px',
+          flexWrap: 'wrap',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-          {/* Logo / Badge */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <span style={{ fontSize: '1.4rem' }}>🎓</span>
             <span style={{ fontWeight: 800, fontSize: '1.1rem', color: '#ffffff' }}>کلاس آنلاین اندورا</span>
@@ -446,10 +629,9 @@ function ClassroomPreview({
 
           <div style={{ width: '1px', height: '24px', backgroundColor: '#334155' }} />
 
-          {/* Session Title & Intranet Badge */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
             <span style={{ fontSize: '0.9rem', fontWeight: 600, color: '#e2e8f0' }}>
-              {classTitle || `جلسه آنلاین کلاس (اتاق ${sessionId})`}
+              {classTitle || `جلسه آنلاین کلاس (${sessionId})`}
             </span>
             <span
               style={{
@@ -466,14 +648,12 @@ function ClassroomPreview({
               }}
             >
               <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#22c55e' }} />
-              شبکه ملی اطلاعات (ترافیک نیم‌بها)
+              {participants.length} حاضر آنلاین
             </span>
           </div>
         </div>
 
-        {/* Center / Right Control Actions */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          {/* Toggle Video Podium Button */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
           <button
             type="button"
             onClick={() => setShowPodium(!showPodium)}
@@ -485,58 +665,64 @@ function ClassroomPreview({
               border: '1px solid #4f46e5',
               cursor: 'pointer',
               fontSize: '0.85rem',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
             }}
-            title="نمایش یا پنهان‌سازی کادر تصویر و وب‌کم"
           >
-            <span>📹</span>
-            <span>{showPodium ? 'پودیوم تصویر' : 'نمایش تصویر'}</span>
+            📹 {showPodium ? 'پودیوم تصویر' : 'نمایش تصویر'}
           </button>
 
-          {/* Microphone toggle */}
           <button
             type="button"
             disabled={!hasMicPermission && role !== 'teacher'}
-            onClick={() => setIsMicMuted(!isMicMuted)}
+            onClick={() => void handleToggleMic()}
             title={!hasMicPermission && role !== 'teacher' ? 'میکروفون توسط دبیر غیرفعال است (دست بلند کنید)' : 'قطع/وصل میکروفون'}
             style={{
-              padding: '6px 14px',
+              padding: '6px 12px',
               borderRadius: '8px',
-              backgroundColor: isMicMuted ? '#ef4444' : '#10b981',
+              backgroundColor: !isMicrophoneEnabled ? '#ef4444' : '#10b981',
               color: '#ffffff',
               border: 'none',
               cursor: !hasMicPermission && role !== 'teacher' ? 'not-allowed' : 'pointer',
               fontWeight: 600,
               fontSize: '0.85rem',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
             }}
           >
-            <span>{isMicMuted ? '🔇' : '🎙️'}</span>
-            <span>{isMicMuted ? 'میکروفون قطع' : 'میکروفون فعال'}</span>
+            {isMicrophoneEnabled ? '🎙️ میکروفون فعال' : '🔇 میکروفون قطع'}
           </button>
 
-          {/* Role switcher for quick verification */}
           <button
             type="button"
-            onClick={() => setRole(role === 'teacher' ? 'student' : 'teacher')}
+            onClick={() => void handleToggleCamera()}
             style={{
               padding: '6px 12px',
               borderRadius: '8px',
-              backgroundColor: '#334155',
-              color: '#cbd5e1',
+              backgroundColor: isCameraEnabled ? '#0284c7' : '#334155',
+              color: '#ffffff',
               border: 'none',
               cursor: 'pointer',
-              fontSize: '0.8rem',
+              fontSize: '0.85rem',
             }}
           >
-            تغییر نما: {role === 'teacher' ? 'دبیر 👨‍🏫' : 'دانش‌آموز 🎒'}
+            {isCameraEnabled ? '📷 دوربین روشن' : '📷 دوربین خاموش'}
           </button>
 
-          {/* Toggle Sidebar Button */}
+          {role === 'teacher' && (
+            <button
+              type="button"
+              onClick={() => void handleToggleScreenShare()}
+              style={{
+                padding: '6px 12px',
+                borderRadius: '8px',
+                backgroundColor: isScreenShareEnabled ? '#7c3aed' : '#1e293b',
+                color: '#ffffff',
+                border: '1px solid #334155',
+                cursor: 'pointer',
+                fontSize: '0.85rem',
+              }}
+            >
+              🖥️ {isScreenShareEnabled ? 'توقف اشتراک' : 'اشتراک صفحه'}
+            </button>
+          )}
+
           <button
             type="button"
             onClick={() => setIsSidebarOpen(!isSidebarOpen)}
@@ -550,46 +736,26 @@ function ClassroomPreview({
               fontSize: '0.85rem',
             }}
           >
-            {isSidebarOpen ? 'پنهان‌سازی پنل جانبی ◀' : 'نمایش پنل جانبی ▶'}
+            {isSidebarOpen ? 'پنهان‌سازی پنل ◀' : 'نمایش پنل ▶'}
           </button>
 
-          {/* End Session Button (for Teacher) */}
-          {role === 'teacher' ? (
-            <button
-              type="button"
-              onClick={handleEndSession}
-              style={{
-                padding: '6px 16px',
-                borderRadius: '8px',
-                backgroundColor: '#dc2626',
-                color: '#ffffff',
-                border: 'none',
-                cursor: 'pointer',
-                fontWeight: 700,
-                fontSize: '0.85rem',
-              }}
-            >
-              🏁 پایان جلسه و ثبت خودکار
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={handleEndSession}
-              style={{
-                padding: '6px 14px',
-                borderRadius: '8px',
-                backgroundColor: '#334155',
-                color: '#ffffff',
-                border: 'none',
-                cursor: 'pointer',
-                fontSize: '0.85rem',
-              }}
-            >
-              مشاهده خلاصه و جزوه
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={() => void handleEndSession()}
+            style={{
+              padding: '6px 14px',
+              borderRadius: '8px',
+              backgroundColor: role === 'teacher' ? '#dc2626' : '#334155',
+              color: '#ffffff',
+              border: 'none',
+              cursor: 'pointer',
+              fontWeight: 700,
+              fontSize: '0.85rem',
+            }}
+          >
+            {role === 'teacher' ? '🏁 پایان جلسه و حضورغیاب' : 'خلاصه و جزوه'}
+          </button>
 
-          {/* Exit Button */}
           <button
             type="button"
             onClick={handleExit}
@@ -601,21 +767,30 @@ function ClassroomPreview({
               border: '1px solid #7f1d1d',
               cursor: 'pointer',
               fontSize: '0.85rem',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '4px',
             }}
-            title="خروج و بازگشت به کلاس‌های من"
           >
-            <span>🚪</span>
-            <span>خروج</span>
+            🚪 خروج
           </button>
         </div>
       </header>
 
+      {activeErrorText && (
+        <div
+          role="status"
+          style={{
+            padding: '8px 20px',
+            backgroundColor: '#1e293b',
+            color: '#fbbf24',
+            fontSize: '0.85rem',
+            borderBottom: '1px solid #334155',
+          }}
+        >
+          {activeErrorText}
+        </div>
+      )}
+
       {/* Main Classroom Body */}
       <div style={{ flex: 1, display: 'flex', overflow: 'hidden' }}>
-        {/* Left Side: Interactive Educational Whiteboard */}
         <div style={{ flex: 1, height: '100%', position: 'relative' }}>
           <InteractiveEducationalWhiteboard
             sessionId={sessionId}
@@ -624,7 +799,6 @@ function ClassroomPreview({
             incomingStrokeData={incomingStroke}
           />
 
-          {/* Floating Teacher Video Podium & Screen Share */}
           {showPodium && (
             <div
               style={{
@@ -632,23 +806,59 @@ function ClassroomPreview({
                 top: '16px',
                 left: '16px',
                 zIndex: 25,
-                width: '320px',
+                width: '300px',
                 maxWidth: 'calc(100% - 32px)',
                 boxShadow: '0 8px 30px rgba(0, 0, 0, 0.45)',
                 borderRadius: '12px',
                 overflow: 'hidden',
+                backgroundColor: '#0f172a',
+                border: '1px solid #1e293b',
+                padding: '10px',
+                display: 'grid',
+                gap: '8px',
               }}
             >
-              <StudioVideoStage
-                teacherName={teacherName || 'استاد کلاس'}
-                learnerName="زبان‌آموزان"
-                role={role === 'teacher' ? 'teacher' : 'learner'}
-              />
+              {videoTracks.length === 0 ? (
+                <div style={{ padding: '16px 8px', textAlign: 'center', color: '#94a3b8', fontSize: '0.82rem' }}>
+                  دوربین یا اشتراک صفحه فعالی در اتاق وجود ندارد.
+                </div>
+              ) : (
+                videoTracks.map((trackRef) => (
+                  <div
+                    key={`${trackRef.participant.identity}-${trackRef.source}`}
+                    style={{
+                      position: 'relative',
+                      borderRadius: '8px',
+                      overflow: 'hidden',
+                      backgroundColor: '#020617',
+                      aspectRatio: '16 / 9',
+                    }}
+                  >
+                    <VideoTrack
+                      trackRef={trackRef}
+                      style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                    />
+                    <span
+                      style={{
+                        position: 'absolute',
+                        bottom: '6px',
+                        right: '8px',
+                        padding: '2px 8px',
+                        borderRadius: '6px',
+                        backgroundColor: 'rgba(15, 23, 42, 0.8)',
+                        color: '#f8fafc',
+                        fontSize: '0.75rem',
+                      }}
+                    >
+                      {trackRef.participant.name || trackRef.participant.identity}
+                    </span>
+                  </div>
+                ))
+              )}
             </div>
           )}
         </div>
 
-        {/* Right Side: Collapsible Control Panels (Chat, Attendees, Quiz) */}
         {isSidebarOpen && (
           <aside
             style={{
@@ -660,14 +870,7 @@ function ClassroomPreview({
               zIndex: 30,
             }}
           >
-            {/* Sidebar Tabs */}
-            <div
-              style={{
-                display: 'flex',
-                borderBottom: '1px solid #1e293b',
-                backgroundColor: '#090d16',
-              }}
-            >
+            <div style={{ display: 'flex', borderBottom: '1px solid #1e293b', backgroundColor: '#090d16' }}>
               <button
                 type="button"
                 onClick={() => setActiveSideTab('chat')}
@@ -702,7 +905,7 @@ function ClassroomPreview({
                   position: 'relative',
                 }}
               >
-                👥 حاضرین و نوبت
+                👥 حاضرین ({participants.length})
                 {participants.some((p) => p.hasHandRaised) && (
                   <span
                     style={{
@@ -734,17 +937,16 @@ function ClassroomPreview({
                     cursor: 'pointer',
                   }}
                 >
-                  🚀 سکوی کوییز
+                  🚀 سکوی کوئیز
                 </button>
               )}
             </div>
 
-            {/* Sidebar Tab Content */}
             <div style={{ flex: 1, padding: '16px', overflowY: 'auto' }}>
               {activeSideTab === 'chat' && (
                 <ClassroomChatPanel
                   messages={messages}
-                  currentUserId={role === 'teacher' ? 'teacher-1' : 'student-me'}
+                  currentUserId={myIdentity}
                   isTeacher={role === 'teacher'}
                   isChatLocked={isChatLocked}
                   onSendMessage={handleSendMessage}
@@ -755,7 +957,7 @@ function ClassroomPreview({
               {activeSideTab === 'attendees' && (
                 <ClassroomAttendeesPanel
                   participants={participants}
-                  currentUserId={role === 'teacher' ? 'teacher-1' : 'student-me'}
+                  currentUserId={myIdentity}
                   isTeacher={role === 'teacher'}
                   myHandRaised={myHandRaised}
                   onToggleRaiseHand={handleToggleRaiseHand}
@@ -778,15 +980,10 @@ function ClassroomPreview({
         )}
       </div>
 
-      {/* Student Quiz Overlay Modal (Fires automatically for student when teacher launches quiz) */}
       {role === 'student' && activeQuiz && activeQuiz.is_active && (
-        <StudentQuizOverlay
-          quiz={activeQuiz}
-          onSubmitAnswer={handleSubmitAnswer}
-        />
+        <StudentQuizOverlay quiz={activeQuiz} onSubmitAnswer={handleSubmitAnswer} />
       )}
 
-      {/* End Session Summary & Gemini AI Recap Modal */}
       <SessionRecapModal
         isOpen={showRecapModal}
         sessionId={sessionId}

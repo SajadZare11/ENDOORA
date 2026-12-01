@@ -1254,7 +1254,7 @@ export function SiteBuilderStudio() {
                 <textarea
                   className={styles.formTextarea}
                   style={{ fontFamily: "monospace", fontSize: "0.82rem", minHeight: "120px", direction: "ltr" }}
-                  placeholder="<!-- <script src='https://www.googletagmanager.com/...'></script> -->"
+                  placeholder="<!-- <script src='https://analytics.endoora.ir/tracker.js'></script> -->"
                   value={themeConfig.headScriptsCode}
                   onChange={(e) => setThemeConfig({ ...themeConfig, headScriptsCode: e.target.value })}
                 />

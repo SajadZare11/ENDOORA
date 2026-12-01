@@ -35,7 +35,7 @@ export function BroadcastNotificationsConsole() {
   const [selectedPriority, setSelectedPriority] = useState<BroadcastPriority>("normal");
   const [selectedSegment, setSelectedSegment] = useState<AudienceSegmentKey>("all_users");
   const [scheduledFor, setScheduledFor] = useState("");
-  const [adminPhone, setAdminPhone] = useState("09121234567");
+  const [adminPhone, setAdminPhone] = useState("");
 
   const showToast = (message: string, type: "success" | "error" = "success") => {
     setToast({ message, type });

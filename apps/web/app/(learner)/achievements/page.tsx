@@ -4,6 +4,7 @@ import { Button, Input, Table } from "@endoora/ui";
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { endooraWithCsrf } from "@/lib/endoora-api";
 import { useLearnerHome } from "../../../components/learner/LearnerShell";
 import styles from "./achievements.module.css";
 
@@ -240,7 +241,7 @@ export default function AchievementsPage() {
   // Action: Enroll in 7-day sprint
   async function handleEnrollSprint() {
     try {
-      const res = await fetch("/api/gamification/challenges/enroll-sprint/", { method: "POST" });
+      const res = await endooraWithCsrf("/api/gamification/challenges/enroll-sprint/", { method: "POST" });
       if (res.ok) {
         setStatusMessage(isFa ? "ثبت‌نام ماراتن ۷ روزه با موفقیت انجام شد!" : "Enrolled in 7-Day Sprint successfully!");
         const refresh = await fetch("/api/gamification/challenges/");
@@ -257,7 +258,7 @@ export default function AchievementsPage() {
   // Action: Join club
   async function handleJoinClub(slug: string) {
     try {
-      const res = await fetch("/api/gamification/clubs/join/", {
+      const res = await endooraWithCsrf("/api/gamification/clubs/join/", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ club_slug: slug }),
@@ -281,7 +282,7 @@ export default function AchievementsPage() {
   // Action: Leave club
   async function handleLeaveClub(slug: string) {
     try {
-      const res = await fetch("/api/gamification/clubs/leave/", {
+      const res = await endooraWithCsrf("/api/gamification/clubs/leave/", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ club_slug: slug }),
@@ -302,7 +303,7 @@ export default function AchievementsPage() {
   // Action: Save privacy
   async function handleSavePrivacy() {
     try {
-      const res = await fetch("/api/gamification/leaderboard/privacy/", {
+      const res = await endooraWithCsrf("/api/gamification/leaderboard/privacy/", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(privacy),

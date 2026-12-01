@@ -36,7 +36,7 @@ async function parseResponse(response: Response): Promise<unknown> {
   return response.text();
 }
 
-async function getCsrfToken(): Promise<string> {
+export async function fetchCsrfToken(): Promise<string> {
   const response = await fetch("/backend/api/auth/csrf/", {
     method: "GET",
     credentials: "include",
@@ -59,6 +59,33 @@ function isMutatingMethod(method: string): boolean {
   return !["GET", "HEAD", "OPTIONS"].includes(method);
 }
 
+/**
+ * Wrapper around native fetch() for same-origin routes (including Next.js /api/admin/*
+ * and direct /api/* calls) that ensures credentials and X-CSRFToken are included
+ * on all mutating requests.
+ */
+export async function endooraWithCsrf(
+  input: RequestInfo | URL,
+  options: RequestInit = {},
+): Promise<Response> {
+  const method = (options.method ?? "GET").toUpperCase();
+  const headers = new Headers(options.headers);
+  if (!headers.has("Accept")) {
+    headers.set("Accept", "application/json");
+  }
+  if (isMutatingMethod(method) && !headers.has("X-CSRFToken")) {
+    const csrfToken = await fetchCsrfToken();
+    headers.set("X-CSRFToken", csrfToken);
+  }
+  return fetch(input, {
+    ...options,
+    method,
+    headers,
+    credentials: "include",
+    cache: options.cache ?? "no-store",
+  });
+}
+
 export async function endooraFetch(
   path: string,
   options: ApiRequestOptions = {},
@@ -76,7 +103,7 @@ export async function endooraFetch(
   }
 
   if (isMutatingMethod(method)) {
-    const csrfToken = await getCsrfToken();
+    const csrfToken = await fetchCsrfToken();
     headers.set("X-CSRFToken", csrfToken);
   }
 
@@ -223,6 +250,13 @@ export function apiErrorMessages(
       ? "درخواست انجام نشد. اطلاعات واردشده را بررسی کنید."
       : "The request could not be completed. Check the information you entered.",
   ];
+}
+
+export function getErrorMessage(
+  error: unknown,
+  locale: EndooraLocale = "fa",
+): string {
+  return apiErrorMessages(error, locale)[0];
 }
 
 export async function persistPreferredLocale(

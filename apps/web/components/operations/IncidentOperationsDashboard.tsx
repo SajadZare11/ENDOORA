@@ -11,10 +11,6 @@ import {
   fetchRunbooks,
   IncidentRecord,
   LaunchGateScorecard,
-  MOCK_INCIDENTS,
-  MOCK_LAUNCH_GATE,
-  MOCK_RESTORE_LOGS,
-  MOCK_RUNBOOKS,
   RestoreVerificationRecord,
   RunbookDefinition,
   StepExecutionResult,
@@ -45,11 +41,12 @@ const OPERATIONS_TABS = [
 ];
 
 export function IncidentOperationsDashboard() {
-  const [launchGate, setLaunchGate] = useState<LaunchGateScorecard>(MOCK_LAUNCH_GATE);
-  const [incidents, setIncidents] = useState<IncidentRecord[]>(MOCK_INCIDENTS);
-  const [runbooks, setRunbooks] = useState<RunbookDefinition[]>(MOCK_RUNBOOKS);
-  const [restoreLogs, setRestoreLogs] = useState<RestoreVerificationRecord[]>(MOCK_RESTORE_LOGS);
+  const [launchGate, setLaunchGate] = useState<LaunchGateScorecard | null>(null);
+  const [incidents, setIncidents] = useState<IncidentRecord[]>([]);
+  const [runbooks, setRunbooks] = useState<RunbookDefinition[]>([]);
+  const [restoreLogs, setRestoreLogs] = useState<RestoreVerificationRecord[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
 
   const [filterSeverity, setFilterSeverity] = useState<string>("all");
@@ -74,15 +71,24 @@ export function IncidentOperationsDashboard() {
       fetchIncidents(),
       fetchRunbooks(),
       fetchRestoreLogs(),
-    ]).then(([lg, inc, rb, rst]) => {
-      if (mounted) {
-        setLaunchGate(lg);
-        setIncidents(inc);
-        setRunbooks(rb);
-        setRestoreLogs(rst);
-        setLoading(false);
-      }
-    });
+    ])
+      .then(([lg, inc, rb, rst]) => {
+        if (mounted) {
+          setLaunchGate(lg);
+          setIncidents(inc);
+          setRunbooks(rb);
+          setRestoreLogs(rst);
+          setError(null);
+        }
+      })
+      .catch((err) => {
+        if (mounted) {
+          setError(err instanceof Error ? err.message : "خطا در دریافت داده‌های مدیریت بحران");
+        }
+      })
+      .finally(() => {
+        if (mounted) setLoading(false);
+      });
     return () => {
       mounted = false;
     };
@@ -197,6 +203,24 @@ export function IncidentOperationsDashboard() {
         <LoadingState label="در حال دریافت وضعیت مدیریت بحران و تاب‌آوری..." />
       ) : null}
 
+      {error && (
+        <div
+          style={{
+            paddingBlock: "10px",
+            paddingInline: "16px",
+            marginBlockEnd: "20px",
+            borderRadius: "8px",
+            backgroundColor: "var(--color-surface)",
+            border: "1px solid var(--color-danger, #dc2626)",
+            color: "var(--color-danger, #dc2626)",
+            fontSize: "13px",
+            fontWeight: 600,
+          }}
+        >
+          {error}
+        </div>
+      )}
+
       {/* User Feedback Toast */}
       {feedback && (
         <div
@@ -231,40 +255,42 @@ export function IncidentOperationsDashboard() {
       )}
 
       {/* Production Launch Gate Hero Scorecard */}
-      <div className={styles.scorecardHero}>
-        <div className={styles.scorecardTop}>
-          <div className={styles.scorecardTitleGroup}>
-            <div className={styles.scorecardMainTitle}>
-              <span>🛡️</span> ارزیابی شش‌گانه آمادگی پروداکشن (Production Launch Gate)
-            </div>
-            <div style={{ fontSize: "12px", color: "var(--color-text-muted)" }}>
-              ارزیابی استاندارد OPS-009 جهت فعال‌سازی کامل کلاس‌های آنلاین پرداختی و ثبت تراکنش‌های مارکت‌پلیس
-            </div>
-          </div>
-          <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
-            <div className={styles.scoreGauge}>
-              <span className={styles.scoreNumber}>{launchGate.score}%</span>
-              <span className={styles.scorePercent}>آمادگی کامل</span>
-            </div>
-            <span className={styles.scorecardStatusBadge}>
-              ✓ {launchGate.certification}
-            </span>
-          </div>
-        </div>
-
-        <div className={styles.pillarsGrid}>
-          {launchGate.pillars.map((pillar) => (
-            <div key={pillar.id} className={styles.pillarCard}>
-              <div className={styles.pillarHeader}>
-                <span className={styles.pillarName}>{pillar.name}</span>
-                <span className={styles.pillarPassBadge}>تأییدشده ✓</span>
+      {launchGate && (
+        <div className={styles.scorecardHero}>
+          <div className={styles.scorecardTop}>
+            <div className={styles.scorecardTitleGroup}>
+              <div className={styles.scorecardMainTitle}>
+                <span>🛡️</span> ارزیابی شش‌گانه آمادگی پروداکشن (Production Launch Gate)
               </div>
-              <p className={styles.pillarRequirement}>{pillar.requirement}</p>
-              <div className={styles.pillarEvidence}>{pillar.evidence}</div>
+              <div style={{ fontSize: "12px", color: "var(--color-text-muted)" }}>
+                ارزیابی استاندارد OPS-009 جهت فعال‌سازی کامل کلاس‌های آنلاین پرداختی و ثبت تراکنش‌های مارکت‌پلیس
+              </div>
             </div>
-          ))}
+            <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
+              <div className={styles.scoreGauge}>
+                <span className={styles.scoreNumber}>{launchGate.score}%</span>
+                <span className={styles.scorePercent}>آمادگی کامل</span>
+              </div>
+              <span className={styles.scorecardStatusBadge}>
+                ✓ {launchGate.certification}
+              </span>
+            </div>
+          </div>
+
+          <div className={styles.pillarsGrid}>
+            {launchGate.pillars.map((pillar) => (
+              <div key={pillar.id} className={styles.pillarCard}>
+                <div className={styles.pillarHeader}>
+                  <span className={styles.pillarName}>{pillar.name}</span>
+                  <span className={styles.pillarPassBadge}>{pillar.status}</span>
+                </div>
+                <p className={styles.pillarRequirement}>{pillar.requirement}</p>
+                <div className={styles.pillarEvidence}>{pillar.evidence}</div>
+              </div>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Posture KPI Cards */}
       <div className={styles.kpiGrid}>
@@ -287,21 +313,25 @@ export function IncidentOperationsDashboard() {
         </div>
 
         <div className={styles.kpiCard}>
-          <span className={styles.kpiLabel}>میانگین زمان بازیابی و رفع (MTTR)</span>
-          <span className={styles.kpiValue}>۲۶.۳ دقیقه</span>
-          <span className={styles.kpiMeta}>مطابق با هدف SLA کمتر از ۳۰ دقیقه</span>
+          <span className={styles.kpiLabel}>کل رخدادهای ثبت‌شده</span>
+          <span className={styles.kpiValue}>{incidents.length} مورد</span>
+          <span className={styles.kpiMeta}>داده‌های زنده سامانه بحران</span>
         </div>
 
         <div className={styles.kpiCard}>
           <span className={styles.kpiLabel}>آخرین مانور بازیابی دیتابیس</span>
-          <span className={styles.kpiValue}>۱۴۵ جدول</span>
-          <span className={styles.kpiMeta}>تطابق ۱۰۰٪ چکسام SHA-256 و روابط خارجی</span>
+          <span className={styles.kpiValue}>
+            {restoreLogs[0] ? `${restoreLogs[0].tables_restored_count} جدول` : "ثبت نشده"}
+          </span>
+          <span className={styles.kpiMeta}>
+            {restoreLogs[0]?.checksum_verified ? "چکسام SHA-256 تأیید شده" : "در انتظار اجرای مانور"}
+          </span>
         </div>
 
         <div className={styles.kpiCard}>
           <span className={styles.kpiLabel}>پوشش ران‌بوک‌های عملیاتی</span>
-          <span className={styles.kpiValue}>۶ / ۶ ران‌بوک</span>
-          <span className={styles.kpiMeta}>دارای شبیه‌ساز Dry Run و تست خودکار</span>
+          <span className={styles.kpiValue}>{runbooks.length} ران‌بوک</span>
+          <span className={styles.kpiMeta}>مبتنی بر رجیستری عملیاتی</span>
         </div>
       </div>
 

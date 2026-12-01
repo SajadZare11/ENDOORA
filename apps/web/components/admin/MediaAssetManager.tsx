@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
+import { endooraWithCsrf } from "@/lib/endoora-api";
 import styles from "./media-asset-manager.module.css";
 
 export interface MediaAssetItem {
@@ -58,7 +59,7 @@ export function MediaAssetManager({ onSelectAsset, selectionMode = false }: Medi
 
     setIsUploading(true);
     try {
-      const res = await fetch("/api/admin/media", {
+      const res = await endooraWithCsrf("/api/admin/media", {
         method: "POST",
         body: formData,
       });
@@ -82,7 +83,7 @@ export function MediaAssetManager({ onSelectAsset, selectionMode = false }: Medi
     if (!confirm("آیا از حذف این فایل اطمینان دارید؟")) return;
 
     try {
-      const res = await fetch(`/api/admin/media/${id}`, { method: "DELETE" });
+      const res = await endooraWithCsrf(`/api/admin/media/${id}`, { method: "DELETE" });
       if (res.ok) {
         setAssets((prev) => prev.filter((a) => a.id !== id));
       }

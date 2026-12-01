@@ -1,3 +1,5 @@
+import { endooraApi } from "./endoora-api";
+
 export type CefrLevel = "A1" | "A2" | "B1" | "B2" | "C1" | "C2" | "ALL";
 
 export type SkillCategory =
@@ -151,7 +153,7 @@ export interface CourseFilters {
   q?: string;
 }
 
-export async function fetchEditorCourses(
+export function fetchEditorCourses(
   filters: CourseFilters = {},
   signal?: AbortSignal
 ): Promise<{ count: number; results: CourseEditorItem[] }> {
@@ -163,232 +165,109 @@ export async function fetchEditorCourses(
   if (filters.license && filters.license !== "all") params.set("license", filters.license);
   if (filters.q && filters.q.trim()) params.set("q", filters.q.trim());
 
-  const res = await fetch(`/api/courses/editor/?${params.toString()}`, {
-    signal,
-    credentials: "include",
-    headers: { Accept: "application/json" },
-  });
-
-  if (!res.ok) {
-    const errorJson = await res.json().catch(() => ({}));
-    throw new Error(errorJson.detail || `HTTP ${res.status}`);
-  }
-
-  return res.json();
+  return endooraApi<{ count: number; results: CourseEditorItem[] }>(
+    `/courses/editor/${params.toString() ? `?${params.toString()}` : ""}`,
+    { signal }
+  );
 }
 
-export async function fetchEditorCourse(
+export function fetchEditorCourse(
   courseId: string,
   signal?: AbortSignal
 ): Promise<CourseEditorItem> {
-  const res = await fetch(`/api/courses/editor/${courseId}/`, {
-    signal,
-    credentials: "include",
-    headers: { Accept: "application/json" },
-  });
-
-  if (!res.ok) {
-    const errorJson = await res.json().catch(() => ({}));
-    throw new Error(errorJson.detail || `HTTP ${res.status}`);
-  }
-
-  return res.json();
+  return endooraApi<CourseEditorItem>(`/courses/editor/${encodeURIComponent(courseId)}/`, { signal });
 }
 
-export async function createEditorCourse(
+export function createEditorCourse(
   payload: Partial<CourseEditorItem>
 ): Promise<CourseEditorItem> {
-  const res = await fetch(`/api/courses/editor/`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    credentials: "include",
-    body: JSON.stringify(payload),
-  });
-
-  if (!res.ok) {
-    const errorJson = await res.json().catch(() => ({}));
-    const message = Object.values(errorJson).flat().join(" ") || `HTTP ${res.status}`;
-    throw new Error(message);
-  }
-
-  return res.json();
+  return endooraApi<CourseEditorItem>("/courses/editor/", { method: "POST", json: payload });
 }
 
-export async function updateEditorCourse(
+export function updateEditorCourse(
   courseId: string,
   payload: Partial<CourseEditorItem>
 ): Promise<CourseEditorItem> {
-  const res = await fetch(`/api/courses/editor/${courseId}/`, {
+  return endooraApi<CourseEditorItem>(`/courses/editor/${encodeURIComponent(courseId)}/`, {
     method: "PATCH",
-    headers: { "Content-Type": "application/json" },
-    credentials: "include",
-    body: JSON.stringify(payload),
+    json: payload,
   });
-
-  if (!res.ok) {
-    const errorJson = await res.json().catch(() => ({}));
-    const message = Object.values(errorJson).flat().join(" ") || `HTTP ${res.status}`;
-    throw new Error(message);
-  }
-
-  return res.json();
 }
 
 export async function deleteEditorCourse(courseId: string): Promise<void> {
-  const res = await fetch(`/api/courses/editor/${courseId}/`, {
-    method: "DELETE",
-    credentials: "include",
-  });
-
-  if (!res.ok) {
-    const errorJson = await res.json().catch(() => ({}));
-    throw new Error(errorJson.detail || `HTTP ${res.status}`);
-  }
+  await endooraApi(`/courses/editor/${encodeURIComponent(courseId)}/`, { method: "DELETE" });
 }
 
-export async function transitionCourse(
+export function transitionCourse(
   courseId: string,
   action: "submit_review" | "publish" | "archive" | "revert_draft",
   note: string = ""
 ): Promise<{ id: string; status: ContentStatus; published_at: string | null }> {
-  const res = await fetch(`/api/courses/editor/${courseId}/transition/`, {
+  return endooraApi(`/courses/editor/${encodeURIComponent(courseId)}/transition/`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    credentials: "include",
-    body: JSON.stringify({ action, note }),
+    json: { action, note },
   });
-
-  if (!res.ok) {
-    const errorJson = await res.json().catch(() => ({}));
-    throw new Error(errorJson.detail || `HTTP ${res.status}`);
-  }
-
-  return res.json();
 }
 
-export async function createEditorModule(
+export function createEditorModule(
   courseId: string,
   payload: Partial<ModuleEditorItem>
 ): Promise<ModuleEditorItem> {
-  const res = await fetch(`/api/courses/editor/${courseId}/modules/`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    credentials: "include",
-    body: JSON.stringify(payload),
-  });
-
-  if (!res.ok) {
-    const errorJson = await res.json().catch(() => ({}));
-    const message = Object.values(errorJson).flat().join(" ") || `HTTP ${res.status}`;
-    throw new Error(message);
-  }
-
-  return res.json();
+  return endooraApi<ModuleEditorItem>(
+    `/courses/editor/${encodeURIComponent(courseId)}/modules/`,
+    { method: "POST", json: payload }
+  );
 }
 
-export async function updateEditorModule(
+export function updateEditorModule(
   courseId: string,
   moduleId: string,
   payload: Partial<ModuleEditorItem>
 ): Promise<ModuleEditorItem> {
-  const res = await fetch(`/api/courses/editor/${courseId}/modules/${moduleId}/`, {
-    method: "PATCH",
-    headers: { "Content-Type": "application/json" },
-    credentials: "include",
-    body: JSON.stringify(payload),
-  });
-
-  if (!res.ok) {
-    const errorJson = await res.json().catch(() => ({}));
-    const message = Object.values(errorJson).flat().join(" ") || `HTTP ${res.status}`;
-    throw new Error(message);
-  }
-
-  return res.json();
+  return endooraApi<ModuleEditorItem>(
+    `/courses/editor/${encodeURIComponent(courseId)}/modules/${encodeURIComponent(moduleId)}/`,
+    { method: "PATCH", json: payload }
+  );
 }
 
 export async function deleteEditorModule(courseId: string, moduleId: string): Promise<void> {
-  const res = await fetch(`/api/courses/editor/${courseId}/modules/${moduleId}/`, {
-    method: "DELETE",
-    credentials: "include",
-  });
-
-  if (!res.ok) {
-    const errorJson = await res.json().catch(() => ({}));
-    throw new Error(errorJson.detail || `HTTP ${res.status}`);
-  }
+  await endooraApi(
+    `/courses/editor/${encodeURIComponent(courseId)}/modules/${encodeURIComponent(moduleId)}/`,
+    { method: "DELETE" }
+  );
 }
 
-export async function createEditorLesson(
+export function createEditorLesson(
   moduleId: string,
   payload: Partial<LessonEditorItem>
 ): Promise<LessonEditorItem> {
-  const res = await fetch(`/api/courses/editor/modules/${moduleId}/lessons/`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    credentials: "include",
-    body: JSON.stringify(payload),
-  });
-
-  if (!res.ok) {
-    const errorJson = await res.json().catch(() => ({}));
-    const message = Object.values(errorJson).flat().join(" ") || `HTTP ${res.status}`;
-    throw new Error(message);
-  }
-
-  return res.json();
+  return endooraApi<LessonEditorItem>(
+    `/courses/editor/modules/${encodeURIComponent(moduleId)}/lessons/`,
+    { method: "POST", json: payload }
+  );
 }
 
-export async function updateEditorLesson(
+export function updateEditorLesson(
   lessonId: string,
   payload: Partial<LessonEditorItem>
 ): Promise<LessonEditorItem> {
-  const res = await fetch(`/api/courses/editor/lessons/${lessonId}/`, {
-    method: "PATCH",
-    headers: { "Content-Type": "application/json" },
-    credentials: "include",
-    body: JSON.stringify(payload),
-  });
-
-  if (!res.ok) {
-    const errorJson = await res.json().catch(() => ({}));
-    const message = Object.values(errorJson).flat().join(" ") || `HTTP ${res.status}`;
-    throw new Error(message);
-  }
-
-  return res.json();
+  return endooraApi<LessonEditorItem>(
+    `/courses/editor/lessons/${encodeURIComponent(lessonId)}/`,
+    { method: "PATCH", json: payload }
+  );
 }
 
 export async function deleteEditorLesson(lessonId: string): Promise<void> {
-  const res = await fetch(`/api/courses/editor/lessons/${lessonId}/`, {
-    method: "DELETE",
-    credentials: "include",
-  });
-
-  if (!res.ok) {
-    const errorJson = await res.json().catch(() => ({}));
-    throw new Error(errorJson.detail || `HTTP ${res.status}`);
-  }
+  await endooraApi(`/courses/editor/lessons/${encodeURIComponent(lessonId)}/`, { method: "DELETE" });
 }
 
-export async function previewLessonRedaction(
+export function previewLessonRedaction(
   lessonId: string,
   mode: "learner_unsubscribed" | "learner_subscribed",
   signal?: AbortSignal
 ): Promise<PaywallRedactionPreview> {
-  const res = await fetch(
-    `/api/courses/editor/lessons/${lessonId}/preview-redaction/?mode=${mode}`,
-    {
-      signal,
-      credentials: "include",
-      headers: { Accept: "application/json" },
-    }
+  return endooraApi<PaywallRedactionPreview>(
+    `/courses/editor/lessons/${encodeURIComponent(lessonId)}/preview-redaction/?mode=${mode}`,
+    { signal }
   );
-
-  if (!res.ok) {
-    const errorJson = await res.json().catch(() => ({}));
-    throw new Error(errorJson.detail || `HTTP ${res.status}`);
-  }
-
-  return res.json();
 }

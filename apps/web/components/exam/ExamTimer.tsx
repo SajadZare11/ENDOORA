@@ -5,33 +5,29 @@ import styles from "./exam.module.css";
 
 interface ExamTimerProps {
   initialSeconds: number;
+  deadline?: number | null;
   onTimeExpired?: () => void;
   isRunning?: boolean;
 }
 
-export function ExamTimer({ initialSeconds, onTimeExpired, isRunning = true }: ExamTimerProps) {
+export function ExamTimer({ initialSeconds, deadline, onTimeExpired, isRunning = true }: ExamTimerProps) {
   const [secondsLeft, setSecondsLeft] = useState(initialSeconds);
 
+  const expires = React.useRef(onTimeExpired);
+  useEffect(() => { expires.current = onTimeExpired; }, [onTimeExpired]);
   useEffect(() => {
-    setSecondsLeft(initialSeconds);
-  }, [initialSeconds]);
-
-  useEffect(() => {
-    if (!isRunning || secondsLeft <= 0) return;
-
-    const interval = setInterval(() => {
-      setSecondsLeft((prev) => {
-        if (prev <= 1) {
-          clearInterval(interval);
-          if (onTimeExpired) onTimeExpired();
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-
-    return () => clearInterval(interval);
-  }, [isRunning, secondsLeft, onTimeExpired]);
+    if (!isRunning) return;
+    const end = deadline ?? Date.now() + initialSeconds * 1000;
+    let fired = false;
+    const tick = () => {
+      const seconds = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+      setSecondsLeft(seconds);
+      if (seconds === 0 && !fired) { fired = true; expires.current?.(); }
+    };
+    tick();
+    const timer = window.setInterval(tick, 500);
+    return () => window.clearInterval(timer);
+  }, [deadline, initialSeconds, isRunning]);
 
   const hours = Math.floor(secondsLeft / 3600);
   const minutes = Math.floor((secondsLeft % 3600) / 60);

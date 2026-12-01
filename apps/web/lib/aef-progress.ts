@@ -2,6 +2,7 @@
 
 import { SkillType } from "./video-learning";
 import { getAEFLessonsByLevel } from "./aef-curriculum";
+import { scopedLocalStorage, getActiveUserId } from "./client-storage.ts";
 
 export interface AEFLessonProgress {
   lessonId: string;
@@ -35,7 +36,7 @@ const STORAGE_KEY = "endoora_aef_video_progress_v1";
 export function getAEFAllProgress(): Record<string, AEFLessonProgress> {
   if (typeof window === "undefined") return {};
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = scopedLocalStorage.getItem(STORAGE_KEY) ?? (getActiveUserId() ? null : localStorage.getItem(STORAGE_KEY));
     if (!raw) return {};
     return JSON.parse(raw);
   } catch (err) {
@@ -134,7 +135,7 @@ export function saveAEFWatchProgress(
   all[id] = updated;
 
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
+    scopedLocalStorage.setItem(STORAGE_KEY, JSON.stringify(all));
     window.dispatchEvent(new Event("aef-progress-updated"));
   } catch (err) {
     console.error("Failed to save AEF watch progress:", err);
@@ -199,7 +200,7 @@ export function saveAEFQuizResults(
   all[id] = updated;
 
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
+    scopedLocalStorage.setItem(STORAGE_KEY, JSON.stringify(all));
     window.dispatchEvent(new Event("aef-progress-updated"));
   } catch (err) {
     console.error("Failed to save AEF quiz results:", err);

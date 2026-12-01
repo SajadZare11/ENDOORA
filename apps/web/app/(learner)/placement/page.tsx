@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PublicShell } from "@/components/marketing/PublicShell";
+import { buildMetadata } from "@/lib/public-site";
 import styles from "./placement.module.css";
 
-export const metadata: Metadata = {
-  title: "آزمون هوشمند تعیین سطح زبان انگلیسی | ایندورا",
-  description: "سنجش جامع، انطباقی و بدون استرس در ۶ مهارت اصلی گرامر، لغت، ریدینگ، لیسنینگ، مکالمه و رایتینگ با گزارش استاندارد CEFR.",
-};
+export const metadata: Metadata = buildMetadata(
+  "fa",
+  "/placement",
+  "آزمون هوشمند تعیین سطح زبان انگلیسی | ایندورا",
+  "سنجش جامع، انطباقی و بدون استرس در ۶ مهارت اصلی گرامر، لغت، ریدینگ، لیسنینگ، مکالمه و رایتینگ با گزارش استاندارد CEFR.",
+);
 
 const SKILLS_DATA = [
   {

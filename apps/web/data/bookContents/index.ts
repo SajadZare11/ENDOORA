@@ -1,3 +1,5 @@
+import { resolveMediaUrl } from "../../lib/media-cdn.ts";
+
 import { DOWNLOAD_ITEMS, type DownloadItem } from "../downloads";
 
 export interface BookVocabularyItem {
@@ -64,8 +66,8 @@ export const BOOK_CONTENTS: Record<string, BookContentData> = {
       "اگر مایل بودید، فایل صوتی همراه را همزمان گوش دهید تا تلفظ اصیل بریتانیایی و لحن داستانی را تقویت کنید.",
       "به شیوه نتیجه‌گیری‌های منطقی هولمز دقت کنید؛ واژگان استدلال و مشاهده بسیار در این اثر تکرار شده‌اند.",
     ],
-    pdfUrl: "https://dl.endoora.ir/novels/sherlock_hound_of_the_baskervilles_audio_pdf.zip",
-    audioCompanionUrl: "https://dl.endoora.ir/audio/novels/sherlock_hound_ch1.mp3",
+    pdfUrl: "/downloads/novels/sherlock_hound_of_the_baskervilles_audio_pdf.zip",
+    audioCompanionUrl: "/downloads/audio/novels/sherlock_hound_ch1.mp3",
     publishYear: "1902",
     chapters: [
       {
@@ -195,7 +197,7 @@ export const BOOK_CONTENTS: Record<string, BookContentData> = {
       "سعی کنید با هر یک از ۱۲ واژه یک جمله از زندگی روزمره خود بنویسید.",
       "تلفظ صحیح فونتیک هر واژه را با صدای بلند تکرار کنید.",
     ],
-    pdfUrl: "https://dl.endoora.ir/books/504_essential_words_enhanced.pdf",
+    pdfUrl: "/downloads/books/504_essential_words_enhanced.pdf",
     publishYear: "2020",
     chapters: [
       {
@@ -279,7 +281,7 @@ export const BOOK_CONTENTS: Record<string, BookContentData> = {
       "اصطلاحات داخل دیالوگ را کلمه به کلمه ترجمه نکنید؛ به معنای اصطلاحی کلی (Idiomatic meaning) دقت نمایید.",
       "دیالوگ‌ها را با صدای رسا بخوانید تا ریتم گفتگوی خودمانی را حس کنید.",
     ],
-    pdfUrl: "https://dl.endoora.ir/books/speak_english_like_an_american_full.zip",
+    pdfUrl: "/downloads/books/speak_english_like_an_american_full.zip",
     publishYear: "2013",
     chapters: [
       {
@@ -327,7 +329,7 @@ export const BOOK_CONTENTS: Record<string, BookContentData> = {
       "ابتدا مثال‌ها و تفاوت موقعیت‌های کاربرد هر زمان را مرور کنید.",
       "به نکات مقایسه‌ای (Contrast) بین زمان‌های گذشته، حال ساده و استمراری بسیار توجه داشته باشید.",
     ],
-    pdfUrl: "https://dl.endoora.ir/books/English_Grammar_in_Use_5th.pdf",
+    pdfUrl: "/downloads/books/English_Grammar_in_Use_5th.pdf",
     publishYear: "2019",
     chapters: [
       {
@@ -394,7 +396,7 @@ export const BOOK_CONTENTS: Record<string, BookContentData> = {
       "به توصیف‌های نمادین کتاب توجه کنید (نور سبز انتهای اسکله، دره خاکستر).",
       "قلم فیتزجرالد دارای ریتمی شاعرانه و غنی از صفات تماشایی است.",
     ],
-    pdfUrl: "https://dl.endoora.ir/novels/the_great_gatsby_b2_audiobook.zip",
+    pdfUrl: "/downloads/novels/the_great_gatsby_b2_audiobook.zip",
     publishYear: "1925",
     chapters: [
       {
@@ -435,7 +437,7 @@ export const BOOK_CONTENTS: Record<string, BookContentData> = {
       "به الگوهای پرسش و پاسخ (Question & Answer) در مکالمات دقت کنید.",
       "فایل‌های کتاب کار (Workbook) و صوت‌های همراه را از منوی ضمیمه دریافت نمایید.",
     ],
-    pdfUrl: "https://github.com/SajadZare11/ENDOORA/releases/download/media-aef-starter/AEF-Starter-3rd-Complete.zip",
+    pdfUrl: "/downloads/releases/media-aef-starter/AEF-Starter-3rd-Complete.zip",
     publishYear: "2020",
     chapters: [
       {
@@ -502,7 +504,7 @@ export const BOOK_CONTENTS: Record<string, BookContentData> = {
       "ابتدا سوالات بخش لیسنینگ را بخوانید و کلیدواژه‌های خواسته شده را حدس بزنید.",
       "سپس به متن فایل شنیداری گوش دهید یا متن پیاده شده را بررسی کنید.",
     ],
-    pdfUrl: "/scratch/exams/12th-Khordad-1404.pdf",
+    pdfUrl: "/exams/12th-Khordad-1404.pdf",
     chapters: [
       {
         id: "part-1",
@@ -549,7 +551,12 @@ export const BOOK_CONTENTS: Record<string, BookContentData> = {
  */
 export function getBookContent(itemId: string): BookContentData {
   if (BOOK_CONTENTS[itemId]) {
-    return BOOK_CONTENTS[itemId];
+    const item = BOOK_CONTENTS[itemId];
+    return {
+      ...item,
+      pdfUrl: item.pdfUrl ? resolveMediaUrl(item.pdfUrl) : undefined,
+      audioCompanionUrl: item.audioCompanionUrl ? resolveMediaUrl(item.audioCompanionUrl) : undefined,
+    };
   }
 
   // Find item from catalog
@@ -582,7 +589,7 @@ export function getBookContent(itemId: string): BookContentData {
       "کلیه بخش‌های تفکیک‌شده (کتاب کار، راهنمای تدریس، صوت‌ها) در پنل ضمیمه‌ها برای دانلود در دسترس هستند.",
       "تنظیمات قلم و نور صفحه بر روی این محیط ذخیره خواهند شد.",
     ],
-    pdfUrl: found.downloadUrl,
+    pdfUrl: resolveMediaUrl(found.downloadUrl),
     chapters: [
       {
         id: "overview",

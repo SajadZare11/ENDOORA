@@ -3,6 +3,8 @@
 import { SkillType } from "./video-learning";
 import { getRealLifeLessonsByLevel } from "./real-life-curriculum";
 
+import { scopedLocalStorage, getActiveUserId } from "./client-storage";
+
 export interface RealLifeLessonProgress {
   lessonId: string;
   level: string;
@@ -35,7 +37,7 @@ const STORAGE_KEY = "endoora_real_life_video_progress_v1";
 export function getRealLifeAllProgress(): Record<string, RealLifeLessonProgress> {
   if (typeof window === "undefined") return {};
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = scopedLocalStorage.getItem(STORAGE_KEY) ?? (getActiveUserId() ? null : localStorage.getItem(STORAGE_KEY));
     if (!raw) return {};
     return JSON.parse(raw);
   } catch (err) {
@@ -133,7 +135,7 @@ export function saveRealLifeWatchProgress(
 
   all[key] = updated;
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
+    scopedLocalStorage.setItem(STORAGE_KEY, JSON.stringify(all));
     window.dispatchEvent(new CustomEvent("real-life-progress-updated", { detail: { lessonId, updated } }));
   } catch (err) {
     console.error("Failed to persist Real-Life watch progress:", err);
@@ -197,7 +199,7 @@ export function saveRealLifeQuizResults(
 
   all[key] = updated;
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
+    scopedLocalStorage.setItem(STORAGE_KEY, JSON.stringify(all));
     window.dispatchEvent(new CustomEvent("real-life-progress-updated", { detail: { lessonId, updated } }));
   } catch (err) {
     console.error("Failed to persist Real-Life quiz progress:", err);

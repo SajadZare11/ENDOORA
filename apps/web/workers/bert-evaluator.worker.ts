@@ -17,9 +17,15 @@ import type {
   WorkerOutMessage,
 } from "../lib/bert-evaluator/types";
 
-// Ensure browser-compatible caching and online CDN resolution
-env.allowLocalModels = false;
+// Local-first Net Melli configuration: never reach blocked foreign HuggingFace/CDN hosts
+const MEDIA_CDN_BASE = (process.env.NEXT_PUBLIC_MEDIA_CDN_URL || "").trim().replace(/\/+$/, "");
+env.allowLocalModels = true;
+env.allowRemoteModels = false;
+env.localModelPath = MEDIA_CDN_BASE ? `${MEDIA_CDN_BASE}/models/` : "/models/";
 env.useBrowserCache = true;
+if (env.backends?.onnx?.wasm) {
+  env.backends.onnx.wasm.wasmPaths = MEDIA_CDN_BASE ? `${MEDIA_CDN_BASE}/wasm/ort/` : "/wasm/ort/";
+}
 
 type FeatureExtractionPipeline = (
   text: string,

@@ -1021,11 +1021,11 @@ export default function TeacherClassesPage() {
                     ⚡ {isFa ? "ورود به کلاس از ۱۵ دقیقه قبل از زمان برگزاری فعال می‌شود." : "Classroom gate opens 15 minutes prior to scheduled start time."}
                   </div>
                   <div style={{ marginBlockStart: "var(--space-2)", fontSize: "0.8125rem", color: "#0369a1" }}>
-                    {selectedClass.meeting_url && !selectedClass.meeting_url.includes("live.endoora.com") ? (
-                      <span>🔗 <strong>{isFa ? "آدرس سرور Adobe Connect:" : "Room URL:"}</strong> <span style={{ direction: "ltr", display: "inline-block" }}>{selectedClass.meeting_url}</span></span>
+                    {selectedClass.meeting_url && /^https?:\/\//i.test(selectedClass.meeting_url) && !selectedClass.meeting_url.includes("live.endoora.com") ? (
+                      <span>🔗 <strong>{isFa ? "آدرس اتاق خارجی:" : "Custom Room URL:"}</strong> <span style={{ direction: "ltr", display: "inline-block" }}>{selectedClass.meeting_url}</span></span>
                     ) : (
-                      <span style={{ color: "#b45309", background: "#fef3c7", padding: "2px 8px", borderRadius: "4px" }}>
-                        ⚠️ {isFa ? "لینک سرور ادوبی کانکت هنوز ثبت نشده است (پیش‌فرض تستی)" : "Adobe Connect server URL not configured"}
+                      <span style={{ color: "#0369a1", background: "#e0f2fe", padding: "2px 8px", borderRadius: "4px" }}>
+                        🎥 {isFa ? "برگزاری مستقیم در استودیوی زنده ایندورا (LiveKit)" : "Native Endoora LiveKit Studio active"}
                       </span>
                     )}
                   </div>

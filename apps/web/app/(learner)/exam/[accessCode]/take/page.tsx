@@ -43,6 +43,10 @@ export default function ExamRunnerPage({ params }: { params: Promise<{ accessCod
   const [submitting, setSubmitting] = useState(false);
   const [lastSaved, setLastSaved] = useState<string | null>(null);
 
+  const [lateDraft, setLateDraft] = useState(false);
+  const [locked, setLocked] = useState(false);
+  const [deadline, setDeadline] = useState<number | null>(null);
+  const sending = useRef(false);
   const dirtyAnswers = useRef<Record<string, Record<string, unknown>>>({});
   const pendingSave = useRef(Promise.resolve());
   const [saveError, setSaveError] = useState("");
@@ -68,11 +72,14 @@ export default function ExamRunnerPage({ params }: { params: Promise<{ accessCod
         }
 
         const attempt = await getExamSubmissionDetail(examData.id, savedSubId);
-        if (attempt.status !== "in_progress") {
-          router.replace(`/exam/${accessCode}/results`);
+        if (attempt.submitted_at) {
+          router.replace(`/exam/${accessCode}/results?submission=${savedSubId}`);
           return;
         }
         setSubmissionId(savedSubId);
+        const end = attempt.time_limit_expires_at ? Date.parse(attempt.time_limit_expires_at) : null;
+        setDeadline(end);
+        setLocked(sessionStorage.getItem("exam-final-" + savedSubId) === "pending");
 
         let processedQuestions = [...(examData.questions || [])];
 
@@ -162,6 +169,7 @@ export default function ExamRunnerPage({ params }: { params: Promise<{ accessCod
           try { drafts = JSON.parse(raw) ?? {}; } catch { /* The server copy is still available. */ }
         }
         dirtyAnswers.current = drafts;
+        setLateDraft(end !== null && Date.now() >= end && Object.keys(drafts).length > 0);
         setAnswers({ ...restored, ...drafts });
         if (Object.keys(drafts).length) setSaveError("پاسخ‌های محلی در انتظار ذخیره هستند.");
       } catch {
@@ -192,43 +200,41 @@ export default function ExamRunnerPage({ params }: { params: Promise<{ accessCod
     await save;
   }, []);
 
-  // 9. Forced Auto-Submit without user confirmation (Timer 0 or violations threshold)
-  const handleForceAutoSubmit = useCallback(
-    async (reason: string) => {
-      if (!exam || !submissionId || submitting) return;
-
-      try {
-        setSubmitting(true);
-        await flushAnswers(exam.id, submissionId);
-        await submitExamAttempt(exam.id, submissionId);
-        clearLocalCaches(exam.id, submissionId);
-        router.push(`/exam/${accessCode}/results?forced=1&reason=${encodeURIComponent(reason)}`);
-      } catch {
-        setSaveError("پاسخ‌ها ثبت نهایی نشدند. دوباره تلاش کنید.");
-        setSubmitting(false);
-      }
-    },
-    [exam, submissionId, submitting, clearLocalCaches, flushAnswers, accessCode, router]
-  );
-
-  // Manual final submission
-  const handleSubmitExam = useCallback(async () => {
-    if (!exam || !submissionId || submitting) return;
-
-    const confirmed = window.confirm("آیا از پایان و ثبت نهایی آزمون اطمینان دارید؟");
-    if (!confirmed) return;
-
+  const deliver = useCallback(async (savedOnly = false) => {
+    if (!exam || !submissionId || sending.current) return;
+    sending.current = true;
+    setLocked(true);
+    setSubmitting(true);
     try {
-      setSubmitting(true);
-      await flushAnswers(exam.id, submissionId);
-      await submitExamAttempt(exam.id, submissionId);
+      sessionStorage.setItem("exam-final-" + submissionId, "pending");
+      if (savedOnly) {
+        const blob = new Blob([JSON.stringify(dirtyAnswers.current, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "unconfirmed-answers-" + submissionId + ".json";
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+      } else {
+        await flushAnswers(exam.id, submissionId);
+      }
+      const receipt = await submitExamAttempt(exam.id, submissionId);
+      if (receipt.id !== submissionId || !receipt.submitted_at) throw new Error("Missing receipt");
+      sessionStorage.removeItem("exam-final-" + submissionId);
       clearLocalCaches(exam.id, submissionId);
-      router.push(`/exam/${accessCode}/results`);
+      router.replace(`/exam/${accessCode}/results?submission=${submissionId}`);
     } catch {
-      alert("خطا در ثبت نهایی آزمون.");
+      setLateDraft(deadline !== null && Date.now() >= deadline && Object.keys(dirtyAnswers.current).length > 0);
+      setSaveError("ثبت نهایی تأیید نشد. پاسخ‌های ذخیره‌نشده در این برگه نگهداری می‌شوند.");
+    } finally {
+      sending.current = false;
       setSubmitting(false);
     }
-  }, [exam, submissionId, submitting, clearLocalCaches, flushAnswers, accessCode, router]);
+  }, [exam, submissionId, flushAnswers, clearLocalCaches, accessCode, router, deadline]);
+
+  const handleSubmitExam = () => {
+    if (window.confirm("آیا از ثبت نهایی آزمون اطمینان دارید؟")) void deliver();
+  };
 
   // Anti-Cheat Hook
   const proctoring = useProctoring({
@@ -245,7 +251,7 @@ export default function ExamRunnerPage({ params }: { params: Promise<{ accessCod
     },
     enabled: Boolean(exam && submissionId),
     onViolationThresholdReached: () => {
-      void handleForceAutoSubmit("تخلف امنیتی مکرر و عبور از سقف مجاز اخطارها");
+      void deliver();
     },
   });
 
@@ -253,7 +259,7 @@ export default function ExamRunnerPage({ params }: { params: Promise<{ accessCod
   const currentQuestion = exam?.questions?.[currentIndex];
 
   const handleResponseChange = (newResp: Record<string, unknown>) => {
-    if (!currentQuestion || !exam || !submissionId || submitting) return;
+    if (!currentQuestion || !exam || !submissionId || submitting || locked || sending.current || (deadline !== null && Date.now() >= deadline)) return;
     const question = currentQuestion.id;
     setAnswers(previous => ({ ...previous, [question]: newResp }));
     dirtyAnswers.current[question] = newResp;
@@ -270,6 +276,22 @@ export default function ExamRunnerPage({ params }: { params: Promise<{ accessCod
       <div className={styles.examContainer} style={{ textAlign: "center", padding: "5rem" }}>
         در حال آماده‌سازی محیط امن آزمون...
       </div>
+    );
+  }
+
+  if (locked) {
+    return (
+      <main className={styles.examContainer} dir="rtl">
+        <h1>آزمون در انتظار تأیید ثبت نهایی است</h1>
+        <p role="status">{saveError || "در حال ثبت پاسخ‌ها…"}</p>
+        <Button disabled={submitting} onClick={() => deliver()}>تلاش دوباره برای ثبت</Button>
+        {lateDraft && (
+          <>
+            <p>زمان آزمون پایان یافته است. پاسخ‌های تأییدنشده را برای پیگیری دریافت کنید. فقط پاسخ‌های قبلاً ذخیره‌شده تصحیح می‌شوند.</p>
+            <Button disabled={submitting} onClick={() => deliver(true)}>دریافت پاسخ‌های محلی و ثبت پاسخ‌های تأییدشده</Button>
+          </>
+        )}
+      </main>
     );
   }
 
@@ -348,8 +370,9 @@ export default function ExamRunnerPage({ params }: { params: Promise<{ accessCod
           {/* 9. Countdown Timer & Forced Auto-Submit */}
           <ExamTimer
             initialSeconds={exam.duration_minutes * 60}
+            deadline={deadline}
             onTimeExpired={() => {
-              void handleForceAutoSubmit("پایان مهلت زمانی قانونی آزمون");
+              void deliver();
             }}
           />
         </div>

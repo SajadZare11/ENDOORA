@@ -12,7 +12,6 @@
  */
 
 import { DktEngine } from "../dkt-engine/dkt-engine.ts";
-import { updateTwinTelemetry } from './learner-twin-store.ts';
 import type {
   GazeCognitiveStoredState,
   GazeCognitiveTelemetry,
@@ -47,7 +46,7 @@ export class GazeCognitiveEngine {
   private constructor() {
     this.lastTelemetry = this.getDefaultTelemetry();
     this.state = this.loadState();
-    if (typeof window !== "undefined") {
+    if (typeof window !== "undefined" && process.env.NODE_ENV !== "production") {
       this.initWorker();
     }
   }
@@ -162,8 +161,8 @@ export class GazeCognitiveEngine {
     return () => this.watsonHintSubscribers.delete(callback);
   }
 
+  // Development simulation. Subscribers receive preview values in memory only.
   private notifyTelemetry(t: GazeCognitiveTelemetry): void {
-    updateTwinTelemetry({ cognitiveLoadIndex:t.cognitiveLoadIndex, gazeDistractionIndex:t.backend==='mouse-multimodal-fallback'?0:t.proctoring.suspiciousScore, timestamp:t.timestamp });
     this.telemetrySubscribers.forEach((cb) => {
       try {
         cb(t);
@@ -197,7 +196,7 @@ export class GazeCognitiveEngine {
     videoElement?: HTMLVideoElement | null;
     useMouseFallback?: boolean;
   } = {}): void {
-    if (typeof window === "undefined" || this.isTracking) return;
+    if (typeof window === "undefined" || process.env.NODE_ENV === "production" || this.isTracking) return;
     if (!this.worker) {
       this.initWorker();
     }

@@ -274,7 +274,15 @@ export const SpectrogramPronunciationLab: React.FC<SpectrogramPronunciationLabPr
 
     const playUrl =
       nativeAudioUrl ||
-      `/api/speech/synthesize?text=${encodeURIComponent(sentenceText)}&lang=en-US`;
+      (process.env.NEXT_PUBLIC_SERVER_TTS_ENABLED === '1'
+        ? `/api/speech/synthesize?text=${encodeURIComponent(sentenceText)}&lang=en-US`
+        : '');
+
+    if (!playUrl) {
+      setIsPlayingAudio(true);
+      fallbackToSpeechSynthesis();
+      return;
+    }
 
     const audio = new Audio(playUrl);
     audioInstanceRef.current = audio;

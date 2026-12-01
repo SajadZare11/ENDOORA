@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useMemo } from "react";
+import { AdminPreviewUnavailableBanner } from "./AdminPreviewUnavailableBanner";
 import styles from "./treasury-operations.module.css";
 import {
   type TeacherPayoutRecord,
@@ -20,6 +21,7 @@ type ActiveDesk = "payouts" | "escrow" | "revenue" | "risk-refund";
 export default function TreasuryOperationsConsole() {
   const [activeDesk, setActiveDesk] = useState<ActiveDesk>("payouts");
   const [loading, setLoading] = useState(false);
+  const [unavailableError, setUnavailableError] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   // Data states
@@ -60,16 +62,19 @@ export default function TreasuryOperationsConsole() {
     setLoading(true);
     try {
       const res = await fetch("/api/admin/treasury");
-      if (res.ok) {
-        const json = await res.json();
-        if (json.success) {
-          if (json.payouts) setPayouts(json.payouts);
-          if (json.escrows) setEscrows(json.escrows);
-          if (json.stats) setStats(json.stats);
-        }
+      const json = await res.json().catch(() => ({}));
+      if (res.ok && json.success) {
+        setUnavailableError(null);
+        if (json.payouts) setPayouts(json.payouts);
+        if (json.escrows) setEscrows(json.escrows);
+        if (json.stats) setStats(json.stats);
+      } else {
+        setUnavailableError(
+          json.error || `سرویس پیش‌نمایش خزانه‌داری غیرفعال است (HTTP ${res.status})`,
+        );
       }
     } catch (err) {
-      console.warn("Failed to fetch treasury data:", err);
+      setUnavailableError(err instanceof Error ? err.message : "خطا در ارتباط با سرویس خزانه‌داری");
     } finally {
       setLoading(false);
     }
@@ -292,6 +297,17 @@ export default function TreasuryOperationsConsole() {
     document.body.removeChild(link);
     showToast("📥 گزارش مالی در قالب فایل CSV دانلود شد.");
   };
+
+  if (unavailableError) {
+    return (
+      <AdminPreviewUnavailableBanner
+        title="خزانه‌داری، تسویه اساتید و پرونده‌های اسکرو از طریق پنل عملیات مالی Django مدیریت می‌شوند"
+        errorMessage={unavailableError}
+        operationsHref="/operations/audit"
+        operationsLabel="ورود به گزارش‌های ممیزی و عملیات"
+      />
+    );
+  }
 
   return (
     <div className={styles.container}>

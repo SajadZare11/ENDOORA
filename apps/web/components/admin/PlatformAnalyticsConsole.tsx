@@ -2,6 +2,7 @@
 
 import { errorMessage } from "../../lib/error-message.ts";
 import React, { useState, useEffect, useCallback } from "react";
+import { AdminPreviewUnavailableBanner } from "./AdminPreviewUnavailableBanner";
 import styles from "./platform-analytics.module.css";
 import {
   type AnalyticsTimeframe,
@@ -27,6 +28,7 @@ export function PlatformAnalyticsConsole() {
   const [courseEconomics, setCourseEconomics] = useState<CourseUnitEconomic[]>([]);
   const [stats, setStats] = useState<PlatformAnalyticsStats | null>(null);
   const [loading, setLoading] = useState(true);
+  const [unavailableError, setUnavailableError] = useState<string | null>(null);
   const [toast, setToast] = useState<{ message: string; type: "success" | "error" } | null>(null);
 
   const showToast = (message: string, type: "success" | "error" = "success") => {
@@ -38,8 +40,9 @@ export function PlatformAnalyticsConsole() {
     try {
       setLoading(true);
       const res = await fetch(`/api/admin/analytics?timeframe=${tf}`);
-      const json = await res.json();
-      if (json.success) {
+      const json = await res.json().catch(() => ({}));
+      if (res.ok && json.success) {
+        setUnavailableError(null);
         setFunnelStages(json.data.funnelStages);
         setChannels(json.data.acquisitionChannels);
         setAbandonedCarts(json.data.abandonedCarts);
@@ -48,10 +51,14 @@ export function PlatformAnalyticsConsole() {
         setCourseEconomics(json.data.courseEconomics);
         setStats(json.stats);
       } else {
-        showToast(json.error || "خطا در واکشی داده‌های تحلیلی", "error");
+        const msg = json.error || `سرویس پیش‌نمایش تحلیل غیرفعال است (HTTP ${res.status})`;
+        setUnavailableError(msg);
+        showToast(msg, "error");
       }
     } catch (err: unknown) {
-      showToast(errorMessage(err) || "خطای ارتباط با سرور", "error");
+      const msg = errorMessage(err) || "خطای ارتباط با سرور";
+      setUnavailableError(msg);
+      showToast(msg, "error");
     } finally {
       setLoading(false);
     }
@@ -159,6 +166,17 @@ export function PlatformAnalyticsConsole() {
       showToast(errorMessage(err) || "خطا در ارتباط با سرور", "error");
     }
   };
+
+  if (unavailableError && !stats) {
+    return (
+      <AdminPreviewUnavailableBanner
+        title="تحلیل محصول، فانل و آمار واقعی پلتفرم در کنسول عملیات تحلیل (OPS-007) قرار دارد"
+        errorMessage={unavailableError}
+        operationsHref="/operations/analytics"
+        operationsLabel="ورود به کنسول واقعی تحلیل محصول (OPS-007)"
+      />
+    );
+  }
 
   return (
     <div className={styles.container}>

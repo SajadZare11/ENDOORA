@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 export type PublicLocale = "fa" | "en";
 
 export const BRAND_MOTTO = "A new door to your English";
+export const LEGAL_POLICY_VERSION = "2026-11-27-v1";
 
 export const PUBLIC_BASE_URL = (
   process.env.ENDOORA_PUBLIC_URL ?? "https://endoora.ir"
@@ -538,75 +539,75 @@ export const featurePages: Record<FeatureKey, Localized<CopyBlock>> = {
 
 export const legalPages: Record<LegalKey, Localized<CopyBlock>> = {
   privacy: {
-    fa: { eyebrow: "پیش‌نویس — هنوز منتشر نشده", title: "حریم خصوصی", summary: "اصول شفاف حفاظت از داده‌ها و احترام به حریم خصوصی یادگیرندگان و مدرسان در پلتفرم آموزشی Endoora.", sections: [
-      { title: "داده مورد نیاز", body: "داده‌ها باید حداقل، هدف‌دار و قابل توضیح باشند." },
-      { title: "کنترل کاربر", body: "خروجی، اصلاح و حذف داده در فازهای مربوط تکمیل می‌شود." },
-      { title: "نگهداری", body: "برای صدا، نوشته، پیام و پشتیبانی دوره نگهداری جدا تعریف می‌شود." },
+    fa: { eyebrow: "نسخه رسمی — تاریخ انتشار ۲۰۲۶-۱۱-۲۷ (v1)", title: "حریم خصوصی", summary: "اصول شفاف حفاظت از داده‌ها، کمینه‌سازی جمع‌آوری اطلاعات و احترام به حریم خصوصی یادگیرندگان و مدرسان در پلتفرم آموزشی Endoora.", sections: [
+      { title: "داده مورد نیاز", body: "تنها داده‌های ضروری برای احراز هویت، پیشرفت آموزشی، تلفظ و رزرو کلاس با شفافیت کامل جمع‌آوری می‌شوند." },
+      { title: "کنترل کاربر", body: "کاربر می‌تواند از بخش «حساب کاربری / داده‌های من» خروجی JSON داده‌های خود را دریافت کند یا درخواست حذف حساب ثبت نماید." },
+      { title: "نگهداری", body: "برای فایل‌های صوتی، تمرین‌های نوشتاری، پیام‌ها و تیکت‌های پشتیبانی دوره نگهداری مشخص و پاک‌سازی زمان‌بندی‌شده اعمال می‌شود." },
     ]},
-    en: { eyebrow: "Draft — not yet published", title: "Privacy", summary: "Core principles of user data protection, privacy standards, and ethical handling across Endoora.", sections: [
-      { title: "Data minimization", body: "Collected data must be necessary, purpose-bound, and explainable." },
-      { title: "User controls", body: "Export, correction, and deletion workflows are completed in later phases." },
-      { title: "Retention", body: "Audio, writing, messages, and support data receive separate retention rules." },
+    en: { eyebrow: "Published Policy — 2026-11-27-v1", title: "Privacy", summary: "Transparent data protection, data minimization, and privacy rights for learners and teachers across Endoora.", sections: [
+      { title: "Data minimization", body: "Only data required for authentication, learning progress, speech labs, and class bookings is collected and processed." },
+      { title: "User controls", body: "Users can export their structured JSON data archive or submit a deletion request directly from their account settings." },
+      { title: "Retention", body: "Audio recordings, writing drafts, messages, and support records follow bounded retention and scheduled purge rules." },
     ]},
   },
   terms: {
-    fa: { eyebrow: "پیش‌نویس — هنوز منتشر نشده", title: "شرایط استفاده", summary: "قوانین نهایی حساب، پرداخت، محتوای کاربر و رفتار مجاز پیش از راه‌اندازی حقوقی بازبینی می‌شوند.", sections: [
-      { title: "حساب و دسترسی", body: "کاربر مسئول امنیت حساب خود است و دسترسی‌ها بر اساس نقش و مجوز کنترل می‌شوند." },
-      { title: "استفاده منصفانه", body: "سوءاستفاده خودکار و ایجاد بار غیرعادی مجاز نخواهد بود." },
-      { title: "محدودیت سرویس", body: "قابلیت‌های Beta و AI با محدودیت‌های صریح عرضه می‌شوند." },
+    fa: { eyebrow: "نسخه رسمی — تاریخ انتشار ۲۰۲۶-۱۱-۲۷ (v1)", title: "شرایط استفاده", summary: "قوانین رسمی استفاده از حساب کاربری، پرداخت‌ها، کلاس‌های زنده، محتوای آموزشی و رفتار مجاز در پلتفرم Endoora.", sections: [
+      { title: "حساب و دسترسی", body: "کاربر مسئول امنیت رمز عبور و نشست‌های خود است و دسترسی‌ها بر اساس نقش (زبان‌آموز، استاد، مدیر) کنترل می‌شوند." },
+      { title: "استفاده منصفانه", body: "هرگونه سوءاستفاده خودکار، دور زدن محدودیت‌های نرخ، یا ارسال محتوای مغایر قوانین و کرامت انسانی ممنوع است." },
+      { title: "محدودیت سرویس", body: "ارزیابی‌های هوشمند جایگزین آزمون رسمی نیستند و تحت قوانین محدودیت هوش مصنوعی پلتفرم ارائه می‌شوند." },
     ]},
-    en: { eyebrow: "Draft — not yet published", title: "Terms of use", summary: "Final account, payment, user-content, and acceptable-use terms require legal review before launch.", sections: [
-      { title: "Account and access", body: "Users are responsible for account security and capabilities are role/permission controlled." },
-      { title: "Fair use", body: "Automated abuse and abnormal provider load are not permitted." },
-      { title: "Service limits", body: "Beta and AI capabilities carry explicit limitations." },
+    en: { eyebrow: "Published Policy — 2026-11-27-v1", title: "Terms of use", summary: "Published terms governing user accounts, payments, live classrooms, educational content, and acceptable use on Endoora.", sections: [
+      { title: "Account and access", body: "Users are responsible for safeguarding credentials and sessions; capabilities follow strict role-based permissions." },
+      { title: "Fair use", body: "Automated abuse, rate-limit circumvention, and abusive content are strictly prohibited." },
+      { title: "Service limits", body: "AI feedback and CEFR/IELTS indicators are educational aids subject to published AI limitations." },
     ]},
   },
   accessibility: {
-    fa: { eyebrow: "پیش‌نویس — هنوز منتشر نشده", title: "بیانیه دسترسی‌پذیری", summary: "هدف پلتفرم Endoora ارائه تجربه یادگیری دسترس‌پذیر و منطبق بر استانداردهای WCAG 2.2 AA است.", sections: [
-      { title: "کیبورد", body: "کنترل‌های اصلی باید بدون ماوس قابل استفاده باشند." },
-      { title: "خوانایی", body: "کنتراست، اندازه هدف و بزرگ‌نمایی در طراحی پایه لحاظ می‌شوند." },
-      { title: "دو جهت متن", body: "RTL فارسی و LTR انگلیسی باید بدون شکستن معنا کنار هم کار کنند." },
+    fa: { eyebrow: "نسخه رسمی — تاریخ انتشار ۲۰۲۶-۱۱-۲۷ (v1)", title: "بیانیه دسترسی‌پذیری", summary: "پلتفرم Endoora تجربه‌ای دسترس‌پذیر و منطبق بر استانداردهای WCAG 2.2 AA را در مسیرهای آموزش و تدریس ارائه می‌دهد.", sections: [
+      { title: "کیبورد", body: "کنترل‌های اصلی، آزمون‌ها و فرم‌ها با کیبورد و ترتیب فوکوس استاندارد قابل استفاده هستند." },
+      { title: "خوانایی", body: "کنتراست رنگ، اندازه اهداف لمسی و بزرگ‌نمایی متن در طراحی پایه و کامپوننت‌های UI رعایت شده‌اند." },
+      { title: "دو جهت متن", body: "محتوای RTL فارسی و LTR انگلیسی بدون تداخل چیدمان و شکست معنا کنار هم نمایش داده می‌شوند." },
     ]},
-    en: { eyebrow: "Draft — not yet published", title: "Accessibility statement", summary: "Endoora targets WCAG 2.2 AA accessibility guidelines across all core learning and teaching journeys.", sections: [
-      { title: "Keyboard", body: "Core controls should be usable without a mouse." },
-      { title: "Readability", body: "Contrast, target size, and zoom are part of the design foundation." },
-      { title: "Bidirectional text", body: "Persian RTL and English LTR content must coexist without breaking meaning." },
+    en: { eyebrow: "Published Policy — 2026-11-27-v1", title: "Accessibility statement", summary: "Endoora targets WCAG 2.2 AA accessibility conformance across all core learning and teaching journeys.", sections: [
+      { title: "Keyboard", body: "Core navigation, assessments, and interactive controls operate cleanly via keyboard navigation." },
+      { title: "Readability", body: "Color contrast, touch target sizing, and zoom resilience are enforced across the UI kit." },
+      { title: "Bidirectional text", body: "Persian RTL and English LTR content coexist reliably without layout breakage." },
     ]},
   },
   refund: {
-    fa: { eyebrow: "پیش‌نویس — هنوز منتشر نشده", title: "بازپرداخت", summary: "سیاست‌های روشن و شفاف برای انصراف، بازپرداخت و بررسی درخواست‌های مالی دوره‌ها و کلاس‌ها.", sections: [
-      { title: "قابل پیش‌بینی", body: "مبلغ و شرایط بازپرداخت باید بر اساس وضعیت تراکنش قابل محاسبه باشد." },
-      { title: "ثبت تاریخچه", body: "تغییر مالی با رویداد جبرانی ثبت می‌شود، نه ویرایش تاریخچه." },
-      { title: "پشتیبانی", body: "اختلاف پرداخت مسیر ارجاع و پیگیری مشخص خواهد داشت." },
+    fa: { eyebrow: "نسخه رسمی — تاریخ انتشار ۲۰۲۶-۱۱-۲۷ (v1)", title: "بازپرداخت", summary: "سیاست‌های شفاف لغو رزرو، بازپرداخت کیف پول و بررسی درخواست‌های مالی دوره‌ها و کلاس‌های خصوصی در Endoora.", sections: [
+      { title: "قابل پیش‌بینی", body: "مبلغ و شرایط استرداد بر اساس وضعیت تراکنش درگاه زرین‌پال یا کیف پول و زمان لغو کلاس به‌صورت قطعی محاسبه می‌شود." },
+      { title: "ثبت تاریخچه", body: "تمام بازپرداخت‌ها و تعدیل‌های مالی به صورت رویداد جبرانی تغییرناپذیر در دفتر کل مالی ثبت می‌شوند." },
+      { title: "پشتیبانی", body: "درخواست‌های بررسی و اختلاف مالی از طریق بخش تیکت پشتیبانی حساب کاربری ظرف ۴۸ ساعت کاری پیگیری می‌شوند." },
     ]},
-    en: { eyebrow: "Draft — not yet published", title: "Refund policy", summary: "Clear guidelines and deterministic rules for refunds, cancellations, and order adjustments.", sections: [
-      { title: "Predictable", body: "Refund amount and eligibility should be deterministically derived from transaction state." },
-      { title: "Recorded history", body: "Financial changes use compensating events rather than editing history." },
-      { title: "Support", body: "Payment disputes receive an explicit escalation path." },
+    en: { eyebrow: "Published Policy — 2026-11-27-v1", title: "Refund policy", summary: "Transparent rules for cancellation, wallet refunds, and financial adjustments for courses and live bookings on Endoora.", sections: [
+      { title: "Predictable", body: "Refund eligibility and amounts are deterministically computed from verified Zarinpal/wallet transaction records and cancellation timing." },
+      { title: "Recorded history", body: "Every financial adjustment is appended as an immutable compensating ledger event." },
+      { title: "Support", body: "Payment disputes can be escalated through the account support desk with a 48-business-hour SLA." },
     ]},
   },
   "ai-limitations": {
-    fa: { eyebrow: "پیش‌نویس — هنوز منتشر نشده", title: "محدودیت‌های هوش مصنوعی", summary: "AI می‌تواند اشتباه کند؛ خروجی‌های آموزشی باید دارای محدوده، شواهد و مسیر اصلاح باشند.", sections: [
-      { title: "نمره رسمی نیست", body: "برآورد CEFR یا IELTS بدون اعتبارسنجی انسانی/علمی به‌عنوان نمره رسمی نمایش داده نمی‌شود." },
-      { title: "قابل گزارش", body: "کاربر باید بتواند خروجی نامناسب یا اشتباه را گزارش کند." },
-      { title: "مدل قابل تغییر", body: "Endoora نباید به یک مدل یا سرویس‌دهنده واحد وابسته بماند." },
+    fa: { eyebrow: "نسخه رسمی — تاریخ انتشار ۲۰۲۶-۱۱-۲۷ (v1)", title: "محدودیت‌های هوش مصنوعی", summary: "خروجی‌های هوش مصنوعی ابزار کمک‌آموزشی هستند و همواره با دامنه دقت، شواهد آموزشی و مسیر گزارش خطا عرضه می‌شوند.", sections: [
+      { title: "نمره رسمی نیست", body: "برآوردهای CEFR، تلفظ و باند آیلتس صرفاً راهنمای تمرینی هستند و جایگزین مدرک یا آزمون رسمی نمی‌شوند." },
+      { title: "قابل گزارش", body: "کاربر می‌تواند هرگونه بازخورد یا خطای مشکوک را در ژنوم اشتباهات به چالش بکشد یا به پشتیبانی گزارش دهد." },
+      { title: "مدل قابل تغییر", body: "معماری دروازه هوش مصنوعی از چندین موتور محلی و سرویس‌دهنده مستقل از یک تأمین‌کننده واحد پشتیبانی می‌کند." },
     ]},
-    en: { eyebrow: "Draft — not yet published", title: "AI limitations", summary: "AI can be wrong; educational output must expose scope, evidence, and a correction path.", sections: [
-      { title: "Not an official score", body: "CEFR or IELTS estimates are not presented as official without appropriate validation." },
-      { title: "Reportable", body: "Users should be able to report incorrect or inappropriate output." },
-      { title: "Provider-independent", body: "Endoora should not depend permanently on one model or provider." },
+    en: { eyebrow: "Published Policy — 2026-11-27-v1", title: "AI limitations", summary: "AI evaluations are educational aids accompanied by explicit scope notices, evidence context, and dispute paths.", sections: [
+      { title: "Not an official score", body: "CEFR, pronunciation, and IELTS band indicators are formative practice estimates rather than official test certificates." },
+      { title: "Reportable", body: "Learners can dispute questionable diagnoses in Mistake Genome or flag output via support tickets." },
+      { title: "Provider-independent", body: "Endoora separates pedagogy from a single model vendor via local workers and a configurable gateway." },
     ]},
   },
   copyright: {
-    fa: { eyebrow: "پیش‌نویس — هنوز منتشر نشده", title: "کپی‌رایت و درخواست حذف", summary: "Endoora فقط محتوای اصل، مجاز یا عمومی را برای آموزش منتشر می‌کند و مسیر گزارش حقوقی قبل از راه‌اندازی تکمیل می‌شود.", sections: [
-      { title: "متادیتای حقوق", body: "مالک، نوع مجوز، منبع و تاریخ انقضا برای دارایی‌های دارای مجوز ثبت می‌شود." },
-      { title: "گزارش", body: "صاحب حق می‌تواند درخواست بررسی و حذف ثبت کند." },
-      { title: "عدم کپی کتاب تجاری", body: "دسترسی آسان آنلاین مجوز بازنشر محتوا نیست." },
+    fa: { eyebrow: "نسخه رسمی — تاریخ انتشار ۲۰۲۶-۱۱-۲۷ (v1)", title: "کپی‌رایت و درخواست حذف", summary: "تمامی محتوای منتشرشده در Endoora دارای مجوز قانونی استفاده، مالکیت اختصاصی یا مجوز عمومی معتبر است و مسیر رسیدگی حقوقی فعال دارد.", sections: [
+      { title: "متادیتای حقوق", body: "مالک اثر، نوع مجوز قانونی، منبع و دوره اعتبار برای دارایی‌های آموزشی در رجیستری محتوا ثبت می‌شود." },
+      { title: "گزارش", body: "در صورت هرگونه پرسش یا ادعای حقوقی، درخواست بررسی رسمی از طریق پشتیبانی حقوقی ثبت و پیگیری می‌شود." },
+      { title: "رعایت حقوق نشر", body: "بازنشر یا استخراج غیرمجاز محتوای پلتفرم برای استفاده تجاری خارج از مجوز کاربر مجاز نیست." },
     ]},
-    en: { eyebrow: "Draft — not yet published", title: "Copyright and takedown", summary: "Endoora publishes original, licensed, or public-domain learning material and will complete a takedown process before launch.", sections: [
-      { title: "Rights metadata", body: "Rights owner, license type, source, and expiry are recorded for licensed assets." },
-      { title: "Reporting", body: "Rights holders can submit a review and takedown request." },
-      { title: "No commercial-book copying", body: "Easy online access does not create redistribution permission." },
+    en: { eyebrow: "Published Policy — 2026-11-27-v1", title: "Copyright and takedown", summary: "All published instructional materials on Endoora operate under verified legal rights, proprietary authorship, or public licenses.", sections: [
+      { title: "Rights metadata", body: "Rights holder, license scope, source attribution, and expiry metadata are tracked in the content registry." },
+      { title: "Reporting", body: "Rights inquiries and review requests may be filed directly with the platform legal and support desk." },
+      { title: "Authorized use", body: "Unauthorized bulk scraping or commercial redistribution outside personal/classroom study terms is prohibited." },
     ]},
   },
 };

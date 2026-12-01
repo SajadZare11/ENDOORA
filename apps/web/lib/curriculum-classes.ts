@@ -1,3 +1,4 @@
+import { endooraWithCsrf } from "./endoora-api.ts";
 import { errorMessage } from "./error-message.ts";
 export interface SampleUnit {
   unit: number;
@@ -140,7 +141,7 @@ export async function submitClassEnrollmentRequest(payload: {
   notes?: string;
 }): Promise<{ success: boolean; message_fa?: string; error?: string }> {
   try {
-    const res = await fetch("/api/classes/request/", {
+    const res = await endooraWithCsrf("/api/classes/request/", {
       method: "POST",
       credentials: "include",
       headers: {
@@ -193,7 +194,7 @@ export async function claimTeacherCohort(payload: {
   next_session_at?: string | null;
 }): Promise<{ success: boolean; cohort_id?: string; message_fa?: string; error?: string }> {
   try {
-    const res = await fetch("/api/teacher/classes/claim/", {
+    const res = await endooraWithCsrf("/api/teacher/classes/claim/", {
       method: "POST",
       credentials: "include",
       headers: {
@@ -222,7 +223,7 @@ export async function logTeacherSession(payload: {
   next_session_at?: string | null;
 }): Promise<{ success: boolean; log_id?: string; message_fa?: string; error?: string }> {
   try {
-    const res = await fetch("/api/teacher/classes/sessions/log/", {
+    const res = await endooraWithCsrf("/api/teacher/classes/sessions/log/", {
       method: "POST",
       credentials: "include",
       headers: {

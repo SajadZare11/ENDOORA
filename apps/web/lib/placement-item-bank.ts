@@ -1,9 +1,5 @@
-/**
- * Endoora Placement Item Bank Loader
- * Loads the complete calibrated 348-item pool across all 6 language skills and A1-C2 CEFR tiers.
- */
+import items from "@/data/placement/guest-practice.json";
+import { normalizeItem } from "./adaptive-engine";
 
-import rawItems from "@/data/placement/core-items.json";
-import { AdaptiveItem, normalizeItem } from "./adaptive-engine";
-
-export const FULL_CALIBRATED_ITEMS_BANK: AdaptiveItem[] = rawItems.map(normalizeItem);
+// Guest practice runs locally. Authenticated questions and grading come from Django.
+export const GUEST_PRACTICE_ITEMS = items.map(normalizeItem);

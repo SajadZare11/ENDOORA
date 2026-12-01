@@ -2,6 +2,7 @@
 
 import { errorMessage } from "../../lib/error-message.ts";
 import React, { useState, useEffect } from "react";
+import { AdminPreviewUnavailableBanner } from "./AdminPreviewUnavailableBanner";
 import styles from "./community-moderation.module.css";
 import {
   type CommentModerationStatus,
@@ -22,6 +23,7 @@ export function CommunityModerationConsole() {
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [loading, setLoading] = useState<boolean>(true);
+  const [unavailableError, setUnavailableError] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   // Core Data
@@ -71,15 +73,20 @@ export function CommunityModerationConsole() {
     try {
       setLoading(true);
       const res = await fetch("/api/admin/community");
-      const json = await res.json();
-      if (json.success && json.data) {
+      const json = await res.json().catch(() => ({}));
+      if (res.ok && json.success && json.data) {
+        setUnavailableError(null);
         setComments(json.data.comments);
         setBannedKeywords(json.data.bannedKeywords);
         setSanctionedUsers(json.data.sanctionedUsers);
         setStats(json.data.stats);
+      } else {
+        setUnavailableError(
+          json.error || `سرویس پیش‌نمایش نظارت کامیونیتی غیرفعال است (HTTP ${res.status})`,
+        );
       }
     } catch (err) {
-      console.warn("Could not fetch remote community moderation data, using seed:", err);
+      setUnavailableError(errorMessage(err) || "خطا در ارتباط با سرویس نظارت کامیونیتی");
     } finally {
       setLoading(false);
     }
@@ -364,6 +371,17 @@ export function CommunityModerationConsole() {
         return <span className={styles.statusBadgeRejected}>رد شده</span>;
     }
   };
+
+  if (unavailableError) {
+    return (
+      <AdminPreviewUnavailableBanner
+        title="صف نظارت و گزارش‌های کامیونیتی از طریق بخش کامیونیتی و Django مدیریت می‌شوند"
+        errorMessage={unavailableError}
+        operationsHref="/operations/security"
+        operationsLabel="ورود به کنسول امنیت و دسترسی‌ها (SEC-001)"
+      />
+    );
+  }
 
   return (
     <div className={styles.container}>

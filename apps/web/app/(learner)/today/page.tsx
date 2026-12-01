@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Button, Input } from "@endoora/ui";
+import { endooraApi } from "@/lib/endoora-api";
 import styles from "./today.module.css";
 
 interface TaskOption {
@@ -83,6 +84,7 @@ export default function TodayPage() {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [writeError, setWriteError] = useState(false);
 
   // Wireframe 2 view modes: "overview" -> "task" -> "complete"
   const [viewMode, setViewMode] = useState<"overview" | "task" | "complete">("overview");
@@ -124,19 +126,18 @@ export default function TodayPage() {
   const handleStartMission = async () => {
     if (!mission) return;
     try {
+      setWriteError(false);
       setSubmitting(true);
       if (mission.status === "ready") {
-        await fetch("/api/missions/today/start/", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-        });
+        const updated = await endooraApi<DailyMissionData>("/missions/today/start/", { method: "POST" });
+        setMission(updated);
       }
       setActiveTaskIndex(mission.current_task_index || 0);
       setSelectedOption(null);
       setStepFeedback(null);
       setViewMode("task");
     } catch {
-      setViewMode("task");
+      setWriteError(true);
     } finally {
       setSubmitting(false);
     }
@@ -148,24 +149,12 @@ export default function TodayPage() {
     if (!currentTask) return;
 
     try {
+      setWriteError(false);
       setSubmitting(true);
-      const res = await fetch("/api/missions/today/submit-step/", {
+      const feedback = await endooraApi<StepFeedback>("/missions/today/submit-step/", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-        body: JSON.stringify({
-          task_id: currentTask.id,
-          selected_option_id: selectedOption,
-        }),
+        json: { task_id: currentTask.id, selected_option_id: selectedOption },
       });
-
-      if (!res.ok) {
-        throw new Error("Submission failed");
-      }
-
-      const feedback: StepFeedback = await res.json();
       setStepFeedback(feedback);
 
       setMission((prev) => {
@@ -189,11 +178,7 @@ export default function TodayPage() {
         };
       });
     } catch {
-      alert(
-        locale === "fa"
-          ? "ثبت پاسخ با خطا مواجه شد. اتصال خود را بررسی کرده و مجدداً تلاش کنید."
-          : "Failed to submit answer. Please check your connection and retry."
-      );
+      setWriteError(true);
     } finally {
       setSubmitting(false);
     }
@@ -217,18 +202,15 @@ export default function TodayPage() {
   const handleResetMission = async () => {
     try {
       setLoading(true);
-      const res = await fetch("/api/missions/today/reset/", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-      });
-      if (res.ok) {
-        const data = await res.json();
-        setMission(data);
-        setActiveTaskIndex(0);
-        setSelectedOption(null);
-        setStepFeedback(null);
-        setViewMode("overview");
-      }
+      setWriteError(false);
+      const data = await endooraApi<DailyMissionData>("/missions/today/reset/", { method: "POST" });
+      setMission(data);
+      setActiveTaskIndex(data.current_task_index || 0);
+      setSelectedOption(null);
+      setStepFeedback(null);
+      setViewMode("overview");
+    } catch {
+      setWriteError(true);
     } finally {
       setLoading(false);
     }
@@ -248,12 +230,31 @@ export default function TodayPage() {
   return (
     <div className={styles.page} dir={isFa ? "rtl" : "ltr"}>
       <div className={styles.container}>
-        {/* Top Navigation */}
+        {writeError && <p role="alert">{isFa ? "درخواست ثبت نشد. دوباره تلاش کنید." : "Your request was not saved. Please retry."}</p>}
+        {/* Top Navigation & Locale Switcher */}
         <header className={styles.topBar}>
           <Link className={styles.backLink} href="/dashboard">
             <span aria-hidden="true">{isFa ? "→" : "←"}</span>
             <span>{isFa ? "بازگشت به خانه یادگیری" : "Back to Learning Home"}</span>
           </Link>
+          <div className={styles.localeSwitcher} role="group" aria-label="Language selector">
+            <Button
+              type="button"
+              size="sm"
+              variant={isFa ? "primary" : "tertiary"}
+              onClick={() => setLocale("fa")}
+            >
+              فارسی
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant={!isFa ? "primary" : "tertiary"}
+              onClick={() => setLocale("en")}
+            >
+              English
+            </Button>
+          </div>
         </header>
 
         {/* Loading State */}

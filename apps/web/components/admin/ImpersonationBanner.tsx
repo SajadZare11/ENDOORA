@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { endooraApi } from "@/lib/endoora-api";
 import styles from "./impersonation-banner.module.css";
 
 interface ImpersonationState {
@@ -41,16 +42,15 @@ export function ImpersonationBanner() {
   const handleExit = async () => {
     setIsExiting(true);
     try {
-      await fetch("/api/admin/users", {
+      await endooraApi("/admin-ops/users/impersonate/exit/", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "exit_impersonation" }),
       });
       // Clear cookie client-side
       document.cookie = "endoora_impersonation=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;";
       // Redirect back to admin console
       window.location.href = "/admin";
     } catch {
+      document.cookie = "endoora_impersonation=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;";
       window.location.href = "/admin";
     } finally {
       setIsExiting(false);

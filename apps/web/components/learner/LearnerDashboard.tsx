@@ -50,184 +50,155 @@ export function LearnerDashboard() {
 
   // 6 Skills computed for metric cards
   const skillsData = useMemo(() => {
+    const backendSkillMap = new Map(
+      (data.skills ?? []).map((skill) => [skill.id, skill])
+    );
+    const getStatusPair = (id: string) => {
+      const matched = backendSkillMap.get(id as "listening" | "reading" | "writing" | "speaking" | "grammar" | "vocabulary");
+      return {
+        statusFa: matched?.status_fa,
+        statusEn: matched?.status_en,
+      };
+    };
+
     if (!snapshot) {
       return [
         {
           id: "listening",
           nameFa: "شنیداری",
           nameEn: "Listening",
-          band: 5.5,
-          cefr: "B2",
+          band: null as number | null,
+          cefr: "—",
           icon: "🎧",
-          evidenceCount: 14,
-          masteryPercent: 72,
+          evidenceCount: 0,
+          masteryPercent: 0,
           fillClass: "learner-skill-bar-fill--listening",
+          ...getStatusPair("listening"),
         },
         {
           id: "reading",
           nameFa: "درک مطلب",
           nameEn: "Reading",
-          band: 5.0,
-          cefr: "B1",
+          band: null as number | null,
+          cefr: "—",
           icon: "📖",
-          evidenceCount: 12,
-          masteryPercent: 65,
+          evidenceCount: 0,
+          masteryPercent: 0,
           fillClass: "learner-skill-bar-fill--reading",
+          ...getStatusPair("reading"),
         },
         {
           id: "writing",
           nameFa: "نگارش",
           nameEn: "Writing",
-          band: 5.0,
-          cefr: "B1",
+          band: null as number | null,
+          cefr: "—",
           icon: "✍️",
-          evidenceCount: 9,
-          masteryPercent: 62,
+          evidenceCount: 0,
+          masteryPercent: 0,
           fillClass: "learner-skill-bar-fill--writing",
+          ...getStatusPair("writing"),
         },
         {
           id: "speaking",
           nameFa: "مکالمه",
           nameEn: "Speaking",
-          band: 5.0,
-          cefr: "B1",
+          band: null as number | null,
+          cefr: "—",
           icon: "🎙️",
-          evidenceCount: 10,
-          masteryPercent: 64,
+          evidenceCount: 0,
+          masteryPercent: 0,
           fillClass: "learner-skill-bar-fill--speaking",
+          ...getStatusPair("speaking"),
         },
         {
           id: "grammar",
           nameFa: "دستور زبان",
           nameEn: "Grammar",
-          band: 5.5,
-          cefr: "B2",
+          band: null as number | null,
+          cefr: "—",
           icon: "🧩",
-          evidenceCount: 22,
-          masteryPercent: 76,
+          evidenceCount: 0,
+          masteryPercent: 0,
           fillClass: "learner-skill-bar-fill--grammar",
+          ...getStatusPair("grammar"),
         },
         {
           id: "vocabulary",
           nameFa: "واژگان",
           nameEn: "Vocabulary",
-          band: 6.0,
-          cefr: "B2",
+          band: null as number | null,
+          cefr: "—",
           icon: "📚",
-          evidenceCount: 28,
-          masteryPercent: 82,
+          evidenceCount: 0,
+          masteryPercent: 0,
           fillClass: "learner-skill-bar-fill--vocabulary",
+          ...getStatusPair("vocabulary"),
         },
       ];
     }
 
     const toBand = (mean: number) => Math.round(Math.max(1, Math.min(9, 1 + 8 * mean)) * 2) / 2;
+    const toSkillEntry = (
+      id: string,
+      nameFa: string,
+      nameEn: string,
+      icon: string,
+      fillClass: string,
+      mean: number,
+      evidenceCount: number
+    ) => ({
+      id,
+      nameFa,
+      nameEn,
+      band: evidenceCount > 0 ? toBand(mean) : (null as number | null),
+      cefr: evidenceCount > 0 ? endooraIndexToCefr(mean * 100) : "—",
+      icon,
+      evidenceCount,
+      masteryPercent: evidenceCount > 0 ? Math.max(0, Math.min(99, Math.round(mean * 100))) : 0,
+      fillClass,
+      ...getStatusPair(id),
+    });
 
     const listMean = snapshot.modalityMastery.listening.mean;
     const listCount = snapshot.modalityMastery.listening.evidenceCount;
-    const listBand = toBand(listMean);
 
     const readMean = snapshot.modalityMastery.reading.mean;
     const readCount = snapshot.modalityMastery.reading.evidenceCount;
-    const readBand = toBand(readMean);
 
     const writeMean = snapshot.modalityMastery.writing.mean;
     const writeCount = snapshot.modalityMastery.writing.evidenceCount;
-    const writeBand = toBand(writeMean);
 
     const speakMean = snapshot.modalityMastery.speaking.mean;
     const speakCount = snapshot.modalityMastery.speaking.evidenceCount;
-    const speakBand = toBand(speakMean);
 
     const grammarNodes = snapshot.nodes.filter((n) => {
       const cat = TWIN_CATALOG.find((c) => c.skillId === n.skillId);
       return cat?.domain !== "discourse";
     });
+    const grammarCount = grammarNodes.reduce((sum, n) => sum + (n.evidenceCount ?? 0), 0);
     const grammarMean = grammarNodes.length
       ? grammarNodes.reduce((sum, n) => sum + n.mean, 0) / grammarNodes.length
-      : 0.55;
-    const grammarCount = grammarNodes.reduce((sum, n) => sum + (n.evidenceCount ?? 0), 0);
-    const grammarBand = toBand(grammarMean);
+      : 0;
 
     const vocabNodes = snapshot.nodes.filter((n) => {
       const cat = TWIN_CATALOG.find((c) => c.skillId === n.skillId);
       return cat?.domain === "discourse";
     });
+    const vocabCount = vocabNodes.reduce((sum, n) => sum + (n.evidenceCount ?? 0), 0);
     const vocabMean = vocabNodes.length
       ? vocabNodes.reduce((sum, n) => sum + n.mean, 0) / vocabNodes.length
-      : 0.58;
-    const vocabCount = vocabNodes.reduce((sum, n) => sum + (n.evidenceCount ?? 0), 0);
-    const vocabBand = toBand(vocabMean);
+      : 0;
 
     return [
-      {
-        id: "listening",
-        nameFa: "شنیداری",
-        nameEn: "Listening",
-        band: listBand,
-        cefr: endooraIndexToCefr(listMean * 100),
-        icon: "🎧",
-        evidenceCount: listCount,
-        masteryPercent: Math.max(15, Math.min(99, Math.round(listMean * 100))),
-        fillClass: "learner-skill-bar-fill--listening",
-      },
-      {
-        id: "reading",
-        nameFa: "درک مطلب",
-        nameEn: "Reading",
-        band: readBand,
-        cefr: endooraIndexToCefr(readMean * 100),
-        icon: "📖",
-        evidenceCount: readCount,
-        masteryPercent: Math.max(15, Math.min(99, Math.round(readMean * 100))),
-        fillClass: "learner-skill-bar-fill--reading",
-      },
-      {
-        id: "writing",
-        nameFa: "نگارش",
-        nameEn: "Writing",
-        band: writeBand,
-        cefr: endooraIndexToCefr(writeMean * 100),
-        icon: "✍️",
-        evidenceCount: writeCount,
-        masteryPercent: Math.max(15, Math.min(99, Math.round(writeMean * 100))),
-        fillClass: "learner-skill-bar-fill--writing",
-      },
-      {
-        id: "speaking",
-        nameFa: "مکالمه",
-        nameEn: "Speaking",
-        band: speakBand,
-        cefr: endooraIndexToCefr(speakMean * 100),
-        icon: "🎙️",
-        evidenceCount: speakCount,
-        masteryPercent: Math.max(15, Math.min(99, Math.round(speakMean * 100))),
-        fillClass: "learner-skill-bar-fill--speaking",
-      },
-      {
-        id: "grammar",
-        nameFa: "دستور زبان",
-        nameEn: "Grammar",
-        band: grammarBand,
-        cefr: endooraIndexToCefr(grammarMean * 100),
-        icon: "🧩",
-        evidenceCount: grammarCount,
-        masteryPercent: Math.max(15, Math.min(99, Math.round(grammarMean * 100))),
-        fillClass: "learner-skill-bar-fill--grammar",
-      },
-      {
-        id: "vocabulary",
-        nameFa: "واژگان",
-        nameEn: "Vocabulary",
-        band: vocabBand,
-        cefr: endooraIndexToCefr(vocabMean * 100),
-        icon: "📚",
-        evidenceCount: vocabCount,
-        masteryPercent: Math.max(15, Math.min(99, Math.round(vocabMean * 100))),
-        fillClass: "learner-skill-bar-fill--vocabulary",
-      },
+      toSkillEntry("listening", "شنیداری", "Listening", "🎧", "learner-skill-bar-fill--listening", listMean, listCount),
+      toSkillEntry("reading", "درک مطلب", "Reading", "📖", "learner-skill-bar-fill--reading", readMean, readCount),
+      toSkillEntry("writing", "نگارش", "Writing", "✍️", "learner-skill-bar-fill--writing", writeMean, writeCount),
+      toSkillEntry("speaking", "مکالمه", "Speaking", "🎙️", "learner-skill-bar-fill--speaking", speakMean, speakCount),
+      toSkillEntry("grammar", "دستور زبان", "Grammar", "🧩", "learner-skill-bar-fill--grammar", grammarMean, grammarCount),
+      toSkillEntry("vocabulary", "واژگان", "Vocabulary", "📚", "learner-skill-bar-fill--vocabulary", vocabMean, vocabCount),
     ];
-  }, [snapshot]);
+  }, [snapshot, data.skills]);
 
   const totalInteractions = (c?.totalInteractions ?? 0) + (dktPredictions?.totalInteractions ?? 0);
   const twinAccuracyPct = c?.totalInteractions
@@ -341,7 +312,7 @@ export function LearnerDashboard() {
   return (
     <div className="learner-dashboard-container" dir={fa ? "rtl" : "ltr"}>
       {/* 1. Hero Welcome Banner & Stats Strip */}
-      <section className="learner-hero-banner" aria-label={fa ? "بنر خوش‌آمدگویی و مأموریت جاری" : "Welcome Banner & Primary Action"}>
+      <section className="learner-hero-banner" data-slot="learner-today-card" aria-label={fa ? "بنر خوش‌آمدگویی و مأموریت جاری" : "Welcome Banner & Primary Action"}>
         <div className="learner-hero-banner__glow" aria-hidden="true" />
         
         <div className="learner-hero-banner__main">
@@ -400,7 +371,7 @@ export function LearnerDashboard() {
             </div>
             <div className="learner-stat-card__details">
               <span className="learner-stat-card__value">
-                {data.streak_days ?? 7} {fa ? "روز" : "Days"}
+                {data.streak_days ?? 0} {fa ? "روز" : "Days"}
               </span>
               <span className="learner-stat-card__label">
                 {fa ? "زنجیره مطالعه مداوم" : "Day Streak"}
@@ -415,7 +386,7 @@ export function LearnerDashboard() {
             </div>
             <div className="learner-stat-card__details">
               <span className="learner-stat-card__value">
-                {(data.xp ?? 1420).toLocaleString(fa ? "fa-IR" : "en")} XP
+                {(data.xp ?? 0).toLocaleString(fa ? "fa-IR" : "en")} XP
               </span>
               <span className="learner-stat-card__label">
                 {fa ? "امتیاز تجربی کسب‌شده" : "Experience Points"}
@@ -430,7 +401,11 @@ export function LearnerDashboard() {
             </div>
             <div className="learner-stat-card__details">
               <span className="learner-stat-card__value">
-                Band {forecast?.overall.band ? forecast.overall.band.toFixed(1) : "5.5"} · {forecast?.predictedCEFR ?? "B2"}
+                {forecast?.overall?.band
+                  ? `Band ${forecast.overall.band.toFixed(1)} · ${forecast.predictedCEFR ?? "—"}`
+                  : fa
+                    ? "هنوز ارزیابی نشده"
+                    : "Not assessed yet"}
               </span>
               <span className="learner-stat-card__label">
                 {fa ? "تراز هوش مصنوعی" : "Predicted Band"}
@@ -513,7 +488,7 @@ export function LearnerDashboard() {
                     {s.cefr}
                   </span>
                   <span className="learner-skill-band-badge">
-                    {s.band.toFixed(1)}
+                    {s.band !== null ? s.band.toFixed(1) : "—"}
                   </span>
                 </div>
               </div>
@@ -538,7 +513,11 @@ export function LearnerDashboard() {
                   {fa ? `${s.evidenceCount} تمرین ثبت‌شده` : `${s.evidenceCount} activities`}
                 </span>
                 <span className="learner-skill-metric-card__mastery">
-                  {fa ? `تسلط: ${s.masteryPercent}٪` : `Mastery: ${s.masteryPercent}%`}
+                  {s.band !== null
+                    ? fa
+                      ? `تسلط: ${s.masteryPercent}٪`
+                      : `Mastery: ${s.masteryPercent}%`
+                    : (fa ? s.statusFa : s.statusEn) || (fa ? "ارزیابی‌نشده" : "Not assessed")}
                 </span>
               </div>
             </div>
@@ -550,7 +529,9 @@ export function LearnerDashboard() {
           <div className="learner-retention-info">
             <span className="learner-retention-indicator">
               ⚡ {fa ? "شاخص پایداری حافظه (DKT): " : "DKT Memory Retention: "}
-              <strong>{dktPredictions?.overallRetentionIndex ?? 78}٪</strong>
+              <strong>
+                {dktPredictions ? `${dktPredictions.overallRetentionIndex}٪` : fa ? "ارزیابی‌نشده" : "Not assessed"}
+              </strong>
             </span>
             <span>•</span>
             <span>
@@ -680,7 +661,7 @@ export function LearnerDashboard() {
           <span>{fa ? "فضاهای یادگیری و دسترسی سریع" : "Learning Spaces & Quick Hub"}</span>
         </h2>
 
-        <div className="learner-hub-grid">
+        <div className="learner-hub-grid learner-overview-grid">
           {hubDestinations.map((item) => (
             <Link
               key={item.href}

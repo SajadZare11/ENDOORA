@@ -1,150 +1,92 @@
-import { errorMessage } from "../../../../../lib/error-message.ts";
 import { NextRequest, NextResponse } from "next/server";
-import { verifyAdminSession } from "@/lib/admin-auth";
-import {
-  INITIAL_TABLES_META,
-  getDatabaseTableData,
-  mutateDatabaseRow,
-  DatabaseTableId,
-} from "@/lib/admin-server-ops-store";
+import { proxyAdminRequestToDjango } from "@/lib/admin-proxy";
+import { errorMessage } from "../../../../../lib/error-message.ts";
 
 export async function GET(req: NextRequest) {
   try {
-    const auth = await verifyAdminSession(req);
-    if (!auth.authorized) {
-      return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
-    }
-
     const { searchParams } = new URL(req.url);
-    const tableId = (searchParams.get("table") || "users") as DatabaseTableId;
-    const query = searchParams.get("q") || "";
+    const tableId = encodeURIComponent(searchParams.get("table") || "users");
+    const query = encodeURIComponent(searchParams.get("q") || "");
 
-    const backendUrl = (
-      process.env.ENDOORA_API_INTERNAL_URL ?? "http://127.0.0.1:8000"
-    ).replace(/\/+$/, "");
+    const [tablesProxy, rowsProxy] = await Promise.all([
+      proxyAdminRequestToDjango(req, "/api/admin-ops/server-ops/tables/", { method: "GET" }),
+      proxyAdminRequestToDjango(req, `/api/admin-ops/server-ops/tables/${tableId}/rows/?q=${query}`, {
+        method: "GET",
+      }),
+    ]);
 
-    try {
-      const [tablesRes, rowsRes] = await Promise.all([
-        fetch(`${backendUrl}/api/admin-ops/server-ops/tables/`, {
-          headers: { Accept: "application/json", Cookie: req.headers.get("cookie") || "" },
-          cache: "no-store",
-        }),
-        fetch(`${backendUrl}/api/admin-ops/server-ops/tables/${tableId}/rows/?q=${encodeURIComponent(query)}`, {
-          headers: { Accept: "application/json", Cookie: req.headers.get("cookie") || "" },
-          cache: "no-store",
-        }),
-      ]);
+    if (tablesProxy.authError) return tablesProxy.authError;
+    if (rowsProxy.authError) return rowsProxy.authError;
 
-      if (tablesRes.ok && rowsRes.ok) {
-        const tablesData = await tablesRes.json();
-        const rowsData = await rowsRes.json();
-        return NextResponse.json({
-          success: true,
-          tables: tablesData.tables,
-          currentTable: rowsData.currentTable,
-          rows: rowsData.rows,
-          totalCount: rowsData.totalCount,
-          source: "database",
-        });
-      }
-    } catch {
-      // Backend fallback
+    const tablesRes = tablesProxy.response!;
+    const rowsRes = rowsProxy.response!;
+    if (!tablesRes.ok || !rowsRes.ok) {
+      const errData = await (tablesRes.ok ? rowsRes : tablesRes).json().catch(() => ({}));
+      return NextResponse.json(
+        { success: false, error: errData.error || "خطا در دریافت اطلاعات پایگاه داده" },
+        { status: tablesRes.ok ? rowsRes.status : tablesRes.status },
+      );
     }
 
-    const { meta, rows } = getDatabaseTableData(tableId, query);
+    const [tablesData, rowsData] = await Promise.all([tablesRes.json(), rowsRes.json()]);
     return NextResponse.json({
       success: true,
-      tables: INITIAL_TABLES_META,
-      currentTable: meta,
-      rows,
-      totalCount: rows.length,
-      source: "local",
+      tables: tablesData.tables,
+      currentTable: rowsData.currentTable,
+      rows: rowsData.rows,
+      totalCount: rowsData.totalCount,
+      source: "database",
     });
   } catch (err: unknown) {
     return NextResponse.json(
       { success: false, error: errorMessage(err) || "خطا در واکشی رکوردهای پایگاه داده" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
 
 export async function POST(req: NextRequest) {
   try {
-    const auth = await verifyAdminSession(req);
-    if (!auth.authorized) {
-      return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
-    }
-
     const body = await req.json();
-    const { table, rowId, updates, reason, adminUser, pin } = body;
+    const { table, rowId, updates, reason, pin } = body;
 
     if (!table || !rowId || !updates) {
       return NextResponse.json(
         { success: false, error: "پارامترهای جدول، شناسه رکورد و تغییرات الزامی هستند." },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
-    const backendUrl = (
-      process.env.ENDOORA_API_INTERNAL_URL ?? "http://127.0.0.1:8000"
-    ).replace(/\/+$/, "");
+    if (!pin || typeof pin !== "string") {
+      return NextResponse.json(
+        { success: false, error: "تأیید پین امنیتی مدیر ارشد الزامی است." },
+        { status: 403 },
+      );
+    }
 
-    try {
-      const djangoRes = await fetch(`${backendUrl}/api/admin-ops/server-ops/tables/${table}/mutate/`, {
+    const { authError, response } = await proxyAdminRequestToDjango(
+      req,
+      `/api/admin-ops/server-ops/tables/${encodeURIComponent(String(table))}/mutate/`,
+      {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-          Cookie: req.headers.get("cookie") || "",
-        },
+        contentType: "application/json",
         body: JSON.stringify({
           table,
           row_id: rowId,
           updates,
           reason: reason || "ویرایش مستقیم سطر توسط مدیر ارشد",
-          pin: pin || "123456",
+          pin,
         }),
-      });
-
-      if (djangoRes.ok) {
-        const data = await djangoRes.json();
-        return NextResponse.json({
-          success: true,
-          message: data.message || "رکورد پایگاه داده با موفقیت به‌روزرسانی شد.",
-          after: data.after,
-        });
-      } else if (djangoRes.status !== 404) {
-        const errData = await djangoRes.json().catch(() => ({}));
-        return NextResponse.json(
-          { success: false, error: errData.error || "خطا در اعمال تغییرات در پایگاه داده اصلی." },
-          { status: djangoRes.status }
-        );
-      }
-    } catch {
-      // Local fallback
-    }
-
-    const result = mutateDatabaseRow(
-      table as DatabaseTableId,
-      rowId,
-      updates,
-      reason,
-      adminUser
+      },
     );
+    if (authError) return authError;
 
-    if (!result.success) {
-      return NextResponse.json({ success: false, error: result.error }, { status: 400 });
-    }
-
-    return NextResponse.json({
-      success: true,
-      message: "رکورد با موفقیت به‌روزرسانی و در لاگ ممیزی ثبت گردید.",
-      row: result.row,
-    });
+    const data = await response!.json().catch(() => ({}));
+    return NextResponse.json(data, { status: response!.status });
   } catch (err: unknown) {
     return NextResponse.json(
       { success: false, error: errorMessage(err) || "خطا در اعمال تغییرات در رکورد" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

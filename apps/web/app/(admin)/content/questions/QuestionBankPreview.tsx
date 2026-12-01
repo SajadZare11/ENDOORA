@@ -2,6 +2,7 @@
 
 import { Button, Input } from "@endoora/ui";
 import { useEffect, useState } from "react";
+import { endooraWithCsrf } from "@/lib/endoora-api";
 import styles from "./question-bank.module.css";
 
 type Locale = "fa" | "en";
@@ -147,14 +148,13 @@ export function QuestionBankPreview() {
     setCheckErrors((prev) => ({ ...prev, [questionId]: "" }));
 
     try {
-      const res = await fetch(
+      const res = await endooraWithCsrf(
         `/api/questions/published/${questionId}/check/?lang=${locale}`,
         {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
           },
-          credentials: "include",
           body: JSON.stringify({ response: userResponse.trim() }),
         },
       );

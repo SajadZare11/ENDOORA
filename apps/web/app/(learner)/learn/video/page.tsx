@@ -113,10 +113,19 @@ export default function VideoCoursesHubPage() {
     };
 
     resolveContinueLesson();
+    const refreshAccount = () => {
+      loadRealLifeSummaries();
+      loadAefSummaries();
+      resolveContinueLesson();
+    };
+    window.addEventListener("endoora:auth-user-changed", refreshAccount);
+    window.addEventListener("storage", refreshAccount);
     window.addEventListener("real-life-progress-updated", resolveContinueLesson);
     window.addEventListener("aef-progress-updated", resolveContinueLesson);
 
     return () => {
+      window.removeEventListener("endoora:auth-user-changed", refreshAccount);
+      window.removeEventListener("storage", refreshAccount);
       window.removeEventListener("real-life-progress-updated", loadRealLifeSummaries);
       window.removeEventListener("aef-progress-updated", loadAefSummaries);
       window.removeEventListener("real-life-progress-updated", resolveContinueLesson);

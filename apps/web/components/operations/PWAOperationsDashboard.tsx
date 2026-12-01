@@ -6,7 +6,6 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
   fetchPWAOperationsTelemetry,
-  MOCK_PWA_TELEMETRY,
   PWAOperationsTelemetry,
 } from "../../lib/pwa-ops";
 import styles from "./pwa-operations.module.css";
@@ -32,43 +31,65 @@ const OPERATIONS_TABS = [
 ];
 
 export function PWAOperationsDashboard() {
-  const [telemetry, setTelemetry] = useState<PWAOperationsTelemetry>(MOCK_PWA_TELEMETRY);
+  const [telemetry, setTelemetry] = useState<PWAOperationsTelemetry | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
+
+  const loadTelemetry = () => {
+    setLoading(true);
+    setError(null);
+    return fetchPWAOperationsTelemetry()
+      .then((data) => {
+        setTelemetry(data);
+        setFeedback("تلمتری همگام‌سازی آفلاین از سرور به‌روزرسانی شد.");
+      })
+      .catch((err) => {
+        setError(err instanceof Error ? err.message : "خطا در دریافت تلمتری PWA");
+      })
+      .finally(() => {
+        setLoading(false);
+      });
+  };
 
   useEffect(() => {
     let mounted = true;
-    fetchPWAOperationsTelemetry().then((data) => {
-      if (mounted) {
-        setTelemetry(data);
-        setLoading(false);
-      }
-    });
+    fetchPWAOperationsTelemetry()
+      .then((data) => {
+        if (mounted) {
+          setTelemetry(data);
+          setError(null);
+        }
+      })
+      .catch((err) => {
+        if (mounted) {
+          setError(err instanceof Error ? err.message : "خطا در دریافت تلمتری PWA");
+        }
+      })
+      .finally(() => {
+        if (mounted) setLoading(false);
+      });
     return () => {
       mounted = false;
     };
   }, []);
 
-  const handleSimulateSync = () => {
-    setFeedback("درخواست همگام‌سازی آزمایشی ارسال شد. ۳ پیش‌نویس با موفقیت پردازش شدند.");
-    setTelemetry((prev) => ({
-      ...prev,
-      total_drafts_synced: prev.total_drafts_synced + 3,
-      total_sync_sessions: prev.total_sync_sessions + 1,
-    }));
-  };
+  if (loading && !telemetry) {
+    return <div className={styles.container}>در حال دریافت تلمتری همگام‌سازی آفلاین...</div>;
+  }
 
-  const handleSimulateConflict = () => {
-    setFeedback("یک تداخل همزمانی شبیه‌سازی شد (نسخه کلاینت v1 در برابر سرور v2). نسخه پشتیبان در conflict_backup ثبت گردید.");
-    setTelemetry((prev) => ({
-      ...prev,
-      pending_conflicts_count: prev.pending_conflicts_count + 1,
-    }));
-  };
-
-  const handleCachePurge = () => {
-    setFeedback("دستور بازنشانی کش سرویس‌ورکر (endoora-sw-v1) به کلاینت‌ها ارسال شد.");
-  };
+  if (error || !telemetry) {
+    return (
+      <div className={styles.container} dir="rtl">
+        <p style={{ color: "var(--color-danger, #dc2626)", fontWeight: 700 }}>
+          {error || "داده تلمتری PWA در دسترس نیست."}
+        </p>
+        <Button type="button" onClick={() => void loadTelemetry()}>
+          تلاش مجدد
+        </Button>
+      </div>
+    );
+  }
 
   return (
     <div className={styles.container}>
@@ -278,32 +299,19 @@ export function PWAOperationsDashboard() {
         </div>
       </section>
 
-      {/* Resilience & Sync Simulator */}
+      {/* Refresh Live Telemetry */}
       <section className={styles.simulatorCard}>
         <h2 className={styles.panelTitle}>
-          <span>🧪 جعبه‌ابزار آزمایش تاب‌آوری و شبیه‌سازی همگام‌سازی</span>
+          <span>🔄 پایش زنده صف همگام‌سازی</span>
         </h2>
         <div className={styles.simActions}>
           <Button
             type="button"
-            onClick={handleSimulateSync}
+            onClick={() => void loadTelemetry()}
             className={styles.simButton}
+            disabled={loading}
           >
-            ⚡ شبیه‌سازی دریافت پیش‌نویس آفلاین (Batch Sync)
-          </Button>
-          <Button
-            type="button"
-            onClick={handleSimulateConflict}
-            className={styles.simButton}
-          >
-            ⚠️ شبیه‌سازی تداخل همزمانی نسخه (Conflict Simulation)
-          </Button>
-          <Button
-            type="button"
-            onClick={handleCachePurge}
-            className={styles.simButton}
-          >
-            🧹 تست ارسال دستور ابطال کش کلاینت‌ها (Cache Invalidation)
+            {loading ? "در حال دریافت..." : "🔄 بازخوانی آمار زنده سرور"}
           </Button>
         </div>
 

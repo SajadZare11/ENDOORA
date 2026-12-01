@@ -65,6 +65,7 @@ import { AdminPinModal } from "./AdminPinModal";
 import { AdminUndoToast } from "./AdminUndoToast";
 import { AdminHoverTooltip } from "./AdminHoverTooltip";
 import { AdminLiveWebsitePreview } from "./AdminLiveWebsitePreview";
+import { fetchAdminStats, type AdminDashboardStats } from "@/lib/admin-ops";
 
 export type AdminModuleTab =
   | "overview"
@@ -321,8 +322,14 @@ export function MasterAdminConsole({ onLogout }: { onLogout?: () => void } = {})
 
   // Safety Lock State for Category 5 (Sensitive Zone)
   const [isTechnicalZoneUnlocked, setIsTechnicalZoneUnlocked] = useState<boolean>(false);
+  const [verifiedPin, setVerifiedPin] = useState<string>("");
   const [isPinModalOpen, setIsPinModalOpen] = useState<boolean>(false);
   const [pendingSensitiveTab, setPendingSensitiveTab] = useState<AdminModuleTab | null>(null);
+  const [liveStats, setLiveStats] = useState<AdminDashboardStats | null>(null);
+
+  useEffect(() => {
+    fetchAdminStats().then(setLiveStats).catch(() => setLiveStats(null));
+  }, []);
 
   // Help Modal State
   const [helpTab, setHelpTab] = useState<AdminModuleTab | null>(null);
@@ -380,7 +387,8 @@ export function MasterAdminConsole({ onLogout }: { onLogout?: () => void } = {})
     setActiveTab(tab);
   };
 
-  const handlePinSuccess = () => {
+  const handlePinSuccess = (pin: string) => {
+    setVerifiedPin(pin);
     setIsPinModalOpen(false);
     setIsTechnicalZoneUnlocked(true);
     setToast({
@@ -394,6 +402,7 @@ export function MasterAdminConsole({ onLogout }: { onLogout?: () => void } = {})
   };
 
   const handleLockZone = () => {
+    setVerifiedPin("");
     setIsTechnicalZoneUnlocked(false);
     if (["system-ops", "ai-engine", "security"].includes(activeTab)) {
       setActiveTab("overview");
@@ -726,12 +735,14 @@ export function MasterAdminConsole({ onLogout }: { onLogout?: () => void } = {})
                       <IconUsers size={18} />
                     </div>
                   </div>
-                  <div className={styles.kpiValue}>۱٬۴۲۰</div>
+                  <div className={styles.kpiValue}>
+                    {liveStats ? liveStats.users.total.toLocaleString("fa-IR") : "—"}
+                  </div>
                   <div className={styles.kpiBottom}>
                     <span className={styles.kpiTrendUp}>
-                      <IconTrendingUp size={13} /> +۱۲٪
+                      {liveStats ? `${liveStats.users.by_role.learner.toLocaleString("fa-IR")} زبان‌آموز` : "در حال واکشی آمار"}
                     </span>
-                    <span style={{ color: "#64748b" }}>رشد اعضا در ماه جاری</span>
+                    <span style={{ color: "#64748b" }}>داده زنده پایگاه‌داده</span>
                   </div>
                 </div>
 
@@ -754,10 +765,16 @@ export function MasterAdminConsole({ onLogout }: { onLogout?: () => void } = {})
                       <IconTeachers size={18} />
                     </div>
                   </div>
-                  <div className={styles.kpiValue}>۳۸</div>
+                  <div className={styles.kpiValue}>
+                    {liveStats ? liveStats.teacher_verification.verified_teachers.toLocaleString("fa-IR") : "—"}
+                  </div>
                   <div className={styles.kpiBottom}>
                     <span className={styles.kpiTrendWarning}>
-                      <span>۳ متقاضی جدید در صف</span>
+                      <span>
+                        {liveStats
+                          ? `${liveStats.teacher_verification.pending_verifications.toLocaleString("fa-IR")} متقاضی در صف تایید`
+                          : "—"}
+                      </span>
                       <IconArrowLeft size={11} />
                     </span>
                   </div>
@@ -771,7 +788,7 @@ export function MasterAdminConsole({ onLogout }: { onLogout?: () => void } = {})
                   title="کلیک برای مشاهده لیست دوره‌ها و پایه‌ها"
                 >
                   <div className={styles.kpiTop}>
-                    <span className={styles.kpiTitle}>دوره‌ها و بسته‌های فعال</span>
+                    <span className={styles.kpiTitle}>محتوا در صف بازبینی</span>
                     <div
                       className={styles.kpiIconWrapper}
                       style={{
@@ -782,10 +799,12 @@ export function MasterAdminConsole({ onLogout }: { onLogout?: () => void } = {})
                       <IconAcademics size={18} />
                     </div>
                   </div>
-                  <div className={styles.kpiValue}>۲۴</div>
+                  <div className={styles.kpiValue}>
+                    {liveStats ? liveStats.review_queues.total_in_review.toLocaleString("fa-IR") : "—"}
+                  </div>
                   <div className={styles.kpiBottom}>
                     <span className={styles.kpiTrendNeutral}>
-                      <span>پایه‌ها، آیلتس و مکالمه</span>
+                      <span>دوره، محتوا و بانک سؤال</span>
                       <IconArrowLeft size={11} />
                     </span>
                   </div>
@@ -794,7 +813,7 @@ export function MasterAdminConsole({ onLogout }: { onLogout?: () => void } = {})
                 {/* KPI 4: Security & Stability */}
                 <div className={styles.kpiCard}>
                   <div className={styles.kpiTop}>
-                    <span className={styles.kpiTitle}>ضریب پایداری و امنیت سرور</span>
+                    <span className={styles.kpiTitle}>وضعیت پایگاه‌داده و کش</span>
                     <div
                       className={styles.kpiIconWrapper}
                       style={{
@@ -806,12 +825,16 @@ export function MasterAdminConsole({ onLogout }: { onLogout?: () => void } = {})
                     </div>
                   </div>
                   <div className={styles.kpiValue} style={{ color: "#059669" }}>
-                    ۱۰۰٪
+                    {liveStats ? liveStats.system_health.status.toUpperCase() : "—"}
                   </div>
                   <div className={styles.kpiBottom}>
                     <span className={styles.kpiTrendUp}>
                       <span className={styles.statusDot} style={{ width: 6, height: 6 }} />
-                      <span>پایش ۲۴ ساعته تهدیدات</span>
+                      <span>
+                        {liveStats
+                          ? `${liveStats.feature_flags.enabled}/${liveStats.feature_flags.total} پرچم فعال • ${liveStats.moderation.pending_reports} گزارش`
+                          : "اتصال به /api/admin-ops/stats/"}
+                      </span>
                     </span>
                   </div>
                 </div>
@@ -1196,7 +1219,7 @@ export function MasterAdminConsole({ onLogout }: { onLogout?: () => void } = {})
           {/* TAB 6: SYSTEM OPS & GOD MODE */}
           {activeTab === "system-ops" && (
             <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}>
-              <ServerOperationsGodMode />
+              <ServerOperationsGodMode adminPin={verifiedPin} />
 
               <div
                 style={{
@@ -1257,7 +1280,7 @@ export function MasterAdminConsole({ onLogout }: { onLogout?: () => void } = {})
       <AdminPinModal
         isOpen={isPinModalOpen}
         title="تأیید هویت مدیر ارشد"
-        description="جهت دسترسی به تنظیمات فنی سرور، پایگاه داده و هوش مصنوعی، لطفاً پین امنیتی مدیر ارشد (پیش‌فرض: ۱۲۳۴۵۶) را وارد نمایید."
+        description="جهت دسترسی به تنظیمات فنی سرور، پایگاه داده و هوش مصنوعی، پین امنیتی مدیر ارشد را وارد نمایید."
         onSuccess={handlePinSuccess}
         onCancel={() => {
           setIsPinModalOpen(false);

@@ -326,7 +326,7 @@ export default function IELTSExamRoomPage({ params }: PageProps) {
             setAudioLoading(false);
           })
           .catch((err) => {
-            console.warn("Primary audio play failed, attempting GitHub CDN/Release fallback...", err);
+            console.warn("Primary audio play failed, trying domestic CDN/local mirror...", err);
             const el = audioRef.current;
             if (!el) {
               setAudioLoading(false);
@@ -337,10 +337,13 @@ export default function IELTSExamRoomPage({ params }: PageProps) {
                 .split("/")
                 .pop() || "c18_test1_listening.mp3";
 
-            const rawGithubUrl = `https://raw.githubusercontent.com/SajadZare11/ielts-listening/main/audio/${filename}`;
+            const cdnBase = (process.env.NEXT_PUBLIC_MEDIA_CDN_URL || "").trim().replace(/\/+$/, "");
+            const mirrorUrl = cdnBase
+              ? `${cdnBase}/audio/ielts/${filename}`
+              : `/audio/ielts/${filename}`;
 
-            if (!el.src.includes("raw.githubusercontent.com")) {
-              el.src = rawGithubUrl;
+            if (!el.src.endsWith(`/audio/ielts/${filename}`)) {
+              el.src = mirrorUrl;
               el.load();
               el.play()
                 .then(() => {
@@ -348,7 +351,7 @@ export default function IELTSExamRoomPage({ params }: PageProps) {
                   setAudioLoading(false);
                 })
                 .catch((err2) => {
-                  console.error("GitHub audio stream fallback failed:", err2);
+                  console.error("IELTS audio stream failed:", err2);
                   setAudioLoading(false);
                   setAudioPlaying(false);
                   setAudioError("خطا در بارگذاری فایل صوتی. لطفاً ارتباط اینترنت را بررسی کنید.");
@@ -548,20 +551,9 @@ export default function IELTSExamRoomPage({ params }: PageProps) {
         },
       };
 
-      // Dual storage: resilient client-side localStorage history + optional server sync
+      // Scoped client-side exam history & local resume cleanup
       saveAttemptToStorage(attemptRecord);
       localStorage.removeItem(storageAttemptKey);
-      try {
-        fetch("/api/ielts/attempts/", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(attemptRecord),
-        }).catch(() => {
-          // Non-blocking server sync fallback
-        });
-      } catch {
-        // Fallback silently to client storage
-      }
 
       // Route to results analytics page
       router.push(`/ielts/results/${attemptId}`);
@@ -775,9 +767,12 @@ export default function IELTSExamRoomPage({ params }: PageProps) {
                 (computedAudioUrl || activeModule?.audio_url || "c18_test1_listening.mp3")
                   .split("/")
                   .pop() || "c18_test1_listening.mp3";
-              const githubUrl = `https://raw.githubusercontent.com/SajadZare11/ielts-listening/main/audio/${filename}`;
-              if (!el.src.includes("raw.githubusercontent.com")) {
-                el.src = githubUrl;
+              const cdnBase = (process.env.NEXT_PUBLIC_MEDIA_CDN_URL || "").trim().replace(/\/+$/, "");
+              const mirrorUrl = cdnBase
+                ? `${cdnBase}/audio/ielts/${filename}`
+                : `/audio/ielts/${filename}`;
+              if (!el.src.endsWith(`/audio/ielts/${filename}`)) {
+                el.src = mirrorUrl;
                 el.load();
               } else {
                 setAudioLoading(false);

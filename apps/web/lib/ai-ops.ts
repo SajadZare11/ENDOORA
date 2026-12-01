@@ -1,3 +1,5 @@
+import { endooraApi } from "./endoora-api";
+
 export interface SlaMetrics {
   target_sla_pct: number;
   current_success_rate_pct: number;
@@ -308,106 +310,47 @@ const MOCK_LOGS: AIRequestLogItem[] = [
   },
 ];
 
-export async function fetchAIOperationsOverview(): Promise<AIOperationsOverview> {
-  try {
-    const res = await fetch("/api/ai/ops/overview/", { credentials: "same-origin" });
-    if (res.ok) {
-      return await res.json();
-    }
-  } catch {
-    // fallback to mock
-  }
-  return MOCK_OVERVIEW;
+export function fetchAIOperationsOverview(): Promise<AIOperationsOverview> {
+  return endooraApi<AIOperationsOverview>("/ai/ops/overview/");
 }
 
-export async function fetchPromptRegistry(): Promise<PromptRegistryItem[]> {
-  try {
-    const res = await fetch("/api/ai/ops/prompts/", { credentials: "same-origin" });
-    if (res.ok) {
-      return await res.json();
-    }
-  } catch {
-    // fallback to mock
-  }
-  return MOCK_PROMPTS;
+export function fetchPromptRegistry(): Promise<PromptRegistryItem[]> {
+  return endooraApi<PromptRegistryItem[]>("/ai/ops/prompts/");
 }
 
-export async function fetchAIRequestLogs(): Promise<AIRequestLogItem[]> {
-  try {
-    const res = await fetch("/api/ai/ops/logs/", { credentials: "same-origin" });
-    if (res.ok) {
-      return await res.json();
-    }
-  } catch {
-    // fallback to mock
-  }
-  return MOCK_LOGS;
+export function fetchAIRequestLogs(): Promise<AIRequestLogItem[]> {
+  return endooraApi<AIRequestLogItem[]>("/ai/ops/logs/");
 }
 
-export async function testPromptTemplate(
+export function testPromptTemplate(
   promptId: string,
   testParams: Record<string, unknown> = {}
 ): Promise<PromptTestResult> {
-  try {
-    const res = await fetch(`/api/ai/ops/prompts/${promptId}/test/`, {
+  return endooraApi<PromptTestResult>(
+    `/ai/ops/prompts/${encodeURIComponent(promptId)}/test/`,
+    {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ test_params: testParams }),
-      credentials: "same-origin",
-    });
-    if (res.ok) {
-      return await res.json();
+      json: { test_params: testParams },
     }
-  } catch {
-    // fallback to mock
-  }
-  return {
-    prompt_id: promptId,
-    version: "1.0.0",
-    feature: "exercise_generation",
-    status: "PASS",
-    schema_valid: true,
-    token_estimate: 420,
-    evaluation_duration_ms: 210,
-    benchmark_score: 99.4,
-    validation_check: "Pedagogical JSON schema constraints satisfied",
-    tested_at: new Date().toISOString(),
-  };
+  );
 }
 
-export async function resetCircuitBreaker(providerName: string = "openrouter_main"): Promise<{
+export function resetCircuitBreaker(providerName: string = "local_pipeline"): Promise<{
   status: string;
   state: string;
 }> {
-  try {
-    const res = await fetch("/api/ai/ops/circuit-breaker/reset/", {
+  return endooraApi<{ status: string; state: string }>(
+    "/ai/ops/circuit-breaker/reset/",
+    {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ provider_name: providerName }),
-      credentials: "same-origin",
-    });
-    if (res.ok) {
-      return await res.json();
+      json: { provider_name: providerName },
     }
-  } catch {
-    // fallback
-  }
-  return { status: "RESET_SUCCESSFUL", state: "CLOSED" };
+  );
 }
 
-export async function updateAIBudget(dailyBudgetUsd: number): Promise<{ daily_budget_usd: number }> {
-  try {
-    const res = await fetch("/api/ai/ops/budget/update/", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ daily_budget_usd: dailyBudgetUsd }),
-      credentials: "same-origin",
-    });
-    if (res.ok) {
-      return await res.json();
-    }
-  } catch {
-    // fallback
-  }
-  return { daily_budget_usd: dailyBudgetUsd };
+export function updateAIBudget(dailyBudgetUsd: number): Promise<{ daily_budget_usd: number }> {
+  return endooraApi<{ daily_budget_usd: number }>("/ai/ops/budget/update/", {
+    method: "POST",
+    json: { daily_budget_usd: dailyBudgetUsd },
+  });
 }

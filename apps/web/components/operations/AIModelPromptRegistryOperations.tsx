@@ -57,6 +57,7 @@ export function AIModelPromptRegistryOperations() {
 
   const [resettingCb, setResettingCb] = useState(false);
   const [notification, setNotification] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     async function loadData() {
@@ -69,11 +70,16 @@ export function AIModelPromptRegistryOperations() {
         setOverview(ovData);
         setPrompts(prData);
         setLogs(logData);
+        setError(null);
         if (ovData?.budget_controls) {
           setNewBudget(ovData.budget_controls.daily_budget_usd);
         }
       } catch (err) {
-        console.error("Failed loading AI ops data:", err);
+        setError(
+          err instanceof Error
+            ? err.message
+            : "خطا در دریافت تلمتری رجیستری مدل‌ها و پرامپت‌ها",
+        );
       } finally {
         setLoading(false);
       }
@@ -89,7 +95,9 @@ export function AIModelPromptRegistryOperations() {
       const res = await testPromptTemplate(prompt.id);
       setTestResult(res);
     } catch (err) {
-      console.error("Error testing prompt:", err);
+      setNotification(
+        err instanceof Error ? err.message : "خطا در اجرای تست پرامپت",
+      );
     } finally {
       setTesting(false);
     }
@@ -112,7 +120,9 @@ export function AIModelPromptRegistryOperations() {
       setNotification("کلید مدارشکن هوش مصنوعی با موفقیت بازنشانی شد.");
       setTimeout(() => setNotification(null), 5000);
     } catch (err) {
-      console.error("Error resetting circuit breaker:", err);
+      setNotification(
+        err instanceof Error ? err.message : "خطا در بازنشانی مدارشکن هوش مصنوعی",
+      );
     } finally {
       setResettingCb(false);
     }
@@ -137,7 +147,9 @@ export function AIModelPromptRegistryOperations() {
       setNotification(`سقف بودجه روزانه به $${newBudget.toFixed(2)} به‌روزرسانی شد.`);
       setTimeout(() => setNotification(null), 5000);
     } catch (err) {
-      console.error("Error updating budget:", err);
+      setNotification(
+        err instanceof Error ? err.message : "خطا در به‌روزرسانی بودجه روزانه",
+      );
     } finally {
       setUpdatingBudget(false);
     }
@@ -147,6 +159,16 @@ export function AIModelPromptRegistryOperations() {
     return (
       <div className={styles.container}>
         <p>در حال دریافت اطلاعات راهبری رجیستری پرامپت و تلمتری هوش مصنوعی...</p>
+      </div>
+    );
+  }
+
+  if (error || !overview) {
+    return (
+      <div className={styles.container} dir="rtl">
+        <p style={{ color: "var(--color-danger, #dc2626)", fontWeight: 700 }}>
+          {error || "داده عملیات هوش مصنوعی در دسترس نیست."}
+        </p>
       </div>
     );
   }

@@ -1,69 +1,64 @@
-import { errorMessage } from "../../../../../lib/error-message.ts";
 import { NextRequest, NextResponse } from "next/server";
-import { verifyAdminSession } from "@/lib/admin-auth";
-import { getCacheTelemetry, purgeCache } from "@/lib/admin-server-ops-store";
+import { proxyAdminRequestToDjango } from "@/lib/admin-proxy";
+import { errorMessage } from "../../../../../lib/error-message.ts";
 
 export async function GET(req: NextRequest) {
   try {
-    const auth = await verifyAdminSession(req);
-    if (!auth.authorized) {
-      return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
+    const { authError, response } = await proxyAdminRequestToDjango(
+      req,
+      "/api/observability/overview/",
+      { method: "GET" },
+    );
+    if (authError) return authError;
+    if (!response!.ok) {
+      const errData = await response!.json().catch(() => ({}));
+      return NextResponse.json(
+        { success: false, error: errData.detail || errData.error || "خطا در واکشی وضعیت کش Redis" },
+        { status: response!.status },
+      );
     }
-    const telemetry = getCacheTelemetry();
-    return NextResponse.json({ success: true, telemetry });
+    const overview = await response!.json();
+    return NextResponse.json({
+      success: true,
+      telemetry: overview.redis_cache || null,
+    });
   } catch (err: unknown) {
     return NextResponse.json(
-      { success: false, error: errorMessage(err) || "خطا در واکشی وضعیت کش و CDN" },
-      { status: 500 }
+      { success: false, error: errorMessage(err) || "خطا در واکشی وضعیت کش و Redis" },
+      { status: 500 },
     );
   }
 }
 
 export async function POST(req: NextRequest) {
   try {
-    const auth = await verifyAdminSession(req);
-    if (!auth.authorized) {
-      return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
-    }
-
     const body = await req.json();
-    const { target, namespaceOrPath, adminUser } = body;
+    const { target, namespaceOrPath } = body;
 
     if (!target) {
       return NextResponse.json(
         { success: false, error: "هدف پاکسازی (target) مشخص نشده است." },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
-    const backendUrl = (
-      process.env.ENDOORA_API_INTERNAL_URL ?? "http://127.0.0.1:8000"
-    ).replace(/\/+$/, "");
-
-    try {
-      await fetch(`${backendUrl}/api/admin-ops/server-ops/cache/flush/`, {
+    const { authError, response } = await proxyAdminRequestToDjango(
+      req,
+      "/api/admin-ops/server-ops/cache/flush/",
+      {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-          Cookie: req.headers.get("cookie") || "",
-        },
+        contentType: "application/json",
         body: JSON.stringify({ namespace: namespaceOrPath || target }),
-      });
-    } catch {}
+      },
+    );
+    if (authError) return authError;
 
-    const result = purgeCache(target, namespaceOrPath || "", adminUser);
-
-    return NextResponse.json({
-      success: true,
-      message: "حافظه کش سرور و Redis با موفقیت تخلیه گردید.",
-      event: result.event,
-      telemetry: getCacheTelemetry(),
-    });
+    const data = await response!.json().catch(() => ({}));
+    return NextResponse.json(data, { status: response!.status });
   } catch (err: unknown) {
     return NextResponse.json(
-      { success: false, error: errorMessage(err) || "خطا در پاکسازی کش و بافرها" },
-      { status: 500 }
+      { success: false, error: errorMessage(err) || "خطا در پاکسازی کش" },
+      { status: 500 },
     );
   }
 }

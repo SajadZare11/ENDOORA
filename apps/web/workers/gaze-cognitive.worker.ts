@@ -1,8 +1,7 @@
 /**
- * EnDoora Engine 5: MobileNetV3-CNN + BiLSTM Gaze & Cognitive Load Web Worker.
- * Executes at 10 fps with OffscreenCanvas.
- * Permanently caches weights in IndexedDB.
- * Zero video upload edge AI.
+ * EnDoora Engine 5: Heuristic Gaze & Cognitive Load Web Worker.
+ * Executes at 10 fps with OffscreenCanvas + mouse kinematic fallback.
+ * Permanently caches model weights in IndexedDB. Zero video upload edge processing.
  */
 
 import type {
@@ -14,10 +13,12 @@ import type {
 
 const DB_NAME = "endoora_gaze_cognitive_cache_v1";
 const STORE_NAME = "model_weights";
-const MODEL_URL = "/models/gaze_cognitive_bilstm_weights.json";
+const MEDIA_CDN_BASE = (process.env.NEXT_PUBLIC_MEDIA_CDN_URL || "").trim().replace(/\/+$/, "");
+const MODEL_URL = MEDIA_CDN_BASE
+  ? `${MEDIA_CDN_BASE}/models/gaze_cognitive_bilstm_weights.json`
+  : "/models/gaze_cognitive_bilstm_weights.json";
 
 const FEATURE_DIM = 32;
-const HIDDEN_DIM = 32;
 const SEQ_LEN = 10; // 10 frames = 1 second at 10 fps
 
 let isModelLoaded = false;
@@ -29,17 +30,6 @@ const prevGazeX = 0;
 const prevGazeY = 0;
 let fixationCount = 0;
 let regressionCount = 0;
-
-// Sigmoid and Tanh activations
-function sigmoid(x: number): number {
-  if (x >= 15) return 1.0;
-  if (x <= -15) return 0.0;
-  return 1.0 / (1.0 + Math.exp(-x));
-}
-
-function tanh(x: number): number {
-  return Math.tanh(x);
-}
 
 /**
  * Open IndexedDB for local weight caching.

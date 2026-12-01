@@ -1,5 +1,7 @@
 import { errorMessage } from "../../../../../lib/error-message.ts";
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
+import { verifyAdminSession } from "@/lib/admin-auth";
+import { buildForwardedAdminHeaders, getDjangoInternalBaseUrl } from "@/lib/admin-proxy";
 import {
   getBackupsList,
   createDatabaseBackup,
@@ -9,8 +11,10 @@ import {
   type DatabaseBackupRecord,
 } from "@/lib/admin-autonomous-ops-store";
 
-export async function GET(request: Request) {
+export async function GET(request: NextRequest) {
   if (process.env.NODE_ENV === "production") return new Response(null, { status: 404 });
+  const auth = await verifyAdminSession(request);
+  if (!auth.authorized) return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
   try {
     const { searchParams } = new URL(request.url);
     const downloadId = searchParams.get("downloadId");
@@ -77,8 +81,10 @@ SET row_security = off;
   }
 }
 
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
   if (process.env.NODE_ENV === "production") return new Response(null, { status: 404 });
+  const auth = await verifyAdminSession(request);
+  if (!auth.authorized) return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
   try {
     const body = await request.json();
     const { action, format, notes, backupId, policyUpdates, query, isDryRun, adminUser } = body;
@@ -114,22 +120,20 @@ export async function POST(request: Request) {
         return NextResponse.json({ success: false, error: "متن کوئری SQL الزامی است." }, { status: 400 });
       }
 
-      const backendUrl = (
-        process.env.ENDOORA_API_INTERNAL_URL ?? "http://127.0.0.1:8000"
-      ).replace(/\/+$/, "");
+      if (!body.pin || typeof body.pin !== "string") {
+        return NextResponse.json({ success: false, error: "تأیید پین امنیتی مدیر ارشد الزامی است." }, { status: 403 });
+      }
+
+      const backendUrl = getDjangoInternalBaseUrl();
 
       try {
         const djangoRes = await fetch(`${backendUrl}/api/admin-ops/server-ops/sql/`, {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Accept: "application/json",
-            Cookie: request.headers.get("cookie") || "",
-          },
+          headers: buildForwardedAdminHeaders(request, { "Content-Type": "application/json" }),
           body: JSON.stringify({
             query,
             is_dry_run: Boolean(isDryRun),
-            pin: body.pin || "123456",
+            pin: body.pin,
           }),
         });
 

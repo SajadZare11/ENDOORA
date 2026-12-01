@@ -224,24 +224,29 @@ async function getTransformersPipeline(progressCallback) {
   if (pipelineInstance) return pipelineInstance;
 
   try {
-    let Transformers;
-    if (typeof importScripts === "function") {
-      try {
-        importScripts("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.3.3");
-        Transformers = self.transformers || self;
-      } catch {
-        // Fallback to dynamic import
-      }
+    let Transformers = null;
+    // Load only from same-origin / domestic bundle when staged; never hit blocked foreign CDNs.
+    const localTransformersUrl = "/vendor/transformers/transformers.min.mjs";
+    try {
+      Transformers = await import(/* webpackIgnore: true */ localTransformersUrl);
+    } catch {
+      Transformers = null;
     }
 
-    if (!Transformers) {
-      Transformers = await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.3.3");
+    if (!Transformers || !Transformers.pipeline) {
+      activeBackend = "zero-dependency-semantic-nlp";
+      return null;
     }
 
     const { pipeline, env } = Transformers;
     if (env) {
-      env.allowLocalModels = false;
+      env.allowLocalModels = true;
+      env.allowRemoteModels = false;
+      env.localModelPath = "/models/";
       env.useBrowserCache = true;
+      if (env.backends && env.backends.onnx && env.backends.onnx.wasm) {
+        env.backends.onnx.wasm.wasmPaths = "/wasm/ort/";
+      }
     }
 
     pipelineInstance = await pipeline("feature-extraction", "Xenova/all-MiniLM-L6-v2", {
@@ -249,7 +254,7 @@ async function getTransformersPipeline(progressCallback) {
       progress_callback: progressCallback,
     });
 
-    activeBackend = "transformers-cdn";
+    activeBackend = "transformers-local";
     return pipelineInstance;
   } catch (err) {
     activeBackend = "zero-dependency-semantic-nlp";
@@ -258,7 +263,7 @@ async function getTransformersPipeline(progressCallback) {
 }
 
 async function extractVector(text) {
-  if (pipelineInstance && activeBackend === "transformers-cdn") {
+  if (pipelineInstance && activeBackend === "transformers-local") {
     try {
       const output = await pipelineInstance(text, { pooling: "mean", normalize: true });
       const list = output.tolist();

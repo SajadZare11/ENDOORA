@@ -112,7 +112,7 @@ export function ProductionLaunchOperationsDashboard() {
         role: engineerRole,
         notes: signoffNotes,
       });
-      setFeedback(`گواهی پروداکشن با موفقیت ثبت شد. هش تأییدیه: ${record.confirmation_hash.slice(0, 16)}...`);
+      setFeedback(`گزارش تمرین پیش از انتشار با موفقیت ثبت شد. هش تأییدیه: ${record.confirmation_hash.slice(0, 16)}...`);
       const newSc = await fetchLaunchStatus();
       setScorecard(newSc);
     } catch {
@@ -369,12 +369,12 @@ export function ProductionLaunchOperationsDashboard() {
         )}
       </section>
 
-      {/* Production Sign-off Panel */}
+      {/* Rehearsal sign-off Panel */}
       <section className={styles.section}>
         <div className={styles.sectionHeader}>
           <h2 className={styles.sectionTitle}>
             <span>✍️</span>
-            <span>امضای دیجیتال و گواهی بهره‌برداری پروداکشن (Production Sign-off)</span>
+            <span>امضای دیجیتال و گواهی بهره‌برداری پروداکشن (Rehearsal sign-off)</span>
           </h2>
           <span style={{ fontSize: "var(--font-size-xs, 12px)", color: "var(--color-text-muted)" }}>
             ثبت رسمی انتشار و صدور هش تأییدیه غیرقابل انکار

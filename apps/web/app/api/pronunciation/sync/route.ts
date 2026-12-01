@@ -21,6 +21,7 @@ export async function POST(request: NextRequest) {
 
     // Attempt to proxy to Django API if configured and reachable
     const djangoBaseUrl =
+      process.env.ENDOORA_API_INTERNAL_URL ||
       process.env.DJANGO_API_INTERNAL_URL ||
       process.env.NEXT_PUBLIC_API_URL ||
       'http://127.0.0.1:8000';
@@ -32,6 +33,10 @@ export async function POST(request: NextRequest) {
     try {
       const authHeader = request.headers.get('authorization') || '';
       const cookieHeader = request.headers.get('cookie') || '';
+      const csrfHeader =
+        request.headers.get('x-csrftoken') ||
+        request.cookies.get('endoora_csrftoken')?.value ||
+        '';
 
       const djangoRes = await fetch(`${djangoBaseUrl}/api/pronunciation/diagnostic-sync/`, {
         method: 'POST',
@@ -39,6 +44,7 @@ export async function POST(request: NextRequest) {
           'Content-Type': 'application/json',
           ...(authHeader ? { Authorization: authHeader } : {}),
           ...(cookieHeader ? { Cookie: cookieHeader } : {}),
+          ...(csrfHeader ? { 'X-CSRFToken': csrfHeader } : {}),
         },
         body: JSON.stringify(body),
         signal: AbortSignal.timeout(3000), // Fast 3-second timeout to avoid blocking client

@@ -1,3 +1,5 @@
+import { endooraApi } from "./endoora-api";
+
 export interface DatabaseBackupSnapshot {
   id: string;
   backup_type: "full" | "differential" | "wal_archive";
@@ -306,70 +308,26 @@ const MOCK_DRILL: FailoverDrillReport = {
   last_drill_conducted: new Date().toISOString(),
 };
 
-export async function fetchDRTelemetry(): Promise<DisasterRecoveryTelemetry> {
-  try {
-    const res = await fetch("/api/dr/status/", { credentials: "same-origin" });
-    if (res.ok) {
-      return await res.json();
-    }
-  } catch {
-    // fallback
-  }
-  return MOCK_TELEMETRY;
+export function fetchDRTelemetry(): Promise<DisasterRecoveryTelemetry> {
+  return endooraApi<DisasterRecoveryTelemetry>("/dr/status/");
 }
 
-export async function fetchBackups(): Promise<DatabaseBackupSnapshot[]> {
-  try {
-    const res = await fetch("/api/dr/backups/", { credentials: "same-origin" });
-    if (res.ok) {
-      return await res.json();
-    }
-  } catch {
-    // fallback
-  }
-  return MOCK_BACKUPS;
+export function fetchBackups(): Promise<DatabaseBackupSnapshot[]> {
+  return endooraApi<DatabaseBackupSnapshot[]>("/dr/backups/");
 }
 
-export async function triggerBackup(payload: {
+export function triggerBackup(payload: {
   backup_type: string;
   verify_immediately: boolean;
   notes: string;
 }): Promise<DatabaseBackupSnapshot> {
-  try {
-    const res = await fetch("/api/dr/backups/trigger/", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-      credentials: "same-origin",
-    });
-    if (res.ok) {
-      return await res.json();
-    }
-  } catch {
-    // fallback
-  }
-  // mock fallback snapshot
-  return {
-    id: "new-" + Date.now(),
-    backup_type: payload.backup_type as DatabaseBackupSnapshot["backup_type"],
-    backup_type_display: payload.backup_type === "full" ? "نسخه کامل (Full)" : "نسخه تفاضلی (Diff)",
-    storage_location: `vault/backups/${payload.backup_type}_${new Date().toISOString().slice(0, 10)}.enc.tar.gz`,
-    file_size_bytes: 48520192,
-    checksum_sha256: "c18f3412abef0129487cbb9038472891fadc0987162534ef0182746a9b1c5520",
-    encryption_algorithm: "AES-256-GCM",
-    status: payload.verify_immediately ? "verified" : "completed",
-    status_display: payload.verify_immediately ? "تأیید شده (Verified)" : "تکمیل شده (Completed)",
-    verified_at: payload.verify_immediately ? new Date().toISOString() : null,
-    verification_duration_ms: payload.verify_immediately ? 210 : 0,
-    table_count: 74,
-    created_at: new Date().toISOString(),
-    metadata: {
-      notes: payload.notes || "On-demand manual snapshot",
-    },
-  };
+  return endooraApi<DatabaseBackupSnapshot>("/dr/backups/trigger/", {
+    method: "POST",
+    json: payload,
+  });
 }
 
-export async function verifyBackup(snapshotId: string): Promise<{
+export function verifyBackup(snapshotId: string): Promise<{
   snapshot: DatabaseBackupSnapshot;
   verification: {
     snapshot_id: string;
@@ -380,45 +338,11 @@ export async function verifyBackup(snapshotId: string): Promise<{
     integrity_check: string;
   };
 }> {
-  try {
-    const res = await fetch(`/api/dr/backups/${snapshotId}/verify/`, {
-      method: "POST",
-      credentials: "same-origin",
-    });
-    if (res.ok) {
-      return await res.json();
-    }
-  } catch {
-    // fallback
-  }
-  return {
-    snapshot: {
-      ...MOCK_BACKUPS[0],
-      id: snapshotId,
-      status: "verified",
-      status_display: "تأیید شده (Verified)",
-      verified_at: new Date().toISOString(),
-      verification_duration_ms: 195,
-    },
-    verification: {
-      snapshot_id: snapshotId,
-      status: "verified",
-      checksum_sha256: MOCK_BACKUPS[0].checksum_sha256,
-      verification_duration_ms: 195,
-      verified_at: new Date().toISOString(),
-      integrity_check: "PASSED",
-    },
-  };
+  return endooraApi(`/dr/backups/${encodeURIComponent(snapshotId)}/verify/`, {
+    method: "POST",
+  });
 }
 
-export async function fetchFailoverDrill(): Promise<FailoverDrillReport> {
-  try {
-    const res = await fetch("/api/dr/drill/", { credentials: "same-origin" });
-    if (res.ok) {
-      return await res.json();
-    }
-  } catch {
-    // fallback
-  }
-  return MOCK_DRILL;
+export function fetchFailoverDrill(): Promise<FailoverDrillReport> {
+  return endooraApi<FailoverDrillReport>("/dr/drill/");
 }

@@ -5,6 +5,7 @@
  */
 
 import { GOPAssessmentPayload } from './arpabet-g2p';
+import { endooraWithCsrf } from '@/lib/endoora-api';
 
 export interface PhoneticDiagnosticProfile {
   lastUpdated: string;
@@ -102,7 +103,7 @@ export async function syncPhoneticAssessment(
     };
 
     // Use keepalive for reliable delivery even if user navigates away
-    void fetch('/api/pronunciation/sync', {
+    void endooraWithCsrf('/api/pronunciation/sync', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

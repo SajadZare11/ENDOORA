@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState, useRef } from "react";
 import { Button, Input } from "@endoora/ui";
+import { endooraWithCsrf } from "@/lib/endoora-api";
 import { useLearnerHome } from "../../../../components/learner/LearnerShell";
 import { VoiceRecorder } from "../../../../components/voice-recorder/VoiceRecorder";
 import styles from "./voice-roleplay.module.css";
@@ -380,7 +381,7 @@ export default function VoiceRoleplayPage() {
     setReport(null);
 
     try {
-      const res = await fetch("/api/roleplay/sessions/start/", {
+      const res = await endooraWithCsrf("/api/roleplay/sessions/start/", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ scenario_id: scenario.id }),
@@ -453,7 +454,7 @@ export default function VoiceRoleplayPage() {
 
     try {
       if (sessionId) {
-        const res = await fetch(`/api/roleplay/sessions/${sessionId}/message/`, {
+        const res = await endooraWithCsrf(`/api/roleplay/sessions/${sessionId}/message/`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -573,7 +574,7 @@ export default function VoiceRoleplayPage() {
 
     try {
       // Call TTS endpoint
-      const res = await fetch("/api/voice/tts/", {
+      const res = await endooraWithCsrf("/api/voice/tts/", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -662,7 +663,7 @@ export default function VoiceRoleplayPage() {
   const handleCompleteSession = async () => {
     if (sessionId) {
       try {
-        const res = await fetch(`/api/roleplay/sessions/${sessionId}/complete/`, {
+        const res = await endooraWithCsrf(`/api/roleplay/sessions/${sessionId}/complete/`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
         });

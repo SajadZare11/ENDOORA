@@ -67,11 +67,14 @@ async function initOnnxEngine() {
   try {
     if (typeof ort === 'undefined') {
       try {
-        importScripts('https://cdn.jsdelivr.net/npm/onnxruntime-web@1.21.0/dist/ort.min.js');
+        importScripts('/wasm/ort/ort.min.js');
       } catch {
-        // Module worker context fallback
-        await import('https://cdn.jsdelivr.net/npm/onnxruntime-web@1.21.0/dist/ort.min.js');
+        const ortModule = await import('/wasm/ort/ort.min.mjs');
+        self.ort = ortModule.default || ortModule;
       }
+    }
+    if (typeof ort !== 'undefined' && ort.env && ort.env.wasm) {
+      ort.env.wasm.wasmPaths = '/wasm/ort/';
     }
     const MODEL_URL = '/models/cnn_ctc_phoneme_gop_int8.onnx';
     const resp = await fetch(MODEL_URL);

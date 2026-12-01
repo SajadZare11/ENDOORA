@@ -11,25 +11,25 @@ import {
   fetchStructuredLogs,
   fetchWaterfallTraces,
   simulateLatencyDrill,
-  FALLBACK_OBSERVABILITY_OVERVIEW,
-  FALLBACK_WATERFALL_TRACES,
-  IncidentAlertItem,
   ObservabilityOverview,
+  IncidentAlertItem,
   StructuredLogItem,
   WaterfallTrace,
 } from "@/lib/monitoring-ops";
 
 export function MonitoringOperationsDashboard() {
-  const [overview, setOverview] = useState<ObservabilityOverview>(FALLBACK_OBSERVABILITY_OVERVIEW);
-  const [traces, setTraces] = useState<WaterfallTrace[]>(FALLBACK_WATERFALL_TRACES);
+  const [overview, setOverview] = useState<ObservabilityOverview | null>(null);
+  const [traces, setTraces] = useState<WaterfallTrace[]>([]);
   const [logs, setLogs] = useState<StructuredLogItem[]>([]);
   const [logLevel, setLogLevel] = useState<string>("ALL");
   const [logSearch, setLogSearch] = useState<string>("");
-  const [expandedTraceId, setExpandedTraceId] = useState<string | null>("trc-98a2f1c84b10");
+  const [expandedTraceId, setExpandedTraceId] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
   const [actionMessage, setActionMessage] = useState<string | null>(null);
 
   useEffect(() => {
+    let active = true;
     async function loadData() {
       try {
         const [ovData, trData, logData] = await Promise.all([
@@ -37,53 +37,89 @@ export function MonitoringOperationsDashboard() {
           fetchWaterfallTraces(10),
           fetchStructuredLogs(30),
         ]);
+        if (!active) return;
         setOverview(ovData);
         setTraces(trData);
+        if (trData.length > 0) setExpandedTraceId(trData[0].trace_id);
         setLogs(logData);
+        setError(null);
+      } catch (err) {
+        if (active) {
+          setError(err instanceof Error ? err.message : "خطا در دریافت تلمتری زنده پایش");
+        }
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     }
-    loadData();
+    void loadData();
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleAcknowledgeAlert = async (alertId: string) => {
-    const res = await acknowledgeIncidentAlert(alertId);
-    if (res.success) {
-      setActionMessage("هشدار با موفقیت تایید گردید.");
-      const updated = await fetchObservabilityOverview();
-      setOverview(updated);
-    } else {
-      setActionMessage(res.message || "خطا در تایید هشدار");
+    try {
+      const res = await acknowledgeIncidentAlert(alertId);
+      if (res.success) {
+        setActionMessage("هشدار با موفقیت تایید گردید.");
+        const updated = await fetchObservabilityOverview();
+        setOverview(updated);
+      } else {
+        setActionMessage(res.message || "خطا در تایید هشدار");
+      }
+    } catch (err) {
+      setActionMessage(err instanceof Error ? err.message : "خطا در تایید هشدار");
     }
     setTimeout(() => setActionMessage(null), 4000);
   };
 
   const handleSimulateDrill = async () => {
-    const res = await simulateLatencyDrill(460);
-    if (res.success) {
-      setActionMessage("مانور شبیه‌سازی تاخیر با موفقیت اجرا شد و هشدار نظارتی به سیستم اضافه گردید.");
-      const [ovData, trData] = await Promise.all([
-        fetchObservabilityOverview(),
-        fetchWaterfallTraces(10),
-      ]);
-      setOverview(ovData);
-      setTraces(trData);
-    } else {
-      setActionMessage(res.message || "خطا در اجرای مانور");
+    try {
+      const res = await simulateLatencyDrill(460);
+      if (res.success) {
+        setActionMessage("مانور شبیه‌سازی تاخیر با موفقیت اجرا شد و هشدار نظارتی به سیستم اضافه گردید.");
+        const [ovData, trData] = await Promise.all([
+          fetchObservabilityOverview(),
+          fetchWaterfallTraces(10),
+        ]);
+        setOverview(ovData);
+        setTraces(trData);
+      } else {
+        setActionMessage(res.message || "خطا در اجرای مانور");
+      }
+    } catch (err) {
+      setActionMessage(err instanceof Error ? err.message : "خطا در اجرای مانور");
     }
     setTimeout(() => setActionMessage(null), 5000);
   };
 
   const handleFilterLogs = async (level: string, search: string) => {
     setLogLevel(level);
-    const filtered = await fetchStructuredLogs(30, level, search);
-    setLogs(filtered);
+    try {
+      const filtered = await fetchStructuredLogs(30, level, search);
+      setLogs(filtered);
+    } catch (err) {
+      setActionMessage(err instanceof Error ? err.message : "خطا در فیلتر لاگ‌ها");
+    }
   };
 
   const toggleTrace = (id: string) => {
     setExpandedTraceId(expandedTraceId === id ? null : id);
   };
+
+  if (loading && !overview) {
+    return <div className={styles.container} dir="rtl">در حال دریافت تلمتری زنده پایش...</div>;
+  }
+
+  if (error || !overview) {
+    return (
+      <div className={styles.container} dir="rtl">
+        <p style={{ color: "var(--color-danger, #dc2626)", fontWeight: 700 }}>
+          {error || "داده پایش زنده در دسترس نیست."}
+        </p>
+      </div>
+    );
+  }
 
   const apm = overview.apm_metrics;
   const db = overview.database_pool;
@@ -170,9 +206,19 @@ export function MonitoringOperationsDashboard() {
             className={styles.actionButton}
             onClick={async () => {
               setLoading(true);
-              const ov = await fetchObservabilityOverview();
-              setOverview(ov);
-              setLoading(false);
+              try {
+                const ov = await fetchObservabilityOverview();
+                setOverview(ov);
+                setError(null);
+              } catch (err) {
+                setError(
+                  err instanceof Error
+                    ? err.message
+                    : "خطا در دریافت تلمتری زنده پایش",
+                );
+              } finally {
+                setLoading(false);
+              }
             }}
           >
             {loading ? "در حال دریافت..." : "🔄 بروزرسانی زنده"}

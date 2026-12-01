@@ -5,6 +5,7 @@ import { Button, Input } from "@endoora/ui";
 import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { endooraWithCsrf } from "@/lib/endoora-api";
 import styles from "./operations-questions.module.css";
 
 export type QuestionReviewEvent = {
@@ -221,12 +222,11 @@ export function VersionedQuestionBankOperations({
     setActionLoading(true);
     setActionError(null);
     try {
-      const res = await fetch(
+      const res = await endooraWithCsrf(
         `/api/questions/editor/versions/${reviewModalItem.id}/submit-review/`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          credentials: "include",
           body: JSON.stringify({ note: reviewNote.trim() }),
         },
       );
@@ -255,12 +255,11 @@ export function VersionedQuestionBankOperations({
     setActionLoading(true);
     setActionError(null);
     try {
-      const res = await fetch(
+      const res = await endooraWithCsrf(
         `/api/questions/editor/versions/${item.id}/publish/`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          credentials: "include",
           body: JSON.stringify({}),
         },
       );
@@ -284,12 +283,11 @@ export function VersionedQuestionBankOperations({
     setActionLoading(true);
     setActionError(null);
     try {
-      const res = await fetch(
+      const res = await endooraWithCsrf(
         `/api/questions/editor/versions/${retireModalItem.id}/retire/`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          credentials: "include",
           body: JSON.stringify({ note: retireNote.trim() }),
         },
       );
@@ -335,10 +333,9 @@ export function VersionedQuestionBankOperations({
     setImportSuccess(null);
     try {
       const parsed = JSON.parse(importJsonText);
-      const res = await fetch("/api/questions/editor/import/", {
+      const res = await endooraWithCsrf("/api/questions/editor/import/", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        credentials: "include",
         body: JSON.stringify(parsed),
       });
       const data = await res.json();
@@ -373,12 +370,11 @@ export function VersionedQuestionBankOperations({
     setCheckErrors((prev) => ({ ...prev, [item.id]: "" }));
 
     try {
-      const res = await fetch(
+      const res = await endooraWithCsrf(
         `/api/questions/published/${item.id}/check/?lang=${locale}`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          credentials: "include",
           body: JSON.stringify({ response: userResponse.trim() }),
         },
       );

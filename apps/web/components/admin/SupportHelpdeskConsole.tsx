@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useMemo } from "react";
+import { AdminPreviewUnavailableBanner } from "./AdminPreviewUnavailableBanner";
 import styles from "./support-helpdesk.module.css";
 import {
   type AdminSupportTicket,
@@ -25,6 +26,7 @@ type ActiveDesk = "tickets" | "canned" | "feedbacks";
 export default function SupportHelpdeskConsole() {
   const [activeDesk, setActiveDesk] = useState<ActiveDesk>("tickets");
   const [loading, setLoading] = useState(false);
+  const [unavailableError, setUnavailableError] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   // Core Data
@@ -64,24 +66,27 @@ export default function SupportHelpdeskConsole() {
     setLoading(true);
     try {
       const res = await fetch("/api/admin/support");
-      if (res.ok) {
-        const json = await res.json();
-        if (json.success) {
-          if (json.tickets) {
-            setTickets(json.tickets);
-            // If activeTicket is open, update it
-            if (activeTicket) {
-              const updated = json.tickets.find((t: AdminSupportTicket) => t.id === activeTicket.id);
-              if (updated) setActiveTicket(updated);
-            }
+      const json = await res.json().catch(() => ({}));
+      if (res.ok && json.success) {
+        setUnavailableError(null);
+        if (json.tickets) {
+          setTickets(json.tickets);
+          // If activeTicket is open, update it
+          if (activeTicket) {
+            const updated = json.tickets.find((t: AdminSupportTicket) => t.id === activeTicket.id);
+            if (updated) setActiveTicket(updated);
           }
-          if (json.templates) setTemplates(json.templates);
-          if (json.feedbacks) setFeedbacks(json.feedbacks);
-          if (json.stats) setStats(json.stats);
         }
+        if (json.templates) setTemplates(json.templates);
+        if (json.feedbacks) setFeedbacks(json.feedbacks);
+        if (json.stats) setStats(json.stats);
+      } else {
+        setUnavailableError(
+          json.error || `سرویس پیش‌نمایش پشتیبانی غیرفعال است (HTTP ${res.status})`,
+        );
       }
     } catch (err) {
-      console.warn("Failed to fetch support data:", err);
+      setUnavailableError(err instanceof Error ? err.message : "خطا در دریافت تیکت‌های پشتیبانی");
     } finally {
       setLoading(false);
     }
@@ -296,6 +301,17 @@ export default function SupportHelpdeskConsole() {
       showToast("خطا در بازنشانی");
     }
   };
+
+  if (unavailableError) {
+    return (
+      <AdminPreviewUnavailableBanner
+        title="تیکت‌های واقعی پشتیبانی و پاسخگویی از طریق کنسول حوادث و Django مدیریت می‌شوند"
+        errorMessage={unavailableError}
+        operationsHref="/operations/incidents"
+        operationsLabel="ورود به کنسول مدیریت بحران و تیکت‌ها (OPS-009)"
+      />
+    );
+  }
 
   return (
     <div className={styles.container}>

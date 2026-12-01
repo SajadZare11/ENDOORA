@@ -222,15 +222,15 @@ export function checkClassroomAccess(
 }
 
 /**
- * Checks if a meeting URL is empty or the default unroutable mock URL.
+ * Checks if a meeting URL is empty or refers to an unconfigured placeholder/legacy domain.
  */
 export function isPlaceholderMeetingUrl(url?: string): boolean {
   if (!url || !url.trim()) return true;
-  return url.includes("live.endoora.com");
+  return url.includes("live.endoora.com") || url.startsWith("/classroom/");
 }
 
 /**
- * Builds Adobe Connect links (Web HTML5 client URL, desktop protocol URL, and official proto launcher URL).
+ * Builds native Endoora LiveKit Studio & optional custom domestic conference room URLs.
  */
 export function buildAdobeConnectLinks(classId: string, customUrl?: string): {
   webUrl: string;
@@ -238,22 +238,29 @@ export function buildAdobeConnectLinks(classId: string, customUrl?: string): {
   protoUrl: string;
   isConfigured: boolean;
 } {
-  const isConfigured = Boolean(customUrl && customUrl.trim() && !customUrl.includes("live.endoora.com"));
-  const effectiveUrl =
-    isConfigured && customUrl
-      ? customUrl.trim()
-      : `https://live.endoora.com/class-${classId || "room"}`;
+  const trimmed = customUrl?.trim() || "";
+  const isConfigured = Boolean(
+    trimmed && !trimmed.includes("live.endoora.com") && /^https?:\/\//i.test(trimmed)
+  );
+  const nativeUrl = `/classroom/${encodeURIComponent(classId || "room")}`;
+  const effectiveUrl = isConfigured ? trimmed : nativeUrl;
 
   const cleanUrl = effectiveUrl.trim();
-  const protoUrl = cleanUrl.includes("?") ? `${cleanUrl}&proto=true` : `${cleanUrl}?proto=true`;
+  const protoUrl = isConfigured
+    ? (cleanUrl.includes("?") ? `${cleanUrl}&proto=true` : `${cleanUrl}?proto=true`)
+    : nativeUrl;
 
-  let appUrl = effectiveUrl;
-  if (effectiveUrl.startsWith("https://")) {
-    appUrl = `connectpro://${effectiveUrl.replace("https://", "")}`;
-  } else if (effectiveUrl.startsWith("http://")) {
-    appUrl = `connectpro://${effectiveUrl.replace("http://", "")}`;
-  } else if (!effectiveUrl.startsWith("connectpro://")) {
-    appUrl = `connectpro://${effectiveUrl}`;
+  let appUrl = nativeUrl;
+  if (isConfigured) {
+    if (effectiveUrl.startsWith("https://")) {
+      appUrl = `connectpro://${effectiveUrl.replace("https://", "")}`;
+    } else if (effectiveUrl.startsWith("http://")) {
+      appUrl = `connectpro://${effectiveUrl.replace("http://", "")}`;
+    } else if (!effectiveUrl.startsWith("connectpro://")) {
+      appUrl = `connectpro://${effectiveUrl}`;
+    } else {
+      appUrl = effectiveUrl;
+    }
   }
 
   return {

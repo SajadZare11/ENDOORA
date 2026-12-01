@@ -24,12 +24,13 @@ import {
   SECTION_DURATIONS,
   TOTAL_ADMINISTERED_ITEMS,
 } from "@/lib/adaptive-engine";
-import { FULL_CALIBRATED_ITEMS_BANK } from "@/lib/placement-item-bank";
+import { GUEST_PRACTICE_ITEMS } from "@/lib/placement-item-bank";
 import styles from "@/components/placement/placement.module.css";
 
 type Locale = "fa" | "en";
 
 type SessionAccount = {
+  id: string;
   email?: string;
   first_name?: string;
   full_name?: string;
@@ -68,6 +69,7 @@ interface PlacementSessionData {
   is_active: boolean;
   answers_count: number;
   answers: PlacementAnswerRecord[];
+  answer_grades: Record<string, boolean>;
 }
 
 const SECTIONS_ORDER: SectionType[] = [
@@ -82,7 +84,7 @@ const SECTIONS_ORDER: SectionType[] = [
 // Dynamic 50-item quotas: Grammar 15, Vocab 15, Reading 5, Listening 5, Speaking 5, Writing 5
 
 // Full calibrated item bank (348 items across A1-C2)
-const DEFAULT_ITEMS_BANK: AdaptiveItem[] = FULL_CALIBRATED_ITEMS_BANK;
+const DEFAULT_ITEMS_BANK: AdaptiveItem[] = GUEST_PRACTICE_ITEMS;
 
 const t = {
   fa: {
@@ -197,11 +199,12 @@ const t = {
   },
 };
 
-function evaluate(items: AdaptiveItem[], values: Record<string,string>) {
+function evaluate(items: AdaptiveItem[], values: Record<string,string>, grades?: Record<string, boolean>) {
   return items.reduce((state,item) => {
     const value = values[item.id];
     if (!value) return state;
-    const isCorrect = isItemCorrect(item,value);
+    const isCorrect = grades ? grades[item.id] : isItemCorrect(item,value);
+    if (typeof isCorrect !== "boolean") return state;
     return updateAdaptiveState(state, {itemId:item.id, section:item.section, cefrLevel:(item.cefr_level || "B1") as CefrLevel,
       isCorrect, scorePercentage:isCorrect ? 100 : 0});
   },createInitialAdaptiveState());
@@ -237,6 +240,9 @@ export function PlacementRunner({ initialLocale = "fa" }: { initialLocale?: Loca
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
   const working = useRef(false);
+  const grades = useRef<Record<string, boolean>>({});
+  const pending = useRef<{ key: string; value: string; id: string; item: string } | null>(null);
+  const [retryAnswer, setRetryAnswer] = useState(false);
   const accountResolved = useRef(false);
   const copy = t[locale];
   const currentSection = SECTIONS_ORDER[currentSectionIndex] || "grammar";
@@ -262,12 +268,27 @@ export function PlacementRunner({ initialLocale = "fa" }: { initialLocale?: Loca
         if (!isMounted) return;
         accountResolved.current = true;
         setAuthState({kind:"authenticated",account});
+        const finalKey = "placement-final-" + account.id;
+        const awaiting = sessionStorage.getItem(finalKey);
+        if (awaiting) {
+          const previous = await endooraApi<PlacementSessionData>("/placement/sessions/" + encodeURIComponent(awaiting) + "/");
+          if (!isMounted) return;
+          if (previous.status === "submitted") {
+            setSession(previous);
+            setIsSubmitted(true);
+            sessionStorage.removeItem(finalKey);
+            return;
+          }
+          if (previous.status === "expired") sessionStorage.removeItem(finalKey);
+        }
         const [data, items] = await Promise.all([
           endooraApi<PlacementSessionData>("/placement/sessions/", {method:"POST"}),
           endooraApi<AdaptiveItem[]>("/placement/questions/"),
         ]);
         if (!isMounted) return;
-        const pool = [...DEFAULT_ITEMS_BANK, ...items.filter(i => !DEFAULT_ITEMS_BANK.some(d => d.id === i.id))];
+        if (!items.length) throw new Error("Placement bank unavailable");
+        const pool = items;
+        grades.current = data.answer_grades;
         setAllQuestionsPool(pool);
         setSession(data);
         const restored: Record<string,string> = {};
@@ -285,12 +306,24 @@ export function PlacementRunner({ initialLocale = "fa" }: { initialLocale?: Loca
           Math.floor((Date.now() - Date.parse(data.section_started_at))/1000)));
         const used = new Set(history.map(item => item.id));
         if (history.length && history.at(-1)?.section !== data.current_section) {
-          const item = selectNextAdaptiveItem(pool.filter(q => q.section === data.current_section),used,evaluate(history,restored).currentCefr);
+          const item = selectNextAdaptiveItem(pool.filter(q => q.section === data.current_section),used,evaluate(history,restored,grades.current).currentCefr);
           if(item) {history.push(item); used.add(item.id);}
         }
         setAnswers(restored); setActiveQuestions(history); setAskedItemIds(used);
-        setAdaptiveState(evaluate(history,restored)); setCurrentIndex(Math.max(0,history.length-1));
+        setAdaptiveState(evaluate(history,restored,grades.current)); setCurrentIndex(Math.max(0,history.length-1));
         setHasStarted(immediate || history.length > 0);
+        const saved = sessionStorage.getItem("placement-pending-" + data.id);
+        if (saved) {
+          const draft = JSON.parse(saved) as NonNullable<typeof pending.current>;
+          const item = pool.find(candidate => candidate.id === draft.item);
+          if (item && typeof draft.value === "string" && typeof draft.id === "string") {
+            pending.current = draft;
+            if (!used.has(item.id)) { history.push(item); used.add(item.id); }
+            setCurrentIndex(history.findIndex(q => q.id === item.id));
+            setRetryAnswer(true);
+            setHasStarted(true);
+          }
+        }
       } catch (e) {
         if (!isMounted) return;
         if (e instanceof EndooraApiError && [401,403].includes(e.status) && !accountResolved.current) {
@@ -299,6 +332,7 @@ export function PlacementRunner({ initialLocale = "fa" }: { initialLocale?: Loca
             const draft = JSON.parse(sessionStorage.getItem("endoora_guest__placement_draft") || "null");
             if (draft && Array.isArray(draft.ids) && draft.answers && Date.now() < draft.expires) {
               const items = draft.ids.map((id:string) => DEFAULT_ITEMS_BANK.find(q => q.id === id)).filter(Boolean) as AdaptiveItem[];
+              if (!items.length) throw new Error("Guest practice bank changed");
               setAnswers(draft.answers); setActiveQuestions(items); setAskedItemIds(new Set(items.map(i => i.id)));
               setAdaptiveState(evaluate(items,draft.answers)); setCurrentIndex(Math.max(0,Math.min(items.length-1,Number(draft.index) || 0)));
               setCurrentSectionIndex(Math.max(0,SECTIONS_ORDER.indexOf((items.at(-1)?.section || "grammar") as SectionType)));
@@ -370,14 +404,29 @@ export function PlacementRunner({ initialLocale = "fa" }: { initialLocale?: Loca
     try {
       if(authState.kind === "authenticated") {
         if (!session) throw new Error("session unavailable");
-        await endooraApi("/placement/sessions/"+session.id+"/answers/", {method:"POST",json:{
-          question_key:question.id, question_version_id:question.question_version_id || null,
-          answer_value:{[key]:value},
-        }});
+        const old = pending.current;
+        const draft = old?.item === question.id && old.key === key && old.value === value
+          ? old : { item: question.id, key, value, id: crypto.randomUUID() };
+        pending.current = draft;
+        setRetryAnswer(true);
+        sessionStorage.setItem("placement-pending-" + session.id, JSON.stringify(draft));
+        const receipt = await endooraApi<{ is_correct: boolean | null }>("/placement/sessions/"+session.id+"/answers/", {
+          method: "POST",
+          json: { idempotency_key: draft.id, question_key: draft.item, question_version_id: question.question_version_id || null,
+            answer_value: { [key]: value } },
+        });
+        if (typeof receipt.is_correct === "boolean") grades.current[question.id] = receipt.is_correct;
+        pending.current = null;
+        setRetryAnswer(false);
+        sessionStorage.removeItem("placement-pending-" + session.id);
       }
       const next = {...answers,[question.id]:value};
-      setAnswers(next); setAdaptiveState(evaluate(activeQuestions,next));
-    } catch {setError("پاسخ ذخیره نشد. دوباره تلاش کنید.");}
+      setAnswers(next); setAdaptiveState(evaluate(activeQuestions,next,session ? grades.current : undefined));
+    } catch (error) {
+      if (error instanceof EndooraApiError && error.status === 400 &&
+          (error.data as {code?: string})?.code === "session_inactive") setIsExpired(true);
+      else setError("پاسخ ذخیره نشد. دوباره تلاش کنید.");
+    }
     finally {working.current = false; setSaving(false);}
   }
   const handleSelectOption = (value:string) => saveAnswer("selected_option",value);
@@ -399,7 +448,7 @@ export function PlacementRunner({ initialLocale = "fa" }: { initialLocale?: Loca
   }
 
   async function handleTimeExpired() {
-    if (isSubmitted || isExpired) return;
+    if (isSubmitted || isExpired || pending.current) return;
 
     if (currentSectionIndex < SECTIONS_ORDER.length - 1) {
       const nextSecIdx = currentSectionIndex + 1;
@@ -436,7 +485,7 @@ export function PlacementRunner({ initialLocale = "fa" }: { initialLocale?: Loca
     // If correct -> next question is harder (سخت تر) or same level if at ceiling
     // If incorrect -> next question is easier (اسون تر)
     const currentAnswer = answers[question.id];
-    const wasCurrentCorrect =
+    const wasCurrentCorrect = session ? (grades.current[question.id] ?? null) :
       currentAnswer !== undefined && currentAnswer !== null && String(currentAnswer).trim().length > 0
         ? isItemCorrect(question, currentAnswer)
         : false;
@@ -513,12 +562,16 @@ export function PlacementRunner({ initialLocale = "fa" }: { initialLocale?: Loca
 
   // Final Submission
   async function handleSubmit() {
-    if (working.current || authState.kind === "checking") return;
+    if (working.current || pending.current || authState.kind === "checking") return;
     working.current = true; setIsSubmitting(true); setError("");
     try {
       if (authState.kind === "authenticated") {
         if (!session) throw new Error("session unavailable");
-        await endooraApi("/placement/sessions/"+session.id+"/submit/", {method:"POST"});
+        const finalKey = "placement-final-" + authState.account.id;
+        sessionStorage.setItem(finalKey, session.id);
+        const receipt = await endooraApi<PlacementSessionData>("/placement/sessions/"+session.id+"/submit/", {method:"POST"});
+        if (receipt.id !== session.id || receipt.status !== "submitted") throw new Error("Missing placement receipt");
+        sessionStorage.removeItem(finalKey);
       } else {
         sessionStorage.setItem("endoora_guest__placement_summary",JSON.stringify(calculatePlacementSummary(activeQuestions,answers)));
         sessionStorage.removeItem("endoora_guest__placement_draft");
@@ -539,6 +592,13 @@ export function PlacementRunner({ initialLocale = "fa" }: { initialLocale?: Loca
     <EndooraBackground>
       <div className={styles.container} dir={locale === "fa" ? "rtl" : "ltr"}>
         {error && <p role="alert">{error}</p>}
+        {retryAnswer && <Button disabled={saving} onClick={() => {
+          const draft = pending.current;
+          if (draft) void saveAnswer(draft.key, draft.value);
+        }}>{locale === "fa" ? "تلاش دوباره برای ذخیره پاسخ" : "Retry saving answer"}</Button>}
+        {sectionTimeRemaining === 0 && !retryAnswer && !isSubmitted && <Button disabled={saving || isSubmitting} onClick={handleTimeout}>
+          {locale === "fa" ? "ادامه پس از پایان زمان" : "Continue after timeout"}
+        </Button>}
         {/* Status Alerts */}
         {isOffline && <div className={`${styles.alert} ${styles.alertWarning}`}>{copy.offlineWarning}</div>}
 
@@ -737,7 +797,7 @@ export function PlacementRunner({ initialLocale = "fa" }: { initialLocale?: Loca
             <div style={{ display: "flex", gap: "1rem", justifyContent: "center", flexWrap: "wrap", marginBlockStart: "var(--space-4)" }}>
               {authState.kind === "anonymous" ? (
                 <>
-                  <Link href={session ? "/placement/report?session="+session.id : "/placement/report"} className={styles.btnPrimary}>
+                  <Link href={session ? "/placement/report?session="+session.id : "/placement/report?guest=1"} className={styles.btnPrimary}>
                     {copy.viewReport} <span aria-hidden="true">{locale === "fa" ? "←" : "→"}</span>
                   </Link>
                   <Link href="/auth/register?next=/placement/demo?start=1" className={styles.btnSecondary}>
@@ -746,7 +806,7 @@ export function PlacementRunner({ initialLocale = "fa" }: { initialLocale?: Loca
                 </>
               ) : (
                 <>
-                  <Link href={session ? "/placement/report?session="+session.id : "/placement/report"} className={styles.btnPrimary}>
+                  <Link href={session ? "/placement/report?session="+session.id : "/placement/report?guest=1"} className={styles.btnPrimary}>
                     {copy.viewReport} <span aria-hidden="true">{locale === "fa" ? "←" : "→"}</span>
                   </Link>
                   <Link href="/dashboard" className={styles.btnSecondary}>
@@ -971,13 +1031,13 @@ export function PlacementRunner({ initialLocale = "fa" }: { initialLocale?: Loca
                       type="button"
                       className={styles.btnSecondary}
                       onClick={handlePrev}
-                      disabled={currentIndex === 0 || saving}
+                      disabled={retryAnswer || saving || currentIndex === 0}
                     >
                       {copy.prev}
                     </Button>
 
                     {!isLastQuestion ? (
-                      <Button type="button" className={styles.btnPrimary} onClick={handleNext} disabled={saving || !selectedOption}>
+                      <Button type="button" className={styles.btnPrimary} onClick={handleNext} disabled={saving || retryAnswer || !selectedOption}>
                         {copy.next} <span aria-hidden="true">{locale === "fa" ? "←" : "→"}</span>
                       </Button>
                     ) : (
@@ -985,7 +1045,7 @@ export function PlacementRunner({ initialLocale = "fa" }: { initialLocale?: Loca
                         type="button"
                         className={styles.btnPrimary}
                         onClick={handleSubmit}
-                        disabled={isSubmitting || saving || !selectedOption}
+                        disabled={retryAnswer || isSubmitting || saving || !selectedOption}
                       >
                         {isSubmitting ? copy.submitting : copy.submit}
                       </Button>

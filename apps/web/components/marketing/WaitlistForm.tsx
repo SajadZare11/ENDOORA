@@ -3,6 +3,7 @@
 import { Button, Input } from "@endoora/ui";
 
 import { useId, useState, type FormEvent } from "react";
+import { endooraWithCsrf } from "@/lib/endoora-api";
 import type { PublicLocale } from "../../lib/public-site";
 import styles from "./marketing.module.css";
 
@@ -114,7 +115,7 @@ export function WaitlistForm({
       source.slice(0, 64);
 
     try {
-      const response = await fetch("/api/waitlist", {
+      const response = await endooraWithCsrf("/api/waitlist", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

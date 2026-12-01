@@ -7,6 +7,7 @@ import type {
   LeaderboardPeriod,
   VocabRushResult,
 } from "../../data/skills/games/types";
+import { scopedLocalStorage } from "../client-storage.ts";
 
 const STORAGE_KEY = "endoora_skills_progress_v1";
 const LEADERBOARD_USER_KEY = "endoora_skills_user_profile_v1";
@@ -89,7 +90,7 @@ export function loadAllSkillsProgress(): AllSkillsProgress {
   }
 
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = scopedLocalStorage.getItem(STORAGE_KEY);
     if (!raw) return getDefaultProgress();
     const parsed = JSON.parse(raw);
     return { ...getDefaultProgress(), ...parsed };
@@ -101,7 +102,7 @@ export function loadAllSkillsProgress(): AllSkillsProgress {
 export function saveAllSkillsProgress(progress: AllSkillsProgress): void {
   if (typeof window === "undefined") return;
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+    scopedLocalStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
   } catch {
     // ignore
   }
@@ -123,7 +124,7 @@ export function getTodayKey(): string {
 export function getDailyRecords(): Record<string, number> {
   if (typeof window === "undefined") return {};
   try {
-    const raw = localStorage.getItem(DAILY_RECORDS_KEY);
+    const raw = scopedLocalStorage.getItem(DAILY_RECORDS_KEY);
     return raw ? JSON.parse(raw) : {};
   } catch {
     return {};
@@ -144,7 +145,7 @@ export function saveLevelDailyHighScore(skill: SkillKey, cefr: CefrLevel, score:
     const previous = records[key] || 0;
     if (score > previous) {
       records[key] = score;
-      localStorage.setItem(DAILY_RECORDS_KEY, JSON.stringify(records));
+      scopedLocalStorage.setItem(DAILY_RECORDS_KEY, JSON.stringify(records));
       return true; // Broke daily record!
     }
   } catch {}
@@ -154,7 +155,7 @@ export function saveLevelDailyHighScore(skill: SkillKey, cefr: CefrLevel, score:
 export function getStageBestPoints(skill: SkillKey, cefr: CefrLevel, stageNum: number): number {
   if (typeof window === "undefined") return 0;
   try {
-    const raw = localStorage.getItem(BEST_POINTS_KEY);
+    const raw = scopedLocalStorage.getItem(BEST_POINTS_KEY);
     if (!raw) return 0;
     const parsed = JSON.parse(raw);
     return parsed[`${skill}_${cefr}_${stageNum}`] || 0;
@@ -166,12 +167,12 @@ export function getStageBestPoints(skill: SkillKey, cefr: CefrLevel, stageNum: n
 export function saveStageBestPoints(skill: SkillKey, cefr: CefrLevel, stageNum: number, points: number): void {
   if (typeof window === "undefined") return;
   try {
-    const raw = localStorage.getItem(BEST_POINTS_KEY);
+    const raw = scopedLocalStorage.getItem(BEST_POINTS_KEY);
     const parsed = raw ? JSON.parse(raw) : {};
     const key = `${skill}_${cefr}_${stageNum}`;
     if ((parsed[key] || 0) < points) {
       parsed[key] = points;
-      localStorage.setItem(BEST_POINTS_KEY, JSON.stringify(parsed));
+      scopedLocalStorage.setItem(BEST_POINTS_KEY, JSON.stringify(parsed));
     }
   } catch {}
 }
@@ -179,7 +180,7 @@ export function saveStageBestPoints(skill: SkillKey, cefr: CefrLevel, stageNum: 
 export function getStageBestTime(skill: SkillKey, cefr: CefrLevel, stageNum: number): number {
   if (typeof window === "undefined") return 0;
   try {
-    const raw = localStorage.getItem(BEST_TIME_KEY);
+    const raw = scopedLocalStorage.getItem(BEST_TIME_KEY);
     if (!raw) return 0;
     const parsed = JSON.parse(raw);
     return parsed[`${skill}_${cefr}_${stageNum}`] || 0;
@@ -196,14 +197,14 @@ export function saveStageBestTime(
 ): boolean {
   if (typeof window === "undefined" || timeSeconds <= 0) return false;
   try {
-    const raw = localStorage.getItem(BEST_TIME_KEY);
+    const raw = scopedLocalStorage.getItem(BEST_TIME_KEY);
     const parsed = raw ? JSON.parse(raw) : {};
     const key = `${skill}_${cefr}_${stageNum}`;
     const prevBest = parsed[key] || 0;
     // Lower completion time is superior
     if (prevBest === 0 || timeSeconds < prevBest) {
       parsed[key] = timeSeconds;
-      localStorage.setItem(BEST_TIME_KEY, JSON.stringify(parsed));
+      scopedLocalStorage.setItem(BEST_TIME_KEY, JSON.stringify(parsed));
       return true;
     }
     return false;
@@ -465,7 +466,7 @@ const LAST_PLAYED_STORY_KEY = "endoora_reading_last_played_v1";
 export function getLastPlayedStoryIndex(cefr: CefrLevel, stageNum: number): number {
   if (typeof window === "undefined") return 0;
   try {
-    const raw = sessionStorage.getItem(LAST_PLAYED_STORY_KEY) || localStorage.getItem(LAST_PLAYED_STORY_KEY);
+    const raw = sessionStorage.getItem(LAST_PLAYED_STORY_KEY) || scopedLocalStorage.getItem(LAST_PLAYED_STORY_KEY);
     if (!raw) return 0;
     const parsed = JSON.parse(raw);
     return parsed[`${cefr}_${stageNum}`] || 0;
@@ -477,11 +478,11 @@ export function getLastPlayedStoryIndex(cefr: CefrLevel, stageNum: number): numb
 export function setLastPlayedStoryIndex(cefr: CefrLevel, stageNum: number, storyIndex: number): void {
   if (typeof window === "undefined") return;
   try {
-    const raw = sessionStorage.getItem(LAST_PLAYED_STORY_KEY) || localStorage.getItem(LAST_PLAYED_STORY_KEY);
+    const raw = sessionStorage.getItem(LAST_PLAYED_STORY_KEY) || scopedLocalStorage.getItem(LAST_PLAYED_STORY_KEY);
     const parsed = raw ? JSON.parse(raw) : {};
     parsed[`${cefr}_${stageNum}`] = storyIndex;
     sessionStorage.setItem(LAST_PLAYED_STORY_KEY, JSON.stringify(parsed));
-    localStorage.setItem(LAST_PLAYED_STORY_KEY, JSON.stringify(parsed));
+    scopedLocalStorage.setItem(LAST_PLAYED_STORY_KEY, JSON.stringify(parsed));
   } catch {}
 }
 
@@ -490,7 +491,7 @@ const WRITING_CASES_STORAGE_KEY = "endoora_writing_clue_cases_v1";
 export function getWritingSolvedCases(cefr: CefrLevel): string[] {
   if (typeof window === "undefined") return [];
   try {
-    const raw = localStorage.getItem(WRITING_CASES_STORAGE_KEY);
+    const raw = scopedLocalStorage.getItem(WRITING_CASES_STORAGE_KEY);
     if (!raw) return [];
     const map: Record<string, string[]> = JSON.parse(raw);
     return map[cefr] || [];
@@ -519,13 +520,13 @@ export function recordWritingCaseCompletion(
   // Store solved case code
   if (typeof window !== "undefined" && result.passed) {
     try {
-      const raw = localStorage.getItem(WRITING_CASES_STORAGE_KEY);
+      const raw = scopedLocalStorage.getItem(WRITING_CASES_STORAGE_KEY);
       const map: Record<string, string[]> = raw ? JSON.parse(raw) : {};
       const list = map[cefr] || [];
       if (!list.includes(result.caseCode)) {
         list.push(result.caseCode);
         map[cefr] = list;
-        localStorage.setItem(WRITING_CASES_STORAGE_KEY, JSON.stringify(map));
+        scopedLocalStorage.setItem(WRITING_CASES_STORAGE_KEY, JSON.stringify(map));
       }
     } catch {}
   }
@@ -548,7 +549,7 @@ const WIRETAP_CASES_STORAGE_KEY = "endoora_listening_wiretap_cases_v1";
 export function getSolvedWiretapCases(cefr: CefrLevel): string[] {
   if (typeof window === "undefined") return [];
   try {
-    const raw = localStorage.getItem(WIRETAP_CASES_STORAGE_KEY);
+    const raw = scopedLocalStorage.getItem(WIRETAP_CASES_STORAGE_KEY);
     if (!raw) return [];
     const map: Record<string, string[]> = JSON.parse(raw);
     return map[cefr] || [];
@@ -574,13 +575,13 @@ export function recordWiretapCompletion(
 
   if (typeof window !== "undefined" && result.passed) {
     try {
-      const raw = localStorage.getItem(WIRETAP_CASES_STORAGE_KEY);
+      const raw = scopedLocalStorage.getItem(WIRETAP_CASES_STORAGE_KEY);
       const map: Record<string, string[]> = raw ? JSON.parse(raw) : {};
       const list = map[cefr] || [];
       if (!list.includes(result.caseCode)) {
         list.push(result.caseCode);
         map[cefr] = list;
-        localStorage.setItem(WIRETAP_CASES_STORAGE_KEY, JSON.stringify(map));
+        scopedLocalStorage.setItem(WIRETAP_CASES_STORAGE_KEY, JSON.stringify(map));
       }
     } catch {}
   }
@@ -607,7 +608,7 @@ export function getDiscoveredEndings(
 ): number[] {
   if (typeof window === "undefined") return [];
   try {
-    const raw = localStorage.getItem(READING_ENDINGS_STORAGE_KEY);
+    const raw = scopedLocalStorage.getItem(READING_ENDINGS_STORAGE_KEY);
     if (!raw) return [];
     const map: Record<string, number[]> = JSON.parse(raw);
     const key = `${cefr}_l${levelNumber}_s${storyIndex}`;
@@ -625,7 +626,7 @@ export function recordDiscoveredEnding(
 ): { isNew: boolean; totalForStory: number } {
   if (typeof window === "undefined") return { isNew: false, totalForStory: 0 };
   try {
-    const raw = localStorage.getItem(READING_ENDINGS_STORAGE_KEY);
+    const raw = scopedLocalStorage.getItem(READING_ENDINGS_STORAGE_KEY);
     const map: Record<string, number[]> = raw ? JSON.parse(raw) : {};
     const key = `${cefr}_l${levelNumber}_s${storyIndex}`;
     const current = map[key] || [];
@@ -634,7 +635,7 @@ export function recordDiscoveredEnding(
       current.push(endingId);
       current.sort((a, b) => a - b);
       map[key] = current;
-      localStorage.setItem(READING_ENDINGS_STORAGE_KEY, JSON.stringify(map));
+      scopedLocalStorage.setItem(READING_ENDINGS_STORAGE_KEY, JSON.stringify(map));
     }
     return { isNew, totalForStory: current.length };
   } catch {
@@ -645,7 +646,7 @@ export function recordDiscoveredEnding(
 export function getStageDiscoveredEndingsCount(cefr: CefrLevel, levelNumber: number): number {
   if (typeof window === "undefined") return 0;
   try {
-    const raw = localStorage.getItem(READING_ENDINGS_STORAGE_KEY);
+    const raw = scopedLocalStorage.getItem(READING_ENDINGS_STORAGE_KEY);
     if (!raw) return 0;
     const map: Record<string, number[]> = JSON.parse(raw);
     let count = 0;
@@ -662,7 +663,7 @@ export function getStageDiscoveredEndingsCount(cefr: CefrLevel, levelNumber: num
 export function getTotalReadingEndingsDiscovered(): number {
   if (typeof window === "undefined") return 0;
   try {
-    const raw = localStorage.getItem(READING_ENDINGS_STORAGE_KEY);
+    const raw = scopedLocalStorage.getItem(READING_ENDINGS_STORAGE_KEY);
     if (!raw) return 0;
     const map: Record<string, number[]> = JSON.parse(raw);
     let total = 0;
@@ -724,7 +725,7 @@ export function getLocalUserProfile(): LocalUserProfile {
     return { nickname: "شما (زبان‌آموز)", avatar: "🦁", city: "ایران" };
   }
   try {
-    const raw = localStorage.getItem(LEADERBOARD_USER_KEY);
+    const raw = scopedLocalStorage.getItem(LEADERBOARD_USER_KEY);
     if (raw) return JSON.parse(raw);
   } catch {}
   return { nickname: "شما (زبان‌آموز)", avatar: "🦁", city: "ایران" };
@@ -733,7 +734,7 @@ export function getLocalUserProfile(): LocalUserProfile {
 export function saveLocalUserProfile(profile: LocalUserProfile): void {
   if (typeof window === "undefined") return;
   try {
-    localStorage.setItem(LEADERBOARD_USER_KEY, JSON.stringify(profile));
+    scopedLocalStorage.setItem(LEADERBOARD_USER_KEY, JSON.stringify(profile));
   } catch {}
 }
 

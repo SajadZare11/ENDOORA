@@ -1,0 +1,537 @@
+[
+  {
+    "id": "practice-grammar-01",
+    "section": "grammar",
+    "prompt_en": "Nora and I ___ the early bus on Tuesdays.",
+    "options": [
+      "takes",
+      "take",
+      "taking"
+    ],
+    "correct_option": "take"
+  },
+  {
+    "id": "practice-grammar-02",
+    "section": "grammar",
+    "prompt_en": "My notebook ___ on the shelf yesterday.",
+    "options": [
+      "were",
+      "has",
+      "was"
+    ],
+    "correct_option": "was"
+  },
+  {
+    "id": "practice-grammar-03",
+    "section": "grammar",
+    "prompt_en": "At noon tomorrow we ___ across the lake.",
+    "options": [
+      "will be sailing",
+      "sailed",
+      "have sailed"
+    ],
+    "correct_option": "will be sailing"
+  },
+  {
+    "id": "practice-grammar-04",
+    "section": "grammar",
+    "prompt_en": "The cafe ___ before I arrived.",
+    "options": [
+      "has closed",
+      "had closed",
+      "closes"
+    ],
+    "correct_option": "had closed"
+  },
+  {
+    "id": "practice-grammar-05",
+    "section": "grammar",
+    "prompt_en": "Please stay here until the film ___.",
+    "options": [
+      "will end",
+      "ending",
+      "ends"
+    ],
+    "correct_option": "ends"
+  },
+  {
+    "id": "practice-grammar-06",
+    "section": "grammar",
+    "prompt_en": "I wish I ___ the receipt.",
+    "options": [
+      "had kept",
+      "have kept",
+      "keep"
+    ],
+    "correct_option": "had kept"
+  },
+  {
+    "id": "practice-grammar-07",
+    "section": "grammar",
+    "prompt_en": "Neither of the keys ___ the lock.",
+    "options": [
+      "fit to",
+      "fits",
+      "fitting"
+    ],
+    "correct_option": "fits"
+  },
+  {
+    "id": "practice-grammar-08",
+    "section": "grammar",
+    "prompt_en": "The parcel ___ by courier last week.",
+    "options": [
+      "delivers",
+      "has delivering",
+      "was delivered"
+    ],
+    "correct_option": "was delivered"
+  },
+  {
+    "id": "practice-grammar-09",
+    "section": "grammar",
+    "prompt_en": "I look forward to ___ your draft.",
+    "options": [
+      "reading",
+      "read",
+      "have read"
+    ],
+    "correct_option": "reading"
+  },
+  {
+    "id": "practice-grammar-10",
+    "section": "grammar",
+    "prompt_en": "Mina asked where the bus ___.",
+    "options": [
+      "did it stop",
+      "stopped",
+      "does stop it"
+    ],
+    "correct_option": "stopped"
+  },
+  {
+    "id": "practice-grammar-11",
+    "section": "grammar",
+    "prompt_en": "If I had a map, I ___ the trail.",
+    "options": [
+      "found",
+      "had found",
+      "could find"
+    ],
+    "correct_option": "could find"
+  },
+  {
+    "id": "practice-grammar-12",
+    "section": "grammar",
+    "prompt_en": "I have lived in this flat ___ May.",
+    "options": [
+      "since",
+      "for",
+      "during"
+    ],
+    "correct_option": "since"
+  },
+  {
+    "id": "practice-grammar-13",
+    "section": "grammar",
+    "prompt_en": "They suggested ___ the meeting online.",
+    "options": [
+      "to hold",
+      "holding",
+      "held"
+    ],
+    "correct_option": "holding"
+  },
+  {
+    "id": "practice-grammar-14",
+    "section": "grammar",
+    "prompt_en": "The coat ___ sleeve tore is mine.",
+    "options": [
+      "which",
+      "whom",
+      "whose"
+    ],
+    "correct_option": "whose"
+  },
+  {
+    "id": "practice-grammar-15",
+    "section": "grammar",
+    "prompt_en": "Hardly had we sat down ___ the bell rang.",
+    "options": [
+      "when",
+      "than",
+      "so"
+    ],
+    "correct_option": "when"
+  },
+  {
+    "id": "practice-vocabulary-01",
+    "section": "vocabulary",
+    "prompt_en": "What does “brief” mean?",
+    "options": [
+      "heavy",
+      "short",
+      "late"
+    ],
+    "correct_option": "short"
+  },
+  {
+    "id": "practice-vocabulary-02",
+    "section": "vocabulary",
+    "prompt_en": "What does “fragile” mean?",
+    "options": [
+      "very old",
+      "brightly lit",
+      "easily broken"
+    ],
+    "correct_option": "easily broken"
+  },
+  {
+    "id": "practice-vocabulary-03",
+    "section": "vocabulary",
+    "prompt_en": "What does “postpone” mean?",
+    "options": [
+      "move to a later time",
+      "reserve a seat",
+      "write a letter"
+    ],
+    "correct_option": "move to a later time"
+  },
+  {
+    "id": "practice-vocabulary-04",
+    "section": "vocabulary",
+    "prompt_en": "What does “reliable” mean?",
+    "options": [
+      "loud",
+      "dependable",
+      "expensive"
+    ],
+    "correct_option": "dependable"
+  },
+  {
+    "id": "practice-vocabulary-05",
+    "section": "vocabulary",
+    "prompt_en": "What does “purchase” mean?",
+    "options": [
+      "lend",
+      "repair",
+      "buy"
+    ],
+    "correct_option": "buy"
+  },
+  {
+    "id": "practice-vocabulary-06",
+    "section": "vocabulary",
+    "prompt_en": "What does “approximate” mean?",
+    "options": [
+      "close but inexact",
+      "permanent",
+      "recent"
+    ],
+    "correct_option": "close but inexact"
+  },
+  {
+    "id": "practice-vocabulary-07",
+    "section": "vocabulary",
+    "prompt_en": "What does “decline an invitation” mean?",
+    "options": [
+      "send it again",
+      "say no politely",
+      "arrive early"
+    ],
+    "correct_option": "say no politely"
+  },
+  {
+    "id": "practice-vocabulary-08",
+    "section": "vocabulary",
+    "prompt_en": "What does “scarce” mean?",
+    "options": [
+      "easy to see",
+      "well known",
+      "in short supply"
+    ],
+    "correct_option": "in short supply"
+  },
+  {
+    "id": "practice-vocabulary-09",
+    "section": "vocabulary",
+    "prompt_en": "What does “revise” mean?",
+    "options": [
+      "review and change",
+      "hide away",
+      "cancel a trip"
+    ],
+    "correct_option": "review and change"
+  },
+  {
+    "id": "practice-vocabulary-10",
+    "section": "vocabulary",
+    "prompt_en": "What does “estimate” mean?",
+    "options": [
+      "prove exactly",
+      "make a reasoned guess",
+      "wait quietly"
+    ],
+    "correct_option": "make a reasoned guess"
+  },
+  {
+    "id": "practice-vocabulary-11",
+    "section": "vocabulary",
+    "prompt_en": "What does “retain” mean?",
+    "options": [
+      "send",
+      "borrow",
+      "keep"
+    ],
+    "correct_option": "keep"
+  },
+  {
+    "id": "practice-vocabulary-12",
+    "section": "vocabulary",
+    "prompt_en": "What does “feasible” mean?",
+    "options": [
+      "possible in practice",
+      "easy to forget",
+      "unusually cheap"
+    ],
+    "correct_option": "possible in practice"
+  },
+  {
+    "id": "practice-vocabulary-13",
+    "section": "vocabulary",
+    "prompt_en": "What does “promptly” mean?",
+    "options": [
+      "with doubt",
+      "without delay",
+      "by chance"
+    ],
+    "correct_option": "without delay"
+  },
+  {
+    "id": "practice-vocabulary-14",
+    "section": "vocabulary",
+    "prompt_en": "What does “adjacent” mean?",
+    "options": [
+      "far beyond",
+      "somewhere above",
+      "next to"
+    ],
+    "correct_option": "next to"
+  },
+  {
+    "id": "practice-vocabulary-15",
+    "section": "vocabulary",
+    "prompt_en": "What does “resolve a dispute” mean?",
+    "options": [
+      "settle a disagreement",
+      "create a rule",
+      "exchange a gift"
+    ],
+    "correct_option": "settle a disagreement"
+  },
+  {
+    "id": "practice-reading-01",
+    "section": "reading",
+    "prompt_en": "When can people swim again?",
+    "options": [
+      "Friday morning",
+      "Saturday morning",
+      "Sunday evening"
+    ],
+    "correct_option": "Saturday morning",
+    "passage": "The pool closes on Friday for cleaning. It opens again Saturday morning."
+  },
+  {
+    "id": "practice-reading-02",
+    "section": "reading",
+    "prompt_en": "Why did June choose the window?",
+    "options": [
+      "To sleep longer",
+      "To watch a film",
+      "To draw the landscape"
+    ],
+    "correct_option": "To draw the landscape",
+    "passage": "June booked a window seat so she could sketch the hills on her journey."
+  },
+  {
+    "id": "practice-reading-03",
+    "section": "reading",
+    "prompt_en": "What happens when the headphones are returned?",
+    "options": [
+      "The visitor gets the deposit back",
+      "The visitor pays a rental fee",
+      "A ticket is cancelled"
+    ],
+    "correct_option": "The visitor gets the deposit back",
+    "passage": "The museum lends headphones free of charge. Visitors leave a deposit which is returned at the exit."
+  },
+  {
+    "id": "practice-reading-04",
+    "section": "reading",
+    "prompt_en": "How did Amir most likely get to work?",
+    "options": [
+      "On foot",
+      "By bus",
+      "By bicycle"
+    ],
+    "correct_option": "By bus",
+    "passage": "Amir planned to cycle to work. When he found a flat tyre, he borrowed his sister’s bus card."
+  },
+  {
+    "id": "practice-reading-05",
+    "section": "reading",
+    "prompt_en": "Which claim does the trial support?",
+    "options": [
+      "Each visitor borrowed more",
+      "Weekday hours fell",
+      "More people visited"
+    ],
+    "correct_option": "More people visited",
+    "passage": "A library trial doubled weekend opening hours. Visits rose, but borrowing stayed steady."
+  },
+  {
+    "id": "practice-listening-01",
+    "section": "listening",
+    "prompt_en": "Where should the folder go?",
+    "options": [
+      "Under the bench",
+      "On the front desk",
+      "Inside a drawer"
+    ],
+    "correct_option": "On the front desk",
+    "audio_url": "/audio/placement/practice/guest-listening-1.mp3",
+    "transcript": "Please leave the blue folder on the front desk."
+  },
+  {
+    "id": "practice-listening-02",
+    "section": "listening",
+    "prompt_en": "Which gate is the meeting point?",
+    "options": [
+      "The west gate",
+      "The north gate",
+      "The east gate"
+    ],
+    "correct_option": "The east gate",
+    "audio_url": "/audio/placement/practice/guest-listening-2.mp3",
+    "transcript": "The tour starts at ten. Please meet at the east gate."
+  },
+  {
+    "id": "practice-listening-03",
+    "section": "listening",
+    "prompt_en": "What does the speaker suggest bringing?",
+    "options": [
+      "A jacket",
+      "A notebook",
+      "A snack"
+    ],
+    "correct_option": "A jacket",
+    "audio_url": "/audio/placement/practice/guest-listening-3.mp3",
+    "transcript": "Bring a jacket because the hall gets cold after lunch."
+  },
+  {
+    "id": "practice-listening-04",
+    "section": "listening",
+    "prompt_en": "What should the customer do?",
+    "options": [
+      "Return next week",
+      "Arrive before four",
+      "Call after six"
+    ],
+    "correct_option": "Arrive before four",
+    "audio_url": "/audio/placement/practice/guest-listening-4.mp3",
+    "transcript": "The repair is finished but the shop shuts early today. Come before four."
+  },
+  {
+    "id": "practice-listening-05",
+    "section": "listening",
+    "prompt_en": "When does the speaker need help?",
+    "options": [
+      "Saturday",
+      "Friday",
+      "Sunday"
+    ],
+    "correct_option": "Sunday",
+    "audio_url": "/audio/placement/practice/guest-listening-5.mp3",
+    "transcript": "We have enough volunteers for Saturday. Could you help us on Sunday instead?"
+  },
+  {
+    "id": "practice-speaking-01",
+    "section": "speaking",
+    "prompt_en": "Describe a place where you like to read.",
+    "options": [],
+    "min_words_expected": 12,
+    "question_type": "speaking"
+  },
+  {
+    "id": "practice-speaking-02",
+    "section": "speaking",
+    "prompt_en": "Explain how you would help a lost visitor.",
+    "options": [],
+    "min_words_expected": 12,
+    "question_type": "speaking"
+  },
+  {
+    "id": "practice-speaking-03",
+    "section": "speaking",
+    "prompt_en": "Describe a skill you learned recently.",
+    "options": [],
+    "min_words_expected": 12,
+    "question_type": "speaking"
+  },
+  {
+    "id": "practice-speaking-04",
+    "section": "speaking",
+    "prompt_en": "Compare two ways to plan a weekend.",
+    "options": [],
+    "min_words_expected": 12,
+    "question_type": "speaking"
+  },
+  {
+    "id": "practice-speaking-05",
+    "section": "speaking",
+    "prompt_en": "Recommend an activity for a rainy day and explain why.",
+    "options": [],
+    "min_words_expected": 12,
+    "question_type": "speaking"
+  },
+  {
+    "id": "practice-writing-01",
+    "section": "writing",
+    "prompt_en": "Invite a classmate to a study session and give a time and place.",
+    "options": [],
+    "min_words_expected": 12,
+    "question_type": "writing"
+  },
+  {
+    "id": "practice-writing-02",
+    "section": "writing",
+    "prompt_en": "Write a short thank-you note for some useful advice.",
+    "options": [],
+    "min_words_expected": 12,
+    "question_type": "writing"
+  },
+  {
+    "id": "practice-writing-03",
+    "section": "writing",
+    "prompt_en": "Explain a change you would make to your daily routine.",
+    "options": [],
+    "min_words_expected": 12,
+    "question_type": "writing"
+  },
+  {
+    "id": "practice-writing-04",
+    "section": "writing",
+    "prompt_en": "Summarize two advantages of sharing a workspace.",
+    "options": [],
+    "min_words_expected": 12,
+    "question_type": "writing"
+  },
+  {
+    "id": "practice-writing-05",
+    "section": "writing",
+    "prompt_en": "Write a polite message asking to reschedule a meeting.",
+    "options": [],
+    "min_words_expected": 12,
+    "question_type": "writing"
+  }
+]

@@ -18,13 +18,14 @@ export function StudioVideoStage({
   const [cameraOff, setCameraOff] = useState(false);
   const [screenSharing, setScreenSharing] = useState(false);
   const [hasMediaAccess, setHasMediaAccess] = useState(false);
-  const [audioMeterLevels, setAudioMeterLevels] = useState<number[]>([12, 18, 25, 14, 8]);
+  const [audioMeterLevels, setAudioMeterLevels] = useState<number[]>([4, 4, 4, 4, 4]);
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const animFrameRef = useRef<number | null>(null);
+  const audioCtxRef = useRef<AudioContext | null>(null);
 
-  // Initialize browser camera/microphone
+  // Initialize browser camera/microphone and real Web Audio analyser
   useEffect(() => {
     let active = true;
 
@@ -44,14 +45,35 @@ export function StudioVideoStage({
             videoRef.current.srcObject = stream;
           }
           setHasMediaAccess(true);
+
+          if (typeof AudioContext !== "undefined" && stream.getAudioTracks().length > 0) {
+            const ctx = new AudioContext();
+            audioCtxRef.current = ctx;
+            const src = ctx.createMediaStreamSource(stream);
+            const analyser = ctx.createAnalyser();
+            analyser.fftSize = 32;
+            src.connect(analyser);
+            const data = new Uint8Array(analyser.frequencyBinCount);
+
+            const sampleAudio = () => {
+              if (!active) return;
+              analyser.getByteFrequencyData(data);
+              const bars = [0, 1, 2, 3, 4].map((idx) => {
+                const raw = data[idx] || 0;
+                return Math.max(4, Math.min(28, Math.round((raw / 255) * 28)));
+              });
+              setAudioMeterLevels(bars);
+              animFrameRef.current = requestAnimationFrame(sampleAudio);
+            };
+            animFrameRef.current = requestAnimationFrame(sampleAudio);
+          }
         }
       } catch {
-        // Fallback demo mode if permission denied or no hardware
         setHasMediaAccess(false);
       }
     }
 
-    initMedia();
+    void initMedia();
 
     return () => {
       active = false;
@@ -61,23 +83,11 @@ export function StudioVideoStage({
       if (animFrameRef.current) {
         cancelAnimationFrame(animFrameRef.current);
       }
+      if (audioCtxRef.current && audioCtxRef.current.state !== "closed") {
+        void audioCtxRef.current.close().catch(() => undefined);
+      }
     };
   }, []);
-
-  // Simulate audio level pulse
-  useEffect(() => {
-    if (micMuted) {
-      setAudioMeterLevels([4, 4, 4, 4, 4]);
-      return;
-    }
-    const interval = setInterval(() => {
-      const levels = Array.from({ length: 5 }, () =>
-        Math.floor(Math.random() * 24 + 6)
-      );
-      setAudioMeterLevels(levels);
-    }, 150);
-    return () => clearInterval(interval);
-  }, [micMuted]);
 
   const toggleMic = () => {
     const nextState = !micMuted;
@@ -86,6 +96,9 @@ export function StudioVideoStage({
       streamRef.current.getAudioTracks().forEach((t) => {
         t.enabled = !nextState;
       });
+    }
+    if (nextState) {
+      setAudioMeterLevels([4, 4, 4, 4, 4]);
     }
   };
 
@@ -102,7 +115,6 @@ export function StudioVideoStage({
   const toggleScreenShare = async () => {
     if (screenSharing) {
       setScreenSharing(false);
-      // revert back to camera
       if (streamRef.current && videoRef.current) {
         videoRef.current.srcObject = streamRef.current;
       }
@@ -131,41 +143,25 @@ export function StudioVideoStage({
 
   return (
     <aside className={styles.leftPane} aria-label="بخش پخش زنده و کنترل‌های مالتی‌مدیا">
-      {/* Teacher Video Feed Card */}
       <div className={styles.videoFeedCard}>
         <div className={styles.videoWindow}>
           <div className={styles.avatarFallback}>
             <div className={styles.avatarCircle}>👨‍🏫</div>
             <span style={{ fontSize: "0.85rem", fontWeight: 700 }}>
-              {teacherName.split("(")[0]}
-            </span>
-            <span style={{ fontSize: "0.75rem", color: "#64748b" }}>
-              استاد راهنمای آیلتس و مکالمه
+              {teacherName}
             </span>
           </div>
-
           <div className={styles.videoOverlayBadge}>
-            <span style={{ color: "#22c55e" }}>●</span>
-            <span>استاد (آنلاین)</span>
-            <div className={styles.soundWaveMini}>
-              <div className={styles.soundWaveBar} style={{ height: "100%" }} />
-              <div className={styles.soundWaveBar} style={{ height: "60%" }} />
-              <div className={styles.soundWaveBar} style={{ height: "80%" }} />
-            </div>
+            <span style={{ color: hasMediaAccess ? "#22c55e" : "#94a3b8" }}>●</span>
+            <span>{teacherName}</span>
           </div>
         </div>
 
         <div className={styles.videoControlBar}>
-          <span className={styles.feedIdentity}>{teacherName.split(" ")[0]} {teacherName.split(" ")[1]}</span>
-          <div className={styles.feedActions}>
-            <span style={{ fontSize: "0.75rem", color: "#38bdf8", fontWeight: 700 }}>
-              کیفیت: 1080p HD
-            </span>
-          </div>
+          <span className={styles.feedIdentity}>{teacherName}</span>
         </div>
       </div>
 
-      {/* Learner Video Feed Card */}
       <div className={styles.videoFeedCard}>
         <div className={styles.videoWindow}>
           {hasMediaAccess && !cameraOff ? (
@@ -188,7 +184,7 @@ export function StudioVideoStage({
                 {learnerName}
               </span>
               <span style={{ fontSize: "0.75rem", color: "#64748b" }}>
-                {cameraOff ? "تصویر دوربین خاموش است" : "حالت شبیه‌ساز دانشجو"}
+                {cameraOff ? "دوربین خاموش است" : "مجوز دوربین/میکروفون داده نشده است"}
               </span>
             </div>
           )}
@@ -196,24 +192,12 @@ export function StudioVideoStage({
           <div className={styles.videoOverlayBadge}>
             <span style={{ color: micMuted ? "#ef4444" : "#22c55e" }}>●</span>
             <span>{role === "learner" ? "شما (زبان‌آموز)" : learnerName}</span>
-            {!micMuted && (
-              <div className={styles.soundWaveMini}>
-                <div
-                  className={styles.soundWaveBar}
-                  style={{ height: `${audioMeterLevels[0]}px` }}
-                />
-                <div
-                  className={styles.soundWaveBar}
-                  style={{ height: `${audioMeterLevels[2]}px` }}
-                />
-              </div>
-            )}
           </div>
         </div>
 
         <div className={styles.videoControlBar}>
           <span className={styles.feedIdentity}>
-            {role === "learner" ? "دوربین و میکروفون شما" : "تصویر زبان‌آموز"}
+            {role === "learner" ? "دوربین و میکروفون شما" : "دوربین و میکروفون مدرس"}
           </span>
           <div className={styles.feedActions}>
             <button
@@ -235,7 +219,7 @@ export function StudioVideoStage({
             <button
               type="button"
               className={`${styles.feedActionBtn} ${screenSharing ? styles.feedActionBtnActive : ""}`}
-              onClick={toggleScreenShare}
+              onClick={() => void toggleScreenShare()}
               title="اشتراک‌گذاری صفحه"
             >
               🖥️ {screenSharing ? "توقف اسکرین" : "اشتراک صفحه"}
@@ -244,7 +228,6 @@ export function StudioVideoStage({
         </div>
       </div>
 
-      {/* Hardware Telemetry Card */}
       <div className={styles.deviceTelemetryCard}>
         <div className={styles.telemetryRow}>
           <span>پایش سیگنال صوتی (Audio Input):</span>
@@ -262,8 +245,10 @@ export function StudioVideoStage({
           </div>
         </div>
         <div className={styles.telemetryRow}>
-          <span>پایداری اتصال سرور ایندورا:</span>
-          <span style={{ color: "#22c55e", fontWeight: 700 }}>عالی (24ms)</span>
+          <span>وضعیت ورودی رسانه:</span>
+          <span style={{ color: hasMediaAccess ? "#22c55e" : "#f59e0b", fontWeight: 700 }}>
+            {hasMediaAccess ? "متصل" : "در انتظار مجوز مرورگر"}
+          </span>
         </div>
       </div>
     </aside>

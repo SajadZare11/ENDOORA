@@ -56,46 +56,56 @@ export const SKILL_TITLES_EN: Record<Tamrin20Skill, string> = {
 
 export const STORAGE_KEY_PROGRESS = "endoora_tamrin20_progress_v1";
 
-/**
- * Official GitHub Pages listening ecosystem configuration for Vision 3 (Grade 12).
- * Hosted repository: https://github.com/SajadZare11/vision3-listening
- * Live web player: https://sajadzare11.github.io/vision3-listening/
- */
-export const VISION3_GITHUB_PAGES_BASE = "https://sajadzare11.github.io/vision3-listening";
-export const VISION3_GITHUB_AUDIO_BASE = `${VISION3_GITHUB_PAGES_BASE}/audio`;
+import { resolveMediaUrl } from "./media-cdn.ts";
 
 /**
- * Mapping table from local filenames / track keys to exact case-sensitive filenames on GitHub Pages.
+ * Domestic Vision 3 (Grade 12) listening configuration.
+ * Serves official past-exam audio directly from self-hosted /public/audio/highschool/grade12/
+ * or configured domestic S3 CDN (`NEXT_PUBLIC_MEDIA_CDN_URL`).
  */
-const GITHUB_AUDIO_FILE_MAP: Record<string, string> = {
-  "dey-1398.mp3": "Dey1398.mp3",
-  "dey-1399.mp3": "Dey1399.mp3",
-  "dey-1400.mp3": "Dey1400.mp3",
-  "dey-1401.mp3": "Dey1401.mp3",
-  "dey-1402.mp3": "Dey1402.mp3",
-  "dey-1403.mp3": "Dey1403.mp3",
-  "khordad-1398.mp3": "Khordad1398.mp3",
-  "khordad-1399.mp3": "Khordad1399.mp3",
-  "khordad-1400.mp3": "Khordad1400.mp3",
-  "khordad-1401.mp3": "Khordad1401.mp3",
-  "khordad-1402.mp3": "Khordad1402.mp3",
-  "khordad-1403.mp3": "Khordad1403.mp3",
-  "shahrivar-1398.mp3": "Shahrivar1398.mp3",
-  "shahrivar-1399.mp3": "Shahrivar1399.mp3",
-  "shahrivar-1400.mp3": "Shahrivar1400.mp3",
-  "shahrivar-1401.m4a": "Shahrivar1401.m4a",
-  "shahrivar-1402.mp3": "Shahrivar1402.mp3",
-  "shahrivar-1403.mp3": "Shahrivar1403.mp3",
-  "l1_textbook_conv1.wav": "L1_Textbook_Conv1.wav",
-  "l1_textbook_conv2.wav": "L1_Textbook_Conv2.wav",
-  "l2_textbook_conv1.wav": "L2_Textbook_Conv1.wav",
-  "l2_textbook_conv2.wav": "L2_Textbook_Conv2.wav",
-  "l3_textbook_conv1.wav": "L3_Textbook_Conv1.wav",
-  "l3_textbook_conv2.wav": "L3_Textbook_Conv2.wav",
+export const VISION3_LOCAL_AUDIO_BASE = "/audio/highschool/grade12";
+
+const LOCAL_AUDIO_FILE_MAP: Record<string, string> = {
+  "dey-1398.mp3": "dey-1398.mp3",
+  "dey-1399.mp3": "dey-1399.mp3",
+  "dey-1400.mp3": "dey-1400.mp3",
+  "dey-1401.mp3": "dey-1401.mp3",
+  "dey-1402.mp3": "dey-1402.mp3",
+  "dey-1403.mp3": "dey-1403.mp3",
+  "dey1398.mp3": "dey-1398.mp3",
+  "dey1399.mp3": "dey-1399.mp3",
+  "dey1400.mp3": "dey-1400.mp3",
+  "dey1401.mp3": "dey-1401.mp3",
+  "dey1402.mp3": "dey-1402.mp3",
+  "dey1403.mp3": "dey-1403.mp3",
+  "khordad-1398.mp3": "khordad-1398.mp3",
+  "khordad-1399.mp3": "khordad-1399.mp3",
+  "khordad-1400.mp3": "khordad-1400.mp3",
+  "khordad-1401.mp3": "khordad-1401.mp3",
+  "khordad-1402.mp3": "khordad-1402.mp3",
+  "khordad-1403.mp3": "khordad-1403.mp3",
+  "khordad1398.mp3": "khordad-1398.mp3",
+  "khordad1399.mp3": "khordad-1399.mp3",
+  "khordad1400.mp3": "khordad-1400.mp3",
+  "khordad1401.mp3": "khordad-1401.mp3",
+  "khordad1402.mp3": "khordad-1402.mp3",
+  "khordad1403.mp3": "khordad-1403.mp3",
+  "shahrivar-1398.mp3": "shahrivar-1398.mp3",
+  "shahrivar-1399.mp3": "shahrivar-1399.mp3",
+  "shahrivar-1400.mp3": "shahrivar-1400.mp3",
+  "shahrivar-1401.m4a": "shahrivar-1401.m4a",
+  "shahrivar-1402.mp3": "shahrivar-1402.mp3",
+  "shahrivar-1403.mp3": "shahrivar-1403.mp3",
+  "shahrivar1398.mp3": "shahrivar-1398.mp3",
+  "shahrivar1399.mp3": "shahrivar-1399.mp3",
+  "shahrivar1400.mp3": "shahrivar-1400.mp3",
+  "shahrivar1401.m4a": "shahrivar-1401.m4a",
+  "shahrivar1402.mp3": "shahrivar-1402.mp3",
+  "shahrivar1403.mp3": "shahrivar-1403.mp3",
 };
 
 /**
- * Normalizes any filename, path, or URL to the exact case-sensitive filename on GitHub Pages.
+ * Normalizes any filename, path, or URL to the local hyphenated filename in /audio/highschool/grade12/.
  */
 export function normalizeTamrin20AudioFileName(input: string): string {
   if (!input) return "";
@@ -103,22 +113,15 @@ export function normalizeTamrin20AudioFileName(input: string): string {
   const baseName = cleanInput.split("/").pop() || cleanInput;
   const lower = baseName.toLowerCase();
 
-  if (GITHUB_AUDIO_FILE_MAP[lower]) {
-    return GITHUB_AUDIO_FILE_MAP[lower];
-  }
-
-  // If already matches exact case in map values, return it
-  for (const target of Object.values(GITHUB_AUDIO_FILE_MAP)) {
-    if (target.toLowerCase() === lower) return target;
+  if (LOCAL_AUDIO_FILE_MAP[lower]) {
+    return LOCAL_AUDIO_FILE_MAP[lower];
   }
 
   return baseName;
 }
 
 /**
- * Returns the track ID used on the GitHub Pages website:
- * e.g. "https://sajadzare11.github.io/vision3-listening/?track=Khordad1402" -> "Khordad1402"
- *      "/audio/highschool/grade12/khordad-1402.mp3" -> "Khordad1402"
+ * Returns the clean exam track identifier for display (e.g. "khordad-1402").
  */
 export function getTamrin20TrackId(rawUrl?: string): string | null {
   if (!rawUrl) return null;
@@ -128,33 +131,12 @@ export function getTamrin20TrackId(rawUrl?: string): string | null {
 }
 
 /**
- * Returns the full web player URL on GitHub Pages for this audio track:
- * e.g. "https://sajadzare11.github.io/vision3-listening/?track=Khordad1402"
- */
-export function getTamrin20GitHubPageUrl(rawUrl?: string): string | null {
-  const trackId = getTamrin20TrackId(rawUrl);
-  if (!trackId) return null;
-  return `${VISION3_GITHUB_PAGES_BASE}/?track=${trackId}`;
-}
-
-/**
- * Resolves any audio URL (relative local path, filename, or GitHub URL)
- * directly to the live streaming audio asset hosted on GitHub Pages:
- * e.g. "/audio/highschool/grade12/khordad-1402.mp3" -> "https://sajadzare11.github.io/vision3-listening/audio/Khordad1402.mp3"
+ * Resolves any audio URL or filename to a self-hosted / domestic CDN URL.
  */
 export function resolveTamrin20AudioUrl(rawUrl?: string): string {
   if (!rawUrl) return "";
-  const trimmed = rawUrl.trim();
-  if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
-    if (trimmed.includes("sajadzare11.github.io/vision3-listening/audio/")) {
-      const parts = trimmed.split("/audio/");
-      const file = normalizeTamrin20AudioFileName(parts[1]);
-      return `${VISION3_GITHUB_AUDIO_BASE}/${file}`;
-    }
-    return trimmed;
-  }
-  const file = normalizeTamrin20AudioFileName(trimmed);
-  return `${VISION3_GITHUB_AUDIO_BASE}/${file}`;
+  const file = normalizeTamrin20AudioFileName(rawUrl);
+  return resolveMediaUrl(`${VISION3_LOCAL_AUDIO_BASE}/${file}`);
 }
 
 /**

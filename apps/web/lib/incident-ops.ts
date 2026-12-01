@@ -1,3 +1,5 @@
+import { endooraApi } from "./endoora-api";
+
 export interface RestoreVerificationRecord {
   id: string;
   snapshot: string | null;
@@ -434,197 +436,62 @@ export const MOCK_RESTORE_LOGS: RestoreVerificationRecord[] = [
   },
 ];
 
-export async function fetchIncidents(filters?: {
+export function fetchIncidents(filters?: {
   severity?: string;
   status?: string;
 }): Promise<IncidentRecord[]> {
-  try {
-    const params = new URLSearchParams();
-    if (filters?.severity) params.set("severity", filters.severity);
-    if (filters?.status) params.set("status", filters.status);
-
-    const query = params.toString() ? `?${params.toString()}` : "";
-    const res = await fetch(`/api/incidents/${query}`, { credentials: "same-origin" });
-    if (res.ok) {
-      const data = await res.json();
-      if (Array.isArray(data) && data.length > 0) return data;
-    }
-  } catch {
-    // fallback
-  }
-
-  let list = [...MOCK_INCIDENTS];
-  if (filters?.severity) list = list.filter((i) => i.severity === filters.severity);
-  if (filters?.status) list = list.filter((i) => i.status === filters.status);
-  return list;
+  const params = new URLSearchParams();
+  if (filters?.severity) params.set("severity", filters.severity);
+  if (filters?.status) params.set("status", filters.status);
+  const query = params.toString() ? `?${params.toString()}` : "";
+  return endooraApi<IncidentRecord[]>(`/incidents/${query}`);
 }
 
-export async function createIncident(payload: Partial<IncidentRecord>): Promise<IncidentRecord> {
-  try {
-    const res = await fetch("/api/incidents/", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      credentials: "same-origin",
-      body: JSON.stringify(payload),
-    });
-    if (res.ok) {
-      return await res.json();
-    }
-  } catch {
-    // fallback
-  }
-
-  const created: IncidentRecord = {
-    id: "inc-" + Date.now(),
-    title: payload.title || "بحران جدید ثبت‌شده",
-    severity: payload.severity || "P3_MEDIUM",
-    status: payload.status || "detected",
-    affected_service: payload.affected_service || "Core System",
-    runbook_slug: payload.runbook_slug || "",
-    commander: null,
-    commander_email: "operator@endoora.ir",
-    summary: payload.summary || "",
-    mitigation_steps: payload.mitigation_steps || "",
-    root_cause_analysis: payload.root_cause_analysis || "",
-    action_items: payload.action_items || [],
-    detected_at: new Date().toISOString(),
-    mitigated_at: null,
-    resolved_at: null,
-    created_at: new Date().toISOString(),
-    time_to_mitigate_minutes: null,
-    time_to_resolve_minutes: null,
-  };
-  return created;
+export function createIncident(payload: Partial<IncidentRecord>): Promise<IncidentRecord> {
+  return endooraApi<IncidentRecord>("/incidents/", {
+    method: "POST",
+    json: payload,
+  });
 }
 
-export async function updateIncident(
+export function updateIncident(
   id: string,
   payload: Partial<IncidentRecord>
 ): Promise<IncidentRecord> {
-  try {
-    const res = await fetch(`/api/incidents/${id}/`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      credentials: "same-origin",
-      body: JSON.stringify(payload),
-    });
-    if (res.ok) {
-      return await res.json();
-    }
-  } catch {
-    // fallback
-  }
-
-  const existing = MOCK_INCIDENTS.find((i) => i.id === id) || MOCK_INCIDENTS[0];
-  return {
-    ...existing,
-    ...payload,
-  };
+  return endooraApi<IncidentRecord>(`/incidents/${encodeURIComponent(id)}/`, {
+    method: "PATCH",
+    json: payload,
+  });
 }
 
-export async function fetchRunbooks(): Promise<RunbookDefinition[]> {
-  try {
-    const res = await fetch("/api/incidents/runbooks/", { credentials: "same-origin" });
-    if (res.ok) {
-      const data = await res.json();
-      if (Array.isArray(data) && data.length > 0) return data;
-    }
-  } catch {
-    // fallback
-  }
-  return MOCK_RUNBOOKS;
+export function fetchRunbooks(): Promise<RunbookDefinition[]> {
+  return endooraApi<RunbookDefinition[]>("/incidents/runbooks/");
 }
 
-export async function executeRunbookDryRun(
+export function executeRunbookDryRun(
   slug: string,
   stepNumber: number
 ): Promise<StepExecutionResult> {
-  try {
-    const res = await fetch(`/api/incidents/runbooks/${slug}/execute/`, {
+  return endooraApi<StepExecutionResult>(
+    `/incidents/runbooks/${encodeURIComponent(slug)}/execute/`,
+    {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      credentials: "same-origin",
-      body: JSON.stringify({ step_number: stepNumber }),
-    });
-    if (res.ok) {
-      return await res.json();
+      json: { step_number: stepNumber },
     }
-  } catch {
-    // fallback
-  }
-
-  const rb = MOCK_RUNBOOKS.find((r) => r.slug === slug);
-  const step = rb?.steps_json.find((s) => s.step === stepNumber);
-  return {
-    success: true,
-    slug,
-    step_number: stepNumber,
-    step_title: step?.title || `مرحله ${stepNumber}`,
-    command: step?.command || "echo dry-run",
-    verification: step?.verification || "تأیید موفقیت آمیز آزمایشی",
-    status: "PASSED (DRY RUN)",
-    output: `دستور با موفقیت در محیط شبیه‌سازی اجرا شد: ${step?.verification || "تأیید شد"}`,
-    executed_at: new Date().toISOString(),
-  };
+  );
 }
 
-export async function fetchRestoreLogs(): Promise<RestoreVerificationRecord[]> {
-  try {
-    const res = await fetch("/api/incidents/restore-verification/", { credentials: "same-origin" });
-    if (res.ok) {
-      const data = await res.json();
-      if (Array.isArray(data) && data.length > 0) return data;
-    }
-  } catch {
-    // fallback
-  }
-  return MOCK_RESTORE_LOGS;
+export function fetchRestoreLogs(): Promise<RestoreVerificationRecord[]> {
+  return endooraApi<RestoreVerificationRecord[]>("/incidents/restore-verification/");
 }
 
-export async function triggerRestoreDrill(dryRun: boolean = true): Promise<RestoreVerificationRecord> {
-  try {
-    const res = await fetch("/api/incidents/restore-verification/", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      credentials: "same-origin",
-      body: JSON.stringify({ dry_run: dryRun }),
-    });
-    if (res.ok) {
-      return await res.json();
-    }
-  } catch {
-    // fallback
-  }
-
-  return {
-    id: "rst-vfy-" + Date.now(),
-    snapshot: "snap-full-latest",
-    backup_file_path: "vault/backups/full_latest_sandbox_verify.enc.tar.gz",
-    checksum: "b8c9d0e1f234567890abcdef1234567890abcdef1234567890abcdef12345678",
-    checksum_verified: true,
-    tables_restored_count: 145,
-    records_sampled_count: 1540,
-    status: "verified",
-    duration_ms: 145,
-    details: {
-      verified_tables: ["accounts_user", "ledger_account", "questions_question"],
-      foreign_key_invariance: "PASSED",
-      checksum_algorithm: "SHA-256",
-      sandbox_target: "isolated_restore_sandbox_db",
-      dry_run: dryRun,
-    },
-    verified_at: new Date().toISOString(),
-  };
+export function triggerRestoreDrill(dryRun: boolean = true): Promise<RestoreVerificationRecord> {
+  return endooraApi<RestoreVerificationRecord>("/incidents/restore-verification/", {
+    method: "POST",
+    json: { dry_run: dryRun },
+  });
 }
 
-export async function fetchLaunchGateReadiness(): Promise<LaunchGateScorecard> {
-  try {
-    const res = await fetch("/api/incidents/launch-gate/", { credentials: "same-origin" });
-    if (res.ok) {
-      return await res.json();
-    }
-  } catch {
-    // fallback
-  }
-  return MOCK_LAUNCH_GATE;
+export function fetchLaunchGateReadiness(): Promise<LaunchGateScorecard> {
+  return endooraApi<LaunchGateScorecard>("/incidents/launch-gate/");
 }

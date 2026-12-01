@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useLearnerHome } from "../../../components/learner/LearnerShell";
 import { Button, Input } from "@endoora/ui";
+import { endooraWithCsrf } from "@/lib/endoora-api";
 import styles from "./roleplay.module.css";
 
 interface CharacterInfo {
@@ -499,7 +500,7 @@ export default function RoleplayPage() {
     setReport(null);
 
     try {
-      const res = await fetch("/api/roleplay/sessions/start/", {
+      const res = await endooraWithCsrf("/api/roleplay/sessions/start/", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ scenario_id: scenario.id }),
@@ -573,7 +574,7 @@ export default function RoleplayPage() {
 
     try {
       if (sessionId) {
-        const res = await fetch(`/api/roleplay/sessions/${sessionId}/message/`, {
+        const res = await endooraWithCsrf(`/api/roleplay/sessions/${sessionId}/message/`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ message: boundedText }),
@@ -713,7 +714,7 @@ export default function RoleplayPage() {
   const handleManualComplete = async () => {
     if (sessionId) {
       try {
-        const res = await fetch(`/api/roleplay/sessions/${sessionId}/complete/`, {
+        const res = await endooraWithCsrf(`/api/roleplay/sessions/${sessionId}/complete/`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
         });
@@ -734,7 +735,7 @@ export default function RoleplayPage() {
   const handleAcceptMistake = async (mistakeId: string) => {
     if (sessionId) {
       try {
-        const res = await fetch(`/api/roleplay/sessions/${sessionId}/accept-mistake/`, {
+        const res = await endooraWithCsrf(`/api/roleplay/sessions/${sessionId}/accept-mistake/`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ mistake_id: mistakeId }),
@@ -771,7 +772,7 @@ export default function RoleplayPage() {
   const handleSaveSrsWord = async (lemma: string) => {
     if (sessionId) {
       try {
-        const res = await fetch(`/api/roleplay/sessions/${sessionId}/save-srs-word/`, {
+        const res = await endooraWithCsrf(`/api/roleplay/sessions/${sessionId}/save-srs-word/`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ lemma }),

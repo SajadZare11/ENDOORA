@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { scopedLocalStorage, setActiveUserId } from "@/lib/client-storage";
-import { endooraFetch } from "@/lib/endoora-api";
+import { scopedLocalStorage } from "@/lib/client-storage";
+import { endooraApi, EndooraApiError } from "@/lib/endoora-api";
 import { useEffect, useState } from "react";
 import { Button } from "@endoora/ui";
 import { PublicShell } from "@/components/marketing/PublicShell";
@@ -125,6 +125,7 @@ export default function PlacementReportPage() {
   const [locale, setLocale] = useState<Locale>("fa");
   const [summary, setSummary] = useState<SessionSummaryData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
 
   const t = copy[locale];
 
@@ -188,39 +189,38 @@ export default function PlacementReportPage() {
     };
 
     async function loadSummary() {
+      const params = new URLSearchParams(window.location.search);
+      const sessionId = params.get("session");
       try {
-        const auth = await endooraFetch("/auth/me/");
-        if(auth.ok) {
-          const user = await auth.json();
-          setActiveUserId(user.id);
-          const response = await endooraFetch("/placement/sessions/");
-          if (!response.ok) throw new Error("Session list unavailable");
-          const rows: {id:string;status:string;started_at:string}[] = await response.json();
-          const requested = new URLSearchParams(location.search).get("session");
-          const session = rows.filter(r => r.status === "submitted" && (!requested || r.id === requested))
-            .sort((a,b) => b.started_at.localeCompare(a.started_at))[0];
-          if(session) {
-            const report = await endooraFetch("/placement/sessions/"+session.id+"/summary/");
-            if (!report.ok) throw new Error("Report unavailable");
-            const data = await report.json();
-            if (isMounted) {
-              setSummary(data);
-              assimilateEvidenceIntoTwin(data);
-              if (data.estimated_cefr_level) {
-                scopedLocalStorage.setItem("endoora_placement_v1",JSON.stringify({cefr_level:data.estimated_cefr_level}));
-                const path = await import("@/lib/learning-path-storage");
-                if (isMounted) path.saveLearnerPathProgress(path.applyPlacementSync(path.getInitialProgress(),data.estimated_cefr_level));
-              }
-            }
-          }
-        } else if([401,403].includes(auth.status)) {
-          const data = JSON.parse(sessionStorage.getItem("endoora_guest__placement_summary") || "null");
-          if (isMounted && data?.is_submitted) {
-            setSummary(data);
-            assimilateEvidenceIntoTwin(data);
+        const url = sessionId
+          ? "/placement/sessions/" + encodeURIComponent(sessionId) + "/summary/"
+          : "/placement/sessions/latest-completed/";
+        const data = await endooraApi<SessionSummaryData>(url);
+        if (isMounted && data.is_submitted) {
+          setSummary(data);
+          assimilateEvidenceIntoTwin(data);
+          if (data.estimated_cefr_level) {
+            scopedLocalStorage.setItem("endoora_placement_v1", JSON.stringify({ cefr_level: data.estimated_cefr_level }));
+            const path = await import("@/lib/learning-path-storage");
+            if (isMounted) path.saveLearnerPathProgress(path.applyPlacementSync(path.getInitialProgress(), data.estimated_cefr_level));
           }
         }
-      } catch { /* The empty report state offers a return path. */ }
+      } catch (e) {
+        if (!isMounted) return;
+        if (e instanceof EndooraApiError && [401, 403].includes(e.status) && params.get("guest") === "1" && !sessionId) {
+          try {
+            const guest = JSON.parse(sessionStorage.getItem("endoora_guest__placement_summary") || "null");
+            if (guest?.is_submitted) {
+              setSummary(guest);
+              assimilateEvidenceIntoTwin(guest);
+            }
+          } catch {
+            setFailed(true);
+          }
+        } else if (!(e instanceof EndooraApiError && [401, 403, 404].includes(e.status))) {
+          setFailed(true);
+        }
+      }
       if (isMounted) setLoading(false);
     }
 
@@ -229,6 +229,8 @@ export default function PlacementReportPage() {
       isMounted = false;
     };
   }, []);
+
+  if (failed) return <p role="alert" dir="rtl">دریافت کارنامه انجام نشد. <button onClick={() => window.location.reload()}>تلاش دوباره</button></p>;
 
   const endooraIndex = summary?.endoora_index ?? summary?.overall_percentage ?? 0;
   const level = summary?.estimated_cefr_level as CefrLevel | undefined;
@@ -262,6 +264,37 @@ export default function PlacementReportPage() {
     <PublicShell locale={locale} currentPath="/placement/report">
       <main className={styles.page} dir={locale === "fa" ? "rtl" : "ltr"}>
         <div className={styles.container}>
+          {/* Language switch */}
+          <div style={{ display: "flex", justifyContent: "flex-end", marginBlockEnd: "var(--space-4)" }}>
+            <div
+              style={{
+                display: "inline-flex",
+                gap: "var(--space-1)",
+                background: "var(--color-surface)",
+                padding: "var(--space-1)",
+                borderRadius: "var(--radius-control)",
+                border: "1px solid var(--color-border)",
+              }}
+            >
+              <Button
+                type="button"
+                size="sm"
+                variant={locale === "fa" ? "primary" : "tertiary"}
+                onClick={() => setLocale("fa")}
+              >
+                فارسی
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant={locale === "en" ? "primary" : "tertiary"}
+                onClick={() => setLocale("en")}
+              >
+                English
+              </Button>
+            </div>
+          </div>
+
           {/* Hero Section */}
           <section className={styles.hero}>
             <div className={styles.heroTag}>

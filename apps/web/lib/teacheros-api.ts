@@ -1,3 +1,4 @@
+import { endooraWithCsrf } from "./endoora-api";
 import type {
   TeacherMaterial,
   LessonOutcome,
@@ -36,7 +37,7 @@ export interface ActiveClassInfo {
 }
 
 export async function fetchTeacherClasses(): Promise<ActiveClassInfo[]> {
-  const response = await fetch("/api/teachers/classes/", {
+  const response = await endooraWithCsrf("/api/teachers/classes/", {
     headers: { "Content-Type": "application/json" },
   });
   if (!response.ok) return [];
@@ -62,7 +63,7 @@ export async function fetchTeacherMaterials(params?: {
   if (params?.cefr_level) query.set("cefr_level", params.cefr_level);
   if (params?.ordering) query.set("ordering", params.ordering);
 
-  const response = await fetch(`/api/teachers/materials/?${query.toString()}`);
+  const response = await endooraWithCsrf(`/api/teachers/materials/?${query.toString()}`);
   if (!response.ok) throw new Error("Failed to fetch materials.");
   return response.json();
 }
@@ -77,7 +78,7 @@ export async function createTeacherMaterial(payload: {
   raw_markdown?: string;
   metadata?: Record<string, unknown>;
 }): Promise<TeacherMaterial> {
-  const response = await fetch("/api/teachers/materials/", {
+  const response = await endooraWithCsrf("/api/teachers/materials/", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
@@ -87,7 +88,7 @@ export async function createTeacherMaterial(payload: {
 }
 
 export async function generateTeacherMaterial(payload: GenerateMaterialPayload): Promise<TeacherMaterial> {
-  const response = await fetch("/api/teachers/materials/generate/", {
+  const response = await endooraWithCsrf("/api/teachers/materials/generate/", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
@@ -100,7 +101,7 @@ export async function updateTeacherMaterial(
   id: string,
   payload: Partial<TeacherMaterial>
 ): Promise<TeacherMaterial> {
-  const response = await fetch(`/api/teachers/materials/${id}/`, {
+  const response = await endooraWithCsrf(`/api/teachers/materials/${id}/`, {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
@@ -119,7 +120,7 @@ export function getMaterialPdfExportUrl(id: string, mode: ExportMode = "teacher"
 
 export async function downloadMaterialDocx(id: string, filename?: string, mode: ExportMode = "teacher"): Promise<void> {
   const url = getMaterialDocxExportUrl(id, mode);
-  const response = await fetch(url);
+  const response = await endooraWithCsrf(url);
   if (!response.ok) throw new Error("Failed to download Word document.");
   const blob = await response.blob();
   const downloadUrl = URL.createObjectURL(blob);
@@ -134,7 +135,7 @@ export async function downloadMaterialDocx(id: string, filename?: string, mode: 
 
 export async function downloadMaterialPdf(id: string, filename?: string, mode: ExportMode = "teacher"): Promise<void> {
   const url = getMaterialPdfExportUrl(id, mode);
-  const response = await fetch(url);
+  const response = await endooraWithCsrf(url);
   if (!response.ok) throw new Error("Failed to download PDF document.");
   const blob = await response.blob();
   const downloadUrl = URL.createObjectURL(blob);
@@ -148,7 +149,7 @@ export async function downloadMaterialPdf(id: string, filename?: string, mode: E
 }
 
 export async function adaptTeacherMaterial(id: string, requestedChange: string): Promise<TeacherMaterial> {
-  const response = await fetch(`/api/teachers/materials/${id}/adapt/`, {
+  const response = await endooraWithCsrf(`/api/teachers/materials/${id}/adapt/`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ requested_change: requestedChange }),
@@ -164,7 +165,7 @@ export async function scheduleTeacherMaterial(
   id: string,
   payload: ScheduleMaterialPayload
 ): Promise<{ message: string; session_id: string; session_title: string; scheduled_start: string; status: string; material_id: string }> {
-  const response = await fetch(`/api/teachers/materials/${id}/schedule/`, {
+  const response = await endooraWithCsrf(`/api/teachers/materials/${id}/schedule/`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
@@ -180,7 +181,7 @@ export async function assignTeacherMaterial(
   id: string,
   payload?: AssignMaterialPayload
 ): Promise<{ message: string; learner_count: number; class_id?: string; assignment_id?: string }> {
-  const response = await fetch(`/api/teachers/materials/${id}/assign/`, {
+  const response = await endooraWithCsrf(`/api/teachers/materials/${id}/assign/`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload || {}),
@@ -190,7 +191,7 @@ export async function assignTeacherMaterial(
 }
 
 export async function differentiateTeacherMaterial(id: string): Promise<DifferentiationPlan> {
-  const response = await fetch(`/api/teachers/materials/${id}/differentiate/`, {
+  const response = await endooraWithCsrf(`/api/teachers/materials/${id}/differentiate/`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
   });
@@ -199,7 +200,7 @@ export async function differentiateTeacherMaterial(id: string): Promise<Differen
 }
 
 export async function fetchClassOutcomes(classId: string): Promise<LessonOutcome[]> {
-  const response = await fetch(`/api/teachers/classes/${classId}/outcomes/`);
+  const response = await endooraWithCsrf(`/api/teachers/classes/${classId}/outcomes/`);
   if (!response.ok) return [];
   return response.json();
 }
@@ -215,7 +216,7 @@ export async function recordClassOutcome(
     followup_reminders?: string[];
   }
 ): Promise<LessonOutcome> {
-  const response = await fetch(`/api/teachers/classes/${classId}/outcomes/`, {
+  const response = await endooraWithCsrf(`/api/teachers/classes/${classId}/outcomes/`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
@@ -225,13 +226,13 @@ export async function recordClassOutcome(
 }
 
 export async function fetchNextLessonRecommendation(classId: string): Promise<NextLessonRecommendation> {
-  const response = await fetch(`/api/teachers/classes/${classId}/next-lesson-recommendation/`);
+  const response = await endooraWithCsrf(`/api/teachers/classes/${classId}/next-lesson-recommendation/`);
   if (!response.ok) throw new Error("Failed to fetch recommendation.");
   return response.json();
 }
 
 export async function fetchStudentDossier(classId: string, learnerId: string): Promise<StudentDossier> {
-  const response = await fetch(`/api/teachers/classes/${classId}/learners/${learnerId}/dossier/`);
+  const response = await endooraWithCsrf(`/api/teachers/classes/${classId}/learners/${learnerId}/dossier/`);
   if (!response.ok) throw new Error("Failed to fetch student dossier.");
   return response.json();
 }
@@ -243,7 +244,7 @@ export async function scoreStudentSkills(
   confidence = 3,
   notes = ""
 ): Promise<StudentDossier> {
-  const response = await fetch(
+  const response = await endooraWithCsrf(
     `/api/teachers/classes/${classId}/learners/${learnerId}/dossier/score-skills/`,
     {
       method: "POST",
@@ -267,7 +268,7 @@ export async function logStudentError(
     status?: "improving" | "persistent" | "solved";
   }
 ): Promise<{ status: string; error: unknown; dossier?: StudentDossier }> {
-  const response = await fetch(
+  const response = await endooraWithCsrf(
     `/api/teachers/classes/${classId}/learners/${learnerId}/dossier/log-error/`,
     {
       method: "POST",
@@ -285,7 +286,7 @@ export async function updateStudentErrorStatus(
   errorId: string,
   status: "improving" | "persistent" | "solved"
 ): Promise<StudentDossier> {
-  const response = await fetch(
+  const response = await endooraWithCsrf(
     `/api/teachers/classes/${classId}/learners/${learnerId}/dossier/errors/${errorId}/`,
     {
       method: "PATCH",
@@ -309,7 +310,7 @@ export async function recordStudentAssessment(
     notes?: string;
   }
 ): Promise<{ status: string; assessment: unknown; dossier: StudentDossier }> {
-  const response = await fetch(
+  const response = await endooraWithCsrf(
     `/api/teachers/classes/${classId}/learners/${learnerId}/dossier/assessments/`,
     {
       method: "POST",
@@ -326,7 +327,7 @@ export async function updateStudentDossier(
   learnerId: string,
   payload: Partial<StudentDossier>
 ): Promise<StudentDossier> {
-  const response = await fetch(
+  const response = await endooraWithCsrf(
     `/api/teachers/classes/${classId}/learners/${learnerId}/dossier/`,
     {
       method: "PATCH",
@@ -339,7 +340,7 @@ export async function updateStudentDossier(
 }
 
 export async function fetchSpacedReviews(classId: string): Promise<SpacedReviewItem[]> {
-  const response = await fetch(`/api/teachers/classes/${classId}/spaced-reviews/`);
+  const response = await endooraWithCsrf(`/api/teachers/classes/${classId}/spaced-reviews/`);
   if (!response.ok) return [];
   return response.json();
 }
@@ -351,7 +352,7 @@ export async function addSpacedReviewItem(
   promptQuestion?: string,
   correctAnswer?: string
 ): Promise<SpacedReviewItem> {
-  const response = await fetch(`/api/teachers/classes/${classId}/spaced-reviews/`, {
+  const response = await endooraWithCsrf(`/api/teachers/classes/${classId}/spaced-reviews/`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -366,7 +367,7 @@ export async function addSpacedReviewItem(
 }
 
 export async function fetchTeacherUsageSummary(): Promise<TeacherUsageSummary> {
-  const response = await fetch("/api/teachers/usage/");
+  const response = await endooraWithCsrf("/api/teachers/usage/");
   if (!response.ok) throw new Error("Failed to fetch teacher usage summary.");
   return response.json();
 }
@@ -374,7 +375,7 @@ export async function fetchTeacherUsageSummary(): Promise<TeacherUsageSummary> {
 export async function analyzeWritingSubmission(
   payload: WritingAnalyzePayload
 ): Promise<FeedbackAnalysis> {
-  const response = await fetch("/api/teachers/assessment/analyze/", {
+  const response = await endooraWithCsrf("/api/teachers/assessment/analyze/", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
@@ -389,7 +390,7 @@ export async function analyzeWritingSubmission(
 export async function approveAndPushFeedback(
   payload: ApproveFeedbackPayload
 ): Promise<{ success: boolean; message: string; dossier: StudentDossier }> {
-  const response = await fetch("/api/teachers/assessment/approve/", {
+  const response = await endooraWithCsrf("/api/teachers/assessment/approve/", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
@@ -406,7 +407,7 @@ export async function downloadWritingFeedbackDocx(
   filename = "Writing_Feedback.docx",
   mode: ExportMode = "student"
 ): Promise<void> {
-  const response = await fetch("/api/teachers/assessment/export/docx/", {
+  const response = await endooraWithCsrf("/api/teachers/assessment/export/docx/", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ analysis, mode }),
@@ -428,7 +429,7 @@ export async function downloadWritingFeedbackPdf(
   filename = "Writing_Feedback.pdf",
   mode: ExportMode = "student"
 ): Promise<void> {
-  const response = await fetch("/api/teachers/assessment/export/pdf/", {
+  const response = await endooraWithCsrf("/api/teachers/assessment/export/pdf/", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ analysis, mode }),
@@ -453,7 +454,7 @@ export async function downloadDifferentiationDocx(
   materialId: string,
   filename = "Differentiation_Plan.docx"
 ): Promise<void> {
-  const response = await fetch(`/api/teachers/materials/${materialId}/differentiation/export/docx/`, {
+  const response = await endooraWithCsrf(`/api/teachers/materials/${materialId}/differentiation/export/docx/`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
   });
@@ -473,7 +474,7 @@ export async function assignDifferentiationTiers(
   materialId: string,
   payload?: { tier_assignments?: Record<string, string>; notes?: string }
 ): Promise<{ success: boolean; message: string; learner_count: number; plan_id: string }> {
-  const response = await fetch(`/api/teachers/materials/${materialId}/differentiation/assign/`, {
+  const response = await endooraWithCsrf(`/api/teachers/materials/${materialId}/differentiation/assign/`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload || {}),
@@ -486,7 +487,7 @@ export async function generateWarmupQuiz(
   classId: string,
   count = 5
 ): Promise<WarmupQuizData> {
-  const response = await fetch(`/api/teachers/classes/${classId}/srs/warmup/`, {
+  const response = await endooraWithCsrf(`/api/teachers/classes/${classId}/srs/warmup/`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ count }),
@@ -499,7 +500,7 @@ export async function pushWarmupQuiz(
   classId: string,
   warmupData: WarmupQuizData
 ): Promise<{ success: boolean; message: string; students_linked: number }> {
-  const response = await fetch(`/api/teachers/classes/${classId}/srs/warmup/push/`, {
+  const response = await endooraWithCsrf(`/api/teachers/classes/${classId}/srs/warmup/push/`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ warmup_data: warmupData }),
@@ -513,7 +514,7 @@ export async function downloadWarmupQuizDocx(
   warmupData?: WarmupQuizData,
   filename = "5Min_Warmup_Quiz.docx"
 ): Promise<void> {
-  const response = await fetch(`/api/teachers/classes/${classId}/srs/warmup/export/docx/`, {
+  const response = await endooraWithCsrf(`/api/teachers/classes/${classId}/srs/warmup/export/docx/`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ warmup_data: warmupData }),
@@ -531,7 +532,7 @@ export async function downloadWarmupQuizDocx(
 }
 
 export async function fetchClassPacingAudit(classId: string): Promise<PacingAuditData> {
-  const response = await fetch(`/api/teachers/classes/${classId}/pacing-audit/`);
+  const response = await endooraWithCsrf(`/api/teachers/classes/${classId}/pacing-audit/`);
   if (!response.ok) throw new Error("Failed to fetch curriculum pacing audit.");
   return response.json();
 }
@@ -540,7 +541,7 @@ export async function downloadPacingAuditDocx(
   classId: string,
   filename = "Curriculum_Pacing_Audit.docx"
 ): Promise<void> {
-  const response = await fetch(`/api/teachers/classes/${classId}/pacing-audit/export/docx/`, {
+  const response = await endooraWithCsrf(`/api/teachers/classes/${classId}/pacing-audit/export/docx/`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
   });
@@ -560,7 +561,7 @@ export async function fetchProgressReportData(
   classId: string,
   learnerId: string
 ): Promise<ProgressReportCardData> {
-  const response = await fetch(`/api/teachers/classes/${classId}/learners/${learnerId}/report-card/`);
+  const response = await endooraWithCsrf(`/api/teachers/classes/${classId}/learners/${learnerId}/report-card/`);
   if (!response.ok) throw new Error("Failed to fetch progress report card data.");
   return response.json();
 }
@@ -570,7 +571,7 @@ export async function dispatchReportCard(
   learnerId: string,
   payload: ReportCardDispatchPayload
 ): Promise<{ success: boolean; message: string; milestone: Record<string, unknown> }> {
-  const response = await fetch(
+  const response = await endooraWithCsrf(
     `/api/teachers/classes/${classId}/learners/${learnerId}/report-card/dispatch/`,
     {
       method: "POST",
@@ -588,7 +589,7 @@ export async function downloadReportCardDocx(
   payload?: ReportCardDispatchPayload,
   filename = "Official_Progress_Report_Card.docx"
 ): Promise<void> {
-  const response = await fetch(
+  const response = await endooraWithCsrf(
     `/api/teachers/classes/${classId}/learners/${learnerId}/report-card/export/docx/`,
     {
       method: "POST",
@@ -614,7 +615,7 @@ export async function downloadReportCardPdf(
   payload?: ReportCardDispatchPayload,
   filename = "Official_Progress_Report_Card.pdf"
 ): Promise<void> {
-  const response = await fetch(
+  const response = await endooraWithCsrf(
     `/api/teachers/classes/${classId}/learners/${learnerId}/report-card/export/pdf/`,
     {
       method: "POST",
@@ -638,7 +639,7 @@ export async function batchMaterialAction(
   action: "archive" | "pin" | "unpin" | "delete",
   materialIds: string[]
 ): Promise<{ success: boolean; action: string; affected_count: number; message: string }> {
-  const response = await fetch("/api/teachers/materials/batch/", {
+  const response = await endooraWithCsrf("/api/teachers/materials/batch/", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ action, material_ids: materialIds }),
@@ -648,7 +649,7 @@ export async function batchMaterialAction(
 }
 
 export async function fetchTeacherAccountSummary(): Promise<TeacherAccountSummary> {
-  const response = await fetch("/api/teachers/account/summary/", {
+  const response = await endooraWithCsrf("/api/teachers/account/summary/", {
     headers: { "Content-Type": "application/json" },
   });
   if (!response.ok) throw new Error("Failed to fetch teacher account summary.");
@@ -658,7 +659,7 @@ export async function fetchTeacherAccountSummary(): Promise<TeacherAccountSummar
 export async function updateTeacherPreferences(
   preferences: Partial<TeacherPreferences>
 ): Promise<{ success: boolean; preferences: TeacherPreferences; message: string }> {
-  const response = await fetch("/api/teachers/account/preferences/", {
+  const response = await endooraWithCsrf("/api/teachers/account/preferences/", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(preferences),
@@ -677,7 +678,7 @@ export async function upgradeTeacherPlan(
   transaction: { gateway: string; ref_id: string; status: string; verified_at: string };
   message: string;
 }> {
-  const response = await fetch("/api/teachers/account/upgrade/", {
+  const response = await endooraWithCsrf("/api/teachers/account/upgrade/", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ plan_code: planCode, gateway }),
@@ -826,7 +827,7 @@ export interface SendHomeworkPayload {
 }
 
 export async function fetchClassCurriculumTree(classId: string): Promise<CurriculumTreeResponse> {
-  const response = await fetch(`/api/teachers/classes/${classId}/curriculum-tree/`, {
+  const response = await endooraWithCsrf(`/api/teachers/classes/${classId}/curriculum-tree/`, {
     headers: { "Content-Type": "application/json" },
   });
   if (!response.ok) throw new Error("Failed to fetch curriculum tree.");
@@ -837,7 +838,7 @@ export async function fetchStudentAcademicPortfolio(
   classId: string,
   studentId: string
 ): Promise<StudentAcademicPortfolio> {
-  const response = await fetch(`/api/teachers/classes/${classId}/students/${studentId}/portfolio/`, {
+  const response = await endooraWithCsrf(`/api/teachers/classes/${classId}/students/${studentId}/portfolio/`, {
     headers: { "Content-Type": "application/json" },
   });
   if (!response.ok) throw new Error("Failed to fetch student academic portfolio.");
@@ -849,7 +850,7 @@ export async function recordStudentLessonMastery(
   studentId: string,
   payload: RecordMasteryPayload
 ): Promise<{ message: string; recorded_mastery: any; portfolio: StudentAcademicPortfolio }> {
-  const response = await fetch(`/api/teachers/classes/${classId}/students/${studentId}/mastery/`, {
+  const response = await endooraWithCsrf(`/api/teachers/classes/${classId}/students/${studentId}/mastery/`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
@@ -866,7 +867,7 @@ export async function sendStudent10QuestionHomework(
   studentId: string,
   payload: SendHomeworkPayload
 ): Promise<{ message: string; assignment: any }> {
-  const response = await fetch(`/api/teachers/classes/${classId}/students/${studentId}/send-homework/`, {
+  const response = await endooraWithCsrf(`/api/teachers/classes/${classId}/students/${studentId}/send-homework/`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),

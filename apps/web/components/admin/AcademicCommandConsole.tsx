@@ -221,8 +221,8 @@ export function AcademicCommandConsole() {
                   is_free_preview: true,
                   content_body_fa: "آموزش گام به گام تبدیل جملات معلوم به مجهول با تاکید بر امتحانات نهایی خرداد و شهریور.",
                   content_body_en: "Step-by-step guidance on passive transformations for final exams.",
-                  video_url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4",
-                  audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3",
+                  video_url: "/api/videos/stream?book=vision3&level=grade12&file=lesson1_passive.mp4",
+                  audio_url: "/audio/highschool/grade12/khordad-1402.mp3",
                   transcript_fa: "در این درس ما نحوه استفاده از افعال to be را به همراه اسم مفعول بررسی می‌کنیم.",
                   transcript_en: "In this lesson we analyze how to be auxiliaries pair with past participles.",
                   quiz_data: [
@@ -258,8 +258,8 @@ export function AcademicCommandConsole() {
                   is_free_preview: false,
                   content_body_fa: "بررسی لغات پرکاربرد نظیر dedicate, distinguish, physician, boost و حل تست‌های نهایی.",
                   content_body_en: "Vocabulary drilling on essential high-frequency verbs and nouns.",
-                  video_url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
-                  audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
+                  video_url: "/api/videos/stream?book=vision3&level=grade12&file=lesson1_vocab.mp4",
+                  audio_url: "/audio/highschool/grade12/khordad-1403.mp3",
                   transcript_fa: "دکتر قریب تمام عمر خود را وقف درمان کودکان بی‌بضاعت کرد.",
                   transcript_en: "Dr. Gharib dedicated his entire life to treating underprivileged children.",
                   quiz_data: [],
@@ -1083,7 +1083,7 @@ export function AcademicCommandConsole() {
                   controls
                   className={styles.videoPlayer}
                   src={customVideoUrl}
-                  poster="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=800&auto=format&fit=crop&q=80"
+                  poster="/images/endoora-logo.png"
                   onTimeUpdate={(e) => {
                     const sec = Math.floor(e.currentTarget.currentTime);
                     const m = Math.floor(sec / 60);

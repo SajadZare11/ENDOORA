@@ -115,16 +115,6 @@ export const MOCK_PWA_TELEMETRY: PWAOperationsTelemetry = {
   evaluated_at: new Date().toISOString(),
 };
 
-export async function fetchPWAOperationsTelemetry(): Promise<PWAOperationsTelemetry> {
-  try {
-    const data = await endooraApi<PWAOperationsTelemetry>(
-      "/api/drafts/ops/telemetry/"
-    );
-    if (data && typeof data.total_drafts_synced === "number") {
-      return data;
-    }
-  } catch (error) {
-    console.warn("Using fallback mock PWA telemetry:", error);
-  }
-  return MOCK_PWA_TELEMETRY;
+export function fetchPWAOperationsTelemetry(): Promise<PWAOperationsTelemetry> {
+  return endooraApi<PWAOperationsTelemetry>("/drafts/ops/telemetry/");
 }

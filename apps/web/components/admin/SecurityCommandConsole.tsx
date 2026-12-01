@@ -2,6 +2,7 @@
 
 import { errorMessage } from "../../lib/error-message.ts";
 import React, { useState, useEffect, useCallback } from "react";
+import { AdminPreviewUnavailableBanner } from "./AdminPreviewUnavailableBanner";
 import styles from "./security-command.module.css";
 import {
   type LiveUserSession,
@@ -24,6 +25,7 @@ export function SecurityCommandConsole() {
   const [maintenanceConfig, setMaintenanceConfig] = useState<MaintenanceConfig | null>(null);
   const [stats, setStats] = useState<SecurityCommandStats | null>(null);
   const [loading, setLoading] = useState(true);
+  const [unavailableError, setUnavailableError] = useState<string | null>(null);
   const [toast, setToast] = useState<{ message: string; type: "success" | "error" } | null>(null);
 
   // Filters
@@ -66,8 +68,9 @@ export function SecurityCommandConsole() {
       if (ruleTypeFilter !== "all") params.set("ruleType", ruleTypeFilter);
 
       const res = await fetch(`/api/admin/security?${params.toString()}`);
-      const json = await res.json();
-      if (json.success) {
+      const json = await res.json().catch(() => ({}));
+      if (res.ok && json.success) {
+        setUnavailableError(null);
         setSessions(json.sessions);
         setRules(json.rules);
         setMaintenanceConfig(json.maintenanceConfig);
@@ -81,10 +84,14 @@ export function SecurityCommandConsole() {
           setMAdminIps(json.maintenanceConfig.whitelistedAdminIps?.join(", ") || "");
         }
       } else {
-        showToast(json.error || "خطا در واکشی داده‌های امنیتی", "error");
+        const msg = json.error || `سرویس پیش‌نمایش امنیت غیرفعال است (HTTP ${res.status})`;
+        setUnavailableError(msg);
+        showToast(msg, "error");
       }
     } catch (err: unknown) {
-      showToast(errorMessage(err) || "خطای غیرمنتظره ارتباط با سرور", "error");
+      const msg = errorMessage(err) || "خطای غیرمنتظره ارتباط با سرور";
+      setUnavailableError(msg);
+      showToast(msg, "error");
     } finally {
       setLoading(false);
     }
@@ -312,6 +319,17 @@ export function SecurityCommandConsole() {
       showToast(errorMessage(err) || "خطا در بازنشانی", "error");
     }
   };
+
+  if (unavailableError && sessions.length === 0) {
+    return (
+      <AdminPreviewUnavailableBanner
+        title="کنسول وضعیت امنیت واقعی در بخش عملیات امنیت (SEC-001) و عملیات سرور قرار دارد"
+        errorMessage={unavailableError}
+        operationsHref="/operations/security"
+        operationsLabel="ورود به کنسول واقعی امنیت پلتفرم (SEC-001)"
+      />
+    );
+  }
 
   return (
     <div className={styles.container}>

@@ -49,7 +49,7 @@ export function AdobeConnectLauncherModal({
 
   const [currentMeetingUrl, setCurrentMeetingUrl] = useState<string>(meetingUrl || "");
   const [urlInputValue, setUrlInputValue] = useState<string>(
-    meetingUrl && !meetingUrl.includes("live.endoora.com") ? meetingUrl : ""
+    meetingUrl && !meetingUrl.includes("live.endoora.com") && !meetingUrl.startsWith("/classroom/") ? meetingUrl : ""
   );
   const [isEditingUrl, setIsEditingUrl] = useState(false);
   const [savingUrl, setSavingUrl] = useState(false);
@@ -59,7 +59,7 @@ export function AdobeConnectLauncherModal({
   useEffect(() => {
     if (meetingUrl) {
       setCurrentMeetingUrl(meetingUrl);
-      if (!meetingUrl.includes("live.endoora.com")) {
+      if (!meetingUrl.includes("live.endoora.com") && !meetingUrl.startsWith("/classroom/")) {
         setUrlInputValue(meetingUrl);
       }
     }
@@ -109,9 +109,7 @@ export function AdobeConnectLauncherModal({
   if (!isOpen) return null;
 
   const links = buildAdobeConnectLinks(classId, currentMeetingUrl || meetingUrl || adobeConnectUrl);
-  const effectiveAppUrl = links.appUrl;
   const effectiveWebUrl = links.webUrl;
-  const effectiveProtoUrl = links.protoUrl;
 
   const todayFa = getTodayPersianDay();
   const normalizedClassDays = scheduleDays
@@ -162,36 +160,13 @@ export function AdobeConnectLauncherModal({
 
   const handleLaunchWeb = () => {
     setPromptNotice(null);
-    window.open(effectiveWebUrl, "_blank", "noopener,noreferrer");
+    const nativeRoute = `/classroom/${encodeURIComponent(classId)}?role=${isTeacher ? "teacher" : "student"}`;
+    window.open(links.isConfigured ? effectiveWebUrl : nativeRoute, "_blank", "noopener,noreferrer");
   };
 
   const handleLaunchApp = () => {
-    if (!links.isConfigured) {
-      setPromptNotice(
-        isFa
-          ? "توجه: لطفاً ابتدا لینک سرور اختصاصی Adobe Connect را در کادر تنظیمات ثبت کنید."
-          : "Please configure your real Adobe Connect meeting room link first."
-      );
-      return;
-    }
-
-    setPromptNotice(
-      isFa
-        ? "در حال اتصال به اپلیکیشن ادوبی کانکت... در صورت نمایش پیام مرورگر، گزینه Open Adobe Connect را تایید کنید."
-        : "Launching Adobe Connect application... If prompted by browser, click 'Open Adobe Connect'."
-    );
-
-    // Trigger desktop protocol
-    try {
-      window.location.href = effectiveAppUrl;
-    } catch {
-      window.open(effectiveProtoUrl, "_blank", "noopener,noreferrer");
-    }
-  };
-
-  const handleLaunchProto = () => {
-    setPromptNotice(null);
-    window.open(effectiveProtoUrl, "_blank", "noopener,noreferrer");
+    const nativeRoute = `/classroom/${encodeURIComponent(classId)}?role=${isTeacher ? "teacher" : "student"}`;
+    window.open(nativeRoute, "_blank", "noopener,noreferrer");
   };
 
   return (
@@ -336,17 +311,17 @@ export function AdobeConnectLauncherModal({
           {!links.isConfigured ? (
             <div className={styles.unconfiguredBox}>
               <div className={styles.unconfiguredHeader}>
-                <span>⚠️</span>
+                <span>ℹ️</span>
                 <strong>
                   {isFa
-                    ? "لینک اختصاصی اتاق Adobe Connect ثبت نشده است"
-                    : "Adobe Connect URL Not Configured"}
+                    ? "آماده برگزاری در استودیوی بومی اندورا (LiveKit)"
+                    : "Ready in Native Endoora LiveKit Studio"}
                 </strong>
               </div>
               <p className={styles.unconfiguredText}>
                 {isFa
-                  ? "دلیل اینکه نرم‌افزار ادوبی کانکت باز می‌شود اما وارد کلاس نمی‌شود این است که هنوز آدرس واقعی کلاس (از سرور اختصاصی دانشگاه، آموزشگاه یا سرویس ادوبی کانکت شما) در این کلاس ذخیره نشده است. لطفاً لینک سرور خود را در کادر زیر وارد کرده و ذخیره نمایید:"
-                  : "Adobe Connect desktop application opens but cannot connect because a live server URL has not been saved for this class. Please enter your real meeting room URL below:"}
+                  ? "این کلاس مستقیماً در استودیوی زنده اختصاصی اندورا (روی شبکه ملی بدون نیاز به نرم‌افزار خارجی) برگزار می‌شود. در صورت تمایل می‌توانید آدرس سرور اختصاصی خودتان را ثبت کنید:"
+                  : "This class runs natively inside Endoora's browser classroom studio. Optionally configure a custom domestic room URL:"}
               </p>
               <div className={styles.urlInputRow}>
                 <input
@@ -354,8 +329,8 @@ export function AdobeConnectLauncherModal({
                   className={styles.urlInput}
                   placeholder={
                     isFa
-                      ? "مثال: https://vc.sharif.edu/room یا https://myconnect.ir/class..."
-                      : "e.g. https://myroom.adobeconnect.com/class..."
+                      ? "اختیاری: https://class.endoora.ir/..."
+                      : "Optional: https://class.endoora.ir/..."
                   }
                   value={urlInputValue}
                   onChange={(e) => setUrlInputValue(e.target.value)}
@@ -466,105 +441,40 @@ export function AdobeConnectLauncherModal({
 
           {/* Action Launchers */}
           <div className={styles.actionSection}>
-            {/* Primary Option: Web HTML5 Browser Client */}
+            {/* Primary Option: Native LiveKit Classroom */}
             <button
               type="button"
               className={styles.primaryLaunchButton}
-              onClick={handleLaunchWeb}
-              disabled={!canLaunch}
-            >
-              <span>🌐</span>
-              <span>
-                {isFa ? "ورود به کلاس از طریق مرورگر (نسخه Web HTML5)" : "Enter Classroom via Browser (HTML5 Web)"}
-              </span>
-            </button>
-
-            {/* Secondary Option: Desktop Application Protocol */}
-            <button
-              type="button"
-              className={styles.appLaunchButton}
               onClick={handleLaunchApp}
               disabled={!canLaunch}
             >
-              <span>💻</span>
+              <span>🎓</span>
               <span>
-                {isFa
-                  ? "ورود با نرم‌افزار Adobe Connect (اتصال مستقیم سیستم)"
-                  : "Open in Adobe Connect Desktop App"}
+                {isFa ? "ورود به استودیوی زنده اندورا (LiveKit)" : "Enter Endoora LiveKit Studio"}
               </span>
             </button>
 
-            {/* Tertiary Option: Official Web Launcher (proto=true) */}
-            <button
-              type="button"
-              className={styles.protoLaunchButton}
-              onClick={handleLaunchProto}
-              disabled={!canLaunch}
-            >
-              <span>🚀</span>
-              <span>
-                {isFa
-                  ? "ورود با وب‌لانچر ادوبی کانکت (پروتکل کمکی proto=true)"
-                  : "Launch App via Adobe Web Launcher (proto=true)"}
-              </span>
-            </button>
-            <p className={styles.actionHelpText}>
-              {isFa
-                ? "💡 نکته: در صورتی که اتصال مستقیم نرم‌افزار در سیستم شما واکنشی نشان نداد، روی دکمه «وب‌لانچر» کلیک فرمایید یا آدرس اتاق را در نرم‌افزار Paste نمایید."
-                : "Tip: If the direct desktop launcher doesn't respond on your OS, click Web Launcher or paste the room URL into the app."}
-            </p>
+            {links.isConfigured && (
+              <button
+                type="button"
+                className={styles.appLaunchButton}
+                onClick={handleLaunchWeb}
+                disabled={!canLaunch}
+              >
+                <span>🌐</span>
+                <span>
+                  {isFa
+                    ? "ورود به اتاق سرور اختصاصی ثبت‌شده"
+                    : "Open Configured Room URL"}
+                </span>
+              </button>
+            )}
 
             {promptNotice && (
               <div className={styles.appPromptNotice} role="status">
                 ℹ️ {promptNotice}
               </div>
             )}
-          </div>
-
-          {/* Downloads & Requirements */}
-          <div className={styles.downloadsSection}>
-            <div className={styles.downloadsTitle}>
-              <span>📥</span>
-              <span>
-                {isFa
-                  ? "دانلود نرم‌افزار Adobe Connect (در صورت نیاز به کیفیت و سرعت بالاتر):"
-                  : "Download Adobe Connect Application (Recommended for best performance):"}
-              </span>
-            </div>
-            <div className={styles.downloadsGrid}>
-              <a
-                href="https://www.adobe.com/go/ConnectShell11"
-                target="_blank"
-                rel="noopener noreferrer"
-                className={styles.downloadLink}
-              >
-                🪟 {isFa ? "نسخه ویندوز" : "Windows App"}
-              </a>
-              <a
-                href="https://www.adobe.com/go/ConnectMac11Plus"
-                target="_blank"
-                rel="noopener noreferrer"
-                className={styles.downloadLink}
-              >
-                🍏 {isFa ? "نسخه مک" : "macOS App"}
-              </a>
-              <a
-                href="https://play.google.com/store/apps/details?id=air.com.adobe.connectpro"
-                target="_blank"
-                rel="noopener noreferrer"
-                className={styles.downloadLink}
-              >
-                🤖 {isFa ? "اندروید (گوگل‌پلی)" : "Android App"}
-              </a>
-              <a
-                href="https://apps.apple.com/app/adobe-connect/id430437503"
-                target="_blank"
-                rel="noopener noreferrer"
-                className={styles.downloadLink}
-              >
-                📱 {isFa ? "نسخه iOS" : "iOS App"}
-              </a>
-            </div>
           </div>
         </div>
       </div>

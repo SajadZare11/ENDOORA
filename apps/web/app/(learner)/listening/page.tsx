@@ -1,11 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLearnerHome } from "../../../components/learner/LearnerShell";
 import { AudioWaveformPlayer } from "../../../components/placement/AudioWaveformPlayer";
 import { Button } from "@endoora/ui";
 import styles from "../learner-subpages.module.css";
+
+interface ListeningCatalogItem {
+  id: string;
+  titleEn: string;
+  titleFa: string;
+  level: string;
+  accent: string;
+  durationSeconds: number;
+}
 
 interface ListeningQuestion {
   promptFa: string;
@@ -67,6 +76,28 @@ export default function ListeningPage() {
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
   const [checked, setChecked] = useState(false);
   const [showTranscript, setShowTranscript] = useState(false);
+  const [catalogLessons, setCatalogLessons] = useState<ListeningCatalogItem[]>([]);
+  const [catalogError, setCatalogError] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/listening/lessons/")
+      .then((res) => {
+        if (!res.ok) throw new Error("failed");
+        return res.json();
+      })
+      .then((data) => {
+        if (active && Array.isArray(data?.lessons)) {
+          setCatalogLessons(data.lessons.slice(0, 6));
+        }
+      })
+      .catch(() => {
+        if (active) setCatalogError(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   function handleCheck() {
     if (selectedOption !== null) {
@@ -274,6 +305,43 @@ export default function ListeningPage() {
               </p>
             </article>
           ))}
+        </div>
+
+        <div style={{ marginBlockStart: "var(--space-6)" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "var(--space-3)", marginBlockEnd: "var(--space-3)", flexWrap: "wrap" }}>
+            <h3 style={{ margin: 0, fontSize: "var(--font-size-body)", fontWeight: 700 }}>
+              {isFa ? "درس‌های شنیداری تعاملی (A1 تا C2)" : "Interactive Listening Lessons (A1–C2)"}
+            </h3>
+            <Link className={styles.buttonSecondary} href="/skills/listening">
+              {isFa ? "مشاهده کامل آزمایشگاه شنیداری" : "Open Full Listening Catalog"}
+            </Link>
+          </div>
+          {catalogError ? (
+            <p style={{ color: "var(--color-muted)", fontSize: "var(--font-size-meta)" }}>
+              {isFa ? "بارگیری فهرست درس‌ها با خطا مواجه شد." : "Unable to load listening catalog."}
+            </p>
+          ) : (
+            <div className={styles.skillsGrid}>
+              {catalogLessons.map((lesson) => (
+                <Link
+                  key={lesson.id}
+                  href={`/skills/listening/${lesson.id}`}
+                  className={styles.skillCard}
+                  style={{ textDecoration: "none", color: "inherit" }}
+                >
+                  <div className={styles.skillCardHeader}>
+                    <h4 className={styles.skillCardTitle}>{isFa ? lesson.titleFa : lesson.titleEn}</h4>
+                    <span className={styles.skillLevelBadge}>{lesson.level}</span>
+                  </div>
+                  <p style={{ fontSize: "var(--font-size-meta)", color: "var(--color-muted)", margin: "var(--space-2) 0 0 0" }}>
+                    {isFa
+                      ? `لهجه: ${lesson.accent} · ${Math.max(1, Math.round(lesson.durationSeconds / 60))} دقیقه`
+                      : `Accent: ${lesson.accent} · ${Math.max(1, Math.round(lesson.durationSeconds / 60))} min`}
+                  </p>
+                </Link>
+              ))}
+            </div>
+          )}
         </div>
 
         <footer className={styles.disclaimer}>

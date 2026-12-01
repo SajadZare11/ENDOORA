@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { endooraWithCsrf } from "@/lib/endoora-api";
 import styles from "./site-cms-editor.module.css";
 import {
   DEFAULT_SITE_CONTENT,
@@ -78,7 +79,7 @@ export function SiteContentCMSEditor() {
   const handleSaveDraft = async () => {
     setIsSaving(true);
     try {
-      const res = await fetch("/api/admin/site-content", {
+      const res = await endooraWithCsrf("/api/admin/site-content", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -108,14 +109,14 @@ export function SiteContentCMSEditor() {
     setIsSaving(true);
     try {
       // First ensure current edits are saved as draft
-      await fetch("/api/admin/site-content", {
+      await endooraWithCsrf("/api/admin/site-content", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "save_draft", data: content }),
       });
 
       // Now publish
-      const res = await fetch("/api/admin/site-content", {
+      const res = await endooraWithCsrf("/api/admin/site-content", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -145,7 +146,7 @@ export function SiteContentCMSEditor() {
 
     setIsSaving(true);
     try {
-      const res = await fetch("/api/admin/site-content", {
+      const res = await endooraWithCsrf("/api/admin/site-content", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "discard_draft" }),
@@ -168,7 +169,7 @@ export function SiteContentCMSEditor() {
 
     setIsSaving(true);
     try {
-      const res = await fetch("/api/admin/site-content", {
+      const res = await endooraWithCsrf("/api/admin/site-content", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "rollback", version: targetVer }),
@@ -192,7 +193,7 @@ export function SiteContentCMSEditor() {
 
     setIsSaving(true);
     try {
-      const res = await fetch("/api/admin/site-content", {
+      const res = await endooraWithCsrf("/api/admin/site-content", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "reset_default" }),

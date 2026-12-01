@@ -1,6 +1,4 @@
-/**
- * Client API and TypeScript interfaces for Production Monitoring & Observability (OPS-006)
- */
+import { endooraApi } from "./endoora-api";
 
 export interface ApmMetrics {
   uptime_percentage: number;
@@ -293,33 +291,15 @@ export const FALLBACK_WATERFALL_TRACES: WaterfallTrace[] = [
   },
 ];
 
-export async function fetchObservabilityOverview(): Promise<ObservabilityOverview> {
-  try {
-    const res = await fetch("/api/observability/overview/", {
-      method: "GET",
-      headers: { "Content-Type": "application/json" },
-      cache: "no-store",
-    });
-    if (!res.ok) return FALLBACK_OBSERVABILITY_OVERVIEW;
-    return (await res.json()) as ObservabilityOverview;
-  } catch {
-    return FALLBACK_OBSERVABILITY_OVERVIEW;
-  }
+export function fetchObservabilityOverview(): Promise<ObservabilityOverview> {
+  return endooraApi<ObservabilityOverview>("/observability/overview/");
 }
 
 export async function fetchWaterfallTraces(limit: number = 20): Promise<WaterfallTrace[]> {
-  try {
-    const res = await fetch(`/api/observability/traces/?limit=${limit}`, {
-      method: "GET",
-      headers: { "Content-Type": "application/json" },
-      cache: "no-store",
-    });
-    if (!res.ok) return FALLBACK_WATERFALL_TRACES;
-    const data = await res.json();
-    return data.traces || FALLBACK_WATERFALL_TRACES;
-  } catch {
-    return FALLBACK_WATERFALL_TRACES;
-  }
+  const data = await endooraApi<{ traces?: WaterfallTrace[] }>(
+    `/observability/traces/?limit=${limit}`
+  );
+  return data.traces || [];
 }
 
 export async function fetchStructuredLogs(
@@ -327,47 +307,34 @@ export async function fetchStructuredLogs(
   level?: string,
   search?: string
 ): Promise<StructuredLogItem[]> {
-  try {
-    const params = new URLSearchParams({ limit: String(limit) });
-    if (level && level !== "ALL") params.set("level", level);
-    if (search) params.set("search", search);
+  const params = new URLSearchParams({ limit: String(limit) });
+  if (level && level !== "ALL") params.set("level", level);
+  if (search) params.set("search", search);
 
-    const res = await fetch(`/api/observability/logs/?${params.toString()}`, {
-      method: "GET",
-      headers: { "Content-Type": "application/json" },
-      cache: "no-store",
-    });
-    if (!res.ok) return [];
-    const data = await res.json();
-    return data.logs || [];
-  } catch {
-    return [];
-  }
+  const data = await endooraApi<{ logs?: StructuredLogItem[] }>(
+    `/observability/logs/?${params.toString()}`
+  );
+  return data.logs || [];
 }
 
 export async function acknowledgeIncidentAlert(alertId: string): Promise<{ success: boolean; message?: string }> {
   try {
-    const res = await fetch(`/api/observability/alerts/${alertId}/ack/`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-    });
-    if (!res.ok) return { success: false, message: "خطا در تایید هشدار" };
-    return (await res.json()) as { success: boolean; message?: string };
+    return await endooraApi<{ success: boolean; message?: string }>(
+      `/observability/alerts/${encodeURIComponent(alertId)}/ack/`,
+      { method: "POST" }
+    );
   } catch {
-    return { success: false, message: "عدم برقراری ارتباط با سرور" };
+    return { success: false, message: "خطا در تایید هشدار" };
   }
 }
 
 export async function simulateLatencyDrill(durationMs: number = 480): Promise<{ success: boolean; message?: string }> {
   try {
-    const res = await fetch("/api/observability/drill/latency/", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ duration_ms: durationMs }),
-    });
-    if (!res.ok) return { success: false, message: "خطا در اجرای مانور" };
-    return (await res.json()) as { success: boolean; message?: string };
+    return await endooraApi<{ success: boolean; message?: string }>(
+      "/observability/drill/latency/",
+      { method: "POST", json: { duration_ms: durationMs } }
+    );
   } catch {
-    return { success: false, message: "عدم برقراری ارتباط با سرور" };
+    return { success: false, message: "خطا در اجرای مانور" };
   }
 }

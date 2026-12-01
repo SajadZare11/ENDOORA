@@ -88,11 +88,21 @@ const nextConfig: NextConfig = {
           },
           {
             key: "Permissions-Policy",
-            value: "camera=(), microphone=(self), geolocation=()",
+            value: "camera=(self), microphone=(self), geolocation=()",
           },
           {
             key: "Content-Security-Policy",
-            value: "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.arvanstorage.ir https://*.parspack.com https://*.endoora.ir; font-src 'self' data:; media-src 'self' blob: data: https://github.com https://*.githubusercontent.com https://cdn.jsdelivr.net https://*.arvanstorage.ir https://*.parspack.com https://*.endoora.ir; connect-src 'self' http://127.0.0.1:* http://localhost:* https://huggingface.co https://*.huggingface.co https://cdn-lfs.huggingface.co https://*.hf.co https://raw.githubusercontent.com https://cdn.jsdelivr.net https://*.arvanstorage.ir https://*.parspack.com https://*.endoora.ir; frame-ancestors 'self';",
+            value: [
+              "default-src 'self'",
+              "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+              "worker-src 'self' blob:",
+              "style-src 'self' 'unsafe-inline'",
+              `img-src 'self' data: blob: https://*.arvanstorage.ir https://*.parspack.com https://*.endoora.ir${process.env.NEXT_PUBLIC_MEDIA_CDN_URL ? ` ${process.env.NEXT_PUBLIC_MEDIA_CDN_URL}` : ""}`,
+              "font-src 'self' data:",
+              `media-src 'self' blob: data: https://*.arvanstorage.ir https://*.parspack.com https://*.endoora.ir${process.env.NEXT_PUBLIC_MEDIA_CDN_URL ? ` ${process.env.NEXT_PUBLIC_MEDIA_CDN_URL}` : ""}`,
+              `connect-src 'self' wss: ws: http://127.0.0.1:* http://localhost:* https://*.arvanstorage.ir https://*.parspack.com https://*.endoora.ir${process.env.NEXT_PUBLIC_MEDIA_CDN_URL ? ` ${process.env.NEXT_PUBLIC_MEDIA_CDN_URL}` : ""}${process.env.NEXT_PUBLIC_LIVEKIT_URL ? ` ${process.env.NEXT_PUBLIC_LIVEKIT_URL}` : ""}`,
+              "frame-ancestors 'self'",
+            ].join("; "),
           },
         ],
       },

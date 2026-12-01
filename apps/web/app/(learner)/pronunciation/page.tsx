@@ -3,6 +3,7 @@
 import Link from "next/link";
 import React, { useEffect, useRef, useState } from "react";
 import { Button, Input } from "@endoora/ui";
+import { endooraWithCsrf } from "@/lib/endoora-api";
 import { useLearnerHome } from "../../../components/learner/LearnerShell";
 import styles from "./pronunciation.module.css";
 import { SpectrogramPronunciationLab } from "@/components/phonetics/SpectrogramPronunciationLab";
@@ -412,7 +413,7 @@ export default function PronunciationLabPage() {
         hesitation_count: duration > 4 ? 2 : 0,
       };
 
-      const res = await fetch("/api/pronunciation/analyze/", {
+      const res = await endooraWithCsrf("/api/pronunciation/analyze/", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
@@ -482,7 +483,7 @@ export default function PronunciationLabPage() {
 
     if (diagnosticResult.attempt_id) {
       try {
-        const res = await fetch(`/api/pronunciation/attempts/${diagnosticResult.attempt_id}/save-to-genome/`, {
+        const res = await endooraWithCsrf(`/api/pronunciation/attempts/${diagnosticResult.attempt_id}/save-to-genome/`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
         });

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Button, Input } from "@endoora/ui";
+import { endooraWithCsrf } from "@/lib/endoora-api";
 import { useLearnerHome } from "../../../components/learner/LearnerShell";
 import { WritingEditor } from "../../../components/placement/WritingEditor";
 import { IELTSWritingEvaluator } from "../../../components/ielts/IELTSWritingEvaluator";
@@ -257,7 +258,7 @@ export default function WritingMentorPage() {
     try {
       let savedDraftId = draftId;
       try {
-        const response = await fetch(`/api/writing/drafts/`, {
+        const response = await endooraWithCsrf(`/api/writing/drafts/`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -278,7 +279,7 @@ export default function WritingMentorPage() {
           setDraftId(savedDraft.id);
           setDraftVersion(savedDraft.version);
 
-          const analyzeRes = await fetch(`/api/writing/drafts/${savedDraft.id}/analyze/`, {
+          const analyzeRes = await endooraWithCsrf(`/api/writing/drafts/${savedDraft.id}/analyze/`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
           });
@@ -407,7 +408,7 @@ export default function WritingMentorPage() {
 
     if (draftId) {
       try {
-        await fetch(`/api/writing/drafts/${draftId}/accept-correction/`, {
+        await endooraWithCsrf(`/api/writing/drafts/${draftId}/accept-correction/`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ error_id: errorId }),
@@ -431,7 +432,7 @@ export default function WritingMentorPage() {
 
     if (draftId) {
       try {
-        await fetch(`/api/writing/drafts/${draftId}/dismiss-correction/`, {
+        await endooraWithCsrf(`/api/writing/drafts/${draftId}/dismiss-correction/`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ error_id: errorId }),

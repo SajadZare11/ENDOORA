@@ -2,6 +2,7 @@
 
 import { errorMessage } from "../../lib/error-message.ts";
 import React, { useState, useEffect } from "react";
+import { AdminPreviewUnavailableBanner } from "./AdminPreviewUnavailableBanner";
 import styles from "./ai-engine.module.css";
 import {
   type AiPromptTemplate,
@@ -21,6 +22,7 @@ type ActiveSubTab = "prompts" | "routing" | "playground" | "telemetry";
 export function AiEngineConsole() {
   const [activeTab, setActiveTab] = useState<ActiveSubTab>("prompts");
   const [loading, setLoading] = useState<boolean>(true);
+  const [unavailableError, setUnavailableError] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   // Core Data States
@@ -84,13 +86,20 @@ export function AiEngineConsole() {
     try {
       setLoading(true);
       const res = await fetch("/api/admin/ai");
-      const json = await res.json();
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setUnavailableError(
+          json?.error || `این بخش پیش‌نمایشی غیرفعال است (HTTP ${res.status}).`,
+        );
+        return;
+      }
       if (json.success && json.data) {
         setPrompts(json.data.prompts);
         setRoutingRules(json.data.routingRules);
         setSafetyBudget(json.data.safetyBudget);
         setBenchmarkCases(json.data.benchmarkCases);
         setStats(json.data.stats);
+        setUnavailableError(null);
 
         const activeP =
           json.data.prompts.find((p: AiPromptTemplate) => p.id === selectedPromptId) ||
@@ -98,9 +107,11 @@ export function AiEngineConsole() {
         if (activeP) {
           setPromptDraft({ ...activeP });
         }
+      } else {
+        setUnavailableError(json?.error || "داده زنده موتور هوش مصنوعی در دسترس نیست.");
       }
     } catch (err) {
-      console.warn("Could not fetch remote AI engine data, using local seed:", err);
+      setUnavailableError(errorMessage(err) || "خطا در دریافت وضعیت موتور هوش مصنوعی");
     } finally {
       setLoading(false);
     }
@@ -313,6 +324,17 @@ export function AiEngineConsole() {
     100,
     Math.round((safetyBudget.tokensConsumedToday / safetyBudget.dailyTokenBudget) * 100)
   );
+
+  if (unavailableError) {
+    return (
+      <AdminPreviewUnavailableBanner
+        title="مدیریت مدل‌ها، بودجه و پرامپت‌های هوش مصنوعی به کنسول عملیات واقعی منتقل شده است"
+        errorMessage={unavailableError}
+        operationsHref="/operations/ai"
+        operationsLabel="ورود به کنسول واقعی مدل‌ها و پرامپت‌ها (OPS-005)"
+      />
+    );
+  }
 
   return (
     <div className={styles.container}>

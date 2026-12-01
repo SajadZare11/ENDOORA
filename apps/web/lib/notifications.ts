@@ -1,3 +1,5 @@
+import { endooraApi } from "./endoora-api";
+
 /**
  * Client API and TypeScript interfaces for Notifications & Notification Center (OPS-006)
  */
@@ -96,40 +98,24 @@ export async function fetchNotifications(
   category?: string,
   unreadOnly?: boolean
 ): Promise<NotificationListResponse> {
-  try {
-    const params = new URLSearchParams();
-    if (category && category !== "ALL") params.set("category", category);
-    if (unreadOnly) params.set("unread_only", "true");
+  const params = new URLSearchParams();
+  if (category && category !== "ALL") params.set("category", category);
+  if (unreadOnly) params.set("unread_only", "true");
+  const qs = params.toString();
 
-    const res = await fetch(`/api/notifications/?${params.toString()}`, {
-      method: "GET",
-      headers: { "Content-Type": "application/json" },
-      cache: "no-store",
-    });
-    if (!res.ok) {
-      return {
-        notifications: FALLBACK_NOTIFICATIONS,
-        unread_count: 2,
-        total_count: 3,
-      };
-    }
-    return (await res.json()) as NotificationListResponse;
+  try {
+    return await endooraApi<NotificationListResponse>(
+      `/notifications/${qs ? `?${qs}` : ""}`
+    );
   } catch {
-    return {
-      notifications: FALLBACK_NOTIFICATIONS,
-      unread_count: 2,
-      total_count: 3,
-    };
+    return { notifications: [], unread_count: 0, total_count: 0 };
   }
 }
 
 export async function markNotificationRead(id: string): Promise<boolean> {
   try {
-    const res = await fetch(`/api/notifications/${id}/read/`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-    });
-    return res.ok;
+    await endooraApi(`/notifications/${encodeURIComponent(id)}/read/`, { method: "POST" });
+    return true;
   } catch {
     return false;
   }
@@ -137,40 +123,23 @@ export async function markNotificationRead(id: string): Promise<boolean> {
 
 export async function markAllNotificationsRead(): Promise<boolean> {
   try {
-    const res = await fetch("/api/notifications/read-all/", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-    });
-    return res.ok;
+    await endooraApi("/notifications/read-all/", { method: "POST" });
+    return true;
   } catch {
     return false;
   }
 }
 
 export async function fetchNotificationPreferences(): Promise<NotificationPreferences> {
-  try {
-    const res = await fetch("/api/notifications/preferences/", {
-      method: "GET",
-      headers: { "Content-Type": "application/json" },
-      cache: "no-store",
-    });
-    if (!res.ok) return FALLBACK_PREFERENCES;
-    return (await res.json()) as NotificationPreferences;
-  } catch {
-    return FALLBACK_PREFERENCES;
-  }
+  return endooraApi<NotificationPreferences>("/notifications/preferences/");
 }
 
 export async function updateNotificationPreferences(
   prefs: Partial<NotificationPreferences>
 ): Promise<boolean> {
   try {
-    const res = await fetch("/api/notifications/preferences/", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(prefs),
-    });
-    return res.ok;
+    await endooraApi("/notifications/preferences/", { method: "PUT", json: prefs });
+    return true;
   } catch {
     return false;
   }

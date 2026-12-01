@@ -20,7 +20,7 @@ export function useSiteContent() {
 
     async function loadContent() {
       try {
-        const res = await fetch("/api/site-content");
+        const res = await fetch("/backend/api/admin-ops/cms/public/");
         if (res.ok) {
           const json = await res.json();
           if (json.success && json.content) {

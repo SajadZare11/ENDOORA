@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import styles from "./account.module.css";
 import { Button, Input } from "@endoora/ui";
 import { useTeacherHome } from "@/components/teacher/TeacherShell";
@@ -11,9 +10,8 @@ import {
   updateTeacherPreferences,
   upgradeTeacherPlan,
 } from "@/lib/teacheros-api";
-import { endooraApi } from "@/lib/endoora-api";
-import { clearActiveUser } from "@/lib/client-storage";
-import { FALLBACK_TEACHERS } from "@/lib/teachers-fallback-data";
+import { endooraApi, getErrorMessage } from "@/lib/endoora-api";
+import { clearActiveUser, scopedLocalStorage } from "@/lib/client-storage";
 import type {
   TeacherAccountSummary,
   PlanTierOption,
@@ -66,14 +64,9 @@ function formatToman(amount: number): string {
 export default function TeacherAccountPage() {
   const { locale } = useTeacherHome();
   const isFa = locale === "fa";
-  const searchParams = useSearchParams();
 
   // Active tab in teacher account
   const [activeTab, setActiveTab] = useState<"showcase" | "subscription" | "pedagogy" | "security">("showcase");
-
-  // Selected teacher ID (defaults to 't-rezaei' or param, and allows switching between any teacher)
-  const initialId = searchParams?.get("id") || "t-rezaei";
-  const [selectedTeacherId, setSelectedTeacherId] = useState<string>(initialId);
 
   // Accordion state: by default, identity, pricing and pedagogy are open
   const [openSections, setOpenSections] = useState<string[]>([
@@ -157,224 +150,90 @@ export default function TeacherAccountPage() {
   };
 
   const loadData = () => {
+    setLoading(true);
+    setError(null);
     fetchTeacherAccountSummary()
-      .then((data) => {
+      .then(async (data) => {
         setSummary(data);
         setPreferences(data.preferences);
-        initShowcaseState(selectedTeacherId);
+        await initShowcaseState(data.teacher.id, data.teacher.name);
         setLoading(false);
       })
       .catch((err) => {
-        console.warn("Using fallback teacher account summary:", err);
-        const activeTeacherFallback =
-          FALLBACK_TEACHERS.find((t) => t.id === selectedTeacherId) || FALLBACK_TEACHERS[0];
-
-        const fallbackSummary: TeacherAccountSummary = {
-          teacher: {
-            id: activeTeacherFallback.id,
-            email: `${activeTeacherFallback.id.replace("-", ".")}@endoora.ir`,
-            name: activeTeacherFallback.name,
-            is_verified: true,
-            date_joined: "۱۴۰۲/۰۷/۱۵",
-          },
-          plan: {
-            code: "pro",
-            name: "Pro Teacher Plan",
-            name_fa: "طرح حرفه‌ای (پرو)",
-            daily_limit: 50,
-            expires_at: "۱۴۰۴/۰۱/۰۱",
-            is_active: true,
-          },
-          usage: {
-            plan_name: "طرح حرفه‌ای (پرو)",
-            daily_limit: 50,
-            used_today: 14,
-            remaining_today: 36,
-            saved_materials: 124,
-            breakdown: { lesson: 4, activity: 5, worksheet: 3, assessment: 2 },
-            today: { generations: 14, word_exports: 2, pdf_exports: 3 },
-            all_time: { generations: 420, word_exports: 42, pdf_exports: 68 },
-          },
-          productivity: {
-            hours_saved: 46,
-            minutes_saved: 2760,
-            materials_count: 138,
-            classes_count: 6,
-          },
-          available_plans: [
-            {
-              code: "free",
-              name: "Free Starter",
-              name_fa: "پایه رایگان",
-              daily_limit: 10,
-              price_toman: 0,
-              period_days: 30,
-              features_fa: ["۱۰ تولید هوش مصنوعی در روز", "خروجی PDF ساده", "مدیریت تا ۲ کلاس"],
-              features_en: ["10 AI generations/day", "Basic PDF export", "Up to 2 classes"],
-              is_popular: false,
-            },
-            {
-              code: "pro",
-              name: "Pro Teacher",
-              name_fa: "طرح حرفه‌ای (پرو)",
-              daily_limit: 50,
-              price_toman: 249000,
-              period_days: 30,
-              features_fa: ["۵۰ تولید هوش مصنوعی در روز", "خروجی Word رسمی و PDF", "تولید خودکار CCQs", "کلاس‌های نامحدود"],
-              features_en: ["50 AI generations/day", "Word/PDF official exports", "Automatic CCQs", "Unlimited classes"],
-              is_popular: true,
-            },
-            {
-              code: "premium",
-              name: "Master Educator",
-              name_fa: "طرح مستر (نامحدود)",
-              daily_limit: 999,
-              price_toman: 489000,
-              period_days: 30,
-              features_fa: ["تولید نامحدود روزانه", "اولویت در ویترین اساتید برتر", "پشتیبانی اختصاصی VIP", "شخصی‌سازی روبیک تصحیح رایتینگ"],
-              features_en: ["Unlimited AI generations", "Priority directory placement", "Dedicated VIP support", "Custom rubrics"],
-              is_popular: false,
-            },
-          ],
-          preferences: {
-            default_cefr: "A2",
-            default_duration: 45,
-            preferred_methodology: "ppp",
-            feedback_tone: "encouraging",
-            auto_generate_ccqs: true,
-          },
-        };
-        setSummary(fallbackSummary);
-        setPreferences(fallbackSummary.preferences);
-        initShowcaseState(selectedTeacherId);
+        setError(getErrorMessage(err, isFa ? "fa" : "en"));
         setLoading(false);
       });
   };
 
-  const initShowcaseState = (tId: string) => {
-    // 1. Check local cache
+  const formatListField = (val: unknown): string => {
+    if (Array.isArray(val)) {
+      return val
+        .map((item) => {
+          if (typeof item === "string") return item;
+          if (item && typeof item === "object") {
+            const obj = item as Record<string, unknown>;
+            return [obj.name || obj.degree, obj.institution || obj.issuer, obj.year]
+              .filter(Boolean)
+              .join(" - ");
+          }
+          return "";
+        })
+        .filter(Boolean)
+        .join("، ");
+    }
+    return typeof val === "string" ? val : "";
+  };
+
+  const initShowcaseState = async (tId: string, fallbackName = "") => {
     let cachedData: Partial<TeacherPublicProfile> | null = null;
     if (typeof window !== "undefined") {
       try {
-        const raw = localStorage.getItem(`endoora_teacher_public_profile_${tId}`);
+        const raw = scopedLocalStorage.getItem(`endoora_teacher_public_profile_${tId}`);
         if (raw) cachedData = JSON.parse(raw);
       } catch {
-        // ignore
+        // ignore storage parse failure
       }
     }
 
-    // 2. Base from fallback teachers
-    const fallback =
-      FALLBACK_TEACHERS.find((t) => t.id === tId) ||
-      FALLBACK_TEACHERS.find((t) => t.id === "t-rezaei") ||
-      FALLBACK_TEACHERS[0];
-
-    const merged = { ...fallback, ...(cachedData || {}) };
+    let profileData: Record<string, unknown> = {};
+    try {
+      profileData = await endooraApi<Record<string, unknown>>("/profiles/teacher/");
+    } catch {
+      // Unverified / incomplete teacher profile uses current form defaults until saved
+    }
 
     setShowcase({
-      name: merged.name || "استاد کاوه رضایی",
-      headline: merged.headline || "دارنده مدرک DELTA کمبریج و اگزمینر ماک‌تست آیلتس",
-      bio: merged.bio || "",
-      avatar_url: merged.avatar_url || "",
-      video_intro_url: merged.video_intro_url || "https://www.aparat.com/video/video/embed/videohash/a1b2c3/vt/frame",
-      hourly_rate_toman: merged.hourly_rate_toman || 380000,
-      trial_discount_percent: merged.trial_discount_percent ?? 50,
-      package_5_discount_percent: merged.package_5_discount_percent ?? 10,
-      package_10_discount_percent: merged.package_10_discount_percent ?? 20,
-      experience_years: merged.experience_years || 12,
-      response_time_minutes: merged.response_time_minutes || 15,
-      completed_sessions: merged.social_proof?.completed_sessions || 612,
-      city: merged.city || "تهران",
-      languages_text: (merged.languages || ["فارسی (زبان مادری)", "انگلیسی (C2 Native Proficiency)"]).join("، "),
-      education: merged.education || "کارشناسی ارشد آموزش زبان انگلیسی دانشگاه تهران",
-      certifications_text: (merged.certifications || [
-        "Cambridge DELTA Modules 1-3",
-        "Cambridge CELTA Pass A",
-        "IELTS Band 8.5 Master Trainer",
-      ]).join("، "),
-      specialties: merged.specialties || [
-        "آمادگی آیلتس (IELTS)",
-        "مکالمه (Speaking)",
-        "تلفظ (Pronunciation)",
-        "گرامر (Grammar)",
-      ],
-      highlight_tags: merged.highlight_tags || [
-        "تکنیک‌های اسپیکینگ آیلتس",
-        "تحلیل دقیق معیارهای اگزمینر",
-        "اصلاح تلفظ و استرس کلمات",
-        "جزوه اختصاصی کالوکیشن‌های باند ۸",
-      ],
-      methodology: merged.methodology || [
-        {
-          step_number: 1,
-          title: "تحلیل ۴ معیار استاندارد ارزیابی آیلتس",
-          description: "سنجش سطح اولیه بر اساس روان صحبت کردن (Fluency)، واژگان (Lexical Resource)، گرامر و صحت تلفظ طبق کارنامه اگزمینر.",
-          icon: "📊",
-        },
-        {
-          step_number: 2,
-          title: "تکنیک‌های بسط ایده در پارت ۲ و ۳ اسپیکینگ",
-          description: "یادگیری تکنیک‌های ایده‌پردازی سریع برای توصیف موضوعات پارت ۲ به مدت ۲ دقیقه مداوم بدون تپق و مکث نابجا.",
-          icon: "🗣",
-        },
-        {
-          step_number: 3,
-          title: "شبیه‌سازی ماک‌تست و آزمون آزمایشی تحت فشار زمان",
-          description: "تمرین شرایط واقعی آزمون مصاحبه حضوری با شبیه‌سازی سوالات پیش‌بینی‌شده فصلی کمبریج.",
-          icon: "⚡",
-        },
-        {
-          step_number: 4,
-          title: "ضبط صدا و آنالیز خط‌به‌خط اشتباهات ساختاری",
-          description: "شنیدن فایل ضبط‌شده مصاحبه همراه با ارائه یادداشت‌های تفکیکی خطاهای گرامری و ارائه عبارات آلترناتیو باند ۸.",
-          icon: "🎧",
-        },
-      ],
-      course_materials: merged.course_materials || [
-        {
-          title: "مجموعه تست‌های رسمی Cambridge IELTS 16-19",
-          category: "کتاب اصلی تست‌زنی",
-          description: "تست‌های استاندارد کمبریج همراه با تحلیل دقیق فایل‌های صوتی آزمون",
-          badge: "Cambridge University Press",
-        },
-        {
-          title: "کتاب English Collocations in Use (سطح Advanced)",
-          category: "منبع واژگان پیشرفته",
-          description: "ترکیبات واژگانی طبیعی برای ارتقای نمره معیار Lexical Resource به باند ۸+",
-          badge: "منبع اگزمینر",
-        },
-        {
-          title: "بانک نمونه‌سوالات پیش‌بینی‌شده مصاحبه اسپیکینگ ۲۰۲۶",
-          category: "جزوه اختصاصی دوره‌ها",
-          description: "تاپیک‌های پرتکرار پارت ۱، ۲ و ۳ همراه با واژگان موضوعی اختصاصی",
-          badge: "تالیف استاد کاوه رضایی",
-        },
-      ],
-      faqs: merged.faqs || [
-        {
-          question: "برای ارتقای نمره اسپیکینگ از ۶ به ۷.۵ چند جلسه نیاز دارم؟",
-          answer: "به طور میانگین بین ۱۵ الی ۲۵ جلسه متمرکز به همراه انجام تمارین روزانه ضبط صدا نیاز است تا مهارت بسط ایده و استفاده از واژگان پیشرفته نهادینه شود.",
-        },
-        {
-          question: "آیا در کلاس‌ها تصحیح تکالیف رایتینگ تسک ۱ و ۲ هم انجام می‌شود؟",
-          answer: "بله، در کنار مصاحبه اسپیکینگ، رایتینگ‌های ارسالی شما بر اساس معیارهای چهارگانه آیلتس تحلیل و فیدبک تحلیلی به همراه نمره تقریبی داده می‌شود.",
-        },
-        {
-          question: "جلسه آزمایشی چه کمکی به من می‌کند؟",
-          answer: "در جلسه آزمایشی ۳۰ دقیقه‌ای، یک مینی‌ماک تست کامل انجام می‌شود و نمره دقیق فعلی و نقاط ضعف کلیدی‌تان مشخص می‌گردد.",
-        },
-      ],
+      name: String(profileData.public_name || cachedData?.name || fallbackName || ""),
+      headline: String(profileData.headline || cachedData?.headline || ""),
+      bio: String(profileData.bio || cachedData?.bio || ""),
+      avatar_url: String(cachedData?.avatar_url || ""),
+      video_intro_url: String(profileData.video_intro_url || cachedData?.video_intro_url || ""),
+      hourly_rate_toman: Number(profileData.hourly_rate_toman ?? cachedData?.hourly_rate_toman ?? 0),
+      trial_discount_percent: Number(cachedData?.trial_discount_percent ?? 0),
+      package_5_discount_percent: Number(cachedData?.package_5_discount_percent ?? 0),
+      package_10_discount_percent: Number(cachedData?.package_10_discount_percent ?? 0),
+      experience_years: Number(profileData.experience_years ?? cachedData?.experience_years ?? 0),
+      response_time_minutes: Number(profileData.response_time_minutes ?? cachedData?.response_time_minutes ?? 30),
+      completed_sessions: Number(cachedData?.social_proof?.completed_sessions ?? 0),
+      city: String(profileData.city || cachedData?.city || ""),
+      languages_text: formatListField(profileData.languages) || formatListField(cachedData?.languages),
+      education: formatListField(profileData.education) || formatListField(cachedData?.education),
+      certifications_text: formatListField(profileData.certifications) || formatListField(cachedData?.certifications),
+      specialties: Array.isArray(profileData.specialties)
+        ? (profileData.specialties as string[])
+        : Array.isArray(cachedData?.specialties)
+          ? cachedData.specialties
+          : [],
+      highlight_tags: Array.isArray(cachedData?.highlight_tags) ? cachedData.highlight_tags : [],
+      methodology: Array.isArray(cachedData?.methodology) ? cachedData.methodology : [],
+      course_materials: Array.isArray(cachedData?.course_materials) ? cachedData.course_materials : [],
+      faqs: Array.isArray(cachedData?.faqs) ? cachedData.faqs : [],
     });
   };
 
   useEffect(() => {
     loadData();
-  }, [selectedTeacherId]);
-
-  // Teacher Switcher Handler
-  const handleTeacherSwitch = (newId: string) => {
-    setSelectedTeacherId(newId);
-  };
+  }, []);
 
   // Video File Upload Handler
   const handleVideoFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -434,19 +293,24 @@ export default function TeacherAccountPage() {
           : "✅ Pedagogical preferences saved successfully."
       );
       setTimeout(() => setPrefsMessage(null), 4000);
-    } catch {
-      setPrefsMessage("✅ تنظیمات پداگوژیک ذخیره گردید.");
-      setTimeout(() => setPrefsMessage(null), 4000);
+    } catch (err) {
+      setPrefsMessage(getErrorMessage(err, isFa ? "fa" : "en"));
+      setTimeout(() => setPrefsMessage(null), 5000);
     } finally {
       setSavingPrefs(false);
     }
   };
 
-  // Save Public Showcase Profile Handler (Dual-Sync)
+  // Save Public Showcase Profile Handler
   const handleSavePublicProfile = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
-    if (!showcase) return;
+    if (!showcase || !summary) return;
     setSavingShowcase(true);
+
+    const teacherId = summary.teacher.id;
+    const languages = showcase.languages_text.split(/[,،]+/).map((s) => s.trim()).filter(Boolean);
+    const certifications = showcase.certifications_text.split(/[,،]+/).map((s) => s.trim()).filter(Boolean);
+    const educationList = showcase.education.split(/[,،]+/).map((s) => s.trim()).filter(Boolean);
 
     const payloadToSave: Partial<TeacherPublicProfile> = {
       name: showcase.name.trim(),
@@ -454,16 +318,16 @@ export default function TeacherAccountPage() {
       bio: showcase.bio.trim(),
       avatar_url: showcase.avatar_url.trim() || null,
       video_intro_url: showcase.video_intro_url.trim() || null,
-      hourly_rate_toman: Number(showcase.hourly_rate_toman) || 380000,
-      trial_discount_percent: Number(showcase.trial_discount_percent) ?? 50,
-      package_5_discount_percent: Number(showcase.package_5_discount_percent) ?? 10,
-      package_10_discount_percent: Number(showcase.package_10_discount_percent) ?? 20,
+      hourly_rate_toman: Number(showcase.hourly_rate_toman) || 0,
+      trial_discount_percent: Number(showcase.trial_discount_percent) || 0,
+      package_5_discount_percent: Number(showcase.package_5_discount_percent) || 0,
+      package_10_discount_percent: Number(showcase.package_10_discount_percent) || 0,
       experience_years: Number(showcase.experience_years) || 0,
-      response_time_minutes: Number(showcase.response_time_minutes) || 15,
+      response_time_minutes: Number(showcase.response_time_minutes) || 30,
       city: showcase.city.trim(),
-      languages: showcase.languages_text.split(/[,،]+/).map((s) => s.trim()).filter(Boolean),
-      education: showcase.education.trim(),
-      certifications: showcase.certifications_text.split(/[,،]+/).map((s) => s.trim()).filter(Boolean),
+      languages,
+      education: educationList.join("، "),
+      certifications,
       specialties: showcase.specialties,
       highlight_tags: showcase.highlight_tags,
       methodology: showcase.methodology,
@@ -471,31 +335,51 @@ export default function TeacherAccountPage() {
       faqs: showcase.faqs,
     };
 
-    // 1. Dual-Sync: Save to localStorage immediately
+    const trimmedVideo = showcase.video_intro_url.trim();
+    const backendPayload: Record<string, unknown> = {
+      public_name: showcase.name.trim(),
+      headline: showcase.headline.trim(),
+      bio: showcase.bio.trim(),
+      experience_years: Number(showcase.experience_years) || 0,
+      specialties: showcase.specialties,
+      city: showcase.city.trim(),
+      languages,
+      hourly_rate_toman: Number(showcase.hourly_rate_toman) || null,
+      education: educationList,
+      certifications,
+      response_time_minutes: Math.max(1, Number(showcase.response_time_minutes) || 30),
+    };
+    if (!trimmedVideo || /^https?:\/\//i.test(trimmedVideo)) {
+      backendPayload.video_intro_url = trimmedVideo;
+    }
+
     if (typeof window !== "undefined") {
       try {
-        localStorage.setItem(
-          `endoora_teacher_public_profile_${selectedTeacherId}`,
+        scopedLocalStorage.setItem(
+          `endoora_teacher_public_profile_${teacherId}`,
           JSON.stringify(payloadToSave)
         );
-      } catch (err) {
-        console.error("Local storage error:", err);
+      } catch {
+        // ignore storage quota errors
       }
     }
 
-    // 2. Dual-Sync: Send to API endpoint
     try {
-      await endooraApi(`/api/marketplace/teachers/${selectedTeacherId}/profile/`, {
-        method: "PUT",
-        json: payloadToSave,
+      await endooraApi("/profiles/teacher/", {
+        method: "PATCH",
+        json: backendPayload,
       });
-    } catch {
-      // In demo or fallback mode, local storage sync guarantees immediate reflection
+      setShowcaseMessage(
+        isFa
+          ? `✅ اطلاعات ${showcase.name || summary.teacher.name} با موفقیت در سرور ذخیره شد.`
+          : `✅ Profile for ${showcase.name || summary.teacher.name} saved successfully.`
+      );
+    } catch (err) {
+      setShowcaseMessage(getErrorMessage(err, isFa ? "fa" : "en"));
+    } finally {
+      setSavingShowcase(false);
+      setTimeout(() => setShowcaseMessage(null), 5000);
     }
-
-    setSavingShowcase(false);
-    setShowcaseMessage(`✅ اطلاعات ${showcase.name} با موفقیت ذخیره شد و در صفحه عمومی لایو گردید!`);
-    setTimeout(() => setShowcaseMessage(null), 4500);
   };
 
   // Add/Remove Methodology Steps
@@ -689,6 +573,7 @@ export default function TeacherAccountPage() {
   }
 
   const { teacher, plan, usage, productivity, available_plans } = summary;
+  const teacherId = teacher.id;
   const usedToday = usage.used_today;
   const limitToday = usage.daily_limit;
   const usagePercent = Math.min(100, Math.round((usedToday / Math.max(1, limitToday)) * 100));
@@ -696,36 +581,27 @@ export default function TeacherAccountPage() {
   const { percent: completionPercent, tips: completionTips } = calculateCompleteness();
 
   // Pricing calculations for live preview
-  const baseRate = showcase?.hourly_rate_toman || 380000;
-  const trialPct = showcase?.trial_discount_percent ?? 50;
+  const baseRate = showcase?.hourly_rate_toman || 0;
+  const trialPct = showcase?.trial_discount_percent ?? 0;
   const trialCalculatedPrice = trialPct >= 100 ? 0 : Math.round((baseRate * (1 - trialPct / 100)) / 1000) * 1000;
-  const pkg5Pct = showcase?.package_5_discount_percent ?? 10;
+  const pkg5Pct = showcase?.package_5_discount_percent ?? 0;
   const pkg5CalculatedPrice = Math.round((baseRate * 5 * (1 - pkg5Pct / 100)) / 1000) * 1000;
-  const pkg10Pct = showcase?.package_10_discount_percent ?? 20;
+  const pkg10Pct = showcase?.package_10_discount_percent ?? 0;
   const pkg10CalculatedPrice = Math.round((baseRate * 10 * (1 - pkg10Pct / 100)) / 1000) * 1000;
 
   return (
     <div className={styles.container}>
-      {/* Teacher Switcher Bar */}
+      {/* Teacher Showcase Quick Link Bar */}
       <div className={styles.teacherSwitcherBar}>
         <div className={styles.teacherSwitcherInfo}>
           <span>👨‍🏫</span>
-          <span>در حال مشاهده و ویرایش پروفایل مدرس:</span>
-          <select
-            className={styles.teacherSelectDropdown}
-            value={selectedTeacherId}
-            onChange={(e) => handleTeacherSwitch(e.target.value)}
-          >
-            {FALLBACK_TEACHERS.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.name} ({t.id})
-              </option>
-            ))}
-          </select>
+          <span>
+            {isFa ? `پروفایل مدرس: ${showcase?.name || teacher.name}` : `Educator Profile: ${showcase?.name || teacher.name}`}
+          </span>
         </div>
 
         <a
-          href={`/teachers/${selectedTeacherId}`}
+          href={`/teachers/${teacherId}`}
           target="_blank"
           rel="noopener noreferrer"
           className={styles.previewLiveBtn}
@@ -762,8 +638,8 @@ export default function TeacherAccountPage() {
             <p className={styles.teacherEmail}>{teacher.email}</p>
             <span style={{ fontSize: "0.8rem", color: "var(--color-muted)" }}>
               {isFa
-                ? `شناسه عمومی شما در سامانه: ${selectedTeacherId}`
-                : `Public ID in directory: ${selectedTeacherId}`}
+                ? `شناسه عمومی شما در سامانه: ${teacherId}`
+                : `Public ID in directory: ${teacherId}`}
             </span>
           </div>
         </div>
@@ -774,7 +650,7 @@ export default function TeacherAccountPage() {
             <span>{isFa ? plan.name_fa : plan.name}</span>
           </div>
           <a
-            href={`/teachers/${selectedTeacherId}`}
+            href={`/teachers/${teacherId}`}
             target="_blank"
             rel="noopener noreferrer"
             className={styles.previewLiveBtn}
@@ -840,13 +716,13 @@ export default function TeacherAccountPage() {
                 </h2>
                 <p className={styles.completionMeterDesc}>
                   تک‌تک اطلاعاتی که در این بخش وارد یا آپلود می‌کنید، در آدرس اختصاصی{" "}
-                  <strong>http://localhost:3000/teachers/{selectedTeacherId}</strong> برای دانش‌آموزان به نمایش درمی‌آید.
+                  <strong>/teachers/{teacherId}</strong> برای دانش‌آموزان به نمایش درمی‌آید.
                 </p>
               </div>
 
               <div className={styles.completionMeterActions}>
                 <a
-                  href={`/teachers/${selectedTeacherId}`}
+                  href={`/teachers/${teacherId}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className={styles.previewLiveBtn}
@@ -1755,7 +1631,7 @@ export default function TeacherAccountPage() {
             <div className={styles.saveStickyActions}>
               <div style={{ display: "flex", alignItems: "center", gap: "var(--space-3)" }}>
                 <a
-                  href={`/teachers/${selectedTeacherId}`}
+                  href={`/teachers/${teacherId}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className={styles.previewLiveBtn}

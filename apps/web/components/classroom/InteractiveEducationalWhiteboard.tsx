@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useRef, useState, useEffect, useCallback } from 'react';
+import { endooraWithCsrf } from '@/lib/endoora-api';
 import { KaTeXFormulaModal } from './KaTeXFormulaModal';
 
 export type WhiteboardTool =
@@ -444,7 +445,7 @@ export function InteractiveEducationalWhiteboard({
       formData.append('page_count', String(slides.length));
 
       // Upload to Django API
-      const apiRes = await fetch(`/api/live-classes/${sessionId}/whiteboard-pdf/`, {
+      const apiRes = await endooraWithCsrf(`/api/live-classes/${sessionId}/whiteboard-pdf/`, {
         method: 'POST',
         body: formData,
       });

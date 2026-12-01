@@ -8,6 +8,7 @@ import { SpectrogramPronunciationLab } from "../../../components/phonetics/Spect
 import type { GOPAssessmentPayload } from "../../../workers/gop-cnn-ctc.worker";
 import { useLearnerHome } from "../../../components/learner/LearnerShell";
 import { Button } from "@endoora/ui";
+import { endooraWithCsrf } from "@/lib/endoora-api";
 import styles from "../learner-subpages.module.css";
 
 interface PromptCard {
@@ -88,7 +89,7 @@ export default function VoicePage() {
     setPrefSaveStatus(null);
 
     try {
-      const res = await fetch("/api/voice/preferences/", {
+      const res = await endooraWithCsrf("/api/voice/preferences/", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

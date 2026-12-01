@@ -267,7 +267,6 @@ function FeatureVisual({ type, locale }: { type: string; locale: PublicLocale })
     return (
       <div className={styles.featureVisual} aria-label={isFa ? "پیش‌نمایش وضعیت مهارت‌های تو" : "Learner Twin evidence preview"}>
         <div className={styles.visualHeading}><span className={styles.visualMark}>E</span><strong>Learner Twin</strong></div>
-        <small>{isFa ? "پیش‌نمایش · داده زبان‌آموز بعد از آزمون نمایش داده می‌شود" : "Preview · no invented learner data"}</small>
         {["Vocabulary", "Grammar", "Listening"].map((skill) => (
           <div className={styles.evidenceRow} key={skill}><span lang="en" dir="ltr">{skill}</span><small>{isFa ? "منتظر تعیین سطح" : "Awaiting assessment"}</small></div>
         ))}
@@ -579,15 +578,19 @@ function ShowcaseInteractiveDetail({ stepKey, isFa }: { stepKey: string; isFa: b
 export function HomePage({ locale }: { locale: PublicLocale }) {
   const isFa = locale === "fa";
   const [selectedStepIndex, setSelectedStepIndex] = useState<number>(0);
+  const [publishedTitle, setPublishedTitle] = useState<{ fa: string; en: string } | null>(null);
   const [cmsContent, setCmsContent] = useState<SiteContentData>(DEFAULT_SITE_CONTENT);
 
   useEffect(() => {
     let ignore = false;
-    fetch("/api/site-content")
+    fetch("/backend/api/admin-ops/cms/public/")
       .then((res) => (res.ok ? res.json() : null))
       .then((json) => {
         if (!ignore && (json?.content || json?.live)) {
-          setCmsContent(json.content || json.live);
+          const content: SiteContentData = json.content || json.live;
+          if (!content.hero) return;
+          setCmsContent(content);
+          setPublishedTitle({ fa: content.hero.titleFa, en: content.hero.titleEn });
         }
       })
       .catch(() => {});
@@ -616,7 +619,7 @@ export function HomePage({ locale }: { locale: PublicLocale }) {
       <section className={styles.heroNext}>
         <div className={styles.heroCopy}>
           <h1>
-            {isFa ? (
+            {publishedTitle?.[locale] || (isFa ? (
               <>
                 <span className={`${styles.heroLine} ${styles.heroLine1}`}>
                   <span className={styles.heroBrandWrap}>
@@ -692,9 +695,9 @@ export function HomePage({ locale }: { locale: PublicLocale }) {
               </>
             ) : (
               <>Turn English learning into a personal path toward <span className={styles.heroAccent}>real opportunities.</span></>
-            )}
+            ))}
           </h1>
-          <p>{isFa ? (cmsContent.hero.subtitleFa || "توی چند دقیقه رایگان تعیین سطح شو، بهترین کتاب آموزشی متناسب با خودت رو بگیر و با کلاس‌های آنلاین و تمرین‌های روزانه ۱۰ دقیقه‌ای، راحت انگلیسی صحبت کن.") : "Endoora turns your level, goals, and learning patterns into one clear path—from placement to daily practice and teacher guidance."}</p>
+          <p>{isFa ? (cmsContent.hero.subtitleFa || "توی چند دقیقه رایگان تعیین سطح شو، بهترین کتاب آموزشی متناسب با خودت رو بگیر و با کلاس‌های آنلاین و تمرین‌های روزانه ۱۰ دقیقه‌ای، راحت انگلیسی صحبت کن.") : cmsContent.hero.subtitleEn || "Endoora turns your level, goals, and learning patterns into one clear path—from placement to daily practice and teacher guidance."}</p>
                     <div className={styles.heroActions}>
             <Link className={styles.primaryButton} href={cmsContent.hero.primaryCtaHref ? localizedPath(locale, cmsContent.hero.primaryCtaHref) : localizedPath(locale, "/placement")}>
               <span>{isFa ? (cmsContent.hero.primaryCtaLabelFa || "شروع تعیین سطح رایگان") : "Start free placement"}</span><span aria-hidden="true">{isFa ? "←" : "→"}</span>

@@ -1,35 +1,24 @@
 import { NextRequest, NextResponse } from "next/server";
-import { verifyAdminSession } from "@/lib/admin-auth";
+import { proxyAdminRequestToDjango } from "@/lib/admin-proxy";
 
 export async function POST(req: NextRequest) {
   try {
-    const auth = await verifyAdminSession(req);
-    if (!auth.authorized) {
-      return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
-    }
-
     const body = await req.json();
-    const action = body.action || "verify"; // verify or change
-    const backendUrl = (
-      process.env.ENDOORA_API_INTERNAL_URL ?? "http://127.0.0.1:8000"
-    ).replace(/\/+$/, "");
+    const action = body.action === "change" ? "change" : "verify";
+    const endpoint =
+      action === "change"
+        ? "/api/admin-ops/security/pin/change/"
+        : "/api/admin-ops/security/pin/verify/";
 
-    const endpoint = action === "change"
-      ? `${backendUrl}/api/admin-ops/security/pin/change/`
-      : `${backendUrl}/api/admin-ops/security/pin/verify/`;
-
-    const djangoRes = await fetch(endpoint, {
+    const { authError, response } = await proxyAdminRequestToDjango(req, endpoint, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json",
-        Cookie: req.headers.get("cookie") || "",
-      },
+      contentType: "application/json",
       body: JSON.stringify(body),
     });
+    if (authError) return authError;
 
-    const data = await djangoRes.json();
-    return NextResponse.json(data, { status: djangoRes.status });
+    const data = await response!.json();
+    return NextResponse.json(data, { status: response!.status });
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : "خطا در پردازش پین امنیتی";
     return NextResponse.json({ success: false, error: message }, { status: 500 });

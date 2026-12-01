@@ -3,48 +3,60 @@ import Link from "next/link";
 import { PublicShell } from "@/components/marketing/PublicShell";
 import styles from "./courses.module.css";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "دوره‌های آموزشی تعاملی | ایندورا",
-  description: "کاتالوگ جامع دوره‌های زبان انگلیسی، آمادگی آیلتس و کنکور سراسری با سیلابس مدولار و ویدئوهای تعاملی.",
+  description:
+    "کاتالوگ جامع دوره‌های زبان انگلیسی، آمادگی آیلتس و کنکور سراسری با سیلابس مدولار و ویدئوهای تعاملی.",
 };
 
-const COURSES_DATA = [
-  {
-    slug: "konkur-english-vision-mastery",
-    titleFa: "دوره جامع زبان انگلیسی دبیرستان و کنکور (Vision ۱ تا ۳)",
-    titleEn: "Vision 1-3 & Konkur English Mastery",
-    desc: "آموزش گام‌به‌گام گرامر، واژگان کلیدی، تکنیک‌های کلوزتست و درک مطلب کنکور سراسری بر اساس کتب درسی رسمی.",
-    cefr: "B1",
-    audience: "دبیرستان و کنکور",
-    hours: 24,
-    modules: 3,
-    hasFreePreview: true,
-  },
-  {
-    slug: "ielts-academic-speaking-and-writing-mastery",
-    titleFa: "مسترکلاس اسپیکینگ و رایتینگ آیلتس آکادمیک (Band 7+)",
-    titleEn: "IELTS Academic Speaking & Writing: Target Band 7+",
-    desc: "رویکرد اصولی به معیارهای چهارگانه نمره‌دهی آیلتس: واژگان موضوعی، انسجام، دقت گرامری و روانی کلام.",
-    cefr: "B2",
-    audience: "آیلتس آکادمیک",
-    hours: 30,
-    modules: 4,
-    hasFreePreview: true,
-  },
-  {
-    slug: "foundations-of-spoken-fluency",
-    titleFa: "دوره جامع روانی مکالمه و بیان محاوره‌ای انگلیسی",
-    titleEn: "Foundations of Everyday Spoken Fluency",
-    desc: "غلبه بر استرس مکالمه، یادگیری اصطلاحات روزمره و تقویت روانی کلام بدون وسواس گرامری.",
-    cefr: "A2",
-    audience: "مکالمه عمومی",
-    hours: 18,
-    modules: 3,
-    hasFreePreview: true,
-  },
-];
+interface CourseApiItem {
+  id: string;
+  slug: string;
+  title_fa: string;
+  title_en: string;
+  description_fa: string;
+  description_en: string;
+  skill_category: string;
+  cefr_level: string;
+  target_audience: string;
+  is_premium: boolean;
+  estimated_hours: number;
+  total_modules: number;
+}
 
-export default function CoursesCatalogPage() {
+const AUDIENCE_LABELS: Record<string, string> = {
+  school_konkur: "دبیرستان و کنکور",
+  ielts_academic: "آیلتس آکادمیک",
+  general_speaking: "مکالمه عمومی",
+  business_pro: "زبان تخصصی و کسب‌وکار",
+};
+
+async function fetchCourses(): Promise<{ courses: CourseApiItem[]; unavailable: boolean }> {
+  const apiBase = (
+    process.env.ENDOORA_API_INTERNAL_URL ??
+    process.env.NEXT_PUBLIC_API_BASE_URL ??
+    "http://127.0.0.1:8000"
+  ).replace(/\/+$/, "");
+
+  try {
+    const res = await fetch(`${apiBase}/api/courses/`, {
+      cache: "no-store",
+      headers: { Accept: "application/json" },
+    });
+    if (!res.ok) return { courses: [], unavailable: true };
+    const data = await res.json();
+    const list = Array.isArray(data) ? data : Array.isArray(data?.results) ? data.results : [];
+    return { courses: list, unavailable: false };
+  } catch {
+    return { courses: [], unavailable: true };
+  }
+}
+
+export default async function CoursesCatalogPage() {
+  const { courses, unavailable } = await fetchCourses();
+
   return (
     <PublicShell locale="fa" currentPath="/courses">
       <div className={styles.container} dir="rtl">
@@ -72,38 +84,68 @@ export default function CoursesCatalogPage() {
           </Link>
         </header>
 
-        <div className={styles.coursesGrid}>
-          {COURSES_DATA.map((c) => (
-            <Link key={c.slug} href={`/courses/${c.slug}`} className={styles.courseCard}>
-              <div className={styles.cardBanner}>
-                <div className={styles.badgeRow}>
-                  <span className={styles.cefrBadge}>{c.cefr}</span>
-                  <span className={styles.audienceBadge}>{c.audience}</span>
-                  {c.hasFreePreview && (
+        {unavailable ? (
+          <div
+            style={{
+              padding: "var(--space-8)",
+              background: "var(--color-surface)",
+              border: "1px solid var(--color-border)",
+              borderRadius: "var(--radius-card)",
+              textAlign: "center",
+              color: "var(--color-text-muted)",
+            }}
+          >
+            سرویس کاتالوگ دوره‌ها در حال حاضر در دسترس نیست. لطفاً چند لحظه دیگر صفحه را بارگذاری مجدد کنید.
+          </div>
+        ) : courses.length === 0 ? (
+          <div
+            style={{
+              padding: "var(--space-8)",
+              background: "var(--color-surface)",
+              border: "1px solid var(--color-border)",
+              borderRadius: "var(--radius-card)",
+              textAlign: "center",
+              color: "var(--color-text-muted)",
+            }}
+          >
+            هنوز دوره‌ای در کاتالوگ منتشر نشده است.
+          </div>
+        ) : (
+          <div className={styles.coursesGrid}>
+            {courses.map((c) => (
+              <Link key={c.slug} href={`/courses/${c.slug}`} className={styles.courseCard}>
+                <div className={styles.cardBanner}>
+                  <div className={styles.badgeRow}>
+                    <span className={styles.cefrBadge}>{c.cefr_level}</span>
+                    <span className={styles.audienceBadge}>
+                      {AUDIENCE_LABELS[c.target_audience] || c.target_audience || c.skill_category}
+                    </span>
                     <span style={{ fontSize: "var(--font-size-meta)", fontWeight: 700, color: "var(--color-learning-teal)" }}>
                       ✓ پیش‌نمایش رایگان
                     </span>
-                  )}
+                  </div>
+                  <h2 className={styles.courseTitleFa}>{c.title_fa}</h2>
+                  <div className={styles.courseTitleEn}>{c.title_en}</div>
                 </div>
-                <h2 className={styles.courseTitleFa}>{c.titleFa}</h2>
-                <div className={styles.courseTitleEn}>{c.titleEn}</div>
-              </div>
 
-              <div className={styles.cardBody}>
-                <p className={styles.courseDesc}>{c.desc}</p>
-                <div style={{ display: "flex", gap: "var(--space-4)", fontSize: "var(--font-size-small)", color: "var(--color-text-muted)" }}>
-                  <span>⏱️ {c.hours} ساعت آموزش</span>
-                  <span>📚 {c.modules} فصل آموزشی</span>
+                <div className={styles.cardBody}>
+                  <p className={styles.courseDesc}>{c.description_fa}</p>
+                  <div style={{ display: "flex", gap: "var(--space-4)", fontSize: "var(--font-size-small)", color: "var(--color-text-muted)" }}>
+                    <span>⏱️ {c.estimated_hours} ساعت آموزش</span>
+                    <span>📚 {c.total_modules} فصل آموزشی</span>
+                  </div>
                 </div>
-              </div>
 
-              <div className={styles.cardFooter}>
-                <span>مشاهده سرفصل و دروس</span>
-                <span>←</span>
-              </div>
-            </Link>
-          ))}
-        </div>
+                <div className={styles.cardFooter}>
+                  <span style={{ fontWeight: 700, fontSize: "var(--font-size-small)", color: "var(--color-link)" }}>
+                    مشاهده سرفصل‌ها و شروع یادگیری
+                  </span>
+                  <span style={{ color: "var(--color-link)" }}>←</span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        )}
       </div>
     </PublicShell>
   );

@@ -35,6 +35,7 @@ import {
 } from "../../../lib/skills/game-storage";
 import { soundSynth } from "../../../lib/skills/game-audio";
 import { playEnglishSpeech, stopEnglishSpeech } from "../../../lib/speech";
+import { endooraWithCsrf } from "@/lib/endoora-api";
 
 interface Props {
   level: GameLevel;
@@ -755,7 +756,7 @@ export function StreetVibeArena({ level, onClose, onNextLevel, onOpenLeaderboard
 
     // Asynchronously send to server anti-cheat endpoint
     try {
-      fetch("/api/skills/streetvibe/validate", {
+      endooraWithCsrf("/api/skills/streetvibe/validate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),

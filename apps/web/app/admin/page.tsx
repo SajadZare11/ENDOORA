@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AdminPageClient } from "@/components/admin/AdminPageClient";
 
@@ -7,6 +8,7 @@ export const metadata = {
 };
 
 export default function AdminPage() {
+  if (process.env.NODE_ENV === "production") redirect("/operator/content");
   return (
     <main style={{ minHeight: "100vh", backgroundColor: "#0f172a" }}>
       <Suspense

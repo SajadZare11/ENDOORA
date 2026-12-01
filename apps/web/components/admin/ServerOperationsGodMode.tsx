@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from "react";
 import styles from "./server-ops-godmode.module.css";
+import { endooraWithCsrf } from "@/lib/endoora-api";
 import {
   ServerHealthTelemetry,
   DatabaseTableId,
@@ -42,8 +43,8 @@ type GodModeTab =
   | "maintenance"
   | "api-vault";
 
-export default function ServerOperationsGodMode() {
-  const [activeTab, setActiveTab] = useState<GodModeTab>("telemetry");
+export default function ServerOperationsGodMode({ adminPin = "" }: { adminPin?: string } = {}) {
+  const [activeTab, setActiveTab] = useState<GodModeTab>("database");
   const [statusMessage, setStatusMessage] = useState<{ text: string; isError?: boolean } | null>(null);
 
   // 1. Telemetry State
@@ -332,7 +333,7 @@ export default function ServerOperationsGodMode() {
     try {
       setMutatingRow(true);
       const pk = editRowData.row[tableMeta.primaryKey] || editRowData.row.id || editRowData.row.key;
-      const res = await fetch("/api/admin/server-ops/database", {
+      const res = await endooraWithCsrf("/api/admin/server-ops/database", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -340,6 +341,7 @@ export default function ServerOperationsGodMode() {
           rowId: pk,
           updates: editRowData.formState,
           reason: editRowData.reason,
+          pin: adminPin,
         }),
       });
       const data = await res.json();
@@ -402,7 +404,7 @@ export default function ServerOperationsGodMode() {
   ) => {
     try {
       setCacheLoading(true);
-      const res = await fetch("/api/admin/server-ops/cache", {
+      const res = await endooraWithCsrf("/api/admin/server-ops/cache", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ target, namespaceOrPath }),
@@ -426,10 +428,10 @@ export default function ServerOperationsGodMode() {
   const handleSaveMaintenance = async (updates: Partial<MaintenanceModeConfig>) => {
     try {
       setMaintenanceSaving(true);
-      const res = await fetch("/api/admin/server-ops/maintenance", {
+      const res = await endooraWithCsrf("/api/admin/server-ops/maintenance", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...maintenance, ...updates }),
+        body: JSON.stringify({ ...maintenance, ...updates, pin: adminPin }),
       });
       const data = await res.json();
       if (data.success && data.config) {
@@ -548,13 +550,14 @@ export default function ServerOperationsGodMode() {
     if (!sqlQuery.trim()) return;
     try {
       setSqlLoading(true);
-      const res = await fetch("/api/admin/autonomous-ops/backups", {
+      const res = await endooraWithCsrf("/api/admin/autonomous-ops/backups", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           action: "sql",
           query: sqlQuery,
           isDryRun: sqlIsDryRun,
+          pin: adminPin,
         }),
       });
       const data = await res.json();

@@ -130,7 +130,6 @@ function CheckoutContent() {
         amount_toman: payableAmountToman,
         gateway_provider: selectedGateway,
         idempotency_key: orderType === "subscription_plan" ? keys.get(orderKey) : undefined,
-        callback_url: "/checkout/callback",
       });
 
       const { checkout } = res;

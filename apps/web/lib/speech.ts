@@ -101,41 +101,44 @@ export function playEnglishSpeech(
   // Stop any currently playing speech or audio
   stopEnglishSpeech();
 
-  // Primary: Native MP3 streaming via audio proxy
-  try {
-    const audioUrl = `/api/speech/synthesize?text=${encodeURIComponent(text.trim())}&lang=${accent}`;
-    const audio = new Audio(audioUrl);
-    activeAudio = audio;
-    audio.playbackRate = rate;
+  // Primary: Native audio stream when a domestic server TTS service is enabled
+  if (process.env.NEXT_PUBLIC_SERVER_TTS_ENABLED === "1") {
+    try {
+      const audioUrl = `/api/speech/synthesize?text=${encodeURIComponent(text.trim())}&lang=${accent}`;
+      const audio = new Audio(audioUrl);
+      activeAudio = audio;
+      audio.playbackRate = rate;
 
-    let hasStarted = false;
+      let hasStarted = false;
 
-    audio.onplay = () => {
-      hasStarted = true;
-    };
+      audio.onplay = () => {
+        hasStarted = true;
+      };
 
-    audio.onended = () => {
-      activeAudio = null;
-      if (onEnd) onEnd();
-    };
+      audio.onended = () => {
+        activeAudio = null;
+        if (onEnd) onEnd();
+      };
 
-    audio.onerror = () => {
-      // If streaming fails or blocked, gracefully fallback to browser natural voice
-      if (!hasStarted) {
-        fallbackToBrowserSpeech(text, accent, rate, onEnd);
+      audio.onerror = () => {
+        if (!hasStarted) {
+          fallbackToBrowserSpeech(text, accent, rate, onEnd);
+        }
+      };
+
+      const playPromise = audio.play();
+      if (playPromise !== undefined) {
+        playPromise.catch(() => {
+          fallbackToBrowserSpeech(text, accent, rate, onEnd);
+        });
       }
-    };
-
-    const playPromise = audio.play();
-    if (playPromise !== undefined) {
-      playPromise.catch(() => {
-        // Autoplay policy or network error -> use browser synthesis
-        fallbackToBrowserSpeech(text, accent, rate, onEnd);
-      });
+      return;
+    } catch {
+      // Fall through to browser synthesis
     }
-  } catch {
-    fallbackToBrowserSpeech(text, accent, rate, onEnd);
   }
+
+  fallbackToBrowserSpeech(text, accent, rate, onEnd);
 }
 
 /**

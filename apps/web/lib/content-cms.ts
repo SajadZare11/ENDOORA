@@ -1,3 +1,5 @@
+import { endooraApi } from "./endoora-api";
+
 export type ContentCategory =
   | "listening"
   | "speaking"
@@ -292,7 +294,7 @@ export const MOCK_CONTENT_ITEMS: ContentItemEditorRecord[] = [
   }
 ];
 
-export async function fetchEditorContentItems(
+export function fetchEditorContentItems(
   params?: {
     category?: string;
     status?: string;
@@ -309,145 +311,57 @@ export async function fetchEditorContentItems(
   if (params?.cefr && params.cefr !== "ALL") query.set("cefr", params.cefr);
   if (params?.search) query.set("search", params.search);
 
-  const url = `/api/content/editor/?${query.toString()}`;
-
-  try {
-    const res = await fetch(url, {
-      signal,
-      credentials: "include",
-      headers: { credentials: "omit" },
-    });
-
-    if (res.ok) {
-      return await res.json();
-    }
-  } catch {
-    // offline or backend not running
-  }
-
-  // Filter in-memory fallback
-  let filtered = [...MOCK_CONTENT_ITEMS];
-  if (params?.category && params.category !== "all") {
-    filtered = filtered.filter((i) => i.category === params.category);
-  }
-  if (params?.status && params.status !== "all") {
-    filtered = filtered.filter((i) => i.status === params.status);
-  }
-  if (params?.content_type && params.content_type !== "all") {
-    filtered = filtered.filter((i) => i.content_type === params.content_type);
-  }
-  if (params?.cefr && params.cefr !== "ALL") {
-    filtered = filtered.filter((i) => i.cefr_level === params.cefr);
-  }
-  if (params?.search) {
-    const s = params.search.toLowerCase();
-    filtered = filtered.filter(
-      (i) =>
-        i.title_fa.toLowerCase().includes(s) ||
-        i.title_en.toLowerCase().includes(s) ||
-        i.slug.toLowerCase().includes(s) ||
-        i.author_name.toLowerCase().includes(s)
-    );
-  }
-
-  return {
-    count: filtered.length,
-    results: filtered,
-  };
+  const qs = query.toString();
+  return endooraApi<{ count: number; results: ContentItemEditorRecord[] }>(
+    `/content/editor/${qs ? `?${qs}` : ""}`,
+    { signal }
+  );
 }
 
-export async function fetchEditorContentItemDetail(
+export function fetchEditorContentItemDetail(
   id: string,
   signal?: AbortSignal
 ): Promise<ContentItemEditorRecord> {
-  try {
-    const res = await fetch(`/api/content/editor/${id}/`, {
-      signal,
-      credentials: "include",
-    });
-    if (res.ok) {
-      return await res.json();
-    }
-  } catch {
-    // fallback
-  }
-
-  const mock = MOCK_CONTENT_ITEMS.find((i) => i.id === id || i.slug === id);
-  if (mock) return mock;
-  throw new Error("محتوای مورد نظر یافت نشد.");
+  return endooraApi<ContentItemEditorRecord>(`/content/editor/${encodeURIComponent(id)}/`, {
+    signal,
+  });
 }
 
-export async function createEditorContentItem(
+export function createEditorContentItem(
   payload: Partial<ContentItemEditorRecord>
 ): Promise<ContentItemEditorRecord> {
-  const res = await fetch("/api/content/editor/", {
+  return endooraApi<ContentItemEditorRecord>("/content/editor/", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    credentials: "include",
-    body: JSON.stringify(payload),
+    json: payload,
   });
-
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    const msg = Object.entries(err)
-      .map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(", ") : v}`)
-      .join(" | ") || `HTTP ${res.status}`;
-    throw new Error(msg);
-  }
-
-  return res.json();
 }
 
-export async function updateEditorContentItem(
+export function updateEditorContentItem(
   id: string,
   payload: Partial<ContentItemEditorRecord>
 ): Promise<ContentItemEditorRecord> {
-  const res = await fetch(`/api/content/editor/${id}/`, {
+  return endooraApi<ContentItemEditorRecord>(`/content/editor/${encodeURIComponent(id)}/`, {
     method: "PATCH",
-    headers: { "Content-Type": "application/json" },
-    credentials: "include",
-    body: JSON.stringify(payload),
+    json: payload,
   });
-
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    const msg = Object.entries(err)
-      .map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(", ") : v}`)
-      .join(" | ") || `HTTP ${res.status}`;
-    throw new Error(msg);
-  }
-
-  return res.json();
 }
 
-export async function transitionEditorContentItem(
+export function transitionEditorContentItem(
   id: string,
   action: "submit_review" | "publish" | "archive" | "revert_draft",
   note: string = ""
 ): Promise<ContentItemEditorRecord> {
-  const res = await fetch(`/api/content/editor/${id}/transition/`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    credentials: "include",
-    body: JSON.stringify({ action, note }),
-  });
-
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    throw new Error(err.detail || `HTTP ${res.status}`);
-  }
-
-  return res.json();
+  return endooraApi<ContentItemEditorRecord>(
+    `/content/editor/${encodeURIComponent(id)}/transition/`,
+    {
+      method: "POST",
+      json: { action, note },
+    }
+  );
 }
 
 export async function deleteEditorContentItem(id: string): Promise<void> {
-  const res = await fetch(`/api/content/editor/${id}/`, {
+  await endooraApi(`/content/editor/${encodeURIComponent(id)}/`, {
     method: "DELETE",
-    credentials: "include",
   });
-
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    throw new Error(err.detail || `HTTP ${res.status}`);
-  }
 }

@@ -4,6 +4,7 @@ import React, { useEffect, useState, useMemo } from "react";
 import Image from "next/image";
 import styles from "./admin-users.module.css";
 import { AdminPinModal } from "./AdminPinModal";
+import { endooraWithCsrf } from "@/lib/endoora-api";
 import {
   type AdminUser360Record,
   type UserOperationsStats,
@@ -11,11 +12,10 @@ import {
   type CEFRLevel,
   AVAILABLE_COURSES_CATALOG,
   STRIKE_REASON_PRESETS,
-  INITIAL_USERS_360,
 } from "@/lib/admin-users-content";
 
 export function AdminUsersManager() {
-  const [users, setUsers] = useState<AdminUser360Record[]>(INITIAL_USERS_360);
+  const [users, setUsers] = useState<AdminUser360Record[]>([]);
   const [stats, setStats] = useState<UserOperationsStats | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [search, setSearch] = useState<string>("");
@@ -91,7 +91,7 @@ export function AdminUsersManager() {
       return;
     }
     try {
-      const res = await fetch("/api/admin/users", {
+      const res = await endooraWithCsrf("/api/admin/users", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "reset_seed" }),
@@ -123,7 +123,7 @@ export function AdminUsersManager() {
     setIsPinModalOpen(false);
     if (!impersonatingUser) return;
     try {
-      const res = await fetch("/api/admin/users", {
+      const res = await endooraWithCsrf("/api/admin/users", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "impersonate", userId: impersonatingUser.id, pin: verifiedPin }),
@@ -145,7 +145,7 @@ export function AdminUsersManager() {
   const handleKillSessions = async (userId: string, userName: string) => {
     if (!confirm(`آیا از قطع اجباری تمام نشست‌های فعال ${userName} اطمینان دارید؟ کاربر از کلیه دستگاه‌ها خارج خواهد شد.`)) return;
     try {
-      const res = await fetch("/api/admin/users", {
+      const res = await endooraWithCsrf("/api/admin/users", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "kill_sessions", userId }),
@@ -165,7 +165,7 @@ export function AdminUsersManager() {
     e.preventDefault();
     if (!grantSubUser) return;
     try {
-      const res = await fetch("/api/admin/users", {
+      const res = await endooraWithCsrf("/api/admin/users", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -191,7 +191,7 @@ export function AdminUsersManager() {
 
   const handleToggleActive = async (userId: string) => {
     try {
-      const res = await fetch("/api/admin/users", {
+      const res = await endooraWithCsrf("/api/admin/users", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "toggle_active", userId }),
@@ -214,7 +214,7 @@ export function AdminUsersManager() {
     e.preventDefault();
     if (!editRoleModalUser) return;
     try {
-      const res = await fetch("/api/admin/users", {
+      const res = await endooraWithCsrf("/api/admin/users", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "update_role", userId: editRoleModalUser.id, role: newRole }),
@@ -236,7 +236,7 @@ export function AdminUsersManager() {
   const handleSaveLevel = async () => {
     if (!selectedUser) return;
     try {
-      const res = await fetch("/api/admin/users", {
+      const res = await endooraWithCsrf("/api/admin/users", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "update_level", userId: selectedUser.id, level: selectedLevel }),
@@ -257,7 +257,7 @@ export function AdminUsersManager() {
   const handleGrantCourse = async () => {
     if (!selectedUser || !grantCourseId) return;
     try {
-      const res = await fetch("/api/admin/users", {
+      const res = await endooraWithCsrf("/api/admin/users", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "grant_course", userId: selectedUser.id, courseId: grantCourseId }),
@@ -278,7 +278,7 @@ export function AdminUsersManager() {
   const handleResetQuiz = async (courseId: string) => {
     if (!selectedUser) return;
     try {
-      const res = await fetch("/api/admin/users", {
+      const res = await endooraWithCsrf("/api/admin/users", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "reset_quiz", userId: selectedUser.id, courseId }),
@@ -305,7 +305,7 @@ export function AdminUsersManager() {
     const finalAmount = walletAdjustmentType === "credit" ? Math.abs(walletAmountToman) : -Math.abs(walletAmountToman);
 
     try {
-      const res = await fetch("/api/admin/users", {
+      const res = await endooraWithCsrf("/api/admin/users", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -340,7 +340,7 @@ export function AdminUsersManager() {
     }
 
     try {
-      const res = await fetch("/api/admin/users", {
+      const res = await endooraWithCsrf("/api/admin/users", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -369,7 +369,7 @@ export function AdminUsersManager() {
     if (!selectedUser) return;
     const pardonReason = prompt("لطفاً دلیل بخشش یا لغو اخطار را وارد نمایید:") || "بخشش توسط مدیریت پلتفرم";
     try {
-      const res = await fetch("/api/admin/users", {
+      const res = await endooraWithCsrf("/api/admin/users", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -410,7 +410,7 @@ export function AdminUsersManager() {
       let matchesStatus = true;
       if (statusFilter === "active") matchesStatus = u.isActive;
       else if (statusFilter === "banned") matchesStatus = !u.isActive;
-      else if (statusFilter === "has_strikes") matchesStatus = u.warningStrikes.some((s) => s.isActive);
+      else if (statusFilter === "has_strikes") matchesStatus = (u.warningStrikes ?? []).some((s) => s.isActive);
       else if (statusFilter === "premium")
         matchesStatus = u.subscriptionTier === "pro_vip" || u.subscriptionTier === "plus";
 
@@ -422,8 +422,8 @@ export function AdminUsersManager() {
   const activeLearners = stats?.activeLearners ?? users.filter((u) => u.role === "learner" && u.isActive).length;
   const proVipCount = stats?.proVipSubscribers ?? users.filter((u) => u.subscriptionTier === "pro_vip").length;
   const usersWithStrikes =
-    stats?.usersWithActiveStrikes ?? users.filter((u) => u.warningStrikes.some((s) => s.isActive)).length;
-  const totalWalletSum = stats?.totalWalletBalancesToman ?? users.reduce((acc, u) => acc + (u.walletBalanceToman || 0), 0);
+    stats?.usersWithActiveStrikes ?? users.filter((u) => (u.warningStrikes ?? []).some((s) => s.isActive)).length;
+  const totalWalletSum = stats?.totalWalletBalancesToman ?? (stats as unknown as { totalWalletBalanceToman?: number } | null)?.totalWalletBalanceToman ?? users.reduce((acc, u) => acc + (u.walletBalanceToman || 0), 0);
 
   const getRoleBadgeClass = (role: UserRole) => {
     switch (role) {
@@ -491,11 +491,13 @@ export function AdminUsersManager() {
             اعمال سیاست ۳ اخطاره انضباطی
           </p>
         </div>
-        <div>
-          <button type="button" className={styles.btnResetSeed} onClick={handleResetSeed} title="بازنشانی داده‌های تستی">
-            <span>🔄 بازنشانی داده‌های نمونه</span>
-          </button>
-        </div>
+        {process.env.NODE_ENV === "development" && (
+          <div>
+            <button type="button" className={styles.btnResetSeed} onClick={handleResetSeed} title="بازنشانی داده‌های تستی">
+              <span>🔄 بازنشانی داده‌های نمونه</span>
+            </button>
+          </div>
+        )}
       </div>
 
       {/* 2. KPI Summary Cards */}
@@ -598,7 +600,7 @@ export function AdminUsersManager() {
             {
               key: "has_strikes",
               label: "دارای اخطار انضباطی",
-              count: users.filter((u) => u.warningStrikes.some((s) => s.isActive)).length,
+              count: users.filter((u) => (u.warningStrikes ?? []).some((s) => s.isActive)).length,
             },
             {
               key: "premium",
@@ -643,7 +645,7 @@ export function AdminUsersManager() {
                 </tr>
               ) : (
                 filteredUsers.map((u) => {
-                  const activeStrikes = u.warningStrikes.filter((s) => s.isActive).length;
+                  const activeStrikes = (u.warningStrikes ?? []).filter((s) => s.isActive).length;
                   return (
                     <tr key={u.id} className={styles.tableRow}>
                       {/* User Cell */}

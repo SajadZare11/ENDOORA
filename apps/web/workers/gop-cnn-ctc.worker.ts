@@ -1,8 +1,9 @@
 // apps/web/workers/gop-cnn-ctc.worker.ts
 import * as ort from 'onnxruntime-web';
 
-// Configure ONNX Runtime Web WASM paths via CDN
-ort.env.wasm.wasmPaths = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.21.0/dist/';
+// Configure self-hosted ONNX Runtime Web WASM paths (Net Melli compliant, zero external CDN)
+const MEDIA_CDN_BASE = (process.env.NEXT_PUBLIC_MEDIA_CDN_URL || "").trim().replace(/\/+$/, "");
+ort.env.wasm.wasmPaths = MEDIA_CDN_BASE ? `${MEDIA_CDN_BASE}/wasm/ort/` : "/wasm/ort/";
 if (typeof navigator !== 'undefined') {
   ort.env.wasm.numThreads = navigator.hardwareConcurrency
     ? Math.min(4, navigator.hardwareConcurrency)

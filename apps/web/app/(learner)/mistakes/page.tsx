@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Button, Input } from "@endoora/ui";
+import { endooraWithCsrf } from "@/lib/endoora-api";
 import { useLearnerHome } from "../../../components/learner/LearnerShell";
 import { LeitnerShelf } from "../../../components/learner/leitner";
 import styles from "./mistakes.module.css";
@@ -212,7 +213,7 @@ export default function MistakesPage() {
 
   async function handleDisputeSubmit(patternId: number | string) {
     try {
-      await fetch(`/api/mistakes/patterns/${patternId}/dispute/`, {
+      await endooraWithCsrf(`/api/mistakes/patterns/${patternId}/dispute/`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ reason: disputeReason }),
@@ -234,7 +235,7 @@ export default function MistakesPage() {
 
   async function handleResolve(patternId: number | string) {
     try {
-      await fetch(`/api/mistakes/patterns/${patternId}/resolve/`, {
+      await endooraWithCsrf(`/api/mistakes/patterns/${patternId}/resolve/`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
       });

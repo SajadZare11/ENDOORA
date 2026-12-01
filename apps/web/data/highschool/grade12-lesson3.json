@@ -218,8 +218,7 @@
           "speaker": "Emad",
           "speakerAvatar": "👦",
           "enText": "Daddy, look at those big fans on the mountains!",
-          "faText": "بابا، به آن پنکه‌های بزرگ روی کوه‌ها نگاه کن!",
-          "audioUrl": "/audio/highschool/grade12/lesson3/conversation_line1.mp3"
+          "faText": "بابا، به آن پنکه‌های بزرگ روی کوه‌ها نگاه کن!"
         },
         {
           "id": "dl12-3-2",
@@ -227,8 +226,7 @@
           "speaker": "Father",
           "speakerAvatar": "👨",
           "enText": "They are actually wind turbines, Emad.",
-          "faText": "آنها در واقع توربین‌های بادی هستند، عماد.",
-          "audioUrl": "/audio/highschool/grade12/lesson3/conversation_line2.mp3"
+          "faText": "آنها در واقع توربین‌های بادی هستند، عماد."
         },
         {
           "id": "dl12-3-3",
@@ -236,8 +234,7 @@
           "speaker": "Emad",
           "speakerAvatar": "👦",
           "enText": "Wind turbines? What are they used for?",
-          "faText": "توربین‌های بادی؟ برای چه کاری استفاده می‌شوند؟",
-          "audioUrl": "/audio/highschool/grade12/lesson3/conversation_line3.mp3"
+          "faText": "توربین‌های بادی؟ برای چه کاری استفاده می‌شوند؟"
         },
         {
           "id": "dl12-3-4",
@@ -245,8 +242,7 @@
           "speaker": "Father",
           "speakerAvatar": "👨",
           "enText": "Yes, wind turbines are used to produce electricity from wind power.",
-          "faText": "بله، توربین‌های بادی برای تولید برق از انرژی باد به کار می‌روند.",
-          "audioUrl": "/audio/highschool/grade12/lesson3/conversation_line4.mp3"
+          "faText": "بله، توربین‌های بادی برای تولید برق از انرژی باد به کار می‌روند."
         },
         {
           "id": "dl12-3-5",
@@ -254,8 +250,7 @@
           "speaker": "Emad",
           "speakerAvatar": "👦",
           "enText": "How might electricity be generated from wind?",
-          "faText": "چگونه ممکن است از باد الکتریسیته تولید شود؟",
-          "audioUrl": "/audio/highschool/grade12/lesson3/conversation_line5.mp3"
+          "faText": "چگونه ممکن است از باد الکتریسیته تولید شود؟"
         },
         {
           "id": "dl12-3-6",
@@ -263,8 +258,7 @@
           "speaker": "Father",
           "speakerAvatar": "👨",
           "enText": "Well, a wind turbine works the opposite of a fan. Instead of using electricity, it uses wind to make electricity.",
-          "faText": "خُب، توربین بادی برعکس پنکه کار می‌کند. به جای مصرف برق، از باد برای ساخت برق استفاده می‌کند.",
-          "audioUrl": "/audio/highschool/grade12/lesson3/conversation_line6.mp3"
+          "faText": "خُب، توربین بادی برعکس پنکه کار می‌کند. به جای مصرف برق، از باد برای ساخت برق استفاده می‌کند."
         },
         {
           "id": "dl12-3-7",
@@ -272,8 +266,7 @@
           "speaker": "Emad",
           "speakerAvatar": "👦",
           "enText": "These wind turbines remind me of what I read about using wind power in Yazd's buildings.",
-          "faText": "این توربین‌های بادی مرا به یاد مطالبی می‌اندازد که درباره کاربرد انرژی باد در ساختمان‌های یزد خوانده بودم.",
-          "audioUrl": "/audio/highschool/grade12/lesson3/conversation_line7.mp3"
+          "faText": "این توربین‌های بادی مرا به یاد مطالبی می‌اندازد که درباره کاربرد انرژی باد در ساختمان‌های یزد خوانده بودم."
         },
         {
           "id": "dl12-3-8",
@@ -281,8 +274,7 @@
           "speaker": "Father",
           "speakerAvatar": "👨",
           "enText": "You mean historical wind towers?",
-          "faText": "منظورت بادگیرهای تاریخی است؟",
-          "audioUrl": "/audio/highschool/grade12/lesson3/conversation_line8.mp3"
+          "faText": "منظورت بادگیرهای تاریخی است؟"
         },
         {
           "id": "dl12-3-9",
@@ -290,8 +282,7 @@
           "speaker": "Emad",
           "speakerAvatar": "👦",
           "enText": "Yes! They are natural cooling systems used instead of electrical air conditioners. That's clean energy, isn't it?",
-          "faText": "بله! آنها سیستم‌های خنک‌کننده طبیعی هستند که به جای کولرهای برقی استفاده می‌شوند. آن هم انرژی پاک است، نه؟",
-          "audioUrl": "/audio/highschool/grade12/lesson3/conversation_line9.mp3"
+          "faText": "بله! آنها سیستم‌های خنک‌کننده طبیعی هستند که به جای کولرهای برقی استفاده می‌شوند. آن هم انرژی پاک است، نه؟"
         },
         {
           "id": "dl12-3-10",
@@ -299,8 +290,7 @@
           "speaker": "Father",
           "speakerAvatar": "👨",
           "enText": "Yes, it is! An excellent type of clean renewable energy.",
-          "faText": "بله، دقیقاً! یک نمونه عالی از انرژی پاک و تجدیدپذیر.",
-          "audioUrl": "/audio/highschool/grade12/lesson3/conversation_line10.mp3"
+          "faText": "بله، دقیقاً! یک نمونه عالی از انرژی پاک و تجدیدپذیر."
         }
       ]
     },
@@ -722,7 +712,7 @@
         {
           "id": "lc12-3-1",
           "title": "Trying New Sauce at Restaurant (چشیدن سس در رستوران)",
-          "audioUrl": "/audio/highschool/grade12/lesson3/listening_dialogue1.mp3",
+          "audioUrl": "/audio/highschool/grade12/dey-1402.mp3",
           "scriptEn": "Hamid: Had Rasool tried that delicious tomato sauce before going to the Italian restaurant?\nFarhad: No, he hadn't. He told me that he had never tasted such a spicy sauce before yesterday!\nHamid: Did he go to the restaurant alone?\nFarhad: No, after he had finished work, he went there with his colleagues.",
           "scriptFa": "حمید: آیا رسول قبل از رفتن به رستوران ایتالیایی آن سس گوجه لذیذ را چشیده بود؟\nفرهاد: خیر، نچشیده بود. او به من گفت قبل از دیروز هرگز چنین سس تندی را نچشیده بود!\nحمید: آیا تنهایی به رستوران رفت؟\nفرهاد: خیر، بعد از اینکه کارش را تمام کرده بود با همکارانش به آنجا رفت.",
           "comprehensionQuestion": {
@@ -739,7 +729,7 @@
         {
           "id": "lc12-3-2",
           "title": "Visiting the National Museum (بازدید از موزه ملی)",
-          "audioUrl": "/audio/highschool/grade12/lesson3/listening_dialogue2.mp3",
+          "audioUrl": "/audio/highschool/grade12/dey-1402.mp3",
           "scriptEn": "Maryam: When had Samira and her friends gone to the historical museum?\nShiva: They had visited the museum early in the morning before their guests arrived.\nMaryam: When did their guests leave their home?\nShiva: Their guests left around 9 p.m. after they had had dinner together.",
           "scriptFa": "مریم: سمیرا و دوستانش چه زمانی به موزه تاریخی رفته بودند؟\nشیوا: آنها صبح زود قبل از رسیدن مهمانانشان از موزه بازدید کرده بودند.\nمریم: مهمانانشان چه ساعتی منزل آنها را ترک کردند؟\nشیوا: مهمانانشان حدود ساعت ۹ شب پس از اینکه شام خورده بودند رفتند.",
           "comprehensionQuestion": {

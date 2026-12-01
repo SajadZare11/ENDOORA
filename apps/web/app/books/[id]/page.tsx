@@ -10,6 +10,7 @@ import {
   type BookChapter,
   type BookPage,
 } from "../../../data/bookContents";
+import { scopedLocalStorage } from "../../../lib/client-storage";
 import styles from "./reader.module.css";
 
 type ReadingTheme = "sepia" | "dark" | "light" | "sage";
@@ -114,8 +115,8 @@ export default function BookReaderPage() {
 
           // Restore bookmark chapter and page
           try {
-            const savedChapter = localStorage.getItem(`endoora_reader_pos_${bookId}`);
-            const savedPage = localStorage.getItem(`endoora_reader_page_${bookId}`);
+            const savedChapter = scopedLocalStorage.getItem(`endoora_reader_pos_${bookId}`);
+            const savedPage = scopedLocalStorage.getItem(`endoora_reader_page_${bookId}`);
             const pageNum = savedPage ? parseInt(savedPage, 10) : 0;
 
             if (savedChapter && savedChapter !== "overview" && data.chapters.some((ch) => ch.id === savedChapter)) {
@@ -250,8 +251,8 @@ export default function BookReaderPage() {
   // Save bookmark helper
   const saveBookmark = useCallback((chId: string, pageIdx: number) => {
     try {
-      localStorage.setItem(`endoora_reader_pos_${bookId}`, chId);
-      localStorage.setItem(`endoora_reader_page_${bookId}`, String(pageIdx));
+      scopedLocalStorage.setItem(`endoora_reader_pos_${bookId}`, chId);
+      scopedLocalStorage.setItem(`endoora_reader_page_${bookId}`, String(pageIdx));
     } catch {}
   }, [bookId]);
 
@@ -1072,17 +1073,13 @@ export default function BookReaderPage() {
                           >
                             <span>📋 کپی</span>
                           </button>
-                          <a
-                            href={`https://translate.google.com/?sl=en&tl=fa&text=${encodeURIComponent(
-                              selectedWord
-                            )}&op=translate`}
-                            target="_blank"
-                            rel="noopener noreferrer"
+                          <Link
+                            href={`/vocabulary?q=${encodeURIComponent(selectedWord)}`}
                             className={styles.popoverActionBtn}
-                            title="ترجمه در گوگل ترنسلیت"
+                            title="جستجو در واژه‌نامه و فلش‌کارت‌های داخلی"
                           >
-                            <span>🌐 ترجمه</span>
-                          </a>
+                            <span>📖 واژه‌نامه</span>
+                          </Link>
                         </div>
                       </div>
                     )}

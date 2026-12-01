@@ -1,3 +1,5 @@
+import { endooraApi } from "./endoora-api";
+
 export interface AdminDashboardStats {
   users: {
     total: number;
@@ -247,18 +249,7 @@ export function recordAuditLog(event: Omit<AuditEventRecord, "id" | "occurred_at
 }
 
 export async function fetchAdminStats(signal?: AbortSignal): Promise<AdminDashboardStats> {
-  try {
-    const res = await fetch("/api/admin-ops/stats/", {
-      signal,
-      credentials: "include",
-    });
-    if (res.ok) {
-      return await res.json();
-    }
-  } catch {
-    // fallback
-  }
-  return MOCK_ADMIN_STATS;
+  return endooraApi<AdminDashboardStats>("/admin-ops/stats/", { signal });
 }
 
 export async function fetchAdminFeatureFlags(
@@ -267,30 +258,11 @@ export async function fetchAdminFeatureFlags(
 ): Promise<{ count: number; results: FeatureFlagRecord[] }> {
   const query = new URLSearchParams();
   if (search) query.set("q", search);
-
-  try {
-    const res = await fetch(`/api/admin-ops/flags/?${query.toString()}`, {
-      signal,
-      credentials: "include",
-    });
-    if (res.ok) {
-      return await res.json();
-    }
-  } catch {
-    // fallback
-  }
-
-  let list = [...MOCK_FEATURE_FLAGS];
-  if (search) {
-    const s = search.toLowerCase();
-    list = list.filter(
-      (f) =>
-        f.key.toLowerCase().includes(s) ||
-        f.owner.toLowerCase().includes(s) ||
-        f.rationale.toLowerCase().includes(s)
-    );
-  }
-  return { count: list.length, results: list };
+  const qs = query.toString();
+  return endooraApi<{ count: number; results: FeatureFlagRecord[] }>(
+    `/admin-ops/flags/${qs ? `?${qs}` : ""}`,
+    { signal }
+  );
 }
 
 export async function toggleAdminFeatureFlag(
@@ -302,25 +274,13 @@ export async function toggleAdminFeatureFlag(
     reason: string;
   }
 ): Promise<{ flag: FeatureFlagRecord; detail: string }> {
-  const res = await fetch(`/api/admin-ops/flags/${key}/toggle/`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    credentials: "include",
-    body: JSON.stringify(data),
-  });
-
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    const msg =
-      err.detail ||
-      Object.entries(err)
-        .map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(", ") : v}`)
-        .join(" | ") ||
-      `HTTP ${res.status}`;
-    throw new Error(msg);
-  }
-
-  return res.json();
+  return endooraApi<{ flag: FeatureFlagRecord; detail: string }>(
+    `/admin-ops/flags/${encodeURIComponent(key)}/toggle/`,
+    {
+      method: "POST",
+      json: data,
+    }
+  );
 }
 
 export async function fetchAdminAuditLogs(
@@ -337,34 +297,10 @@ export async function fetchAdminAuditLogs(
   if (params?.action && params.action !== "all") query.set("action", params.action);
   if (params?.search) query.set("search", params.search);
   if (params?.limit) query.set("limit", String(params.limit));
+  const qs = query.toString();
 
-  try {
-    const res = await fetch(`/api/admin-ops/audit/?${query.toString()}`, {
-      signal,
-      credentials: "include",
-    });
-    if (res.ok) {
-      return await res.json();
-    }
-  } catch {
-    // fallback
-  }
-
-  let list = [...MOCK_AUDIT_LOGS];
-  if (params?.target_app && params.target_app !== "all") {
-    list = list.filter((a) => a.target_app === params.target_app);
-  }
-  if (params?.action && params.action !== "all") {
-    list = list.filter((a) => a.action === params.action);
-  }
-  if (params?.search) {
-    const s = params.search.toLowerCase();
-    list = list.filter(
-      (a) =>
-        a.reason.toLowerCase().includes(s) ||
-        a.target_pk.toLowerCase().includes(s) ||
-        a.actor_email.toLowerCase().includes(s)
-    );
-  }
-  return { count: list.length, results: list };
+  return endooraApi<{ count: number; results: AuditEventRecord[] }>(
+    `/admin-ops/audit/${qs ? `?${qs}` : ""}`,
+    { signal }
+  );
 }

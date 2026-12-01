@@ -19,35 +19,50 @@ export async function GET(request: NextRequest) {
   // Sanitize text and truncate if abnormally long
   const text = rawText.trim().slice(0, 300);
 
-  // Determine target language accent
   const tl = lang.toLowerCase().startsWith("en-gb") || lang.toLowerCase().includes("uk") ? "en-GB" : "en-US";
+  const domesticTtsBase = (process.env.ENDOORA_TTS_SERVICE_URL || "").trim().replace(/\/+$/, "");
+
+  if (!domesticTtsBase) {
+    return NextResponse.json(
+      {
+        error: "Server-side TTS microservice is not configured; use browser Web Speech API fallback.",
+        fallback: "web_speech",
+        lang: tl,
+      },
+      {
+        status: 501,
+        headers: {
+          "Cache-Control": "no-store",
+        },
+      },
+    );
+  }
 
   try {
-    const ttsUrl = `https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(text)}&tl=${tl}&client=tw-ob`;
-
+    const ttsUrl = `${domesticTtsBase}/synthesize?text=${encodeURIComponent(text)}&lang=${encodeURIComponent(tl)}`;
     const response = await fetch(ttsUrl, {
       headers: {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-        Referer: "https://translate.google.com/",
+        Accept: "audio/mpeg, audio/wav, */*",
       },
-      next: { revalidate: 86400 }, // Cache audio for 24h
+      signal: AbortSignal.timeout(6000),
     });
 
     if (!response.ok) {
-      return new NextResponse(`TTS upstream error: ${response.statusText}`, { status: response.status });
+      return new NextResponse(`Domestic TTS upstream error: ${response.statusText}`, { status: response.status });
     }
 
     const audioBuffer = await response.arrayBuffer();
+    const contentType = response.headers.get("content-type") || "audio/mpeg";
 
     return new NextResponse(audioBuffer, {
       status: 200,
       headers: {
-        "Content-Type": "audio/mpeg",
-        "Cache-Control": "public, max-age=604800, immutable", // Cache in browser for 7 days
+        "Content-Type": contentType,
+        "Cache-Control": "public, max-age=604800, immutable",
       },
     });
   } catch (error) {
-    console.error("Audio synthesis proxy error:", error);
-    return new NextResponse("Failed to synthesize audio", { status: 500 });
+    console.error("Domestic TTS synthesis error:", error);
+    return new NextResponse("Failed to synthesize audio from domestic TTS service", { status: 502 });
   }
 }

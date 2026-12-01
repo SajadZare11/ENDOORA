@@ -54,18 +54,17 @@ function getVideoStorageBases(): string[] {
 }
 
 /**
- * Resolves domestic CDN, object storage, or failsafe cloud release URL.
+ * Resolves configured domestic S3 / Object Storage CDN URL (ArvanCloud, Parspack, private S3).
  */
 function getVideoDeliveryUrl(
   isAef: boolean,
   rawLevel: string,
   fileName: string
-): string {
+): string | null {
   const cleanLevel = rawLevel.toLowerCase().replace("+", "_plus").replace("-", "_");
   const releaseTag = isAef ? `media-aef-${cleanLevel}` : `media-so-${cleanLevel}`;
   const assetName = fileName.replace(/[\s'&]+/g, ".");
 
-  // Configured domestic CDN / Object storage (ArvanCloud, Parspack, private S3)
   const cdnBase =
     process.env.ENDOORA_MEDIA_CDN_URL ||
     process.env.VIDEO_CDN_URL ||
@@ -76,9 +75,7 @@ function getVideoDeliveryUrl(
     return `${trimmed}/${releaseTag}/${encodeURIComponent(assetName)}`;
   }
 
-  // Failsafe GitHub Release CDN
-  const repoBase = process.env.NEXT_PUBLIC_VIDEO_REPO || "SajadZare11/ENDOORA";
-  return `https://github.com/${repoBase}/releases/download/${releaseTag}/${encodeURIComponent(assetName)}`;
+  return null;
 }
 
 /**
@@ -150,6 +147,9 @@ export async function HEAD(request: NextRequest) {
   }
 
   const fallbackUrl = getVideoDeliveryUrl(isAef, rawLevel, sanitizedFileName);
+  if (!fallbackUrl) {
+    return new NextResponse(null, { status: 404 });
+  }
   return NextResponse.redirect(fallbackUrl, 307);
 }
 
@@ -275,9 +275,19 @@ export async function GET(request: NextRequest) {
       }
     }
 
-    // Fallback to Domestic CDN / S3 / GitHub Release
+    // Fallback to configured Domestic CDN / S3
     const fallbackUrl = getVideoDeliveryUrl(isAef, rawLevel, sanitizedFileName);
-    return NextResponse.redirect(fallbackUrl, 307);
+    if (fallbackUrl) {
+      return NextResponse.redirect(fallbackUrl, 307);
+    }
+
+    return NextResponse.json(
+      {
+        error: "Video asset not found on local storage and ENDOORA_MEDIA_CDN_URL is not configured.",
+        file: sanitizedFileName,
+      },
+      { status: 404 },
+    );
   } catch (globalErr: unknown) {
     console.error("[VIDEO_STREAM_API] Global unhandled error:", globalErr);
     return new NextResponse(`Streaming error: ${errorMessage(globalErr) || globalErr}`, {

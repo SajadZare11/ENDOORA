@@ -16,7 +16,6 @@ import {
   STORAGE_KEY_PROGRESS,
   SKILL_TITLES_FA,
   SKILL_TITLES_EN,
-  getTamrin20GitHubPageUrl,
   getTamrin20TrackId,
 } from "@/lib/tamrin20-data";
 import { Tamrin20QuestionCard } from "./Tamrin20QuestionCard";
@@ -277,17 +276,14 @@ export const Tamrin20Player: React.FC<Tamrin20PlayerProps> = ({
                     سوالات {section.questions[0]?.globalIndex} تا {section.questions[section.questions.length - 1]?.globalIndex}
                   </span>
                   {section.audioUrl && (
-                    <a
-                      href={getTamrin20GitHubPageUrl(section.audioUrl) ?? "https://sajadzare11.github.io/vision3-listening/"}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                    <span
                       className={styles.listeningSourceBadge}
-                      title="پخش آنلاین و دانلود در سامانه شنیداری گیت‌هاب"
-                      aria-label="پخش آنلاین در سامانه شنیداری گیت‌هاب"
+                      title="پخش مستقیم فایل صوتی رسمی امتحان نهایی از سرور داخلی"
+                      aria-label="فایل صوتی رسمی امتحان نهایی روی سرور داخلی"
                     >
-                      <span>🌐</span>
-                      <span>منبع صوت: گیت‌هاب {getTamrin20TrackId(section.audioUrl) ? `(${getTamrin20TrackId(section.audioUrl)})` : ""}</span>
-                    </a>
+                      <span>🔊</span>
+                      <span>فایل صوتی رسمی {getTamrin20TrackId(section.audioUrl) ? `(${getTamrin20TrackId(section.audioUrl)})` : ""}</span>
+                    </span>
                   )}
                 </div>
                 <p className={styles.listeningSectionDesc}>
