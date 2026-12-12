@@ -38,7 +38,7 @@ jobs:
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U endoora -d endoora"
+          --health-cmd "pg_isready -h 127.0.0.1 -U endoora -d endoora"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
@@ -101,3 +101,30 @@ jobs:
       - uses: actions/checkout@v7
       - name: Build and verify the release stack
         run: bash scripts/check-release-stack.sh
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: Check approved book links against the release image
+        run: node scripts/check-book-publication.mjs --image endoora-release-smoke-web
+      - uses: actions/setup-python@v7
+        with:
+          python-version-file: apps/api/.python-version
+      - name: Verify forms after a private restart
+        run: |
+          python -m pip install playwright==1.65.1
+          python -m playwright install --with-deps chromium
+          python scripts/check-custom-form-restart.py --api-image endoora-release-smoke-api --web-image endoora-release-smoke-web
+      - name: Verify bilingual placement and classroom feedback
+        run: python scripts/check-learning-journeys.py --api-image endoora-release-smoke-api --web-image endoora-release-smoke-web
+      - name: Verify timed exams, grading and shared-device privacy
+        run: python scripts/check-timed-exam.py --api-image endoora-release-smoke-api --web-image endoora-release-smoke-web
+      - name: Verify course completion and vocabulary review after a new sign-in
+        run: python scripts/check-course-recovery.py --api-image endoora-release-smoke-api --web-image endoora-release-smoke-web
+      - name: Rehearse account recovery and onboarding with captured email
+        run: python scripts/check-account-recovery.py --api-image endoora-release-smoke-api --web-image endoora-release-smoke-web
+      - name: Rehearse bilingual teacher onboarding and verification limits
+        run: python scripts/check-teacher-onboarding.py --api-image endoora-release-smoke-api --web-image endoora-release-smoke-web
+      - name: Verify IELTS writing and speaking transcript draft recovery
+        run: python scripts/check-ielts-draft-recovery.py --api-image endoora-release-smoke-api --web-image endoora-release-smoke-web
+      - name: Verify four-section IELTS mock, staff scoring and recording restore
+        run: python -u scripts/check-full-mock.py --api-image endoora-release-smoke-api --web-image endoora-release-smoke-web

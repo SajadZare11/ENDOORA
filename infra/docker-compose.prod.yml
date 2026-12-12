@@ -10,7 +10,7 @@ services:
     volumes:
       - endoora_prod_pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${ENDOORA_DB_USER:-endoora} -d ${ENDOORA_DB_NAME:-endoora}"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U ${ENDOORA_DB_USER:-endoora} -d ${ENDOORA_DB_NAME:-endoora}"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -38,9 +38,20 @@ services:
       dockerfile: apps/api/Dockerfile
     container_name: endoora-prod-api
     restart: always
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import http.client; conn = http.client.HTTPConnection('127.0.0.1', 8000, timeout=4); conn.request('GET', '/api/health/', headers={'X-Forwarded-Proto': 'https'}); raise SystemExit(conn.getresponse().status != 200)"
+      interval: 15s
+      timeout: 5s
+      start_period: 30s
+      retries: 5
     environment:
       ENDOORA_ENV: production
       ENDOORA_PUBLIC_ORIGIN: ${ENDOORA_PUBLIC_ORIGIN:-https://endoora.ir}
+      ENDOORA_FORM_TEST_WEBHOOK_URL: ${ENDOORA_FORM_TEST_WEBHOOK_URL:-}
       ENDOORA_TERMS_VERSION: ${ENDOORA_TERMS_VERSION:-2026-11-27-v1}
       ENDOORA_PRIVACY_VERSION: ${ENDOORA_PRIVACY_VERSION:-2026-11-27-v1}
       ENDOORA_APPROVED_POLICY_VERSIONS: ${ENDOORA_APPROVED_POLICY_VERSIONS:-2026-11-27-v1,2026-11-27-v1}
@@ -80,6 +91,7 @@ services:
       ZARINPAL_SANDBOX: ${ZARINPAL_SANDBOX:-0}
       ENDOORA_MEDIA_CDN_URL: ${ENDOORA_MEDIA_CDN_URL:-}
       ENDOORA_ADMIN_MASTER_PIN: ${ENDOORA_ADMIN_MASTER_PIN:-}
+      ENDOORA_BACKUP_STORAGE_PATH: /app/vault/backups
       ENDOORA_STATIC_ROOT: /app/staticfiles
       ENDOORA_MEDIA_ROOT: /app/media
     volumes:
@@ -102,6 +114,13 @@ services:
     restart: always
     command: ["python", "manage.py", "run_maintenance_worker", "--interval", "3600", "--backup-interval", "86400"]
     environment:
+      RESTIC_REPOSITORY: ${RESTIC_REPOSITORY:-}
+      ENDOORA_BACKUP_STORAGE_PATH: /app/vault/backups
+      RESTIC_PASSWORD: ${RESTIC_PASSWORD:-}
+      RESTIC_PASSWORD_FILE: ${RESTIC_PASSWORD_FILE:-}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+      AWS_SESSION_TOKEN: ${AWS_SESSION_TOKEN:-}
       ENDOORA_ENV: production
       DJANGO_SETTINGS_MODULE: endoora_api.settings.production
       ENDOORA_DEBUG: "0"
@@ -136,6 +155,16 @@ services:
         NEXT_PUBLIC_LIVEKIT_URL: ${NEXT_PUBLIC_LIVEKIT_URL:-${LIVEKIT_URL:-}}
     container_name: endoora-prod-web
     restart: always
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/api/health', {redirect: 'error'}).then(async response => process.exit(response.ok && (await response.json()).service === 'endoora-web' ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 15s
+      timeout: 5s
+      start_period: 30s
+      retries: 5
     environment:
       NODE_ENV: production
       ENDOORA_PUBLIC_URL: https://endoora.ir
@@ -165,8 +194,10 @@ services:
       - endoora_prod_static:/var/www/endoora/static:ro
       - endoora_prod_media:/var/www/endoora/media:ro
     depends_on:
-      - web
-      - api
+      web:
+        condition: service_healthy
+      api:
+        condition: service_healthy
     networks:
       - endoora-internal
 
