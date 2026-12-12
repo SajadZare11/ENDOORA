@@ -76,11 +76,12 @@ export default function BookingsWorkspacePage() {
   const handleOpenReschedule = (booking: SessionBooking) => {
     setActionError(null);
     setRescheduleModalId(booking.id);
-    // Suggest current start or +1 day
+    // datetime-local expects the browser's local wall-clock time.
     try {
       const current = new Date(booking.scheduled_start);
       current.setDate(current.getDate() + 1);
-      setNewStartTime(current.toISOString().slice(0, 16));
+      const localTime = new Date(current.getTime() - current.getTimezoneOffset() * 60_000);
+      setNewStartTime(localTime.toISOString().slice(0, 16));
     } catch {
       setNewStartTime("");
     }

@@ -1,4 +1,5 @@
 "use client";
+import { useJourneyLocale } from "@/lib/journey-locale";
 
 import { Button } from "@endoora/ui";
 import Link from "next/link";
@@ -104,8 +105,10 @@ const t = {
     prev: "سوال قبلی",
     submit: "ثبت نهایی و صدور کارنامه",
     submitting: "در حال ثبت نهایی و تحلیل نتایج...",
-    savedStatus: "پاسخ‌ها به صورت خودکار با مهر زمانی سرور ذخیره می‌شوند.",
-    savedStatusShort: "ذخیره زنده",
+    savingAnswer: "در حال ذخیره…",
+    saveFailed: "ذخیره ناموفق",
+    savedStatusShort: "پاسخ ذخیره شد",
+    waitingForAnswer: "در انتظار پاسخ",
     offlineWarning: "اتصال اینترنت قطع است. آخرین پاسخ تأییدشده حفظ می‌شود؛ نگران از دست رفتن اطلاعات نباشید.",
     expiredAlert: "نشست آزمون شما منقضی شده است. برای حفظ اعتبار آموزشی، لطفا یک نشست جدید شروع کنید.",
     startNewSession: "شروع نشست جدید",
@@ -157,10 +160,12 @@ const t = {
     writing: "Writing",
     next: "Next question",
     prev: "Previous question",
-    submit: "Submit and Generate Certificate",
+    submit: "Submit and Generate Report",
     submitting: "Submitting and evaluating results...",
-    savedStatus: "Answers are saved automatically with server timestamps.",
-    savedStatusShort: "Live Autosave",
+    savingAnswer: "Saving…",
+    saveFailed: "Save failed",
+    savedStatusShort: "Answer saved",
+    waitingForAnswer: "Awaiting response",
     offlineWarning: "You are currently offline. Your last confirmed answers are preserved.",
     expiredAlert: "Your placement session has expired. Please start a new session to ensure accurate evaluation.",
     startNewSession: "Start new session",
@@ -181,7 +186,7 @@ const t = {
     skill6: "Writing · 5 Items (10 min) Text Analysis",
     authChecking: "Checking account status...",
     authedNoticeTitle: "Learner Account Connected",
-    authedNoticeDesc: "Your responses are securely autosaved to your profile, and your comprehensive diagnostic report will be accessible in your dashboard.",
+    authedNoticeDesc: "Choices save when you select them. Confirm each speaking and writing response to save it to your profile.",
     startTestBtn: "Start Adaptive Placement Test (50 Items)",
     unauthedTitle: "Sign in or register to save your results to your profile",
     unauthedDesc: "This comprehensive test estimates your 0-100 Endoora Placement Index. To save your results and personalized roadmap in your profile, please sign in or create an account.",
@@ -216,8 +221,9 @@ function formatTimer(seconds: number): string {
   return `${m < 10 ? "0" : ""}${m}:${s < 10 ? "0" : ""}${s}`;
 }
 
-export function PlacementRunner({ initialLocale = "fa" }: { initialLocale?: Locale }) {
-  const [locale, setLocale] = useState<Locale>(initialLocale);
+export function PlacementRunner() {
+  const { locale } = useJourneyLocale();
+  const [responseDraft, setResponseDraft] = useState<{ item: string; value: string } | null>(null);
   const [allQuestionsPool, setAllQuestionsPool] = useState<AdaptiveItem[]>(DEFAULT_ITEMS_BANK);
   const [activeQuestions, setActiveQuestions] = useState<AdaptiveItem[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -248,6 +254,9 @@ export function PlacementRunner({ initialLocale = "fa" }: { initialLocale?: Loca
   const currentSection = SECTIONS_ORDER[currentSectionIndex] || "grammar";
   const question: AdaptiveItem = activeQuestions[currentIndex] || DEFAULT_ITEMS_BANK[0];
   const selectedOption = answers[question.id] || "";
+  const answerConfirmed = Boolean(selectedOption) &&
+    (responseDraft?.item !== question.id || responseDraft.value.trim() === selectedOption);
+  const answerStatus = answerConfirmed ? copy.savedStatusShort : copy.waitingForAnswer;
 
   const sectionQuota = SECTION_ITEM_QUOTAS[currentSection] || 5;
   const currentSectionQuestions = activeQuestions.filter((q) => q.section === currentSection);
@@ -341,7 +350,9 @@ export function PlacementRunner({ initialLocale = "fa" }: { initialLocale?: Loca
             }
           } catch { /* A new guest session can start when browser storage is unavailable. */ }
           setHasStarted(immediate);
-        } else setError("دریافت نشست انجام نشد. صفحه را دوباره بارگیری کنید.");
+        } else setError(document.documentElement.lang === "en"
+          ? "Your assessment could not be loaded. Reload the page to try again."
+          : "دریافت نشست انجام نشد. صفحه را دوباره بارگیری کنید.");
       }
     }
     void initSession();
@@ -399,7 +410,7 @@ export function PlacementRunner({ initialLocale = "fa" }: { initialLocale?: Loca
   },[authState.kind,hasStarted,activeQuestions,answers,currentIndex,isSubmitted,sectionTimeRemaining]);
 
   async function saveAnswer(key: string, value: string) {
-    if (working.current || isExpired || isSubmitted || authState.kind === "checking") return;
+    if (working.current || isExpired || isSubmitted || authState.kind === "checking") return false;
     working.current = true; setSaving(true); setError("");
     try {
       if(authState.kind === "authenticated") {
@@ -422,10 +433,12 @@ export function PlacementRunner({ initialLocale = "fa" }: { initialLocale?: Loca
       }
       const next = {...answers,[question.id]:value};
       setAnswers(next); setAdaptiveState(evaluate(activeQuestions,next,session ? grades.current : undefined));
+      return true;
     } catch (error) {
       if (error instanceof EndooraApiError && error.status === 400 &&
           (error.data as {code?: string})?.code === "session_inactive") setIsExpired(true);
-      else setError("پاسخ ذخیره نشد. دوباره تلاش کنید.");
+      else setError(locale === "fa" ? "پاسخ ذخیره نشد. دوباره تلاش کنید." : "Your answer could not be saved. Try again.");
+      return false;
     }
     finally {working.current = false; setSaving(false);}
   }
@@ -435,11 +448,20 @@ export function PlacementRunner({ initialLocale = "fa" }: { initialLocale?: Loca
 
   async function advanceSection(section: SectionType) {
     if (authState.kind !== "authenticated") return true;
+    if (working.current) return false;
+    working.current = true;
+    setSaving(true);
     try {
       if (!session) throw new Error("session unavailable");
       await endooraApi("/placement/sessions/"+session.id+"/advance/", {method:"POST",json:{section}});
       setError(""); return true;
-    } catch {setError("بخش آزمون تغییر نکرد. دوباره تلاش کنید."); return false;}
+    } catch {
+      setError(locale === "fa" ? "بخش آزمون تغییر نکرد. دوباره تلاش کنید." : "The next section could not be opened. Try again.");
+      return false;
+    } finally {
+      working.current = false;
+      setSaving(false);
+    }
   }
 
   // Automatic Section Advance on Timer Timeout (autoAdvance / handleTimeout)
@@ -577,7 +599,9 @@ export function PlacementRunner({ initialLocale = "fa" }: { initialLocale?: Loca
         sessionStorage.removeItem("endoora_guest__placement_draft");
       }
       setIsSubmitted(true);
-    } catch {setError("ثبت نتیجه انجام نشد. دوباره تلاش کنید.");}
+    } catch {
+      setError(locale === "fa" ? "ثبت نتیجه انجام نشد. دوباره تلاش کنید." : "Your result could not be submitted. Try again.");
+    }
     finally {working.current = false; setIsSubmitting(false);}
   }
 
@@ -585,6 +609,7 @@ export function PlacementRunner({ initialLocale = "fa" }: { initialLocale?: Loca
 
   const totalEstimatedQuestions = TOTAL_ADMINISTERED_ITEMS;
   const isLastQuestion =
+    currentIndex === activeQuestions.length - 1 &&
     currentSectionIndex === SECTIONS_ORDER.length - 1 &&
     activeQuestions.filter((q) => q.section === currentSection).length >= (SECTION_ITEM_QUOTAS[currentSection] ?? 5);
 
@@ -836,9 +861,9 @@ export function PlacementRunner({ initialLocale = "fa" }: { initialLocale?: Loca
                 <span className={`${styles.timerBadge} ${sectionTimeRemaining < 120 ? styles.timerWarning : ""}`}>
                   ⏱️ {formatTimer(sectionTimeRemaining)}
                 </span>
-                <div className={styles.autosaveBadge}>
+                <div className={styles.autosaveBadge} role="status">
                   <span className={styles.autosaveDot} />
-                  {copy.savedStatusShort}
+                  {saving ? copy.savingAnswer : retryAnswer ? copy.saveFailed : answerStatus}
                 </div>
               </div>
             </div>
@@ -855,7 +880,7 @@ export function PlacementRunner({ initialLocale = "fa" }: { initialLocale?: Loca
 
             <div className={styles.singleColumnTest}>
               {/* Question Card with Window Chrome Header */}
-              <div className={styles.questionCard}>
+              <div className={styles.questionCard} data-question-id={question.id} aria-busy={saving}>
                 <div className={styles.cardChrome}>
                   <span />
                   <span />
@@ -904,7 +929,7 @@ export function PlacementRunner({ initialLocale = "fa" }: { initialLocale?: Loca
                     />
                   </div>
 
-                  {question.prompt_fa && (
+                  {locale === "fa" && question.prompt_fa && (
                     <div className={styles.persianPromptBox}>
                       <span aria-hidden="true">💡</span>
                       <span>{question.prompt_fa}</span>
@@ -979,7 +1004,10 @@ export function PlacementRunner({ initialLocale = "fa" }: { initialLocale?: Loca
                           minWordsExpected={question.min_words_expected || 10}
                           locale={locale}
                           initialSpokenText={answers[question.id] || ""}
+                          disabled={saving}
+                          onEditTranscript={(value) => setResponseDraft({ item: question.id, value })}
                           onConfirmAnswer={(payload) => {
+                            setResponseDraft({ item: question.id, value: payload.spoken_text });
                             if (payload.spoken_text) {
                               handleSaveSpokenAnswer(payload.spoken_text);
                             }
@@ -992,14 +1020,8 @@ export function PlacementRunner({ initialLocale = "fa" }: { initialLocale?: Loca
                           maxWordsExpected={question.max_words_expected || 100}
                           locale={locale}
                           initialText={answers[question.id] || ""}
-                          onConfirmAnswer={(payload) => {
-                            if (payload.written_text) {
-                              handleSaveWrittenAnswer(payload.written_text);
-                            }
-                          }}
-                          onChangeText={(newText) => {
-                            setAnswers((prev) => ({ ...prev, [question.id]: newText }));
-                          }}
+                          onConfirmAnswer={(payload) => handleSaveWrittenAnswer(payload.written_text)}
+                          onChangeText={(value) => setResponseDraft({ item: question.id, value })}
                         />
                       ) : (
                         <div className={styles.options}>
@@ -1037,7 +1059,7 @@ export function PlacementRunner({ initialLocale = "fa" }: { initialLocale?: Loca
                     </Button>
 
                     {!isLastQuestion ? (
-                      <Button type="button" className={styles.btnPrimary} onClick={handleNext} disabled={saving || retryAnswer || !selectedOption}>
+                      <Button type="button" className={styles.btnPrimary} onClick={handleNext} disabled={saving || retryAnswer || !answerConfirmed}>
                         {copy.next} <span aria-hidden="true">{locale === "fa" ? "←" : "→"}</span>
                       </Button>
                     ) : (
@@ -1045,7 +1067,7 @@ export function PlacementRunner({ initialLocale = "fa" }: { initialLocale?: Loca
                         type="button"
                         className={styles.btnPrimary}
                         onClick={handleSubmit}
-                        disabled={retryAnswer || isSubmitting || saving || !selectedOption}
+                        disabled={retryAnswer || isSubmitting || saving || !answerConfirmed}
                       >
                         {isSubmitting ? copy.submitting : copy.submit}
                       </Button>

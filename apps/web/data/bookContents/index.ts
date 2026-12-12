@@ -1,6 +1,6 @@
 import { resolveMediaUrl } from "../../lib/media-cdn.ts";
 
-import { DOWNLOAD_ITEMS, type DownloadItem } from "../downloads";
+import { DOWNLOAD_ITEMS, type DownloadItem } from "../downloads/index.ts";
 
 export interface BookVocabularyItem {
   term: string;

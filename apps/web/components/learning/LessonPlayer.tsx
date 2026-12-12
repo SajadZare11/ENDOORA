@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
+import { endooraApi } from "@/lib/endoora-api";
 import Link from "next/link";
 import { Button, BdiEn } from "@endoora/ui";
 import type { LessonData, QuizQuestion } from "@endoora/contracts";
@@ -10,15 +11,26 @@ import styles from "./lesson-player.module.css";
 
 export interface LessonPlayerProps {
   lesson: LessonData;
+  locale?: "fa" | "en";
   courseSlug?: string;
   courseTitleFa?: string;
+  courseTitleEn?: string;
+  savedProgress?: { is_completed: boolean; quiz_score: number | null };
 }
 
 type TabKey = "vocabulary" | "grammar" | "reading" | "quiz" | "summary";
 
-export function LessonPlayer({ lesson, courseSlug, courseTitleFa }: LessonPlayerProps) {
-  const { isFa, t, dir } = useLocale();
-  const [activeTab, setActiveTab] = useState<TabKey>("vocabulary");
+export function LessonPlayer({ locale, lesson, courseSlug, courseTitleFa, courseTitleEn, savedProgress }: LessonPlayerProps) {
+  const context = useLocale();
+  const isFa = locale ? locale === "fa" : context.isFa;
+  const dir = isFa ? "rtl" : "ltr";
+  const [activeTab, setActiveTab] = useState<TabKey>(lesson.vocabulary.length ? "vocabulary" : "grammar");
+  const [progress, setProgress] = useState(savedProgress);
+  const [saving, setSaving] = useState(false);
+  const [saveFailed, setSaveFailed] = useState(false);
+  const [awarded, setAwarded] = useState(0);
+  const pending = useRef(false);
+  const confirmed = useRef(false);
 
   // Reading Interactive Token state
   const [selectedToken, setSelectedToken] = useState<{ sentenceId: string; word: string; fa: string } | null>(null);
@@ -74,6 +86,9 @@ export function LessonPlayer({ lesson, courseSlug, courseTitleFa }: LessonPlayer
   };
 
   const resetQuiz = () => {
+    confirmed.current = false;
+    setSaveFailed(false);
+    setAwarded(0);
     setQuizAnswers({});
     setBlankInputs({});
     setHintsVisible({});
@@ -84,20 +99,47 @@ export function LessonPlayer({ lesson, courseSlug, courseTitleFa }: LessonPlayer
   const totalQuestions = lesson.quiz.length;
   const answeredCount = Object.keys(quizAnswers).length;
   const correctCount = Object.values(quizAnswers).filter((a) => a.isCorrect).length;
-  const earnedXp = correctCount * 25;
-  const isQuizFinished = totalQuestions > 0 && answeredCount >= totalQuestions;
+  const isQuizFinished = answeredCount === totalQuestions;
+
+  async function finish() {
+    if (pending.current || !isQuizFinished) return;
+    if (savedProgress && courseSlug && !confirmed.current) {
+      pending.current = true;
+      setSaving(true);
+      setSaveFailed(false);
+      try {
+        const result = await endooraApi<{
+          lesson_id: string; is_completed: boolean; quiz_score: number | null; awarded_xp: number;
+        }>(`/courses/${encodeURIComponent(courseSlug)}/lessons/${lesson.id}/complete/`, {
+          method: "POST",
+          json: { answers: lesson.quiz.map(q => quizAnswers[q.id]?.selectedOption) },
+        });
+        if (!result.is_completed || result.lesson_id !== lesson.id) throw new Error("Missing completion receipt");
+        confirmed.current = true;
+        setProgress(result);
+        setAwarded(result.awarded_xp);
+      } catch {
+        setSaveFailed(true);
+        return;
+      } finally {
+        pending.current = false;
+        setSaving(false);
+      }
+    }
+    setActiveTab("summary");
+  }
 
   return (
     <div className={styles.container} dir={dir}>
       {/* Breadcrumbs */}
       <nav className={styles.breadcrumbs} aria-label={isFa ? "مسیر درس" : "Lesson breadcrumbs"}>
-        <Link href="/">{t("nav.home")}</Link>
+        <Link href={isFa ? "/" : "/en"}>{isFa ? "خانه" : "Home"}</Link>
         <span>/</span>
-        <Link href="/courses">{t("nav.courses")}</Link>
+        <Link href="/courses">{isFa ? "دوره‌ها" : "Courses"}</Link>
         {courseSlug && (
           <>
             <span>/</span>
-            <Link href={`/courses/${courseSlug}`}>{courseTitleFa || courseSlug}</Link>
+            <Link href={`/courses/${courseSlug}`}>{(isFa ? courseTitleFa : courseTitleEn) || courseSlug}</Link>
           </>
         )}
         <span>/</span>
@@ -111,34 +153,39 @@ export function LessonPlayer({ lesson, courseSlug, courseTitleFa }: LessonPlayer
           <span className={styles.durationBadge}>
             ⏱️ {lesson.durationMinutes} {isFa ? "دقیقه آموزش متمرکز" : "min focused"}
           </span>
-          <span className={styles.xpBadge}>
-            ⭐ {earnedXp} / {totalQuestions * 25} XP
-          </span>
+          {progress?.is_completed && <span className={styles.xpBadge} role="status">
+            {isFa ? "تکمیل شده" : "Completed"}{progress.quiz_score !== null && ` · ${progress.quiz_score}%`}
+          </span>}
         </div>
 
-        <h1 className={styles.titleFa}>{lesson.title.fa}</h1>
+        <h1 className={styles.titleFa}>{isFa ? lesson.title.fa : lesson.title.en}</h1>
         <div className={styles.titleEn}>
           <BdiEn>{lesson.title.en}</BdiEn>
         </div>
       </header>
 
+      {saveFailed && <div role="alert">
+        <p>{isFa ? "ذخیره درس تأیید نشد. پاسخ‌ها در این صفحه باقی مانده‌اند." : "Saving was not confirmed. Your answers are still on this page."}</p>
+        <Button onClick={finish} disabled={saving}>{isFa ? "تلاش دوباره برای ذخیره" : "Retry saving"}</Button>
+      </div>}
+
       {/* Section Tabs */}
       <nav className={styles.tabNav} aria-label={isFa ? "بخش‌های درس" : "Lesson sections"}>
-        <button
+        {lesson.vocabulary.length > 0 && (<button
           type="button"
           className={`${styles.tabBtn} ${activeTab === "vocabulary" ? styles.tabBtnActive : ""}`}
           onClick={() => setActiveTab("vocabulary")}
-          aria-selected={activeTab === "vocabulary"}
+          aria-pressed={activeTab === "vocabulary"}
         >
           <span>📖</span>
           <span>{isFa ? "واژگان کلیدی" : "Key Vocabulary"}</span>
-        </button>
+        </button>)}
 
         <button
           type="button"
           className={`${styles.tabBtn} ${activeTab === "grammar" ? styles.tabBtnActive : ""}`}
           onClick={() => setActiveTab("grammar")}
-          aria-selected={activeTab === "grammar"}
+          aria-pressed={activeTab === "grammar"}
         >
           <span>📐</span>
           <span>{isFa ? "قواعد گرامر" : "Grammar Focus"}</span>
@@ -148,7 +195,7 @@ export function LessonPlayer({ lesson, courseSlug, courseTitleFa }: LessonPlayer
           type="button"
           className={`${styles.tabBtn} ${activeTab === "reading" ? styles.tabBtnActive : ""}`}
           onClick={() => setActiveTab("reading")}
-          aria-selected={activeTab === "reading"}
+          aria-pressed={activeTab === "reading"}
         >
           <span>📑</span>
           <span>{isFa ? "متن و کالبدشکافی جمله" : "Reading & Sentences"}</span>
@@ -158,22 +205,22 @@ export function LessonPlayer({ lesson, courseSlug, courseTitleFa }: LessonPlayer
           type="button"
           className={`${styles.tabBtn} ${activeTab === "quiz" ? styles.tabBtnActive : ""}`}
           onClick={() => setActiveTab("quiz")}
-          aria-selected={activeTab === "quiz"}
+          aria-pressed={activeTab === "quiz"}
         >
           <span>✏️</span>
           <span>{isFa ? "آزمون سنجش" : "Formative Quiz"}</span>
           {isQuizFinished && <span>✓</span>}
         </button>
 
-        {isQuizFinished && (
+        {isQuizFinished && totalQuestions > 0 && (
           <button
             type="button"
             className={`${styles.tabBtn} ${activeTab === "summary" ? styles.tabBtnActive : ""}`}
-            onClick={() => setActiveTab("summary")}
-            aria-selected={activeTab === "summary"}
+            disabled={saving} onClick={finish}
+            aria-pressed={activeTab === "summary"}
           >
             <span>🏆</span>
-            <span>{isFa ? "کارنامه و پاداش" : "Summary & XP"}</span>
+            <span>{isFa ? "نتیجه درس" : "Summary"}</span>
           </button>
         )}
       </nav>
@@ -204,7 +251,7 @@ export function LessonPlayer({ lesson, courseSlug, courseTitleFa }: LessonPlayer
                     type="button"
                     className={styles.audioBtn}
                     onClick={() => playEnglishAudio(vocab.word)}
-                    aria-label={`تلفظ صوتی واژه ${vocab.word}`}
+                    aria-label={isFa ? `تلفظ صوتی واژه ${vocab.word}` : `Listen to ${vocab.word}`}
                     title="شنیدن تلفظ انگلیسی"
                   >
                     🔊
@@ -297,7 +344,7 @@ export function LessonPlayer({ lesson, courseSlug, courseTitleFa }: LessonPlayer
                           type="button"
                           className={styles.audioBtn}
                           onClick={() => playEnglishAudio(ex.en)}
-                          aria-label="شنیدن تلفظ جمله"
+                          aria-label={isFa ? "شنیدن تلفظ جمله" : "Listen to the sentence"}
                         >
                           🔊
                         </button>
@@ -313,9 +360,9 @@ export function LessonPlayer({ lesson, courseSlug, courseTitleFa }: LessonPlayer
           </div>
 
           <div style={{ display: "flex", justifyContent: "space-between", marginBlockStart: "var(--space-4)" }}>
-            <Button variant="secondary" onClick={() => setActiveTab("vocabulary")}>
+            {lesson.vocabulary.length > 0 && (<Button variant="secondary" onClick={() => setActiveTab("vocabulary")}>
               {isFa ? "← بخش قبلی: واژگان" : "← Previous: Vocabulary"}
-            </Button>
+            </Button>)}
             <Button variant="primary" onClick={() => setActiveTab("reading")}>
               {isFa ? "رفتن به بخش درک مطلب ←" : "Proceed to Reading →"}
             </Button>
@@ -390,7 +437,7 @@ export function LessonPlayer({ lesson, courseSlug, courseTitleFa }: LessonPlayer
                       type="button"
                       className={styles.audioBtn}
                       onClick={() => playEnglishAudio(sentence.en)}
-                      aria-label="شنیدن جمله کامل"
+                      aria-label={isFa ? "شنیدن جمله کامل" : "Listen to the sentence"}
                     >
                       🔊
                     </button>
@@ -469,7 +516,7 @@ export function LessonPlayer({ lesson, courseSlug, courseTitleFa }: LessonPlayer
                   </div>
 
                   {/* Bilingual Prompt */}
-                  <h3 className={styles.quizPromptFa}>{q.prompt.fa}</h3>
+                  <h3 className={styles.quizPromptFa}>{isFa ? q.prompt.fa : q.prompt.en}</h3>
                   <div className={styles.quizPromptEn}><BdiEn>{q.prompt.en}</BdiEn></div>
 
                   {/* Question Type: Multiple Choice */}
@@ -525,7 +572,7 @@ export function LessonPlayer({ lesson, courseSlug, courseTitleFa }: LessonPlayer
                                   setBlankInputs((prev) => ({ ...prev, [q.id]: e.target.value }))
                                 }
                                 disabled={state?.isAnswered}
-                                aria-label="جای خالی را پر کنید"
+                                aria-label={isFa ? "جای خالی را پر کنید" : "Fill in the blank"}
                               />
                             )}
                           </React.Fragment>
@@ -590,8 +637,8 @@ export function LessonPlayer({ lesson, courseSlug, courseTitleFa }: LessonPlayer
               {isFa ? "← بخش قبلی: درک مطلب" : "← Previous: Reading"}
             </Button>
             {isQuizFinished ? (
-              <Button variant="primary" onClick={() => setActiveTab("summary")}>
-                {isFa ? "مشاهده کارنامه و دریافت پاداش 🏆" : "View Summary & Claim Rewards 🏆"}
+              <Button variant="primary" disabled={saving} onClick={finish}>
+                {saving ? (isFa ? "در حال ذخیره…" : "Saving…") : isFa ? "پایان درس و مشاهده نتیجه" : "Finish lesson and view results"}
               </Button>
             ) : (
               <span style={{ fontSize: "var(--font-size-meta)", color: "var(--color-muted)", alignSelf: "center" }}>
@@ -608,38 +655,32 @@ export function LessonPlayer({ lesson, courseSlug, courseTitleFa }: LessonPlayer
           <div className={styles.completionBox}>
             <div className={styles.completionEmoji}>🎉</div>
             <h2 id="summary-heading" className={styles.completionTitle}>
-              {isFa ? "آفرین! جلسه با موفقیت تکمیل شد" : "Awesome Job! Lesson Completed"}
+              {isFa ? "نتیجه درس" : "Lesson results"}
             </h2>
             <p className={styles.sectionSubtitle}>
-              {isFa
-                ? "شما تمامی بخش‌های واژگان، گرامر، درک مطلب و آزمون این جلسه را با موفقیت پشت سر گذاشتید."
-                : "You have completed all vocabulary, grammar rules, reading exercises, and formative assessments."}
+              {progress?.is_completed
+                ? (isFa ? "نتیجه در حساب شما ذخیره شد." : "Lesson saved to your account.")
+                : (isFa ? "نتیجه این تمرین فقط در این صفحه نمایش داده می‌شود." : "This practice result is only available on this page.")}
             </p>
-
             <div className={styles.completionSummary}>
-              <div className={styles.summaryStat}>
-                <span className={styles.summaryVal}>+{earnedXp}</span>
-                <span className={styles.summaryLabel}>{isFa ? "امتیاز XP کسب‌شده" : "XP Points Earned"}</span>
-              </div>
-              <div className={styles.summaryStat}>
+              {progress && <div className={styles.summaryStat}>
+                <span className={styles.summaryVal}>+{awarded}</span>
+                <span className={styles.summaryLabel}>{isFa ? "امتیاز جدید" : "New XP"}</span>
+              </div>}
+              {totalQuestions > 0 && <div className={styles.summaryStat}>
                 <span className={styles.summaryVal}>{correctCount} / {totalQuestions}</span>
-                <span className={styles.summaryLabel}>{isFa ? "پاسخ‌های صحیح" : "Correct Answers"}</span>
-              </div>
-              <div className={styles.summaryStat}>
-                <span className={styles.summaryVal}>{lesson.vocabulary.length}</span>
-                <span className={styles.summaryLabel}>{isFa ? "واژگان جدید یادگرفته‌شده" : "New Words Mastered"}</span>
-              </div>
+                <span className={styles.summaryLabel}>{isFa ? "پاسخ‌های صحیح" : "Correct answers"}</span>
+              </div>}
             </div>
 
             <div style={{ display: "flex", gap: "var(--space-4)", flexWrap: "wrap", justifyContent: "center", marginBlockStart: "var(--space-4)" }}>
               <Button variant="secondary" onClick={resetQuiz}>
                 🔄 {isFa ? "آزمون مجدد درس" : "Retry Quiz"}
               </Button>
-              <Link href="/courses">
-                <Button variant="primary">
-                  📚 {isFa ? "بازگشت به فهرست دوره‌ها" : "Back to Courses"}
-                </Button>
+              <Link href={courseSlug ? `/courses/${courseSlug}` : "/courses"} prefetch={false}>
+                {isFa ? "بازگشت به دوره" : "Back to course"}
               </Link>
+              <Link href="/dashboard">{isFa ? "داشبورد" : "Dashboard"}</Link>
             </div>
           </div>
         </section>

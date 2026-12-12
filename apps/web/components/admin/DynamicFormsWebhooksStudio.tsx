@@ -2,14 +2,13 @@
 
 import React, { useState, useEffect, useCallback } from "react";
 import styles from "./dynamic-forms-studio.module.css";
-import {
+import { endooraWithCsrf } from "@/lib/endoora-api";
+import type {
   CustomDynamicForm,
   FormSubmissionRecord,
   FormField,
   FormFieldType,
-  INITIAL_FORMS,
-  INITIAL_SUBMISSIONS,
-} from "@/lib/admin-forms-webhooks-store";
+} from "@/lib/custom-forms";
 
 type FormStudioTab = "forms" | "submissions" | "automations" | "analytics";
 
@@ -18,7 +17,7 @@ export function DynamicFormsWebhooksStudio() {
   const [statusMessage, setStatusMessage] = useState<{ text: string; isError?: boolean } | null>(null);
 
   // Forms State
-  const [forms, setForms] = useState<CustomDynamicForm[]>(INITIAL_FORMS);
+  const [forms, setForms] = useState<CustomDynamicForm[]>([]);
   const [formsLoading, setFormsLoading] = useState<boolean>(false);
 
   // Selected Form for Editing / Viewing
@@ -27,14 +26,14 @@ export function DynamicFormsWebhooksStudio() {
   const [embedModalForm, setEmbedModalForm] = useState<CustomDynamicForm | null>(null);
 
   // Submissions State
-  const [submissions, setSubmissions] = useState<FormSubmissionRecord[]>(INITIAL_SUBMISSIONS);
+  const [submissions, setSubmissions] = useState<FormSubmissionRecord[]>([]);
   const [selectedFormFilter, setSelectedFormFilter] = useState<string>("all");
   const [inspectSubmission, setInspectSubmission] = useState<FormSubmissionRecord | null>(null);
 
   // Automations Form Selector & State
-  const [selectedAutoFormId, setSelectedAutoFormId] = useState<string>(INITIAL_FORMS[0]?.id || "");
+  const [selectedAutoFormId, setSelectedAutoFormId] = useState<string>("");
   const [autoFormState, setAutoFormState] = useState<CustomDynamicForm["automations"]>(
-    INITIAL_FORMS[0]?.automations || {
+    {
       telegramEnabled: false,
       telegramChatId: "",
       smsEnabled: false,
@@ -65,9 +64,11 @@ export function DynamicFormsWebhooksStudio() {
       const data = await res.json();
       if (data.success && data.forms) {
         setForms(data.forms);
-      }
+        setSelectedAutoFormId((current) => data.forms.some((f: CustomDynamicForm) => f.id === current) ? current : data.forms[0]?.id || "");
+      } else throw new Error();
     } catch {
-      // fallback smoothly
+      setForms([]);
+      setStatusMessage({ text: "دریافت فرم‌ها ناموفق بود. صفحه را دوباره بارگذاری کنید.", isError: true });
     } finally {
       setFormsLoading(false);
     }
@@ -81,9 +82,10 @@ export function DynamicFormsWebhooksStudio() {
       const data = await res.json();
       if (data.success && data.submissions) {
         setSubmissions(data.submissions);
-      }
+      } else throw new Error();
     } catch {
-      // fallback
+      setSubmissions([]);
+      setStatusMessage({ text: "دریافت پاسخ‌ها ناموفق بود. صفحه را دوباره بارگذاری کنید.", isError: true });
     }
   }, [selectedFormFilter]);
 
@@ -106,7 +108,7 @@ export function DynamicFormsWebhooksStudio() {
     if (!editingForm) return;
 
     try {
-      const res = await fetch("/api/admin/forms", {
+      const res = await endooraWithCsrf("/api/admin/forms", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "save", form: editingForm }),
@@ -129,7 +131,7 @@ export function DynamicFormsWebhooksStudio() {
   const handleDeleteForm = async (formId: string) => {
     if (!confirm("آیا از حذف این فرم و تمامی پاسخ‌های ثبت‌شده آن اطمینان دارید؟")) return;
     try {
-      const res = await fetch("/api/admin/forms", {
+      const res = await endooraWithCsrf("/api/admin/forms", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "delete", id: formId }),
@@ -138,6 +140,7 @@ export function DynamicFormsWebhooksStudio() {
       if (data.success) {
         notify(data.message);
         fetchForms();
+        fetchSubmissions();
       } else {
         notify(data.error || "خطا در حذف فرم", true);
       }
@@ -188,14 +191,14 @@ export function DynamicFormsWebhooksStudio() {
 
     try {
       const updatedForm = { ...target, automations: autoFormState };
-      const res = await fetch("/api/admin/forms", {
+      const res = await endooraWithCsrf("/api/admin/forms", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "save", form: updatedForm }),
       });
       const data = await res.json();
       if (data.success) {
-        notify("تنظیمات خط لوله وب‌هوک و اعلان‌ها با موفقیت ذخیره شد.");
+        notify("تنظیمات ذخیره شد. ارسال خودکار پاسخ‌ها هنوز راه‌اندازی نشده است.");
         fetchForms();
       } else {
         notify(data.error || "خطا در ذخیره اتوماسیون", true);
@@ -215,7 +218,7 @@ export function DynamicFormsWebhooksStudio() {
     try {
       setTestingWebhook(true);
       setWebhookTestResult(null);
-      const res = await fetch("/api/admin/forms/test-webhook", {
+      const res = await endooraWithCsrf("/api/admin/forms/test-webhook", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ url: autoFormState.webhookUrl }),
@@ -246,20 +249,22 @@ export function DynamicFormsWebhooksStudio() {
       s.respondentPhone || "",
       s.respondentEmail || "",
       s.webhookStatus,
-      JSON.stringify(s.answers).replace(/"/g, '""'),
+      JSON.stringify(s.answers),
     ]);
 
-    const csvContent =
-      "data:text/csv;charset=utf-8,\uFEFF" +
-      [headers.join(","), ...rows.map((r) => r.map((c) => `"${c}"`).join(","))].join("\n");
-
-    const encodedUri = encodeURI(csvContent);
+    const csvCell = (value: string) => {
+      const safe = /^[=+@-]/.test(value.trimStart()) || /^[\t\r\n]/.test(value) ? "'" + value : value;
+      return '"' + safe.replace(/"/g, '""') + '"';
+    };
+    const csv = [headers, ...rows].map((row) => row.map(csvCell).join(",")).join("\r\n");
+    const fileUrl = URL.createObjectURL(new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" }));
     const link = document.createElement("a");
-    link.setAttribute("href", encodedUri);
+    link.setAttribute("href", fileUrl);
     link.setAttribute("download", `endoora_form_submissions_${Date.now()}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(fileUrl), 1000);
   };
 
   // Export Submissions JSON
@@ -302,7 +307,7 @@ export function DynamicFormsWebhooksStudio() {
           <div className={styles.titleArea}>
             <h2>استودیو فرم‌ساز پویا و اتوماسیون وب‌هوک‌ها (Forms & Webhooks Studio)</h2>
             <p>
-              طراحی انواع پرسشنامه، آزمون‌های تعیین سطح با ضبط صوت، فرم‌های استخدام و نظرسنجی با اتصال خودکار به تلگرام، پیامک و CRM
+              پاسخ‌های متنی، فایل‌ها و صدای ضبط‌شده را اینجا بررسی کنید. ارسال خودکار به تلگرام، پیامک و CRM هنوز راه‌اندازی نشده است.
             </p>
           </div>
 
@@ -312,7 +317,7 @@ export function DynamicFormsWebhooksStudio() {
               className={styles.btnPrimary}
               onClick={() => {
                 setEditingForm({
-                  id: `frm_${Date.now()}`,
+                  id: `frm_${crypto.randomUUID()}`,
                   slug: `form-${Date.now().toString().slice(-4)}`,
                   titleFa: "فرم جدید ایندورا",
                   titleEn: "New Dynamic Form",
@@ -534,7 +539,7 @@ export function DynamicFormsWebhooksStudio() {
                       <td style={{ fontWeight: "700" }}>{sub.formSlug}</td>
                       <td>
                         <div>{sub.respondentPhone || sub.respondentEmail || "کاربر مهمان"}</div>
-                        <div style={{ fontSize: "0.75rem", color: "#94a3b8" }}>IP: {sub.respondentIp}</div>
+
                       </td>
                       <td>{sub.submittedAt}</td>
                       <td>
@@ -1065,7 +1070,7 @@ export function DynamicFormsWebhooksStudio() {
             <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
               <div style={{ background: "#f8fafc", padding: "0.75rem", borderRadius: "8px", fontSize: "0.85rem", display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.5rem" }}>
                 <div>زمان ثبت: <strong>{inspectSubmission.submittedAt}</strong></div>
-                <div>آی‌پی: <strong style={{ fontFamily: "monospace" }}>{inspectSubmission.respondentIp}</strong></div>
+
               </div>
 
               <h4 style={{ margin: "0.5rem 0 0 0", fontSize: "0.95rem", color: "#0f172a" }}>پاسخ‌های ثبت‌شده:</h4>
@@ -1074,17 +1079,10 @@ export function DynamicFormsWebhooksStudio() {
                 {Object.entries(inspectSubmission.answers).map(([key, val]) => (
                   <div key={key} style={{ background: "#f8fafc", padding: "0.6rem 0.85rem", borderRadius: "6px" }}>
                     <div style={{ fontSize: "0.75rem", color: "#64748b" }}>فیلد: {key}</div>
-                    {typeof val === "string" && val.endsWith(".mp3") ? (
-                      <div style={{ marginTop: "0.4rem" }}>
-                        <span style={{ fontSize: "0.8rem", color: "#16a34a", fontWeight: "700" }}>🎙️ فایل صوتی ضبط‌شده:</span>
-                        <audio src={val} controls style={{ width: "100%", marginTop: "0.25rem" }} />
-                      </div>
-                    ) : typeof val === "string" && val.endsWith(".pdf") ? (
-                      <div style={{ marginTop: "0.25rem" }}>
-                        <a href={val} download style={{ color: "#2563eb", textDecoration: "underline", fontSize: "0.85rem" }}>
-                          📄 دانلود فایل رزومه / کارنامه ({val})
-                        </a>
-                      </div>
+                    {inspectSubmission.attachments[key] ? (
+                      <a href={`/api/admin/forms/attachments/${inspectSubmission.attachments[key]}`} download>
+                        دانلود فایل ({String(val)})
+                      </a>
                     ) : (
                       <strong style={{ color: "#0f172a", fontSize: "0.9rem" }}>{String(val ?? "—")}</strong>
                     )}

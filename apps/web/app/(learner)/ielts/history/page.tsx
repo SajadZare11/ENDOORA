@@ -6,7 +6,28 @@ import styles from "@/components/ielts/reviewed-practice.module.css";
 
 const sections = {writing:"نوشته‌ها", speaking:"تمرین‌های گفتاری", sessions:"آزمون‌های قدیمی"} as const;
 type Section = keyof typeof sections;
-type Row = {id:string; created_at:string; test_title_fa?:string; task2_prompt_title?:string; part2_cue_card_title?:string};
+type Row = {
+  id: string;
+  created_at: string;
+  status: string;
+  test_title_fa?: string;
+  task2_prompt_title?: string;
+  part2_cue_card_title?: string;
+};
+
+function historyLink(section: Section, row: Row) {
+  if (section === "sessions") {
+    if (row.status === "in_progress") return <Link href={`/ielts/practice/${row.id}`}>ادامه آزمون</Link>;
+    if (["submitted", "timed_out"].includes(row.status)) {
+      return <Link href={`/ielts/practice/${row.id}/report`}>مشاهده کارنامه</Link>;
+    }
+  } else if (row.status === "draft") {
+    return <Link href={`/ielts/${section}?draftId=${row.id}`}>ادامه پیش‌نویس</Link>;
+  } else if (row.status === "evaluated") {
+    return <Link href={`/ielts/${section}/report?id=${row.id}`}>مشاهده کارنامه</Link>;
+  }
+  return null;
+}
 
 export default function History() {
   const [section,setSection] = useState<Section>("writing");
@@ -26,8 +47,19 @@ export default function History() {
     void load();
     return () => controller.abort();
   }, [section]);
-  return <main className={styles.page} dir="rtl"><Link href="/ielts">فهرست تمرین‌ها</Link><h1>سابقهٔ حساب در نسخهٔ قبلی</h1>
+  return <main className={styles.page} dir="rtl" lang="fa">
+    <Link href="/ielts/practice">فهرست تمرین‌ها</Link>
+    <h1>پیش‌نویس‌ها و سابقهٔ تمرین</h1>
     <label>بخش <select value={section} onChange={e=>{setRows([]); setStatus("در حال دریافت…"); setSection(e.target.value as Section);}}>
       {Object.entries(sections).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
-    <p role="status">{status}</p><ul>{rows.map(r=><li key={r.id}>{r.test_title_fa || r.task2_prompt_title || r.part2_cue_card_title || sections[section]} · {new Date(r.created_at).toLocaleDateString("fa-IR")}</li>)}</ul></main>;
+    <p role="status">{status}</p>
+    <ul>
+      {rows.map(row => (
+        <li key={row.id}>
+          <bdi>{row.test_title_fa || row.task2_prompt_title || row.part2_cue_card_title || sections[section]}</bdi>
+          {" · "}{new Date(row.created_at).toLocaleString("fa-IR")} {historyLink(section, row)}
+        </li>
+      ))}
+    </ul>
+  </main>;
 }

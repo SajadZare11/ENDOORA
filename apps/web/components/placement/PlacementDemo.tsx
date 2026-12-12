@@ -1,7 +1,10 @@
 "use client";
 
 import { PlacementRunner } from "@/components/placement/PlacementRunner";
+import { PublicShell } from "@/components/marketing/PublicShell";
+import { useJourneyLocale } from "@/lib/journey-locale";
 
 export function PlacementDemo() {
-  return <PlacementRunner initialLocale="fa" />;
+  const { locale } = useJourneyLocale();
+  return <PublicShell locale={locale} currentPath="/placement/demo"><PlacementRunner /></PublicShell>;
 }

@@ -7,6 +7,7 @@ import styles from "../learner-assignments.module.css";
 import {
   AssignmentAttempt,
   autosaveLearnerAttempt,
+  fetchLearnerAttempt,
   LearnerAttemptPayload,
   startLearnerAttempt,
   submitLearnerAttempt,
@@ -14,12 +15,13 @@ import {
 import { acknowledgeLearnerFeedback } from "@/lib/teacher-gradebook";
 
 interface PageProps {
-  params: Promise<{ id: string }>;
+  params: Promise<{ id: string; attemptId?: string }>;
 }
 
 export default function LearnerAttemptPage({ params }: PageProps) {
   const resolvedParams = use(params);
   const assignmentId = resolvedParams.id;
+  const resultId = resolvedParams.attemptId;
 
   const [attemptPayload, setAttemptPayload] = useState<LearnerAttemptPayload | null>(null);
   const [completedAttempt, setCompletedAttempt] = useState<AssignmentAttempt | null>(null);
@@ -42,7 +44,19 @@ export default function LearnerAttemptPage({ params }: PageProps) {
     async function initAttempt() {
       setLoading(true);
       setError(null);
+      setCompletedAttempt(null);
+      setAttemptPayload(null);
+      setRemainingSeconds(null);
       try {
+        if (resultId) {
+          const result = await fetchLearnerAttempt(resultId);
+          if (cancelled) return;
+          if (result.assignment_id !== assignmentId || result.status === "in_progress") {
+            throw new Error("کارنامه این تکلیف پیدا نشد.");
+          }
+          setCompletedAttempt(result);
+          return;
+        }
         const payload = await startLearnerAttempt(assignmentId);
         if (!cancelled) {
           setAttemptPayload(payload);
@@ -73,7 +87,7 @@ export default function LearnerAttemptPage({ params }: PageProps) {
     return () => {
       cancelled = true;
     };
-  }, [assignmentId]);
+  }, [assignmentId, resultId]);
 
   // Timer countdown effect
   useEffect(() => {

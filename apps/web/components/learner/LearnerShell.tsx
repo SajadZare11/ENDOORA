@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   createContext,
   useContext,
   useEffect,
   useState,
+  useSyncExternalStore,
   type ReactNode,
 } from "react";
 import { EndooraWordmark, Button } from "@endoora/ui";
@@ -26,7 +26,6 @@ import {
   getStoredAvatarId,
   getAvatarById,
   AVATAR_CHANGE_EVENT,
-  type StudentAvatar,
 } from "../../lib/student-avatars";
 
 type ContextValue = {
@@ -165,6 +164,9 @@ function Gate({
       <section className="learner-gate__card" aria-live="polite">
         <div className="learner-gate__header">
           <EndooraWordmark />
+          <button type="button" onClick={onLocaleChange} lang={locale === "fa" ? "en" : "fa"}>
+            {locale === "fa" ? "English" : "فارسی"}
+          </button>
         </div>
         <span className="learner-gate__symbol" aria-hidden="true">E</span>
         <h1>{content[0]}</h1>
@@ -391,7 +393,21 @@ const DEFAULT_DEMO_LEARNER: LearnerHome = {
   generated_at: "2026-11-11T00:00:00.000Z",
 };
 
+function subscribeToAvatar(refresh: () => void) {
+  window.addEventListener(AVATAR_CHANGE_EVENT, refresh);
+  window.addEventListener("storage", refresh);
+  return () => {
+    window.removeEventListener(AVATAR_CHANGE_EVENT, refresh);
+    window.removeEventListener("storage", refresh);
+  };
+}
+
+function rememberLocale(locale: Locale) {
+  document.cookie = `endoora_journey_locale=${locale}; Path=/; Max-Age=31536000; SameSite=Lax`;
+}
+
 export function LearnerShell({ children }: { children: ReactNode }) {
+  const router = useRouter();
   const pathnameHook = usePathname();
   const currentPath =
     pathnameHook ||
@@ -409,7 +425,8 @@ export function LearnerShell({ children }: { children: ReactNode }) {
   >(() => (isAccountRoute ? "ready" : "loading"));
   const [reloadKey, setReloadKey] = useState(0);
   const [loggingOut, setLoggingOut] = useState(false);
-  const [activeAvatar, setActiveAvatar] = useState<StudentAvatar>(() => getAvatarById("owl"));
+  const avatarId = useSyncExternalStore(subscribeToAvatar, getStoredAvatarId, () => "owl");
+  const activeAvatar = getAvatarById(avatarId);
 
   useEffect(() => {
     if (!isStandaloneRoute) return;
@@ -421,21 +438,11 @@ export function LearnerShell({ children }: { children: ReactNode }) {
   }, [isStandaloneRoute]);
 
   useEffect(() => {
-    setActiveAvatar(getAvatarById(getStoredAvatarId()));
-    function handleAvatarChange() {
-      setActiveAvatar(getAvatarById(getStoredAvatarId()));
-    }
-    if (typeof window !== "undefined") {
-      window.addEventListener(AVATAR_CHANGE_EVENT, handleAvatarChange);
-      return () => window.removeEventListener(AVATAR_CHANGE_EVENT, handleAvatarChange);
-    }
-  }, []);
-
-  useEffect(() => {
+    if (isStandaloneRoute) return;
     const root = document.documentElement;
     root.lang = locale;
     root.dir = locale === "fa" ? "rtl" : "ltr";
-  }, [locale]);
+  }, [locale, isStandaloneRoute]);
 
   useEffect(() => {
     const activePath =
@@ -524,7 +531,7 @@ export function LearnerShell({ children }: { children: ReactNode }) {
       window.removeEventListener("online", online);
       window.removeEventListener("offline", offline);
     };
-  }, [reloadKey, isStandaloneRoute, pathnameHook]);
+  }, [reloadKey, isStandaloneRoute, pathnameHook, currentPath, isAccountRoute]);
 
   async function handleLocaleChange(nextLocale: Locale) {
     const previousLocale = locale;
@@ -534,6 +541,7 @@ export function LearnerShell({ children }: { children: ReactNode }) {
 
     try {
       await persistPreferredLocale(nextLocale);
+      rememberLocale(nextLocale);
       setData((current) => current ? { ...current, preferred_locale: nextLocale } : current);
     } catch {
       setLocale(previousLocale);
@@ -569,17 +577,16 @@ export function LearnerShell({ children }: { children: ReactNode }) {
         method: "POST",
         json: {},
       });
-    } catch {
-      // Proceed with redirect regardless of network status
-    } finally {
       setActiveUserId(null);
       setTwinLearnerScope(null);
-      window.location.href = "/auth/login";
+      router.replace("/auth/login");
+    } catch {
+      setLoggingOut(false);
+      setLocaleError(locale === "fa" ? "خروج تأیید نشد. دوباره تلاش کنید." : "Sign-out failed. Please retry.");
     }
   }
 
   const t = labels[locale];
-  const userInitials = (value.data.greeting_name || "ی")[0]?.toUpperCase() || "E";
   const studentShortId = value.data.user_id ? `EN-${value.data.user_id.slice(-6).toUpperCase()}` : "EN-10482";
   const currentLevel = Math.max(1, Math.floor((value.data.xp || 0) / 200) + 1);
 

@@ -1,4 +1,5 @@
 "use client";
+import { useJourneyLocale } from "@/lib/journey-locale";
 
 import { getReturnPath } from "@/lib/return-path";
 import { setActiveUserId } from "@/lib/client-storage";
@@ -113,8 +114,7 @@ function looksLikeEmail(value: string): boolean {
 }
 
 export default function RegisterPage() {
-  const [locale, setLocale] =
-    useState<EndooraLocale>("fa");
+  const { locale, setLocale, accountHref } = useJourneyLocale();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -248,7 +248,7 @@ export default function RegisterPage() {
       footer={
         <>
           {t.already}{" "}
-          <Link href="/auth/login">
+          <Link href={accountHref("/auth/login")}>
             {t.login}
           </Link>
         </>
@@ -409,7 +409,7 @@ export default function RegisterPage() {
 
             <span className="endoora-check-row__label">
               {t.consentPrefix}{" "}
-              <Link href="/legal/terms">{t.terms}</Link>
+              <Link href={locale === "en" ? "/en/legal/terms" : "/legal/terms"}>{t.terms}</Link>
             </span>
           </label>
 
@@ -427,7 +427,7 @@ export default function RegisterPage() {
 
             <span className="endoora-check-row__label">
               {t.consentPrefix}{" "}
-              <Link href="/legal/privacy">{t.privacy}</Link>
+              <Link href={locale === "en" ? "/en/legal/privacy" : "/legal/privacy"}>{t.privacy}</Link>
             </span>
           </label>
 

@@ -206,6 +206,17 @@
   color: var(--color-text);
 }
 
+.scorecardStatusBadge[data-status="ACTION_REQUIRED"],
+.pillarPassBadge[data-status="WARN"] {
+  background-color: var(--color-warning-bg);
+  color: var(--color-warning-text);
+}
+
+.pillarPassBadge[data-status="FAIL"] {
+  background-color: var(--color-error-bg);
+  color: var(--color-error-text);
+}
+
 .pillarPassBadge {
   font-size: var(--font-size-xs, 12px);
   font-weight: 700;

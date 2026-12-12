@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState, use } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import styles from "@/components/exam/exam.module.css";
 import { Button } from "@endoora/ui";
 import { getExamByAccessCode, startExamSubmission, type StudentExamView } from "@/lib/online-exams";
@@ -35,13 +36,7 @@ export default function ExamLobbyPage({ params }: { params: Promise<{ accessCode
     if (!exam) return;
     try {
       setStarting(true);
-      // Start submission attempt on backend
-      const submission = await startExamSubmission(exam.id);
-
-      // Save submissionId in sessionStorage for the runner
-      if (typeof window !== "undefined") {
-        window.sessionStorage.setItem(`exam_sub_${exam.id}`, submission.id);
-      }
+      if (!exam.active_submission_id) await startExamSubmission(exam.id, accessCode);
 
       // Enter fullscreen if required
       if (exam.anti_cheat_config?.enforce_fullscreen && typeof document !== "undefined") {
@@ -99,7 +94,7 @@ export default function ExamLobbyPage({ params }: { params: Promise<{ accessCode
             {exam.title}
           </h1>
           <p style={{ color: "#64748b", margin: 0 }}>
-            مدت زمان آزمون: {exam.duration_minutes} دقیقه | تعداد سوالات: {exam.questions?.length || 0}
+            مدت زمان آزمون: {exam.duration_minutes} دقیقه | تعداد سوالات: {exam.questions_count}
           </p>
         </div>
 
@@ -153,7 +148,13 @@ export default function ExamLobbyPage({ params }: { params: Promise<{ accessCode
           </ul>
         </div>
 
-        {/* Action Button */}
+        {exam.latest_submission_id && (
+          <p><Link href={`/exam/${accessCode}/results?submission=${exam.latest_submission_id}`}>
+            مشاهده آخرین کارنامه و بازخورد
+          </Link></p>
+        )}
+        {exam.status !== "published" && !exam.active_submission_id ? <p>این آزمون بسته شده است.</p> :
+          !exam.active_submission_id && exam.attempts_remaining === 0 ? <p>دفعات مجاز شرکت در آزمون تمام شده است.</p> : (
         <Button
           type="button"
           onClick={handleStartExam}
@@ -168,8 +169,9 @@ export default function ExamLobbyPage({ params }: { params: Promise<{ accessCode
             borderRadius: "0.75rem",
           }}
         >
-          {starting ? "در حال ورود به آزمون..." : "ورود به آزمون و شروع زمان ⏱️"}
+          {starting ? "در حال ورود به آزمون..." : exam.active_submission_id ? "ادامه آزمون" : "ورود به آزمون و شروع زمان ⏱️"}
         </Button>
+        )}
       </div>
     </div>
   );

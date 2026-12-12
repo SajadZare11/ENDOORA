@@ -115,7 +115,7 @@ export function WaitlistForm({
       source.slice(0, 64);
 
     try {
-      const response = await endooraWithCsrf("/api/waitlist", {
+      const response = await endooraWithCsrf("/backend/api/waitlist/", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -137,13 +137,8 @@ export function WaitlistForm({
         data = {};
       }
 
-      if (response.ok) {
-        if (data.status === "already_joined") {
-          setState("already");
-        } else {
-          setState("success");
-        }
-
+      if (response.ok && (data.status === "joined" || data.status === "already_joined")) {
+        setState(data.status === "joined" ? "success" : "already");
         formElement.reset();
         return;
       }

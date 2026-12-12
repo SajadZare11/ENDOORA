@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 
 import { PlacementDemo } from "@/components/placement/PlacementDemo";
-import { PublicShell } from "@/components/marketing/PublicShell";
 
 export const metadata: Metadata = {
   title: "آزمون جامع تعیین سطح | ایندورا",
@@ -10,9 +9,5 @@ export const metadata: Metadata = {
 };
 
 export default function PlacementDemoPage() {
-  return (
-    <PublicShell locale="fa" currentPath="/placement/demo">
-      <PlacementDemo />
-    </PublicShell>
-  );
+  return <PlacementDemo />;
 }

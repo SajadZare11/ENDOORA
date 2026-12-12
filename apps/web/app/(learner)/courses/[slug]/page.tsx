@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { cookies } from "next/headers";
+import { courseLocale, type CoursePageProps } from "../locale";
 import { notFound } from "next/navigation";
 import { PublicShell } from "@/components/marketing/PublicShell";
 import styles from "../courses.module.css";
@@ -15,6 +16,7 @@ interface SyllabusLesson {
   duration_minutes: number;
   is_free_preview: boolean;
   is_locked: boolean;
+  is_completed: boolean;
 }
 
 interface SyllabusModule {
@@ -40,6 +42,7 @@ interface CourseSyllabusResponse {
   author_name: string;
   source_attribution: string;
   modules: SyllabusModule[];
+  enrollment: { progress_percent: number } | null;
 }
 
 async function fetchCourseSyllabus(slug: string): Promise<CourseSyllabusResponse | null> {
@@ -56,6 +59,7 @@ async function fetchCourseSyllabus(slug: string): Promise<CourseSyllabusResponse
       cache: "no-store",
       headers: {
         Accept: "application/json",
+        "X-Forwarded-Proto": "https",
         ...(cookieHeader ? { Cookie: cookieHeader } : {}),
       },
     });
@@ -67,33 +71,37 @@ async function fetchCourseSyllabus(slug: string): Promise<CourseSyllabusResponse
 }
 
 export async function generateMetadata({
-  params,
-}: {
+  params, searchParams,
+}: CoursePageProps & {
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
+  const locale = await courseLocale(searchParams);
+  const isFa = locale === "fa";
   const course = await fetchCourseSyllabus(slug);
   if (!course) {
-    return { title: "جزئیات دوره | ایندورا" };
+    return { title: isFa ? "جزئیات دوره | ایندورا" : "Course details | Endoora" };
   }
   return {
-    title: `${course.title_fa} | دوره‌های ایندورا`,
-    description: course.description_fa,
+    title: isFa ? `${course.title_fa} | دوره‌های ایندورا` : `${course.title_en || course.title_fa} | Endoora`,
+    description: isFa ? course.description_fa : course.description_en || course.description_fa,
   };
 }
 
 export default async function CourseDetailPage({
-  params,
-}: {
+  params, searchParams,
+}: CoursePageProps & {
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
+  const locale = await courseLocale(searchParams);
+  const isFa = locale === "fa";
   const course = await fetchCourseSyllabus(slug);
   if (!course) notFound();
 
   return (
-    <PublicShell locale="fa" currentPath="/courses">
-      <div className={styles.container} dir="rtl">
+    <PublicShell locale={locale} currentPath="/courses">
+      <div className={styles.container} dir={isFa ? "rtl" : "ltr"}>
         <Link
           href="/courses"
           style={{
@@ -104,16 +112,16 @@ export default async function CourseDetailPage({
             marginBottom: "var(--space-4)",
           }}
         >
-          ← بازگشت به کاتالوگ دوره‌ها
+          {isFa ? "بازگشت به کاتالوگ دوره‌ها" : "← Back to courses"}
         </Link>
 
         <header className={styles.header}>
           <div>
             <div style={{ display: "flex", gap: "var(--space-2)", marginBottom: "var(--space-2)" }}>
               <span className={styles.cefrBadge}>{course.cefr_level}</span>
-              <span className={styles.audienceBadge}>{course.estimated_hours} ساعت محتوا</span>
+              <span className={styles.audienceBadge}>{course.estimated_hours} {isFa ? "ساعت محتوا" : course.estimated_hours === 1 ? "hour" : "hours"}</span>
             </div>
-            <h1 className={styles.title}>{course.title_fa}</h1>
+            <h1 className={styles.title}>{isFa ? course.title_fa : course.title_en || course.title_fa}</h1>
             <div
               style={{
                 color: "var(--color-text-muted)",
@@ -123,16 +131,17 @@ export default async function CourseDetailPage({
                 marginBottom: "var(--space-3)",
               }}
             >
-              {course.title_en}
+              {isFa && <span lang="en">{course.title_en}</span>}
             </div>
-            <p className={styles.subtitle}>{course.description_fa}</p>
+            <p className={styles.subtitle}>{isFa ? course.description_fa : course.description_en || course.description_fa}</p>
+            {course.enrollment && <p role="status">{isFa ? "پیشرفت دوره" : "Course progress"} <bdi>{course.enrollment.progress_percent}%</bdi></p>}
           </div>
         </header>
 
         {/* Modules Syllabus List */}
         <section style={{ marginBlockEnd: "var(--space-10)" }}>
           <h2 style={{ fontSize: "var(--font-size-h2)", fontWeight: 800, marginBottom: "var(--space-4)" }}>
-            سرفصل‌های آموزشی دوره
+            {isFa ? "سرفصل‌های آموزشی دوره" : "Course syllabus"}
           </h2>
 
           <div style={{ display: "grid", gap: "var(--space-6)" }}>
@@ -148,7 +157,7 @@ export default async function CourseDetailPage({
                 }}
               >
                 <h3 style={{ fontSize: "var(--font-size-h3)", fontWeight: 700, marginBottom: "var(--space-1)" }}>
-                  {module.title_fa}
+                  {isFa ? module.title_fa : module.title_en || module.title_fa}
                 </h3>
                 <div
                   style={{
@@ -160,10 +169,10 @@ export default async function CourseDetailPage({
                     marginBottom: "var(--space-4)",
                   }}
                 >
-                  {module.title_en}
+                  {isFa && <span lang="en">{module.title_en}</span>}
                 </div>
 
-                <div style={{ display: "grid", gap: "var(--space-3)" }}>
+                <div style={{ display: "grid", gap: "var(--space-3)", flexWrap: "wrap" }}>
                   {module.lessons.map((lesson) => (
                     <div
                       key={lesson.id}
@@ -178,26 +187,26 @@ export default async function CourseDetailPage({
                         gap: "var(--space-2)",
                       }}
                     >
-                      <div style={{ display: "flex", alignItems: "center", gap: "var(--space-3)" }}>
-                        <span>{lesson.is_locked ? "🔒" : "🟢"}</span>
-                        <strong style={{ fontSize: "var(--font-size-small)" }}>{lesson.title_fa}</strong>
+                      <div style={{ display: "flex", alignItems: "center", gap: "var(--space-3)", flexWrap: "wrap" }}>
+                        <span>{lesson.is_locked ? "🔒" : lesson.is_completed ? (isFa ? "✓ تکمیل شده" : "✓ Completed") : "🟢"}</span>
+                        <strong style={{ fontSize: "var(--font-size-small)" }}>{isFa ? lesson.title_fa : lesson.title_en || lesson.title_fa}</strong>
                       </div>
 
-                      <div style={{ display: "flex", alignItems: "center", gap: "var(--space-3)" }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: "var(--space-3)", flexWrap: "wrap" }}>
                         <span style={{ fontSize: "var(--font-size-meta)", color: "var(--color-text-muted)" }}>
-                          {lesson.duration_minutes} دقیقه
+                          {lesson.duration_minutes} {isFa ? "دقیقه" : "min"}
                         </span>
                         {lesson.is_free_preview ? (
                           <span style={{ fontSize: "var(--font-size-meta)", color: "var(--color-learning-teal)", fontWeight: 700 }}>
-                            پیش‌نمایش رایگان
+                            {isFa ? "پیش‌نمایش رایگان" : "Free preview"}
                           </span>
                         ) : lesson.is_locked ? (
                           <span style={{ fontSize: "var(--font-size-meta)", color: "var(--color-achievement-amber)", fontWeight: 700 }}>
-                            اشتراک ویژه
+                            {isFa ? "اشتراک ویژه" : "Premium"}
                           </span>
                         ) : (
                           <span style={{ fontSize: "var(--font-size-meta)", color: "var(--color-learning-teal)", fontWeight: 700 }}>
-                            باز شده
+                            {isFa ? "باز شده" : "Unlocked"}
                           </span>
                         )}
                         <Link
@@ -214,7 +223,9 @@ export default async function CourseDetailPage({
                             textDecoration: "none",
                           }}
                         >
-                          {lesson.is_free_preview ? "شروع رایگان" : "مشاهده درس"}
+                          {lesson.is_completed ? (isFa ? "مرور درس" : "Review lesson")
+                            : lesson.is_free_preview ? (isFa ? "شروع رایگان" : "Start free")
+                            : (isFa ? "مشاهده درس" : "View lesson")}
                         </Link>
                       </div>
                     </div>
@@ -236,12 +247,12 @@ export default async function CourseDetailPage({
           }}
         >
           <div>
-            <strong>تألیف و نظارت علمی: </strong>
+            <strong>{isFa ? "تألیف و نظارت علمی" : "Author"} </strong>
             {course.author_name}
           </div>
           <div style={{ marginTop: "0.25rem" }}>
-            <strong>منبع و مجوز: </strong>
-            {course.source_attribution} — کلیه حقوق برای ایندورا محفوظ است.
+            <strong>{isFa ? "منبع و مجوز" : "Source and license"} </strong>
+            <bdi>{course.source_attribution}</bdi>
           </div>
         </footer>
       </div>

@@ -1,12 +1,13 @@
 'use client';
 
-import React, { useState, useEffect, useRef, useCallback, useMemo, use } from "react";
+import React, { useState, useEffect, useRef, useCallback, useMemo, useSyncExternalStore, use } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { getIeltsExamById } from "@/data/ielts/index.ts";
 import { gradeExamModule, mapBandToCEFR } from "@/lib/ielts-grading.ts";
 import { useGazeCognitive } from "@/lib/ai/useGazeCognitive.ts";
-import { saveAttemptToStorage, loadAttemptFromStorage } from "@/lib/ielts-state.ts";
+import { saveAttemptToStorage } from "@/lib/ielts-state.ts";
+import { getActiveUserId, scopedLocalStorage } from "@/lib/client-storage";
 import {
   ensureTwinLearnerScope,
   beginTwinMock,
@@ -21,8 +22,6 @@ import { getAdaptiveQuestionForIelts } from "@/lib/ai/useAdaptiveQuestion.ts";
 import { DktEngine } from "@/lib/dkt-engine/dkt-engine.ts";
 import type { AssembledQuestion, EnDooraTriModalTelemetry } from "@/lib/ai/types.ts";
 import type {
-  IeltsExam,
-  IeltsModule,
   IeltsQuestion,
   IeltsSkill,
   ExamAttempt,
@@ -33,27 +32,66 @@ interface PageProps {
   params: Promise<{ id: string }>;
 }
 
+function subscribeToAccount(onChange: () => void) {
+  window.addEventListener("storage", onChange);
+  window.addEventListener("endoora:auth-user-changed", onChange);
+  return () => {
+    window.removeEventListener("storage", onChange);
+    window.removeEventListener("endoora:auth-user-changed", onChange);
+  };
+}
+
 export default function IELTSExamRoomPage({ params }: PageProps) {
-  const router = useRouter();
-  const searchParams = useSearchParams();
   const { id: examId } = use(params);
+  const skillQuery = useSearchParams().get("skill") as IeltsSkill | null;
+  const owner = useSyncExternalStore(subscribeToAccount, getActiveUserId, () => undefined);
+  if (owner === undefined) return null;
+  return <ExamRoom key={JSON.stringify([examId, skillQuery, owner])}
+    examId={examId} skillQuery={skillQuery} owner={owner} />;
+}
 
-  // Skill query: defaults to reading if available, else listening
-  const skillQuery = searchParams.get("skill") as IeltsSkill | null;
+function ExamRoom({ examId, skillQuery, owner }: {
+  examId: string;
+  skillQuery: IeltsSkill | null;
+  owner: string | null;
+}) {
+  const router = useRouter();
 
-  const [exam, setExam] = useState<IeltsExam | null>(null);
-  const [notFound, setNotFound] = useState(false);
-  const [activeSkill, setActiveSkill] = useState<IeltsSkill>("reading");
-  const [activeModule, setActiveModule] = useState<IeltsModule | null>(null);
+  const exam = getIeltsExamById(examId);
+  const notFound = !exam;
+  const activeModule = exam?.modules.find(module => module.skill === skillQuery)
+    ?? exam?.modules.find(module => module.skill === "reading") ?? exam?.modules[0];
+  const activeSkill = activeModule?.skill ?? "reading";
+  const storageAttemptKey = `ielts_room_draft_${examId}_${activeSkill}`;
+  const [draft] = useState(() => {
+    try {
+      const stored = owner && scopedLocalStorage.getItem(storageAttemptKey, owner);
+      if (stored) return JSON.parse(stored) as {
+        answers: Record<number, string | string[]>; flagged: number[]; secondsRemaining: number;
+      };
+    } catch {
+      return null;
+    }
+    return null;
+  });
   const [activeSectionIdx, setActiveSectionIdx] = useState(0);
   const [activeQuestionNum, setActiveQuestionNum] = useState(1);
   const twinMockRef=useRef<ReturnType<typeof beginTwinMock>>(null);
-  const twinLatenciesRef=useRef<Record<number,number>>({});
-  const questionEnteredRef=useRef(0);
-  useEffect(()=>{questionEnteredRef.current=performance.now();},[activeQuestionNum]);
+  const [timing] = useState(() => {
+    const latencies: Record<number, number> = {};
+    let entered = 0;
+    return {
+      latencies,
+      enter() { entered = performance.now(); },
+      answer(number: number) {
+        latencies[number] ??= Math.max(0, performance.now() - entered);
+      },
+    };
+  });
+  useEffect(() => { timing.enter(); }, [activeQuestionNum, timing]);
   useEffect(()=>{
     if(!activeModule||!['listening','reading'].includes(activeSkill))return;
-    const controller=new AbortController();twinMockRef.current=null;twinLatenciesRef.current={};
+    const controller=new AbortController();twinMockRef.current=null;
     void ensureTwinLearnerScope().then(()=>fetch(`/twin/mocks/${examId}-${activeSkill}.json`,{signal:controller.signal})).then(r=>{if(!r.ok)throw Error();return r.json();}).then((mock:TwinMock)=>{if(!controller.signal.aborted)twinMockRef.current=beginTwinMock(mock);}).catch(()=>{/* Mock grading still works when prediction metadata is unavailable. */});
     return ()=>controller.abort();
   },[examId,activeSkill,activeModule]);
@@ -115,7 +153,7 @@ export default function IELTSExamRoomPage({ params }: PageProps) {
     const payload = getAdaptiveQuestionForIelts(activeSkill, q.question_number, "B2");
     if (!payload) return null;
 
-    const latency = twinLatenciesRef.current[q.question_number] || 1500;
+    const latency = timing.latencies[q.question_number] || 1500;
     const telemetry = buildExamCognitiveTelemetry(
       latency,
       gazeTelemetry.cognitiveLoadIndex,
@@ -125,22 +163,28 @@ export default function IELTSExamRoomPage({ params }: PageProps) {
     const bandit = banditRef.current || EnDooraLinUCBBandit.getInstance(0.5);
     const assembled = bandit.assembleAdaptiveQuestion(payload, telemetry, { alpha: 0.5 });
     
-    // Ensure accepted_answers aligns with assembled.correctOptionIndex for accurate scoring
-    const correctLetter = ["A", "B", "C", "D"][assembled.correctOptionIndex];
-    if (correctLetter) {
-      q.accepted_answers = [correctLetter];
-    }
-
     assembledQuestionsMapRef.current[q.question_number] = assembled;
     return assembled;
-  }, [activeSkill, buildExamCognitiveTelemetry, gazeTelemetry.cognitiveLoadIndex, gazeProctoring.suspiciousScore]);
+  }, [activeSkill, buildExamCognitiveTelemetry, gazeTelemetry.cognitiveLoadIndex, gazeProctoring.suspiciousScore, timing]);
 
-  // User input states
-  const [answers, setAnswers] = useState<Record<number, string | string[]>>({});
-  const [flagged, setFlagged] = useState<number[]>([]);
+  const [assembledItems, setAssembledItems] = useState<Record<number, AssembledQuestion>>({});
+  useEffect(() => {
+    if (!activeModule) return;
+    const frame = requestAnimationFrame(() => {
+      for (const section of activeModule.sections) {
+        for (const question of section.questions) getOrAssembleAdaptiveQuestion(question);
+      }
+      setAssembledItems(previous => Object.keys(previous).length === Object.keys(assembledQuestionsMapRef.current).length
+        ? previous : { ...assembledQuestionsMapRef.current });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [activeModule, getOrAssembleAdaptiveQuestion]);
 
-  // Timer states
-  const [secondsRemaining, setSecondsRemaining] = useState<number>(3600);
+  const [answers, setAnswers] = useState<Record<number, string | string[]>>(draft?.answers ?? {});
+  const [flagged, setFlagged] = useState<number[]>(draft?.flagged ?? []);
+  const [secondsRemaining, setSecondsRemaining] = useState(
+    draft && draft.secondsRemaining > 0 ? draft.secondsRemaining : (activeModule?.duration_minutes || 60) * 60
+  );
   const [isPaused, setIsPaused] = useState(false);
   const [timeAlert, setTimeAlert] = useState<string | null>(null);
   const alerted10m = useRef(false);
@@ -162,63 +206,9 @@ export default function IELTSExamRoomPage({ params }: PageProps) {
   const [audioVolume, setAudioVolume] = useState(1.0);
 
   // Submission modal
-  const [showSubmitModal, setShowSubmitModal] = useState(false);
+  const submitDialog = useRef<HTMLDialogElement>(null);
   const [submitting, setSubmitting] = useState(false);
 
-  // Storage key for persistent auto-save
-  const storageAttemptKey = `ielts_room_draft_${examId}_${activeSkill}`;
-
-  // Load Exam
-  useEffect(() => {
-    const foundExam = getIeltsExamById(examId);
-    if (!foundExam) {
-      setNotFound(true);
-      return;
-    }
-    setNotFound(false);
-    setExam(foundExam);
-
-    const initialSkill: IeltsSkill =
-      skillQuery && foundExam.modules.some((m) => m.skill === skillQuery)
-        ? skillQuery
-        : foundExam.modules.some((m) => m.skill === "reading")
-        ? "reading"
-        : foundExam.modules[0].skill;
-
-    setActiveSkill(initialSkill);
-    const mod = foundExam.modules.find((m) => m.skill === initialSkill) || foundExam.modules[0];
-    setActiveModule(mod);
-    setSecondsRemaining((mod.duration_minutes || 60) * 60);
-
-    // Restore draft answers from local storage
-    try {
-      const savedDraft = localStorage.getItem(`ielts_room_draft_${examId}_${initialSkill}`);
-      if (savedDraft) {
-        const parsed = JSON.parse(savedDraft);
-        if (parsed.answers) setAnswers(parsed.answers);
-        if (parsed.flagged) setFlagged(parsed.flagged);
-        if (typeof parsed.secondsRemaining === "number" && parsed.secondsRemaining > 0) {
-          setSecondsRemaining(parsed.secondsRemaining);
-        }
-      }
-    } catch (err) {
-      console.warn("Could not restore exam draft", err);
-    }
-  }, [examId, skillQuery]);
-
-  // Handle skill change
-  const handleSelectSkill = (skill: IeltsSkill) => {
-    if (!exam) return;
-    const mod = exam.modules.find((m) => m.skill === skill);
-    if (!mod) return;
-    setActiveSkill(skill);
-    setActiveModule(mod);
-    setActiveSectionIdx(0);
-    setActiveQuestionNum(1);
-    setSecondsRemaining((mod.duration_minutes || 60) * 60);
-    alerted10m.current = false;
-    alerted5m.current = false;
-  };
 
   // Timer Tick
   useEffect(() => {
@@ -249,9 +239,8 @@ export default function IELTSExamRoomPage({ params }: PageProps) {
     return () => clearInterval(interval);
   }, [isPaused, secondsRemaining]);
 
-  // Resilient LocalStorage Draft Persistence every 5s & on input
   useEffect(() => {
-    if (!exam || !activeSkill) return;
+    if (!exam || !activeSkill || !owner || submitting || owner !== getActiveUserId()) return;
     try {
       const draftPayload = {
         answers,
@@ -259,11 +248,11 @@ export default function IELTSExamRoomPage({ params }: PageProps) {
         secondsRemaining,
         timestamp: Date.now(),
       };
-      localStorage.setItem(storageAttemptKey, JSON.stringify(draftPayload));
+      scopedLocalStorage.setItem(storageAttemptKey, JSON.stringify(draftPayload), owner);
     } catch (err) {
       console.warn("Failed to auto-save exam draft", err);
     }
-  }, [answers, flagged, secondsRemaining, exam, activeSkill, storageAttemptKey]);
+  }, [answers, flagged, secondsRemaining, exam, activeSkill, storageAttemptKey, owner, submitting]);
 
   // Resizable split-screen drag handler
   useEffect(() => {
@@ -382,7 +371,7 @@ export default function IELTSExamRoomPage({ params }: PageProps) {
 
   // Answer change
   const handleAnswerChange = (qNum: number, value: string | string[]) => {
-    if(twinLatenciesRef.current[qNum]===undefined)twinLatenciesRef.current[qNum]=Math.max(0,performance.now()-questionEnteredRef.current);
+    timing.answer(qNum);
     setAnswers((prev) => ({
       ...prev,
       [qNum]: value,
@@ -422,28 +411,41 @@ export default function IELTSExamRoomPage({ params }: PageProps) {
         setActiveSectionIdx(secIdx);
       }
     }
-    const el = document.getElementById(`q-item-${qNum}`);
-    el?.scrollIntoView({ behavior: "smooth", block: "center" });
+    requestAnimationFrame(() => {
+      const target = document.getElementById(`q-item-${qNum}`);
+      target?.focus({ preventScroll: true });
+      target?.scrollIntoView({ block: "center" });
+    });
   };
 
   // Auto-submit when time runs out
   const handleSubmitExam = useCallback(async () => {
-    if (!exam || !activeModule) return;
+    if (!exam || !activeModule || owner !== getActiveUserId()) return;
     setSubmitting(true);
 
     try {
-      // Grade module client-side with official IELTS curve
-      const graded = gradeExamModule(activeModule, answers, exam.category);
-      finishTwinMock(twinMockRef.current,graded.gradingResults,twinLatenciesRef.current);
+      const gradedModule = {
+        ...activeModule,
+        sections: activeModule.sections.map(section => ({
+          ...section,
+          questions: section.questions.map(question => {
+            const item = assembledItems[question.question_number];
+            if (!item) return question;
+            return { ...question, accepted_answers: [String.fromCharCode(65 + item.correctOptionIndex)] };
+          }),
+        })),
+      };
+      const graded = gradeExamModule(gradedModule, answers, exam.category);
+      finishTwinMock(twinMockRef.current,graded.gradingResults,timing.latencies);
       twinMockRef.current=null;
 
       // Engine 6: Dispatch LinUCB Bandit Interaction Feedback and Learner Twin Observations
       allQuestions.forEach((q) => {
-        const assembled = assembledQuestionsMapRef.current[q.question_number];
+        const assembled = assembledItems[q.question_number];
         if (!assembled) return;
 
         const userAns = answers[q.question_number];
-        const latency = twinLatenciesRef.current[q.question_number] || 1500;
+        const latency = timing.latencies[q.question_number] || 1500;
         const correctLetter = ["A", "B", "C", "D"][assembled.correctOptionIndex];
         const isCorrect = userAns === correctLetter;
 
@@ -510,7 +512,7 @@ export default function IELTSExamRoomPage({ params }: PageProps) {
 
       const attemptRecord: ExamAttempt = {
         id: attemptId,
-        user_id: "candidate_01",
+        user_id: owner || "guest",
         exam_id: exam.id,
         exam_title: exam.title,
         category: exam.category,
@@ -552,8 +554,8 @@ export default function IELTSExamRoomPage({ params }: PageProps) {
       };
 
       // Scoped client-side exam history & local resume cleanup
-      saveAttemptToStorage(attemptRecord);
-      localStorage.removeItem(storageAttemptKey);
+      saveAttemptToStorage(attemptRecord, owner);
+      if (owner) scopedLocalStorage.removeItem(storageAttemptKey, owner);
 
       // Route to results analytics page
       router.push(`/ielts/results/${attemptId}`);
@@ -569,13 +571,19 @@ export default function IELTSExamRoomPage({ params }: PageProps) {
     flagged,
     secondsRemaining,
     storageAttemptKey,
+    owner,
+    allQuestions,
+    assembledItems,
+    timing,
+    gazeProctoring,
+    gazeTelemetry.cognitiveLoadIndex,
     router,
   ]);
 
   useEffect(() => {
-    if (secondsRemaining === 0 && !submitting) {
-      handleSubmitExam();
-    }
+    if (secondsRemaining !== 0 || submitting) return;
+    const timeout = window.setTimeout(handleSubmitExam, 0);
+    return () => window.clearTimeout(timeout);
   }, [secondsRemaining, submitting, handleSubmitExam]);
 
   if (notFound) {
@@ -730,7 +738,7 @@ export default function IELTSExamRoomPage({ params }: PageProps) {
           <button
             type="button"
             className={styles.submitExamBtn}
-            onClick={() => setShowSubmitModal(true)}
+            onClick={() => submitDialog.current?.showModal()}
           >
             Submit Test ➔
           </button>
@@ -740,6 +748,7 @@ export default function IELTSExamRoomPage({ params }: PageProps) {
       {/* Listening Audio Banner */}
       {activeSkill === "listening" && (
         <section className={styles.audioBanner} aria-label="Audio Controls">
+          {audioError && <p role="alert">{audioError}</p>}
           <audio
             ref={audioRef}
             src={computedAudioUrl || activeModule.audio_url || "/audio/ielts/c18_test1_listening.mp3"}
@@ -907,6 +916,7 @@ export default function IELTSExamRoomPage({ params }: PageProps) {
               <div
                 key={q.id}
                 id={`q-item-${q.question_number}`}
+                tabIndex={-1}
                 className={`${styles.questionCard} ${
                   activeQuestionNum === q.question_number ? styles.questionCardActive : ""
                 }`}
@@ -937,6 +947,7 @@ export default function IELTSExamRoomPage({ params }: PageProps) {
                             <input
                               key={idx}
                               type="text"
+                              aria-label={`Question ${q.question_number}, blank ${Math.ceil(idx / 2)}`}
                               className={styles.inlineBlankInput}
                               placeholder="Type answer..."
                               value={(userAns as string) || ""}
@@ -957,7 +968,7 @@ export default function IELTSExamRoomPage({ params }: PageProps) {
                 {/* Interactive Answer Inputs by Type */}
                 {q.question_type === "multiple_choice" && (
                   (() => {
-                    const assembled = getOrAssembleAdaptiveQuestion(q);
+                    const assembled = assembledItems[q.question_number];
                     const renderOptions = assembled
                       ? assembled.options.map((optText, idx) => ({
                           id: ["A", "B", "C", "D"][idx],
@@ -1085,6 +1096,7 @@ export default function IELTSExamRoomPage({ params }: PageProps) {
                   q.question_type === "matching_features") &&
                   q.options && (
                     <select
+                      aria-label={`Question ${q.question_number}`}
                       className={styles.selectDropdown}
                       value={(userAns as string) || ""}
                       onChange={(e) =>
@@ -1179,12 +1191,11 @@ export default function IELTSExamRoomPage({ params }: PageProps) {
       </footer>
 
       {/* Submission Warning Modal */}
-      {showSubmitModal && (
-        <div className={styles.modalBackdrop}>
+        <dialog ref={submitDialog} aria-labelledby="finish-title" style={{ margin: "auto", border: 0, padding: 0 }}>
           <div className={styles.modalBox}>
-            <h3 className={styles.modalTitle}>تأیید پایان و ثبت آزمون</h3>
+            <h3 id="finish-title" className={styles.modalTitle}>تأیید پایان و ثبت آزمون</h3>
             <p className={styles.modalMessage}>
-              آیا از پایان آزمون و ثبت نهایی پاسخ‌های خود اطمینان دارید؟ پس از ثبت، کارنامه تشخیصی و نمره باند رسمی شما بلافاصله صادر خواهد شد.
+              پاسخ‌های این تمرین نهایی شوند؟ پس از ثبت، کارنامه تمرینی و نمره تخمینی نمایش داده می‌شود.
             </p>
 
             <div className={styles.modalStatsGrid}>
@@ -1222,7 +1233,7 @@ export default function IELTSExamRoomPage({ params }: PageProps) {
               <button
                 type="button"
                 className={styles.modalCancelBtn}
-                onClick={() => setShowSubmitModal(false)}
+                onClick={() => submitDialog.current?.close()}
                 disabled={submitting}
               >
                 ادامه آزمون
@@ -1237,8 +1248,7 @@ export default function IELTSExamRoomPage({ params }: PageProps) {
               </button>
             </div>
           </div>
-        </div>
-      )}
+        </dialog>
     </div>
   );
 }

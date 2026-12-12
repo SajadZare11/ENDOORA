@@ -1,15 +1,21 @@
 import type { Metadata } from "next";
+import { courseLocale, type CoursePageProps } from "./locale";
 import Link from "next/link";
 import { PublicShell } from "@/components/marketing/PublicShell";
 import styles from "./courses.module.css";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "دوره‌های آموزشی تعاملی | ایندورا",
-  description:
-    "کاتالوگ جامع دوره‌های زبان انگلیسی، آمادگی آیلتس و کنکور سراسری با سیلابس مدولار و ویدئوهای تعاملی.",
-};
+export async function generateMetadata({ searchParams }: CoursePageProps): Promise<Metadata> {
+  return (await courseLocale(searchParams)) === "en" ? {
+    title: "English courses | Endoora",
+    description: "Browse published courses, explore each syllabus and find lessons to preview.",
+  } : {
+    title: "دوره‌های آموزشی تعاملی | ایندورا",
+    description:
+      "دوره‌های منتشرشده، سرفصل‌ها و درس‌های قابل پیش‌نمایش را ببینید.",
+  };
+}
 
 interface CourseApiItem {
   id: string;
@@ -25,6 +31,13 @@ interface CourseApiItem {
   estimated_hours: number;
   total_modules: number;
 }
+
+const EN_AUDIENCE_LABELS: Record<string, string> = {
+  school_konkur: "High school and Konkur",
+  ielts_academic: "IELTS Academic",
+  general_speaking: "Conversation",
+  business_pro: "Professional English",
+};
 
 const AUDIENCE_LABELS: Record<string, string> = {
   school_konkur: "دبیرستان و کنکور",
@@ -43,7 +56,7 @@ async function fetchCourses(): Promise<{ courses: CourseApiItem[]; unavailable: 
   try {
     const res = await fetch(`${apiBase}/api/courses/`, {
       cache: "no-store",
-      headers: { Accept: "application/json" },
+      headers: { Accept: "application/json", "X-Forwarded-Proto": "https" },
     });
     if (!res.ok) return { courses: [], unavailable: true };
     const data = await res.json();
@@ -54,21 +67,24 @@ async function fetchCourses(): Promise<{ courses: CourseApiItem[]; unavailable: 
   }
 }
 
-export default async function CoursesCatalogPage() {
+export default async function CoursesCatalogPage({ searchParams }: CoursePageProps) {
+  const locale = await courseLocale(searchParams);
+  const isFa = locale === "fa";
+  const audience = isFa ? AUDIENCE_LABELS : EN_AUDIENCE_LABELS;
   const { courses, unavailable } = await fetchCourses();
 
   return (
-    <PublicShell locale="fa" currentPath="/courses">
-      <div className={styles.container} dir="rtl">
+    <PublicShell locale={locale} currentPath="/courses">
+      <div className={styles.container} dir={isFa ? "rtl" : "ltr"}>
         <header className={styles.header}>
           <div>
-            <h1 className={styles.title}>دوره‌های آموزشی ایندورا</h1>
+            <h1 className={styles.title}>{isFa ? "دوره‌های آموزشی ایندورا" : "Endoora courses"}</h1>
             <p className={styles.subtitle}>
-              دوره‌های مدولار با سرفصل‌های ساختاریافته، ویدئوهای آموزشی، تمرین‌های تعاملی و پیش‌نمایش رایگان جلسه اول.
+              {isFa ? "سرفصل‌ها را بررسی کنید و درس‌های رایگان را امتحان کنید." : "Explore a syllabus and try a free lesson."}
             </p>
           </div>
           <Link
-            href="/skills"
+            href={isFa ? "/skills" : "/en/skills"}
             style={{
               color: "var(--color-link)",
               fontWeight: 700,
@@ -80,7 +96,7 @@ export default async function CoursesCatalogPage() {
               borderRadius: "var(--radius-control)",
             }}
           >
-            مرکز دانش مهارت‌ها ←
+            {isFa ? "مرکز دانش مهارت‌ها ←" : "Explore skills →"}
           </Link>
         </header>
 
@@ -95,7 +111,7 @@ export default async function CoursesCatalogPage() {
               color: "var(--color-text-muted)",
             }}
           >
-            سرویس کاتالوگ دوره‌ها در حال حاضر در دسترس نیست. لطفاً چند لحظه دیگر صفحه را بارگذاری مجدد کنید.
+            {isFa ? "فهرست دوره‌ها در دسترس نیست. کمی بعد دوباره تلاش کنید." : "Courses are temporarily unavailable. Please reload this page in a moment."}
           </div>
         ) : courses.length === 0 ? (
           <div
@@ -108,7 +124,7 @@ export default async function CoursesCatalogPage() {
               color: "var(--color-text-muted)",
             }}
           >
-            هنوز دوره‌ای در کاتالوگ منتشر نشده است.
+            {isFa ? "هنوز دوره‌ای در کاتالوگ منتشر نشده است." : "No courses have been published yet."}
           </div>
         ) : (
           <div className={styles.coursesGrid}>
@@ -118,29 +134,29 @@ export default async function CoursesCatalogPage() {
                   <div className={styles.badgeRow}>
                     <span className={styles.cefrBadge}>{c.cefr_level}</span>
                     <span className={styles.audienceBadge}>
-                      {AUDIENCE_LABELS[c.target_audience] || c.target_audience || c.skill_category}
+                      {audience[c.target_audience] || c.target_audience || c.skill_category}
                     </span>
                     <span style={{ fontSize: "var(--font-size-meta)", fontWeight: 700, color: "var(--color-learning-teal)" }}>
-                      ✓ پیش‌نمایش رایگان
+                      {c.is_premium ? (isFa ? "اشتراک ویژه" : "Premium") : (isFa ? "رایگان" : "Free")}
                     </span>
                   </div>
-                  <h2 className={styles.courseTitleFa}>{c.title_fa}</h2>
-                  <div className={styles.courseTitleEn}>{c.title_en}</div>
+                  <h2 className={styles.courseTitleFa}>{isFa ? c.title_fa : c.title_en || c.title_fa}</h2>
+                  {isFa && <div lang="en" className={styles.courseTitleEn}>{c.title_en}</div>}
                 </div>
 
                 <div className={styles.cardBody}>
-                  <p className={styles.courseDesc}>{c.description_fa}</p>
+                  <p className={styles.courseDesc}>{isFa ? c.description_fa : c.description_en || c.description_fa}</p>
                   <div style={{ display: "flex", gap: "var(--space-4)", fontSize: "var(--font-size-small)", color: "var(--color-text-muted)" }}>
-                    <span>⏱️ {c.estimated_hours} ساعت آموزش</span>
-                    <span>📚 {c.total_modules} فصل آموزشی</span>
+                    <span>⏱️ {c.estimated_hours} {isFa ? "ساعت آموزش" : c.estimated_hours === 1 ? "hour" : "hours"}</span>
+                    <span>📚 {c.total_modules} {isFa ? "فصل آموزشی" : c.total_modules === 1 ? "module" : "modules"}</span>
                   </div>
                 </div>
 
                 <div className={styles.cardFooter}>
                   <span style={{ fontWeight: 700, fontSize: "var(--font-size-small)", color: "var(--color-link)" }}>
-                    مشاهده سرفصل‌ها و شروع یادگیری
+                    {isFa ? "مشاهده سرفصل‌ها و شروع یادگیری" : "View syllabus"}
                   </span>
-                  <span style={{ color: "var(--color-link)" }}>←</span>
+                  <span style={{ color: "var(--color-link)" }}>{isFa ? "←" : "→"}</span>
                 </div>
               </Link>
             ))}

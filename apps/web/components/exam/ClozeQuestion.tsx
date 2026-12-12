@@ -47,6 +47,9 @@ export function ClozeQuestion({
       });
     }
 
+    if (!segments.some(segment => segment.type === "blank")) {
+      segments.push({ type: "blank", content: "", key: "gap_0" });
+    }
     return segments;
   }, [passage]);
 

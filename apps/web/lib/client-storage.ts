@@ -60,6 +60,13 @@ export function setActiveUserId(userId: string | null): void {
 
   // Detect account switch or logout
   if (previousUserId !== normalizedNewId) {
+    if (previousUserId && typeof window !== "undefined") {
+      for (const key of Object.keys(window.sessionStorage)) {
+        if (/^(exam_sub_|exam_[0-9a-f-]{36}_|exam-final-|placement-pending-|placement-final-)/i.test(key)) {
+          window.sessionStorage.removeItem(key);
+        }
+      }
+    }
     // When switching accounts, clear guest scratch data to prevent cross-account inheritance
     clearGuestData();
 

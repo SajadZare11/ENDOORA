@@ -208,11 +208,11 @@ export function LearnerDashboard() {
   // Learning Hub Bento Destinations
   const hubDestinations = useMemo(() => [
     {
-      href: "/leitner",
-      titleFa: "جعبه لایتنر هوشمند",
-      titleEn: "Smart Leitner Box",
-      descFa: "مرور واژگان با الگوریتم فاصله‌گذاری زمانی و پیش‌بینی DKT",
-      descEn: "Spaced repetition vocabulary review powered by DKT",
+      href: "/review",
+      titleFa: "مرور واژگان",
+      titleEn: "Vocabulary review",
+      descFa: "مرور واژه‌های زمان‌بندی‌شده حساب شما",
+      descEn: "Review the cards due in your vocabulary bank",
       icon: "⚡",
       accent: "#14b8a6",
       iconBg: "linear-gradient(135deg, rgba(20, 184, 166, 0.18), rgba(13, 148, 136, 0.28))",
@@ -581,7 +581,7 @@ export function LearnerDashboard() {
               padding: "0.2rem 0.65rem",
               borderRadius: "var(--radius-pill)"
             }}>
-              {data.path_progress_percent ?? 78}٪
+              {data.path_progress_percent === null ? "—" : `${data.path_progress_percent}%`}
             </span>
             <Link
               href="/path"
@@ -637,7 +637,7 @@ export function LearnerDashboard() {
                   {String((fa ? course.title_fa : course.title_en) || course.slug || (fa ? "دوره فعال شما" : "Your Active Course"))}
                 </h3>
                 <p className="learner-embedded-course-box__subtitle">
-                  {fa ? "ادامه تماشا و تمرین درس‌های تعاملی" : "Resume interactive video lectures and tasks"}
+                  {fa ? "پیشرفت دوره" : "Course progress"} · <bdi>{Number(course.progress_percent)}%</bdi>
                 </p>
               </div>
             </div>
@@ -752,15 +752,15 @@ export function LearnerDashboard() {
             </h3>
             <p className="learner-empty-activity__text">
               {fa
-                ? "با یک جلسه ۵ دقیقه‌ای مرور در جعبه لایتنر یا ادامه درس امروز، زنجیره یادگیری‌ات را قوی‌تر کن!"
-                : "Boost your streak today by starting a 5-minute review in the Leitner box or continuing your course!"}
+                ? "واژه‌های خود را مرور کنید یا درس بعدی را شروع کنید."
+                : "Review your words or continue your course."}
             </p>
             <Link
-              href="/leitner"
+              href="/review"
               className="learner-cta-btn learner-cta-btn--primary"
               style={{ minHeight: "2.5rem", padding: "0.5rem 1.35rem", fontSize: "0.88rem" }}
             >
-              <span>{fa ? "شروع مرور در لایتنر ⚡" : "Start Leitner Review ⚡"}</span>
+              <span>{fa ? "مرور واژگان" : "Review vocabulary"}</span>
             </Link>
           </div>
         )}

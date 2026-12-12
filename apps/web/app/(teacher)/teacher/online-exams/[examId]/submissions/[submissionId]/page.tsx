@@ -66,6 +66,7 @@ export default function TeacherSubmissionGradingPage({
         teacher_feedback: feedback,
       });
 
+      setSubmission(await getExamSubmissionDetail(examId, submissionId));
       alert("نمره و بازخورد با موفقیت ثبت شد.");
     } catch {
       alert("خطا در ثبت نمره.");
@@ -293,7 +294,7 @@ export default function TeacherSubmissionGradingPage({
       <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}>
         {submission.answers?.map((ans, idx) => {
           const resp = ans.student_response || {};
-          const isSpeaking = ans.question_type === "speaking" || ans.audio_recording_url;
+          const isSpeaking = ans.question_type === "speaking";
           const isWriting = ans.question_type === "long_writing";
 
           return (
@@ -326,7 +327,11 @@ export default function TeacherSubmissionGradingPage({
                   <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
                     <p style={{ margin: 0, fontSize: "0.875rem" }}>🎙️ فایل صوتی ضبط‌شده زبان‌آموز:</p>
                     {ans.audio_recording_url ? (
-                      <audio src={ans.audio_recording_url} controls style={{ width: "100%", maxWidth: "420px" }} />
+                      <audio
+                        src={`/backend/api/online-exams/${examId}/submissions/${submissionId}/questions/${ans.exam_question}/audio/`}
+                        controls
+                        style={{ width: "100%", maxWidth: "420px" }}
+                      />
                     ) : (
                       <span style={{ color: "#d97706", fontSize: "0.875rem" }}>
                         صدا ضبط شده و در وضعیت پردازش سرور قرار دارد.

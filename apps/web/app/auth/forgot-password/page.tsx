@@ -1,4 +1,5 @@
 "use client";
+import { useJourneyLocale } from "@/lib/journey-locale";
 
 import Link from "next/link";
 import { FormEvent, useState } from "react";
@@ -10,7 +11,6 @@ import styles from "../../../components/auth/auth.module.css";
 import {
   apiErrorMessages,
   endooraApi,
-  type EndooraLocale,
 } from "../../../lib/endoora-api";
 
 type Stage = "request" | "confirm" | "success";
@@ -104,8 +104,7 @@ function validEmail(value: string): boolean {
 }
 
 export default function ForgotPasswordPage() {
-  const [locale, setLocale] =
-    useState<EndooraLocale>("fa");
+  const { locale, setLocale, accountHref } = useJourneyLocale();
 
   const [stage, setStage] =
     useState<Stage>("request");
@@ -220,7 +219,7 @@ export default function ForgotPasswordPage() {
         title={t.successTitle}
         description={t.successBody}
         footer={
-          <Link href="/auth/login">
+          <Link href={accountHref("/auth/login")}>
             {t.login}
           </Link>
         }
@@ -243,7 +242,7 @@ export default function ForgotPasswordPage() {
       title={t.title}
       description={t.description}
       footer={
-        <Link href="/auth/login">
+        <Link href={accountHref("/auth/login")}>
           {t.back}
         </Link>
       }

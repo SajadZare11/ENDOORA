@@ -9,3 +9,14 @@
 .page a { text-decoration: underline; }
 .page summary { cursor: pointer; }
 .page :focus-visible { outline: 3px solid #147b8e; outline-offset: 2px; }
+.page .section { padding: 0; border: 0; min-inline-size: 0; }
+.section fieldset { min-inline-size: 0; overflow-wrap: anywhere; }
+.section input:not([type="checkbox"], [type="radio"]), .section textarea {
+  max-inline-size: 100%; padding: .65rem; border: 1px solid #617885; border-radius: .4rem;
+}
+.page .clock {
+  position: sticky; top: 0; background: var(--color-surface, white); padding: .65rem;
+  font-variant-numeric: tabular-nums; border-bottom: 1px solid #879ba4; z-index: 1;
+}
+.page dialog { margin: auto; border-radius: .6rem; padding: 1.5rem; max-width: min(90vw, 32rem); }
+.page dialog::backdrop { background: rgb(0 0 0 / 50%); }

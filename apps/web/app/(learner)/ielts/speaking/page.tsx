@@ -2,14 +2,15 @@
 
 import { Button } from "@endoora/ui";
 
+import { usePracticeDraftSave } from "@/lib/use-practice-draft-save";
+import { EndooraApiError, endooraApi } from "@/lib/endoora-api";
 import React, { useState, useEffect, useRef } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import styles from "./ielts-speaking.module.css";
 import {
   fetchSpeakingPrompts,
   saveSpeakingDraft,
   fetchSpeakingDraft,
-  submitSpeaking,
   IELTSSpeakingPrompt,
   DEFAULT_SPEAKING_FALLBACK_PROMPT,
   MANDATORY_IELTS_DISCLAIMER_TEXT,
@@ -19,27 +20,47 @@ import { SpectrogramPronunciationLab } from "@/components/phonetics/SpectrogramP
 
 const NUM_METER_BARS = 24;
 
-function IELTSSpeakingRoomContent() {
-  const router = useRouter();
+function IELTSSpeakingRoom() {
   const searchParams = useSearchParams();
+  return <IELTSSpeakingRoomContent key={searchParams.toString()} searchParams={searchParams} />;
+}
+
+function IELTSSpeakingRoomContent({ searchParams }: { searchParams: URLSearchParams }) {
   const draftIdParam = searchParams.get("draftId");
   const examIdParam = searchParams.get("examId") || searchParams.get("testId");
 
   const [prompts, setPrompts] = useState<IELTSSpeakingPrompt[]>([DEFAULT_SPEAKING_FALLBACK_PROMPT]);
   const [activePart, setActivePart] = useState<1 | 2 | 3>(1);
   const [loading, setLoading] = useState(true);
-  const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [initialKey, setInitialKey] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState(false);
 
   // Consent & hardware state
-  const [consentGranted, setConsentGranted] = useState(false);
   const [showConsentModal, setShowConsentModal] = useState(true);
   const [useTextFallback, setUseTextFallback] = useState(false);
+  const [recordingError, setRecordingError] = useState(false);
+  const [transcribe, setTranscribe] = useState(false);
+  const consentDialog = useRef<HTMLDialogElement>(null);
+  const transcriptInput = useRef<HTMLTextAreaElement>(null);
   const [phoneticsLabSentence, setPhoneticsLabSentence] = useState<string | null>(null);
 
   // Draft telemetry & content
-  const [submissionId, setSubmissionId] = useState<string | null>(draftIdParam);
-  const [autosaveStatus, setAutosaveStatus] = useState<string>("در انتظار پاسخ...");
+  const [submissionId, setSubmissionId] = useState<string | null>(null);
+  const [recorded, setRecorded] = useState<number[]>([]);
+  const [savingClip, setSavingClip] = useState(false);
+  const [clipError, setClipError] = useState("");
+  const [clips, setClips] = useState<Record<number, Blob>>({});
+  const hasLocalClip = Object.keys(clips).length > 0;
+
+  useEffect(() => {
+    if (!hasLocalClip) return;
+    function warn(event: BeforeUnloadEvent) {
+      event.preventDefault();
+      event.returnValue = true;
+    }
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [hasLocalClip]);
 
   // Part 1
   const [part1Transcript, setPart1Transcript] = useState("");
@@ -60,10 +81,10 @@ function IELTSSpeakingRoomContent() {
   const [part3AudioUrl, setPart3AudioUrl] = useState<string | null>(null);
 
   // Recording hardware state
-  const [recordingState, setRecordingState] = useState<"idle" | "recording" | "recorded">("idle");
+  const [recordingState, setRecordingState] = useState<"idle" | "starting" | "recording" | "recorded">("idle");
   const [meterLevels, setMeterLevels] = useState<number[]>(Array(NUM_METER_BARS).fill(4));
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
-  const audioChunksRef = useRef<Blob[]>([]);
+  const requestId = useRef(0);
   const streamRef = useRef<MediaStream | null>(null);
   const audioContextRef = useRef<AudioContext | null>(null);
   const animationFrameRef = useRef<number | null>(null);
@@ -78,65 +99,86 @@ function IELTSSpeakingRoomContent() {
   const [fontScale, setFontScale] = useState<"standard" | "large" | "xl">("standard");
   const [contrastTheme, setContrastTheme] = useState<"standard" | "dark">("standard");
 
-  // Modal
-  const [showSubmitModal, setShowSubmitModal] = useState(false);
-
   // Current prompt
   const currentPrompt = prompts[0] || DEFAULT_SPEAKING_FALLBACK_PROMPT;
 
-  // Cleanup Web Audio and streams on unmount
-  useEffect(() => {
-    return () => {
-      if (recordingTimerRef.current) clearInterval(recordingTimerRef.current);
-      if (animationFrameRef.current) cancelAnimationFrame(animationFrameRef.current);
-      if (streamRef.current) {
-        streamRef.current.getTracks().forEach((track) => track.stop());
-      }
-      if (audioContextRef.current && audioContextRef.current.state !== "closed") {
-        audioContextRef.current.close().catch(() => {});
-      }
-      if (speechRecRef.current) {
-        try {
-          speechRecRef.current.stop();
-        } catch {
-          // ignore
-        }
-      }
-      if (part1AudioUrl) URL.revokeObjectURL(part1AudioUrl);
-      if (part2AudioUrl) URL.revokeObjectURL(part2AudioUrl);
-      if (part3AudioUrl) URL.revokeObjectURL(part3AudioUrl);
-    };
-  }, [part1AudioUrl, part2AudioUrl, part3AudioUrl]);
+  function releaseMicrophone() {
+    if (recordingTimerRef.current) clearInterval(recordingTimerRef.current);
+    if (animationFrameRef.current) cancelAnimationFrame(animationFrameRef.current);
+    streamRef.current?.getTracks().forEach((track) => track.stop());
+    streamRef.current = null;
+    const context = audioContextRef.current;
+    if (context && context.state !== "closed") void context.close().catch(() => {});
+    audioContextRef.current = null;
+    const recognizer = speechRecRef.current;
+    if (recognizer) {
+      recognizer.onresult = null;
+      try { recognizer.abort(); } catch { /* already stopped */ }
+      speechRecRef.current = null;
+    }
+  }
 
-  // Load prompts & drafts
+  useEffect(() => () => {
+    requestId.current++;
+    const recorder = mediaRecorderRef.current;
+    if (recorder) {
+      recorder.onstop = null;
+      if (recorder.state !== "inactive") recorder.stop();
+    }
+    releaseMicrophone();
+  }, []);
+
+  useEffect(() => () => { if (part1AudioUrl) URL.revokeObjectURL(part1AudioUrl); }, [part1AudioUrl]);
+  useEffect(() => () => { if (part2AudioUrl) URL.revokeObjectURL(part2AudioUrl); }, [part2AudioUrl]);
+  useEffect(() => () => { if (part3AudioUrl) URL.revokeObjectURL(part3AudioUrl); }, [part3AudioUrl]);
+
+  useEffect(() => {
+    if (loading || loadError) return;
+    if (showConsentModal) consentDialog.current?.showModal();
+    else transcriptInput.current?.focus();
+  }, [loading, loadError, showConsentModal]);
+
   useEffect(() => {
     async function init() {
-      setLoading(true);
-      setError(null);
       try {
-        const fetchedPrompts = await fetchSpeakingPrompts(examIdParam || undefined);
-        if (fetchedPrompts && fetchedPrompts.length > 0) {
-          setPrompts(fetchedPrompts);
+        const [prompt] = await fetchSpeakingPrompts(examIdParam || undefined);
+        if (!prompt) throw new Error("Missing speaking prompt");
+        setPrompts([prompt]);
+        const draft = await fetchSpeakingDraft(draftIdParam || undefined).catch((err) => {
+          if (!draftIdParam && err instanceof EndooraApiError && err.status === 404) return null;
+          throw err;
+        });
+        if (draftIdParam && draft?.status !== "draft") throw new Error("Draft unavailable");
+        const matches = draft && draft.part2_cue_card_prompt.trim() === prompt.part2.cue_card_prompt.trim()
+          && JSON.stringify(draft.part1_questions) === JSON.stringify(prompt.part1.questions)
+          && JSON.stringify(draft.part3_questions) === JSON.stringify(prompt.part3.questions);
+        if (draftIdParam && examIdParam && !matches) throw new Error("Different exam");
+        if (draft && (!examIdParam || matches)) {
+          setPrompts([{
+            ...prompt,
+            part1: { ...prompt.part1, title: draft.part1_prompt_title || prompt.part1.title,
+              questions: draft.part1_questions.length ? draft.part1_questions : prompt.part1.questions },
+            part2: { ...prompt.part2, title: draft.part2_cue_card_title || prompt.part2.title,
+              cue_card_prompt: draft.part2_cue_card_prompt || prompt.part2.cue_card_prompt,
+              bullet_points: draft.part2_bullet_points.length ? draft.part2_bullet_points : prompt.part2.bullet_points },
+            part3: { ...prompt.part3, title: draft.part3_prompt_title || prompt.part3.title,
+              questions: draft.part3_questions.length ? draft.part3_questions : prompt.part3.questions },
+          }]);
+          setInitialKey(JSON.stringify([draft.part1_transcript, draft.part2_transcript, draft.part3_transcript, draft.part2_prep_notes]));
+          setSubmissionId(draft.id);
+          setRecorded(draft.recorded_parts ?? []);
+          setPart1Transcript(draft.part1_transcript || "");
+          setPart1Duration(draft.part1_duration_seconds || 0);
+          setPart2PrepNotes(draft.part2_prep_notes || "");
+          setPart2Transcript(draft.part2_transcript || "");
+          setPart2Duration(draft.part2_duration_seconds || 0);
+          setPart3Transcript(draft.part3_transcript || "");
+          setPart3Duration(draft.part3_duration_seconds || 0);
+        } else {
+          setInitialKey(JSON.stringify(["", "", "", ""]));
         }
-
-        try {
-          const draft = await fetchSpeakingDraft(draftIdParam || undefined);
-          if (draft && draft.status === "draft") {
-            setSubmissionId(draft.id);
-            setPart1Transcript(draft.part1_transcript || "");
-            setPart1Duration(draft.part1_duration_seconds || 0);
-            setPart2PrepNotes(draft.part2_prep_notes || "");
-            setPart2Transcript(draft.part2_transcript || "");
-            setPart2Duration(draft.part2_duration_seconds || 0);
-            setPart3Transcript(draft.part3_transcript || "");
-            setPart3Duration(draft.part3_duration_seconds || 0);
-            setAutosaveStatus("پیش‌نویس ذخیره‌شده بازیابی شد.");
-          }
-        } catch {
-          // fresh attempt
-        }
-      } catch (err) {
-        setError(err instanceof Error ? err.message : "خطا در دریافت اطلاعات آزمون مکالمه.");
+      } catch {
+        setLoadError(true);
       } finally {
         setLoading(false);
       }
@@ -146,12 +188,12 @@ function IELTSSpeakingRoomContent() {
 
   // Overall Exam Clock Countdown
   useEffect(() => {
-    if (loading || secondsRemaining <= 0) return;
+    if (loading || showConsentModal || secondsRemaining <= 0) return;
     const interval = setInterval(() => {
       setSecondsRemaining((s) => Math.max(0, s - 1));
     }, 1000);
     return () => clearInterval(interval);
-  }, [loading, secondsRemaining]);
+  }, [loading, showConsentModal, secondsRemaining]);
 
   // Part 2 Prep Countdown
   useEffect(() => {
@@ -168,94 +210,71 @@ function IELTSSpeakingRoomContent() {
     return () => clearInterval(timer);
   }, [prepTimerActive, part2PrepSeconds]);
 
-  // Debounced Autosave effect
-  const autosaveTimerRef = useRef<NodeJS.Timeout | null>(null);
-  useEffect(() => {
-    if (loading) return;
-
-    if (autosaveTimerRef.current) clearTimeout(autosaveTimerRef.current);
-    autosaveTimerRef.current = setTimeout(async () => {
-      setAutosaveStatus("در حال ذخیره‌سازی پیش‌نویس...");
-      try {
-        const res = await saveSpeakingDraft({
-          submission_id: submissionId,
-          part1_prompt_title: currentPrompt.part1.title,
-          part1_questions: currentPrompt.part1.questions,
-          part1_transcript: part1Transcript,
-          part1_duration_seconds: part1Duration,
-          part2_cue_card_title: currentPrompt.part2.title,
-          part2_cue_card_prompt: currentPrompt.part2.cue_card_prompt,
-          part2_bullet_points: currentPrompt.part2.bullet_points,
-          part2_prep_notes: part2PrepNotes,
-          part2_prep_time_seconds: 60,
-          part2_transcript: part2Transcript,
-          part2_duration_seconds: part2Duration,
-          part3_prompt_title: currentPrompt.part3.title,
-          part3_questions: currentPrompt.part3.questions,
-          part3_transcript: part3Transcript,
-          part3_duration_seconds: part3Duration,
-        });
-        if (res && res.submission_id) {
-          setSubmissionId(res.submission_id);
-          setAutosaveStatus("پیش‌نویس ذخیره شد ✓");
-        }
-      } catch {
-        setAutosaveStatus("عدم امکان ذخیره‌سازی در سرور (ذخیره موقت)");
-      }
-    }, 2500);
-
-    return () => {
-      if (autosaveTimerRef.current) clearTimeout(autosaveTimerRef.current);
-    };
-  }, [
-    loading,
-    submissionId,
-    part1Transcript,
-    part1Duration,
-    part2PrepNotes,
-    part2Transcript,
-    part2Duration,
-    part3Transcript,
-    part3Duration,
-    currentPrompt,
-  ]);
-
-  // Request Microphone Access
-  const handleGrantConsent = async () => {
-    setShowConsentModal(false);
+  const draftSave = usePracticeDraftSave({
+    initialKey,
+    contentKey: JSON.stringify([part1Transcript, part2Transcript, part3Transcript, part2PrepNotes]),
+    payload: {
+      submission_id: submissionId,
+      part1_prompt_title: currentPrompt.part1.title, part1_questions: currentPrompt.part1.questions,
+      part1_transcript: part1Transcript, part1_duration_seconds: part1Duration,
+      part2_cue_card_title: currentPrompt.part2.title, part2_cue_card_prompt: currentPrompt.part2.cue_card_prompt,
+      part2_bullet_points: currentPrompt.part2.bullet_points, part2_prep_notes: part2PrepNotes,
+      part2_transcript: part2Transcript, part2_duration_seconds: part2Duration,
+      part3_prompt_title: currentPrompt.part3.title, part3_questions: currentPrompt.part3.questions,
+      part3_transcript: part3Transcript, part3_duration_seconds: part3Duration,
+    },
+    save: saveSpeakingDraft,
+    onSaved: (result) => { setSubmissionId(result.submission_id); },
+  });
+  async function storeAudio(remove = false) {
+    const part = activePart;
+    if (savingClip) return;
+    setSavingClip(true);
+    setClipError("");
     try {
-      if (typeof navigator !== "undefined" && navigator.mediaDevices) {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        streamRef.current = stream;
-        setConsentGranted(true);
+      const id = submissionId ?? (await draftSave.ensureSaved())?.submission_id;
+      if (!id) throw new Error("Missing draft");
+      const path = `/ielts/speaking/draft/${id}/audio/${part}/`;
+      if (remove) {
+        await endooraApi(path, { method: "DELETE" });
+        setRecorded(previous => previous.filter(value => value !== part));
       } else {
-        setUseTextFallback(true);
+        const form = new FormData();
+        form.append("audio", clips[part], "recording");
+        await endooraApi(path, { method: "POST", body: form });
+        setRecorded(previous => [...new Set([...previous, part])]);
       }
+      setClips(previous => {
+        const remaining = { ...previous };
+        delete remaining[part];
+        return remaining;
+      });
+      if (part === 1) setPart1AudioUrl(null);
+      else if (part === 2) setPart2AudioUrl(null);
+      else setPart3AudioUrl(null);
     } catch {
-      // Permission denied or microphone unavailable
-      setUseTextFallback(true);
+      setClipError("تغییر فایل صوتی تأیید نشد. دوباره تلاش کنید.");
+    } finally {
+      setSavingClip(false);
     }
-  };
+  }
 
   const handleDeclineConsent = () => {
     setShowConsentModal(false);
     setUseTextFallback(true);
   };
 
-  // Start Audio Recording
-  const startRecording = () => {
-    if (!streamRef.current && !useTextFallback) {
-      handleGrantConsent();
-      return;
-    }
-
+  const startRecording = async () => {
+    const id = ++requestId.current;
+    setRecordingState("starting");
+    setRecordingError(false);
     try {
-      const stream = streamRef.current;
-      if (!stream) {
-        setRecordingState("recording");
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (requestId.current !== id) {
+        stream.getTracks().forEach((track) => track.stop());
         return;
       }
-
+      streamRef.current = stream;
       // Setup Web Audio Analyser
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
@@ -287,16 +306,29 @@ function IELTSSpeakingRoomContent() {
       // Setup MediaRecorder
       const mediaRecorder = new MediaRecorder(stream);
       mediaRecorderRef.current = mediaRecorder;
-      audioChunksRef.current = [];
-
+      const chunks: Blob[] = [];
       mediaRecorder.ondataavailable = (event) => {
-        if (event.data && event.data.size > 0) {
-          audioChunksRef.current.push(event.data);
-        }
+        if (event.data.size > 0) chunks.push(event.data);
       };
 
+      mediaRecorder.onerror = () => {
+        mediaRecorder.onstop = null;
+        if (mediaRecorderRef.current !== mediaRecorder) return;
+        releaseMicrophone();
+        setRecordingState("idle");
+        setRecordingError(true);
+      };
       mediaRecorder.onstop = () => {
-        const blob = new Blob(audioChunksRef.current, { type: "audio/webm" });
+        if (mediaRecorderRef.current === mediaRecorder) releaseMicrophone();
+        if (!chunks.length) {
+          if (id !== requestId.current) return;
+          setRecordingState("idle");
+          setRecordingError(true);
+          return;
+        }
+        if (id === requestId.current) setRecordingState("recorded");
+        const blob = new Blob(chunks, { type: mediaRecorder.mimeType || chunks[0].type });
+        setClips(previous => ({ ...previous, [activePart]: blob }));
         const url = URL.createObjectURL(blob);
         if (activePart === 1) {
           setPart1AudioUrl(url);
@@ -309,11 +341,14 @@ function IELTSSpeakingRoomContent() {
 
       mediaRecorder.start(250);
       setRecordingState("recording");
+      if (activePart === 1) setPart1Duration(0);
+      else if (activePart === 2) setPart2Duration(0);
+      else setPart3Duration(0);
 
       // Setup Speech Recognition for real-time STT preview
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const win = typeof window !== "undefined" ? (window as any) : null;
-      if (win) {
+      if (win && transcribe && !activeTranscript.trim()) {
         const SpeechRec = win.SpeechRecognition || win.webkitSpeechRecognition;
         if (SpeechRec) {
           try {
@@ -349,7 +384,10 @@ function IELTSSpeakingRoomContent() {
         else setPart3Duration((d) => d + 1);
       }, 1000);
     } catch {
-      setRecordingState("recording");
+      if (id !== requestId.current) return;
+      releaseMicrophone();
+      setRecordingState("idle");
+      setRecordingError(true);
     }
   };
 
@@ -358,65 +396,19 @@ function IELTSSpeakingRoomContent() {
     if (mediaRecorderRef.current && mediaRecorderRef.current.state !== "inactive") {
       mediaRecorderRef.current.stop();
     }
-    if (recordingTimerRef.current) {
-      clearInterval(recordingTimerRef.current);
-    }
-    if (animationFrameRef.current) {
-      cancelAnimationFrame(animationFrameRef.current);
-    }
-    if (speechRecRef.current) {
-      try {
-        speechRecRef.current.stop();
-      } catch {
-        // ignore
-      }
-    }
+    releaseMicrophone();
     setMeterLevels(Array(NUM_METER_BARS).fill(4));
-    setRecordingState("recorded");
+    setRecordingState("idle");
   };
 
   // Switch between Part 1, 2, 3
   const handleSelectPart = (part: 1 | 2 | 3) => {
+    requestId.current++;
     if (recordingState === "recording") {
       stopRecording();
     }
     setActivePart(part);
     setRecordingState("idle");
-  };
-
-  // Final Exam Submission
-  const handleFinalSubmit = async () => {
-    setShowSubmitModal(false);
-    setSubmitting(true);
-    setError(null);
-
-    try {
-      const payload = {
-        submission_id: submissionId,
-        test_id: currentPrompt.test_id || null,
-        part1_prompt_title: currentPrompt.part1.title,
-        part1_questions: currentPrompt.part1.questions,
-        part1_transcript: part1Transcript,
-        part1_duration_seconds: part1Duration,
-        part2_cue_card_title: currentPrompt.part2.title,
-        part2_cue_card_prompt: currentPrompt.part2.cue_card_prompt,
-        part2_bullet_points: currentPrompt.part2.bullet_points,
-        part2_prep_notes: part2PrepNotes,
-        part2_prep_time_seconds: 60,
-        part2_transcript: part2Transcript,
-        part2_duration_seconds: part2Duration,
-        part3_prompt_title: currentPrompt.part3.title,
-        part3_questions: currentPrompt.part3.questions,
-        part3_transcript: part3Transcript,
-        part3_duration_seconds: part3Duration,
-      };
-
-      const report = await submitSpeaking(payload);
-      router.push(`/ielts/speaking/report?id=${report.id}`);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "خطا در ثبت و ارزیابی نهایی آزمون مکالمه.");
-      setSubmitting(false);
-    }
   };
 
   const formatTime = (seconds: number) => {
@@ -425,10 +417,17 @@ function IELTSSpeakingRoomContent() {
     return `${mins.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}`;
   };
 
-  const activeAudioUrl = activePart === 1 ? part1AudioUrl : activePart === 2 ? part2AudioUrl : part3AudioUrl;
+  const preview = activePart === 1 ? part1AudioUrl : activePart === 2 ? part2AudioUrl : part3AudioUrl;
+  const activeAudioUrl = preview || (recorded.includes(activePart)
+    ? `/backend/api/ielts/speaking/draft/${submissionId}/audio/${activePart}/` : null);
   const activeDuration = activePart === 1 ? part1Duration : activePart === 2 ? part2Duration : part3Duration;
   const activeTranscript = activePart === 1 ? part1Transcript : activePart === 2 ? part2Transcript : part3Transcript;
   const setActiveTranscript = (val: string) => {
+    if (speechRecRef.current) {
+      speechRecRef.current.onresult = null;
+      speechRecRef.current.abort();
+      speechRecRef.current = null;
+    }
     if (activePart === 1) setPart1Transcript(val);
     else if (activePart === 2) setPart2Transcript(val);
     else setPart3Transcript(val);
@@ -438,8 +437,22 @@ function IELTSSpeakingRoomContent() {
     fontScale === "large" ? styles.fontLarge : fontScale === "xl" ? styles.fontXl : ""
   }`;
 
+  if (loadError || loading) {
+    return (
+      <PublicShell locale="fa" currentPath="/ielts/speaking">
+        {loadError ? (
+          <div role="alert" lang="fa" dir="rtl">
+            <p>بارگذاری پیش‌نویس ممکن نشد. ورود به حساب و نشانی صفحه را بررسی کنید.</p>
+            <Button type="button" onClick={() => window.location.reload()}>تلاش دوباره</Button>
+          </div>
+        ) : <p role="status">در حال بارگذاری تمرین…</p>}
+      </PublicShell>
+    );
+  }
+
   return (
     <PublicShell locale="fa" currentPath="/ielts/speaking">
+      <p role="note" lang="fa" dir="rtl">متن به‌صورت خودکار ذخیره می‌شود. برای نگهداری صدا در حساب، پس از ضبط «ذخیره صدا» را بزنید. <span lang="en" dir="ltr">Choose Save audio to keep a recording in your account. Assessment submission and scoring are currently unavailable.</span></p>
       <div className={containerClass}>
         {/* Exam Header */}
         <div className={styles.examHeader} role="region" aria-label="شبیه‌ساز مکالمه آیلتس">
@@ -493,11 +506,11 @@ function IELTSSpeakingRoomContent() {
               variant="primary"
               size="sm"
               className={styles.submitBtn}
-              onClick={() => setShowSubmitModal(true)}
-              loading={submitting}
-              disabled={submitting}
+              onClick={draftSave.retry}
+              loading={draftSave.state === "saving"}
+              disabled={!draftSave.canSave}
             >
-              {submitting ? "در حال ارزیابی..." : "اتمام آزمون و ارزیابی هوش مصنوعی ➔"}
+              ذخیره متن پاسخ
             </Button>
           </div>
         </div>
@@ -544,20 +557,13 @@ function IELTSSpeakingRoomContent() {
           </Button>
         </nav>
 
-        {/* Error Alert */}
-        {error && (
-          <div style={{ background: "var(--color-danger-bg)", color: "var(--color-danger-text)", padding: "var(--space-3)", borderRadius: "var(--radius-card)", fontSize: "var(--font-size-sm)", border: "1px solid var(--color-danger-border)" }}>
-            {error}
-          </div>
-        )}
-
         {/* Main Simulation Workspace */}
         <main className={styles.workspace}>
           {/* Left Pane: Prompt & Guidelines */}
           <section className={styles.promptPane} aria-label="Speaking Prompt Pane">
             {activePart === 1 && (
               <div className={styles.promptCard}>
-                <div className={styles.promptHeaderLtr} dir="ltr">
+                <div className={styles.promptHeaderLtr} lang="en" dir="ltr">
                   <h2 className={styles.promptTitle}>{currentPrompt.part1.title}</h2>
                   <p className={styles.promptInstructions}>{currentPrompt.part1.instructions}</p>
                 </div>
@@ -565,7 +571,7 @@ function IELTSSpeakingRoomContent() {
                   {currentPrompt.part1.questions.map((q, idx) => (
                     <div key={idx} className={styles.questionItem} style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.5rem" }}>
                       <span className={styles.questionBadge}>سوال {idx + 1}:</span>
-                      <span className={styles.questionText} dir="ltr" style={{ flex: 1 }}>{q}</span>
+                      <span className={styles.questionText} lang="en" dir="ltr" style={{ flex: 1 }}>{q}</span>
                       <button
                         type="button"
                         onClick={() => setPhoneticsLabSentence(q)}
@@ -597,7 +603,7 @@ function IELTSSpeakingRoomContent() {
                     زمان آماده‌سازی: ۱ دقیقه | صحبت: ۱ تا ۲ دقیقه
                   </span>
                 </div>
-                <div className={styles.cueCardContent} dir="ltr">
+                <div className={styles.cueCardContent} lang="en" dir="ltr">
                   <h2 className={styles.promptTitle}>{currentPrompt.part2.title}</h2>
                   <p className={styles.cueCardPrompt}>
                     {currentPrompt.part2.cue_card_prompt}
@@ -675,7 +681,7 @@ function IELTSSpeakingRoomContent() {
 
             {activePart === 3 && (
               <div className={styles.promptCard}>
-                <div className={styles.promptHeaderLtr} dir="ltr">
+                <div className={styles.promptHeaderLtr} lang="en" dir="ltr">
                   <h2 className={styles.promptTitle}>{currentPrompt.part3.title}</h2>
                   <p className={styles.promptInstructions}>{currentPrompt.part3.instructions}</p>
                 </div>
@@ -683,7 +689,7 @@ function IELTSSpeakingRoomContent() {
                   {currentPrompt.part3.questions.map((q, idx) => (
                     <div key={idx} className={styles.questionItem} style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.5rem" }}>
                       <span className={styles.questionBadge}>سوال تحلیلی {idx + 1}:</span>
-                      <span className={styles.questionText} dir="ltr" style={{ flex: 1 }}>{q}</span>
+                      <span className={styles.questionText} lang="en" dir="ltr" style={{ flex: 1 }}>{q}</span>
                       <button
                         type="button"
                         onClick={() => setPhoneticsLabSentence(q)}
@@ -710,11 +716,11 @@ function IELTSSpeakingRoomContent() {
 
         {/* Right Pane: Audio Recording & Transcript Review Console */}
         <section className={styles.consolePane} aria-label="Audio Recording Console">
-          <div className={styles.recorderCard}>
+          {!useTextFallback && <div className={styles.recorderCard}>
             <div className={styles.recorderHeader}>
               <strong style={{ fontSize: "var(--font-size-sm)" }}>
                 🎙️ کنسول ضبط صدای پاسخ داوطلب (پارت {activePart})
-                {consentGranted && !useTextFallback && (
+                {recordingState === "recording" && (
                   <span style={{ fontSize: "var(--font-size-meta)", color: "var(--color-success-text)", marginInlineStart: "var(--space-2)" }}>
                     ● میکروفون مجاز
                   </span>
@@ -733,7 +739,7 @@ function IELTSSpeakingRoomContent() {
                   ? "🔴 در حال ضبط صدا..."
                   : recordingState === "recorded"
                   ? "✓ صدا با موفقیت ضبط شد"
-                  : "در انتظار شروع"}
+                  : recordingState === "starting" ? "در انتظار مجوز میکروفون…" : "در انتظار شروع"}
               </span>
             </div>
 
@@ -758,6 +764,7 @@ function IELTSSpeakingRoomContent() {
                   type="button"
                   variant="primary"
                   className={`${styles.micBtn} ${styles.micBtnStart}`}
+                  disabled={recordingState === "starting" || savingClip}
                   onClick={startRecording}
                 >
                   <span>🎤</span>
@@ -786,32 +793,52 @@ function IELTSSpeakingRoomContent() {
                 <span style={{ fontSize: "var(--font-size-xs)", fontWeight: 700 }}>
                   بازشنوایی و کنترل کیفیت ضبط صدای پارت {activePart}:
                 </span>
-                <audio controls src={activeAudioUrl} className={styles.audioPlayer}>
+                <audio controls aria-label={`Recording part ${activePart}`} src={activeAudioUrl} className={styles.audioPlayer}>
                   مرورگر شما از پخش مستقیم فایل صوتی پشتیبانی نمی‌کند.
                 </audio>
+                {preview ? (
+                  <Button type="button" disabled={savingClip || recordingState === "recording" || draftSave.busy}
+                    onClick={() => storeAudio()}>
+                    {recorded.includes(activePart) ? "جایگزینی صدای ذخیره‌شده" : "ذخیره صدا"} · Save audio
+                  </Button>
+                ) : (
+                  <>
+                    <p role="status">صدا در حساب ذخیره شده است.</p>
+                    <Button type="button" disabled={savingClip} onClick={() => {
+                      if (window.confirm("فایل صوتی این بخش حذف شود؟")) void storeAudio(true);
+                    }}>حذف صدای ذخیره‌شده</Button>
+                  </>
+                )}
               </div>
             )}
-          </div>
+            {clipError && <p role="alert">{clipError}</p>}
+            {recordingError && (
+              <p role="alert">ضبط صدا ممکن نشد. مجوز میکروفون را بررسی کنید یا پاسخ را تایپ کنید.</p>
+            )}
+          </div>}
 
           {/* Real-time Editable Transcript Review Box */}
           <div className={styles.transcriptCard}>
             <div className={styles.transcriptTitleRow}>
               <div>
                 <strong style={{ fontSize: "var(--font-size-sm)" }}>
-                  📝 متن پیاده‌شده و ویرایش هوشمند (Transcript Review)
+                  📝 متن پاسخ (Transcript)
                 </strong>
                 <p style={{ margin: 0, fontSize: "var(--font-size-xs)", color: "var(--color-text-secondary)" }}>
-                  متن پیاده‌شده گفتار شما توسط تبدیل خودکار گفتار به نوشتار (STT) در زیر نمایش داده می‌شود. در صورت لزوم می‌توانید کلمات را ویرایش کنید.
+                  متن پاسخ خود را تایپ یا ویرایش کنید. ذخیره صدا اختیاری است.
                 </p>
               </div>
             </div>
 
             <textarea
               className={styles.transcriptTextarea}
-              placeholder={`متن صحبت‌های شما برای پارت ${activePart} به طور زنده اینجا درج می‌شود. همچنین می‌توانید متن را ویرایش یا دستی تایپ کنید...`}
+              ref={transcriptInput}
+              lang="en"
+              dir="ltr"
+              placeholder="متن پاسخ خود را اینجا بنویسید…"
               value={activeTranscript}
               onChange={(e) => setActiveTranscript(e.target.value)}
-              aria-label={`متن پاسخ پارت ${activePart}`}
+              aria-label={`متن پاسخ پارت ${activePart} · Speaking transcript part ${activePart}`}
             />
           </div>
         </section>
@@ -823,7 +850,14 @@ function IELTSSpeakingRoomContent() {
         <div className={styles.footerBarInner}>
           <div className={styles.autosaveIndicator}>
             <span>💾</span>
-            <span>{autosaveStatus}</span>
+            <span role="status" lang="fa">
+              {draftSave.state === "pending" && "تغییرات هنوز ذخیره نشده‌اند."}
+              {draftSave.state === "saving" && "در حال ذخیره…"}
+              {draftSave.state === "saved" && "متن پاسخ در حساب شما ذخیره شد."}
+              {draftSave.state === "error" && "ذخیره تأیید نشد. صفحه را نبندید."}
+              {draftSave.state === "idle" && (submissionId ? "پیش‌نویس بازیابی شد." : "در انتظار پاسخ…")}
+            </span>
+            {draftSave.state === "error" && <Button type="button" onClick={draftSave.retry}>تلاش دوباره برای ذخیره</Button>}
           </div>
           <div>
             <span>پارت ۱: {part1Transcript.split(/\s+/).filter(Boolean).length} کلمه | </span>
@@ -835,20 +869,18 @@ function IELTSSpeakingRoomContent() {
 
       {/* Recording Consent & Hardware Modal */}
       {showConsentModal && (
-        <div className={styles.modalOverlay} role="dialog" aria-modal="true" aria-labelledby="consent-title">
+        <dialog ref={consentDialog} aria-labelledby="consent-title" onCancel={handleDeclineConsent}
+          style={{ margin: "auto", padding: 0, border: 0, background: "transparent" }}>
           <div className={styles.modalContent}>
             <h2 id="consent-title" className={styles.modalTitle}>
-              مجوز ضبط صدا و حفظ حریم خصوصی آواشناسی
+              تمرین مکالمه با صدا یا متن
             </h2>
             <div className={styles.modalBody}>
-              برای اجرای شبیه‌ساز رسمی مکالمه آیلتس، مرورگر شما نیازمند دسترسی به میکروفون است.
-              <div className={styles.privacyAlert} style={{ marginBlock: "var(--space-3)" }}>
-                <strong>سیاست حفظ حریم خصوصی بیومتریک ایندورا (قانون شماره ۸ مرامنامه):</strong>
-                <p style={{ margin: 0, marginBlockStart: "var(--space-1)" }}>
-                  فایل‌های صوتی ضبط‌شده صرفاً جهت استخراج سرعت سخن‌گویی (WPM)، مکث‌ها و ارزیابی تشخیصی روانی کلام بر پایه معیارهای رسمی آیلتس استفاده می‌شوند. هیچ‌گونه نمره‌سازی ساختگی در سطح واج یا لهجه‌سنجی غیرمعتبر انجام نخواهد شد.
-                </p>
-              </div>
-              همچنین می‌توانید در هر زمان متن پیاده‌شده را اصلاح کرده یا در صورت تمایل از حالت تایپ متنی پشتیبان استفاده کنید.
+              برای ضبط، دسترسی به میکروفون لازم است. ذخیره فایل صوتی در حساب با انتخاب شما انجام می‌شود و می‌توانید آن را حذف کنید.
+              <label className={styles.privacyAlert}>
+                <input type="checkbox" checked={transcribe} onChange={(event) => setTranscribe(event.target.checked)} />
+                تبدیل اختیاری گفتار به متن در مرورگر برای پاسخ خالی. ممکن است مرورگر صدا را برای پردازش به سرویس خود بفرستد.
+              </label>
             </div>
             <div className={styles.modalActions}>
               <Button
@@ -863,52 +895,15 @@ function IELTSSpeakingRoomContent() {
                 type="button"
                 variant="primary"
                 className={styles.confirmBtn}
-                onClick={handleGrantConsent}
+                onClick={() => setShowConsentModal(false)}
               >
-                فعال‌سازی میکروفون و شروع آزمون 🎙️
+                ادامه با امکان ضبط صدا
               </Button>
             </div>
           </div>
-        </div>
+        </dialog>
       )}
 
-      {/* Final Submit Confirmation Modal */}
-      {showSubmitModal && (
-        <div className={styles.modalOverlay} role="dialog" aria-modal="true" aria-labelledby="submit-modal-title">
-          <div className={styles.modalContent}>
-            <h2 id="submit-modal-title" className={styles.modalTitle}>
-              تأیید اتمام و ارسال آزمون مکالمه آیلتس
-            </h2>
-            <div className={styles.modalBody}>
-              آیا از اتمام آزمون و استخراج کارنامه تشخیصی اطمینان دارید؟
-              <ul style={{ marginBlock: "var(--space-2)", paddingInlineStart: "var(--space-4)" }}>
-                <li>پارت ۱: {part1Transcript ? "تکمیل شده" : "خالی"} ({part1Duration} ثانیه)</li>
-                <li>پارت ۲: {part2Transcript ? "تکمیل شده" : "خالی"} ({part2Duration} ثانیه)</li>
-                <li>پارت ۳: {part3Transcript ? "تکمیل شده" : "خالی"} ({part3Duration} ثانیه)</li>
-              </ul>
-              پس از ثبت نهایی، موتور ارزیابی چندمعیاره هوش مصنوعی پاسخ‌های شما را بر پایه ۴ معیار رسمی آیلتس (FC, LR, GRA, PR) تحلیل خواهد کرد.
-            </div>
-            <div className={styles.modalActions}>
-              <Button
-                type="button"
-                variant="secondary"
-                className={styles.cancelBtn}
-                onClick={() => setShowSubmitModal(false)}
-              >
-                بازگشت و ادامه تمرین
-              </Button>
-              <Button
-                type="button"
-                variant="primary"
-                className={styles.confirmBtn}
-                onClick={handleFinalSubmit}
-              >
-                تأیید و دریافت کارنامه تشخیصی ➔
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Spectrogram Neural GOP Diagnostic Modal */}
       {phoneticsLabSentence && (
@@ -972,7 +967,7 @@ function IELTSSpeakingRoomContent() {
 export default function IELTSSpeakingRoomPage() {
   return (
     <React.Suspense fallback={<div style={{ padding: "2rem", textAlign: "center" }}>در حال بارگذاری آزمون اسپیکینگ...</div>}>
-      <IELTSSpeakingRoomContent />
+      <IELTSSpeakingRoom />
     </React.Suspense>
   );
 }

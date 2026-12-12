@@ -22,6 +22,11 @@ const localeBootstrap = `
 (function () {
   try {
     var locale = /^\\/en(?:\\/|$)/.test(location.pathname) ? "en" : "fa";
+    if (/^\\/(?:auth|onboarding|path|courses|placement\\/(?:demo|report))(?:\\/|$)/.test(location.pathname)) {
+      var requested = new URLSearchParams(location.search).get("locale");
+      locale = requested === "fa" || requested === "en" ? requested :
+        document.cookie.split("; ").includes("endoora_journey_locale=en") ? "en" : "fa";
+    }
     document.documentElement.lang = locale;
     document.documentElement.dir = locale === "en" ? "ltr" : "rtl";
     document.documentElement.dataset.locale = locale;

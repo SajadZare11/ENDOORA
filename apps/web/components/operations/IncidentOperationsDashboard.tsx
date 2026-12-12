@@ -96,11 +96,13 @@ export function IncidentOperationsDashboard() {
 
   const handleTriggerDrill = async () => {
     setIsDrillRunning(true);
-    setFeedback("در حال اجرای مانور راستی‌آزمایی بازیابی دیتابیس در محیط ایزوله...");
+    setFeedback("در حال اجرای شبیه‌سازی بازیابی...");
     try {
       const log = await triggerRestoreDrill(true);
       setRestoreLogs((prev) => [log, ...prev]);
-      setFeedback(`مانور با موفقیت پایان یافت: ${log.tables_restored_count} جدول با چکسام معتبر تأیید شدند.`);
+      setFeedback("شبیه‌سازی بازیابی پایان یافت.");
+    } catch (err) {
+      setFeedback(err instanceof Error ? err.message : "اجرای شبیه‌سازی ناموفق بود.");
     } finally {
       setIsDrillRunning(false);
     }
@@ -165,14 +167,11 @@ export function IncidentOperationsDashboard() {
           اجرای دستورالعمل‌های مهار بحران (Runbooks) و ارزیابی شش‌گانه دروازه انتشار نهایی (Launch Gate).
         </p>
         <div className={styles.headerActions}>
-          <Button
-            type="button"
-            className={styles.btnPrimary}
-            onClick={handleTriggerDrill}
-            disabled={isDrillRunning}
-          >
-            {isDrillRunning ? "در حال اجرای مانور..." : "🧪 اجرای مانور تست بازیابی (Restore Drill)"}
-          </Button>
+          {launchGate?.demo_operations && (
+            <Button type="button" className={styles.btnPrimary} onClick={handleTriggerDrill} disabled={isDrillRunning}>
+              {isDrillRunning ? "در حال اجرای تمرین..." : "اجرای شبیه‌سازی بازیابی"}
+            </Button>
+          )}
           <Button
             type="button"
             className={styles.btnSecondary}
@@ -269,10 +268,10 @@ export function IncidentOperationsDashboard() {
             <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
               <div className={styles.scoreGauge}>
                 <span className={styles.scoreNumber}>{launchGate.score}%</span>
-                <span className={styles.scorePercent}>آمادگی کامل</span>
+                <span className={styles.scorePercent}>معیارهای تأییدشده</span>
               </div>
-              <span className={styles.scorecardStatusBadge}>
-                ✓ {launchGate.certification}
+              <span className={styles.scorecardStatusBadge} data-status={launchGate.status}>
+                {launchGate.certification}
               </span>
             </div>
           </div>
@@ -282,7 +281,7 @@ export function IncidentOperationsDashboard() {
               <div key={pillar.id} className={styles.pillarCard}>
                 <div className={styles.pillarHeader}>
                   <span className={styles.pillarName}>{pillar.name}</span>
-                  <span className={styles.pillarPassBadge}>{pillar.status}</span>
+                  <span className={styles.pillarPassBadge} data-status={pillar.status}>{pillar.status}</span>
                 </div>
                 <p className={styles.pillarRequirement}>{pillar.requirement}</p>
                 <div className={styles.pillarEvidence}>{pillar.evidence}</div>

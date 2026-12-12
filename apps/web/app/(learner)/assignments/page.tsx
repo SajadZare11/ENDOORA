@@ -47,8 +47,7 @@ export default function LearnerAssignmentsPage() {
   });
 
   const completedList = assignments.filter((a) => {
-    const noAttemptsLeft = a.attempts_used >= a.max_attempts;
-    return noAttemptsLeft || (!a.is_open && a.attempts_used > 0);
+    return Boolean(a.latest_result_id);
   });
 
   const displayList = activeTab === "pending" ? pendingList : completedList;
@@ -205,7 +204,11 @@ export default function LearnerAssignmentsPage() {
                   </div>
 
                   <div>
-                    {hasInProgress ? (
+                    {activeTab === "completed" && item.latest_result_id ? (
+                      <Link href={`/assignments/${item.id}/results/${item.latest_result_id}`} className={styles.secondaryButton}>
+                        مشاهده کارنامه و بازخورد
+                      </Link>
+                    ) : hasInProgress ? (
                       <Link href={`/assignments/${item.id}`} className={styles.primaryButton}>
                         ادامه تلاش ناتمام ←
                       </Link>
@@ -213,11 +216,7 @@ export default function LearnerAssignmentsPage() {
                       <Link href={`/assignments/${item.id}`} className={styles.primaryButton}>
                         شروع آزمون / تکلیف ←
                       </Link>
-                    ) : (
-                      <Link href={`/assignments/${item.id}`} className={styles.secondaryButton}>
-                        مشاهده کارنامه و بازخورد
-                      </Link>
-                    )}
+                    ) : null}
                   </div>
                 </div>
               );

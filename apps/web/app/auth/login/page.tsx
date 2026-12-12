@@ -1,4 +1,5 @@
 "use client";
+import { useJourneyLocale } from "@/lib/journey-locale";
 
 import { getReturnPath } from "@/lib/return-path";
 import Link from "next/link";
@@ -70,8 +71,7 @@ const copy = {
 const subscribeToHydration = () => () => {};
 export default function LoginPage() {
   const interactive = useSyncExternalStore(subscribeToHydration, () => true, () => false);
-  const [locale, setLocale] =
-    useState<EndooraLocale>("fa");
+  const { locale, setLocale, accountHref } = useJourneyLocale();
 
   const [email, setEmail] =
     useState("");
@@ -176,7 +176,7 @@ export default function LoginPage() {
       footer={
         <>
           {t.create}{" "}
-          <Link href="/auth/register">
+          <Link href={accountHref("/auth/register")}>
             {t.register}
           </Link>
         </>
@@ -256,7 +256,7 @@ export default function LoginPage() {
 
         </fieldset>
         <div className={styles.secondaryLinks}>
-          <Link href="/auth/forgot-password">
+          <Link href={accountHref("/auth/forgot-password")}>
             {t.forgot}
           </Link>
         </div>

@@ -52,22 +52,18 @@ export default function ExamRunnerPage({ params }: { params: Promise<{ accessCod
   const [saveError, setSaveError] = useState("");
   const [loadFailed, setLoadFailed] = useState(false);
 
-  // Load exam, apply Fisher-Yates shuffling, restore answers from localStorage
+  // Restore the server attempt and this tab's pending answers.
   useEffect(() => {
     async function init() {
       try {
         setLoading(true);
         const examData = await getExamByAccessCode(accessCode);
 
-        // Get submission ID from session storage
-        const savedSubId =
-          typeof window !== "undefined"
-            ? window.sessionStorage.getItem(`exam_sub_${examData.id}`)
-            : null;
-
+        // Only resume an attempt belonging to the current authenticated learner.
+        const savedSubId = examData.active_submission_id;
         if (!savedSubId) {
-          // If no active submission, redirect back to lobby
-          router.push(`/exam/${accessCode}`);
+          const receipt = examData.latest_submission_id;
+          router.replace(receipt ? `/exam/${accessCode}/results?submission=${receipt}` : `/exam/${accessCode}`);
           return;
         }
 
@@ -77,7 +73,10 @@ export default function ExamRunnerPage({ params }: { params: Promise<{ accessCod
           return;
         }
         setSubmissionId(savedSubId);
-        const end = attempt.time_limit_expires_at ? Date.parse(attempt.time_limit_expires_at) : null;
+        const limits = [attempt.time_limit_expires_at, examData.ends_at]
+          .filter((date): date is string => Boolean(date)).map(date => Date.parse(date));
+        if (examData.status !== "published") limits.push(Date.now());
+        const end = limits.length ? Math.min(...limits) : null;
         setDeadline(end);
         setLocked(sessionStorage.getItem("exam-final-" + savedSubId) === "pending");
 
@@ -182,9 +181,10 @@ export default function ExamRunnerPage({ params }: { params: Promise<{ accessCod
   }, [accessCode, router]);
 
   const clearLocalCaches = useCallback((examId: string, attemptId: string) => {
-    window.sessionStorage.removeItem(`exam_${attemptId}_draft`);
     window.sessionStorage.removeItem(`exam_sub_${examId}`);
-    window.sessionStorage.removeItem(`exam_${attemptId}_q_order`);
+    for (const key of Object.keys(window.sessionStorage)) {
+      if (key.startsWith(`exam_${attemptId}_`)) window.sessionStorage.removeItem(key);
+    }
   }, []);
 
   const flushAnswers = useCallback(async (examId: string, attemptId: string) => {
@@ -193,7 +193,12 @@ export default function ExamRunnerPage({ params }: { params: Promise<{ accessCod
         await saveExamAnswer(examId, attemptId, { exam_question_id: question, student_response: answer });
         if (dirtyAnswers.current[question] === answer) delete dirtyAnswers.current[question];
       }
-      window.sessionStorage.setItem(`exam_${attemptId}_draft`, JSON.stringify(dirtyAnswers.current));
+      const draftKey = `exam_${attemptId}_draft`;
+      if (Object.keys(dirtyAnswers.current).length) {
+        window.sessionStorage.setItem(draftKey, JSON.stringify(dirtyAnswers.current));
+      } else {
+        window.sessionStorage.removeItem(draftKey);
+      }
     };
     const save = pendingSave.current.then(run);
     pendingSave.current = save.catch(() => {});
@@ -255,7 +260,7 @@ export default function ExamRunnerPage({ params }: { params: Promise<{ accessCod
     },
   });
 
-  // 8. Auto-save answer to local state, localStorage, and backend
+  // Persist unsent edits in this tab until the server confirms them.
   const currentQuestion = exam?.questions?.[currentIndex];
 
   const handleResponseChange = (newResp: Record<string, unknown>) => {
@@ -347,7 +352,18 @@ export default function ExamRunnerPage({ params }: { params: Promise<{ accessCod
           <h1 className={styles.examTitle}>{exam.title}</h1>
           <p className={styles.examSubtitle}>
             سوال {currentIndex + 1} از {exam.questions.length}
-            {saveError && <span role="alert">{saveError}</span>}
+          {saveError && <span role="alert">
+            {saveError}{" "}
+            <Button type="button" disabled={submitting} onClick={async () => {
+              try {
+                await flushAnswers(exam.id, submissionId);
+                setSaveError("");
+                setLastSaved(new Date().toLocaleTimeString("fa-IR"));
+              } catch {
+                setSaveError("ذخیره انجام نشد. اتصال را بررسی کنید.");
+              }
+            }}>تلاش دوباره برای ذخیره</Button>
+          </span>}
             {lastSaved && ` (آخرین ذخیره خودکار: ${lastSaved})`}
           </p>
         </div>

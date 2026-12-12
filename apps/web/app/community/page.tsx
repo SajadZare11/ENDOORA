@@ -37,9 +37,9 @@ interface CommunityPost {
 const POST_TYPES = [
   { key: "", label: "همه موضوعات" },
   { key: "question", label: "پرسش درسی" },
-  { key: "study_note", label: "جزوه و نکته مطالعه" },
-  { key: "teaching_tip", label: "تجربه تدریس اساتید" },
-  { key: "resource_review", label: "نقد و معرفی منبع" },
+  { key: "learner_post", label: "جزوه و نکته مطالعه" },
+  { key: "teacher_experience", label: "تجربه تدریس اساتید" },
+  { key: "resource", label: "نقد و معرفی منبع" },
 ];
 
 export default function CommunityPage() {
@@ -77,7 +77,7 @@ export default function CommunityPage() {
 
       const [postsRes, featuredRes, meRes] = await Promise.allSettled([
         endooraApi<CommunityPost[]>(`/community/posts/${query}`),
-        endooraApi<{ featured_post: CommunityPost | null }>("/community/featured/"),
+        endooraApi<{ featured_post: CommunityPost | null }>("/community/posts/featured/"),
         endooraApi<{ id: number | string }>("/auth/me/"),
       ]);
 
@@ -114,7 +114,7 @@ export default function CommunityPage() {
         method: "POST",
         json: {
           post_type: newPostType,
-          audience: "public",
+          audience: "all",
           title_fa: newTitle.trim(),
           content_fa: newContent.trim(),
           tags,
@@ -135,8 +135,8 @@ export default function CommunityPage() {
 
   async function handleToggleReaction(postId: string) {
     try {
-      const res = await endooraApi<{ reacted?: boolean; reactions_count?: number }>(
-        `/community/posts/${postId}/react/`,
+      const res = await endooraApi<{ action: "added" | "removed"; reactions_count: number }>(
+        `/community/posts/${postId}/reactions/`,
         { method: "POST", json: { reaction_type: "like" } },
       );
       setPosts((prev) =>
@@ -144,8 +144,8 @@ export default function CommunityPage() {
           p.id === postId
             ? {
                 ...p,
-                is_user_reacted: res.reacted ?? !p.is_user_reacted,
-                reactions_count: res.reactions_count ?? p.reactions_count,
+                is_user_reacted: res.action === "added",
+                reactions_count: res.reactions_count,
               }
             : p,
         ),
@@ -249,10 +249,9 @@ export default function CommunityPage() {
               onChange={(e) => setNewPostType(e.target.value)}
               style={{ padding: "0.55rem", borderRadius: "8px", border: "1px solid var(--color-border, #cbd5e1)" }}
             >
-              <option value="question">پرسش درسی</option>
-              <option value="study_note">جزوه و نکته مطالعه</option>
-              <option value="teaching_tip">تجربه تدریس</option>
-              <option value="resource_review">نقد و معرفی منبع</option>
+              {POST_TYPES.filter((type) => type.key).map((type) => (
+                <option key={type.key} value={type.key}>{type.label}</option>
+              ))}
             </select>
             <Input
               placeholder="عنوان پرسش یا یادداشت..."

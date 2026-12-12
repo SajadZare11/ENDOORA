@@ -4,7 +4,13 @@ out
 .env
 .env.*
 !**/.env.example
-public/audio
+public/audio/*
+!public/audio/placement/
+public/audio/placement/*
+!public/audio/placement/*.wav
+!public/audio/practice/
+public/audio/practice/*
+!public/audio/practice/repair-v1.mp3
 public/book-data
 public/models
 tests

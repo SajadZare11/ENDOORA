@@ -31,6 +31,7 @@ export interface IELTSSpeakingPrompt {
 }
 
 export interface IELTSSpeakingDraft {
+  recorded_parts?: number[];
   id: string;
   test?: string | null;
   session?: string | null;

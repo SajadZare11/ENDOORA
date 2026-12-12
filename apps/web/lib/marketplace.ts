@@ -283,22 +283,18 @@ export async function requestBookingReschedule(
     method: "POST",
     json: {
       new_start_time: newStartTime,
-      reschedule_note: rescheduleNote || "",
+      note: rescheduleNote || "",
     },
   });
 }
 
 export async function respondBookingReschedule(
   bookingId: string,
-  action: "accept" | "decline",
-  responseNote?: string
+  action: "accept" | "decline"
 ): Promise<SessionBooking> {
-  return await endooraApi<SessionBooking>(`/api/marketplace/bookings/${bookingId}/respond_reschedule/`, {
+  return await endooraApi<SessionBooking>(`/api/marketplace/bookings/${bookingId}/reschedule/respond/`, {
     method: "POST",
-    json: {
-      action,
-      response_note: responseNote || "",
-    },
+    json: { accept: action === "accept" },
   });
 }
 

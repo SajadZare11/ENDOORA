@@ -1,6 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { fetchTeacherClasses, type TeacherClass } from "@/lib/teacher-classes";
+import { browseQuestionBank, type QuestionBankItem } from "@/lib/teacher-assignments";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import styles from "../online-exams.module.css";
@@ -89,53 +91,46 @@ export default function TeacherOnlineExamCreatePage() {
       setShuffleChoices(false);
     }
   };
+  const [classes, setClasses] = useState<TeacherClass[]>([]);
+  const [bank, setBank] = useState<QuestionBankItem[]>([]);
+  const [search, setSearch] = useState("");
+  const [bankError, setBankError] = useState(false);
+  const [loadingBank, setLoadingBank] = useState(true);
+  const [selected, setSelected] = useState<Record<string, number>>({});
+  const [showResults, setShowResults] = useState(true);
 
-  // Step 3: Quick Questions
-  interface DraftQuestion {
-    id: string;
-    title: string;
-    type: string;
-    points: number;
-    prompt: string;
-  }
+  useEffect(() => {
+    let current = true;
+    fetchTeacherClasses().then(items => {
+      if (current) setClasses(items.filter(item => item.status === "active"));
+    }).catch(() => {
+      if (current) setErrorMsg("دریافت کلاس‌ها انجام نشد. صفحه را دوباره بارگیری کنید.");
+    });
+    return () => { current = false; };
+  }, []);
 
-  const [draftQuestions] = useState<DraftQuestion[]>([
-    {
-      id: "demo-q1",
-      title: "IELTS Reading / Vocabulary Cloze",
-      type: "gap",
-      points: 10,
-      prompt: "Complete the passage with appropriate academic words.",
-    },
-    {
-      id: "demo-q2",
-      title: "Grammar: Conditionals MCQ",
-      type: "mcq",
-      points: 10,
-      prompt: "If students ___ more attention to syntax, their writing would improve.",
-    },
-    {
-      id: "demo-q3",
-      title: "Listening Comprehension Part 1",
-      type: "audio",
-      points: 15,
-      prompt: "Listen to the conversation and answer the following questions.",
-    },
-    {
-      id: "demo-q4",
-      title: "Speaking Task 2: Expressing Opinions",
-      type: "speaking",
-      points: 20,
-      prompt: "Describe an environmental initiative in your community and explain its impact.",
-    },
-    {
-      id: "demo-q5",
-      title: "Academic Essay Writing",
-      type: "long_writing",
-      points: 25,
-      prompt: "Some people believe that artificial intelligence will replace teachers...",
-    },
-  ]);
+  useEffect(() => {
+    let current = true;
+    const timer = window.setTimeout(async () => {
+      setLoadingBank(true);
+      setBankError(false);
+      try {
+        const items = await browseQuestionBank({ q: search.trim(), limit: 50 });
+        if (current) setBank(items);
+      } catch {
+        if (current) setBankError(true);
+      } finally {
+        if (current) setLoadingBank(false);
+      }
+    }, 250);
+    return () => {
+      current = false;
+      window.clearTimeout(timer);
+    };
+  }, [search]);
+
+  const questions = Object.entries(selected).map(([question_version_id, points]) => ({ question_version_id, points }));
+  const validQuestions = questions.length > 0 && questions.every(({ points }) => points > 0 && points <= 999.99);
 
   const handleCreateExam = async () => {
     if (!title.trim()) {
@@ -156,6 +151,8 @@ export default function TeacherOnlineExamCreatePage() {
         passing_score: passingScore,
         max_attempts: maxAttempts,
         teacher_class: selectedClassId || null,
+        questions,
+        show_results_to_student: showResults,
         shuffle_questions: shuffleQuestions,
         shuffle_choices: shuffleChoices,
         anti_cheat_config: {
@@ -300,6 +297,7 @@ export default function TeacherOnlineExamCreatePage() {
                 تخصیص به کلاس (اختیاری)
               </label>
               <select
+                aria-label="تخصیص به کلاس"
                 value={selectedClassId}
                 onChange={(e) => setSelectedClassId(e.target.value)}
                 style={{
@@ -312,9 +310,7 @@ export default function TeacherOnlineExamCreatePage() {
                 }}
               >
                 <option value="">آزمون آزاد (تمام زبان‌آموزان با لینک یا کد)</option>
-                <option value="class-1">کلاس جامع ترمیک B1 (یکشنبه و سه‌شنبه)</option>
-                <option value="class-2">کلاس فشرده آیلتس آکادمیک (پنجشنبه‌ها)</option>
-                <option value="class-3">کلاس مکالمه تجاری Business English</option>
+                {classes.map(group => <option key={group.id} value={group.id}>{group.title}</option>)}
               </select>
             </div>
 
@@ -776,43 +772,40 @@ export default function TeacherOnlineExamCreatePage() {
             </div>
           </div>
 
-          <h4 style={{ margin: "0 0 1rem 0", fontWeight: 700 }}>
-            ساختار سوالات آزمون (پیش‌نمایش آیتم‌های زبانی)
-          </h4>
-
-          <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem", marginBottom: "2rem" }}>
-            {draftQuestions.map((q, idx) => (
-              <div
-                key={q.id}
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  padding: "0.875rem 1rem",
-                  background: "#ffffff",
-                  border: "1px solid #e2e8f0",
-                  borderRadius: "0.5rem",
-                }}
-              >
-                <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
-                  <span style={{ fontWeight: 700, width: "24px" }}>{idx + 1}.</span>
-                  <div>
-                    <div style={{ fontWeight: 600, fontSize: "0.9375rem" }}>{q.title}</div>
-                    <div style={{ fontSize: "0.8125rem", color: "#64748b" }}>{q.prompt}</div>
-                  </div>
+          <h4>سوالات منتشرشده بانک سوال</h4>
+          <input type="search" aria-label="جستجوی سوال" placeholder="جستجو در عنوان و متن سوال"
+            value={search} onChange={event => setSearch(event.target.value)}
+            style={{ width: "100%", padding: "0.75rem", marginBottom: "1rem" }} />
+          <p role="status">{questions.length} سوال انتخاب شده، مجموع {questions.reduce((sum, q) => sum + q.points, 0)} نمره</p>
+          {loadingBank ? <p>در حال دریافت سوالات…</p> : bankError ? (
+            <p role="alert">بانک سوال در دسترس نیست. دوباره جستجو کنید.</p>
+          ) : bank.length === 0 ? <p>سوال منتشرشده‌ای پیدا نشد.</p> : (
+            <div style={{ display: "grid", gap: "0.75rem", marginBottom: "1.25rem" }}>
+              {bank.map(q => (
+                <div key={q.id} style={{ border: "1px solid #cbd5e1", borderRadius: "0.5rem", padding: "1rem" }}>
+                  <label style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+                    <input type="checkbox" checked={q.id in selected} onChange={event => {
+                      const next = { ...selected };
+                      if (event.target.checked) next[q.id] = 10;
+                      else delete next[q.id];
+                      setSelected(next);
+                    }} />
+                    <strong>{q.title_fa || q.title_en || q.slug}</strong>
+                    <bdi>{q.cefr_level} · {q.question_type}</bdi>
+                  </label>
+                  <p dir="auto">{q.prompt_en || q.prompt_fa}</p>
+                  {q.id in selected && <label>نمره سوال{" "}
+                    <input type="number" min="0.01" max="999.99" step="0.01" value={selected[q.id]}
+                      onChange={event => setSelected({ ...selected, [q.id]: Number(event.target.value) })} />
+                  </label>}
                 </div>
-
-                <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
-                  <span style={{ fontSize: "0.8125rem", background: "#f1f5f9", padding: "0.25rem 0.5rem", borderRadius: "0.25rem", fontWeight: 600 }}>
-                    {q.type}
-                  </span>
-                  <span style={{ fontWeight: 700, fontSize: "0.875rem" }}>
-                    {q.points} نمره
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
+          <label style={{ display: "block", marginBottom: "1rem" }}>
+            <input type="checkbox" checked={showResults} onChange={event => setShowResults(event.target.checked)} />
+            {" "}نمایش نمره و بازخورد به زبان‌آموز
+          </label>
 
           <div style={{ display: "flex", justifyContent: "space-between" }}>
             <Button type="button" onClick={() => setCurrentStep(2)}>
@@ -823,7 +816,7 @@ export default function TeacherOnlineExamCreatePage() {
               <Button
                 type="button"
                 onClick={handleCreateExam}
-                disabled={submitting}
+                disabled={submitting || !validQuestions}
                 style={{ background: "#4f46e5", color: "#ffffff", fontWeight: 700, padding: "0.625rem 2rem" }}
               >
                 {submitting ? "در حال ایجاد..." : "ذخیره و ساخت آزمون ✔"}

@@ -41,6 +41,7 @@ export default function OperatorContentPage() {
       <button onClick={() => save("save_draft")}>ذخیره پیش‌نویس</button>{" "}
       <button onClick={() => save("publish")}>انتشار در سایت</button>
     </fieldset>}
+    {draft && <p><Link href="/operator/forms">مدیریت فرم‌ها و پاسخ‌های ثبت‌شده</Link></p>}
     <p><Link href="/">مشاهده سایت منتشرشده</Link></p>
   </main>;
 }

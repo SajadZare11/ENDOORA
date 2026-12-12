@@ -1,110 +1,46 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { endooraApi, EndooraApiError } from "@/lib/endoora-api";
 import { Button, Input } from "@endoora/ui";
 import { useLearnerHome } from "../../../components/learner/LearnerShell";
 import styles from "../learner-subpages.module.css";
-
+const ratings = { again: 1, hard: 2, good: 3, easy: 4 } as const;
+type Rating = keyof typeof ratings;
 interface ReviewCard {
-  id: string;
-  word: string;
+  id: number;
+  term: string;
   phonetic: string;
-  partOfSpeech: string;
-  translationFa: string;
-  example: string;
-  collocationFa: string;
-  collocationEn: string;
-  intervalDays: number;
-  lapseCount: number;
-  isLeech: boolean;
-  sourceText: string;
-  sourceType: string;
+  part_of_speech: string;
+  meaning_fa: string;
+  example_sentence: string;
+  collocation_en: string;
+  interval_days: number;
+  lapse_count: number;
+  is_leech: boolean;
+  source_text: string;
+  due_at: string;
+  next_intervals: Record<Rating, number>;
 }
-
-const REVIEW_ITEMS: ReviewCard[] = [
-  {
-    id: "vocab-001",
-    word: "discovery",
-    phonetic: "/dɪˈskʌv.ər.i/",
-    partOfSpeech: "noun",
-    translationFa: "کشف، دستاورد علمی جدید",
-    example: "The scientific team made a groundbreaking discovery in oncology.",
-    collocationFa: "make a discovery (کشف کردن)",
-    collocationEn: "make a breakthrough discovery",
-    intervalDays: 2,
-    lapseCount: 0,
-    isLeech: false,
-    sourceText: "Extracted from your IELTS Writing Task 2 on scientific research.",
-    sourceType: "writing",
-  },
-  {
-    id: "vocab-002",
-    word: "ambiguous",
-    phonetic: "/æmˈbɪɡ.ju.əs/",
-    partOfSpeech: "adjective",
-    translationFa: "مبهم، چندپهلو، دارای چند معنا",
-    example: "The contract clause was somewhat ambiguous, leading to legal disputes.",
-    collocationFa: "ambiguous wording (نگارش مبهم)",
-    collocationEn: "highly ambiguous statement",
-    intervalDays: 4,
-    lapseCount: 1,
-    isLeech: false,
-    sourceText: "Encountered in Reading placement section passage 2.",
-    sourceType: "reading",
-  },
-  {
-    id: "vocab-003",
-    word: "cohesion",
-    phonetic: "/koʊˈhiː.ʒən/",
-    partOfSpeech: "noun",
-    translationFa: "انسجام، همبستگی درونی متن یا جامعه",
-    example: "Using transitional adverbs strengthens paragraph cohesion in academic essays.",
-    collocationFa: "social cohesion (همبستگی اجتماعی)",
-    collocationEn: "maintain textual cohesion",
-    intervalDays: 6,
-    lapseCount: 0,
-    isLeech: false,
-    sourceText: "Detected during paragraph transition analysis.",
-    sourceType: "writing",
-  },
-  {
-    id: "vocab-004",
-    word: "substantial",
-    phonetic: "/səbˈstæn.ʃəl/",
-    partOfSpeech: "adjective",
-    translationFa: "قابل توجه، چشمگیر، اساسی",
-    example: "The startup received a substantial investment from venture capitalists.",
-    collocationFa: "substantial growth (رشد چشمگیر)",
-    collocationEn: "substantial improvement",
-    intervalDays: 3,
-    lapseCount: 0,
-    isLeech: false,
-    sourceText: "Practiced in Daily Mission Vocabulary step.",
-    sourceType: "mission",
-  },
-  {
-    id: "vocab-005",
-    word: "articulate",
-    phonetic: "/ɑːˈtɪk.jə.lət/",
-    partOfSpeech: "adjective / verb",
-    translationFa: "رسا، رسا سخن گفتن، واضح بیان کردن",
-    example: "She is an articulate advocate for international student exchange programs.",
-    collocationFa: "articulate speaker (سخنور رسا)",
-    collocationEn: "clearly articulate the vision",
-    intervalDays: 1,
-    lapseCount: 4,
-    isLeech: true, // Leech card
-    sourceText: "Recorded during Speaking Lab voice diagnostic.",
-    sourceType: "speaking",
-  },
-];
 
 export default function ReviewPage() {
   const { locale } = useLearnerHome();
   const isFa = locale === "fa";
 
-  const [cards, setCards] = useState<ReviewCard[]>(REVIEW_ITEMS);
+  const [cards, setCards] = useState<ReviewCard[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<"load" | "save" | "stale" | null>(null);
+  const busy = useRef(false);
+  useEffect(() => {
+    const controller = new AbortController();
+    endooraApi<ReviewCard[]>("/srs/today/", { signal: controller.signal })
+      .then(items => { if (!controller.signal.aborted) setCards(items); })
+      .catch(() => { if (!controller.signal.aborted) setError("load"); })
+      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
+    return () => controller.abort();
+  }, []);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [showAnswer, setShowAnswer] = useState(false);
   const [completed, setCompleted] = useState(false);
@@ -114,23 +50,35 @@ export default function ReviewPage() {
 
   const currentCard = cards[currentIndex];
 
-  function handleRate(rating: "again" | "hard" | "good" | "easy") {
-    setReviewedCounts((prev) => ({ ...prev, [rating]: prev[rating] + 1 }));
-    setShowAnswer(false);
-    setIsEditingMeaning(false);
-    if (currentIndex < cards.length - 1) {
-      setCurrentIndex(currentIndex + 1);
-    } else {
-      setCompleted(true);
+  async function save(rating?: Rating) {
+    if (!currentCard || busy.current) return;
+    busy.current = true;
+    setSaving(true);
+    setError(null);
+    try {
+      if (rating) {
+        const result = await endooraApi<{ card: ReviewCard; review_id: number }>("/srs/review/", {
+          method: "POST",
+          json: { item_id: currentCard.id, rating: ratings[rating], expected_due_at: currentCard.due_at },
+        });
+        if (result.card.id !== currentCard.id || !result.review_id) throw new Error("Review not confirmed");
+        setReviewedCounts(prev => ({ ...prev, [rating]: prev[rating] + 1 }));
+        setShowAnswer(false);
+        if (currentIndex + 1 < cards.length) setCurrentIndex(currentIndex + 1);
+        else setCompleted(true);
+      } else {
+        const card = await endooraApi<ReviewCard>(`/srs/items/${currentCard.id}/`, {
+          method: "PATCH", json: { meaning_fa: editedMeaning.trim() },
+        });
+        setCards(items => items.map(item => item.id === card.id ? card : item));
+      }
+      setIsEditingMeaning(false);
+    } catch (err) {
+      setError(err instanceof EndooraApiError && [404, 409].includes(err.status) ? "stale" : "save");
+    } finally {
+      busy.current = false;
+      setSaving(false);
     }
-  }
-
-  function handleReset() {
-    setCurrentIndex(0);
-    setShowAnswer(false);
-    setCompleted(false);
-    setIsEditingMeaning(false);
-    setReviewedCounts({ again: 0, hard: 0, good: 0, easy: 0 });
   }
 
   function handlePlayAudio(word: string) {
@@ -145,14 +93,7 @@ export default function ReviewPage() {
 
   function handleStartEdit() {
     setIsEditingMeaning(true);
-    setEditedMeaning(currentCard.translationFa);
-  }
-
-  function handleSaveEdit() {
-    const updated = [...cards];
-    updated[currentIndex] = { ...updated[currentIndex], translationFa: editedMeaning };
-    setCards(updated);
-    setIsEditingMeaning(false);
+    setEditedMeaning(currentCard.meaning_fa);
   }
 
   return (
@@ -169,13 +110,11 @@ export default function ReviewPage() {
               {isFa ? "مرور هوشمند واژگان (SRS)" : "Spaced Repetition Review (SRS)"}
             </h1>
             <p className={styles.heroSubtitle}>
-              {isFa
-                ? "واژگان بر اساس الگوریتم تکرار فاصله‌دار دقیقاً پیش از فراموشی در حافظه به شما یادآوری می‌شوند تا به حافظه بلندمدت منتقل گردند."
-                : "Vocabulary cards surface right at the boundary of forgetting to optimize neural retention into long-term active recall."}
+              {isFa ? "معنی هر واژه را به یاد بیاورید و میزان یادآوری خود را انتخاب کنید." : "Recall each word, then rate how easily you remembered it."}
             </p>
           </div>
           <span className={`${styles.heroBadge} ${styles.heroBadgeSuccess}`}>
-            {isFa ? `${cards.length} کارت آماده مرور` : `${cards.length} Cards Due`}
+            {!loading && !error && (isFa ? `${completed ? 0 : cards.length - currentIndex} کارت در این نوبت` : `${completed ? 0 : cards.length - currentIndex} cards remaining`)}
           </span>
         </div>
 
@@ -195,7 +134,16 @@ export default function ReviewPage() {
 
       {/* SRS Flashcard Screen */}
       <section className={styles.card}>
-        {!completed && currentCard ? (
+        {error && <div role="alert">
+          {error === "save" ? (isFa ? "ذخیره تأیید نشد. دوباره تلاش کنید." : "Save not confirmed. Try again.")
+            : error === "stale" ? (isFa ? "برنامه مرور تغییر کرده است." : "This card’s schedule has changed.")
+            : (isFa ? "دریافت واژه‌ها انجام نشد." : "Could not load your cards.")}
+          <Button type="button" onClick={() => window.location.reload()}>{isFa ? "بارگیری دوباره" : "Reload cards"}</Button>
+        </div>}
+        {loading ? <p role="status">{isFa ? "در حال دریافت واژه‌ها…" : "Loading cards…"}</p>
+          : error === "load" || error === "stale" ? null
+          : !cards.length ? <p role="status">{isFa ? "اکنون کارتی برای مرور ندارید." : "No cards are due right now."}</p>
+          : !completed && currentCard ? (
           <div>
             {/* Header progress & interval */}
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBlockEnd: "var(--space-3)", flexWrap: "wrap", gap: "var(--space-2)" }}>
@@ -203,13 +151,13 @@ export default function ReviewPage() {
                 {isFa ? `کارت ${currentIndex + 1} از ${cards.length}` : `Card ${currentIndex + 1} of ${cards.length}`}
               </span>
               <div style={{ display: "flex", gap: "var(--space-2)", alignItems: "center" }}>
-                {currentCard.isLeech && (
+                {currentCard.is_leech && (
                   <span style={{ padding: "2px 8px", borderRadius: "var(--radius-pill)", background: "var(--color-error-bg)", color: "var(--color-error-text)", fontWeight: 700, fontSize: "0.75rem" }}>
-                    {isFa ? `⚠ پرخطا (${currentCard.lapseCount} بار لغزش)` : `⚠ Leech (${currentCard.lapseCount} lapses)`}
+                    {isFa ? `⚠ پرخطا (${currentCard.lapse_count} بار لغزش)` : `⚠ Leech (${currentCard.lapse_count} lapses)`}
                   </span>
                 )}
                 <span className={styles.skillLevelBadge}>
-                  {isFa ? `فاصله فعلی: ${currentCard.intervalDays} روز` : `Interval: ${currentCard.intervalDays}d`}
+                  {isFa ? `فاصله فعلی: ${currentCard.interval_days} روز` : `Interval: ${currentCard.interval_days}d`}
                 </span>
               </div>
             </div>
@@ -235,13 +183,13 @@ export default function ReviewPage() {
             >
               <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: "var(--space-3)", marginBlockEnd: "var(--space-2)" }}>
                 <h2 dir="ltr" style={{ fontSize: "2.25rem", fontWeight: 800, margin: 0, color: "var(--color-text)" }}>
-                  {currentCard.word}
+                  {currentCard.term}
                 </h2>
                 <Button
                   type="button"
                   size="sm"
                   variant="secondary"
-                  onClick={() => handlePlayAudio(currentCard.word)}
+                  onClick={() => handlePlayAudio(currentCard.term)}
                   aria-label="Play audio"
                 >
                   <span aria-hidden="true">🔊</span>
@@ -249,7 +197,7 @@ export default function ReviewPage() {
               </div>
 
               <div dir="ltr" style={{ fontSize: "var(--font-size-body)", fontStyle: "italic", color: "var(--color-endoora-blue)", marginBlockEnd: "var(--space-4)" }}>
-                {currentCard.phonetic} • {currentCard.partOfSpeech}
+                {currentCard.phonetic} • {currentCard.part_of_speech}
               </div>
 
               {!showAnswer ? (
@@ -269,6 +217,8 @@ export default function ReviewPage() {
                       <Input
                         type="text"
                         style={{ marginBlockEnd: "var(--space-2)" }}
+                        maxLength={255}
+                        aria-label={isFa ? "معنی واژه" : "Word meaning"}
                         value={editedMeaning}
                         onChange={(e) => setEditedMeaning(e.target.value)}
                       />
@@ -277,7 +227,8 @@ export default function ReviewPage() {
                           type="button"
                           size="sm"
                           variant="primary"
-                          onClick={handleSaveEdit}
+                          disabled={saving || !editedMeaning.trim()}
+                          onClick={() => save()}
                         >
                           {isFa ? "ذخیره معنی" : "Save Meaning"}
                         </Button>
@@ -294,12 +245,13 @@ export default function ReviewPage() {
                   ) : (
                     <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: "var(--space-2)", marginBlockEnd: "var(--space-3)" }}>
                       <h3 style={{ fontSize: "var(--font-size-section-title)", fontWeight: 700, color: "var(--color-action)", margin: 0 }}>
-                        {currentCard.translationFa}
+                        {currentCard.meaning_fa}
                       </h3>
                       <Button
                         type="button"
                         size="sm"
                         variant="secondary"
+                        disabled={saving}
                         onClick={handleStartEdit}
                         title={isFa ? "اصلاح ترجمه" : "Edit translation"}
                       >
@@ -313,57 +265,33 @@ export default function ReviewPage() {
                       {isFa ? "مثال در بافت جمله:" : "Contextual Sentence:"}
                     </span>
                     <p dir="ltr" style={{ fontWeight: 600, margin: "var(--space-1) 0 0 0", color: "var(--color-text)", fontFamily: "var(--font-family-latin)" }}>
-                      &ldquo;{currentCard.example}&rdquo;
+                      &ldquo;{currentCard.example_sentence}&rdquo;
                     </p>
                   </div>
 
-                  {currentCard.sourceText && (
+                  {currentCard.source_text && (
                     <div style={{ marginBlockEnd: "var(--space-4)", fontSize: "var(--font-size-meta)", color: "var(--color-muted)" }}>
                       <strong>{isFa ? "منبع استخراج: " : "Traceable Source: "}</strong>
-                      <span>{currentCard.sourceText}</span>
+                      <span>{currentCard.source_text}</span>
                     </div>
                   )}
 
                   <div style={{ marginBlockEnd: "var(--space-5)", fontSize: "var(--font-size-meta)", color: "var(--color-muted)" }}>
                     <strong>{isFa ? "ترکیب همنشین (Collocation): " : "Collocation: "}</strong>
                     <span dir="ltr" style={{ fontWeight: 600, color: "var(--color-text)" }}>
-                      {currentCard.collocationEn}
+                      {currentCard.collocation_en}
                     </span>
                   </div>
 
-                  {/* 4 Transparent SRS Rating Buttons */}
                   <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(6.5rem, 1fr))", gap: "var(--space-2)" }}>
-                    <Button
-                      type="button"
-                      variant="destructive"
-                      onClick={() => handleRate("again")}
-                    >
-                      {isFa ? "دوباره (۱ روز)" : "Again (1d)"}
-                    </Button>
-
-                    <Button
-                      type="button"
-                      variant="secondary"
-                      onClick={() => handleRate("hard")}
-                    >
-                      {isFa ? "سخت (۲ روز)" : "Hard (2d)"}
-                    </Button>
-
-                    <Button
-                      type="button"
-                      variant="primary"
-                      onClick={() => handleRate("good")}
-                    >
-                      {isFa ? "خوب (۴ روز)" : "Good (4d)"}
-                    </Button>
-
-                    <Button
-                      type="button"
-                      variant="primary"
-                      onClick={() => handleRate("easy")}
-                    >
-                      {isFa ? "آسان (۷ روز)" : "Easy (7d)"}
-                    </Button>
+                    {(Object.keys(ratings) as Rating[]).map((key, i) => (
+                      <Button key={key} type="button" disabled={saving || isEditingMeaning}
+                        variant={key === "again" ? "destructive" : key === "hard" ? "secondary" : "primary"}
+                        onClick={() => save(key)}>
+                        {(isFa ? ["دوباره", "سخت", "خوب", "آسان"] : ["Again", "Hard", "Good", "Easy"])[i]}
+                        {" ("}{currentCard.next_intervals[key]}{isFa ? " روز" : "d"}{")"}
+                      </Button>
+                    ))}
                   </div>
                 </div>
               )}
@@ -377,14 +305,12 @@ export default function ReviewPage() {
               {isFa ? "مرور نوبت امروز با موفقیت تکمیل شد!" : "Today's Review Session Complete!"}
             </h2>
             <p className={styles.heroSubtitle} style={{ marginInline: "auto", marginBlockEnd: "var(--space-6)" }}>
-              {isFa
-                ? "تمام ۵ کارت واژگان در نمودار حافظه بلندمدت شما به‌روزرسانی شدند و نوبت بعدی مرور به صورت خودکار زمان‌بندی شد."
-                : "All 5 vocabulary items have been rescheduled in your long-term memory graph based on active recall performance."}
+              {isFa ? `${cards.length} کارت برای مرور بعدی زمان‌بندی شد.` : `${cards.length} cards scheduled for their next review.`}
             </p>
 
             <div className={styles.statsGrid} style={{ maxInlineSize: "32rem", marginInline: "auto" }}>
               <div className={styles.statItem}>
-                <span className={styles.statLabel}>{isFa ? "خوب و آسان" : "Mastered"}</span>
+                <span className={styles.statLabel}>{isFa ? "خوب و آسان" : "Good or easy"}</span>
                 <span className={styles.statValue} style={{ color: "var(--color-success-text)" }}>
                   {reviewedCounts.good + reviewedCounts.easy}
                 </span>
@@ -404,17 +330,12 @@ export default function ReviewPage() {
               <Link className={styles.buttonSecondary} href="/vocabulary">
                 {isFa ? "مشاهده بانک واژگان" : "View Vocabulary Bank"}
               </Link>
-              <Button type="button" variant="secondary" onClick={handleReset}>{isFa ? "مرور مجدد همین کارت‌ها" : "Review Again"}
-             </Button>
+              <Button type="button" variant="secondary" onClick={() => window.location.reload()}>{isFa ? "بررسی کارت‌های بعدی" : "Check for more cards"}</Button>
             </div>
           </div>
         )}
 
-        <footer className={styles.disclaimer}>
-          {isFa
-            ? "الگوریتم تکرار فاصله‌دار (Spaced Repetition) با افزایش فواصل تکرار، ماندگاری واژگان را در حافظه فعال تضمین می‌کند."
-            : "The Spaced Repetition algorithm exponentially increases review intervals, ensuring effortless recall with minimal daily review burden."}
-        </footer>
+
       </section>
     </div>
   );

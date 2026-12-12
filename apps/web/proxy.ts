@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyAdminSession } from "./lib/admin-auth";
+import { publicationEvidence } from "./data/downloads/publications";
 
 const DJANGO_BACKED_ADMIN_PATHS = [
+  /^\/api\/admin\/forms(?:\/|$)/,
   /^\/api\/admin\/media(?:\/|$)/,
   /^\/api\/admin\/site-content(?:\/|$)/,
   /^\/api\/admin\/users(?:\/|$)/,
@@ -10,6 +12,13 @@ const DJANGO_BACKED_ADMIN_PATHS = [
 ];
 
 export async function proxy(request: NextRequest) {
+  if (request.nextUrl.pathname.startsWith("/book-data/")) {
+    const id = /^\/book-data\/([a-zA-Z0-9_-]+)\.json$/.exec(request.nextUrl.pathname)?.[1];
+    if (process.env.NODE_ENV === "production" && (!id || !Object.hasOwn(publicationEvidence, id) || !publicationEvidence[id].trim())) {
+      return new NextResponse(null, { status: 404 });
+    }
+    return NextResponse.next();
+  }
   const auth = await verifyAdminSession(request);
   if (!auth.authorized) return NextResponse.json({ error: auth.error }, { status: auth.status });
 
@@ -21,4 +30,4 @@ export async function proxy(request: NextRequest) {
   return NextResponse.next();
 }
 
-export const config = { matcher: ["/api/admin/:path*"] };
+export const config = { matcher: ["/api/admin/:path*", "/book-data/:path*"] };

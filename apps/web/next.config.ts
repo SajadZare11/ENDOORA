@@ -22,6 +22,10 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return [
       {
+        source: "/api/admin/forms/:path*",
+        destination: `${apiInternalUrl}/api/admin/forms/:path*`,
+      },
+      {
         source: "/ielts/reading/:path*",
         destination: `${apiInternalUrl}/ielts/reading/:path*/`,
       },
@@ -53,8 +57,8 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
       {
-        source: "/downloads/:path*",
-        destination: "/books/:path*",
+        source: "/downloads/:id([a-zA-Z0-9_-]+)",
+        destination: "/books/:id",
         permanent: true,
       },
       {

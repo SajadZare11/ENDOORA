@@ -1,4 +1,5 @@
 "use client";
+import { useJourneyLocale } from "@/lib/journey-locale";
 
 import Link from "next/link";
 import { scopedLocalStorage } from "@/lib/client-storage";
@@ -9,7 +10,6 @@ import { PublicShell } from "@/components/marketing/PublicShell";
 import { CEFR_DESCRIPTIONS, CefrLevel, endooraIndexToCefr } from "@/lib/adaptive-engine";
 import LearnerTwinPreview from "@/components/placement/LearnerTwinPreview";
 import MultiSkillRadar from "@/components/placement/MultiSkillRadar";
-import { ensureTwinLearnerScope, getLearnerTwin, recordTwinObservation, twinTelemetry } from "@/lib/ai/learner-twin-store";
 import styles from "../placement.module.css";
 
 type Locale = "fa" | "en";
@@ -112,7 +112,7 @@ const copy = {
     retakePlacement: "Retake Adaptive Placement Test",
     viewTwin: "View learner twin",
     noticeHeader: "Endoora Educational Transparency (Honest Assessment)",
-    honestDisclaimer: "This report is an educational estimate calibrated against CEFR standards and the proprietary Endoora testing engine reflecting your demonstrated performance.",
+    honestDisclaimer: "This report estimates your current level from your placement answers. Speaking and writing may need teacher review. It does not award a CEFR certificate.",
     loading: "Loading verified test evidence...",
     noDataNotice: "No placement session found. Take the placement test to discover your CEFR level.",
     startPlacementBtn: "Start Placement Test",
@@ -122,7 +122,7 @@ const copy = {
 const ALL_CEFR_TIERS: CefrLevel[] = ["A1", "A2", "B1", "B2", "C1", "C2"];
 
 export default function PlacementReportPage() {
-  const [locale, setLocale] = useState<Locale>("fa");
+  const { locale, setLocale } = useJourneyLocale();
   const [summary, setSummary] = useState<SessionSummaryData | null>(null);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
@@ -132,61 +132,6 @@ export default function PlacementReportPage() {
   useEffect(() => {
     let isMounted = true;
 
-    const assimilateEvidenceIntoTwin = (data: SessionSummaryData) => {
-      void ensureTwinLearnerScope().then(() => {
-        const twin = getLearnerTwin();
-        if (twin && data.sections) {
-          if (data.sections.listening?.score_percentage !== undefined) {
-            recordTwinObservation({
-              skillIds: [],
-              observedScore: data.sections.listening.score_percentage / 100,
-              modality: "mcq_bandit",
-              ieltsSkill: "listening",
-              guessingFloor: 0.25,
-              latencyMs: 15000,
-              expectedLatencyMs: 30000,
-              ...twinTelemetry(),
-            });
-          }
-          if (data.sections.reading?.score_percentage !== undefined) {
-            recordTwinObservation({
-              skillIds: [],
-              observedScore: data.sections.reading.score_percentage / 100,
-              modality: "sherlock_deduction",
-              ieltsSkill: "reading",
-              guessingFloor: 0.25,
-              latencyMs: 25000,
-              expectedLatencyMs: 35000,
-              ...twinTelemetry(),
-            });
-          }
-          if (data.sections.speaking?.score_percentage !== undefined) {
-            recordTwinObservation({
-              skillIds: [],
-              observedScore: data.sections.speaking.score_percentage / 100,
-              modality: "cnn_pronunciation",
-              ieltsSkill: "speaking",
-              guessingFloor: 0.1,
-              latencyMs: 20000,
-              expectedLatencyMs: 20000,
-              ...twinTelemetry(),
-            });
-          }
-          if (data.sections.writing?.score_percentage !== undefined) {
-            recordTwinObservation({
-              skillIds: [],
-              observedScore: data.sections.writing.score_percentage / 100,
-              modality: "bert_writing",
-              ieltsSkill: "writing",
-              guessingFloor: 0.02,
-              latencyMs: 60000,
-              expectedLatencyMs: 120000,
-              ...twinTelemetry(),
-            });
-          }
-        }
-      });
-    };
 
     async function loadSummary() {
       const params = new URLSearchParams(window.location.search);
@@ -198,7 +143,6 @@ export default function PlacementReportPage() {
         const data = await endooraApi<SessionSummaryData>(url);
         if (isMounted && data.is_submitted) {
           setSummary(data);
-          assimilateEvidenceIntoTwin(data);
           if (data.estimated_cefr_level) {
             scopedLocalStorage.setItem("endoora_placement_v1", JSON.stringify({ cefr_level: data.estimated_cefr_level }));
             const path = await import("@/lib/learning-path-storage");
@@ -212,7 +156,6 @@ export default function PlacementReportPage() {
             const guest = JSON.parse(sessionStorage.getItem("endoora_guest__placement_summary") || "null");
             if (guest?.is_submitted) {
               setSummary(guest);
-              assimilateEvidenceIntoTwin(guest);
             }
           } catch {
             setFailed(true);
@@ -230,7 +173,12 @@ export default function PlacementReportPage() {
     };
   }, []);
 
-  if (failed) return <p role="alert" dir="rtl">دریافت کارنامه انجام نشد. <button onClick={() => window.location.reload()}>تلاش دوباره</button></p>;
+  if (failed) return (
+    <p role="alert" dir={locale === "fa" ? "rtl" : "ltr"}>
+      {locale === "fa" ? "دریافت کارنامه انجام نشد." : "Your report could not be loaded."}{" "}
+      <button onClick={() => window.location.reload()}>{locale === "fa" ? "تلاش دوباره" : "Try again"}</button>
+    </p>
+  );
 
   const endooraIndex = summary?.endoora_index ?? summary?.overall_percentage ?? 0;
   const level = summary?.estimated_cefr_level as CefrLevel | undefined;
@@ -660,7 +608,7 @@ export default function PlacementReportPage() {
                 <h4 style={{ color: "var(--color-text)", fontWeight: 700, marginBottom: "var(--space-2)" }}>
                   {t.noticeHeader}
                 </h4>
-                <p>{summary?.notice || t.honestDisclaimer}</p>
+                <p>{locale === "fa" && summary?.notice ? summary.notice : t.honestDisclaimer}</p>
               </div>
 
               {/* Next Steps Section */}

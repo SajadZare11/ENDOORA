@@ -1,7 +1,7 @@
 "use client";
 import { usePathname } from "next/navigation";
 
-import React, { createContext, useContext, useEffect, useState, useTransition } from "react";
+import React, { createContext, useContext, useEffect, useState, useSyncExternalStore } from "react";
 
 export type Locale = "fa" | "en";
 
@@ -42,10 +42,25 @@ export const CHROME_STRINGS: Record<string, { fa: string; en: string }> = {
 
 const LocaleContext = createContext<LocaleContextType | undefined>(undefined);
 
+function subscribeToLocation(refresh: () => void) {
+  window.addEventListener("popstate", refresh);
+  return () => window.removeEventListener("popstate", refresh);
+}
+
+function sharedLocale(): Locale {
+  const query = new URLSearchParams(location.search).get("locale");
+  if (query === "fa" || query === "en") return query;
+  return document.cookie.split("; ").includes("endoora_journey_locale=en") ? "en" : "fa";
+}
+
 export function LocaleProvider({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const [locale, setLocaleState] = useState<Locale>("fa");
-  const [, startTransition] = useTransition();
+  const chosen = useSyncExternalStore<Locale>(subscribeToLocation, sharedLocale, () => "fa");
+  const [override, setOverride] = useState<{ path: string; locale: Locale } | null>(null);
+  if (override && pathname !== override.path) setOverride(null);
+  const shared = /^\/(?:auth|onboarding|path|courses|placement\/(?:demo|report))(?:\/|$)/.test(pathname);
+  const locale = override?.path === pathname ? override.locale :
+    shared ? chosen : /^\/en(?:\/|$)/.test(pathname) ? "en" : "fa";
 
   const applyLocaleToDom = (newLocale: Locale) => {
     if (typeof document === "undefined") return;
@@ -71,16 +86,15 @@ export function LocaleProvider({ children }: { children: React.ReactNode }) {
   };
 
   useEffect(() => {
-    const pathLocale = /^\/en(?:\/|$)/.test(pathname) ? "en" : "fa";
-    setLocaleState(pathLocale);
-    applyLocaleToDom(pathLocale);
-  }, [pathname]);
+    const query = new URLSearchParams(location.search).get("locale");
+    if (/^\/courses(?:\/|$)/.test(pathname) && (query === "fa" || query === "en")) {
+      document.cookie = `endoora_journey_locale=${query}; Path=/; Max-Age=31536000; SameSite=Lax`;
+    }
+    applyLocaleToDom(locale);
+  }, [pathname, locale]);
 
   const setLocale = (newLocale: Locale) => {
-    startTransition(() => {
-      setLocaleState(newLocale);
-      applyLocaleToDom(newLocale);
-    });
+    setOverride({ path: pathname, locale: newLocale });
   };
 
   const toggleLocale = () => {

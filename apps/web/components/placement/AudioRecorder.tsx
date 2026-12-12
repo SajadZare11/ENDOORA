@@ -14,6 +14,7 @@ interface AudioRecorderProps {
     duration_sec: number;
   }) => void;
   initialSpokenText?: string;
+  onEditTranscript?: (value: string) => void;
   locale?: "fa" | "en";
   disabled?: boolean;
 }
@@ -25,6 +26,7 @@ export function AudioRecorder({
   timeLimitSec = 60,
   minWordsExpected = 10,
   onConfirmAnswer,
+  onEditTranscript,
   initialSpokenText = "",
   locale = "fa",
   disabled = false,
@@ -32,13 +34,13 @@ export function AudioRecorder({
   const [recordingState, setRecordingState] = useState<"idle" | "recording" | "recorded" | "denied">("idle");
   const [duration, setDuration] = useState(0);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
-  const [transcript, setTranscript] = useState(initialSpokenText);
   const [showFallback, setShowFallback] = useState(false);
   const [fallbackText, setFallbackText] = useState(initialSpokenText);
   const [meterLevels, setMeterLevels] = useState<number[]>(Array(NUM_METER_BARS).fill(4));
 
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
+  const transcriptEdited = useRef(false);
   const streamRef = useRef<MediaStream | null>(null);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const animationFrameRef = useRef<number | null>(null);
@@ -95,12 +97,10 @@ export function AudioRecorder({
           fullTranscript += event.results[i][0].transcript + " ";
         }
         const trimmed = fullTranscript.trim();
-        setTranscript(trimmed);
-        onConfirmAnswer({
-          spoken_text: trimmed,
-          audio_recorded: true,
-          duration_sec: duration,
-        });
+        if (!transcriptEdited.current) {
+          setFallbackText(trimmed);
+          onEditTranscript?.(trimmed);
+        }
       };
 
       recognizer.onerror = () => {
@@ -131,18 +131,13 @@ export function AudioRecorder({
       };
 
       mediaRecorder.onstop = () => {
-        const audioBlob = new Blob(audioChunksRef.current, { type: "audio/wav" });
+        const audioBlob = new Blob(audioChunksRef.current, { type: mediaRecorder.mimeType });
         if (audioUrl) URL.revokeObjectURL(audioUrl);
         const url = URL.createObjectURL(audioBlob);
         setAudioUrl(url);
         setRecordingState("recorded");
 
-        const finalText = transcript || fallbackText;
-        onConfirmAnswer({
-          spoken_text: finalText,
-          audio_recorded: true,
-          duration_sec: duration,
-        });
+        setShowFallback(true);
       };
 
       // Set up audio analyser for visual sound meter
@@ -243,7 +238,7 @@ export function AudioRecorder({
     }
     setRecordingState("idle");
     setDuration(0);
-    setTranscript("");
+    transcriptEdited.current = false;
     setFallbackText("");
     onConfirmAnswer({
       spoken_text: "",
@@ -254,15 +249,12 @@ export function AudioRecorder({
 
   // Handle manual fallback text input
   const handleFallbackChange = (text: string) => {
+    transcriptEdited.current = true;
     setFallbackText(text);
-    onConfirmAnswer({
-      spoken_text: text,
-      audio_recorded: recordingState === "recorded",
-      duration_sec: duration,
-    });
+    onEditTranscript?.(text);
   };
 
-  const activeText = transcript || fallbackText;
+  const activeText = fallbackText;
   const words = activeText
     .trim()
     .split(/\s+/)
@@ -433,10 +425,14 @@ export function AudioRecorder({
               }
               rows={3}
             />
+            <Button type="button" disabled={disabled || !fallbackText.trim()}
+              onClick={() => onConfirmAnswer({ spoken_text: fallbackText.trim(), audio_recorded: Boolean(audioUrl), duration_sec: duration })}>
+              {isFa ? "ذخیره متن پاسخ گفتاری" : "Save spoken response text"}
+            </Button>
             <p className={styles.hintText}>
               {isFa
-                ? "این متن به عنوان پاسخ گفتاری شما ارزیابی شده و شواهد واژگانی و روانی بررسی خواهند شد."
-                : "This text will be evaluated for vocabulary sufficiency and fluency diagnostics."}
+                ? "متن پاسخ را بررسی و ذخیره کنید. فایل ضبط‌شده در این صفحه برای بازشنوی در دسترس است."
+                : "Review and save the text of your response. The recording is available for playback on this page."}
             </p>
           </div>
         )}

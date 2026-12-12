@@ -6,10 +6,12 @@ import { DEFAULT_SITE_CONTENT, type SiteContentData } from "../../lib/site-cms-c
 
 import {
   accountPath,
+  homeCopy,
   localizedPath,
   type PublicLocale,
 } from "../../lib/public-site";
 import { PublicFaq } from "./PublicFaq";
+import { WaitlistForm } from "./WaitlistForm";
 import styles from "./marketing.module.css";
 
 interface LoopStepItem {
@@ -970,6 +972,14 @@ export function HomePage({ locale }: { locale: PublicLocale }) {
           <li><span>02</span><strong>{isFa ? "تمرین هوشمند" : "AI suggestion"}</strong><small>{isFa ? "تمرین ۲۴ ساعته" : "With explicit limits"}</small></li>
           <li><span>03</span><strong>{isFa ? "کلاس با استاد" : "Teacher feedback"}</strong><small>{isFa ? "مکالمه و رفع اشکال" : "Within authorized access"}</small></li>
         </ol>
+      </section>
+
+      <section id="waitlist" className={styles.waitlist} aria-labelledby="waitlist-heading">
+        <div className={styles.waitlistCopy}>
+          <h2 id="waitlist-heading">{homeCopy[locale].waitlistTitle}</h2>
+          <p>{homeCopy[locale].waitlistBody}</p>
+        </div>
+        <WaitlistForm locale={locale} source="home" />
       </section>
 
       {/* <section id="faq" className={`${styles.section} ${styles.faqSection}`}><PublicFaq locale={locale} /></section> */}

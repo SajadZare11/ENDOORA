@@ -109,7 +109,7 @@ export function ExamQuestionRenderer({
         />
       )}
 
-      {(qType === "gap" || qType === "short_answer") && (
+      {(qType === "gap" || qType === "short_answer" || qType === "audio") && (
         <ClozeQuestion
           passage={String(payload.passage || question.prompt_en || question.prompt_fa || "")}
           value={response.blanks as Record<string, string> | undefined}

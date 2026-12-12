@@ -1,4 +1,5 @@
 import { resolveMediaUrl } from "../../lib/media-cdn.ts";
+import { publicationEvidence } from "./publications.ts";
 
 export type DownloadCategory =
   | "all"
@@ -60,7 +61,7 @@ const categories: { id: DownloadCategory; labelFa: string; icon: string; count: 
   { id: "videos", labelFa: "دوره‌ها و ویدیوهای مستند", icon: "🎬", count: 0, description: "آرشیو ویدیوهای مستند BBC و سریال آموزشی Practical English" },
 ];
 
-const catalogue: DownloadItem[] = [
+export const catalogue: DownloadItem[] = [
   // ===========================================================================
   // 1. Final Exams (دفترچه سوالات و پاسخ‌نامه‌های رسمی امتحانات نهایی دوازدهم)
   // ===========================================================================
@@ -29753,7 +29754,11 @@ const catalogue: DownloadItem[] = [
   },
 ];
 
-export const DOWNLOAD_ITEMS: DownloadItem[] = catalogue.map((item) => ({
+const visibleItems = process.env.NODE_ENV === "production"
+  ? catalogue.filter(item => Object.hasOwn(publicationEvidence, item.id) && publicationEvidence[item.id].trim())
+  : catalogue;
+
+export const DOWNLOAD_ITEMS: DownloadItem[] = visibleItems.map((item) => ({
   ...item,
   downloadUrl: resolveMediaUrl(item.downloadUrl),
   mirrorUrl: resolveMediaUrl(item.mirrorUrl),

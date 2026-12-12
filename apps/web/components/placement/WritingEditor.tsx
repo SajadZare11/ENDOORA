@@ -18,7 +18,7 @@ interface WritingEditorProps {
   maxWordsExpected?: number;
   locale?: Locale;
   placeholder?: string;
-  onConfirmAnswer?: (payload: WritingEditorPayload) => void;
+  onConfirmAnswer?: (payload: WritingEditorPayload) => void | boolean | Promise<boolean>;
   onChangeText?: (text: string) => void;
 }
 
@@ -36,7 +36,7 @@ const copy = {
     minRequired: "حداقل مورد انتظار:",
     sufficient: "طول متن مناسب است",
     insufficient: "کمتر از حداقل کلمات",
-    autosaveNotice: "پاسخ متنی به‌صورت خودکار در سرور ذخیره می‌شود.",
+    autosaveNotice: "برای ذخیره پاسخ و ادامه، دکمه تأیید را بزنید.",
     confirmAnswer: "تایید و ثبت پیش‌نویس نگارش",
     confirmed: "پیش‌نویس نگارش ثبت شد ✓",
     defaultPlaceholder: "پاسخ متنی خود را به زبان انگلیسی در این کادر بنویسید...",
@@ -54,7 +54,7 @@ const copy = {
     minRequired: "Minimum required:",
     sufficient: "Sufficient length",
     insufficient: "Below minimum words",
-    autosaveNotice: "Writing responses are saved automatically with server timestamps.",
+    autosaveNotice: "Confirm your answer to save it and continue.",
     confirmAnswer: "Confirm & save writing draft",
     confirmed: "Draft confirmed ✓",
     defaultPlaceholder: "Write your written response here in English...",
@@ -78,7 +78,7 @@ export function WritingEditor({
 
   if (initialText !== prevInitialText) {
     setPrevInitialText(initialText);
-    setText(initialText);
+    if (text === prevInitialText) setText(initialText);
   }
 
   const t = copy[locale];
@@ -174,13 +174,13 @@ export function WritingEditor({
     }
   }
 
-  function handleConfirm() {
+  async function handleConfirm() {
     if (onConfirmAnswer) {
-      onConfirmAnswer({
+      const saved = await onConfirmAnswer({
         written_text: text.trim(),
         word_count: wordCount,
       });
-      setIsConfirmed(true);
+      setIsConfirmed(saved !== false && textareaRef.current?.value.trim() === text.trim());
     }
   }
 
@@ -291,7 +291,7 @@ export function WritingEditor({
           <div className={styles.metricItem}>
             <span>{t.words}:</span>
             <span className={styles.metricValue}>
-              {wordCount} / {minWordsExpected} ({isSufficient ? "✓" : `${minWordsExpected - wordCount} مانده`} | سقف {maxWordsExpected})
+              {wordCount} / {minWordsExpected} ({isSufficient ? "✓" : `${minWordsExpected - wordCount} ${locale === "fa" ? "مانده" : "more needed"}`} | {locale === "fa" ? "سقف" : "max"} {maxWordsExpected})
             </span>
           </div>
           <div className={styles.metricItem}>

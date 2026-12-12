@@ -87,6 +87,7 @@ export type OnlineExamDetail = {
 
 export type OnlineExamCreatePayload = {
   title: string;
+  questions?: { question_version_id: string; points: number }[];
   description?: string;
   instructions?: string;
   duration_minutes: number;
@@ -191,7 +192,14 @@ export type ProctoringEvent = {
 };
 
 export type StudentExamView = {
+  attempts_remaining: number;
   shuffle_questions: boolean;
+  status: ExamStatus;
+  active_submission_id: string | null;
+  latest_submission_id: string | null;
+  starts_at: string | null;
+  ends_at: string | null;
+  max_attempts: number;
   shuffle_choices: boolean;
   id: string;
   title: string;
@@ -280,6 +288,28 @@ export async function reorderExamQuestions(
   });
 }
 
+export type ExamAnalytics = {
+  id: string;
+  title: string;
+  learners: number;
+  graded: number;
+  pending: number;
+  average: number | null;
+  pass_rate: number | null;
+  pass_mark: number;
+  integrity: number | null;
+  distribution: number[];
+  by_type: Record<string, number>;
+  questions: {
+    id: string; title_fa: string; title_en: string; order: number; type: string;
+    answered: number; mean: number | null; points: number;
+  }[];
+};
+
+export function getExamAnalytics(examId: string) {
+  return endooraApi<ExamAnalytics>(`/online-exams/${examId}/analytics/`);
+}
+
 // Submissions & Grading
 export async function listExamSubmissions(examId: string): Promise<ExamSubmissionListItem[]> {
   const data = await endooraApi<ExamSubmissionListItem[] | { results: ExamSubmissionListItem[] }>(
@@ -316,10 +346,10 @@ export async function getExamByAccessCode(accessCode: string): Promise<StudentEx
   return endooraApi<StudentExamView>(`/online-exams/by-code/${accessCode}/`);
 }
 
-export async function startExamSubmission(examId: string): Promise<ExamSubmissionDetail> {
+export async function startExamSubmission(examId: string, accessCode: string): Promise<ExamSubmissionDetail> {
   return endooraApi<ExamSubmissionDetail>(`/online-exams/${examId}/submissions/`, {
     method: "POST",
-    json: {},
+    json: { access_code: accessCode, resume: true },
   });
 }
 

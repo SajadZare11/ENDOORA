@@ -37,13 +37,16 @@ export function PracticeIndex() {
       .then(data => setUnits(data.units)).catch(() => { if (!controller.signal.aborted) setError("فهرست تمرین‌ها در دسترس نیست."); });
     return () => controller.abort();
   }, [retry]);
-  return <main className={styles.page} dir="rtl"><h1>تمرین آیلتس</h1><p>در هر تمرین کوتاه پاسخ خود را ثبت کنید و دلیل هر پاسخ را به فارسی بخوانید.</p>
+  return <section lang="fa" className={styles.page} dir="rtl"><h1>تمرین‌های بازبینی‌شده آیلتس</h1><p>در هر تمرین کوتاه پاسخ خود را ثبت کنید و دلیل هر پاسخ را به فارسی بخوانید.</p>
     {error ? <p role="alert">{error} <button onClick={() => { setError(""); setRetry(x => x+1); }}>تلاش دوباره</button></p>
       : !units ? <p role="status">در حال دریافت…</p> : units.length === 0 ? <p>تمرین جدید پس از بازبینی منتشر می‌شود.</p> : <ul>{units.map(u => <li key={u.slug}><Link href={"/ielts/unit/"+u.slug} lang="en" dir="ltr">{u.title}</Link></li>)}</ul>}
     {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- Django serves full HTML documents for the reading path. */}
     <h2>مسیر ریدینگ</h2><p><a href="/ielts/reading/false-not-given/">درس رایگان تفاوت False و Not Given</a> · <a href="/ielts/reading/">سنجش و دفتر خطاها</a></p>
     <h2>تمرین مهارت‌های تولیدی</h2><p>برای تمرین انفرادی، نوشته یا یادداشت گفتاری خود را با معیارهای راهنما مرور کنید.</p>
-    <p><Link href="/ielts/workshop">کارگاه نوشتن و گفتار</Link></p><p><Link href="/ielts/history">سابقهٔ تمرین‌های نسخهٔ قبلی</Link></p></main>;
+    <p><Link href="/ielts/writing">پیش‌نویس رایتینگ</Link> · <Link href="/ielts/speaking">متن اسپیکینگ</Link></p>
+    <p><Link href="/ielts/workshop">کارگاه نوشتن و گفتار</Link></p>
+    <p><Link href="/ielts/history">پیش‌نویس‌ها و سابقهٔ تمرین</Link></p>
+  </section>;
 }
 
 export function ReviewedPractice({ slug }: { slug: string }) {
@@ -76,9 +79,9 @@ export function ReviewedPractice({ slug }: { slug: string }) {
     catch (e) { setMessage(e instanceof Error ? e.message : "ارسال ناموفق بود."); }
     finally { setBusy(false); }
   }
-  if (!state) return <main className={styles.page} dir="rtl"><Link href="/ielts">فهرست تمرین‌ها</Link><p role="status">{message || "در حال دریافت…"}</p></main>;
+  if (!state) return <main className={styles.page} dir="rtl"><Link href="/ielts/practice">فهرست تمرین‌ها</Link><p role="status">{message || "در حال دریافت…"}</p></main>;
   const {unit, answers, result} = state;
-  return <main className={styles.page} dir="rtl"><Link href="/ielts">همهٔ تمرین‌ها</Link><h1 lang="en" dir="ltr">{unit.title}</h1>
+  return <main className={styles.page} dir="rtl"><Link href="/ielts/practice">همهٔ تمرین‌ها</Link><h1 lang="en" dir="ltr">{unit.title}</h1>
     <p lang="en" dir="ltr">{unit.instruction}</p>{unit.passage && <blockquote lang="en" dir="ltr">{unit.passage}</blockquote>}
     {unit.audio && <><p>اعلان تمرینی با صدای مصنوعی انگلیسی</p><audio controls preload="metadata" src={unit.audio} aria-label="Library announcement" /></>}
     <p>{state.owner ? "برای نگه‌داشتن پاسخ‌ها، ذخیرهٔ پیش‌نویس را بزنید." : "در حالت مهمان، با بستن صفحه پاسخ‌ها پاک می‌شوند."}</p>

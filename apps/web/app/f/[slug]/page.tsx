@@ -3,11 +3,15 @@
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { FormField, CustomDynamicForm } from "@/lib/admin-forms-webhooks-store";
+import type { FormField, CustomDynamicForm } from "@/lib/custom-forms";
+import { endooraWithCsrf } from "@/lib/endoora-api";
 
 export default function PublicDynamicFormPage() {
-  const params = useParams();
-  const slug = params?.slug as string;
+  const { slug } = useParams<{ slug: string }>();
+  return <FormPage key={slug} slug={slug} />;
+}
+
+function FormPage({ slug }: { slug: string }) {
 
   const [form, setForm] = useState<CustomDynamicForm | null>(null);
   const [loading, setLoading] = useState(true);
@@ -25,6 +29,29 @@ export default function PublicDynamicFormPage() {
   const mediaRecorderRef = useRef<Record<string, MediaRecorder | null>>({});
   const audioChunksRef = useRef<Record<string, Blob[]>>({});
   const timerIntervalRef = useRef<Record<string, any>>({});
+
+  const attachments = useRef<Record<string, File>>({});
+  const requestId = useRef("");
+  const objectUrls = useRef<Record<string, string>>({});
+  const stopTimers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
+
+  useEffect(() => {
+    const recorders = mediaRecorderRef.current;
+    const intervals = timerIntervalRef.current;
+    const timeouts = stopTimers.current;
+    const urls = objectUrls.current;
+    return () => {
+      Object.values(intervals).forEach(clearInterval);
+      Object.values(timeouts).forEach(clearTimeout);
+      Object.values(recorders).forEach((recorder) => {
+        if (!recorder) return;
+        recorder.onstop = null;
+        if (recorder.state !== "inactive") recorder.stop();
+        recorder.stream.getTracks().forEach((track) => track.stop());
+      });
+      Object.values(urls).forEach(URL.revokeObjectURL);
+    };
+  }, []);
 
   // Fetch form data
   useEffect(() => {
@@ -52,7 +79,7 @@ export default function PublicDynamicFormPage() {
   }, [slug]);
 
   // Voice recording handlers
-  const startRecording = async (fieldId: string) => {
+  const startRecording = async (fieldId: string, seconds = 120) => {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       const recorder = new MediaRecorder(stream);
@@ -66,18 +93,25 @@ export default function PublicDynamicFormPage() {
       };
 
       recorder.onstop = () => {
-        const audioBlob = new Blob(audioChunksRef.current[fieldId], { type: "audio/webm" });
+        clearTimeout(stopTimers.current[fieldId]);
+        clearInterval(timerIntervalRef.current[fieldId]);
+        const mime = recorder.mimeType || audioChunksRef.current[fieldId][0]?.type || "audio/webm";
+        const extension = mime.includes("mp4") ? "m4a" : mime.includes("ogg") ? "ogg" : "webm";
+        const audioBlob = new File(audioChunksRef.current[fieldId], `recording-${fieldId}.${extension}`, { type: mime });
+        attachments.current[fieldId] = audioBlob;
+        if (objectUrls.current[fieldId]) URL.revokeObjectURL(objectUrls.current[fieldId]);
         const url = URL.createObjectURL(audioBlob);
+        objectUrls.current[fieldId] = url;
         setRecordingStates((prev) => ({
           ...prev,
           [fieldId]: { ...(prev[fieldId] || {}), isRecording: false, audioUrl: url },
         }));
-        // Store simulated audio data uri or label
-        setAnswers((prev) => ({ ...prev, [fieldId]: `audio-recorded-${fieldId}.webm` }));
+        setAnswers((prev) => ({ ...prev, [fieldId]: audioBlob.name }));
         stream.getTracks().forEach((track) => track.stop());
       };
 
       recorder.start();
+      stopTimers.current[fieldId] = setTimeout(() => stopRecording(fieldId), seconds * 1000);
       setRecordingStates((prev) => ({
         ...prev,
         [fieldId]: { isRecording: true, audioUrl: null, seconds: 0 },
@@ -115,17 +149,23 @@ export default function PublicDynamicFormPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!form) return;
+    if (!form || submitting) return;
 
     setSubmitting(true);
     try {
-      const res = await fetch(`/api/public/forms/${form.slug}`, {
+      requestId.current ||= crypto.randomUUID();
+      const payload = new FormData();
+      payload.set("requestId", requestId.current);
+      payload.set("answers", JSON.stringify(answers));
+      for (const [key, file] of Object.entries(attachments.current)) {
+        payload.set("attachment_" + key, file);
+      }
+      const res = await endooraWithCsrf(`/api/public/forms/${encodeURIComponent(form.slug)}`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ answers }),
+        body: payload,
       });
       const data = await res.json();
-      if (data.success) {
+      if (res.ok && data.success && data.submissionId) {
         setSubmittedSuccess(data.message || form.successMessageFa);
       } else {
         alert(data.error || "خطا در ثبت پاسخ‌ها");
@@ -155,6 +195,10 @@ export default function PublicDynamicFormPage() {
         </Link>
       </div>
     );
+  }
+
+  if (form.status === "closed" && !submittedSuccess) {
+    return <main dir="rtl"><h1>{form.titleFa}</h1><p>پذیرش پاسخ برای این فرم پایان یافته است.</p></main>;
   }
 
   if (submittedSuccess) {
@@ -289,9 +333,9 @@ export default function PublicDynamicFormPage() {
                 )}
 
                 {/* Text / Phone / Email */}
-                {(field.type === "text" || field.type === "phone" || field.type === "email") && (
+                {(field.type === "text" || field.type === "phone" || field.type === "email" || field.type === "date") && (
                   <input
-                    type={field.type === "phone" ? "tel" : field.type === "email" ? "email" : "text"}
+                    type={field.type === "phone" ? "tel" : field.type === "email" ? "email" : field.type === "date" ? "date" : "text"}
                     dir={field.type === "email" || field.type === "phone" ? "ltr" : "rtl"}
                     required={field.isRequired}
                     placeholder={field.placeholder || ""}
@@ -380,6 +424,16 @@ export default function PublicDynamicFormPage() {
                   </div>
                 )}
 
+                {field.type === "checkbox" && field.options?.map((option) => (
+                  <label key={option}>
+                    <input type="checkbox" checked={Array.isArray(val) && val.includes(option)}
+                      onChange={(e) => {
+                        const current: string[] = Array.isArray(val) ? val : [];
+                        handleInputChange(field.id, e.target.checked ? [...current, option] : current.filter((v) => v !== option));
+                      }} /> {option}
+                  </label>
+                ))}
+
                 {/* Rating 1 to 5 Stars */}
                 {field.type === "rating" && (
                   <div style={{ display: "flex", gap: "0.5rem", alignItems: "center", marginTop: "0.25rem" }}>
@@ -423,7 +477,7 @@ export default function PublicDynamicFormPage() {
                     {!recState?.isRecording ? (
                       <button
                         type="button"
-                        onClick={() => startRecording(field.id)}
+                        onClick={() => startRecording(field.id, field.maxRecordingSeconds)}
                         style={{
                           background: "linear-gradient(135deg, #ef4444, #dc2626)",
                           color: "#ffffff",
@@ -485,10 +539,15 @@ export default function PublicDynamicFormPage() {
                   >
                     <input
                       type="file"
+                      required={field.isRequired}
                       onChange={(e) => {
                         const file = e.target.files?.[0];
                         if (file) {
+                          attachments.current[field.id] = file;
                           handleInputChange(field.id, file.name);
+                        } else {
+                          delete attachments.current[field.id];
+                          handleInputChange(field.id, "");
                         }
                       }}
                       style={{ fontSize: "0.85rem" }}
@@ -506,7 +565,7 @@ export default function PublicDynamicFormPage() {
 
           <button
             type="submit"
-            disabled={submitting}
+            disabled={submitting || Object.values(recordingStates).some((state) => state.isRecording)}
             style={{
               background: "linear-gradient(135deg, #2563eb, #1d4ed8)",
               color: "#ffffff",

@@ -146,6 +146,7 @@ export type LearnerAssignmentItem = {
   passing_percentage: number;
   is_open: boolean;
   in_progress_attempt_id: string | null;
+  latest_result_id: string | null;
   best_score: number | null;
 };
 

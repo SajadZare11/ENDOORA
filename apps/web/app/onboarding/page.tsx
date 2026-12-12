@@ -1,4 +1,5 @@
 "use client";
+import { useJourneyLocale } from "@/lib/journey-locale";
 
 import Link from "next/link";
 import {
@@ -307,8 +308,7 @@ function displayList(value: string[]): string {
 }
 
 export default function OnboardingPage() {
-  const [locale, setLocale] =
-    useState<EndooraLocale>("fa");
+  const { locale, setLocale } = useJourneyLocale();
 
   const [summary, setSummary] =
     useState<AccountSummary | null>(null);

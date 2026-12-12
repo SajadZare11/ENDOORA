@@ -1,4 +1,5 @@
 "use client";
+import { useJourneyLocale } from "@/lib/journey-locale";
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -294,10 +295,12 @@ const texts = {
 } as const;
 
 export default function LearningPathPage() {
-  const [locale, setLocale] = useState<Locale>("fa");
+  const { locale } = useJourneyLocale();
   const [viewMode, setViewMode] = useState<"tree" | "curriculum">("tree");
   const [pathData, setPathData] = useState<LearningPathData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [reloadCount, setReloadCount] = useState(0);
 
   // Step 5 Class Enrollment Form State
   const [preferredFormat, setPreferredFormat] = useState<"solo" | "group">("group");
@@ -323,17 +326,19 @@ export default function LearningPathPage() {
         if (res.ok) {
           const data = (await res.json()) as LearningPathData;
           setPathData(data);
-        } else {
+        } else if (res.status === 401 || res.status === 403) {
           setPathData(FALLBACK_UNPLACED);
+        } else {
+          setLoadError(true);
         }
       } catch {
-        setPathData(FALLBACK_UNPLACED);
+        setLoadError(true);
       } finally {
         setLoading(false);
       }
     }
     void loadPath();
-  }, []);
+  }, [reloadCount]);
 
   const data = pathData || FALLBACK_UNPLACED;
   const isPlaced = data.placement_completed && data.overall_percentage !== null;
@@ -392,6 +397,16 @@ export default function LearningPathPage() {
           </Link>
         </div>
 
+        {loadError ? (
+          <div className={styles.card} role="alert">
+            <p>{locale === "fa" ? "مسیر یادگیری بارگیری نشد." : "Your learning path could not be loaded."}</p>
+            <button type="button" className={styles.secondaryButton} onClick={() => {
+              setLoadError(false);
+              setLoading(true);
+              setReloadCount(count => count + 1);
+            }}>{locale === "fa" ? "تلاش دوباره" : "Try again"}</button>
+          </div>
+        ) : <>
         {/* View Mode Toggle: Interactive Winding Tree vs Curriculum/Classes */}
         <div style={{ display: "flex", gap: "0.75rem", marginBottom: "1.75rem", flexWrap: "wrap" }}>
           <button
@@ -414,7 +429,7 @@ export default function LearningPathPage() {
             onClick={() => setViewMode("tree")}
           >
             <span>🗺️</span>
-            <span>درخت مهارت‌ها و نقشه ماجراجویانه (Interactive Skill Tree)</span>
+            <span>{locale === "fa" ? "درخت مهارت‌ها و نقشه ماجراجویانه" : "Interactive Skill Tree"}</span>
           </button>
 
           <button
@@ -437,7 +452,7 @@ export default function LearningPathPage() {
             onClick={() => setViewMode("curriculum")}
           >
             <span>📚</span>
-            <span>کتاب آموزشی، کارنامه و کلاس آنلاین (Curriculum & Classes)</span>
+            <span>{locale === "fa" ? "کتاب آموزشی، کارنامه و کلاس آنلاین" : "Curriculum & Classes"}</span>
           </button>
         </div>
 
@@ -930,6 +945,7 @@ export default function LearningPathPage() {
         )}
       </div>
     )}
+        </>}
   </div>
 
       {showCohortLauncher && classStatus?.cohort ? (

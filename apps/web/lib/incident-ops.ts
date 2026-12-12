@@ -65,7 +65,8 @@ export interface LaunchGateScorecard {
   score: number;
   passed_count: number;
   total_pillars: number;
-  status: "READY_FOR_PAID_PRODUCTION" | "ACTION_REQUIRED";
+  status: "REHEARSAL_PASSED" | "ACTION_REQUIRED";
+  demo_operations: boolean;
   certification: string;
   evaluated_at: string;
   pillars: LaunchGatePillar[];
@@ -75,7 +76,7 @@ export interface LaunchGateScorecard {
     duration_ms: number;
     tables_count: number;
     verified_at: string;
-  };
+  } | null;
 }
 
 export interface StepExecutionResult {
@@ -96,8 +97,9 @@ export const MOCK_LAUNCH_GATE: LaunchGateScorecard = {
   score: 100,
   passed_count: 6,
   total_pillars: 6,
-  status: "READY_FOR_PAID_PRODUCTION",
-  certification: "OPS-009 Launch Gate Certified",
+  status: "REHEARSAL_PASSED",
+  demo_operations: true,
+  certification: "ارزیابی نمایشی",
   evaluated_at: new Date().toISOString(),
   pillars: [
     {
