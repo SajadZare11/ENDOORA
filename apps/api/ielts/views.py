@@ -1,4 +1,5 @@
 from django.core.exceptions import ValidationError
+from django.db import transaction
 from django.shortcuts import get_object_or_404
 from rest_framework import status
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -464,61 +465,25 @@ class IELTSWritingDraftView(APIView):
 
         return Response(IELTSWritingDraftSerializer(submission).data)
 
+    @transaction.atomic
     def post(self, request, submission_id=None):
         data = request.data
         sub_id = submission_id or data.get("submission_id")
-
-        task1_text = data.get("task1_text", "")
-        task2_text = data.get("task2_text", "")
-        task1_w = count_words(task1_text)
-        task2_w = count_words(task2_text)
-
+        submission = None
         if sub_id:
-            submission = get_object_or_404(
-                IELTSWritingSubmission,
-                pk=sub_id,
-                learner=request.user,
-            )
-            submission.task1_text = task1_text
-            submission.task1_word_count = task1_w
-            submission.task1_time_seconds = data.get("task1_time_seconds", submission.task1_time_seconds)
-            submission.task2_text = task2_text
-            submission.task2_word_count = task2_w
-            submission.task2_time_seconds = data.get("task2_time_seconds", submission.task2_time_seconds)
-            if "task1_prompt_title" in data:
-                submission.task1_prompt_title = data["task1_prompt_title"]
-            if "task1_prompt_text" in data:
-                submission.task1_prompt_text = data["task1_prompt_text"]
-            if "task1_image_url" in data:
-                submission.task1_image_url = data["task1_image_url"]
-            if "task2_prompt_title" in data:
-                submission.task2_prompt_title = data["task2_prompt_title"]
-            if "task2_prompt_text" in data:
-                submission.task2_prompt_text = data["task2_prompt_text"]
-            submission.save()
-        else:
-            submission = IELTSWritingSubmission.objects.create(
-                learner=request.user,
-                task1_prompt_title=data.get("task1_prompt_title", DEFAULT_TASK1_PROMPT["title"]),
-                task1_prompt_text=data.get("task1_prompt_text", DEFAULT_TASK1_PROMPT["content_text"]),
-                task1_image_url=data.get("task1_image_url", DEFAULT_TASK1_PROMPT["media_image_url"]),
-                task1_text=task1_text,
-                task1_word_count=task1_w,
-                task1_time_seconds=data.get("task1_time_seconds", 0),
-                task2_prompt_title=data.get("task2_prompt_title", DEFAULT_TASK2_PROMPT["title"]),
-                task2_prompt_text=data.get("task2_prompt_text", DEFAULT_TASK2_PROMPT["content_text"]),
-                task2_text=task2_text,
-                task2_word_count=task2_w,
-                task2_time_seconds=data.get("task2_time_seconds", 0),
-                status=IELTSWritingSubmissionStatus.DRAFT,
-            )
-
+            submission = get_object_or_404(IELTSWritingSubmission.objects.select_for_update(),
+                                         pk=sub_id, learner=request.user)
+            if submission.status != IELTSWritingSubmissionStatus.DRAFT:
+                return Response({"detail": "Completed writing cannot be changed as a draft."}, status=409)
+        form = IELTSWritingDraftSerializer(submission, data=data, partial=True)
+        form.is_valid(raise_exception=True)
+        submission = form.save(learner=request.user)
+        submission.task1_word_count = count_words(submission.task1_text)
+        submission.task2_word_count = count_words(submission.task2_text)
+        submission.save(update_fields=["task1_word_count", "task2_word_count"])
         return Response({
-            "success": True,
-            "submission_id": str(submission.id),
-            "status": submission.status,
-            "task1_word_count": submission.task1_word_count,
-            "task2_word_count": submission.task2_word_count,
+            "success": True, "submission_id": str(submission.id), "status": submission.status,
+            "task1_word_count": submission.task1_word_count, "task2_word_count": submission.task2_word_count,
             "updated_at": submission.updated_at.isoformat(),
         })
 
@@ -711,65 +676,20 @@ class IELTSSpeakingDraftView(APIView):
 
         return Response(IELTSSpeakingDraftSerializer(submission).data)
 
+    @transaction.atomic
     def post(self, request, submission_id=None):
-        data = request.data
-        sub_id = submission_id or data.get("submission_id")
-
+        sub_id = submission_id or request.data.get("submission_id")
+        submission = None
         if sub_id:
-            submission = get_object_or_404(
-                IELTSSpeakingSubmission,
-                pk=sub_id,
-                learner=request.user,
-            )
-            submission.part1_prompt_title = data.get("part1_prompt_title", submission.part1_prompt_title)
-            submission.part1_questions = data.get("part1_questions", submission.part1_questions)
-            submission.part1_recording_url = data.get("part1_recording_url", submission.part1_recording_url)
-            submission.part1_transcript = data.get("part1_transcript", submission.part1_transcript)
-            submission.part1_duration_seconds = data.get("part1_duration_seconds", submission.part1_duration_seconds)
-
-            submission.part2_cue_card_title = data.get("part2_cue_card_title", submission.part2_cue_card_title)
-            submission.part2_cue_card_prompt = data.get("part2_cue_card_prompt", submission.part2_cue_card_prompt)
-            submission.part2_bullet_points = data.get("part2_bullet_points", submission.part2_bullet_points)
-            submission.part2_prep_notes = data.get("part2_prep_notes", submission.part2_prep_notes)
-            submission.part2_prep_time_seconds = data.get("part2_prep_time_seconds", submission.part2_prep_time_seconds)
-            submission.part2_recording_url = data.get("part2_recording_url", submission.part2_recording_url)
-            submission.part2_transcript = data.get("part2_transcript", submission.part2_transcript)
-            submission.part2_duration_seconds = data.get("part2_duration_seconds", submission.part2_duration_seconds)
-
-            submission.part3_prompt_title = data.get("part3_prompt_title", submission.part3_prompt_title)
-            submission.part3_questions = data.get("part3_questions", submission.part3_questions)
-            submission.part3_recording_url = data.get("part3_recording_url", submission.part3_recording_url)
-            submission.part3_transcript = data.get("part3_transcript", submission.part3_transcript)
-            submission.part3_duration_seconds = data.get("part3_duration_seconds", submission.part3_duration_seconds)
-            submission.save()
-        else:
-            submission = IELTSSpeakingSubmission.objects.create(
-                learner=request.user,
-                status=IELTSSpeakingSubmissionStatus.DRAFT,
-                part1_prompt_title=data.get("part1_prompt_title", DEFAULT_SPEAKING_PROMPT["part1"]["title"]),
-                part1_questions=data.get("part1_questions", DEFAULT_SPEAKING_PROMPT["part1"]["questions"]),
-                part1_recording_url=data.get("part1_recording_url", ""),
-                part1_transcript=data.get("part1_transcript", ""),
-                part1_duration_seconds=data.get("part1_duration_seconds", 0),
-                part2_cue_card_title=data.get("part2_cue_card_title", DEFAULT_SPEAKING_PROMPT["part2"]["title"]),
-                part2_cue_card_prompt=data.get("part2_cue_card_prompt", DEFAULT_SPEAKING_PROMPT["part2"]["cue_card_prompt"]),
-                part2_bullet_points=data.get("part2_bullet_points", DEFAULT_SPEAKING_PROMPT["part2"]["bullet_points"]),
-                part2_prep_notes=data.get("part2_prep_notes", ""),
-                part2_prep_time_seconds=data.get("part2_prep_time_seconds", 60),
-                part2_recording_url=data.get("part2_recording_url", ""),
-                part2_transcript=data.get("part2_transcript", ""),
-                part2_duration_seconds=data.get("part2_duration_seconds", 0),
-                part3_prompt_title=data.get("part3_prompt_title", DEFAULT_SPEAKING_PROMPT["part3"]["title"]),
-                part3_questions=data.get("part3_questions", DEFAULT_SPEAKING_PROMPT["part3"]["questions"]),
-                part3_recording_url=data.get("part3_recording_url", ""),
-                part3_transcript=data.get("part3_transcript", ""),
-                part3_duration_seconds=data.get("part3_duration_seconds", 0),
-            )
-
+            submission = get_object_or_404(IELTSSpeakingSubmission.objects.select_for_update(),
+                                         pk=sub_id, learner=request.user)
+            if submission.status != IELTSSpeakingSubmissionStatus.DRAFT:
+                return Response({"detail": "Completed speaking cannot be changed as a draft."}, status=409)
+        form = IELTSSpeakingDraftSerializer(submission, data=request.data, partial=True)
+        form.is_valid(raise_exception=True)
+        submission = form.save(learner=request.user)
         return Response({
-            "success": True,
-            "submission_id": str(submission.id),
-            "status": submission.status,
+            "success": True, "submission_id": str(submission.id), "status": submission.status,
             "part1_words": count_spoken_words(submission.part1_transcript),
             "part2_words": count_spoken_words(submission.part2_transcript),
             "part3_words": count_spoken_words(submission.part3_transcript),

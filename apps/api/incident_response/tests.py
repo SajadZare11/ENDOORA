@@ -4,7 +4,7 @@ import uuid
 from datetime import timedelta
 from django.contrib.auth import get_user_model
 from django.core.management import call_command
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APIClient
@@ -48,6 +48,32 @@ class IncidentResponseBackendTests(TestCase):
         self.assertGreater(log.records_sampled_count, 0)
         self.assertIn("verified_tables", log.details)
 
+    def test_production_scorecard_uses_only_recent_repository_evidence(self):
+        simulated = RestoreVerificationService.verify_backup_restore(dry_run=True)
+        self.client.force_authenticate(user=self.admin)
+        with override_settings(ENDOORA_DEMO_OPERATIONS=False):
+            gate_url = "/api/incidents/launch-gate/"
+            drill_url = "/api/incidents/restore-verification/"
+            initial = self.client.get(gate_url).json()
+            self.assertEqual(initial["status"], "ACTION_REQUIRED")
+            self.assertFalse(initial["demo_operations"])
+            self.assertIsNone(initial["latest_restore"])
+            self.assertEqual(initial["pillars"][0]["status"], "FAIL")
+            self.assertEqual(self.client.get(drill_url).json(), [])
+            self.assertEqual(self.client.post(drill_url, {"dry_run": False}, format="json").status_code, 503)
+            self.assertEqual(list(RestoreVerificationLog.objects.values_list("pk", flat=True)), [simulated.pk])
+            snap = DatabaseBackupSnapshot.objects.create(
+                encryption_algorithm="restic", storage_location="restic:" + "a" * 64,
+                status="verified", verified_at=timezone.now(), file_size_bytes=1000,
+                checksum_sha256="b" * 64, metadata={"verification": "authenticated archive read-back"},
+            )
+            current = self.client.get(gate_url).json()
+            self.assertEqual(current["pillars"][0]["status"], "PASS")
+            self.assertEqual(current["pillars"][1]["status"], "WARN")
+            self.assertEqual(current["status"], "ACTION_REQUIRED")
+            DatabaseBackupSnapshot.objects.filter(pk=snap.pk).update(created_at=timezone.now() - timedelta(days=2))
+            self.assertEqual(self.client.get(gate_url).json()["pillars"][0]["status"], "FAIL")
+
     def test_verify_backup_restore_with_snapshot(self):
         snapshot = DatabaseBackupSnapshot.objects.create(
             storage_location="vault/backups/snapshot_test.dump",
@@ -65,7 +91,7 @@ class IncidentResponseBackendTests(TestCase):
         RunbookService.sync_official_runbooks()
         scorecard = RestoreVerificationService.evaluate_launch_gate_readiness()
         self.assertEqual(scorecard["score"], 100)
-        self.assertEqual(scorecard["status"], "READY_FOR_PAID_PRODUCTION")
+        self.assertEqual(scorecard["status"], "REHEARSAL_PASSED")
         self.assertEqual(len(scorecard["pillars"]), 6)
         for pillar in scorecard["pillars"]:
             self.assertEqual(pillar["status"], "PASS")
@@ -222,7 +248,7 @@ class IncidentResponseBackendTests(TestCase):
         resp = self.client.get("/api/incidents/launch-gate/")
         self.assertEqual(resp.status_code, status.HTTP_200_OK)
         self.assertEqual(resp.data["score"], 100)
-        self.assertEqual(resp.data["status"], "READY_FOR_PAID_PRODUCTION")
+        self.assertEqual(resp.data["status"], "REHEARSAL_PASSED")
         self.assertEqual(len(resp.data["pillars"]), 6)
 
     def test_management_command_seed_runbooks(self):

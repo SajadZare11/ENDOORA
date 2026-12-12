@@ -272,6 +272,17 @@ class SrsEngineTests(APITestCase):
         with self.assertRaises(Exception):
             review_item(item, rating=3, response_time_ms=150)
 
+    def test_retry_with_original_due_date_cannot_reschedule_card_twice(self):
+        item = SrsItem.objects.create(learner=self.learner_a, term="trip", meaning_fa="سفر", due_at=timezone.now())
+        self.client.force_authenticate(user=self.learner_a)
+        due = self.client.get("/api/srs/today/").data[0]
+        payload = {"item_id": item.pk, "rating": 3, "expected_due_at": due["due_at"]}
+        self.assertEqual(self.client.post("/api/srs/review/", payload, format="json").status_code, 200)
+        self.assertEqual(self.client.post("/api/srs/review/", payload, format="json").status_code, 409)
+        self.assertEqual(SrsReview.objects.filter(item=item).count(), 1)
+        self.assertEqual(self.client.get("/api/srs/today/").data, [])
+        self.assertEqual(self.client.get("/api/dashboard/home/").data["srs_due_count"], 0)
+
     def test_today_review_filters_due_items(self):
         now = timezone.now()
         # Due item

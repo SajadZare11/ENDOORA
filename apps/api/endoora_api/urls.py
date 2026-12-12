@@ -3,6 +3,7 @@ from django.contrib import admin
 from django.urls import include, path
 
 urlpatterns = [
+    path("api/", include("admin_dashboard.custom_form_urls")),
     path("ielts/reading/", include("reading_path.urls")),
     path("admin/", admin.site.urls),
     path(

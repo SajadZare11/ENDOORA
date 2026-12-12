@@ -826,6 +826,7 @@ class TeacherAssignmentDay34Tests(TestCase):
         self.assertEqual(list_resp.status_code, 200)
         self.assertEqual(len(list_resp.data), 1)
         self.assertEqual(list_resp.data[0]["title"], "Grammar Milestone 1")
+        self.assertIsNone(list_resp.data[0]["latest_result_id"])
 
         # Start attempt
         start_resp = self.client.post(f"/api/teachers/assignments/{assignment.id}/start/")
@@ -860,6 +861,13 @@ class TeacherAssignmentDay34Tests(TestCase):
         self.assertEqual(float(submit_resp.data["score_awarded"]), 20.00)
         self.assertEqual(float(submit_resp.data["percentage"]), 100.00)
         self.assertFalse(submit_resp.data["is_late"])
+
+        result_id = self.client.get("/api/teachers/my-assignments/").data[0]["latest_result_id"]
+        self.assertEqual(result_id, str(attempt_id))
+        self.assertEqual(self.client.get(f"/api/teachers/attempts/{result_id}/").status_code, 200)
+        self.client.force_login(self.other_learner)
+        self.assertEqual(self.client.get(f"/api/teachers/attempts/{result_id}/").status_code, 404)
+        self.client.force_login(self.learner)
 
         # Learner cannot start another attempt because max_attempts=1
         blocked_resp = self.client.post(f"/api/teachers/assignments/{assignment.id}/start/")

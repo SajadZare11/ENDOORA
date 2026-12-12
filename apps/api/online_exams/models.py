@@ -70,6 +70,18 @@ class OnlineExam(models.Model):
     def __str__(self):
         return f"{self.title} [{self.status}]"
 
+    def can_view_questions(self, user):
+        if user.is_staff or user.is_superuser or user.pk == self.teacher_id:
+            return True
+        now = timezone.now()
+        if (self.status != self.ExamStatus.PUBLISHED or (self.starts_at and now < self.starts_at)
+                or (self.ends_at and now >= self.ends_at)):
+            return False
+        return self.submissions.filter(
+            student=user, status=ExamSubmission.SubmissionStatus.IN_PROGRESS, submitted_at=None,
+            time_limit_expires_at__gt=now,
+        ).exists()
+
     @staticmethod
     def get_default_anti_cheat_config():
         return {
@@ -195,10 +207,17 @@ class ExamSubmission(models.Model):
     def __str__(self):
         return f"{self.student} - {self.exam.title} (Attempt {self.attempt_number})"
 
-    def is_time_expired(self):
-        if self.time_limit_expires_at:
-            return timezone.now() > self.time_limit_expires_at
-        return False
+    def is_time_expired(self, at=None):
+        now = at or timezone.now()
+        return any(deadline and now >= deadline for deadline in (self.time_limit_expires_at, self.exam.ends_at))
+
+    @property
+    def has_final_grade(self):
+        return (self.status in (self.SubmissionStatus.MANUALLY_GRADED, self.SubmissionStatus.AUTO_GRADED)
+                and self.total_score is not None and self.percentage is not None)
+
+    def results_hidden_for(self, user):
+        return self.student_id == user.pk and not self.exam.show_results_to_student
 
 
 class ExamAnswer(models.Model):

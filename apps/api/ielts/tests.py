@@ -405,6 +405,30 @@ class IELTSWritingSimulationAndEvaluationTests(TestCase):
         self.client = APIClient()
         self.client.force_authenticate(user=self.learner)
 
+    def test_draft_validation_ownership_and_completed_immutability(self):
+        from ielts.models import IELTSWritingSubmission, IELTSSpeakingSubmission
+        other = User.objects.create_user(email="other-draft@example.invalid", role=User.Role.LEARNER)
+        for kind, model, field in (("writing", IELTSWritingSubmission, "task1_text"),
+                                   ("speaking", IELTSSpeakingSubmission, "part1_transcript")):
+            url = f"/api/ielts/{kind}/draft/"
+            record = model.objects.create(learner=self.learner, **{field: "Saved original"})
+            response = self.client.post(url, {"submission_id": str(record.id), field: ["invalid"]}, format="json")
+            self.assertEqual(response.status_code, 400)
+            response = self.client.post(url, {"submission_id": str(record.id)}, format="json")
+            self.assertEqual(response.status_code, 200)
+            record.refresh_from_db()
+            self.assertEqual(getattr(record, field), "Saved original")
+            self.client.force_authenticate(user=other)
+            self.assertEqual(self.client.post(url, {"submission_id": str(record.id), field: "Overwrite"},
+                                             format="json").status_code, 404)
+            self.client.force_authenticate(user=self.learner)
+            record.status = "evaluated"
+            record.save(update_fields=["status"])
+            self.assertEqual(self.client.post(url, {"submission_id": str(record.id), field: "Overwrite"},
+                                             format="json").status_code, 409)
+            record.refresh_from_db()
+            self.assertEqual(getattr(record, field), "Saved original")
+
     def test_writing_evaluator_task_weighting_and_scoring(self):
         """Verifies official 1/3 Task 1 + 2/3 Task 2 weighting and standard half-band rounding."""
         from ielts.writing_evaluator import evaluate_ielts_writing_submission

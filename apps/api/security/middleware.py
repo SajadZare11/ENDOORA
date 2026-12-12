@@ -55,7 +55,12 @@ class InputSanitizationMiddleware:
             content_type = request.META.get("CONTENT_TYPE", "")
             if any(ctype in content_type for ctype in ["json", "form-urlencoded", "multipart"]):
                 try:
-                    body = request.body.decode("utf-8", errors="ignore")
+                    if request.path.startswith("/api/public/forms/") and request.content_type == "multipart/form-data":
+                        # Inspect the form fields. Uploaded audio and documents are
+                        # opaque bytes and can be larger than Django's in-memory body limit.
+                        body = "\n".join(value for _, values in request.POST.lists() for value in values)
+                    else:
+                        body = request.body.decode("utf-8", errors="ignore")
                     for pattern in self.dangerous_patterns:
                         if pattern.search(body):
                             return JsonResponse(

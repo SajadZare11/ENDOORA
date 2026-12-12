@@ -11,6 +11,10 @@ class IsTeacherOwner(BasePermission):
     """
     message = "فقط مدرس سازنده آزمون مجاز به مدیریت این بخش است."
 
+    def has_permission(self, request, view):
+        user = request.user
+        return bool(user.is_authenticated and (user.is_staff or user.is_superuser or user.role == "teacher"))
+
     def has_object_permission(self, request, view, obj) -> bool:
         user = request.user
         if not user or not user.is_authenticated:

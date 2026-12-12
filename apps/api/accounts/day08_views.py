@@ -122,6 +122,8 @@ class PasswordResetConfirmView(APIView):
     # Reuse the existing OTP verification throttle.
     throttle_scope = "otp_verify"
 
+    @transaction.atomic
+
     def post(self, request):
         serializer = PasswordResetConfirmSerializer(
             data=request.data
@@ -161,15 +163,16 @@ class PasswordResetConfirmView(APIView):
             )
 
         if "@" in otp_record.identifier:
-            user = User.objects.filter(
+            user = User.objects.select_for_update().filter(
                 email__iexact=otp_record.identifier
             ).first()
         else:
-            user = User.objects.filter(
+            user = User.objects.select_for_update().filter(
                 phone=otp_record.identifier
             ).first()
 
         if user is None or not user.is_active:
+            transaction.set_rollback(True)
             return bilingual_error(
                 "reset_unavailable",
                 "امکان تغییر رمز عبور برای این حساب وجود ندارد.",
@@ -183,6 +186,7 @@ class PasswordResetConfirmView(APIView):
                 user=user,
             )
         except DjangoValidationError:
+            transaction.set_rollback(True)
             return bilingual_error(
                 "password_policy_failed",
                 "رمز عبور جدید با الزامات امنیتی Endoora هماهنگ نیست.",

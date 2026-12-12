@@ -107,6 +107,7 @@ class CoursesAppTests(TestCase):
         resp = self.client.get(f"/api/courses/{self.course.slug}/lessons/{self.lesson1_preview.id}/")
         self.assertEqual(resp.status_code, status.HTTP_200_OK)
         self.assertFalse(resp.data["is_locked"])
+        self.assertEqual(resp.data["cefr_level"], self.course.cefr_level)
         self.assertIn("محتوای درس رایگان", resp.data["content_body_fa"])
         self.assertEqual(resp.data["video_url"], "https://media.endoora.ir/videos/free.mp4")
         self.assertEqual(len(resp.data["quiz_data"]), 1)
@@ -134,7 +135,7 @@ class CoursesAppTests(TestCase):
         self.client.force_authenticate(user=self.learner)
         resp = self.client.post(
             f"/api/courses/{self.course.slug}/lessons/{self.lesson1_preview.id}/complete/",
-            {"quiz_score": 100.0},
+            {"answers": [0]}, format="json",
         )
         self.assertEqual(resp.status_code, status.HTTP_200_OK)
         self.assertTrue(resp.data["is_completed"])
@@ -146,6 +147,73 @@ class CoursesAppTests(TestCase):
         prog = LearnerLessonProgress.objects.get(learner=self.learner, lesson=self.lesson1_preview)
         self.assertTrue(prog.is_completed)
         self.assertEqual(prog.quiz_score, 100.0)
+        self.assertEqual(resp.data["awarded_xp"], 25)
+        url = f"/api/courses/{self.course.slug}/lessons/{self.lesson1_preview.id}/complete/"
+        retry = self.client.post(url, {"answers": [0]}, format="json")
+        self.assertEqual(retry.data["awarded_xp"], 0)
+        self.assertEqual(self.client.post(url, {"answers": [1]}, format="json").data["quiz_score"], 100)
+        prog.refresh_from_db()
+        self.assertEqual(prog.quiz_score, 100)
+        self.assertEqual(LearnerLessonProgress.objects.count(), 1)
+        home = self.client.get("/api/dashboard/home/").data
+        self.assertEqual(home["active_course"]["progress_percent"], 50)
+        self.assertEqual(home["xp"], 25)
+        self.assertTrue(any(a["activity_type"] == "lesson_completed" for a in home["recent_activities"]))
+        syllabus = self.client.get(f"/api/courses/{self.course.slug}/").data
+        self.assertTrue(syllabus["modules"][0]["lessons"][0]["is_completed"])
+        other = User.objects.create_user(email="other-course-learner@example.invalid", role=User.Role.LEARNER)
+        self.client.force_authenticate(user=other)
+        self.assertIsNone(self.client.get("/api/dashboard/home/").data["active_course"])
+        self.assertFalse(self.client.get(f"/api/courses/{self.course.slug}/").data["modules"][0]["lessons"][0]["is_completed"])
+
+    def test_override_is_scoped_validated_and_updates_course_progress(self):
+        enrollment = LearnerCourseEnrollment.objects.create(learner=self.learner, course=self.course)
+        other = Course.objects.create(slug="another-course")
+        module = Module.objects.create(course=other, order=1)
+        unrelated = Lesson.objects.create(module=module, order=1)
+        self.client.force_authenticate(user=self.editor)
+        url = "/api/courses/editor/admin-override-progress/"
+        data = {"learnerId": self.learner.pk, "courseId": self.course.pk,
+                "lessonId": unrelated.pk, "newScore": 80}
+        for action in ("toggle_lesson", "update_score"):
+            resp = self.client.post(url, {**data, "action": action}, format="json")
+            self.assertEqual(resp.status_code, 404)
+        data.update(action="update_score", lessonId=self.lesson1_preview.pk)
+        for score in (-1, 101, True, "invalid"):
+            resp = self.client.post(url, {**data, "newScore": score}, format="json")
+            self.assertEqual(resp.status_code, 400)
+        self.assertFalse(LearnerLessonProgress.objects.exists())
+        self.assertEqual(self.client.post(url, data, format="json").status_code, 200)
+        enrollment.refresh_from_db()
+        self.assertEqual(enrollment.progress_percent, 50)
+        data["lessonId"] = self.lesson2_locked.pk
+        self.assertEqual(self.client.post(url, data, format="json").status_code, 200)
+        enrollment.refresh_from_db()
+        self.assertEqual(enrollment.progress_percent, 100)
+        self.assertIsNotNone(enrollment.completed_at)
+
+    def test_locked_unpublished_and_invalid_attempts_cannot_earn_credit(self):
+        self.client.force_authenticate(user=self.learner)
+        base = f"/api/courses/{self.course.slug}/"
+        url = f"{base}lessons/{self.lesson1_preview.id}/"
+        locked = f"{base}lessons/{self.lesson2_locked.id}/complete/"
+        self.assertEqual(self.client.post(locked, {"answers": []}, format="json").status_code, 403)
+        for invalid in ({"quiz_score": 100}, {}, {"answers": [9]}, {"answers": [1, 0]}):
+            self.assertEqual(self.client.post(url + "complete/", invalid, format="json").status_code, 400)
+        self.course.status = ContentStatus.DRAFT
+        self.course.save()
+        for path in (base, url):
+            self.assertEqual(self.client.get(path).status_code, 404)
+        for path in (base + "enroll/", url + "complete/"):
+            self.assertEqual(self.client.post(path, {"answers": [0]}, format="json").status_code, 404)
+        self.assertFalse(LearnerCourseEnrollment.objects.exists())
+        self.assertFalse(LearnerLessonProgress.objects.exists())
+
+    def test_empty_catalog_does_not_auto_publish_example_courses(self):
+        Course.objects.all().delete()
+        self.assertEqual(self.client.get("/api/courses/").status_code, 200)
+        self.assertFalse(Course.objects.exists())
+
 
     # --------------------------------------------------------------------------
     # Day 49: Course CMS Editor Operations Tests (CONTENT-003)

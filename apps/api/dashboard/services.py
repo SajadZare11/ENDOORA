@@ -242,9 +242,9 @@ def _sync_domain_activities(user) -> None:
     try:
         from courses.models import LearnerLessonProgress
         progs = (
-            LearnerLessonProgress.objects.filter(learner=user, is_completed=True)
+            LearnerLessonProgress.objects.filter(learner=user, is_completed=True, lesson__module__course__status="published")
             .select_related("lesson__module__course")
-            .order_by("-updated_at")[:10]
+            .order_by("-completed_at")[:10]
         )
         for p in progs:
             lesson = p.lesson
@@ -267,7 +267,7 @@ def _sync_domain_activities(user) -> None:
                     icon="🎓",
                     link=f"/courses/{course_slug}/lessons/{lesson.id}",
                     metadata={"lesson_id": lesson_id_str, "quiz_score": p.quiz_score},
-                    created_at=p.completed_at or p.updated_at,
+                    created_at=p.completed_at or timezone.now(),
                 )
     except Exception:
         pass
@@ -510,26 +510,24 @@ def build_learner_home(user) -> dict[str, Any]:
     else:
         dashboard_state = "first_time"
 
-    # Active course resolution
+    from courses.models import LearnerCourseEnrollment
+    from django.db.models import F, Max
     active_course = None
-    try:
-        from courses.models import LearnerCourseEnrollment
-        active_enrollment = (
-            LearnerCourseEnrollment.objects.filter(learner=user)
-            .select_related("course")
-            .order_by("-updated_at")
-            .first()
-        )
-        if active_enrollment and active_enrollment.course:
-            c = active_enrollment.course
-            active_course = {
-                "slug": c.slug,
-                "title_fa": c.title_fa,
-                "title_en": c.title_en,
-                "progress_percent": active_enrollment.progress_percent,
-            }
-    except Exception:
-        pass
+    enrollment = (
+        LearnerCourseEnrollment.objects.filter(learner=user, course__status="published")
+        .select_related("course")
+        .annotate(last_completion=Max("course__modules__lessons__learner_completions__completed_at",
+            filter=Q(course__modules__lessons__learner_completions__learner=user,
+                     course__modules__lessons__learner_completions__is_completed=True)))
+        .order_by(F("last_completion").desc(nulls_last=True), "-enrolled_at")
+        .first()
+    )
+    if enrollment:
+        course = enrollment.course
+        active_course = {
+            "slug": course.slug, "title_fa": course.title_fa, "title_en": course.title_en,
+            "progress_percent": enrollment.progress_percent,
+        }
 
     recent_activities = get_recent_activities(user, limit=8)
 

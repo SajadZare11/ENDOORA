@@ -46,7 +46,7 @@ class Command(BaseCommand):
         signal.signal(signal.SIGTERM, _handle_signal)
         signal.signal(signal.SIGINT, _handle_signal)
 
-        last_backup_at = 0.0
+        last_backup_at = None
 
         while True:
             now = time.monotonic()
@@ -61,12 +61,14 @@ class Command(BaseCommand):
                 except Exception as exc:
                     logger.exception("Maintenance command %s failed: %s", cmd, exc)
 
-            if run_once or (now - last_backup_at) >= backup_interval:
+            if last_backup_at is None or (now - last_backup_at) >= backup_interval:
                 try:
                     call_command("run_database_backup", verify=True, notes="Scheduled worker backup")
                     last_backup_at = now
                 except Exception as exc:
                     logger.exception("Scheduled run_database_backup failed: %s", exc)
+                    if run_once:
+                        raise
 
             if run_once or stop_requested:
                 break

@@ -35,6 +35,7 @@ from .serializers import (
     OnlineExamListSerializer,
     ProctoringLogItemSerializer,
 )
+from .services.analytics import exam_analytics
 from .services.auto_grader import ExamAutoGrader
 from .services.export_excel import ExamExcelExporter
 from .services.export_pdf import ExamPdfExporter
@@ -48,7 +49,7 @@ class OnlineExamViewSet(viewsets.ModelViewSet):
     def get_permissions(self):
         if self.action in [
             'create', 'update', 'partial_update', 'destroy',
-            'publish', 'close', 'export_excel', 'export_pdf_summary'
+            'publish', 'close', 'analytics', 'export_excel', 'export_pdf_summary'
         ]:
             return [permissions.IsAuthenticated(), IsTeacherOwner()]
         if self.action in ['retrieve', 'student_view']:
@@ -87,12 +88,22 @@ class OnlineExamViewSet(viewsets.ModelViewSet):
             models.Q(submissions__student=user)
         ).distinct()
 
+    def retrieve(self, request, *args, **kwargs):
+        exam = self.get_object()
+        if request.user.pk == exam.teacher_id or request.user.is_staff or request.user.is_superuser:
+            return Response(self.get_serializer(exam).data)
+        return Response(ExamStudentViewSerializer(exam, context={"request": request}).data)
+
     def perform_create(self, serializer):
         serializer.save(teacher=self.request.user)
 
     @action(detail=True, methods=['post'])
     def publish(self, request, pk=None):
         exam = self.get_object()
+        total = exam.exam_questions.aggregate(points=models.Sum("points"))["points"]
+        if (not total or total > Decimal("9999.99") or exam.exam_questions.filter(points__lte=0).exists()
+                or exam.exam_questions.exclude(question_version__status="published").exists()):
+            raise ValidationError("برای انتشار آزمون، سوالات منتشرشده را انتخاب کنید.")
         exam.status = OnlineExam.ExamStatus.PUBLISHED
         exam.published_at = timezone.now()
         exam.save(update_fields=['status', 'published_at', 'updated_at'])
@@ -110,6 +121,10 @@ class OnlineExamViewSet(viewsets.ModelViewSet):
         exam = self.get_object()
         serializer = ExamStudentViewSerializer(exam, context={'request': request})
         return Response(serializer.data)
+
+    @action(detail=True, methods=['get'])
+    def analytics(self, request, pk=None):
+        return Response(exam_analytics(self.get_object()))
 
     @action(detail=True, methods=['get'])
     def export_excel(self, request, pk=None):
@@ -141,10 +156,15 @@ class ExamQuestionViewSet(viewsets.ModelViewSet):
 
     def _get_exam(self):
         exam_id = self.kwargs.get('exam_id')
-        exam = get_object_or_404(OnlineExam, id=exam_id)
-        if self.action in ['create', 'update', 'partial_update', 'destroy', 'reorder']:
-            if exam.teacher_id != self.request.user.id and not self.request.user.is_staff and not self.request.user.is_superuser:
-                raise PermissionDenied("فقط مدرس سازنده آزمون مجاز به ویرایش سوالات است.")
+        exams = OnlineExam.objects.all()
+        if self.request.method not in permissions.SAFE_METHODS:
+            exams = exams.select_for_update()
+        exam = get_object_or_404(exams, id=exam_id)
+        self.check_object_permissions(self.request, exam)
+        if self.request.method in permissions.SAFE_METHODS and not exam.can_view_questions(self.request.user):
+            raise PermissionDenied("سوالات فقط در زمان پاسخ‌گویی در دسترس هستند.")
+        if self.request.method not in permissions.SAFE_METHODS and exam.submissions.exists():
+            raise ValidationError("ویرایش سوالات پس از شروع آزمون امکان‌پذیر نیست.")
         return exam
 
     def get_queryset(self):
@@ -158,21 +178,41 @@ class ExamQuestionViewSet(viewsets.ModelViewSet):
         self.check_object_permissions(self.request, obj)
         return obj
 
-    def perform_create(self, serializer):
+    @transaction.atomic
+    def create(self, request, *args, **kwargs):
+        # Confirm ownership before looking up the supplied bank question.
         exam = self._get_exam()
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        if exam.exam_questions.filter(question_version=serializer.validated_data["question_version"]).exists():
+            raise ValidationError("سوال تکراری است.")
         serializer.save(exam=exam)
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
+
+    @transaction.atomic
+    def update(self, request, *args, **kwargs):
+        return super().update(request, *args, **kwargs)
+
+    @transaction.atomic
+    def destroy(self, request, *args, **kwargs):
+        return super().destroy(request, *args, **kwargs)
 
     @action(detail=False, methods=['post'])
+    @transaction.atomic
     def reorder(self, request, exam_id=None):
         exam = self._get_exam()
         data = request.data
         if isinstance(data, dict) and 'items' in data:
             data = data['items']
-        if not isinstance(data, list):
+        if not isinstance(data, list) or not all(isinstance(item, dict) for item in data):
             return Response({'error': 'Expected a list of objects.'}, status=status.HTTP_400_BAD_REQUEST)
 
         exam_questions = self.get_queryset()
         question_map = {str(q.id): q for q in exam_questions}
+        if (len(data) != len(question_map) or {str(item.get("id")) for item in data} != set(question_map)
+                or any(type(item.get("order")) is not int for item in data)
+                or sorted(item["order"] for item in data) != list(range(1, len(data) + 1))):
+            raise ValidationError("ترتیب سوالات معتبر نیست.")
 
         for item in data:
             q_id = str(item.get('id'))
@@ -205,7 +245,7 @@ class ExamSubmissionViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         exam = self._get_exam()
         user = self.request.user
-        qs = ExamSubmission.objects.filter(exam=exam)
+        qs = ExamSubmission.objects.filter(exam=exam).select_related("exam", "student")
 
         if exam.teacher_id == user.id or user.is_staff or user.is_superuser:
             return qs
@@ -218,8 +258,9 @@ class ExamSubmissionViewSet(viewsets.ModelViewSet):
         self.check_object_permissions(self.request, obj)
         return obj
 
+    @transaction.atomic
     def create(self, request, *args, **kwargs):
-        exam = self._get_exam()
+        exam = get_object_or_404(OnlineExam.objects.select_for_update(), pk=self.kwargs["exam_id"])
 
         # Enforce publication
         if exam.status != OnlineExam.ExamStatus.PUBLISHED:
@@ -235,7 +276,7 @@ class ExamSubmissionViewSet(viewsets.ModelViewSet):
                 {"error": "زمان شرکت در این آزمون هنوز آغاز نشده است."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
-        if exam.ends_at and now > exam.ends_at:
+        if exam.ends_at and now >= exam.ends_at:
             return Response(
                 {"error": "مهلت شرکت در این آزمون به پایان رسیده است."},
                 status=status.HTTP_400_BAD_REQUEST,
@@ -246,34 +287,25 @@ class ExamSubmissionViewSet(viewsets.ModelViewSet):
         if not is_enrolled.has_object_permission(request, self, exam):
             raise PermissionDenied("شما مجوز شرکت در این آزمون را ندارید.")
 
-        # Concurrency-safe attempt limit check
-        with transaction.atomic():
-            OnlineExam.objects.select_for_update().get(pk=exam.pk)
-            existing_count = (
-                ExamSubmission.objects.filter(exam=exam, student=request.user)
-                .count()
-            )
-            if existing_count >= exam.max_attempts:
-                return Response(
-                    {"error": "سقف دفعات مجاز برای شرکت در این آزمون تکمیل شده است."},
-                    status=status.HTTP_400_BAD_REQUEST,
-                )
-
-            max_possible_score = sum(
-                (q.points for q in exam.exam_questions.all()),
-                Decimal("0.00"),
-            )
-            time_limit = now + timedelta(minutes=exam.duration_minutes)
-
-            submission = ExamSubmission.objects.create(
-                exam=exam,
-                student=request.user,
-                attempt_number=existing_count + 1,
-                status=ExamSubmission.SubmissionStatus.IN_PROGRESS,
-                started_at=now,
-                time_limit_expires_at=time_limit,
-                max_possible_score=max_possible_score,
-            )
+        attempts = exam.submissions.filter(student=request.user)
+        active = attempts.filter(status=ExamSubmission.SubmissionStatus.IN_PROGRESS).first()
+        if active and request.data.get("resume") is True and not active.is_time_expired(now):
+            return Response(ExamSubmissionDetailSerializer(active, context={"request": request}).data)
+        count = attempts.count()
+        if count >= exam.max_attempts or (active and not active.is_time_expired(now)):
+            return Response({"error": "سقف دفعات مجاز برای شرکت در این آزمون تکمیل شده است."},
+                            status=status.HTTP_400_BAD_REQUEST)
+        time_limit = now + timedelta(minutes=exam.duration_minutes)
+        if exam.ends_at:
+            time_limit = min(time_limit, exam.ends_at)
+        submission = ExamSubmission.objects.create(
+            exam=exam,
+            student=request.user,
+            attempt_number=count + 1,
+            status=ExamSubmission.SubmissionStatus.IN_PROGRESS,
+            time_limit_expires_at=time_limit,
+            max_possible_score=sum((q.points for q in exam.exam_questions.all()), Decimal("0.00")),
+        )
 
         serializer = ExamSubmissionDetailSerializer(submission, context={"request": request})
         return Response(serializer.data, status=status.HTTP_201_CREATED)
@@ -290,7 +322,8 @@ class ExamSubmissionViewSet(viewsets.ModelViewSet):
                 submission.status == ExamSubmission.SubmissionStatus.TIMED_OUT and not submission.submitted_at):
             submission.status = ExamSubmission.SubmissionStatus.SUBMITTED
             submission.submitted_at = timezone.now()
-            submission.save(update_fields=['status', 'submitted_at', 'updated_at'])
+            submission.is_late = submission.is_time_expired(submission.submitted_at)
+            submission.save(update_fields=['status', 'submitted_at', 'is_late', 'updated_at'])
 
             # 1. Compute anti-cheat integrity score
             try:
@@ -298,11 +331,8 @@ class ExamSubmissionViewSet(viewsets.ModelViewSet):
             except Exception:
                 pass
 
-            # 2. Trigger auto-grading engine
-            try:
-                ExamAutoGrader.grade_submission(str(submission.id))
-            except Exception:
-                pass
+            # A retry must never see a receipt for a partially graded submission.
+            ExamAutoGrader.grade_submission(str(submission.id))
 
             submission.refresh_from_db()
             serializer = ExamSubmissionDetailSerializer(submission, context={'request': request})
@@ -313,6 +343,8 @@ class ExamSubmissionViewSet(viewsets.ModelViewSet):
     @action(detail=True, methods=['get'])
     def export_pdf(self, request, exam_id=None, pk=None):
         submission = self.get_object()  # checks IsSubmissionOwnerOrTeacher
+        if submission.results_hidden_for(request.user):
+            raise PermissionDenied("نمایش نتیجه این آزمون غیرفعال است.")
         pdf_buffer = ExamPdfExporter.generate_student_report(str(submission.id))
         response = HttpResponse(pdf_buffer.getvalue(), content_type='application/pdf')
         response['Content-Disposition'] = f'attachment; filename="submission_{submission.id}_report.pdf"'
@@ -334,8 +366,8 @@ class ExamAnswerViewSet(viewsets.ModelViewSet):
     def _get_submission(self, *, for_update=False):
         exam_id = self.kwargs.get('exam_id')
         submission_id = self.kwargs.get('submission_id')
-        exam = get_object_or_404(OnlineExam, id=exam_id)
-        # Relationship chain: submission belongs to exam
+        exams = OnlineExam.objects.select_for_update() if for_update else OnlineExam.objects.all()
+        exam = get_object_or_404(exams, id=exam_id)
         submissions = ExamSubmission.objects.select_for_update() if for_update else ExamSubmission.objects.all()
         submission = get_object_or_404(submissions, id=submission_id, exam=exam)
         return exam, submission
@@ -345,7 +377,9 @@ class ExamAnswerViewSet(viewsets.ModelViewSet):
         user = self.request.user
         if submission.student_id != user.id and exam.teacher_id != user.id and not user.is_staff and not user.is_superuser:
             raise PermissionDenied("شما مجاز به مشاهده پاسخ‌های این آزمون نیستید.")
-        return ExamAnswer.objects.filter(submission=submission)
+        return ExamAnswer.objects.filter(submission=submission).select_related(
+            "submission__exam", "exam_question__question_version"
+        )
 
     def get_object(self):
         exam, submission = self._get_submission()
@@ -372,7 +406,7 @@ class ExamAnswerViewSet(viewsets.ModelViewSet):
         if submission.student_id != user.id and not user.is_staff and not user.is_superuser:
             raise PermissionDenied("فقط زبان‌آموز شرکت‌کننده مجاز به ارسال پاسخ است.")
 
-        if submission.status != ExamSubmission.SubmissionStatus.IN_PROGRESS:
+        if exam.status != OnlineExam.ExamStatus.PUBLISHED or submission.status != ExamSubmission.SubmissionStatus.IN_PROGRESS:
             return Response(
                 {"error": "امکان ثبت پاسخ برای آزمون ارسال شده وجود ندارد."},
                 status=status.HTTP_400_BAD_REQUEST,
@@ -417,13 +451,14 @@ class ExamAnswerViewSet(viewsets.ModelViewSet):
             },
         )
 
-        return Response(ExamAnswerSerializer(answer).data, status=status.HTTP_200_OK if not _created else status.HTTP_201_CREATED)
+        return Response(ExamAnswerSerializer(answer, context={"request": request}).data,
+                        status=status.HTTP_200_OK if not _created else status.HTTP_201_CREATED)
 
     @staticmethod
     def _validated_answer(request, exam, submission, exam_question, student_response, audio_recording_url):
+        if not isinstance(student_response, dict):
+            raise ValidationError("پاسخ معتبر نیست.")
         if exam_question.question_version.question_type == "speaking":
-            if not isinstance(student_response, dict):
-                raise ValidationError("A speaking answer requires a saved recording.")
             recording_id = student_response.get("recording_id")
             if type(recording_id) is not int:
                 raise ValidationError("A speaking answer requires a saved recording.")
@@ -434,6 +469,8 @@ class ExamAnswerViewSet(viewsets.ModelViewSet):
             audio_recording_url = request.build_absolute_uri(reverse("exam-speaking-playback",
                 args=[exam.id, submission.pk, exam_question.pk]))
             student_response = {"recording_id": recording.pk, "audio_recorded": True}
+        elif audio_recording_url:
+            raise ValidationError("ضبط صدا فقط برای سوال گفتاری مجاز است.")
 
         return student_response, audio_recording_url
 
@@ -456,16 +493,16 @@ class ExamAnswerViewSet(viewsets.ModelViewSet):
 
         # Teacher manual grading
         if exam.teacher_id == user.id or user.is_staff or user.is_superuser:
-            manual_score = request.data.get("manual_score")
-            feedback = request.data.get("teacher_feedback", answer.teacher_feedback)
-
-            if manual_score is not None:
-                try:
-                    score_dec = Decimal(str(manual_score))
-                except Exception:
-                    return Response({"error": "نمره نامعتبر است."}, status=status.HTTP_400_BAD_REQUEST)
-
-                if not score_dec.is_finite() or score_dec < Decimal("0.00") or score_dec > answer.exam_question.points:
+            if submission.status in (ExamSubmission.SubmissionStatus.IN_PROGRESS, ExamSubmission.SubmissionStatus.TIMED_OUT):
+                raise ValidationError("نمره‌دهی پس از ثبت نهایی پاسخ‌نامه امکان‌پذیر است.")
+            grade = ExamTeacherGradingSerializer(data=request.data, partial=True)
+            grade.is_valid(raise_exception=True)
+            if not grade.validated_data:
+                raise ValidationError("نمره یا بازخورد را وارد کنید.")
+            feedback = grade.validated_data.get("teacher_feedback", answer.teacher_feedback)
+            score_dec = grade.validated_data.get("manual_score")
+            if score_dec is not None:
+                if score_dec < Decimal("0.00") or score_dec > answer.exam_question.points:
                     return Response(
                         {"error": f"نمره باید بین ۰ و {answer.exam_question.points} باشد."},
                         status=status.HTTP_400_BAD_REQUEST,
@@ -487,14 +524,17 @@ class ExamAnswerViewSet(viewsets.ModelViewSet):
             submission.total_score = total
             if submission.max_possible_score and submission.max_possible_score > Decimal("0.00"):
                 submission.percentage = round((total / submission.max_possible_score) * Decimal("100.00"), 2)
-            submission.status = ExamSubmission.SubmissionStatus.MANUALLY_GRADED
+            pending = submission.answers.filter(score_awarded__isnull=True).exists()
+            submission.status = (ExamSubmission.SubmissionStatus.SUBMITTED if pending
+                                 else ExamSubmission.SubmissionStatus.MANUALLY_GRADED)
             submission.save(update_fields=["total_score", "percentage", "status", "updated_at"])
 
             return Response(ExamAnswerSerializer(answer).data)
 
         # Student updating in-progress answer
         if submission.student_id == user.id:
-            if submission.status != ExamSubmission.SubmissionStatus.IN_PROGRESS or submission.is_time_expired():
+            if (exam.status != OnlineExam.ExamStatus.PUBLISHED
+                    or submission.status != ExamSubmission.SubmissionStatus.IN_PROGRESS or submission.is_time_expired()):
                 return Response({"error": "آزمون به پایان رسیده است."}, status=status.HTTP_400_BAD_REQUEST)
 
             answer.student_response, answer.audio_recording_url = self._validated_answer(
@@ -503,7 +543,7 @@ class ExamAnswerViewSet(viewsets.ModelViewSet):
                 request.data.get("audio_recording_url", answer.audio_recording_url),
             )
             answer.save()
-            return Response(ExamAnswerSerializer(answer).data)
+            return Response(ExamAnswerSerializer(answer, context={"request": request}).data)
 
         raise PermissionDenied("دسترسی غیرمجاز.")
 
@@ -552,6 +592,8 @@ class OnlineExamByCodeView(APIView):
 
     def get(self, request, access_code):
         exam = get_object_or_404(OnlineExam, access_code=access_code)
+        if exam.teacher_class_id and not IsEnrolledStudent().has_object_permission(request, self, exam):
+            raise Http404("آزمون یافت نشد.")
         # Unrelated learners cannot read a draft exam by access code
         if exam.status == OnlineExam.ExamStatus.DRAFT:
             if exam.teacher_id != request.user.id and not request.user.is_staff and not request.user.is_superuser:

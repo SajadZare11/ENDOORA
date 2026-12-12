@@ -151,3 +151,11 @@ class MaintenanceWorkerCommandTests(SimpleTestCase):
 
         invoke_cmd("run_maintenance_worker", once=True)
         self.assertEqual(mock_call_command.call_count, 5)
+
+    @patch("core.management.commands.run_maintenance_worker.call_command",
+           side_effect=[None, None, None, None, RuntimeError("backup failed")])
+    def test_once_fails_when_the_backup_fails(self, mock_call_command):
+        from django.core.management import call_command
+
+        with self.assertRaisesRegex(RuntimeError, "backup failed"):
+            call_command("run_maintenance_worker", once=True)

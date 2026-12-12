@@ -339,7 +339,10 @@ class AssignmentService:
             attempts_count = user_attempts.count()
             in_progress_attempt = user_attempts.filter(status=AttemptStatus.IN_PROGRESS).first()
             best_score = None
+            latest_result_id = None
             for att in user_attempts:
+                if att.status != AttemptStatus.IN_PROGRESS:
+                    latest_result_id = str(att.id)
                 if att.score_awarded is not None:
                     if best_score is None or att.score_awarded > best_score:
                         best_score = att.score_awarded
@@ -361,6 +364,7 @@ class AssignmentService:
                 "is_open": is_open,
                 "in_progress_attempt_id": str(in_progress_attempt.id) if in_progress_attempt else None,
                 "best_score": float(best_score) if best_score is not None else None,
+                "latest_result_id": latest_result_id,
             })
         return results
 

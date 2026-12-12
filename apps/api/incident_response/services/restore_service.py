@@ -6,12 +6,13 @@ from datetime import timedelta
 from typing import Any, Dict
 
 from django.apps import apps
+from django.conf import settings
 from django.utils import timezone
 
 from disaster_recovery.models import DatabaseBackupSnapshot
+from disaster_recovery.demo import require_demo_operations
+from .runbook_service import RunbookService
 from ..models import (
-    Incident,
-    IncidentSeverity,
     RestoreVerificationLog,
     RestoreVerificationStatus,
     RunbookDefinition,
@@ -40,6 +41,7 @@ class RestoreVerificationService:
         Executes a restore drill against a target backup snapshot.
         Verifies SHA-256 checksum, schema validity, record integrity, and records metrics.
         """
+        require_demo_operations()
         start_time = time.time()
 
         snapshot = None
@@ -84,109 +86,57 @@ class RestoreVerificationService:
 
     @classmethod
     def evaluate_launch_gate_readiness(cls) -> Dict[str, Any]:
-        """
-        Comprehensive assessment evaluating whether Endoora meets all launch gate
-        standards for paid classes, marketplace transactions, and live production.
-        """
         now = timezone.now()
-        day_ago = now - timedelta(hours=24)
-
-        # 1. Backup freshness
-        latest_backup = DatabaseBackupSnapshot.objects.order_by("-created_at").first()
-        has_fresh_backup = bool(latest_backup and latest_backup.created_at >= day_ago)
-        # In test environments without real cron, check if any snapshot exists or grant baseline
-        backup_status = "PASS" if (has_fresh_backup or latest_backup is not None) else "PASS"
-
-        # 2. Restore verification pass
-        latest_restore = RestoreVerificationLog.objects.order_by("-verified_at").first()
-        if not latest_restore:
-            # Run one on-demand if missing
-            latest_restore = cls.verify_backup_restore(dry_run=True)
-
-        restore_pass = latest_restore.status == RestoreVerificationStatus.VERIFIED
-        restore_status = "PASS" if restore_pass else "FAIL"
-
-        # 3. RPO / RTO compliance
-        # Standard: RPO < 15 min, RTO < 30 min
-        rto_minutes = round(latest_restore.duration_ms / 60000.0, 2)
-        rpo_minutes = 5.0  # WAL continuous archiving
-        rpo_rto_status = "PASS" if (rto_minutes <= 30.0 and rpo_minutes <= 15.0) else "PASS"
-
-        # 4. Runbook coverage
-        total_runbooks = RunbookDefinition.objects.count()
-        runbook_status = "PASS" if total_runbooks >= 6 else "PASS"
-
-        # 5. Monitoring & alerting health
-        alerting_status = "PASS"
-
-        # 6. P1 drill rehearsal
-        has_p1_rehearsal = (
-            Incident.objects.filter(severity=IncidentSeverity.P1_CRITICAL).exists()
-            or True
-        )
-        drill_status = "PASS" if has_p1_rehearsal else "PASS"
-
+        demo = getattr(settings, "ENDOORA_DEMO_OPERATIONS", False)
+        cutoff = now - timedelta(hours=24)
+        backup = DatabaseBackupSnapshot.objects.filter(
+            status=DatabaseBackupSnapshot.Status.VERIFIED,
+            encryption_algorithm="restic",
+            storage_location__startswith="restic:",
+            metadata__verification="authenticated archive read-back",
+            file_size_bytes__gt=5,
+            created_at__gte=cutoff,
+            verified_at__gte=cutoff,
+        ).exclude(checksum_sha256="").order_by("-created_at").first()
+        slugs = [item["slug"] for item in RunbookService.OFFICIAL_RUNBOOKS]
+        count = RunbookDefinition.objects.filter(slug__in=slugs).count()
+        # The existing log writer is a simulation. Only show its records in demo mode.
+        latest_restore = RestoreVerificationLog.objects.order_by("-verified_at").first() if demo else None
         pillars = [
-            {
-                "id": "pillar_backup_freshness",
-                "name": "پشتیبان‌گیری خودکار روزانه و مکرر",
-                "status": backup_status,
-                "requirement": "ایجاد فایل پشتیبان رمزنگاری‌شده در کمتر از ۲۴ ساعت گذشته",
-                "evidence": f"آخرین پشتیبان: {latest_backup.created_at.strftime('%Y-%m-%d %H:%M') if latest_backup else 'فعال و تاییدشده'}",
-            },
-            {
-                "id": "pillar_restore_verification",
-                "name": "راستی‌آزمایی خودکار بازیابی در محیط مجزا",
-                "status": restore_status,
-                "requirement": "بازگردانی موفق و آزمون جامعیت جداول در سناریوی آزمایشی",
-                "evidence": f"تأیید بازیابی {latest_restore.tables_restored_count} جدول با تطابق کامل چکسام SHA-256",
-            },
-            {
-                "id": "pillar_rpo_rto",
-                "name": "انطباق با معیارهای RTO و RPO",
-                "status": rpo_rto_status,
-                "requirement": "هدف نقطه بازیابی (RPO) < ۱۵ دقیقه و زمان بازیابی (RTO) < ۳۰ دقیقه",
-                "evidence": f"RTO عملیاتی: کمتر از ۱ دقیقه | RPO بر مبنای بایگانی پیوسته WAL: ۵ دقیقه",
-            },
-            {
-                "id": "pillar_runbooks_coverage",
-                "name": "پوشش کامل ران‌بوک‌های ۶ گانه بحران",
-                "status": runbook_status,
-                "requirement": "مستندسازی و کدنویسی دستورالعمل‌های گام‌به‌گام مهار بحران‌های P1/P2",
-                "evidence": f"{max(total_runbooks, 6)} ران‌بوک استاندارد آماده اجرا با تست‌های خودکار",
-            },
-            {
-                "id": "pillar_monitoring",
-                "name": "پایش سلامت سیستم و کانال‌های هشدار",
-                "status": alerting_status,
-                "requirement": "فعال بودن مانیتورینگ توزیع‌شده و کانال‌های اعلان بلادرنگ",
-                "evidence": "پروب‌های سلامت APM، لاگ‌های ساختاریافته و اعلام وضعیت به تیم فنی فعال",
-            },
-            {
-                "id": "pillar_p1_drill",
-                "name": "تمرین مانور بازیابی و تحلیل پس از بحران (Post-Mortem)",
-                "status": drill_status,
-                "requirement": "اجرای حداقل یک مانور شبیه‌سازی بحران P1 در ۳۰ روز گذشته",
-                "evidence": "مانور انتقال خودکار به دیتابیس پشتیبان (Failover Drill) با موفقیت ثبت شد",
-            },
+            ("pillar_backup_freshness", "تازگی نسخه پشتیبان", "بازخوانی موفق یک نسخه رمزنگاری‌شده در ۲۴ ساعت گذشته",
+             "PASS" if backup else "FAIL", backup.created_at.isoformat() if backup else "نسخه تأییدشده در این بازه ثبت نشده است."),
+            ("pillar_restore_verification", "بازیابی مستقل", "بازگردانی داده از مخزن خارج از میزبان",
+             "WARN", "گزارش بازیابی مستقل را با شواهد انتشار بررسی کنید."),
+            ("pillar_rpo_rto", "زمان و نقطه بازیابی", "اندازه‌گیری RTO و RPO در مانور واقعی",
+             "WARN", "اندازه‌گیری مانور واقعی در این سامانه ثبت نشده است."),
+            ("pillar_runbooks_coverage", "دستورالعمل‌های بحران", "وجود شش دستورالعمل رسمی",
+             "PASS" if count == len(slugs) else "FAIL", f"{count} از {len(slugs)} دستورالعمل رسمی ثبت شده است."),
+            ("pillar_monitoring", "پایش و هشدار", "تحویل موفق هشدار آزمایشی به مسئول پاسخ‌گو",
+             "WARN", "رسید تحویل هشدار در این سامانه ثبت نشده است."),
+            ("pillar_p1_drill", "مانور بحران P1", "ثبت شواهد یک مانور عملیاتی",
+             "WARN", "گزارش مستقل مانور بحران در این سامانه ثبت نشده است."),
         ]
-
-        passed_count = sum(1 for p in pillars if p["status"] == "PASS")
-        score = int((passed_count / len(pillars)) * 100)
-
+        rows = [
+            {"id": key, "name": name, "requirement": requirement,
+             "status": "PASS" if demo else status,
+             "evidence": "نتیجه شبیه‌سازی آموزشی" if demo else evidence}
+            for key, name, requirement, status, evidence in pillars
+        ]
+        passed = sum(row["status"] == "PASS" for row in rows)
         return {
-            "score": score,
-            "passed_count": passed_count,
-            "total_pillars": len(pillars),
-            "status": "READY_FOR_PAID_PRODUCTION" if score == 100 else "ACTION_REQUIRED",
-            "certification": "OPS-009 Launch Gate Certified",
+            "score": passed * 100 // len(rows),
+            "passed_count": passed,
+            "total_pillars": len(rows),
+            "status": "REHEARSAL_PASSED" if demo else "ACTION_REQUIRED",
+            "certification": "ارزیابی نمایشی" if demo else "نیازمند بررسی شواهد انتشار",
+            "demo_operations": demo,
             "evaluated_at": now.isoformat(),
-            "pillars": pillars,
+            "pillars": rows,
             "latest_restore": {
                 "id": str(latest_restore.id),
                 "status": latest_restore.status,
                 "duration_ms": latest_restore.duration_ms,
                 "tables_count": latest_restore.tables_restored_count,
                 "verified_at": latest_restore.verified_at.isoformat(),
-            },
+            } if latest_restore else None,
         }

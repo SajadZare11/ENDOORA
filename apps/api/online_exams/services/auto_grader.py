@@ -136,7 +136,7 @@ class ExamAutoGrader:
         max_points: Decimal,
     ) -> Decimal:
         """Grade gap fill / cloze / short answer questions."""
-        blanks = student_response.get('blanks', {})
+        blanks = student_response.get('blanks')
         if not isinstance(blanks, dict):
             # Maybe direct string answer:
             direct_ans = str(student_response.get('answer', '')).strip().lower()
@@ -155,9 +155,10 @@ class ExamAutoGrader:
 
             # Check if any user blank matches
             user_text = ' '.join(str(v).strip().lower() for v in blanks.values())
-            for acc in target_accepted:
-                if acc == user_text or re.fullmatch(acc, user_text):
-                    return max_points
+            # Accepted strings are literal answers. Punctuation must not turn them
+            # into patterns or make a learner's final submission fail.
+            if user_text and user_text in target_accepted:
+                return max_points
             return Decimal('0.00')
 
         if isinstance(key_blanks, dict) and key_blanks:

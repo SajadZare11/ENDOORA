@@ -31,8 +31,13 @@ from ielts.views import (
 )
 
 from .practice_views import PracticeCatalog, PracticeUnit, PracticeReport
+from .mock_views import MockAttempt, MockCatalog, Recording
 
 urlpatterns = [
+    path("mocks/", MockCatalog.as_view()),
+    path("mocks/<uuid:pk>/", MockAttempt.as_view()),
+    path("mocks/<uuid:pk>/audio/<int:part>/", Recording.as_view(), {"kind": "mock"}),
+    path("speaking/draft/<uuid:pk>/audio/<int:part>/", Recording.as_view(), {"kind": "submission"}),
     path("units/", PracticeCatalog.as_view()),
     path("units/<slug:slug>/", PracticeUnit.as_view()),
     path("units/<slug:slug>/report/", PracticeReport.as_view()),

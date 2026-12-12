@@ -206,6 +206,8 @@ class SearchService:
         clean_q = (query or "").strip()
         norm_q = normalize_text(clean_q)
         tokens = tokenize(clean_q)
+        start = (page - 1) * page_size
+        end = start + page_size
 
         # 1. Base query with permission filter
         perm_filter = SearchService.build_permission_filter(user)
@@ -218,10 +220,11 @@ class SearchService:
         # 3. Text search
         if not norm_q:
             # Empty query: return popular / recent public documents
-            results = queryset.order_by("-popularity_score", "-updated_at")[:page_size]
+            results = queryset.order_by("-popularity_score", "-updated_at", "pk")[start:end]
             total_count = queryset.count()
             return {
                 "query": "",
+                "normalized_query": norm_q,
                 "total_count": total_count,
                 "is_zero_result": False,
                 "results": results,
@@ -255,8 +258,6 @@ class SearchService:
         ).order_by("-exact_title_match", "-popularity_score", "-updated_at", "pk")
 
         total_count = annotated_qs.count()
-        start = (page - 1) * page_size
-        end = start + page_size
         results = ranked_page(annotated_qs, norm_q, start, end)
 
         # 4. Log search query & track zero results

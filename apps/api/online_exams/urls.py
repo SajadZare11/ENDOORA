@@ -13,7 +13,7 @@ exam_question_detail = ExamQuestionViewSet.as_view({'get': 'retrieve', 'put': 'u
 exam_question_reorder = ExamQuestionViewSet.as_view({'post': 'reorder'})
 
 exam_submission_list = ExamSubmissionViewSet.as_view({'get': 'list', 'post': 'create'})
-exam_submission_detail = ExamSubmissionViewSet.as_view({'get': 'retrieve', 'put': 'update', 'patch': 'partial_update', 'delete': 'destroy'})
+exam_submission_detail = ExamSubmissionViewSet.as_view({'get': 'retrieve'})
 exam_submission_submit = ExamSubmissionViewSet.as_view({'post': 'submit'})
 exam_submission_export = ExamSubmissionViewSet.as_view({'get': 'export_pdf'})
 

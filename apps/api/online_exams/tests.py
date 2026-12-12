@@ -1,4 +1,5 @@
 import io
+from datetime import timedelta
 from decimal import Decimal
 from django.test import TestCase
 from django.contrib.auth import get_user_model
@@ -39,6 +40,12 @@ class AutoGraderTestCase(TestCase):
         score = ExamAutoGrader.grade_multi_select(resp, key, points)
         # 2 correct out of 3 = 8.00
         self.assertEqual(score, Decimal('8.00'))
+
+    def test_short_answer_punctuation_is_literal(self):
+        for answer in ("C++", "(", "3.14"):
+            key = {"accepted": [answer]}
+            self.assertEqual(ExamAutoGrader.grade_gap_fill({"answer": answer}, key, [], Decimal(5)), 5)
+            self.assertEqual(ExamAutoGrader.grade_gap_fill({"blanks": {"gap_0": "3x14"}}, key, [], Decimal(5)), 0)
 
     def test_grade_gap_fill_regex_and_case(self):
         resp = {'blanks': {'gap_1': 'Persepolis'}}
@@ -109,6 +116,8 @@ class OnlineExamsIntegrationTestCase(TestCase):
         from rest_framework.test import APIClient
         from voice_lab.services import VoicePipelineService
 
+        self.exam.status = OnlineExam.ExamStatus.PUBLISHED
+        self.exam.save(update_fields=["status"])
         self.qv.question_type = "speaking"
         self.qv.save(update_fields=["question_type"])
         sub = ExamSubmission.objects.create(exam=self.exam, student=self.student, started_at=timezone.now())
@@ -183,6 +192,27 @@ class OnlineExamsIntegrationTestCase(TestCase):
         excel_buf = ExamExcelExporter.generate(str(self.exam.id))
         self.assertIsInstance(excel_buf, io.BytesIO)
         self.assertGreater(excel_buf.getbuffer().nbytes, 1000)
+
+    def test_pending_and_zero_grades_are_distinct_in_exports(self):
+        from openpyxl import load_workbook
+
+        sub = ExamSubmission.objects.create(
+            exam=self.exam, student=self.student, status=ExamSubmission.SubmissionStatus.SUBMITTED,
+            total_score=Decimal('0'), percentage=Decimal('0'), integrity_score=Decimal('0'),
+        )
+        summary = load_workbook(ExamExcelExporter.generate(str(self.exam.pk))).active
+        self.assertIsNone(summary['D5'].value)
+        self.assertIsNone(summary['E5'].value)
+        self.assertEqual(summary['F5'].value, '0.00%')
+        sub.status = ExamSubmission.SubmissionStatus.MANUALLY_GRADED
+        sub.save(update_fields=['status'])
+        summary = load_workbook(ExamExcelExporter.generate(str(self.exam.pk))).active
+        self.assertEqual(summary['D5'].value, 0)
+        self.assertEqual(summary['E5'].value, '0.00%')
+        self.exam.title = "Analysis <example> & practice"
+        self.exam.save(update_fields=["title"])
+        self.assertTrue(ExamPdfExporter.generate_student_report(str(sub.pk)).getvalue().startswith(b"%PDF"))
+        self.assertTrue(ExamPdfExporter.generate_exam_summary(str(self.exam.pk)).getvalue().startswith(b"%PDF"))
 
     def test_pdf_export_generation(self):
         submission = ExamSubmission.objects.create(
@@ -288,6 +318,103 @@ class ExamOwnershipAndEnrollmentSecurityTests(APITestCase):
         # By access code
         resp = self.client.get(f'/api/online-exams/by-code/{self.exam_draft.access_code}/')
         self.assertEqual(resp.status_code, status.HTTP_404_NOT_FOUND)
+
+    def test_class_code_and_question_list_require_enrollment(self):
+        self.client.force_authenticate(self.student_unrelated)
+        self.assertEqual(self.client.get('/api/online-exams/by-code/PUB12345/').status_code, 404)
+        self.assertEqual(self.client.get(f'/api/online-exams/{self.exam_pub.pk}/questions/').status_code, 403)
+
+    def test_analytics_only_counts_graded_attempts_and_requires_exam_owner(self):
+        url = f"/api/online-exams/{self.exam_pub.pk}/analytics/"
+        for user in (self.student_enrolled, self.other_teacher):
+            self.client.force_authenticate(user)
+            self.assertIn(self.client.get(url).status_code, (403, 404))
+        self.client.force_authenticate(self.teacher_owner)
+        empty = self.client.get(url).data
+        self.assertIsNone(empty["average"])
+        self.assertIsNone(empty["integrity"])
+        self.assertIsNone(empty["pass_rate"])
+        self.assertEqual(empty["by_type"], {})
+        for index, pct in enumerate((80, 0, None), start=1):
+            sub = ExamSubmission.objects.create(
+                exam=self.exam_pub, student=self.student_enrolled, attempt_number=index,
+                status="submitted" if pct is None else "manually_graded", percentage=pct,
+                total_score=self.eq.points * Decimal(pct or 0) / 100, integrity_score=0 if index == 1 else None,
+            )
+            if index == 1:
+                ExamAnswer.objects.create(submission=sub, exam_question=self.eq, score_awarded=sub.total_score)
+        data = self.client.get(url).data
+        self.assertEqual((data["learners"], data["graded"], data["pending"]), (1, 2, 1))
+        self.assertEqual((data["average"], data["pass_rate"], data["integrity"]), (40, 50, 0))
+        self.assertEqual(data["distribution"], [1, 0, 0, 1, 0])
+        self.assertEqual(data["by_type"], {"mcq": 40})
+        self.assertEqual(data["questions"][0]["answered"], 1)
+
+    def test_prompts_only_visible_during_the_learners_timed_attempt(self):
+        self.client.force_authenticate(self.student_enrolled)
+        exam_url = f"/api/online-exams/{self.exam_pub.pk}/"
+        lobby = "/api/online-exams/by-code/PUB12345/"
+        for url in (lobby, exam_url, exam_url + "student_view/"):
+            data = self.client.get(url).data
+            self.assertEqual(data["questions_count"], 1)
+            self.assertEqual(data["questions"], [])
+            self.assertNotIn("exam_questions", data)
+        for url in ("questions/", f"questions/{self.eq.pk}/"):
+            self.assertEqual(self.client.get(exam_url + url).status_code, 403)
+        attempt = self.client.post(exam_url + "submissions/").data
+        self.assertEqual(self.client.get(lobby).data["questions"][0]["prompt_en"], "Sample prompt")
+        self.assertEqual(self.client.get(exam_url + "questions/").status_code, 200)
+        ExamSubmission.objects.filter(pk=attempt["id"]).update(time_limit_expires_at=timezone.now())
+        self.assertEqual(self.client.get(lobby).data["questions"], [])
+        self.assertEqual(self.client.get(exam_url + "questions/").status_code, 403)
+        self.client.force_authenticate(self.teacher_owner)
+        self.assertEqual(self.client.get(exam_url + "questions/").status_code, 200)
+
+    def test_only_teacher_can_create_exam_for_own_class(self):
+        payload = {"title": "Speaking exam", "teacher_class": str(self.t_class.pk)}
+        self.client.force_authenticate(self.student_enrolled)
+        self.assertEqual(self.client.post("/api/online-exams/", payload, format="json").status_code, 403)
+        self.client.force_authenticate(self.other_teacher)
+        self.assertEqual(self.client.post("/api/online-exams/", payload, format="json").status_code, 400)
+        self.client.force_authenticate(self.teacher_owner)
+        created = self.client.post("/api/online-exams/", payload, format="json")
+        self.assertEqual(created.status_code, 201, created.data)
+        self.assertTrue(created.data["access_code"])
+        self.assertEqual(self.client.post(f'/api/online-exams/{created.data["id"]}/publish/').status_code, 400)
+
+    def test_closed_exam_and_expiry_reject_changes_and_preserve_receipt(self):
+        exam = self.exam_pub
+        exam.ends_at = timezone.now() + timedelta(minutes=3)
+        exam.save(update_fields=["ends_at"])
+        self.client.force_authenticate(self.student_enrolled)
+        base = f"/api/online-exams/{exam.pk}/submissions/"
+        started = self.client.post(base, {"resume": True}, format="json")
+        sub = ExamSubmission.objects.get(pk=started.data["id"])
+        self.assertEqual(sub.time_limit_expires_at, exam.ends_at)
+        self.assertEqual(self.client.post(base, {"resume": True}, format="json").data["id"], str(sub.pk))
+        self.assertEqual(exam.submissions.count(), 1)
+        url = f"{base}{sub.pk}/"
+        response = {"exam_question_id": str(self.eq.pk), "student_response": {"selected_option": "a"}}
+        self.assertEqual(self.client.post(url + "answers/", response, format="json").status_code, 201)
+        answer = sub.answers.get()
+        exam.status = OnlineExam.ExamStatus.CLOSED
+        exam.save(update_fields=["status"])
+        response["student_response"] = {"selected_option": "b"}
+        self.assertEqual(self.client.post(url + "answers/", response, format="json").status_code, 400)
+        self.assertEqual(self.client.patch(f"{url}answers/{answer.pk}/", response, format="json").status_code, 400)
+        exam.status = OnlineExam.ExamStatus.PUBLISHED
+        exam.ends_at = timezone.now() - timedelta(seconds=1)
+        exam.save(update_fields=["status", "ends_at"])
+        self.assertEqual(self.client.post(url + "answers/", response, format="json").status_code, 400)
+        receipt = self.client.post(url + "submit/")
+        self.assertTrue(receipt.data["is_late"])
+        self.assertEqual(self.client.post(url + "submit/").data["submitted_at"], receipt.data["submitted_at"])
+        answer.refresh_from_db()
+        self.assertEqual(answer.student_response["selected_option"], "a")
+        self.client.force_authenticate(self.student_unrelated)
+        self.assertEqual(self.client.patch(url, {"total_score": 99}, format="json").status_code, 405)
+        self.assertEqual(self.client.delete(url).status_code, 405)
+        self.assertTrue(ExamSubmission.objects.filter(pk=sub.pk).exists())
 
     def test_another_teacher_cannot_modify_questions_or_reorder(self):
         self.client.force_authenticate(self.other_teacher)
@@ -550,6 +677,10 @@ class ExamGradesAndAssessmentSecurityTests(APITestCase):
         )
         self.assertEqual(resp_invalid.status_code, status.HTTP_400_BAD_REQUEST)
 
+        grade_url = f'/api/online-exams/{self.exam.id}/submissions/{sub.id}/answers/{ans.id}/'
+        for payload in ({"manual_score": "1.234"}, {"manual_score": "NaN"}, {"teacher_feedback": None}):
+            self.assertEqual(self.client.patch(grade_url, payload, format="json").status_code, 400)
+
         # Valid grade
         resp_valid = self.client.patch(
             f'/api/online-exams/{self.exam.id}/submissions/{sub.id}/answers/{ans.id}/',
@@ -585,6 +716,12 @@ class ExamGradesAndAssessmentSecurityTests(APITestCase):
         self.assertIsNone(resp_student.data['total_score'])
         self.assertIsNone(resp_student.data['percentage'])
         self.assertEqual(resp_student.data['answers'][0]['teacher_feedback'], '')
+        base = f"/api/online-exams/{self.exam.pk}/submissions/"
+        self.assertIsNone(self.client.get(base).data[0]["total_score"])
+        answer_url = f"{base}{sub.pk}/answers/"
+        self.assertIsNone(self.client.get(answer_url).data[0]["score_awarded"])
+        self.assertEqual(self.client.get(f"{answer_url}{sub.answers.get().pk}/").data["teacher_feedback"], "")
+        self.assertEqual(self.client.get(f"{base}{sub.pk}/export_pdf/").status_code, 403)
 
         # Teacher fetching details sees full results
         self.client.force_authenticate(self.teacher)
@@ -656,6 +793,11 @@ class ExamQuestionAnswerGradingWritesTests(APITestCase):
         )
 
         self.client.force_authenticate(self.teacher)
+        url = f'/api/online-exams/{self.exam.id}/questions/'
+        payload = {'question_version_id': str(qv_new.pk), 'points': '5.00'}
+        self.assertEqual(self.client.post(url, payload, format="json").status_code, 400)
+        QuestionVersion.objects.filter(pk=qv_new.pk).update(status=QuestionVersion.Status.PUBLISHED)
+        self.assertEqual(self.client.post(url, {**payload, "points": 0}, format="json").status_code, 400)
         resp = self.client.post(
             f'/api/online-exams/{self.exam.id}/questions/',
             {
@@ -667,6 +809,7 @@ class ExamQuestionAnswerGradingWritesTests(APITestCase):
         )
         self.assertEqual(resp.status_code, status.HTTP_201_CREATED)
         self.assertTrue(ExamQuestion.objects.filter(exam=self.exam, question_version=qv_new).exists())
+        self.assertEqual(self.client.post(url, payload, format="json").status_code, 400)
 
     def test_students_can_create_and_update_answers_retry_safely(self):
         sub = ExamSubmission.objects.create(

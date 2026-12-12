@@ -136,7 +136,7 @@ def post_comments_view(request, post_id):
 @api_view(['GET'])
 @permission_classes([AllowAny])
 def featured_post_view(request):
-    post = CommunityService.get_monthly_featured_post()
+    post = CommunityService.get_monthly_featured_post(user=request.user)
     if not post:
         return Response({'featured_post': None})
     return Response({'featured_post': CommunityPostSerializer(post, context={'request': request}).data})

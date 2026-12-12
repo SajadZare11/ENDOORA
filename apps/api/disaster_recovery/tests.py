@@ -2,9 +2,12 @@ from __future__ import annotations
 
 import io
 import json
+import os
+from unittest.mock import patch
 from django.contrib.auth import get_user_model
 from django.core.management import call_command
-from django.test import TestCase
+from django.core.management.base import CommandError
+from django.test import TestCase, override_settings
 from rest_framework import status
 from rest_framework.test import APIClient
 
@@ -21,6 +24,41 @@ from disaster_recovery.services.ha_telemetry_service import (
 )
 
 User = get_user_model()
+
+
+@override_settings(ENDOORA_DEMO_OPERATIONS=False)
+class RepositoryBackupTests(TestCase):
+    def test_full_snapshot_required(self):
+        with self.assertRaisesRegex(CommandError, "full snapshots only"):
+            call_command("run_database_backup", type="differential", stdout=io.StringIO())
+
+    @patch.dict(os.environ, {"RESTIC_REPOSITORY": ""})
+    @patch("disaster_recovery.services.repository_backup.connection")
+    def test_missing_repository_fails_before_creating_a_snapshot(self, db):
+        db.vendor = "postgresql"
+        with self.assertRaisesRegex(CommandError, "RESTIC_REPOSITORY"):
+            call_command("run_database_backup", verify=True, stdout=io.StringIO())
+        self.assertFalse(DatabaseBackupSnapshot.objects.exists())
+
+    @patch.dict(os.environ, {"RESTIC_REPOSITORY": "/test-repository"})
+    @patch("disaster_recovery.services.repository_backup._verify_repository_dump",
+           side_effect=CommandError("read-back failed"))
+    @patch("disaster_recovery.services.repository_backup.subprocess.run")
+    @patch("disaster_recovery.services.repository_backup.connection")
+    def test_readback_failure_retains_the_repository_id_for_investigation(self, db, run, readback):
+        db.vendor = "postgresql"
+        db.settings_dict = dict(NAME="test", USER="worker", PASSWORD="", HOST="localhost", PORT="5432")
+        repository_id = "a" * 64
+        run.return_value.stdout = json.dumps({
+            "message_type": "summary", "snapshot_id": repository_id, "total_bytes_processed": 512,
+        }).encode()
+        with self.assertRaisesRegex(CommandError, "read-back failed"):
+            call_command("run_database_backup", verify=True, stdout=io.StringIO())
+        snapshot = DatabaseBackupSnapshot.objects.get()
+        self.assertEqual(snapshot.status, DatabaseBackupSnapshot.Status.FAILED)
+        self.assertEqual(snapshot.storage_location, "restic:" + repository_id)
+        self.assertIsNone(snapshot.verified_at)
+        self.assertFalse(AuditEvent.objects.filter(target_pk=str(snapshot.pk)).exists())
 
 
 class DisasterRecoveryUnitTests(TestCase):

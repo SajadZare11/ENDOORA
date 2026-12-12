@@ -1,4 +1,5 @@
 from django.contrib import admin
+from django.utils.html import format_html
 from ielts.models import (
     IELTSTest,
     IELTSSection,
@@ -142,7 +143,7 @@ class IELTSSpeakingSubmissionAdmin(admin.ModelAdmin):
 
 
 
-from .models import PracticeIssue, PracticeRelease
+from .models import FullMock, PracticeIssue, PracticeRelease
 
 
 @admin.register(PracticeIssue)
@@ -167,3 +168,47 @@ class PracticeReleaseAdmin(admin.ModelAdmin):
     @admin.action(description="Withdraw selected practice units")
     def withdraw(self, request, queryset):
         queryset.update(active=False)
+
+
+@admin.register(FullMock)
+class FullMockAdmin(admin.ModelAdmin):
+    list_display = ("test", "learner", "finished_at", "reviewer")
+    readonly_fields = ("test", "learner", "finished_at", "scores", "responses", "reviewer")
+    fields = (*readonly_fields, "writing_band", "speaking_band", "feedback")
+    list_filter = ("test", "reviewer")
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).filter(finished_at__isnull=False).exclude(learner=request.user)
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return super().has_change_permission(request, obj) and (obj is None or obj.reviewer_id is None)
+
+    def save_model(self, request, obj, form, change):
+        from django.core.exceptions import PermissionDenied
+
+        current = FullMock.objects.select_for_update().get(pk=obj.pk)
+        if current.reviewer_id or not obj.feedback.strip():
+            raise PermissionDenied
+        obj.reviewer = request.user
+        super().save_model(request, obj, form, change)
+
+    @admin.display(description="Writing and speaking responses")
+    def responses(self, obj):
+        from django.utils.html import format_html_join
+
+        clips = set(obj.recordings.values_list("part", flat=True))
+        rows = []
+        for section in obj.test.sections.filter(section_type__in=["writing", "speaking"]):
+            for task in section.passages_tasks.all():
+                clip = ""
+                if section.section_type == "speaking" and task.order in clips:
+                    clip = format_html('<audio controls preload="none" src="/backend/api/ielts/mocks/{}/audio/{}/"></audio>',
+                                       obj.pk, task.order)
+                rows.append((task.title, task.content_text, obj.answers.get(section.section_type, {}).get(str(task.pk), ""), clip))
+        return format_html_join("", "<h3>{}</h3><p>{}</p><pre>{}</pre>{}", rows)

@@ -4,6 +4,7 @@ import logging
 from typing import Optional, List, Dict, Any
 from django.conf import settings
 from django.core.exceptions import PermissionDenied, ValidationError
+from django.db import transaction
 from django.db.models import Q, F
 from django.utils import timezone
 
@@ -123,7 +124,7 @@ class CommunityService:
         if not user or not user.is_authenticated:
             raise PermissionDenied('برای ارسال پست باید وارد حساب کاربری خود شوید.')
 
-        author_name = user.get_full_name() or getattr(user, 'username', 'کاربر ایندورا')
+        author_name = user.get_full_name() or 'کاربر ایندورا'
         author_role = getattr(user, 'role', 'learner')
 
         # Check verified teacher status
@@ -154,12 +155,13 @@ class CommunityService:
         return post
 
     @staticmethod
+    @transaction.atomic
     def toggle_reaction(post_id: str, user: Any, reaction_type: str = 'like') -> Dict[str, Any]:
         """Toggles a reaction on a post. Updates counter atomically."""
         if not user or not user.is_authenticated:
             raise PermissionDenied('برای ثبت واکنش باید وارد حساب شوید.')
 
-        post = CommunityPost.objects.get(id=post_id)
+        post = CommunityService.list_posts(user=user).select_related(None).select_for_update().get(id=post_id)
         existing = PostReaction.objects.filter(post=post, user=user, reaction_type=reaction_type).first()
 
         if existing:
@@ -258,9 +260,8 @@ class CommunityService:
         return deleted_count > 0
 
     @staticmethod
-    def get_monthly_featured_post() -> Optional[CommunityPost]:
+    def get_monthly_featured_post(user: Optional[Any] = None) -> Optional[CommunityPost]:
         """Returns the most recent editorially selected monthly featured post."""
-        return CommunityPost.objects.filter(
-            is_monthly_featured=True,
+        return CommunityService.list_posts(user=user, featured_only=True).filter(
             status=PostStatus.PUBLISHED
         ).order_by('-featured_at').first()

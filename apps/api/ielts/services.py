@@ -207,14 +207,14 @@ def evaluate_ielts_answer(question: IELTSQuestion, candidate_answer: str | list)
     if not candidate_answer:
         return False, Decimal("0.00")
 
-    acceptable = [normalize_ielts_answer(ans) for ans in question.correct_answers]
-
+    acceptable = {normalize_ielts_answer(ans) for ans in question.correct_answers} - {""}
+    multiple = question.group.question_type == "multiple_choice_multiple"
     if isinstance(candidate_answer, list):
-        # Multi-select matching or completion
-        norm_list = [normalize_ielts_answer(item) for item in candidate_answer]
-        is_match = any(item in acceptable for item in norm_list)
-        return is_match, (question.max_score if is_match else Decimal("0.00"))
-
-    cand_norm = normalize_ielts_answer(str(candidate_answer))
-    is_match = cand_norm in acceptable
+        values = [normalize_ielts_answer(item) for item in candidate_answer]
+        if multiple:
+            is_match = bool(acceptable) and len(values) == len(acceptable) and set(values) == acceptable
+        else:
+            is_match = len(values) == 1 and values[0] in acceptable
+    else:
+        is_match = (not multiple or len(acceptable) == 1) and normalize_ielts_answer(candidate_answer) in acceptable
     return is_match, (question.max_score if is_match else Decimal("0.00"))

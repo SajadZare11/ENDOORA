@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import io
+from html import escape
 from pathlib import Path
 from typing import Any
 
@@ -157,21 +158,22 @@ class ExamPdfExporter:
 
         # Document Header
         story.append(Paragraph(f"Official Examination Report Card", title_style))
-        story.append(Paragraph(f"Exam: {submission.exam.title}", subtitle_style))
+        story.append(Paragraph(f"Exam: {escape(submission.exam.title)}", subtitle_style))
         story.append(Spacer(1, 4 * mm))
 
         # Student & Overview Table
         student_name = getattr(submission.student, "name", None) or submission.student.email
-        score_val = float(submission.total_score or 0)
-        max_possible = float(submission.max_possible_score or 100)
-        pct = float(submission.percentage or 0)
-        passing_pct = float(submission.exam.passing_score or 60)
-        is_passed = pct >= passing_pct
+        score_text = "Pending"
+        result_text = "Pending"
+        if submission.has_final_grade:
+            score_text = f"{submission.total_score} / {submission.max_possible_score} ({submission.percentage}%)"
+            result_text = "PASSED" if submission.percentage >= submission.exam.passing_score else "NEEDS IMPROVEMENT"
+        integrity = f"{submission.integrity_score:.0f}%" if submission.integrity_score is not None else "N/A"
 
         meta_data = [
             [
                 Paragraph("<b>Student:</b>", cell_bold),
-                Paragraph(student_name, cell_regular),
+                Paragraph(escape(student_name), cell_regular),
                 Paragraph("<b>Date Taken:</b>", cell_bold),
                 Paragraph(
                     submission.submitted_at.strftime("%Y-%m-%d %H:%M") if submission.submitted_at else "In Progress",
@@ -180,16 +182,13 @@ class ExamPdfExporter:
             ],
             [
                 Paragraph("<b>Total Score:</b>", cell_bold),
-                Paragraph(f"<b>{score_val:.1f} / {max_possible:.1f} ({pct:.1f}%)</b>", cell_bold),
+                Paragraph(score_text, cell_bold),
                 Paragraph("<b>Result Status:</b>", cell_bold),
-                Paragraph(
-                    f"<font color='{'#059669' if is_passed else '#DC2626'}'><b>{'PASSED' if is_passed else 'NEEDS IMPROVEMENT'}</b></font>",
-                    cell_bold,
-                ),
+                Paragraph(result_text, cell_bold),
             ],
             [
                 Paragraph("<b>Integrity Score:</b>", cell_bold),
-                Paragraph(f"<b>{float(submission.integrity_score or 100):.0f}% (Anti-Cheat Verified)</b>", cell_bold),
+                Paragraph(integrity, cell_bold),
                 Paragraph("<b>Attempt:</b>", cell_bold),
                 Paragraph(f"#{submission.attempt_number}", cell_regular),
             ],
@@ -219,15 +218,16 @@ class ExamPdfExporter:
             eq = ans.exam_question
             q_type = eq.question_version.question_type.upper()
             max_pts = float(eq.points)
-            awarded = float(ans.score_awarded or 0)
-            feedback = ans.teacher_feedback or ("Auto-Scored Correct" if awarded >= max_pts else "Auto-Scored")
+            awarded = str(ans.score_awarded) if ans.score_awarded is not None else "Pending"
+            review_status = "Pending" if ans.score_awarded is None else "Reviewed"
+            feedback = ans.teacher_feedback or ("Auto-scored" if ans.is_auto_graded else review_status)
 
             table_rows.append([
                 Paragraph(str(idx), cell_regular),
                 Paragraph(q_type, cell_regular),
                 Paragraph(f"{max_pts:.1f}", cell_regular),
-                Paragraph(f"<b>{awarded:.1f}</b>", cell_bold),
-                Paragraph(feedback, cell_regular),
+                Paragraph(awarded, cell_bold),
+                Paragraph(escape(feedback), cell_regular),
             ])
 
         items_table = Table(table_rows, colWidths=[10 * mm, 34 * mm, 24 * mm, 26 * mm, 80 * mm])
@@ -251,14 +251,13 @@ class ExamPdfExporter:
             ],
             [
                 Paragraph(
-                    f"Telemetric proctoring record verified.<br/>"
-                    f"Total Suspicious Events: {len(submission.integrity_details.get('penalties_breakdown', []))}<br/>"
-                    f"Final Integrity Score: <b>{float(submission.integrity_score or 100):.0f}%</b>",
+                    f"Recorded events: {len(submission.integrity_details.get('penalties_breakdown', []))}<br/>"
+                    f"Integrity Score: <b>{integrity}</b>",
                     cell_regular,
                 ),
                 Paragraph(
                     "<br/><br/>________________________________________<br/>"
-                    "Verified by Endoora Examination Authority",
+                    "Instructor signature",
                     cell_regular,
                 ),
             ],
@@ -323,29 +322,27 @@ class ExamPdfExporter:
 
         story: list[Any] = []
 
-        story.append(Paragraph(f"Master Exam Summary Report: {exam.title}", title_style))
+        story.append(Paragraph(f"Master Exam Summary Report: {escape(exam.title)}", title_style))
         story.append(Spacer(1, 4 * mm))
 
         submissions = list(exam.submissions.all())
         total_subs = len(submissions)
-        scores = [float(s.percentage or 0) for s in submissions if s.percentage is not None]
-        avg_score = sum(scores) / len(scores) if scores else 0
-        integrities = [float(s.integrity_score or 100) for s in submissions]
-        avg_integrity = sum(integrities) / len(integrities) if integrities else 100
-        pass_count = sum(1 for sc in scores if sc >= float(exam.passing_score or 60))
+        scores = [float(s.percentage) for s in submissions if s.has_final_grade]
+        integrities = [float(s.integrity_score) for s in submissions if s.integrity_score is not None]
+        pass_count = sum(1 for sc in scores if sc >= float(exam.passing_score))
 
         summary_data = [
             [
                 Paragraph("<b>Total Participants:</b>", cell_bold),
                 Paragraph(str(total_subs), cell_regular),
                 Paragraph("<b>Pass Rate:</b>", cell_bold),
-                Paragraph(f"{(pass_count / total_subs * 100):.1f}%" if total_subs else "N/A", cell_bold),
+                Paragraph(f"{(pass_count / len(scores) * 100):.1f}%" if scores else "N/A", cell_bold),
             ],
             [
                 Paragraph("<b>Average Score:</b>", cell_bold),
-                Paragraph(f"{avg_score:.1f}%", cell_bold),
+                Paragraph(f"{sum(scores) / len(scores):.1f}%" if scores else "N/A", cell_bold),
                 Paragraph("<b>Avg Integrity Score:</b>", cell_bold),
-                Paragraph(f"{avg_integrity:.1f}%", cell_bold),
+                Paragraph(f"{sum(integrities) / len(integrities):.1f}%" if integrities else "N/A", cell_bold),
             ],
         ]
         sum_table = Table(summary_data, colWidths=[40 * mm, 45 * mm, 40 * mm, 49 * mm])
@@ -369,16 +366,16 @@ class ExamPdfExporter:
 
         for idx, s in enumerate(submissions, start=1):
             name = getattr(s.student, "name", None) or s.student.email
-            sc = float(s.total_score or 0)
-            pct_val = float(s.percentage or 0)
-            integ = float(s.integrity_score or 100)
+            sc = str(s.total_score) if s.has_final_grade else "Pending"
+            pct_val = f"{s.percentage}%" if s.has_final_grade else "Pending"
+            integ = f"{s.integrity_score:.0f}%" if s.integrity_score is not None else "N/A"
 
             table_rows.append([
                 Paragraph(str(idx), cell_regular),
-                Paragraph(name, cell_regular),
-                Paragraph(f"{sc:.1f}", cell_regular),
-                Paragraph(f"{pct_val:.1f}%", cell_bold),
-                Paragraph(f"{integ:.0f}%", cell_regular),
+                Paragraph(escape(name), cell_regular),
+                Paragraph(sc, cell_regular),
+                Paragraph(pct_val, cell_bold),
+                Paragraph(integ, cell_regular),
                 Paragraph(s.status, cell_regular),
             ])
 

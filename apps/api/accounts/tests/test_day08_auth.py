@@ -209,6 +209,32 @@ class Day08PasswordResetTests(APITestCase):
             )
         )
 
+    def test_password_policy_retry_preserves_code_and_success_consumes_it(self):
+        record, code = issue_otp(self.user.email, OneTimeCode.Purpose.PASSWORD_RESET)
+        url = "/api/auth/password-reset/confirm/"
+        payload = {"identifier": self.user.email, "code": code, "new_password": "123456789012"}
+        response = self.client.post(url, payload, format="json")
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.data["code"], "password_policy_failed")
+        record.refresh_from_db()
+        self.assertIsNone(record.consumed_at)
+        payload["new_password"] = "Corrected-Password-783!"
+        self.assertEqual(self.client.post(url, payload, format="json").status_code, 200)
+        record.refresh_from_db()
+        self.assertIsNotNone(record.consumed_at)
+        self.assertEqual(self.client.post(url, payload, format="json").status_code, 400)
+
+    def test_wrong_code_attempt_is_counted_during_reset(self):
+        record, code = issue_otp(self.user.email, OneTimeCode.Purpose.PASSWORD_RESET)
+        bad_code = "000000" if code != "000000" else "111111"
+        response = self.client.post("/api/auth/password-reset/confirm/", {
+            "identifier": self.user.email, "code": bad_code, "new_password": "Replacement-927!"
+        }, format="json")
+        self.assertEqual(response.status_code, 400)
+        record.refresh_from_db()
+        self.assertEqual(record.attempts, 1)
+        self.assertIsNone(record.consumed_at)
+
     def test_password_reset_rejects_bad_code(self):
         token = self.csrf()
 

@@ -821,3 +821,60 @@ class PracticeIssue(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["release", "learner", "question", "note"], name="practice_unique_issue")]
+
+
+class FullMock(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    test = models.ForeignKey(IELTSTest, on_delete=models.PROTECT)
+    learner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    section = models.PositiveSmallIntegerField(default=0)
+    revision = models.PositiveIntegerField(default=0)
+    answers = models.JSONField(default=dict, blank=True)
+    started_at = models.DateTimeField(auto_now_add=True)
+    deadline = models.DateTimeField()
+    finished_at = models.DateTimeField(null=True, blank=True)
+    scores = models.JSONField(default=dict, blank=True)
+    writing_band = models.DecimalField(max_digits=2, decimal_places=1, null=True, blank=True)
+    speaking_band = models.DecimalField(max_digits=2, decimal_places=1, null=True, blank=True)
+    feedback = models.TextField(blank=True)
+    reviewer = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL,
+                                 null=True, related_name="reviewed_full_mocks")
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["test", "learner"], condition=models.Q(finished_at=None),
+                                    name="ielts_active_full_mock"),
+        ]
+
+    def clean(self):
+        from django.core.exceptions import ValidationError
+
+        if self.writing_band is None and self.speaking_band is None and not self.feedback:
+            return
+        if not self.finished_at or not self.feedback.strip():
+            raise ValidationError("A completed attempt and written feedback are required.")
+        for score in (self.writing_band, self.speaking_band):
+            if score is None or not 0 <= score <= 9 or score * 2 % 1:
+                raise ValidationError("Enter both band estimates in half steps from 0 to 9.")
+        if self.speaking_band and not self.recordings.exists():
+            raise ValidationError("A speaking band requires a recorded response.")
+        if self.writing_band and not any(v.strip() for v in self.answers.get("writing", {}).values()):
+            raise ValidationError("A writing band requires a written response.")
+
+
+class SpeakingRecording(models.Model):
+    submission = models.ForeignKey(IELTSSpeakingSubmission, on_delete=models.CASCADE,
+                                   related_name="recordings", null=True)
+    mock = models.ForeignKey(FullMock, on_delete=models.CASCADE, related_name="recordings", null=True)
+    part = models.PositiveSmallIntegerField()
+    content_type = models.CharField(max_length=32)
+    content = models.BinaryField()
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=models.Q(submission=None, mock__isnull=False)
+                                   | models.Q(mock=None, submission__isnull=False), name="ielts_audio_one_owner"),
+            models.UniqueConstraint(fields=["submission", "part"], name="ielts_draft_recording"),
+            models.UniqueConstraint(fields=["mock", "part"], name="ielts_mock_recording"),
+        ]

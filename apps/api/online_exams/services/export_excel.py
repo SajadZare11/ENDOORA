@@ -111,11 +111,15 @@ class ExamExcelExporter:
             student_identifier = getattr(sub.student, 'name', None) or sub.student.email
 
             ws.cell(row=row_idx, column=1, value=idx).alignment = styles['center_align']
-            ws.cell(row=row_idx, column=2, value=student_identifier).alignment = styles['right_align']
+            name_cell = ws.cell(row=row_idx, column=2, value=student_identifier)
+            name_cell.data_type = "s"
+            name_cell.alignment = styles['right_align']
             ws.cell(row=row_idx, column=3, value=sub.status).alignment = styles['center_align']
-            ws.cell(row=row_idx, column=4, value=float(sub.total_score or 0)).alignment = styles['center_align']
-            ws.cell(row=row_idx, column=5, value=f"{sub.percentage or 0}%").alignment = styles['center_align']
-            ws.cell(row=row_idx, column=6, value=f"{sub.integrity_score or 100}%").alignment = styles['center_align']
+            score = float(sub.total_score) if sub.has_final_grade else None
+            percentage = f"{sub.percentage}%" if sub.has_final_grade else None
+            integrity = f"{sub.integrity_score}%" if sub.integrity_score is not None else None
+            for column, value in enumerate((score, percentage, integrity), start=4):
+                ws.cell(row=row_idx, column=column, value=value).alignment = styles['center_align']
             ws.cell(row=row_idx, column=7, value=sub.submitted_at.strftime("%Y-%m-%d %H:%M") if sub.submitted_at else "—").alignment = styles['center_align']
 
             for c in range(1, 8):
@@ -152,6 +156,7 @@ class ExamExcelExporter:
             row_idx += 1
             student_name = getattr(sub.student, 'name', None) or sub.student.email
             cell = ws.cell(row=row_idx, column=1, value=student_name)
+            cell.data_type = "s"
             cell.font = styles['bold_font']
             cell.border = styles['thin_border']
 
@@ -159,8 +164,10 @@ class ExamExcelExporter:
 
             for col_idx, q in enumerate(questions, start=2):
                 ans = answer_map.get(q.id)
+                if (ans and ans.score_awarded is None) or (not ans and not sub.has_final_grade):
+                    continue
                 score_awarded = ans.score_awarded if ans else Decimal('0.00')
-                score_val = float(score_awarded or 0)
+                score_val = float(score_awarded)
                 max_pts = float(q.points or 1)
 
                 is_full = score_val >= max_pts
@@ -200,8 +207,12 @@ class ExamExcelExporter:
         for sub in submissions:
             row_idx += 1
             student_name = getattr(sub.student, 'name', None) or sub.student.email
-            ws.cell(row=row_idx, column=1, value=student_name).font = styles['bold_font']
-            ws.cell(row=row_idx, column=1).border = styles['thin_border']
+            cell = ws.cell(row=row_idx, column=1, value=student_name)
+            cell.data_type = "s"
+            cell.font = styles['bold_font']
+            cell.border = styles['thin_border']
+            if not sub.has_final_grade:
+                continue
 
             grammar_pts = Decimal('0.00')
             vocab_pts = Decimal('0.00')

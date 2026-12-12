@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from typing import Any
+from django.db import transaction
 from django.db.models import Max, Q, Sum
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -78,7 +79,7 @@ class LessonCompleteView(APIView):
         result = CourseService.complete_lesson(
             course_slug=slug,
             lesson_id=lesson_id,
-            quiz_score=serializer.validated_data.get("quiz_score"),
+            answers=serializer.validated_data["answers"],
             user=request.user,
         )
         return Response(result, status=status.HTTP_200_OK)
@@ -92,7 +93,6 @@ class CourseEditorListCreateView(APIView):
     permission_classes = [IsCourseEditorOrAdministrator]
 
     def get(self, request):
-        CourseService.seed_initial_courses()
         qs = Course.objects.prefetch_related("modules__lessons", "enrollments").all()
 
         status_param = request.query_params.get("status")
@@ -144,7 +144,6 @@ class CourseEditorDetailView(APIView):
     permission_classes = [IsCourseEditorOrAdministrator]
 
     def get(self, request, course_id):
-        CourseService.seed_initial_courses()
         course = get_object_or_404(
             Course.objects.prefetch_related("modules__lessons", "enrollments"),
             id=course_id,
@@ -516,6 +515,7 @@ class AdminLearnerEnrollmentsView(APIView):
 class AdminOverrideProgressView(APIView):
     permission_classes = [IsCourseEditorOrAdministrator]
 
+    @transaction.atomic
     def post(self, request):
         action = request.data.get("action")
         learner_id = request.data.get("learnerId")
@@ -528,7 +528,7 @@ class AdminOverrideProgressView(APIView):
             return Response({"detail": "learnerId and courseId are required."}, status=status.HTTP_400_BAD_REQUEST)
 
         enrollment = get_object_or_404(
-            LearnerCourseEnrollment,
+            LearnerCourseEnrollment.objects.select_for_update(),
             learner_id=learner_id,
             course_id=course_id,
         )
@@ -536,7 +536,7 @@ class AdminOverrideProgressView(APIView):
         if action == "toggle_lesson":
             if not lesson_id:
                 return Response({"detail": "lessonId is required."}, status=status.HTTP_400_BAD_REQUEST)
-            lesson = get_object_or_404(Lesson, id=lesson_id)
+            lesson = get_object_or_404(Lesson, id=lesson_id, module__course_id=enrollment.course_id)
             progress, _ = LearnerLessonProgress.objects.get_or_create(
                 learner_id=learner_id,
                 lesson=lesson,
@@ -546,19 +546,7 @@ class AdminOverrideProgressView(APIView):
             progress.completed_at = timezone.now() if progress.is_completed else None
             progress.save()
 
-            # recalculate progress percentage
-            total_lessons = Lesson.objects.filter(module__course=enrollment.course).count()
-            completed_lessons = LearnerLessonProgress.objects.filter(
-                learner_id=learner_id,
-                lesson__module__course=enrollment.course,
-                is_completed=True,
-            ).count()
-            enrollment.progress_percent = int((completed_lessons / total_lessons) * 100) if total_lessons > 0 else 0
-            if enrollment.progress_percent == 100:
-                enrollment.completed_at = timezone.now()
-            else:
-                enrollment.completed_at = None
-            enrollment.save()
+            CourseService.recalculate_progress(enrollment)
 
             # Record Audit Event
             AuditEvent.objects.create(
@@ -579,7 +567,9 @@ class AdminOverrideProgressView(APIView):
         elif action == "update_score":
             if not lesson_id or new_score is None:
                 return Response({"detail": "lessonId and newScore are required."}, status=status.HTTP_400_BAD_REQUEST)
-            lesson = get_object_or_404(Lesson, id=lesson_id)
+            if type(new_score) not in (int, float) or not 0 <= new_score <= 100:
+                return Response({"detail": "newScore must be a number from 0 to 100."}, status=status.HTTP_400_BAD_REQUEST)
+            lesson = get_object_or_404(Lesson, id=lesson_id, module__course_id=enrollment.course_id)
             progress, _ = LearnerLessonProgress.objects.get_or_create(
                 learner_id=learner_id,
                 lesson=lesson,
@@ -589,6 +579,7 @@ class AdminOverrideProgressView(APIView):
             progress.is_completed = True
             progress.completed_at = timezone.now()
             progress.save()
+            CourseService.recalculate_progress(enrollment)
 
             AuditEvent.objects.create(
                 actor=request.user if request.user.is_authenticated else None,

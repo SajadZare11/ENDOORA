@@ -92,7 +92,8 @@ class SrsItemEditSerializer(serializers.Serializer):
 class SrsReviewSubmitSerializer(serializers.Serializer):
     item_id = serializers.IntegerField()
     rating = serializers.IntegerField(min_value=1, max_value=4)
-    response_time_ms = serializers.IntegerField(required=False, min_value=0, allow_null=True)
+    response_time_ms = serializers.IntegerField(required=False, min_value=300, allow_null=True)
+    expected_due_at = serializers.DateTimeField(required=False)
 
 
 class SrsStatsSerializer(serializers.Serializer):

@@ -33,7 +33,12 @@ class CourseListSerializer(serializers.ModelSerializer):
 
 
 class LessonCompletionInputSerializer(serializers.Serializer):
-    quiz_score = serializers.FloatField(required=False, allow_null=True)
+    answers = serializers.ListField(child=serializers.IntegerField(min_value=0), required=False, default=list)
+
+    def validate(self, attrs):
+        if "quiz_score" in self.initial_data:
+            raise serializers.ValidationError({"quiz_score": "Submit answers instead of a score."})
+        return attrs
 
 
 class LessonEditorSerializer(serializers.ModelSerializer):

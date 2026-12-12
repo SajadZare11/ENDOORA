@@ -1,3 +1,4 @@
+from django.db import transaction
 from django.utils import timezone
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
@@ -40,6 +41,7 @@ class TodayReviewView(APIView):
 class ReviewSubmitView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @transaction.atomic
     def post(self, request):
         serializer = SrsReviewSubmitSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -49,13 +51,16 @@ class ReviewSubmitView(APIView):
         response_time_ms = serializer.validated_data.get("response_time_ms")
 
         try:
-            item = SrsItem.objects.get(id=item_id, learner=request.user)
+            item = SrsItem.objects.select_for_update().get(id=item_id, learner=request.user)
         except SrsItem.DoesNotExist:
             return Response(
                 {"detail": "SRS card not found or does not belong to the current user."},
                 status=status.HTTP_404_NOT_FOUND,
             )
 
+        expected = serializer.validated_data.get("expected_due_at")
+        if expected is not None and (item.due_at != expected or item.due_at > timezone.now()):
+            return Response({"detail": "Review schedule changed. Refresh the queue."}, status=409)
         result = review_item(item, rating=rating, response_time_ms=response_time_ms)
         data = SrsItemSerializer(result["item"]).data
         return Response(

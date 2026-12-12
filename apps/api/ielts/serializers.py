@@ -411,7 +411,7 @@ class IELTSWritingDraftSerializer(serializers.ModelSerializer):
             "task2_time_seconds",
             "updated_at",
         ]
-        read_only_fields = ["id", "status", "updated_at"]
+        read_only_fields = ["id", "test", "session", "status", "task1_word_count", "task2_word_count", "updated_at"]
 
 
 class IELTSWritingSubmitInputSerializer(serializers.Serializer):
@@ -501,6 +501,11 @@ class IELTSSpeakingPromptSerializer(serializers.Serializer):
 
 
 class IELTSSpeakingDraftSerializer(serializers.ModelSerializer):
+    recorded_parts = serializers.SerializerMethodField()
+
+    def get_recorded_parts(self, submission):
+        return list(submission.recordings.values_list("part", flat=True))
+
     class Meta:
         model = IELTSSpeakingSubmission
         fields = [
@@ -508,6 +513,7 @@ class IELTSSpeakingDraftSerializer(serializers.ModelSerializer):
             "test",
             "session",
             "status",
+            "recorded_parts",
             "part1_prompt_title",
             "part1_questions",
             "part1_recording_url",
@@ -528,7 +534,8 @@ class IELTSSpeakingDraftSerializer(serializers.ModelSerializer):
             "part3_duration_seconds",
             "updated_at",
         ]
-        read_only_fields = ["id", "status", "updated_at"]
+        read_only_fields = ["id", "test", "session", "status", "updated_at",
+                            "part1_recording_url", "part2_recording_url", "part3_recording_url"]
 
 
 class IELTSSpeakingSubmitInputSerializer(serializers.Serializer):

@@ -251,3 +251,6 @@ class CommunityTests(TestCase):
         # Monthly featured endpoint returns it
         latest_featured = CommunityService.get_monthly_featured_post()
         self.assertEqual(latest_featured.id, post.id)
+
+        UserBlock.objects.create(blocker=self.learner, blocked_user=post.author)
+        self.assertIsNone(CommunityService.get_monthly_featured_post(user=self.learner))

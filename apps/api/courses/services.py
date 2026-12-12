@@ -1,8 +1,9 @@
 from __future__ import annotations
 
 from typing import Any
-from django.conf import settings
-from django.db.models import Count, Q
+from django.db import transaction
+from django.shortcuts import get_object_or_404
+from rest_framework.exceptions import PermissionDenied, ValidationError
 from django.http import Http404
 from django.utils import timezone
 
@@ -175,7 +176,6 @@ Mastering high-frequency nature words and noun-verb derivations for national exa
         target_audience: str | None = None,
         user: Any = None,
     ):
-        CourseService.seed_initial_courses()
         qs = Course.objects.filter(status=ContentStatus.PUBLISHED)
 
         if skill_category:
@@ -189,14 +189,18 @@ Mastering high-frequency nature words and noun-verb derivations for national exa
 
     @staticmethod
     def get_course_syllabus(slug: str, user: Any = None) -> dict[str, Any]:
-        CourseService.seed_initial_courses()
         try:
-            course = Course.objects.prefetch_related("modules__lessons").get(slug=slug)
+            course = Course.objects.prefetch_related("modules__lessons").get(slug=slug, status=ContentStatus.PUBLISHED)
         except Course.DoesNotExist:
             raise Http404("Course not found.")
 
         entitled = check_user_entitlement(user)
 
+        completed_ids = set()
+        if user and user.is_authenticated:
+            completed_ids = set(LearnerLessonProgress.objects.filter(
+                learner=user, lesson__module__course=course, is_completed=True,
+            ).values_list("lesson_id", flat=True))
         modules_data = []
         total_lessons = 0
         preview_count = 0
@@ -216,6 +220,7 @@ Mastering high-frequency nature words and noun-verb derivations for national exa
                     "duration_minutes": lesson.duration_minutes,
                     "is_free_preview": lesson.is_free_preview,
                     "is_locked": not can_access,
+                    "is_completed": lesson.pk in completed_ids,
                 })
             modules_data.append({
                 "id": str(module.id),
@@ -261,10 +266,9 @@ Mastering high-frequency nature words and noun-verb derivations for national exa
 
     @staticmethod
     def get_lesson_detail(course_slug: str, lesson_id: str, user: Any = None) -> dict[str, Any]:
-        CourseService.seed_initial_courses()
         try:
             lesson = Lesson.objects.select_related("module__course").get(
-                id=lesson_id, module__course__slug=course_slug
+                id=lesson_id, module__course__slug=course_slug, module__course__status=ContentStatus.PUBLISHED
             )
         except Lesson.DoesNotExist:
             raise Http404("Lesson not found in this course.")
@@ -298,6 +302,7 @@ Mastering high-frequency nature words and noun-verb derivations for national exa
             "course_slug": course.slug,
             "course_title_fa": course.title_fa,
             "course_title_en": course.title_en,
+            "cefr_level": course.cefr_level,
             "module_title_fa": lesson.module.title_fa,
             "title_fa": lesson.title_fa,
             "title_en": lesson.title_en,
@@ -332,7 +337,7 @@ Mastering high-frequency nature words and noun-verb derivations for national exa
     def enroll_course(course_slug: str, user: Any) -> dict[str, Any]:
         if not user or not getattr(user, "is_authenticated", False):
             raise Http404("Authentication required.")
-        course = Course.objects.get(slug=course_slug)
+        course = get_object_or_404(Course, slug=course_slug, status=ContentStatus.PUBLISHED)
         enr, _ = LearnerCourseEnrollment.objects.get_or_create(learner=user, course=course)
         return {
             "course_slug": course.slug,
@@ -341,54 +346,68 @@ Mastering high-frequency nature words and noun-verb derivations for national exa
         }
 
     @staticmethod
-    def complete_lesson(course_slug: str, lesson_id: str, quiz_score: float | None, user: Any) -> dict[str, Any]:
-        if not user or not getattr(user, "is_authenticated", False):
-            raise Http404("Authentication required.")
-        lesson = Lesson.objects.get(id=lesson_id, module__course__slug=course_slug)
-        course = lesson.module.course
-
-        prog, _ = LearnerLessonProgress.objects.update_or_create(
-            learner=user,
-            lesson=lesson,
-            defaults={
-                "is_completed": True,
-                "quiz_score": quiz_score,
-                "completed_at": timezone.now(),
-            },
-        )
-
-        # Recalculate course completion
-        total_lessons = Lesson.objects.filter(module__course=course).count()
-        completed_count = LearnerLessonProgress.objects.filter(
-            learner=user, lesson__module__course=course, is_completed=True
+    def recalculate_progress(enrollment: LearnerCourseEnrollment) -> None:
+        total = Lesson.objects.filter(module__course_id=enrollment.course_id).count()
+        done = LearnerLessonProgress.objects.filter(
+            learner_id=enrollment.learner_id, lesson__module__course_id=enrollment.course_id, is_completed=True,
         ).count()
-        percent = round((completed_count / total_lessons) * 100) if total_lessons > 0 else 0
+        finished = total > 0 and done == total
+        percent = round(done * 100 / total) if total else 0
+        enrollment.progress_percent = 100 if finished else min(99, percent)
+        enrollment.completed_at = (enrollment.completed_at or timezone.now()) if finished else None
+        enrollment.save(update_fields=["progress_percent", "completed_at"])
 
-        enr, _ = LearnerCourseEnrollment.objects.get_or_create(learner=user, course=course)
-        enr.progress_percent = percent
-        if percent >= 100 and not enr.completed_at:
-            enr.completed_at = timezone.now()
-        enr.save()
+    @staticmethod
+    @transaction.atomic
+    def complete_lesson(course_slug: str, lesson_id: str, answers: list[int], user: Any) -> dict[str, Any]:
+        from gamification.models import XPCategory, XPTransaction
+        from gamification.services import GamificationService
 
-        # Award XP if gamification app is available
-        awarded_xp = 0
-        try:
-            from gamification.services import GamificationService
-            from gamification.models import XPCategory
+        lesson = get_object_or_404(
+            Lesson.objects.select_related("module__course"), pk=lesson_id,
+            module__course__slug=course_slug, module__course__status=ContentStatus.PUBLISHED,
+        )
+        course = lesson.module.course
+        if course.is_premium and not lesson.is_free_preview and not check_user_entitlement(user):
+            raise PermissionDenied("This lesson requires course access.")
+
+        quiz = lesson.quiz_data or []
+        if not isinstance(quiz, list) or len(answers) != len(quiz):
+            raise ValidationError({"answers": "Answer each question before finishing the lesson."})
+        correct = 0
+        for answer, question in zip(answers, quiz):
+            options = question.get("options") if isinstance(question, dict) else None
+            key = question.get("correct_index") if isinstance(question, dict) else None
+            if not isinstance(options, list) or type(key) is not int or not 0 <= key < len(options):
+                raise ValidationError({"answers": "This quiz needs an editor's review."})
+            if not 0 <= answer < len(options):
+                raise ValidationError({"answers": "Choose an option from each question."})
+            correct += int(answer == key)
+        score = round(100 * correct / len(quiz), 2) if quiz else None
+
+        enrollment, _ = LearnerCourseEnrollment.objects.select_for_update().get_or_create(
+            learner=user, course=course,
+        )
+        progress, _ = LearnerLessonProgress.objects.get_or_create(learner=user, lesson=lesson)
+        first = not progress.is_completed
+        if first or (score is not None and (progress.quiz_score is None or score > progress.quiz_score)):
+            progress.is_completed = True
+            progress.quiz_score = score
+            progress.completed_at = timezone.now()
+            progress.save(update_fields=["is_completed", "quiz_score", "completed_at"])
+
+        CourseService.recalculate_progress(enrollment)
+
+        event = f"lesson_completed_{lesson.id}_{user.id}"
+        award = first and not XPTransaction.objects.filter(source_event=event).exists()
+        if award:
             GamificationService.award_xp(
-                learner=user,
-                category=XPCategory.MISSION,
-                amount=25,
-                source_event=f"lesson_completed_{lesson.id}_{user.id}",
-                description=f"Completed lesson: {lesson.title_en}",
+                learner=user, category=XPCategory.MISSION, amount=25,
+                source_event=event,
+                reason=f"Completed lesson: {lesson.title_en}"[:120],
             )
-            awarded_xp = 25
-        except Exception:
-            pass
-
         return {
-            "lesson_id": str(lesson.id),
-            "is_completed": True,
-            "progress_percent": percent,
-            "awarded_xp": awarded_xp,
+            "lesson_id": str(lesson.id), "is_completed": True,
+            "progress_percent": enrollment.progress_percent, "quiz_score": progress.quiz_score,
+            "awarded_xp": 25 if award else 0,
         }

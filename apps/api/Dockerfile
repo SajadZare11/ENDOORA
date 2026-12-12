@@ -1,25 +1,32 @@
-FROM python:3.12-slim
+FROM python:3.12-slim-trixie
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    PIP_NO_CACHE_DIR=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PIP_DEFAULT_TIMEOUT=120 \
     ENDOORA_STATIC_ROOT=/app/staticfiles \
     ENDOORA_MEDIA_ROOT=/app/media
 
 WORKDIR /app/apps/api
-COPY data/ /app/data/
-COPY apps/api/ ./
+RUN set -eu; \
+    sed -i 's|http://deb.debian.org/|https://deb.debian.org/|g' /etc/apt/sources.list.d/debian.sources; \
+    apt-get -o Acquire::Retries=2 update; \
+    apt-get -o Acquire::Retries=2 install -y --no-install-recommends curl postgresql-client-17 restic; \
+    rm -rf /var/lib/apt/lists/*
 
+COPY apps/api/requirements.txt ./requirements.txt
+COPY apps/api/search/requirements-local.txt ./search/requirements-local.txt
 ARG ENDOORA_LOCAL_SEARCH=0
-RUN --mount=type=secret,id=build_ca,target=/run/secrets/build_ca \
+RUN --mount=type=cache,target=/root/.cache/pip \
+    --mount=type=secret,id=build_ca,target=/run/secrets/build_ca \
     set -eu; \
     if [ -s /run/secrets/build_ca ]; then export PIP_CERT=/run/secrets/build_ca; fi; \
-    apt-get update; \
-    apt-get install -y --no-install-recommends curl postgresql-client; \
-    rm -rf /var/lib/apt/lists/*; \
     pip install -r requirements.txt gunicorn 'uvicorn[standard]'; \
-    if [ "$ENDOORA_LOCAL_SEARCH" = "1" ]; then pip install -r search/requirements-local.txt; fi; \
+    if [ "$ENDOORA_LOCAL_SEARCH" = "1" ]; then pip install -r search/requirements-local.txt; fi
+
+COPY data/ /app/data/
+COPY apps/api/ ./
+RUN set -eu; \
     DJANGO_SETTINGS_MODULE=endoora_api.settings.test python manage.py collectstatic --noinput; \
     chmod -R a+rX /app/apps/api /app/data /app/staticfiles; \
     addgroup --system --gid 1001 django; \

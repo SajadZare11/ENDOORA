@@ -65,6 +65,21 @@ class SearchPermissionTests(TestCase):
             popularity_score=0,
         )
 
+    def test_empty_search_api_returns_paged_public_results(self):
+        for term in ("", "   "):
+            with self.subTest(term=term):
+                response = self.client.get("/api/search/", {"q": term, "page_size": 1})
+                self.assertEqual(response.status_code, 200)
+                data = response.json()
+                self.assertEqual(data["normalized_query"], "")
+                self.assertEqual(data["total_count"], 1)
+                self.assertEqual([row["id"] for row in data["results"]], [str(self.public_doc.id)])
+
+        next_page = self.client.get("/api/search/", {"page": 2, "page_size": 1})
+        self.assertEqual(next_page.status_code, 200)
+        self.assertEqual(next_page.json()["results"], [])
+        self.assertFalse(SearchQueryLog.objects.exists())
+
     def test_anonymous_cannot_see_private_document(self):
         # Anonymous search for "رایتینگ"
         res = SearchService.search(query="رایتینگ", user=None)

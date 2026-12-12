@@ -8,6 +8,43 @@ from django.db import models
 from django.utils import timezone
 
 
+class CustomForm(models.Model):
+    id = models.CharField(primary_key=True, max_length=80)
+    slug = models.SlugField(max_length=150, unique=True, allow_unicode=True)
+    status = models.CharField(max_length=12)
+    definition = models.JSONField(default=dict)
+    automations = models.JSONField(default=dict)
+    max_submissions = models.PositiveIntegerField(null=True)
+    deadline = models.DateTimeField(null=True)
+    view_count = models.PositiveIntegerField(default=0)
+    created_by = models.CharField(max_length=254)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+
+class CustomFormSubmission(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    form = models.ForeignKey(CustomForm, related_name="submissions", on_delete=models.CASCADE)
+    answers = models.JSONField(default=dict)
+    request_id = models.UUIDField(null=True)
+    submitted_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    email = models.CharField(max_length=254, blank=True)
+    phone = models.CharField(max_length=64, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["form", "request_id"], name="unique_custom_form_request")
+        ]
+
+
+class CustomFormAttachment(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    submission = models.ForeignKey(CustomFormSubmission, related_name="attachments", on_delete=models.CASCADE)
+    field_id = models.CharField(max_length=80)
+    filename = models.CharField(max_length=255)
+    content = models.BinaryField()
+
+
 class AdminSecurityConfig(models.Model):
     """
     Singleton security configuration for Master Admin PIN and God-Mode safeguards.
