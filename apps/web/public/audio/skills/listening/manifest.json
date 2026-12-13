@@ -1,0 +1,744 @@
+{
+  "a1-daily-001": {
+    "id": "a1-daily-001",
+    "primaryAudioUrl": "/audio/skills/listening/a1-daily-001.mp3",
+    "durationSeconds": 52,
+    "voices": {
+      "Barista": "en-US-JennyNeural",
+      "Customer": "en-US-GuyNeural"
+    },
+    "sentences": [
+      {
+        "id": "t1",
+        "startSeconds": 0.12,
+        "endSeconds": 4.44
+      },
+      {
+        "id": "t2",
+        "startSeconds": 4.9,
+        "endSeconds": 9.96
+      },
+      {
+        "id": "t3",
+        "startSeconds": 10.42,
+        "endSeconds": 14.45
+      },
+      {
+        "id": "t4",
+        "startSeconds": 14.9,
+        "endSeconds": 17.45
+      },
+      {
+        "id": "t5",
+        "startSeconds": 17.9,
+        "endSeconds": 23.81
+      },
+      {
+        "id": "t6",
+        "startSeconds": 24.26,
+        "endSeconds": 27.53
+      },
+      {
+        "id": "t7",
+        "startSeconds": 27.98,
+        "endSeconds": 31.8
+      },
+      {
+        "id": "t8",
+        "startSeconds": 32.26,
+        "endSeconds": 34.58
+      },
+      {
+        "id": "t9",
+        "startSeconds": 35.04,
+        "endSeconds": 40.61
+      },
+      {
+        "id": "t10",
+        "startSeconds": 41.06,
+        "endSeconds": 45.17
+      },
+      {
+        "id": "t11",
+        "startSeconds": 45.62,
+        "endSeconds": 51.5
+      }
+    ]
+  },
+  "a1-daily-002": {
+    "id": "a1-daily-002",
+    "primaryAudioUrl": "/audio/skills/listening/a1-daily-002.mp3",
+    "durationSeconds": 38,
+    "voices": {
+      "Narrator": "en-GB-SoniaNeural"
+    },
+    "sentences": [
+      {
+        "id": "tr1",
+        "startSeconds": 0.12,
+        "endSeconds": 4.63
+      },
+      {
+        "id": "tr2",
+        "startSeconds": 4.92,
+        "endSeconds": 9.46
+      },
+      {
+        "id": "tr3",
+        "startSeconds": 9.74,
+        "endSeconds": 15.26
+      },
+      {
+        "id": "tr4",
+        "startSeconds": 15.55,
+        "endSeconds": 18.72
+      },
+      {
+        "id": "tr5",
+        "startSeconds": 19.01,
+        "endSeconds": 23.5
+      },
+      {
+        "id": "tr6",
+        "startSeconds": 23.78,
+        "endSeconds": 29.71
+      },
+      {
+        "id": "tr7",
+        "startSeconds": 30.0,
+        "endSeconds": 37.92
+      }
+    ]
+  },
+  "a1-travel-003": {
+    "id": "a1-travel-003",
+    "primaryAudioUrl": "/audio/skills/listening/a1-travel-003.mp3",
+    "durationSeconds": 49,
+    "voices": {
+      "Visitor": "en-US-JennyNeural",
+      "Resident": "en-US-GuyNeural"
+    },
+    "sentences": [
+      {
+        "id": "tr_lib_1",
+        "startSeconds": 0.12,
+        "endSeconds": 7.73
+      },
+      {
+        "id": "tr_lib_2",
+        "startSeconds": 8.18,
+        "endSeconds": 15.67
+      },
+      {
+        "id": "tr_lib_3",
+        "startSeconds": 15.96,
+        "endSeconds": 25.34
+      },
+      {
+        "id": "tr_lib_4",
+        "startSeconds": 25.8,
+        "endSeconds": 31.44
+      },
+      {
+        "id": "tr_lib_5",
+        "startSeconds": 31.9,
+        "endSeconds": 39.19
+      },
+      {
+        "id": "tr_lib_6",
+        "startSeconds": 39.65,
+        "endSeconds": 44.21
+      },
+      {
+        "id": "tr_lib_7",
+        "startSeconds": 44.66,
+        "endSeconds": 48.91
+      }
+    ]
+  },
+  "a2-shopping-001": {
+    "id": "a2-shopping-001",
+    "primaryAudioUrl": "/audio/skills/listening/a2-shopping-001.mp3",
+    "durationSeconds": 47,
+    "voices": {
+      "Customer": "en-GB-SoniaNeural",
+      "Clerk": "en-GB-RyanNeural"
+    },
+    "sentences": [
+      {
+        "id": "tr_a2_1",
+        "startSeconds": 0.12,
+        "endSeconds": 8.47
+      },
+      {
+        "id": "tr_a2_2",
+        "startSeconds": 8.93,
+        "endSeconds": 16.68
+      },
+      {
+        "id": "tr_a2_3",
+        "startSeconds": 17.14,
+        "endSeconds": 23.3
+      },
+      {
+        "id": "tr_a2_4",
+        "startSeconds": 23.76,
+        "endSeconds": 30.55
+      },
+      {
+        "id": "tr_a2_5",
+        "startSeconds": 31.01,
+        "endSeconds": 35.3
+      },
+      {
+        "id": "tr_a2_6",
+        "startSeconds": 35.76,
+        "endSeconds": 46.27
+      }
+    ]
+  },
+  "a2-travel-002": {
+    "id": "a2-travel-002",
+    "primaryAudioUrl": "/audio/skills/listening/a2-travel-002.mp3",
+    "durationSeconds": 34,
+    "voices": {
+      "Station Announcer": "en-US-GuyNeural"
+    },
+    "sentences": [
+      {
+        "id": "tr_train_1",
+        "startSeconds": 0.12,
+        "endSeconds": 6.14
+      },
+      {
+        "id": "tr_train_2",
+        "startSeconds": 6.43,
+        "endSeconds": 15.98
+      },
+      {
+        "id": "tr_train_3",
+        "startSeconds": 16.27,
+        "endSeconds": 22.56
+      },
+      {
+        "id": "tr_train_4",
+        "startSeconds": 22.85,
+        "endSeconds": 30.14
+      },
+      {
+        "id": "tr_train_5",
+        "startSeconds": 30.43,
+        "endSeconds": 34.13
+      }
+    ]
+  },
+  "a2-health-003": {
+    "id": "a2-health-003",
+    "primaryAudioUrl": "/audio/skills/listening/a2-health-003.mp3",
+    "durationSeconds": 53,
+    "voices": {
+      "Receptionist": "en-AU-NatashaNeural",
+      "Patient": "en-AU-WilliamMultilingualNeural"
+    },
+    "sentences": [
+      {
+        "id": "tr_clinic_1",
+        "startSeconds": 0.12,
+        "endSeconds": 7.94
+      },
+      {
+        "id": "tr_clinic_2",
+        "startSeconds": 8.4,
+        "endSeconds": 16.99
+      },
+      {
+        "id": "tr_clinic_3",
+        "startSeconds": 17.45,
+        "endSeconds": 23.9
+      },
+      {
+        "id": "tr_clinic_4",
+        "startSeconds": 24.36,
+        "endSeconds": 30.38
+      },
+      {
+        "id": "tr_clinic_5",
+        "startSeconds": 30.84,
+        "endSeconds": 39.74
+      },
+      {
+        "id": "tr_clinic_6",
+        "startSeconds": 40.2,
+        "endSeconds": 43.99
+      },
+      {
+        "id": "tr_clinic_7",
+        "startSeconds": 44.45,
+        "endSeconds": 52.78
+      }
+    ]
+  },
+  "b1-travel-001": {
+    "id": "b1-travel-001",
+    "primaryAudioUrl": "/audio/skills/listening/b1-travel-001.mp3",
+    "durationSeconds": 56,
+    "voices": {
+      "Traveler": "en-US-JennyNeural",
+      "Agent": "en-US-GuyNeural"
+    },
+    "sentences": [
+      {
+        "id": "tr_b1_flight_1",
+        "startSeconds": 0.12,
+        "endSeconds": 9.7
+      },
+      {
+        "id": "tr_b1_flight_2",
+        "startSeconds": 10.15,
+        "endSeconds": 16.44
+      },
+      {
+        "id": "tr_b1_flight_3",
+        "startSeconds": 16.9,
+        "endSeconds": 26.54
+      },
+      {
+        "id": "tr_b1_flight_4",
+        "startSeconds": 27.0,
+        "endSeconds": 37.22
+      },
+      {
+        "id": "tr_b1_flight_5",
+        "startSeconds": 37.51,
+        "endSeconds": 43.1
+      },
+      {
+        "id": "tr_b1_flight_6",
+        "startSeconds": 43.56,
+        "endSeconds": 48.72
+      },
+      {
+        "id": "tr_b1_flight_7",
+        "startSeconds": 49.18,
+        "endSeconds": 56.16
+      }
+    ]
+  },
+  "b1-career-002": {
+    "id": "b1-career-002",
+    "primaryAudioUrl": "/audio/skills/listening/b1-career-002.mp3",
+    "durationSeconds": 52,
+    "voices": {
+      "Interviewer": "en-GB-SoniaNeural",
+      "Candidate": "en-GB-RyanNeural"
+    },
+    "sentences": [
+      {
+        "id": "tr_b1_job_1",
+        "startSeconds": 0.12,
+        "endSeconds": 10.46
+      },
+      {
+        "id": "tr_b1_job_2",
+        "startSeconds": 10.92,
+        "endSeconds": 20.33
+      },
+      {
+        "id": "tr_b1_job_3",
+        "startSeconds": 20.62,
+        "endSeconds": 25.94
+      },
+      {
+        "id": "tr_b1_job_4",
+        "startSeconds": 26.23,
+        "endSeconds": 37.01
+      },
+      {
+        "id": "tr_b1_job_5",
+        "startSeconds": 37.3,
+        "endSeconds": 42.14
+      },
+      {
+        "id": "tr_b1_job_6",
+        "startSeconds": 42.6,
+        "endSeconds": 52.13
+      }
+    ]
+  },
+  "b1-tech-003": {
+    "id": "b1-tech-003",
+    "primaryAudioUrl": "/audio/skills/listening/b1-tech-003.mp3",
+    "durationSeconds": 64,
+    "voices": {
+      "Support": "en-CA-ClaraNeural",
+      "Customer": "en-CA-LiamNeural"
+    },
+    "sentences": [
+      {
+        "id": "tr_b1_tech_1",
+        "startSeconds": 0.12,
+        "endSeconds": 6.55
+      },
+      {
+        "id": "tr_b1_tech_2",
+        "startSeconds": 7.01,
+        "endSeconds": 15.07
+      },
+      {
+        "id": "tr_b1_tech_3",
+        "startSeconds": 15.53,
+        "endSeconds": 26.02
+      },
+      {
+        "id": "tr_b1_tech_4",
+        "startSeconds": 26.47,
+        "endSeconds": 29.5
+      },
+      {
+        "id": "tr_b1_tech_5",
+        "startSeconds": 29.95,
+        "endSeconds": 42.38
+      },
+      {
+        "id": "tr_b1_tech_6",
+        "startSeconds": 42.84,
+        "endSeconds": 49.3
+      },
+      {
+        "id": "tr_b1_tech_7",
+        "startSeconds": 49.75,
+        "endSeconds": 64.22
+      }
+    ]
+  },
+  "b2-work-001": {
+    "id": "b2-work-001",
+    "primaryAudioUrl": "/audio/skills/listening/b2-work-001.mp3",
+    "durationSeconds": 63,
+    "voices": {
+      "Manager (Diana)": "en-US-JennyNeural",
+      "Marcus": "en-US-GuyNeural"
+    },
+    "sentences": [
+      {
+        "id": "tr_b2_work_1",
+        "startSeconds": 0.12,
+        "endSeconds": 13.01
+      },
+      {
+        "id": "tr_b2_work_2",
+        "startSeconds": 13.46,
+        "endSeconds": 23.88
+      },
+      {
+        "id": "tr_b2_work_3",
+        "startSeconds": 24.17,
+        "endSeconds": 38.71
+      },
+      {
+        "id": "tr_b2_work_4",
+        "startSeconds": 39.17,
+        "endSeconds": 55.1
+      },
+      {
+        "id": "tr_b2_work_5",
+        "startSeconds": 55.56,
+        "endSeconds": 62.54
+      }
+    ]
+  },
+  "b2-science-002": {
+    "id": "b2-science-002",
+    "primaryAudioUrl": "/audio/skills/listening/b2-science-002.mp3",
+    "durationSeconds": 55,
+    "voices": {
+      "Narrator": "en-GB-SoniaNeural"
+    },
+    "sentences": [
+      {
+        "id": "tr_b2_eco_1",
+        "startSeconds": 0.12,
+        "endSeconds": 8.11
+      },
+      {
+        "id": "tr_b2_eco_2",
+        "startSeconds": 8.4,
+        "endSeconds": 16.42
+      },
+      {
+        "id": "tr_b2_eco_3",
+        "startSeconds": 16.7,
+        "endSeconds": 28.82
+      },
+      {
+        "id": "tr_b2_eco_4",
+        "startSeconds": 29.11,
+        "endSeconds": 39.94
+      },
+      {
+        "id": "tr_b2_eco_5",
+        "startSeconds": 40.22,
+        "endSeconds": 55.13
+      }
+    ]
+  },
+  "b2-tech-003": {
+    "id": "b2-tech-003",
+    "primaryAudioUrl": "/audio/skills/listening/b2-tech-003.mp3",
+    "durationSeconds": 59,
+    "voices": {
+      "Host": "en-US-JennyNeural",
+      "Elena": "en-US-AriaNeural"
+    },
+    "sentences": [
+      {
+        "id": "tr_b2_ai_1",
+        "startSeconds": 0.12,
+        "endSeconds": 8.76
+      },
+      {
+        "id": "tr_b2_ai_2",
+        "startSeconds": 9.05,
+        "endSeconds": 14.64
+      },
+      {
+        "id": "tr_b2_ai_3",
+        "startSeconds": 15.1,
+        "endSeconds": 20.35
+      },
+      {
+        "id": "tr_b2_ai_4",
+        "startSeconds": 20.64,
+        "endSeconds": 29.81
+      },
+      {
+        "id": "tr_b2_ai_5",
+        "startSeconds": 30.1,
+        "endSeconds": 41.76
+      },
+      {
+        "id": "tr_b2_ai_6",
+        "startSeconds": 42.05,
+        "endSeconds": 58.44
+      }
+    ]
+  },
+  "c1-edu-001": {
+    "id": "c1-edu-001",
+    "primaryAudioUrl": "/audio/skills/listening/c1-edu-001.mp3",
+    "durationSeconds": 71,
+    "voices": {
+      "Professor": "en-GB-RyanNeural"
+    },
+    "sentences": [
+      {
+        "id": "tr_c1_econ_1",
+        "startSeconds": 0.12,
+        "endSeconds": 11.83
+      },
+      {
+        "id": "tr_c1_econ_2",
+        "startSeconds": 12.12,
+        "endSeconds": 24.6
+      },
+      {
+        "id": "tr_c1_econ_3",
+        "startSeconds": 24.89,
+        "endSeconds": 36.5
+      },
+      {
+        "id": "tr_c1_econ_4",
+        "startSeconds": 36.79,
+        "endSeconds": 45.48
+      },
+      {
+        "id": "tr_c1_econ_5",
+        "startSeconds": 45.77,
+        "endSeconds": 57.48
+      },
+      {
+        "id": "tr_c1_econ_6",
+        "startSeconds": 57.77,
+        "endSeconds": 70.85
+      }
+    ]
+  },
+  "c1-society-002": {
+    "id": "c1-society-002",
+    "primaryAudioUrl": "/audio/skills/listening/c1-society-002.mp3",
+    "durationSeconds": 65,
+    "voices": {
+      "Dr. Aris": "en-AU-NatashaNeural",
+      "Dr. Thorne": "en-GB-RyanNeural"
+    },
+    "sentences": [
+      {
+        "id": "tr_c1_cult_1",
+        "startSeconds": 0.12,
+        "endSeconds": 10.1
+      },
+      {
+        "id": "tr_c1_cult_2",
+        "startSeconds": 10.39,
+        "endSeconds": 30.05
+      },
+      {
+        "id": "tr_c1_cult_3",
+        "startSeconds": 30.5,
+        "endSeconds": 43.58
+      },
+      {
+        "id": "tr_c1_cult_4",
+        "startSeconds": 43.87,
+        "endSeconds": 53.81
+      },
+      {
+        "id": "tr_c1_cult_5",
+        "startSeconds": 54.1,
+        "endSeconds": 64.82
+      }
+    ]
+  },
+  "c1-tech-003": {
+    "id": "c1-tech-003",
+    "primaryAudioUrl": "/audio/skills/listening/c1-tech-003.mp3",
+    "durationSeconds": 56,
+    "voices": {
+      "Keynote Speaker": "en-GB-SoniaNeural"
+    },
+    "sentences": [
+      {
+        "id": "tr_c1_algo_1",
+        "startSeconds": 0.12,
+        "endSeconds": 13.32
+      },
+      {
+        "id": "tr_c1_algo_2",
+        "startSeconds": 13.61,
+        "endSeconds": 24.91
+      },
+      {
+        "id": "tr_c1_algo_3",
+        "startSeconds": 25.2,
+        "endSeconds": 44.14
+      },
+      {
+        "id": "tr_c1_algo_4",
+        "startSeconds": 44.42,
+        "endSeconds": 55.87
+      }
+    ]
+  },
+  "c2-arts-001": {
+    "id": "c2-arts-001",
+    "primaryAudioUrl": "/audio/skills/listening/c2-arts-001.mp3",
+    "durationSeconds": 65,
+    "voices": {
+      "Literary Critic": "en-GB-RyanNeural"
+    },
+    "sentences": [
+      {
+        "id": "tr_c2_lit_1",
+        "startSeconds": 0.12,
+        "endSeconds": 9.86
+      },
+      {
+        "id": "tr_c2_lit_2",
+        "startSeconds": 10.15,
+        "endSeconds": 21.96
+      },
+      {
+        "id": "tr_c2_lit_3",
+        "startSeconds": 22.25,
+        "endSeconds": 33.58
+      },
+      {
+        "id": "tr_c2_lit_4",
+        "startSeconds": 33.86,
+        "endSeconds": 41.81
+      },
+      {
+        "id": "tr_c2_lit_5",
+        "startSeconds": 42.1,
+        "endSeconds": 56.93
+      },
+      {
+        "id": "tr_c2_lit_6",
+        "startSeconds": 57.22,
+        "endSeconds": 65.21
+      }
+    ]
+  },
+  "c2-society-002": {
+    "id": "c2-society-002",
+    "primaryAudioUrl": "/audio/skills/listening/c2-society-002.mp3",
+    "durationSeconds": 67,
+    "voices": {
+      "Special Envoy": "en-GB-SoniaNeural",
+      "Envoy Vance": "en-US-GuyNeural"
+    },
+    "sentences": [
+      {
+        "id": "tr_c2_dip_1",
+        "startSeconds": 0.12,
+        "endSeconds": 17.06
+      },
+      {
+        "id": "tr_c2_dip_2",
+        "startSeconds": 17.52,
+        "endSeconds": 27.94
+      },
+      {
+        "id": "tr_c2_dip_3",
+        "startSeconds": 28.22,
+        "endSeconds": 39.41
+      },
+      {
+        "id": "tr_c2_dip_4",
+        "startSeconds": 39.86,
+        "endSeconds": 55.37
+      },
+      {
+        "id": "tr_c2_dip_5",
+        "startSeconds": 55.82,
+        "endSeconds": 66.46
+      }
+    ]
+  },
+  "c2-science-003": {
+    "id": "c2-science-003",
+    "primaryAudioUrl": "/audio/skills/listening/c2-science-003.mp3",
+    "durationSeconds": 72,
+    "voices": {
+      "Physicist (Prof. Chen)": "en-CA-LiamNeural",
+      "Epistemologist (Dr. Vance)": "en-CA-ClaraNeural"
+    },
+    "sentences": [
+      {
+        "id": "tr_c2_phys_1",
+        "startSeconds": 0.12,
+        "endSeconds": 10.68
+      },
+      {
+        "id": "tr_c2_phys_2",
+        "startSeconds": 10.97,
+        "endSeconds": 23.4
+      },
+      {
+        "id": "tr_c2_phys_3",
+        "startSeconds": 23.86,
+        "endSeconds": 40.94
+      },
+      {
+        "id": "tr_c2_phys_4",
+        "startSeconds": 41.23,
+        "endSeconds": 52.3
+      },
+      {
+        "id": "tr_c2_phys_5",
+        "startSeconds": 52.75,
+        "endSeconds": 71.83
+      }
+    ]
+  }
+}

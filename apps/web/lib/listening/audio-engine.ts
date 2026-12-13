@@ -45,6 +45,8 @@ export class ListeningAudioEngine {
   private error: string | null = null;
   private synthesisTimer: NodeJS.Timeout | null = null;
   private hasAudioFileError = false;
+  private segmentEndSeconds: number | null = null;
+  private savedPlaybackRateBeforeSegment: number | null = null;
 
   constructor() {
     if (typeof window !== "undefined") {
@@ -66,6 +68,20 @@ export class ListeningAudioEngine {
     this.audioElement.addEventListener("timeupdate", () => {
       if (!this.audioElement) return;
       this.currentTime = this.audioElement.currentTime;
+      if (this.segmentEndSeconds !== null && this.currentTime >= this.segmentEndSeconds) {
+        const endTarget = this.segmentEndSeconds;
+        this.segmentEndSeconds = null;
+        this.audioElement.pause();
+        this.isPlaying = false;
+        this.currentTime = endTarget;
+        if (this.savedPlaybackRateBeforeSegment !== null) {
+          this.audioElement.playbackRate = this.savedPlaybackRateBeforeSegment;
+          this.playbackRate = this.savedPlaybackRateBeforeSegment;
+          this.savedPlaybackRateBeforeSegment = null;
+        }
+        this.notify();
+        return;
+      }
       this.updateActiveSentenceIndex();
       this.notify();
     });
@@ -115,6 +131,14 @@ export class ListeningAudioEngine {
   }
 
   public play() {
+    this.segmentEndSeconds = null;
+    if (this.savedPlaybackRateBeforeSegment !== null) {
+      this.playbackRate = this.savedPlaybackRateBeforeSegment;
+      if (this.audioElement) {
+        this.audioElement.playbackRate = this.playbackRate;
+      }
+      this.savedPlaybackRateBeforeSegment = null;
+    }
     if (this.isUsingSynthesis || this.hasAudioFileError || !this.audioElement) {
       this.playSynthesis();
     } else {
@@ -134,6 +158,14 @@ export class ListeningAudioEngine {
 
   public pause() {
     this.isPlaying = false;
+    this.segmentEndSeconds = null;
+    if (this.savedPlaybackRateBeforeSegment !== null) {
+      this.playbackRate = this.savedPlaybackRateBeforeSegment;
+      if (this.audioElement) {
+        this.audioElement.playbackRate = this.playbackRate;
+      }
+      this.savedPlaybackRateBeforeSegment = null;
+    }
     if (this.audioElement && !this.isUsingSynthesis) {
       this.audioElement.pause();
     }
@@ -201,6 +233,9 @@ export class ListeningAudioEngine {
     const current = this.sentences[this.currentSentenceIndex];
     if (current) {
       this.seek(current.startSeconds);
+      if (!this.isPlaying) {
+        this.play();
+      }
     } else {
       this.seek(0);
     }
@@ -211,7 +246,55 @@ export class ListeningAudioEngine {
       this.currentSentenceIndex = index;
       const target = this.sentences[index];
       this.seek(target.startSeconds);
+      if (!this.isPlaying) {
+        this.play();
+      }
     }
+  }
+
+  public playSentenceSegment(index: number, overrideRate?: number) {
+    if (index < 0 || index >= this.sentences.length) return;
+    const target = this.sentences[index];
+    this.currentSentenceIndex = index;
+
+    if (this.audioElement && !this.isUsingSynthesis && !this.hasAudioFileError) {
+      if (typeof overrideRate === "number") {
+        if (this.savedPlaybackRateBeforeSegment === null) {
+          this.savedPlaybackRateBeforeSegment = this.playbackRate;
+        }
+        this.audioElement.playbackRate = overrideRate;
+      }
+      this.segmentEndSeconds = target.endSeconds + 0.08;
+      try {
+        this.audioElement.currentTime = Math.max(0, target.startSeconds);
+      } catch (_) {}
+      this.currentTime = target.startSeconds;
+      this.audioElement
+        .play()
+        .then(() => {
+          this.isPlaying = true;
+          this.notify();
+        })
+        .catch(() => {
+          this.isUsingSynthesis = true;
+          this.playSingleSentenceSynthesis(target.textEn, overrideRate);
+        });
+    } else {
+      this.playSingleSentenceSynthesis(target.textEn, overrideRate);
+    }
+  }
+
+  private playSingleSentenceSynthesis(text: string, overrideRate?: number) {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = "en-US";
+    utterance.rate = overrideRate ?? this.playbackRate;
+    const englishVoice = getBestNaturalVoice("en-US");
+    if (englishVoice) {
+      utterance.voice = englishVoice;
+    }
+    window.speechSynthesis.speak(utterance);
   }
 
   public setPlaybackRate(rate: number) {
@@ -251,11 +334,11 @@ export class ListeningAudioEngine {
     window.speechSynthesis.cancel();
     if (this.synthesisTimer) clearInterval(this.synthesisTimer);
 
-    // Determine starting sentence or text slice
+    // Determine starting sentence or text slice (never speak speaker labels)
     const remainingSentences = this.sentences.slice(this.currentSentenceIndex);
     const textToSpeak =
       remainingSentences.length > 0
-        ? remainingSentences.map((s) => (s.speaker ? `${s.speaker}: ${s.textEn}` : s.textEn)).join(" ")
+        ? remainingSentences.map((s) => s.textEn).join(" ")
         : this.synthesisFullText;
 
     const utterance = new SpeechSynthesisUtterance(textToSpeak || "Audio playback simulation.");

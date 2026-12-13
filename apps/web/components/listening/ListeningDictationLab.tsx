@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import type { ListeningAudioEngine } from "@/lib/listening/audio-engine";
 import { playEnglishSpeech } from "@/lib/speech";
 import styles from "./listening-components.module.css";
 
@@ -9,10 +10,12 @@ interface DictationSnippet {
   targetSentenceEn: string;
   targetSentenceFa?: string;
   hintFa?: string;
+  sentenceIndex?: number;
 }
 
 interface ListeningDictationLabProps {
   snippets: DictationSnippet[];
+  engine?: ListeningAudioEngine;
   onFinish?: (accuracyPercent: number) => void;
 }
 
@@ -70,6 +73,7 @@ function computeDiff(targetStr: string, inputStr: string): { diffs: DiffWord[]; 
 
 export const ListeningDictationLab: React.FC<ListeningDictationLabProps> = ({
   snippets,
+  engine,
   onFinish,
 }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -81,7 +85,11 @@ export const ListeningDictationLab: React.FC<ListeningDictationLabProps> = ({
 
   const handlePlayAudio = () => {
     if (!currentSnippet) return;
-    playEnglishSpeech(currentSnippet.targetSentenceEn, 0.85);
+    if (engine && typeof currentSnippet.sentenceIndex === "number") {
+      engine.playSentenceSegment(currentSnippet.sentenceIndex, 0.9);
+    } else {
+      playEnglishSpeech(currentSnippet.targetSentenceEn, 0.85);
+    }
   };
 
   const handleCheck = () => {

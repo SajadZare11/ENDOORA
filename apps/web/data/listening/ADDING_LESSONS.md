@@ -1,0 +1,102 @@
+# راهنمای استاندارد افزودن درس‌های صوتی لیسنینگ (CEFR Listening Workshop)
+
+> **برای Antigravity / توسعه‌دهندگان:** هر زمان کاربر درخواست افزودن درس صوتی جدید برای هر سطح CEFR (`A1` تا `C2`) را داد، **دقیقاً** مطابق این دستورالعمل عمل کنید تا ساختار آموزشی ۷ مرحله‌ای، کیفیت صدای نیتیو، تایم‌کدها و تجربه کاربری (UX) کاملاً با بقیه درس‌ها یکسان بماند.
+
+---
+
+## ۱. نقشه فایل‌های این ماژول
+
+| بخش | مسیر فایل |
+|---|---|
+| قرارداد TypeScript و تایپ‌ها | `packages/contracts/src/listening.ts` |
+| داده‌های درس‌ها (A1 تا C2) | `apps/web/data/listening/{a1,a2,b1,b2,c1,c2}-lessons.ts` |
+| فایل‌های MP3 نیتیو و مانیفست زمان‌بندی | `apps/web/public/audio/skills/listening/{lesson-id}.mp3` و `manifest.json` |
+| اسکریپت تولید صوت نیتیو چندگوینده (Edge-TTS) | `scripts/generate_listening_audio.py` |
+| اسکریپت همگام‌سازی خودکار تایم‌کدها با فایل‌های TS | `scripts/sync-listening-audio-manifest.mjs` |
+| صفحه کارگاه درس (۷ مرحله + پلیر) | `apps/web/app/(public)/skills/listening/[lessonId]/page.tsx` |
+| پلیر اصلی صوت | `apps/web/components/listening/ListeningAudioPlayer.tsx` |
+| موتور پخش صوت و برش جمله‌ای | `apps/web/lib/listening/audio-engine.ts` |
+| شدوئینگ و دیکته صوتی | `apps/web/components/listening/ListeningShadowingStudio.tsx` و `ListeningDictationLab.tsx` |
+| تست خودکار ۴ لایه لیسنینگ | `scripts/check-listening-system.mjs` |
+
+---
+
+## ۲. قوانین غیرقابل‌تغییر (UI / UX و کیفیت صوت)
+
+1. **چیدمان کارگاه (`[lessonId]/page.tsx`)**:
+   - نوار انتخاب حالت (مسیر استاندارد ۷ مرحله‌ای / شدوئینگ / دیکته) و **تب‌های ۷ مرحله‌ای** باید همیشه **بالاتر از پلیر (`ListeningAudioPlayer`)** باشند و کارت محتوای مرحله فعال زیر پلیر قرار بگیرد.
+2. **پلیر بدون زیرنویس (`ListeningAudioPlayer.tsx`)**:
+   - داخل پلیر **به‌هیچ‌وجه** نباید زیرنویس، متن جمله در حال پخش، اسم گوینده یا نوار آبی `Speech Engine` نمایش داده شود. متن کامل فقط در **مرحله ۵ (متن پیاده‌شده)** نمایش داده می‌شود.
+3. **صدای کاملاً طبیعی و نیتیو بدون خواندن اسم گوینده**:
+   - هر درس باید فایل MP3 واقعی در `/audio/skills/listening/{id}.mp3` داشته باشد (نه صدای ماشینی مرورگر و نه فایل‌های تستی `placement`).
+   - در فایل صوتی **فقط اصل مکالمه یا متن** خوانده می‌شود و هرگز نباید اسم یا نقش گوینده (مثل `Barista:` یا `Customer:`) شنیده شود.
+   - در مکالمه‌ها، مصاحبه‌ها، پادکست‌ها و مناظره‌ها هر گوینده باید **صدای مجزا و متمایز** داشته باشد و لهجه صداها با فیلد `accent` درس (`American`, `British`, `Australian`, `Canadian`, `Irish`, `International`) هماهنگ باشد.
+4. **اتصال Shadowing و Dictation به صوت واقعی**:
+   - هر دو بخش باید از `engine.playSentenceSegment(sentenceIndex, rate)` استفاده کنند تا دقیقاً همان جمله را از فایل MP3 نیتیو پخش کنند.
+
+---
+
+## ۳. مراحل گام‌به‌گام افزودن درس صوتی جدید
+
+### گام ۱: اضافه کردن آبجکت درس به فایل سطح مربوطه
+فایل مربوط به سطح مورد نظر را در `apps/web/data/listening/{level}-lessons.ts` باز کرده و آبجکت جدید با تایپ `ListeningLesson` اضافه کنید:
+
+- **قالب اجباری `id`**: حتماً از الگوی `{level}-{topic}-{3-digit}` پیروی کند (مثلاً `a1-daily-004` یا `b2-tech-004`) تا اسکریپت همگام‌سازی آن را به‌درستی تشخیص دهد.
+- **مراحل ۷ گانه کامل**:
+  1. `preListening`: شامل `contextFa`، حداقل ۳-۴ مورد `keyVocabularyPrep` و `predictionQuestion`.
+  2. `firstListening`: تمرین‌های درک پیام کلی (`gist`).
+  3. `secondListening`: تمرین‌های استخراج اطلاعات دقیق (`specific_information` / `detail`).
+  4. `thirdListening`: تمرین‌های تحلیل عمیق، استنباط و لحن (`inference` / `speaker_attitude`) + در صورت نیاز `connectedSpeechSection`.
+  5. `transcript`: آرایه‌ای از `TranscriptSentence`:
+     - هر جمله باید `id` یکتا، `speaker` (فقط برای تفکیک صدای گوینده‌ها و نمایش در مرحله ۵)، `textEn` (**بدون** پیشوند اسم گوینده)، `textFa` و `startSeconds` / `endSeconds` (مقدار اولیه مثلاً `0` و `5` که در گام ۳ خودکار دقیق می‌شود) داشته باشد.
+  6. `vocabulary`: حداقل ۳ واژه/اصطلاح کلیدی با معنی فارسی، تلفظ و مثال.
+  7. `postListening`: پرامپت تولید گفتاری (`promptEn` و `promptFa`) و سوالات راهنما.
+- **پروفایل سختی (`difficulty`)**: هر ۱۶ کلید الزامی `CEFRDifficultyProfile` باید پر باشد.
+- **بخش `audio`**:
+  - `primaryAudioUrl`: `"/audio/skills/listening/{id}.mp3"`
+  - `speechSynthesisText`: متن کامل انگلیسی درس **بدون هیچ برچسب گوینده‌ای** (بدون `Barista:` و مشابه آن).
+- **کیفیت داده**: هیچ رشته موقت (`TODO`, `FIXME`, `placeholder`, `lorem ipsum`) وجود نداشته باشد، `correctIndex` همه تست‌ها معتبر و گزینه‌ها غیرتکراری باشند، فیلدهای `*Fa` فارسی واقعی و `*En` انگلیسی واقعی باشند.
+
+---
+
+### گام ۲: تولید فایل صوتی MP3 نیتیو با Edge-TTS
+در پوشه ریشه `Endoora` دستور زیر را اجرا کنید:
+
+```powershell
+.\.venv\Scripts\python.exe scripts\generate_listening_audio.py
+```
+
+- این اسکریپت به‌صورت خودکار درس‌های قبلی که فایل `.mp3` و ورودی `manifest.json` دارند را رد می‌کند و **فقط درس‌های جدید** را می‌سازد.
+- برای هر گوینده، صدای Neural استاندارد و پایدار (نه `*MultilingualNeural` که گاهی در Edge-TTS ناپایدار است) متناسب با `accent` انتخاب می‌کند.
+- سرعت طبیعی متناسب با سطح (`A1: -8%`, `A2: -5%`, `B1: -2%`, `B2-C2: +0%`) و مکث طبیعی بین جملات (`450ms` هنگام تغییر گوینده، `280ms` برای همان گوینده) اعمال می‌کند.
+- زمان دقیق شروع و پایان هر جمله را از روی فریم‌های MP3 محاسبه کرده و در `apps/web/public/audio/skills/listening/manifest.json` ذخیره می‌کند.
+
+> **نکته برای بازتولید یک درس قدیمی:** اگر متن یک درس موجود را تغییر دادید، ابتدا فایل `.mp3` آن را از `apps/web/public/audio/skills/listening/` حذف کنید (یا کلید آن را از `manifest.json` پاک کنید) و سپس دوباره اسکریپت بالا را اجرا نمایید.
+
+---
+
+### گام ۳: همگام‌سازی خودکار تایم‌کدها و مدت‌زمان در فایل‌های TypeScript
+دستور زیر را اجرا کنید:
+
+```powershell
+node scripts/sync-listening-audio-manifest.mjs
+```
+
+این اسکریپت به‌طور خودکار برای همه درس‌ها:
+- `primaryAudioUrl` را روی `/audio/skills/listening/{id}.mp3` تنظیم می‌کند.
+- `durationSeconds` (در سطح درس، `difficulty` و `audio`) را با مدت‌زمان واقعی فایل MP3 هماهنگ می‌کند.
+- `startSeconds` و `endSeconds` تک‌تک جملات `transcript` را دقیقاً برابر تایم‌کد واقعی MP3 قرار می‌دهد (برای عملکرد دقیق دکمه «تکرار جمله»، کلیک روی جملات مرحله ۵، Shadowing و Dictation).
+- هرگونه برچسب گوینده احتمالی را از `speechSynthesisText` پاک می‌کند.
+
+---
+
+### گام ۴: به‌روزرسانی تست و اجرای بررسی‌های نهایی
+1. در فایل `scripts/check-listening-system.mjs` بررسی کنید که شرط تعداد کل درس‌ها (در حال حاضر چک تعداد دقیق ۱۸ درس در Tier 1) با تعداد جدید درس‌ها (یا شرط `>= 18`) هماهنگ باشد.
+2. تست‌های نهایی را اجرا کنید (در PowerShell ویندوز در صورت محدودیت ExecutionPolicy از `npm.cmd` استفاده کنید):
+
+```powershell
+npm.cmd run check:listening
+npm.cmd run typecheck
+```
+
+هر دو دستور باید با `Exit code 0` و بدون خطا پاس شوند.

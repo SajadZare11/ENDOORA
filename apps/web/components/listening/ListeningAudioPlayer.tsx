@@ -37,7 +37,6 @@ export const ListeningAudioPlayer: React.FC<ListeningAudioPlayerProps> = ({
     return () => unsubscribe();
   }, [engine, onSentenceChange]);
 
-  const currentSentence = sentences[state.currentSentenceIndex];
   const speeds = [0.75, 1.0, 1.25, 1.5, 2.0];
 
   return (
@@ -86,16 +85,6 @@ export const ListeningAudioPlayer: React.FC<ListeningAudioPlayerProps> = ({
         </div>
       </div>
 
-      {/* Current Active Sentence Ticker */}
-      {currentSentence && (
-        <div className={styles.sentenceTicker}>
-          <span>
-            {currentSentence.speaker ? <strong>{currentSentence.speaker}: </strong> : null}
-            {currentSentence.textEn}
-          </span>
-        </div>
-      )}
-
       {/* Primary Audio Controls */}
       <div className={styles.playerControls}>
         {/* Replay 5 seconds */}
@@ -142,23 +131,6 @@ export const ListeningAudioPlayer: React.FC<ListeningAudioPlayerProps> = ({
           {state.isMuted ? "🔇" : "🔊"}
         </button>
       </div>
-
-      {/* Status Footer */}
-      {state.isUsingSynthesis && (
-        <div
-          style={{
-            fontSize: "0.75rem",
-            color: "#0369a1",
-            background: "#e0f2fe",
-            padding: "0.4rem 0.75rem",
-            borderRadius: "6px",
-            textAlign: "center",
-            marginTop: "0.5rem",
-          }}
-        >
-          💡 سیستم شبیه‌ساز تلفظ طبیعی هوشمند (Speech Engine) با تنظیم دقیق WPM فعال است.
-        </div>
-      )}
     </div>
   );
 };

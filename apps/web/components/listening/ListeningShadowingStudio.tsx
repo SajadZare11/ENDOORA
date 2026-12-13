@@ -2,17 +2,20 @@
 
 import React, { useState } from "react";
 import type { TranscriptSentence } from "@endoora/contracts";
+import type { ListeningAudioEngine } from "@/lib/listening/audio-engine";
 import { playEnglishSpeech } from "@/lib/speech";
 import { useAudioRecorder } from "@/lib/use-audio-recorder";
 import styles from "./listening-components.module.css";
 
 interface ListeningShadowingStudioProps {
   sentences: TranscriptSentence[];
+  engine?: ListeningAudioEngine;
   onCompleteSentence?: (index: number) => void;
 }
 
 export const ListeningShadowingStudio: React.FC<ListeningShadowingStudioProps> = ({
   sentences,
+  engine,
   onCompleteSentence,
 }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -40,7 +43,11 @@ export const ListeningShadowingStudio: React.FC<ListeningShadowingStudioProps> =
 
   const playSentenceAudio = () => {
     if (!currentSentence) return;
-    playEnglishSpeech(currentSentence.textEn, 0.88);
+    if (engine) {
+      engine.playSentenceSegment(currentIndex, 0.92);
+    } else {
+      playEnglishSpeech(currentSentence.textEn, 0.88);
+    }
   };
 
   if (!sentences || sentences.length === 0) {

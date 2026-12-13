@@ -159,15 +159,6 @@ export default function ListeningLessonPage({ params }: LessonPageProps) {
           </p>
         </header>
 
-        {/* Main Audio Player Engine */}
-        <ListeningAudioPlayer
-          engine={engine}
-          sentences={lesson.transcript}
-          titleFa={lesson.titleFa}
-          titleEn={lesson.titleEn}
-          onSentenceChange={(idx) => setActiveSentenceIdx(idx)}
-        />
-
         {/* Learning Mode Switcher Bar */}
         <div
           style={{
@@ -227,30 +218,42 @@ export default function ListeningLessonPage({ params }: LessonPageProps) {
           </button>
         </div>
 
+        {/* 7-Stage Horizontal Step Navigation (Positioned Above Audio Player) */}
+        {activeMode === "standard" && (
+          <div className={styles.stageNav} role="tablist">
+            {stagesList.map((stg) => {
+              const isActive = activeStage === stg.num;
+              const isPassed = completedStages.includes(stg.num);
+
+              return (
+                <button
+                  key={stg.num}
+                  type="button"
+                  onClick={() => setActiveStage(stg.num)}
+                  className={`${styles.stageTab} ${isActive ? styles.stageTabActive : ""}`}
+                  role="tab"
+                  aria-selected={isActive}
+                >
+                  <span>{stg.nameFa}</span>
+                  {isPassed && <span style={{ marginRight: "0.25rem", color: isActive ? "#ffffff" : "#16a34a" }}>✓</span>}
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {/* Main Audio Player Engine */}
+        <ListeningAudioPlayer
+          engine={engine}
+          sentences={lesson.transcript}
+          titleFa={lesson.titleFa}
+          titleEn={lesson.titleEn}
+          onSentenceChange={(idx) => setActiveSentenceIdx(idx)}
+        />
+
         {/* MODE 1: Standard 7-Stage Sequence */}
         {activeMode === "standard" && (
           <div>
-            {/* 7-Stage Horizontal Step Navigation */}
-            <div className={styles.stageNav} role="tablist">
-              {stagesList.map((stg) => {
-                const isActive = activeStage === stg.num;
-                const isPassed = completedStages.includes(stg.num);
-
-                return (
-                  <button
-                    key={stg.num}
-                    type="button"
-                    onClick={() => setActiveStage(stg.num)}
-                    className={`${styles.stageTab} ${isActive ? styles.stageTabActive : ""}`}
-                    role="tab"
-                    aria-selected={isActive}
-                  >
-                    <span>{stg.nameFa}</span>
-                    {isPassed && <span style={{ marginRight: "0.25rem", color: isActive ? "#ffffff" : "#16a34a" }}>✓</span>}
-                  </button>
-                );
-              })}
-            </div>
 
             {/* STAGE 1: Before Listening */}
             {activeStage === 1 && (
@@ -550,6 +553,7 @@ export default function ListeningLessonPage({ params }: LessonPageProps) {
         {activeMode === "shadowing" && (
           <ListeningShadowingStudio
             sentences={lesson.transcript}
+            engine={engine}
             onCompleteSentence={(idx) => {
               if (idx === lesson.transcript.length - 1) {
                 handleStageComplete(7, 100);
@@ -561,10 +565,12 @@ export default function ListeningLessonPage({ params }: LessonPageProps) {
         {/* MODE 3: Dedicated Dictation Lab */}
         {activeMode === "dictation" && (
           <ListeningDictationLab
-            snippets={lesson.transcript.slice(0, 3).map((s) => ({
+            engine={engine}
+            snippets={lesson.transcript.slice(0, 3).map((s, idx) => ({
               id: s.id,
               targetSentenceEn: s.textEn,
               targetSentenceFa: s.textFa,
+              sentenceIndex: idx,
             }))}
             onFinish={(accuracy) => {
               handleStageComplete(7, accuracy);
