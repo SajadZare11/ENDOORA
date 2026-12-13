@@ -602,7 +602,6 @@ export function PsychometricsTab({
           </thead>
           <tbody>
             {standardizedScores.map((score) => {
-              const fullStudent = gradebook.students.find((s) => s.studentId === score.studentId);
               return (
                 <tr key={score.studentId} style={{ borderBottom: "1px solid #f1f5f9" }}>
                   <td style={{ padding: "8px 10px", fontWeight: 600 }}>{score.name}</td>

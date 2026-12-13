@@ -1088,7 +1088,11 @@ def user_wallet_view(request):
     from marketplace.serializers import UserWalletSerializer
 
     wallet = get_or_create_wallet(request.user)
-    return Response({"wallet": UserWalletSerializer(wallet).data}, status=status.HTTP_200_OK)
+    return Response({
+        "wallet": UserWalletSerializer(wallet).data,
+        "booking_sales_open": getattr(settings, "ENDOORA_BOOKING_SALES_OPEN", True),
+        "wallet_topups_open": getattr(settings, "ENDOORA_WALLET_TOPUPS_OPEN", True),
+    }, status=status.HTTP_200_OK)
 
 
 @api_view(["GET"])

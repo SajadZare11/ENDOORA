@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 
 export interface QuizOptionDist {
   index: number;
@@ -35,7 +35,6 @@ interface InClassQuizPodiumProps {
 }
 
 export function InClassQuizPodium({
-  sessionId,
   activeQuiz,
   onLaunchQuiz,
   onPublishResults,

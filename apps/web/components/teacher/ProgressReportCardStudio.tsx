@@ -14,11 +14,16 @@ import type { ProgressReportCardData } from "@endoora/contracts";
 export interface ProgressReportCardStudioProps {
   initialClassId?: string;
   initialLearnerId?: string;
-  classes?: TeacherClass[];
+  classes?: Pick<TeacherClass, "id" | "title" | "level">[];
   locale?: "fa" | "en";
 }
 
-export function ProgressReportCardStudio({
+export function ProgressReportCardStudio(props: ProgressReportCardStudioProps) {
+  const initialClassId = props.initialClassId || props.classes?.[0]?.id || "";
+  return <ReportSelection {...props} key={initialClassId + "/" + props.initialLearnerId} initialClassId={initialClassId} />;
+}
+
+function ReportSelection({
   initialClassId,
   initialLearnerId,
   classes = [],
@@ -26,118 +31,169 @@ export function ProgressReportCardStudio({
 }: ProgressReportCardStudioProps) {
   const isFa = locale === "fa";
 
-  const [currentClassId, setCurrentClassId] = useState<string>(initialClassId || classes[0]?.id || "");
+  const [currentClassId, setCurrentClassId] = useState(initialClassId ?? "");
+  const [requestedLearner, setRequestedLearner] = useState(initialLearnerId ?? "");
   const [learners, setLearners] = useState<TeacherLearnerLink[]>([]);
-  const [currentLearnerId, setCurrentLearnerId] = useState<string>(initialLearnerId || "");
-  const [reportData, setReportData] = useState<ProgressReportCardData | null>(null);
-  const [loadingReportData, setLoadingReportData] = useState(false);
-  const [loadingLearners, setLoadingLearners] = useState(false);
+  const [loadingLearners, setLoadingLearners] = useState(Boolean(currentClassId));
+  const [failed, setFailed] = useState(false);
+  const [version, setVersion] = useState(0);
+  const activeClassObj = classes.find(c => c.id === currentClassId);
+  const currentLearnerId = requestedLearner
+    ? learners.find(l => l.learner === requestedLearner)?.learner ?? ""
+    : learners[0]?.learner ?? "";
 
-  const [teacherComment, setTeacherComment] = useState(
-    "زبان‌آموز در طول این دوره پیشرفت چشمگیری در درک شنیداری و تسلط واژگانی داشته است. تمرکز دوره آینده بر تقویت دقت گرامری در مکالمه بداهه و افعال دو کلمه‌ای خواهد بود."
+  function selectClass(id: string) {
+    setLearners([]);
+    setRequestedLearner("");
+    setFailed(false);
+    setLoadingLearners(Boolean(id));
+    setCurrentClassId(id);
+    setVersion(n => n + 1);
+  }
+
+  useEffect(() => {
+    if (!currentClassId) return;
+    let cancelled = false;
+    fetchTeacherClassDetail(currentClassId)
+      .then(detail => {
+        if (!cancelled) setLearners(detail.enrollments.filter(l => l.status === "active"));
+      })
+      .catch(() => { if (!cancelled) setFailed(true); })
+      .finally(() => { if (!cancelled) setLoadingLearners(false); });
+    return () => { cancelled = true; };
+  }, [currentClassId, version]);
+
+
+  return (
+    <div className={styles.container} dir={isFa ? "rtl" : "ltr"}>
+      {/* Top Header Card */}
+      <div className={styles.headerCard}>
+        <div>
+          <h2 className={styles.title}>
+            <span>🎓</span> {isFa ? "کارنامه جامع و شناسنامه پیشرفت تحصیلی" : "Comprehensive Progress Report Card"}
+          </h2>
+          <p className={styles.subtitle}>
+            {isFa
+              ? "گزارش بر اساس نمرات ثبت‌شده برای این زبان‌آموز تهیه می‌شود."
+              : "Only recorded skill scores are included in the average."}
+          </p>
+        </div>
+
+        {activeClassObj ? (
+          <span className={`${styles.badge} ${styles.badgeInfo}`}>
+            {activeClassObj.title} ({activeClassObj.level})
+          </span>
+        ) : null}
+      </div>
+
+      {/* Class & Learner Selectors */}
+      <div className={styles.surfaceCard}>
+        <div className={styles.controlRow}>
+          <div className={styles.selectorGroup}>
+            {classes.length > 0 && (
+              <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                <label htmlFor="report-class" style={{ fontSize: "0.88rem", fontWeight: 700 }}>
+                  {isFa ? "کلاس:" : "Class:"}
+                </label>
+                <select id="report-class"
+                  value={currentClassId}
+                  onChange={(e) => selectClass(e.target.value)}
+                  className={styles.selectInput}
+                >
+                  {classes.map((cls) => (
+                    <option key={cls.id} value={cls.id}>
+                      {cls.title} ({cls.level})
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+
+            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+              <label htmlFor="report-learner" style={{ fontSize: "0.88rem", fontWeight: 700 }}>
+                {isFa ? "زبان‌آموز:" : "Student:"}
+              </label>
+              <select id="report-learner"
+                value={currentLearnerId}
+                onChange={(e) => setRequestedLearner(e.target.value)}
+                className={styles.selectInput}
+                disabled={loadingLearners || learners.length === 0}
+              >
+                {learners.length > 0 && !currentLearnerId && <option value="">{isFa ? "انتخاب زبان‌آموز" : "Select a learner"}</option>}
+                {learners.map((l) => (
+                  <option key={l.learner} value={l.learner}>
+                    {l.learner_email}
+                  </option>
+                ))}
+                {learners.length === 0 && (
+                  <option value="">
+                    {loadingLearners
+                      ? isFa ? "در حال دریافت..." : "Loading..."
+                      : isFa ? "دانش‌آموزی یافت نشد" : "No learners enrolled"}
+                  </option>
+                )}
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+      {failed && <p role="alert">{isFa ? "دریافت فهرست ممکن نشد." : "Could not load the class."}
+        <button onClick={() => selectClass(currentClassId)}>{isFa ? "تلاش دوباره" : "Retry"}</button>
+      </p>}
+      {currentLearnerId && <LoadReport key={currentClassId + "/" + currentLearnerId}
+        classId={currentClassId} learnerId={currentLearnerId} isFa={isFa} />}
+    </div>
   );
-  const [termTitle, setTermTitle] = useState("Term 2 - Spring 2026");
+}
+
+type Selection = { classId: string; learnerId: string; isFa: boolean };
+
+function LoadReport({ classId, learnerId, isFa }: Selection) {
+  const [report, setReport] = useState<ProgressReportCardData | null>(null);
+  const [error, setError] = useState(false);
+  const [retry, setRetry] = useState(0);
+  useEffect(() => {
+    let cancelled = false;
+    fetchProgressReportData(classId, learnerId)
+      .then(data => {
+        if (data.learner_id !== learnerId || data.class_id !== classId) throw new Error("Report mismatch");
+        if (!cancelled) setReport(data);
+      })
+      .catch(() => { if (!cancelled) setError(true); });
+    return () => { cancelled = true; };
+  }, [classId, learnerId, retry]);
+  if (error) return <p role="alert">{isFa ? "دریافت کارنامه ممکن نشد." : "Could not load the report."}
+    <button onClick={() => { setError(false); setRetry(n => n + 1); }}>{isFa ? "تلاش دوباره" : "Retry"}</button>
+  </p>;
+  if (!report) return <p role="status">{isFa ? "در حال دریافت…" : "Loading report…"}</p>;
+  if (report.overall_score == null) return <p role="status">
+    {isFa ? "ابتدا نمرات مهارت‌ها را در پرونده زبان‌آموز ثبت کنید." : "Record skill scores in this student's dossier first."}
+  </p>;
+  return <ReportEditor reportData={report} score={report.overall_score} isFa={isFa} />;
+}
+
+function ReportEditor({ reportData, score, isFa }: { reportData: ProgressReportCardData; score: number; isFa: boolean }) {
+  const currentClassId = reportData.class_id;
+  const currentLearnerId = reportData.learner_id;
+  const [teacherComment, setTeacherComment] = useState(reportData.teacher_comment);
+  const [termTitle, setTermTitle] = useState(reportData.term);
   const [dispatchingReport, setDispatchingReport] = useState(false);
   const [reportDispatched, setReportDispatched] = useState(false);
   const [exportingReportDocx, setExportingReportDocx] = useState(false);
   const [exportingReportPdf, setExportingReportPdf] = useState(false);
-
-  // Sync initial class when prop changes
-  useEffect(() => {
-    if (initialClassId) {
-      setCurrentClassId(initialClassId);
-    } else if (classes.length > 0 && !currentClassId) {
-      setCurrentClassId(classes[0].id);
-    }
-  }, [initialClassId, classes]);
-
-  // Sync initial learner when prop changes
-  useEffect(() => {
-    if (initialLearnerId) {
-      setCurrentLearnerId(initialLearnerId);
-    }
-  }, [initialLearnerId]);
-
-  // Load learners when classId changes
-  useEffect(() => {
-    if (!currentClassId) return;
-
-    let mounted = true;
-    setLoadingLearners(true);
-
-    fetchTeacherClassDetail(currentClassId)
-      .then((detail) => {
-        if (!mounted) return;
-        const enrollments = detail?.enrollments || [];
-        setLearners(enrollments);
-        if (enrollments.length > 0) {
-          if (!currentLearnerId || !enrollments.some((e) => e.learner === currentLearnerId)) {
-            setCurrentLearnerId(enrollments[0].learner);
-          }
-        } else {
-          setCurrentLearnerId("");
-        }
-      })
-      .catch((err) => {
-        console.error("Failed to load class enrollments for report card:", err);
-      })
-      .finally(() => {
-        if (mounted) setLoadingLearners(false);
-      });
-
-    return () => {
-      mounted = false;
-    };
-  }, [currentClassId]);
-
-  // Load report data when learner or class changes
-  useEffect(() => {
-    if (!currentClassId || !currentLearnerId) {
-      setReportData(null);
-      return;
-    }
-
-    let mounted = true;
-    setLoadingReportData(true);
-
-    fetchProgressReportData(currentClassId, currentLearnerId)
-      .then((data) => {
-        if (!mounted) return;
-        setReportData(data);
-        if (data.teacher_comment) {
-          setTeacherComment(data.teacher_comment);
-        }
-        if (data.term) {
-          setTermTitle(data.term);
-        }
-      })
-      .catch((err) => {
-        console.warn("Using fallback local report data:", err);
-      })
-      .finally(() => {
-        if (mounted) setLoadingReportData(false);
-      });
-
-    return () => {
-      mounted = false;
-    };
-  }, [currentClassId, currentLearnerId]);
-
-  const activeClassObj = classes.find((c) => c.id === currentClassId);
-
   // Dispatch handler
   const handleDispatchReport = async () => {
-    if (!currentClassId || !currentLearnerId) return;
+    if (dispatchingReport || reportDispatched) return;
     setDispatchingReport(true);
     setReportDispatched(false);
     try {
       await dispatchReportCard(currentClassId, currentLearnerId, {
         term: termTitle,
         teacher_comment: teacherComment,
-        overall_score: reportData?.overall_score || 16.0,
+        overall_score: score,
       });
       setReportDispatched(true);
-      setTimeout(() => setReportDispatched(false), 5000);
+
     } catch (err) {
       console.error(err);
       alert(isFa ? "خطا در ارسال کارنامه به کارتابل زبان‌آموز." : "Failed to dispatch report card.");
@@ -157,7 +213,7 @@ export function ProgressReportCardStudio({
         {
           term: termTitle,
           teacher_comment: teacherComment,
-          overall_score: reportData?.overall_score || 16.0,
+          overall_score: score,
         },
         `Official_Report_Card_${(reportData?.learner_name || "Student").replace(/\s+/g, "_")}.docx`
       );
@@ -180,7 +236,7 @@ export function ProgressReportCardStudio({
         {
           term: termTitle,
           teacher_comment: teacherComment,
-          overall_score: reportData?.overall_score || 16.0,
+          overall_score: score,
         },
         `Official_Report_Card_${(reportData?.learner_name || "Student").replace(/\s+/g, "_")}.pdf`
       );
@@ -197,92 +253,10 @@ export function ProgressReportCardStudio({
   };
 
   return (
-    <div className={styles.container} dir={isFa ? "rtl" : "ltr"}>
-      {/* Top Header Card */}
-      <div className={styles.headerCard}>
-        <div>
-          <h2 className={styles.title}>
-            <span>🎓</span> {isFa ? "کارنامه جامع و شناسنامه پیشرفت تحصیلی" : "Comprehensive Progress Report Card"}
-          </h2>
-          <p className={styles.subtitle}>
-            {isFa
-              ? "ارزیابی رسمی پیشرفت زبان‌آموز بر اساس رادارهای مهارتی هفت‌گانه CEFR، توصیه‌های پداگوژیک و خروجی‌های معتبر PDF و Word."
-              : "Official student progress evaluation based on 7 CEFR skill calibrations, pedagogical notes & formal exports."}
-          </p>
-        </div>
-
-        {activeClassObj ? (
-          <span className={`${styles.badge} ${styles.badgeInfo}`}>
-            {activeClassObj.title} ({activeClassObj.level})
-          </span>
-        ) : null}
-      </div>
-
-      {/* Class & Learner Selectors */}
-      <div className={styles.surfaceCard}>
-        <div className={styles.controlRow}>
-          <div className={styles.selectorGroup}>
-            {classes.length > 0 && (
-              <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                <label style={{ fontSize: "0.88rem", fontWeight: 700 }}>
-                  {isFa ? "کلاس:" : "Class:"}
-                </label>
-                <select
-                  value={currentClassId}
-                  onChange={(e) => setCurrentClassId(e.target.value)}
-                  className={styles.selectInput}
-                >
-                  {classes.map((cls) => (
-                    <option key={cls.id} value={cls.id}>
-                      {cls.title} ({cls.level})
-                    </option>
-                  ))}
-                </select>
-              </div>
-            )}
-
-            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-              <label style={{ fontSize: "0.88rem", fontWeight: 700 }}>
-                {isFa ? "زبان‌آموز:" : "Student:"}
-              </label>
-              <select
-                value={currentLearnerId}
-                onChange={(e) => setCurrentLearnerId(e.target.value)}
-                className={styles.selectInput}
-                disabled={loadingLearners || learners.length === 0}
-              >
-                {learners.map((l) => (
-                  <option key={l.learner} value={l.learner}>
-                    {l.learner_email}
-                  </option>
-                ))}
-                {learners.length === 0 && (
-                  <option value="">
-                    {loadingLearners
-                      ? isFa ? "در حال دریافت..." : "Loading..."
-                      : isFa ? "دانش‌آموزی یافت نشد" : "No learners enrolled"}
-                  </option>
-                )}
-              </select>
-            </div>
-          </div>
-
-          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-            <label style={{ fontSize: "0.88rem", fontWeight: 700 }}>
-              {isFa ? "دوره تحصیلی:" : "Term:"}
-            </label>
-            <input
-              type="text"
-              value={termTitle}
-              onChange={(e) => setTermTitle(e.target.value)}
-              className={styles.selectInput}
-              style={{ minWidth: "140px" }}
-            />
-          </div>
-        </div>
-      </div>
-
-      {/* Report Card Document View */}
+    <div>
+      <label htmlFor="report-term">{isFa ? "دوره تحصیلی" : "Term"}</label>
+      <input id="report-term" value={termTitle} maxLength={120} disabled={dispatchingReport}
+        onChange={e => { setTermTitle(e.target.value); setReportDispatched(false); }} className={styles.selectInput} />
       <div className={styles.reportCard}>
         {/* Header */}
         <div className={styles.reportHeader}>
@@ -291,14 +265,14 @@ export function ProgressReportCardStudio({
             <div>
               <div className={styles.reportBrandTitle}>ENDOORA ACADEMY</div>
               <div className={styles.reportBrandSubtitle}>
-                Official English Language Proficiency & Progress Report
+                Student progress report
               </div>
             </div>
           </div>
 
           <div style={{ textAlign: isFa ? "left" : "right" }}>
             <span className={`${styles.badge} ${styles.badgePurple}`}>
-              CEFR {reportData?.cefr_level ?? activeClassObj?.level ?? "B1"} Intermediate
+              {isFa ? "سطح کلاس" : "Class level"} {reportData.cefr_level}
             </span>
             <div style={{ fontSize: "0.82rem", color: "var(--color-muted)", marginTop: "4px" }}>
               {isFa ? `تاریخ گزارش: ${reportData?.issue_date || "امروز"}` : `Issue Date: ${reportData?.issue_date || "Today"}`}
@@ -311,19 +285,19 @@ export function ProgressReportCardStudio({
           <div className={styles.reportInfoItem}>
             <span className={styles.reportInfoLabel}>{isFa ? "زبان‌آموز" : "Student"}</span>
             <span className={styles.reportInfoValue}>
-              {reportData?.learner_name ?? (learners.find((l) => l.learner === currentLearnerId)?.learner_email || "زبان‌آموز")}
+              {reportData.learner_name}
             </span>
           </div>
           <div className={styles.reportInfoItem}>
             <span className={styles.reportInfoLabel}>{isFa ? "کلاس آموزشی" : "Class Title"}</span>
             <span className={styles.reportInfoValue}>
-              {reportData?.class_title ?? activeClassObj?.title ?? "General English"}
+              {reportData.class_title}
             </span>
           </div>
           <div className={styles.reportInfoItem}>
-            <span className={styles.reportInfoLabel}>{isFa ? "میزان مشارکت و حضور" : "Attendance Rate"}</span>
-            <span className={styles.reportInfoValue} style={{ color: "#10b981" }}>
-              {reportData?.attendance_rate || 96}% (عالی)
+            <span className={styles.reportInfoLabel}>{isFa ? "میانگین مهارت‌های ثبت‌شده" : "Mean recorded score"}</span>
+            <span className={styles.reportInfoValue}>
+              {score} / 20
             </span>
           </div>
           <div className={styles.reportInfoItem}>
@@ -335,17 +309,11 @@ export function ProgressReportCardStudio({
         {/* 7 CEFR Skill Matrix */}
         <div>
           <h4 style={{ margin: "0 0 12px 0", fontSize: "1rem", fontWeight: 700 }}>
-            {isFa ? "ارزیابی تفکیکی مهارت‌های هفت‌گانه (CEFR 7-Skill Matrix)" : "7-Skill CEFR Calibration Matrix"}
+            {isFa ? "نمرات ثبت‌شده" : "Recorded skill scores"}
           </h4>
 
-          {loadingReportData ? (
-            <div style={{ padding: "24px", textAlign: "center", color: "var(--color-muted)" }}>
-              {isFa ? "در حال استخراج داده‌های مهارتی..." : "Loading skill scores..."}
-            </div>
-          ) : (
-            <div className={styles.skillsRatingGrid}>
-              {reportData?.cefr_skills ? (
-                Object.entries(reportData.cefr_skills).map(([skill, data]) => (
+          <div className={styles.skillsRatingGrid}>
+            {Object.entries(reportData.cefr_skills).map(([skill, data]) => (
                   <div key={skill} className={styles.skillRatingRow}>
                     <div className={styles.skillRatingHeader}>
                       <span style={{ textTransform: "capitalize" }}>{skill}</span>
@@ -358,24 +326,8 @@ export function ProgressReportCardStudio({
                       />
                     </div>
                   </div>
-                ))
-              ) : (
-                <>
-                  {["Speaking", "Listening", "Reading", "Writing", "Grammar", "Vocabulary", "Pronunciation"].map((sk) => (
-                    <div key={sk} className={styles.skillRatingRow}>
-                      <div className={styles.skillRatingHeader}>
-                        <span>{sk}</span>
-                        <span style={{ color: "#0284c7", fontWeight: 800 }}>15 / 20</span>
-                      </div>
-                      <div className={styles.progressBarTrack}>
-                        <div className={styles.progressBarFill} style={{ width: "75%" }} />
-                      </div>
-                    </div>
-                  ))}
-                </>
-              )}
-            </div>
-          )}
+            ))}
+          </div>
         </div>
 
         {/* Qualitative Feedback */}
@@ -387,12 +339,7 @@ export function ProgressReportCardStudio({
             <ul style={{ margin: 0, paddingInlineStart: "20px", fontSize: "0.88rem", lineHeight: 1.6, color: "#065f46" }}>
               {reportData?.strengths?.map((st, i) => (
                 <li key={i}>{st}</li>
-              )) || (
-                <>
-                  <li>{isFa ? "درک شنیداری عالی و تشخیص صحیح نکات کلیدی مکالمات" : "Excellent listening comprehension"}</li>
-                  <li>{isFa ? "مشارکت فعال و پیوسته در تمرین‌های کلاسی دونفره" : "Consistent and enthusiastic pair-work engagement"}</li>
-                </>
-              )}
+              ))}
             </ul>
           </div>
 
@@ -403,25 +350,20 @@ export function ProgressReportCardStudio({
             <ul style={{ margin: 0, paddingInlineStart: "20px", fontSize: "0.88rem", lineHeight: 1.6, color: "#92400e" }}>
               {reportData?.growth_areas?.map((ga, i) => (
                 <li key={i}>{ga}</li>
-              )) || (
-                <>
-                  <li>{isFa ? "دقت در ساختارهای زمان گذشته کامل و کاربرد افعال دو کلمه‌ای" : "Accuracy in Past Perfect narrative structures"}</li>
-                  <li>{isFa ? "استفاده از حروف اضافه و همایندهای طبیعی در گفتار روان" : "Natural prepositional collocations in spontaneous speech"}</li>
-                </>
-              )}
+              ))}
             </ul>
           </div>
         </div>
 
         {/* Formal Teacher Commendation Textarea */}
         <div className={styles.formGroup}>
-          <label className={styles.formLabel}>
+          <label htmlFor="report-comment" className={styles.formLabel}>
             {isFa ? "یادداشت و جمع‌بندی رسمی مدرس (Teacher's Formal Commendation):" : "Teacher's Formal Commendation:"}
           </label>
-          <textarea
+          <textarea id="report-comment" disabled={dispatchingReport} maxLength={4000}
             rows={3}
             value={teacherComment}
-            onChange={(e) => setTeacherComment(e.target.value)}
+            onChange={(e) => { setTeacherComment(e.target.value); setReportDispatched(false); }}
             className={styles.textarea}
           />
         </div>
@@ -430,8 +372,8 @@ export function ProgressReportCardStudio({
         <div className={styles.actionFooter}>
           <div>
             {reportDispatched && (
-              <span style={{ color: "#10b981", fontSize: "0.88rem", fontWeight: 700 }}>
-                {isFa ? "✅ کارنامه با موفقیت به کارتابل زبان‌آموز ارسال گردید." : "✅ Report card dispatched to learner dashboard."}
+              <span role="status" style={{ color: "#047857", fontWeight: 700 }}>
+                {isFa ? "کارنامه در پرونده زبان‌آموز ثبت شد." : "Report recorded in the student's dossier."}
               </span>
             )}
           </div>
@@ -464,11 +406,11 @@ export function ProgressReportCardStudio({
               type="button"
               className={styles.btnSuccess}
               onClick={handleDispatchReport}
-              disabled={dispatchingReport || !currentLearnerId}
+              disabled={dispatchingReport || reportDispatched || !termTitle.trim()}
             >
               {dispatchingReport
                 ? (isFa ? "در حال ارسال..." : "Dispatching...")
-                : (isFa ? "📤 ارسال رسمی به کارتابل زبان‌آموز" : "📤 Dispatch to Learner")}
+                : (isFa ? "ثبت در پرونده زبان‌آموز" : "Save to student dossier")}
             </button>
           </div>
         </div>

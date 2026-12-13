@@ -17,7 +17,7 @@ from contextlib import contextmanager
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def local_stack(directory, scope, args, origin, email_capture=False):
+def local_stack(directory, scope, args, origin, email_capture=False, wallet_rehearsal=False, release_defaults=False):
     cert = directory / "certs/live/endoora.ir"
     cert.mkdir(parents=True)
     openssl = shutil.which("openssl") or "C:/Program Files/Git/usr/bin/openssl.exe"
@@ -33,6 +33,11 @@ def local_stack(directory, scope, args, origin, email_capture=False):
         "ENDOORA_ALLOWED_HOSTS": "127.0.0.1,localhost,api", "ENDOORA_CSRF_TRUSTED_ORIGINS": origin,
         "ENDOORA_CORS_ALLOWED_ORIGINS": origin, "ENDOORA_STATIC_ROOT": "/app/staticfiles",
     }
+    if not release_defaults:
+        # Synthetic registration fixtures on the disposable loopback network only.
+        api_env["ENDOORA_APPROVED_POLICY_VERSIONS"] = "2026-11-27-v1,2026-11-27-v1"
+    if wallet_rehearsal:
+        api_env.update(ENDOORA_BOOKING_SALES_OPEN="1", ENDOORA_WALLET_TOPUPS_OPEN="1")
     services = {
         "postgres": {"image": "postgres:17-alpine", "environment": {
             "POSTGRES_DB": "form_rehearsal", "POSTGRES_USER": "rehearsal", "POSTGRES_PASSWORD": db_password},
@@ -70,7 +75,7 @@ def local_stack(directory, scope, args, origin, email_capture=False):
 
 
 @contextmanager
-def private_release_stack(description, *, email_capture=False):
+def private_release_stack(description, *, email_capture=False, wallet_rehearsal=False, release_defaults=False):
     parser = argparse.ArgumentParser(description=description)
     parser.add_argument("--api-image", default="endoora-launch-batch-api")
     parser.add_argument("--web-image", default="endoora-launch-batch-web")
@@ -87,7 +92,8 @@ def private_release_stack(description, *, email_capture=False):
     origin = f"https://127.0.0.1:{port}"
     with tempfile.TemporaryDirectory(prefix=scope) as tmp:
         directory = Path(tmp)
-        compose = local_stack(directory, scope, args, origin, email_capture=email_capture)
+        compose = local_stack(directory, scope, args, origin, email_capture=email_capture,
+                              wallet_rehearsal=wallet_rehearsal, release_defaults=release_defaults)
 
         def run(*command, **kwargs):
             return subprocess.run([*compose, *command], cwd=directory, check=True, **kwargs)

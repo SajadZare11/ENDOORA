@@ -140,20 +140,22 @@ class MaintenanceWorkerCommandTests(SimpleTestCase):
                 "cleanup_expired_audio",
                 "purge_expired_data",
                 "purge_stale_drafts",
+                "settle_overdue_mocks",
                 "generate_analytics_rollup",
                 "run_database_backup",
             ],
         )
 
-    @patch("core.management.commands.run_maintenance_worker.call_command", side_effect=[RuntimeError("transient"), None, None, None, None])
+    @patch("core.management.commands.run_maintenance_worker.call_command",
+           side_effect=[RuntimeError("transient"), None, None, None, None, None])
     def test_maintenance_worker_continues_when_one_job_fails(self, mock_call_command) -> None:
         from django.core.management import call_command as invoke_cmd
 
         invoke_cmd("run_maintenance_worker", once=True)
-        self.assertEqual(mock_call_command.call_count, 5)
+        self.assertEqual(mock_call_command.call_count, 6)
 
     @patch("core.management.commands.run_maintenance_worker.call_command",
-           side_effect=[None, None, None, None, RuntimeError("backup failed")])
+           side_effect=[None, None, None, None, None, RuntimeError("backup failed")])
     def test_once_fails_when_the_backup_fails(self, mock_call_command):
         from django.core.management import call_command
 

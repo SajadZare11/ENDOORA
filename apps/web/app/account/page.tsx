@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
+import { FormDialog as AccountDialog } from "@/components/FormDialog";
+import { useRouter, useSearchParams } from "next/navigation";
 import styles from "./account.module.css";
 import CartoonAvatar from "../../components/avatar/CartoonAvatar";
 import AvatarStudioWizard from "../../components/avatar/AvatarStudioWizard";
@@ -158,7 +160,15 @@ function formatDate(iso?: string | null): string {
 }
 
 export default function AccountPage() {
-  const [activeTab, setActiveTab] = useState<AccountTab>("profile");
+  return <Suspense fallback={<p role="status">در حال دریافت اطلاعات حساب…</p>}><AccountContent /></Suspense>;
+}
+
+function AccountContent() {
+  const router = useRouter();
+  const requestedTab = useSearchParams().get("tab");
+  const activeTab = requestedTab && Object.hasOwn(ACCOUNT_LABELS, requestedTab) ? requestedTab as AccountTab : "profile";
+  const [reload, setReload] = useState(0);
+  const [billingIncomplete, setBillingIncomplete] = useState(false);
   const [loading, setLoading] = useState(true);
   const [unauthenticated, setUnauthenticated] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -183,7 +193,8 @@ export default function AccountPage() {
   // Plans, Wallet, Notifications, Support
   const [plans, setPlans] = useState<PlanRecord[]>([]);
   const [subscriptionSalesOpen, setSubscriptionSalesOpen] = useState(false);
-  const [walletBalanceToman, setWalletBalanceToman] = useState<number>(0);
+  const [walletBalanceToman, setWalletBalanceToman] = useState<number | null>(null);
+  const [topupsOpen, setTopupsOpen] = useState(false);
   const [invoices, setInvoices] = useState<InvoiceRecord[]>([]);
   const [activeReceipt, setActiveReceipt] = useState<InvoiceRecord | null>(null);
   const [notifications, setNotifications] = useState<NotificationRecord[]>([]);
@@ -225,90 +236,91 @@ export default function AccountPage() {
     }
   }
 
-  async function refreshAccountData() {
-    setLoading(true);
-    setLoadError(null);
-    try {
-      const sum = await endooraApi<AccountSummaryResponse>("/profiles/account-summary/");
-      applySummary(sum);
-      setUnauthenticated(false);
+  useEffect(() => {
+    const controller = new AbortController();
+    const { signal } = controller;
+    async function load() {
+      try {
+        const sum = await endooraApi<AccountSummaryResponse>("/profiles/account-summary/", { signal });
+        if (signal.aborted) return;
+        applySummary(sum);
+        setSelectedAvatar(getAvatarById(getStoredAvatarId()));
+        setCartoonAvatar(getStoredCartoonAvatar());
+        setUnauthenticated(false);
 
-      const [plansRes, walletRes, invRes, notifRes, ticketRes] = await Promise.allSettled([
-        endooraApi<{ plans?: PlanRecord[]; subscription_sales_open?: boolean }>("/marketplace/plans/"),
-        endooraApi<{ wallet?: { balance_toman?: number } }>("/marketplace/wallet/"),
-        endooraApi<{ invoices?: InvoiceRecord[] }>("/marketplace/billing/invoices/"),
-        endooraApi<{ results?: NotificationRecord[] } | NotificationRecord[]>("/notifications/"),
-        endooraApi<{ results?: SupportTicketRecord[] } | SupportTicketRecord[]>("/support/tickets/"),
-      ]);
-
-      if (plansRes.status === "fulfilled") {
-        setPlans(plansRes.value.plans || []);
-        setSubscriptionSalesOpen(Boolean(plansRes.value.subscription_sales_open));
+        const [plansRes, walletRes, invRes, notifRes, ticketRes] = await Promise.allSettled([
+          endooraApi<{ plans?: PlanRecord[]; subscription_sales_open?: boolean }>("/marketplace/plans/", { signal }),
+          endooraApi<{ wallet_topups_open: boolean; wallet?: { balance_toman?: number } }>("/marketplace/wallet/", { signal }),
+          endooraApi<{ invoices?: InvoiceRecord[] }>("/marketplace/billing/invoices/", { signal }),
+          endooraApi<{ results?: NotificationRecord[] } | NotificationRecord[]>("/notifications/", { signal }),
+          endooraApi<{ results?: SupportTicketRecord[] } | SupportTicketRecord[]>("/support/tickets/", { signal }),
+        ]);
+        if (signal.aborted) return;
+        setBillingIncomplete([plansRes, walletRes, invRes].some(r => r.status === "rejected"));
+        setWalletBalanceToman(null);
+        setTopupsOpen(walletRes.status === "fulfilled" && walletRes.value.wallet_topups_open === true);
+        setPlans([]);
+        setSubscriptionSalesOpen(false);
+        setInvoices([]);
+        setNotifications([]);
+        setTickets([]);
+        if (plansRes.status === "fulfilled") {
+          setPlans(plansRes.value.plans || []);
+          setSubscriptionSalesOpen(Boolean(plansRes.value.subscription_sales_open));
+        }
+        if (walletRes.status === "fulfilled" && walletRes.value.wallet) {
+          setWalletBalanceToman(Number(walletRes.value.wallet.balance_toman || 0));
+        }
+        if (invRes.status === "fulfilled") {
+          setInvoices(invRes.value.invoices || []);
+        }
+        if (notifRes.status === "fulfilled") {
+          const raw = notifRes.value;
+          setNotifications(Array.isArray(raw) ? raw : raw.results || []);
+        }
+        if (ticketRes.status === "fulfilled") {
+          const raw = ticketRes.value;
+          setTickets(Array.isArray(raw) ? raw : raw.results || []);
+        }
+      } catch (err: unknown) {
+        if (signal.aborted) return;
+        const status = (err as { status?: number })?.status;
+        if (status === 401 || status === 403) {
+          setUnauthenticated(true);
+        } else {
+          setLoadError(apiErrorMessages(err, "fa").join(" "));
+        }
+      } finally {
+        if (!signal.aborted) setLoading(false);
       }
-      if (walletRes.status === "fulfilled" && walletRes.value.wallet) {
-        setWalletBalanceToman(Number(walletRes.value.wallet.balance_toman || 0));
-      }
-      if (invRes.status === "fulfilled") {
-        setInvoices(invRes.value.invoices || []);
-      }
-      if (notifRes.status === "fulfilled") {
-        const raw = notifRes.value;
-        setNotifications(Array.isArray(raw) ? raw : raw.results || []);
-      }
-      if (ticketRes.status === "fulfilled") {
-        const raw = ticketRes.value;
-        setTickets(Array.isArray(raw) ? raw : raw.results || []);
-      }
-    } catch (err: unknown) {
-      const status = (err as { status?: number })?.status;
-      if (status === 401 || status === 403) {
-        setUnauthenticated(true);
-      } else {
-        setLoadError(apiErrorMessages(err, locale).join(" "));
-      }
-    } finally {
-      setLoading(false);
     }
-  }
+    void load();
+    return () => controller.abort();
+  }, [reload]);
 
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      const params = new URLSearchParams(window.location.search);
-      const tabParam = params.get("tab") as AccountTab | null;
-      if (tabParam === ("library" as unknown) || tabParam === ("downloads" as unknown)) {
-        window.location.href = "/books";
-        return;
-      }
-      if (
-        tabParam &&
-        ["avatar", "profile", "plan", "usage", "wallet", "security", "notifications", "data"].includes(tabParam)
-      ) {
-        setActiveTab(tabParam);
-      }
+    if (requestedTab === "library" || requestedTab === "downloads") router.replace("/books");
+  }, [requestedTab, router]);
 
-      setSelectedAvatar(getAvatarById(getStoredAvatarId()));
-      setCartoonAvatar(getStoredCartoonAvatar());
-
-      const handleCartoonChange = (e: Event) => {
-        const customEv = e as CustomEvent<{ config?: CartoonAvatarConfig }>;
-        setCartoonAvatar(customEv.detail?.config || getStoredCartoonAvatar());
-      };
-      window.addEventListener(CARTOON_AVATAR_CHANGE_EVENT, handleCartoonChange);
-      void refreshAccountData();
-
-      return () => {
-        window.removeEventListener(CARTOON_AVATAR_CHANGE_EVENT, handleCartoonChange);
-      };
+  useEffect(() => {
+    function handleCartoonChange(e: Event) {
+      const detail = (e as CustomEvent<{ config?: CartoonAvatarConfig }>).detail;
+      setCartoonAvatar(detail?.config || getStoredCartoonAvatar());
     }
+    window.addEventListener(CARTOON_AVATAR_CHANGE_EVENT, handleCartoonChange);
+    return () => window.removeEventListener(CARTOON_AVATAR_CHANGE_EVENT, handleCartoonChange);
   }, []);
 
+  function refreshAccountData() {
+    setLoadError(null);
+    setLoading(true);
+    setReload(value => value + 1);
+  }
+
   function handleTabChange(tab: AccountTab) {
-    setActiveTab(tab);
-    if (typeof window !== "undefined") {
-      const url = new URL(window.location.href);
-      url.searchParams.set("tab", tab);
-      window.history.replaceState({}, "", url.toString());
-    }
+    const url = new URL(window.location.href);
+    url.searchParams.set("tab", tab);
+    window.history.replaceState(null, "", url.toString());
   }
 
   function handleSelectAvatar(avatar: StudentAvatar) {
@@ -400,66 +412,21 @@ export default function AccountPage() {
     setLoggingOut(true);
     try {
       await endooraApi("/auth/logout/", { method: "POST" });
-    } catch {
-      // Clear local session state regardless of network response
-    } finally {
       clearActiveUser();
-      window.location.href = "/auth/login";
+      router.replace("/auth/login");
+    } catch {
+      setLoggingOut(false);
+      showToast("خروج تأیید نشد. دوباره تلاش کنید.");
     }
   }
 
-  async function handleInitiateTopup() {
-    const amountToman = Number(customTopup);
-    if (!Number.isFinite(amountToman) || amountToman < 10000) {
-      showToast("حداقل مبلغ شارژ ۱۰٬۰۰۰ تومان است.");
+  function handleInitiateTopup() {
+    const amount = Number(customTopup);
+    if (!Number.isSafeInteger(amount * 10) || !Number.isInteger(amount) || amount < 10000) {
+      showToast("مبلغ شارژ باید عدد صحیح و حداقل ۱۰٬۰۰۰ تومان باشد.");
       return;
     }
-    try {
-      const res = await endooraApi<{ payment_url?: string; redirect_url?: string; detail?: string }>(
-        "/marketplace/checkout/initiate/",
-        {
-          method: "POST",
-          json: {
-            item_type: "wallet_topup",
-            amount_toman: amountToman,
-            gateway: "zarinpal",
-          },
-        },
-      );
-      const targetUrl = res.payment_url || res.redirect_url;
-      if (targetUrl) {
-        window.location.href = targetUrl;
-      } else {
-        showToast(res.detail || "تراکنش با درگاه زرین‌پال ایجاد شد.");
-        void refreshAccountData();
-      }
-    } catch (err) {
-      showToast(apiErrorMessages(err, locale).join(" "));
-    }
-  }
-
-  async function handleStartPlanCheckout(planCode: string) {
-    try {
-      const res = await endooraApi<{ payment_url?: string; redirect_url?: string; detail?: string }>(
-        "/marketplace/checkout/initiate/",
-        {
-          method: "POST",
-          json: {
-            item_type: "subscription",
-            plan_code: planCode,
-            gateway: "zarinpal",
-          },
-        },
-      );
-      const targetUrl = res.payment_url || res.redirect_url;
-      if (targetUrl) {
-        window.location.href = targetUrl;
-      } else {
-        showToast(res.detail || "درخواست خرید اشتراک ثبت شد.");
-      }
-    } catch (err) {
-      showToast(apiErrorMessages(err, locale).join(" "));
-    }
+    router.push(`/checkout?order_type=wallet_topup&amount=${amount}`);
   }
 
   async function handleMarkAllRead() {
@@ -566,7 +533,7 @@ export default function AccountPage() {
     return (
       <div className={styles.container} dir="rtl">
         <div className={styles.cardSection}>
-          <p>در حال دریافت اطلاعات واقعی حساب کاربری...</p>
+          <p role="status">در حال دریافت اطلاعات واقعی حساب کاربری...</p>
         </div>
       </div>
     );
@@ -693,6 +660,7 @@ export default function AccountPage() {
             key={tabKey}
             type="button"
             className={`${styles.tabBtn} ${activeTab === tabKey ? styles.tabBtnActive : ""}`}
+            aria-current={activeTab === tabKey ? "page" : undefined}
             onClick={() => handleTabChange(tabKey)}
           >
             <span>{ACCOUNT_LABELS[tabKey]}</span>
@@ -700,7 +668,12 @@ export default function AccountPage() {
         ))}
       </nav>
 
-      {/* Tab: Avatar Studio */}
+      {billingIncomplete && (activeTab === "wallet" || activeTab === "plan") && (
+        <p role="alert">اطلاعات مالی کامل دریافت نشد.
+          <button type="button" onClick={refreshAccountData}>تلاش دوباره</button>
+        </p>
+      )}
+
       {activeTab === "avatar" && (
         <div className={styles.tabContent}>
           <div className={styles.cardSection}>
@@ -870,7 +843,7 @@ export default function AccountPage() {
 
           <div className={styles.cardSection}>
             <h2 className={styles.sectionTitle}>پلن‌های رسمی موجود در سرور</h2>
-            {plans.length === 0 ? (
+            {billingIncomplete && plans.length === 0 ? <p>اطلاعات پلن‌ها کامل نیست.</p> : plans.length === 0 ? (
               <p className={styles.sectionSubtitle}>در حال حاضر پلن فعالی در سرور تعریف نشده است.</p>
             ) : (
               <div className={styles.planTierCards}>
@@ -884,10 +857,10 @@ export default function AccountPage() {
                     <button
                       type="button"
                       className={`${styles.actionBtn} ${styles.actionBtnPrimary}`}
-                      onClick={() => void handleStartPlanCheckout(p.code)}
-                      disabled={!subscriptionSalesOpen && p.price_toman > 0}
+                      onClick={() => router.push(`/checkout?order_type=subscription_plan&plan_id=${encodeURIComponent(p.id)}`)}
+                      disabled={!subscriptionSalesOpen || !(p.price_toman > 0)}
                     >
-                      پرداخت و فعال‌سازی با زرین‌پال
+                      {p.price_toman > 0 ? "بررسی و پرداخت اشتراک" : "بدون نیاز به پرداخت"}
                     </button>
                   </div>
                 ))}
@@ -924,29 +897,33 @@ export default function AccountPage() {
       {activeTab === "wallet" && (
         <div className={styles.tabContent}>
           <div className={styles.cardSection}>
-            <h2 className={styles.sectionTitle}>موجودی کیف پول: {formatToman(walletBalanceToman)}</h2>
-            <div style={{ marginTop: "1rem", display: "flex", gap: "0.75rem", maxWidth: "26rem", flexWrap: "wrap" }}>
-              <input
-                type="number"
-                className={styles.formInput}
-                value={customTopup}
-                onChange={(e) => setCustomTopup(e.target.value)}
-                placeholder="مبلغ به تومان"
-                style={{ flex: 1 }}
-              />
-              <button
-                type="button"
-                className={`${styles.actionBtn} ${styles.actionBtnPrimary}`}
-                onClick={() => void handleInitiateTopup()}
-              >
-                شارژ از طریق زرین‌پال
-              </button>
-            </div>
+            <h2 className={styles.sectionTitle}>موجودی کیف پول: {walletBalanceToman === null ? "در دسترس نیست" : formatToman(walletBalanceToman)}</h2>
+            {topupsOpen ? (
+              <div style={{ marginTop: "1rem", display: "flex", gap: "0.75rem", maxWidth: "26rem", flexWrap: "wrap" }}>
+                <input
+                  type="number"
+                  aria-label="مبلغ شارژ به تومان" min={10000} step={1}
+                  className={styles.formInput}
+                  value={customTopup}
+                  onChange={(e) => setCustomTopup(e.target.value)}
+                  placeholder="مبلغ به تومان"
+                  style={{ flex: 1 }}
+                />
+                <button
+                  type="button"
+                  className={`${styles.actionBtn} ${styles.actionBtnPrimary}`}
+                  disabled={walletBalanceToman === null}
+                  onClick={handleInitiateTopup}
+                >
+                  شارژ از طریق زرین‌پال
+                </button>
+              </div>
+            ) : walletBalanceToman !== null && <p role="status">شارژ کیف پول فعلاً فعال نیست.</p>}
           </div>
 
           <div className={styles.cardSection}>
             <h2 className={styles.sectionTitle}>تاریخچه فاکتورها و تراکنش‌های ثبت‌شده</h2>
-            {invoices.length === 0 ? (
+            {billingIncomplete && invoices.length === 0 ? <p>تاریخچه کامل در دسترس نیست.</p> : invoices.length === 0 ? (
               <p className={styles.sectionSubtitle}>هنوز تراکنش مالی برای این حساب ثبت نشده است.</p>
             ) : (
               <div className={styles.tableWrap}>
@@ -1274,8 +1251,8 @@ export default function AccountPage() {
 
       {/* Avatar Symbol Picker Modal */}
       {showAvatarModal && (
-        <div className={styles.avatarModalBackdrop} onClick={() => setShowAvatarModal(false)}>
-          <div className={styles.avatarModalCard} onClick={(e) => e.stopPropagation()} dir="rtl">
+        <AccountDialog close={() => setShowAvatarModal(false)} title="انتخاب نماد پروفایل">
+          <div className={styles.avatarModalCard} dir="rtl">
             <h3 style={{ marginTop: 0 }}>انتخاب نماد پروفایل</h3>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(120px, 1fr))", gap: "0.65rem" }}>
               {STUDENT_AVATARS.map((av) => (
@@ -1299,15 +1276,15 @@ export default function AccountPage() {
               </button>
             </div>
           </div>
-        </div>
+        </AccountDialog>
       )}
 
       {/* Invoice Receipt Modal */}
       {activeReceipt && (
-        <div className={styles.avatarModalBackdrop} onClick={() => setActiveReceipt(null)}>
+        <AccountDialog close={() => setActiveReceipt(null)} title="رسید رسمی تراکنش">
           <div
             className={`${styles.avatarModalCard} ${styles.receiptModal}`}
-            onClick={(e) => e.stopPropagation()}
+
             dir="rtl"
           >
             <h3 style={{ marginTop: 0 }}>رسید رسمی تراکنش</h3>
@@ -1348,7 +1325,7 @@ export default function AccountPage() {
               </button>
             </div>
           </div>
-        </div>
+        </AccountDialog>
       )}
     </div>
   );

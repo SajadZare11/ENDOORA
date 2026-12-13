@@ -1181,8 +1181,14 @@ export async function simulateSandboxPayment(
   );
 }
 
-export async function fetchUserWallet(): Promise<{ wallet: UserWallet }> {
-  return await endooraApi<{ wallet: UserWallet }>("/api/marketplace/wallet/");
+interface WalletResponse {
+  wallet: UserWallet;
+  booking_sales_open: boolean;
+  wallet_topups_open: boolean;
+}
+
+export async function fetchUserWallet(): Promise<WalletResponse> {
+  return await endooraApi<WalletResponse>("/api/marketplace/wallet/");
 }
 
 export async function fetchWalletTransactions(): Promise<{

@@ -3,11 +3,14 @@ from decimal import Decimal
 
 from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import TestCase
+from django.core.management import call_command
+from django.http import HttpResponse
+from django.test import RequestFactory, TestCase
 from django.utils import timezone
 from rest_framework.test import APIClient
 
 from accounts.models import User
+from security.middleware import InputSanitizationMiddleware
 from .models import (FullMock, IELTSTest, IELTSSection, IELTSPassageTask, IELTSQuestionGroup,
                      IELTSQuestion, IELTSSpeakingSubmission)
 from .services import (REQUIRED_QUALITY_CHECKLIST_KEYS, evaluate_ielts_answer, publish_test,
@@ -57,6 +60,19 @@ class FullMockTests(TestCase):
         self.url = f"{self.base}{result.data['id']}/"
         return result.data
 
+    def test_maintenance_preserves_current_mock_and_rejects_new_start(self):
+        from core.maintenance import set_maintenance
+
+        attempt = self.start()
+        set_maintenance(True, reason="Rehearsal")
+        self.assertEqual(self.start()["id"], attempt["id"])
+        response = self.client.post(self.url, {"action": "save", "revision": 0, "answers": {}}, format="json")
+        self.assertEqual(response.status_code, 200)
+        self.client.force_authenticate(self.other)
+        blocked = self.client.post(self.base, {"test": str(self.test.pk)}, format="json")
+        self.assertEqual(blocked.status_code, 503)
+        self.assertEqual(FullMock.objects.count(), 1)
+
     def test_flow(self):
         data = self.start()
         self.assertNotIn("correct_answers", str(data))
@@ -100,6 +116,67 @@ class FullMockTests(TestCase):
         self.test.save()
         self.assertFalse(self.client.get(self.base).data["tests"])
         self.assertEqual(self.client.post(self.base, {"test": str(self.test.pk)}, format="json").status_code, 404)
+        report = self.client.get(self.url)
+        self.assertEqual(report.status_code, 200)
+        self.assertEqual(report.data["sections"], [])
+        self.assertEqual(report.data["scores"], FullMock.objects.get().scores)
+        self.client.force_authenticate(self.other)
+        self.assertEqual(self.client.get(self.url).status_code, 404)
+
+    def test_worker_grades_saved_answers_without_reopening_and_only_once(self):
+        data = self.start()
+        question = data["current"]["tasks"][0]["questions"][0]
+        saved = self.client.post(self.url, {
+            "action": "save", "revision": 0, "answers": {question["id"]: "garden"},
+        }, format="json")
+        self.assertEqual(saved.status_code, 200)
+        deadline = timezone.now() - timedelta(hours=1)
+        FullMock.objects.update(deadline=deadline)
+        call_command("settle_overdue_mocks")
+        mock = FullMock.objects.get()
+        self.assertEqual(mock.finished_at, deadline + timedelta(minutes=30))
+        self.assertEqual(mock.scores["listening"]["correct"], 1)
+        self.assertEqual(mock.scores["reading"]["correct"], 0)
+        self.assertEqual(mock.revision, 5)
+        call_command("settle_overdue_mocks")
+        self.assertEqual(FullMock.objects.get().revision, mock.revision)
+
+    def test_history_only_advances_owner_overdue_sections(self):
+        self.start()
+        deadline = timezone.now() - timedelta(minutes=2)
+        FullMock.objects.update(deadline=deadline)
+        self.client.force_authenticate(self.other)
+        self.assertFalse(self.client.get(self.base).data["history"])
+        self.assertEqual(FullMock.objects.get().revision, 0)
+        self.client.force_authenticate(self.owner)
+        self.assertIsNone(self.client.get(self.base).data["history"][0]["finished"])
+        mock = FullMock.objects.get()
+        self.assertEqual(mock.section, 1)
+        self.assertEqual(mock.deadline, deadline + timedelta(minutes=10))
+        self.assertEqual(self.client.post(self.url, {
+            "action": "save", "revision": 0, "answers": {},
+        }, format="json").status_code, 409)
+        FullMock.objects.update(deadline=deadline - timedelta(hours=1))
+        self.assertIsNotNone(self.client.get(self.base).data["history"][0]["finished"])
+
+    def test_invalid_or_unselectable_answer_keys_are_held(self):
+        item = IELTSQuestion.objects.first()
+        for value in (["  ! "], "Garden", [1], [None], {"A": "garden"}):
+            IELTSQuestion.objects.filter(pk=item.pk).update(correct_answers=value)
+            self.assertFalse(self.client.get(self.base).data["tests"])
+        item.group = IELTSQuestionGroup.objects.create(
+            passage_task=item.group.passage_task, order=2, instructions="Choose two",
+            question_type="multiple_choice_multiple",
+        )
+        item.correct_answers = ["A", "C"]
+        item.options = ["A. Garden", {"id": "B", "text": "House"}]
+        item.save()
+        self.assertFalse(self.client.get(self.base).data["tests"])
+        item.options.append("C) Park")
+        item.save()
+        self.assertEqual(len(self.client.get(self.base).data["tests"]), 1)
+        IELTSTest.objects.update(quality_checklist=["invalid"])
+        self.assertFalse(self.client.get(self.base).data["tests"])
 
     def test_multiple_and_boundaries(self):
         question = IELTSQuestion.objects.first()
@@ -113,6 +190,21 @@ class FullMockTests(TestCase):
                 scores = [calculate_ielts_band(i, 40, skill, category) for i in range(41)]
                 self.assertEqual(scores, sorted(scores))
                 self.assertEqual(scores[-1], 9)
+
+    def test_recording_bytes_are_distinct_from_form_text(self):
+        factory = RequestFactory()
+        middleware = InputSanitizationMiddleware(lambda request: HttpResponse(request.FILES["audio"].read()))
+        clip = b"\x1aE\xdf\xa3webm" + bytes(256) + b"\x00one=1"
+        for route in ("speaking/draft", "mocks"):
+            path = f"/api/ielts/{route}/{self.test.pk}/audio/1/"
+            for label, status in (("Part 1", 200), ("one=1", 400)):
+                request = factory.post(path, {
+                    "audio": SimpleUploadedFile("clip.webm", clip, "audio/webm"), "label": label,
+                })
+                response = middleware(request)
+                self.assertEqual(response.status_code, status)
+                if status == 200:
+                    self.assertEqual(response.content, clip)
 
     def test_audio(self):
         draft = IELTSSpeakingSubmission.objects.create(learner=self.owner)

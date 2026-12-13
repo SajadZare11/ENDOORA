@@ -5,7 +5,8 @@ automatic escalation for payments/account/security, and human handoff.
 """
 
 from typing import Optional, List, Dict, Any
-from django.db import models
+from django.db import models, transaction
+from audit.admin_policy import GROUP_SUPPORT
 from django.db.models import Q, F
 from django.utils import timezone
 
@@ -159,8 +160,38 @@ class AITriageService:
         return ticket
 
 
+class TicketConflict(Exception):
+    """The caller needs to refresh before attempting this action."""
+
+
+def ensure_open(ticket):
+    if ticket.status in {TicketStatus.CLOSED, TicketStatus.RESOLVED}:
+        raise TicketConflict("This ticket is closed.")
+
+
+def is_support_admin(user):
+    return user.is_superuser or (user.is_staff and user.role == "administrator")
+
+
+def can_handle_tickets(user):
+    return user.is_active and (
+        is_support_admin(user) or
+        (user.is_staff and (user.role == "support" or user.groups.filter(name=GROUP_SUPPORT).exists()))
+    )
+
+
+def visible_tickets(user):
+    tickets = SupportTicket.objects.all()
+    if is_support_admin(user):
+        return tickets
+    if can_handle_tickets(user):
+        return tickets.filter(Q(user=user) | Q(assigned_to=user) | Q(assigned_to__isnull=True))
+    return tickets.filter(user=user)
+
+
 class TicketService:
     @staticmethod
+    @transaction.atomic
     def create_ticket(
         user,
         category: str,
@@ -200,56 +231,79 @@ class TicketService:
         return ticket
 
     @staticmethod
+    @transaction.atomic
     def escalate_to_human(ticket_id: str, user, reason: str = "") -> SupportTicket:
-        """Guaranteed Human Handoff: Transits ticket to ESCALATED status upon user or staff request."""
-        ticket = SupportTicket.objects.get(id=ticket_id)
-        if ticket.user != user and not getattr(user, "is_staff", False):
-            raise PermissionError("You do not have permission to escalate this ticket.")
+        ticket = SupportTicket.objects.select_for_update().get(id=ticket_id)
+        if ticket.user_id != user.pk:
+            raise PermissionError("Only the requester can escalate a ticket.")
+        ensure_open(ticket)
+        if not ticket.escalated_to_human:
+            ticket.status = TicketStatus.ESCALATED
+            ticket.escalated_to_human = True
+            ticket.escalation_reason = reason or "User explicitly requested human agent handoff."
+            ticket.save(update_fields=["status", "escalated_to_human", "escalation_reason", "updated_at"])
+            TicketMessage.objects.create(
+                ticket=ticket, sender_type=SenderType.USER, sender_user=user,
+                body="تیکت به صف بررسی کارشناسان انسانی منتقل شد.",
+            )
+        return ticket
 
-        ticket.status = TicketStatus.ESCALATED
-        ticket.escalated_to_human = True
-        ticket.escalation_reason = reason or "User explicitly requested human agent handoff."
-        ticket.save(update_fields=["status", "escalated_to_human", "escalation_reason", "updated_at"])
-
+    @staticmethod
+    @transaction.atomic
+    def handle(ticket_id, operator, action):
+        if not can_handle_tickets(operator):
+            raise PermissionError
+        candidates = visible_tickets(operator).select_for_update().exclude(user=operator)
+        ticket = candidates.get(pk=ticket_id)
+        ensure_open(ticket)
+        if action == "claim":
+            if ticket.assigned_to_id == operator.pk:
+                return ticket
+            if ticket.assigned_to_id:
+                raise TicketConflict("Already assigned.")
+            ticket.assigned_to = operator
+            body = "درخواست به کارشناس پشتیبانی واگذار شد."
+        elif action == "release":
+            if not ticket.assigned_to_id:
+                return ticket
+            if ticket.assigned_to_id != operator.pk and not is_support_admin(operator):
+                raise PermissionError
+            ticket.assigned_to = None
+            body = "درخواست به صف پشتیبانی بازگشت."
+        elif action == "close":
+            if ticket.assigned_to_id != operator.pk:
+                raise PermissionError
+            last = ticket.messages.filter(is_internal=False).order_by("-created_at", "-pk").first()
+            if not last or last.sender_type != SenderType.STAFF or last.sender_user_id != operator.pk:
+                raise TicketConflict("Reply to the latest customer message before closing.")
+            ticket.status = TicketStatus.CLOSED
+            body = "این درخواست پس از پاسخ کارشناس بسته شد."
+        else:
+            raise ValueError("Unknown action.")
+        ticket.save(update_fields=["assigned_to", "status", "updated_at"])
         TicketMessage.objects.create(
-            ticket=ticket,
-            sender_type=SenderType.USER if ticket.user == user else SenderType.STAFF,
-            sender_user=user,
-            body="تیکت به صف بررسی کارشناسان انسانی منتقل شد.",
+            ticket=ticket, sender_type=SenderType.STAFF, sender_user=operator,
+            body=body, is_internal=action != "close",
         )
         return ticket
 
     @staticmethod
+    @transaction.atomic
     def add_message(ticket_id: str, sender_user, body: str, is_internal: bool = False) -> TicketMessage:
-        ticket = SupportTicket.objects.get(id=ticket_id)
-        is_staff = getattr(sender_user, "is_staff", False)
-
-        sender_type = SenderType.STAFF if is_staff else SenderType.USER
+        ticket = SupportTicket.objects.select_for_update().get(id=ticket_id)
+        owner = ticket.user_id == sender_user.pk
+        if owner:
+            if is_internal:
+                raise PermissionError
+        elif not can_handle_tickets(sender_user) or ticket.assigned_to_id != sender_user.pk:
+            raise PermissionError
+        ensure_open(ticket)
         msg = TicketMessage.objects.create(
-            ticket=ticket,
-            sender_type=sender_type,
-            sender_user=sender_user,
-            body=body.strip(),
-            is_internal=is_internal and is_staff,
+            ticket=ticket, sender_type=SenderType.USER if owner else SenderType.STAFF,
+            sender_user=sender_user, body=body.strip(), is_internal=is_internal,
         )
-
-        # If staff replied, update ticket status
-        if is_staff and not is_internal:
-            ticket.status = TicketStatus.TRIAGED
-            ticket.save(update_fields=["status", "updated_at"])
-
+        if not is_internal:
+            ticket.status = TicketStatus.ESCALATED if owner else TicketStatus.TRIAGED
+            ticket.escalated_to_human = True
+        ticket.save(update_fields=["status", "escalated_to_human", "updated_at"])
         return msg
-
-    @staticmethod
-    def resolve_ticket(ticket_id: str, staff_user) -> SupportTicket:
-        ticket = SupportTicket.objects.get(id=ticket_id)
-        ticket.status = TicketStatus.RESOLVED
-        ticket.save(update_fields=["status", "updated_at"])
-
-        TicketMessage.objects.create(
-            ticket=ticket,
-            sender_type=SenderType.STAFF,
-            sender_user=staff_user,
-            body="این تیکت با موفقیت بررسی و حل شد.",
-        )
-        return ticket

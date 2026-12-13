@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import { useBrowserReady } from "../useBrowserReady";
 import type { IeltsClinicData, ClinicProgressRecord } from "@endoora/contracts";
 import { getClinicRecord, saveClinicProgress } from "@/lib/ielts-clinic-storage";
 import styles from "./ielts-clinics.module.css";
@@ -11,18 +12,18 @@ interface IELTSClinicRoomProps {
 }
 
 export function IELTSClinicRoom({ clinic }: IELTSClinicRoomProps) {
+  const ready = useBrowserReady();
+  if (!ready) return <p role="status" lang="fa">در حال بارگذاری تمرین…</p>;
+  return <ClinicSession key={clinic.id} clinic={clinic} />;
+}
+
+function ClinicSession({ clinic }: IELTSClinicRoomProps) {
   const [activeStage, setActiveStage] = useState<1 | 2 | 3>(1);
-  const [userAnswers, setUserAnswers] = useState<Record<string, number>>({});
+  const [userAnswers, setUserAnswers] = useState<Record<string, number>>(
+    () => getClinicRecord(clinic.id)?.userAnswers ?? {},
+  );
   const [showCelebrationModal, setShowCelebrationModal] = useState(false);
   const [timeSpentSeconds, setTimeSpentSeconds] = useState(0);
-
-  // Load existing progress from localStorage on mount
-  useEffect(() => {
-    const existing = getClinicRecord(clinic.id);
-    if (existing && existing.userAnswers) {
-      setUserAnswers(existing.userAnswers);
-    }
-  }, [clinic.id]);
 
   // Track time spent
   useEffect(() => {

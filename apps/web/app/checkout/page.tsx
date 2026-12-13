@@ -18,7 +18,11 @@ import {
 import { endooraApi } from "../../lib/endoora-api";
 
 function CheckoutContent() {
-  const searchParams = useSearchParams();
+  const params = useSearchParams();
+  return <CheckoutOrder key={params.toString()} searchParams={params} />;
+}
+
+function CheckoutOrder({ searchParams }: { searchParams: URLSearchParams }) {
   const router = useRouter();
 
   const orderType = (searchParams.get("order_type") || "booking_session") as
@@ -27,16 +31,18 @@ function CheckoutContent() {
     | "wallet_topup";
   const orderId = searchParams.get("order_id") || "";
   const planId = searchParams.get("plan_id") || orderId;
-  const initialAmount = parseInt(searchParams.get("amount") || "0", 10);
+  const initialAmount = searchParams.get("amount") ?? "100000";
 
   const [loading, setLoading] = useState(true);
   const [paying, setPaying] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const [wallet, setWallet] = useState<UserWallet | null>(null);
+  const [salesOpen, setSalesOpen] = useState(false);
   const [booking, setBooking] = useState<SessionBooking | null>(null);
   const [plan, setPlan] = useState<PlatformPricingPlan | null>(null);
-  const [topupAmount, setTopupAmount] = useState<number>(initialAmount || 100000);
+  const [topupInput, setTopupInput] = useState(initialAmount);
+  const topupAmount = Number(topupInput);
 
   const [selectedGateway, setSelectedGateway] = useState<"wallet" | "zarinpal">("zarinpal");
 
@@ -49,14 +55,17 @@ function CheckoutContent() {
         try {
           const wRes = await fetchUserWallet();
           setWallet(wRes.wallet);
+          setSalesOpen(orderType === "booking_session" ? wRes.booking_sales_open === true
+            : orderType === "wallet_topup" && wRes.wallet_topups_open === true);
         } catch {
-          // If not logged in or wallet not initialized yet
+          setError("اطلاعات کیف پول دریافت نشد. صفحه را دوباره بارگذاری کنید.");
         }
 
-        // 2. Fetch order context
-        if (orderType === "booking_session" && orderId) {
+        if (orderType === "booking_session" && !orderId) {
+          setError("شناسه رزرو یافت نشد.");
+        } else if (orderType === "booking_session") {
           try {
-            const bRes = await endooraApi<SessionBooking>(`/api/marketplace/bookings/${orderId}/`);
+            const bRes = await endooraApi<SessionBooking>(`/api/marketplace/bookings/${encodeURIComponent(orderId)}/`);
             setBooking(bRes);
           } catch {
             setError("اطلاعات جلسه رزرو شده یافت نشد یا دسترسی غیرمجاز است.");
@@ -72,6 +81,8 @@ function CheckoutContent() {
             setPlan(null);
             setError(error instanceof Error ? error.message : "اطلاعات پلن اشتراک دریافت نشد.");
           }
+        } else if (orderType !== "wallet_topup") {
+          setError("نوع سفارش معتبر نیست.");
         }
       } catch (err: unknown) {
         setError(err instanceof Error ? err.message : "خطا در بارگذاری اطلاعات سفارش.");
@@ -100,7 +111,8 @@ function CheckoutContent() {
     itemName = plan ? plan.name_fa : "اشتراک پرمیوم پلتفرم";
     itemDescription = plan ? `${plan.duration_days} روز دسترسی نامحدود به تمامی امکانات هوشمند` : "";
   } else if (orderType === "wallet_topup") {
-    baseAmountToman = topupAmount;
+    baseAmountToman = Number.isSafeInteger(topupAmount) && Number.isSafeInteger(topupAmount * 10)
+      && topupAmount >= 10000 ? topupAmount : 0;
     itemName = "شارژ کیف پول کاربری ایندورا";
     itemDescription = "مبلغ بلافاصله پس از پرداخت به موجودی حساب شما افزوده می‌شود.";
   }
@@ -110,9 +122,11 @@ function CheckoutContent() {
   const walletBalance = wallet?.available_balance_toman ?? 0;
   const hasSufficientWallet = payableAmountToman > 0 && walletBalance >= payableAmountToman;
 
+  const canCheckout = orderType === "subscription_plan" ? !!plan : salesOpen;
   const [keys] = useState(() => new Map<string, string>());
   const handlePay = async () => {
-    if (orderType === "subscription_plan" && !plan) return;
+    if (paying || !canCheckout ||
+        (selectedGateway === "wallet" && !hasSufficientWallet)) return;
     const orderKey = [orderType, plan?.id ?? orderId, selectedGateway, payableAmountToman].join("/");
     if (!keys.has(orderKey)) keys.set(orderKey, crypto.randomUUID());
     if (payableAmountToman <= 0) {
@@ -129,16 +143,14 @@ function CheckoutContent() {
         order_id: orderType === "booking_session" ? orderId : orderType === "subscription_plan" ? (plan?.id || planId) : undefined,
         amount_toman: payableAmountToman,
         gateway_provider: selectedGateway,
-        idempotency_key: orderType === "subscription_plan" ? keys.get(orderKey) : undefined,
+        idempotency_key: keys.get(orderKey),
       });
 
       const { checkout } = res;
 
       if (checkout.paid_via_wallet) {
         // 1-Click pay succeeded immediately
-        router.push(
-          `/checkout/callback?status=OK&wallet=true&transaction_id=${checkout.transaction_id}&order_type=${orderType}&booking_id=${orderId}`
-        );
+        router.replace(`/checkout/callback?wallet=true&transaction_id=${encodeURIComponent(checkout.transaction_id)}`);
       } else if (checkout.payment_url) {
         // Redirect to gateway or sandbox callback
         window.location.assign(checkout.payment_url);
@@ -172,7 +184,12 @@ function CheckoutContent() {
         </p>
       </header>
 
-      {error && <div className={styles.alertBox}>{error}</div>}
+      {error && <div role="alert" className={styles.alertBox}>{error}</div>}
+      {!error && !canCheckout && (
+        <div role="status" className={styles.alertBox}>
+          {orderType === "wallet_topup" ? "شارژ کیف پول فعلاً فعال نیست." : "پرداخت برای این سفارش فعلاً فعال نیست."}
+        </div>
+      )}
 
       <div className={styles.grid}>
         {/* Order Details & Summary Column */}
@@ -191,15 +208,19 @@ function CheckoutContent() {
 
           {orderType === "wallet_topup" && (
             <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>
-              <label style={{ fontSize: "var(--font-size-sm)", fontWeight: 600 }}>
+              <label htmlFor="checkout-topup" style={{ fontSize: "var(--font-size-sm)", fontWeight: 600 }}>
                 مبلغ شارژ (تومان):
               </label>
               <Input
+                id="checkout-topup"
                 type="number"
                 min={10000}
-                step={50000}
-                value={topupAmount}
-                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setTopupAmount(Math.max(10000, parseInt(e.target.value || "0", 10)))}
+                step={1}
+                disabled={paying}
+                aria-invalid={!payableAmountToman}
+                aria-describedby="topup-help"
+                value={topupInput}
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setTopupInput(e.target.value)}
                 style={{
                   padding: "var(--space-3)",
                   borderRadius: "var(--radius-card)",
@@ -209,6 +230,7 @@ function CheckoutContent() {
                   textAlign: "end",
                 }}
               />
+              <span id="topup-help">حداقل ۱۰٬۰۰۰ تومان، بدون اعشار</span>
               <div style={{ display: "flex", gap: "var(--space-2)", flexWrap: "wrap" }}>
                 {[100000, 200000, 500000, 1000000].map((preset) => (
                   <Button
@@ -216,7 +238,8 @@ function CheckoutContent() {
                     type="button"
                     variant={topupAmount === preset ? "primary" : "secondary"}
                     size="sm"
-                    onClick={() => setTopupAmount(preset)}
+                    disabled={paying}
+                    onClick={() => setTopupInput(String(preset))}
                   >
                     {preset.toLocaleString("fa-IR")} تومان
                   </Button>
@@ -284,7 +307,7 @@ function CheckoutContent() {
                   type="radio"
                   name="gateway"
                   value="wallet"
-                  disabled={!hasSufficientWallet}
+                  disabled={paying || !hasSufficientWallet}
                   checked={selectedGateway === "wallet"}
                   onChange={() => setSelectedGateway("wallet")}
                   className={styles.methodRadio}
@@ -321,6 +344,7 @@ function CheckoutContent() {
                 type="radio"
                 name="gateway"
                 value="zarinpal"
+                disabled={paying}
                 checked={selectedGateway === "zarinpal"}
                 onChange={() => setSelectedGateway("zarinpal")}
                 className={styles.methodRadio}
@@ -337,7 +361,7 @@ function CheckoutContent() {
             </label>
           </div>
 
-          <Button type="button" variant="primary" loading={paying} onClick={handlePay} disabled={paying || payableAmountToman <= 0 || (orderType === "subscription_plan" && !plan)} className={styles.payButton}>
+          <Button type="button" variant="primary" loading={paying} onClick={handlePay} disabled={paying || !Number.isSafeInteger(payableAmountToman) || payableAmountToman <= 0 || (selectedGateway === "wallet" && !hasSufficientWallet) || !canCheckout} className={styles.payButton}>
             {paying ? (
               <span>در حال اتصال به درگاه...</span>
             ) : selectedGateway === "wallet" ? (

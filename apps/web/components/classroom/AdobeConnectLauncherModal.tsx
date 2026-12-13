@@ -7,7 +7,6 @@ import {
   buildAdobeConnectLinks,
   normalizeDayName,
   getTodayPersianDay,
-  PERSIAN_DAYS,
   type ClassScheduleInfo,
   type ScheduleAccessStatus,
   type DayOfWeek,
@@ -30,7 +29,11 @@ export interface AdobeConnectLauncherModalProps {
   onMeetingUrlUpdated?: (newUrl: string) => void;
 }
 
-export function AdobeConnectLauncherModal({
+export function AdobeConnectLauncherModal(props: AdobeConnectLauncherModalProps) {
+  return props.isOpen ? <OpenLauncher key={JSON.stringify([props.classId, props.meetingUrl])} {...props} /> : null;
+}
+
+function OpenLauncher({
   isOpen,
   onClose,
   classId,
@@ -56,15 +59,6 @@ export function AdobeConnectLauncherModal({
   const [saveFeedback, setSaveFeedback] = useState<{ type: "success" | "error"; message: string } | null>(null);
   const [copiedManual, setCopiedManual] = useState(false);
 
-  useEffect(() => {
-    if (meetingUrl) {
-      setCurrentMeetingUrl(meetingUrl);
-      if (!meetingUrl.includes("live.endoora.com") && !meetingUrl.startsWith("/classroom/")) {
-        setUrlInputValue(meetingUrl);
-      }
-    }
-  }, [meetingUrl]);
-
   const scheduleInfo: ClassScheduleInfo = {
     scheduleDays,
     startTime: scheduleTimeStart,
@@ -74,25 +68,16 @@ export function AdobeConnectLauncherModal({
     adobeConnectAppUrl,
   };
 
-  const [accessStatus, setAccessStatus] = useState<ScheduleAccessStatus>(() =>
-    checkClassroomAccess(scheduleInfo)
-  );
+  const [now, setNow] = useState(() => new Date());
+  const accessStatus: ScheduleAccessStatus = checkClassroomAccess(scheduleInfo, now);
 
   const [promptNotice, setPromptNotice] = useState<string | null>(null);
   const [teacherPreviewActive, setTeacherPreviewActive] = useState(false);
 
-  // Recalculate access status every 15 seconds while open
   useEffect(() => {
-    if (!isOpen) return;
-
-    const updateStatus = () => {
-      setAccessStatus(checkClassroomAccess(scheduleInfo));
-    };
-
-    updateStatus();
-    const interval = setInterval(updateStatus, 15000);
+    const interval = setInterval(() => setNow(new Date()), 15000);
     return () => clearInterval(interval);
-  }, [isOpen, scheduleDays, scheduleTimeStart, scheduleTimeEnd, currentMeetingUrl]);
+  }, []);
 
   // Handle ESC key to close
   useEffect(() => {

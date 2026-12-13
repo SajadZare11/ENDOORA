@@ -7,6 +7,8 @@ from support.views import (
     SupportTicketDetailView,
     SupportTicketMessageCreateView,
     SupportTicketEscalateView,
+    TicketQueueView,
+    TicketActionView,
 )
 
 app_name = "support"
@@ -18,6 +20,8 @@ urlpatterns = [
     path("faq/<uuid:pk>/helpful/", FAQHelpfulVoteView.as_view(), name="faq_helpful_vote"),
 
     # Support Ticket Endpoints
+    path("queue/", TicketQueueView.as_view(), name="ticket_queue"),
+    path("queue/<uuid:pk>/", TicketActionView.as_view(), name="ticket_action"),
     path("tickets/", SupportTicketListCreateView.as_view(), name="ticket_list_create"),
     path("tickets/<uuid:pk>/", SupportTicketDetailView.as_view(), name="ticket_detail"),
     path("tickets/<uuid:pk>/messages/", SupportTicketMessageCreateView.as_view(), name="ticket_message_create"),

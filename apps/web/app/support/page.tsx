@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { endooraApi, EndooraApiError, apiErrorMessages } from "@/lib/endoora-api";
 import { PublicShell } from "@/components/marketing/PublicShell";
 
-interface Ticket {id: string; title: string; status_display: string}
+interface Ticket {id: string; status: string; title: string; status_display: string}
 interface Detail extends Ticket {description: string; escalated_to_human: boolean; messages: {id:string; sender_name:string; body:string}[]}
 interface Faq {id: string; title: string; items: {id:string; question:string; answer:string}[]}
 const categories = {payments:"پرداخت و امور مالی", account:"حساب کاربری", security:"امنیت و دسترسی", courses:"دوره‌ها", technical:"مشکل فنی", community:"جامعه", other:"سایر"};
@@ -36,7 +36,9 @@ export default function SupportPage() {
     void act(async () => {
       if(reply && detail) {
         await endooraApi(base+detail.id+"/messages/", {method:"POST", json});
-        setDetail(await endooraApi<Detail>(base+detail.id+"/"));
+        const updated = await endooraApi<Detail>(base+detail.id+"/");
+        setDetail(updated);
+        setTickets(rows => rows.map(t => t.id === updated.id ? updated : t));
       } else {
         const created = await endooraApi<Detail>(base, {method:"POST", json});
         setTickets(prev => [created,...prev]); setDetail(created); setStatus("درخواست ثبت شد.");
@@ -51,9 +53,11 @@ export default function SupportPage() {
       <label>موضوع<input name="title" maxLength={255} required/></label><label>دسته‌بندی<select name="category">{Object.entries(categories).map(([v,s]) => <option key={v} value={v}>{s}</option>)}</select></label>
       <label>شرح درخواست<textarea required name="description" rows={4}/></label><button disabled={busy}>ثبت درخواست</button></form></section>
       <section><h2>درخواست‌ها</h2>{tickets.length ? tickets.map(t => <button key={t.id} disabled={busy} onClick={() => act(async () => setDetail(await endooraApi<Detail>(base+t.id+"/")))}>{t.title} · {t.status_display}</button>) : <p>درخواستی ثبت نشده است.</p>}</section>
-      {detail && <article><h2>{detail.title}</h2><p>شناسه پیگیری <bdi>{detail.id}</bdi></p><p>{detail.description}</p>
+      {detail && <article key={detail.id}><h2>{detail.title}</h2><p>شناسه پیگیری <bdi>{detail.id}</bdi></p><p>{detail.status_display}</p>{!detail.messages.length && <p>{detail.description}</p>}
         {detail.messages.map(m => <p key={m.id}><strong>{m.sender_name}</strong> {m.body}</p>)}
-        <form onSubmit={e => submit(e,true)}><label>پاسخ<textarea required name="body"/></label><button disabled={busy}>ارسال پاسخ</button></form>
-        {detail.escalated_to_human ? <p>برای بررسی کارشناس ارجاع شد.</p> : <button disabled={busy} onClick={() => act(async () => {const result = await endooraApi<Detail>(base+detail.id+"/escalate/",{method:"POST",json:{reason:"درخواست بررسی کارشناس"}}); setDetail(result); setTickets(prev => prev.map(t => t.id === result.id ? result : t));})}>ارجاع به کارشناس</button>}</article>}</>}
+        {["closed", "resolved"].includes(detail.status) ? <p>برای پیگیری بیشتر درخواست تازه‌ای ثبت کنید.</p> : <>
+          <form onSubmit={e => submit(e,true)}><label>پاسخ<textarea required maxLength={10000} name="body"/></label><button disabled={busy}>ارسال پاسخ</button></form>
+          {detail.escalated_to_human ? <p>برای بررسی کارشناس ارجاع شد.</p> : <button disabled={busy} onClick={() => act(async () => {const result = await endooraApi<Detail>(base+detail.id+"/escalate/",{method:"POST",json:{reason:"درخواست بررسی کارشناس"}}); setDetail(result); setTickets(prev => prev.map(t => t.id === result.id ? result : t));})}>ارجاع به کارشناس</button>}
+        </>}</article>}</>}
     <p role="status">{status}</p></div></PublicShell>;
 }

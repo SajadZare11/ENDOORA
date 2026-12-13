@@ -378,10 +378,10 @@ export interface ProgressReportCardData {
   learner_email: string;
   term: string;
   cefr_level: string;
-  overall_score: number;
-  attendance_rate: number;
-  homework_rate: number;
-  participation_score: number;
+  overall_score: number | null;
+  attendance_rate: number | null;
+  homework_rate: number | null;
+  participation_score: number | null;
   cefr_skills: Record<string, { score: number; confidence?: number; level?: string }>;
   strengths: string[];
   growth_areas: string[];

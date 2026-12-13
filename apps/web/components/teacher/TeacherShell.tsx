@@ -2,7 +2,8 @@
 
 import { EndooraWordmark, Button } from "@endoora/ui";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { clearActiveUser } from "../../lib/client-storage";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { PublicHeader } from "../marketing/PublicHeader";
 
@@ -321,6 +322,8 @@ function isActive(pathname: string, href: string): boolean {
 }
 
 export function TeacherShell({ children }: { children: ReactNode }) {
+  const router = useRouter();
+  const [logoutError, setLogoutError] = useState(false);
   const pathname = usePathname();
   const [data, setData] = useState<TeacherHome | null>(null);
   const [locale, setLocale] = useState<TeacherLocale>("fa");
@@ -339,15 +342,17 @@ export function TeacherShell({ children }: { children: ReactNode }) {
   async function handleLogout() {
     if (loggingOut) return;
     setLoggingOut(true);
+    setLogoutError(false);
     try {
       await endooraApi<null>("/auth/logout/", {
         method: "POST",
         json: {},
       });
+      clearActiveUser();
+      router.replace("/auth/login");
     } catch {
-      // Proceed with redirect regardless of network status
-    } finally {
-      window.location.href = "/auth/login";
+      setLoggingOut(false);
+      setLogoutError(true);
     }
   }
 
@@ -679,6 +684,7 @@ export function TeacherShell({ children }: { children: ReactNode }) {
           </div>
         </header>
 
+        {logoutError && <div role="alert">{locale === "fa" ? "خروج تأیید نشد. دوباره تلاش کنید." : "Sign-out failed. Please retry."}</div>}
         {localeError ? (
           <div className="teacher-shell-message teacher-shell-message--error" role="alert">
             {t.localeError}

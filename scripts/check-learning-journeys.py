@@ -138,6 +138,16 @@ def placement(page, origin, locale):
 def classroom(browser, learner, origin, fixture, password):
     assignment = fixture["assignment"]
     booking = "/bookings/" + fixture["booking"]
+    flags = learner.request.get(origin + "/backend/api/marketplace/wallet/").json()
+    assert flags["booking_sales_open"] is False and flags["wallet_topups_open"] is False
+    learner.goto(origin + "/account?tab=wallet")
+    expect(learner.get_by_text("شارژ کیف پول فعلاً فعال نیست.")).to_be_visible(timeout=15000)
+    expect(learner.get_by_label("مبلغ شارژ به تومان")).to_have_count(0)
+    for query in ("wallet_topup&amount=50000", "booking_session&order_id=" + fixture["booking"]):
+        learner.goto(origin + "/checkout?order_type=" + query)
+        expect(learner.get_by_role("status").filter(has_text="فعلاً فعال نیست")).to_be_visible(timeout=15000)
+        expect(learner.get_by_role("button", name="انتقال به درگاه امن پرداخت")).to_be_disabled()
+    print("PASS production defaults close booking sales and wallet top-ups", flush=True)
     learner.goto(origin + "/bookings")
     expect(learner.locator(f'a[href="{booking}"]')).to_be_visible()
     learner.goto(origin + "/assignments")

@@ -668,25 +668,6 @@ export async function updateTeacherPreferences(
   return response.json();
 }
 
-export async function upgradeTeacherPlan(
-  planCode: "free" | "pro" | "premium",
-  gateway = "zarinpal"
-): Promise<{
-  success: boolean;
-  plan_code: string;
-  plan_expires_at: string | null;
-  transaction: { gateway: string; ref_id: string; status: string; verified_at: string };
-  message: string;
-}> {
-  const response = await endooraWithCsrf("/api/teachers/account/upgrade/", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ plan_code: planCode, gateway }),
-  });
-  if (!response.ok) throw new Error("Failed to upgrade teacher plan.");
-  return response.json();
-}
-
 // ==========================================
 // Teacher Classroom Curriculum & Student Operations
 // ==========================================
@@ -849,7 +830,7 @@ export async function recordStudentLessonMastery(
   classId: string,
   studentId: string,
   payload: RecordMasteryPayload
-): Promise<{ message: string; recorded_mastery: any; portfolio: StudentAcademicPortfolio }> {
+): Promise<{ message: string; recorded_mastery: unknown; portfolio: StudentAcademicPortfolio }> {
   const response = await endooraWithCsrf(`/api/teachers/classes/${classId}/students/${studentId}/mastery/`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -866,7 +847,7 @@ export async function sendStudent10QuestionHomework(
   classId: string,
   studentId: string,
   payload: SendHomeworkPayload
-): Promise<{ message: string; assignment: any }> {
+): Promise<{ message: string; assignment: { id: string; title: string; total_points: number } }> {
   const response = await endooraWithCsrf(`/api/teachers/classes/${classId}/students/${studentId}/send-homework/`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },

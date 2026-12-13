@@ -227,9 +227,9 @@ export const MOCK_RUNBOOKS: RunbookDefinition[] = [
     steps_json: [
       {
         step: 1,
-        title: "فعال‌سازی حالت نگهداری و قطع نوشتن‌های جدید",
-        command: "python manage.py set_maintenance_mode --readonly",
-        verification: "بررسی بازگشت خطای ۵۰۳ دوستانه یا هدایت به حالت آفلاین",
+        title: "در صورت دسترسی به پایگاه داده، ثبت‌نام و سفارش جدید را موقتاً متوقف کنید",
+        command: "python manage.py set_maintenance_mode on --reason database-incident",
+        verification: "ثبت‌نام جدید باید پاسخ ۵۰۳ بدهد. برای انتقال پایگاه داده، توقف همه نوشتن‌ها باید جداگانه بررسی شود.",
       },
       {
         step: 2,

@@ -35,18 +35,20 @@ if os.getenv("ENDOORA_OTP_PROVIDER", "kavenegar").strip().lower() == "mock" or E
     raise ImproperlyConfigured("Select a real OTP provider in production.")
 
 ENDOORA_SUBSCRIPTION_SALES_OPEN = env_bool("ENDOORA_SUBSCRIPTION_SALES_OPEN", default=False)
+ENDOORA_BOOKING_SALES_OPEN = env_bool("ENDOORA_BOOKING_SALES_OPEN", default=False)
+ENDOORA_WALLET_TOPUPS_OPEN = env_bool("ENDOORA_WALLET_TOPUPS_OPEN", default=False)
 
 MIDDLEWARE = list(MIDDLEWARE)
 MIDDLEWARE.insert(MIDDLEWARE.index("django.middleware.security.SecurityMiddleware") + 1, "whitenoise.middleware.WhiteNoiseMiddleware")
 
 # Enable registration with approved legal versions published in public-site.ts.
 ENDOORA_REQUIRE_APPROVED_POLICIES = True
-ENDOORA_APPROVED_POLICY_VERSIONS = os.getenv(
-    "ENDOORA_APPROVED_POLICY_VERSIONS",
-    f"{ENDOORA_TERMS_VERSION},{ENDOORA_PRIVACY_VERSION}",
-)
+ENDOORA_APPROVED_POLICY_VERSIONS = os.getenv("ENDOORA_APPROVED_POLICY_VERSIONS", "")
 
-ENDOORA_COMMUNITY_CLOSED = env_bool("ENDOORA_COMMUNITY_CLOSED", default=False)
+# Missing, empty and unrecognized values keep publication paused.
+ENDOORA_COMMUNITY_CLOSED = os.getenv("ENDOORA_COMMUNITY_CLOSED", "").strip().lower() not in {
+    "0", "false", "no", "off",
+}
 
 from urllib.parse import urlsplit
 

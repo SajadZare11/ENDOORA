@@ -22,7 +22,10 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
+    const body = await req.json().catch(() => null);
+    if (typeof body?.isEnabled !== "boolean") {
+      return NextResponse.json({ success: false, error: "Invalid maintenance status." }, { status: 400 });
+    }
     if (!body.pin || typeof body.pin !== "string") {
       return NextResponse.json(
         { success: false, error: "تأیید پین امنیتی برای تغییر حالت تعمیرات الزامی است." },
@@ -37,7 +40,7 @@ export async function POST(req: NextRequest) {
         method: "POST",
         contentType: "application/json",
         body: JSON.stringify({
-          isEnabled: Boolean(body.isEnabled),
+          isEnabled: body.isEnabled,
           pin: body.pin,
         }),
       },

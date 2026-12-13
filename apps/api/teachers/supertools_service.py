@@ -4,6 +4,9 @@ import io
 import re
 import uuid
 from datetime import date, timedelta
+from html import escape
+
+from django.shortcuts import get_object_or_404
 from typing import Any
 
 from docx import Document
@@ -24,6 +27,7 @@ from teachers.models import (
     SpacedReviewItem,
     StudentDossier,
     TeacherClass,
+    TeacherLearnerLink,
     TeacherMaterial,
 )
 
@@ -580,55 +584,30 @@ def generate_progress_report_data(
     teacher_class: TeacherClass,
     learner_id: str,
     teacher_comment: str = "",
-    term: str = "Term 2 - Spring 2026",
+    term: str = "",
 ) -> dict[str, Any]:
-    """Compiles complete progress report card data from student dossier and class context."""
-    dossier, _ = StudentDossier.objects.get_or_create(
-        teacher_class=teacher_class,
-        learner_id=learner_id,
-        defaults={
-            "teacher": teacher_class.teacher,
-            "cefr_skills": {
-                "speaking": {"score": 15.0, "confidence": 4, "level": teacher_class.level or "B1"},
-                "listening": {"score": 16.5, "confidence": 4, "level": teacher_class.level or "B1"},
-                "reading": {"score": 15.5, "confidence": 4, "level": teacher_class.level or "B1"},
-                "writing": {"score": 14.0, "confidence": 3, "level": teacher_class.level or "B1"},
-                "grammar": {"score": 14.5, "confidence": 3, "level": teacher_class.level or "B1"},
-                "vocabulary": {"score": 16.0, "confidence": 4, "level": teacher_class.level or "B1"},
-                "pronunciation": {"score": 14.5, "confidence": 3, "level": teacher_class.level or "B1"},
-            },
-        },
+    """Only recorded observations count. Legacy dossiers can contain sample defaults."""
+    link = get_object_or_404(
+        TeacherLearnerLink.objects.select_related("learner"), teacher_class=teacher_class,
+        teacher=teacher_class.teacher, learner_id=learner_id, status="active",
     )
+    dossier = StudentDossier.objects.filter(
+        teacher_class=teacher_class, teacher=teacher_class.teacher, learner=link.learner,
+    ).first()
+    scores = {}
+    for entry in dossier.skill_scores_history if dossier else []:
+        observations = entry.get("scores") if isinstance(entry, dict) else None
+        if not isinstance(observations, dict):
+            continue
+        for skill, score in observations.items():
+            if skill not in ("speaking", "listening", "reading", "writing", "grammar", "vocabulary", "pronunciation"):
+                continue
+            if type(score) in (int, float) and 0 <= score <= 20:
+                scores[skill] = {"score": score}
 
-    learner_email = dossier.learner.email if dossier.learner else f"learner-{learner_id[:6]}@endoora.ir"
-    learner_name = dossier.learner.get_full_name() if dossier.learner and hasattr(dossier.learner, "get_full_name") else learner_email
-
-    scores = dossier.cefr_skills or {}
-    total_score = 0.0
-    count = 0
-    for v in scores.values():
-        if isinstance(v, dict) and "score" in v:
-            total_score += float(v["score"])
-            count += 1
-    avg_score = round(total_score / max(1, count), 1) if count > 0 else 15.0
-
-    strengths = [
-        "Consistent and enthusiastic engagement in collaborative classroom activities",
-        "Demonstrates high gist detection and inference in listening comprehension",
-        "Expanding active lexical repertoire in thematic and communicative contexts",
-    ]
-    growth_areas = [
-        "Refining tense stability in past narrative structures (Past Simple vs. Past Perfect)",
-        "Expanding prepositional collocations in spontaneous spoken production",
-    ]
-
-    comment = teacher_comment or (
-        "The learner has demonstrated significant communicative growth throughout this term, particularly in "
-        "receptive comprehension and lexical fluency. Future focus should center on grammatical precision during "
-        "spontaneous discussion."
-    )
-
-    cefr_lvl = dossier.calculate_cefr_overall() or teacher_class.level or "B1"
+    avg_score = round(sum(v["score"] for v in scores.values()) / len(scores), 1) if scores else None
+    learner_email = link.learner.email
+    learner_name = link.learner.get_full_name() if hasattr(link.learner, "get_full_name") else learner_email
 
     return {
         "class_id": str(teacher_class.id),
@@ -636,16 +615,16 @@ def generate_progress_report_data(
         "learner_id": str(learner_id),
         "learner_name": learner_name or learner_email,
         "learner_email": learner_email,
-        "term": term,
-        "cefr_level": cefr_lvl,
+        "term": term or teacher_class.title,
+        "cefr_level": teacher_class.level,
         "overall_score": avg_score,
-        "attendance_rate": 96.0,
-        "homework_rate": 92.0,
-        "participation_score": 4,
+        "attendance_rate": None,
+        "homework_rate": None,
+        "participation_score": None,
         "cefr_skills": scores,
-        "strengths": strengths,
-        "growth_areas": growth_areas,
-        "teacher_comment": comment,
+        "strengths": [k.title() for k, v in scores.items() if v["score"] >= 10],
+        "growth_areas": [k.title() for k, v in scores.items() if v["score"] < 10],
+        "teacher_comment": teacher_comment,
         "issue_date": date.today().strftime("%B %d, %Y"),
     }
 
@@ -666,7 +645,7 @@ def dispatch_report_card_to_learner(
         "type": "formal",
         "subtype": "report_card",
         "title": f"Endoora Official Progress Report Card ({report_data.get('term', 'Term 2')})",
-        "score": report_data.get("overall_score", 15.0),
+        "score": report_data["overall_score"],
         "max_score": 20.0,
         "notes": report_data.get("teacher_comment", ""),
         "date": date.today().isoformat(),
@@ -679,15 +658,14 @@ def dispatch_report_card_to_learner(
     prog_record = {
         "timestamp": date.today().isoformat(),
         "milestone": f"Report Card Issued: {report_data.get('term', 'Term 2')}",
-        "overall_cefr": dossier.calculate_cefr_overall(),
-        "average_score": report_data.get("overall_score", 15.0),
+        "class_level": teacher_class.level,
+        "average_score": report_data["overall_score"],
     }
     if not isinstance(dossier.skill_scores_history, list):
         dossier.skill_scores_history = []
     dossier.skill_scores_history.append(prog_record)
 
-    dossier.calculate_cefr_overall()
-    dossier.save()
+    dossier.save(update_fields=["assessment_milestones", "skill_scores_history", "updated_at"])
 
     return {
         "success": True,
@@ -713,22 +691,18 @@ def generate_report_card_docx(report_data: dict[str, Any]) -> bytes:
     r.font.color.rgb = RGBColor(0x1E, 0x3A, 0x8A)
 
     doc.add_paragraph(
-        f"Accredited English Language Proficiency Record  |  CEFR Standards Framework\n"
+        f"Teacher assessment record\n"
         f"Issue Date: {report_data.get('issue_date', date.today().strftime('%B %d, %Y'))}"
     ).runs[0].font.size = Pt(10)
 
     # Student metadata table
-    meta_table = doc.add_table(rows=2, cols=4)
+    meta_table = doc.add_table(rows=1, cols=4)
     meta_table.alignment = WD_TABLE_ALIGNMENT.CENTER
     meta_items = [
         ("Student Name / ID", report_data.get("learner_name", "Student")),
         ("Enrolled Class", report_data.get("class_title", "General English")),
         ("Academic Term", report_data.get("term", "Term 2")),
-        ("Overall CEFR Grade", f"CEFR {report_data.get('cefr_level', 'B1')} ({report_data.get('overall_score', 15.0)}/20)"),
-        ("Attendance Rate", f"{report_data.get('attendance_rate', 96)}% (Excellent)"),
-        ("Homework Completion", f"{report_data.get('homework_rate', 92)}%"),
-        ("Class Participation", f"{report_data.get('participation_score', 4)} / 5"),
-        ("Status", "Verified & Dispatched"),
+        ("Mean recorded score", f"{report_data['overall_score']}/20"),
     ]
     for idx, (lbl, val) in enumerate(meta_items):
         r_idx, c_idx = idx // 4, idx % 4
@@ -744,7 +718,7 @@ def generate_report_card_docx(report_data: dict[str, Any]) -> bytes:
     doc.add_paragraph()
 
     # 7-Skill CEFR Calibration Matrix
-    h = doc.add_heading("7-Skill CEFR Proficiency Calibration Matrix", level=2)
+    h = doc.add_heading("Recorded skill scores", level=2)
     h.runs[0].font.color.rgb = RGBColor(0x1E, 0x3A, 0x8A)
 
     skills_table = doc.add_table(rows=1, cols=4)
@@ -752,7 +726,7 @@ def generate_report_card_docx(report_data: dict[str, Any]) -> bytes:
     hdr = skills_table.rows[0].cells
     hdr[0].text = "Language Competency Skill"
     hdr[1].text = "Score (/20)"
-    hdr[2].text = "Calibrated Level"
+    hdr[2].text = "Class level"
     hdr[3].text = "Proficiency Band"
     for c in hdr:
         c.paragraphs[0].runs[0].bold = True
@@ -761,10 +735,10 @@ def generate_report_card_docx(report_data: dict[str, Any]) -> bytes:
     for sk, d in skills.items():
         row = skills_table.add_row().cells
         row[0].text = sk.capitalize()
-        score = d.get("score", 15.0) if isinstance(d, dict) else 15.0
-        lvl = d.get("level", report_data.get("cefr_level", "B1")) if isinstance(d, dict) else "B1"
+        score = d["score"]
+        lvl = report_data["cefr_level"] or "—"
         row[1].text = f"{score} / 20"
-        row[2].text = f"CEFR {lvl}"
+        row[2].text = str(lvl)
         row[3].text = "Mastery" if score >= 17 else "Competent" if score >= 13 else "Developing"
 
     doc.add_paragraph()
@@ -851,7 +825,7 @@ def generate_report_card_pdf(report_data: dict[str, Any]) -> bytes:
     story = [
         Paragraph("ENDOORA ACADEMY · OFFICIAL PROGRESS REPORT", title_style),
         Paragraph(
-            f"Bilingual English Language Competency & Longitudinal Progression Record · CEFR Benchmark<br/>"
+            "Teacher assessment record<br/>"
             f"Issued: {report_data.get('issue_date', date.today().strftime('%B %d, %Y'))}",
             subtitle_style,
         ),
@@ -862,21 +836,15 @@ def generate_report_card_pdf(report_data: dict[str, Any]) -> bytes:
     meta_data = [
         [
             Paragraph("<b>Student Name / ID:</b>", body_style),
-            Paragraph(report_data.get("learner_name", "Student"), body_style),
+            Paragraph(escape(report_data["learner_name"]), body_style),
             Paragraph("<b>Academic Term:</b>", body_style),
-            Paragraph(report_data.get("term", "Term 2"), body_style),
+            Paragraph(escape(report_data["term"]), body_style),
         ],
         [
             Paragraph("<b>Class Cohort:</b>", body_style),
-            Paragraph(report_data.get("class_title", "General English"), body_style),
-            Paragraph("<b>Overall CEFR:</b>", body_style),
-            Paragraph(f"<b>CEFR {report_data.get('cefr_level', 'B1')} ({report_data.get('overall_score', 15.0)}/20)</b>", body_style),
-        ],
-        [
-            Paragraph("<b>Attendance:</b>", body_style),
-            Paragraph(f"{report_data.get('attendance_rate', 96)}% (Excellent)", body_style),
-            Paragraph("<b>Homework Rate:</b>", body_style),
-            Paragraph(f"{report_data.get('homework_rate', 92)}%", body_style),
+            Paragraph(escape(report_data["class_title"]), body_style),
+            Paragraph("<b>Mean recorded score</b>", body_style),
+            Paragraph(f"<b>{report_data['overall_score']}/20</b>", body_style),
         ],
     ]
     meta_table = Table(meta_data, colWidths=[110, 150, 110, 150])
@@ -895,22 +863,22 @@ def generate_report_card_pdf(report_data: dict[str, Any]) -> bytes:
     story.append(Spacer(1, 12))
 
     # 7-Skill CEFR Calibration
-    story.append(Paragraph("7-Skill CEFR Proficiency Calibration Matrix", section_style))
+    story.append(Paragraph("Recorded skill scores", section_style))
 
     skill_rows = [[
         Paragraph("<b>Skill Competency</b>", body_style),
         Paragraph("<b>Score / 20</b>", body_style),
-        Paragraph("<b>CEFR Band</b>", body_style),
+        Paragraph("<b>Class level</b>", body_style),
         Paragraph("<b>Performance Status</b>", body_style),
     ]]
     for sk, d in report_data.get("cefr_skills", {}).items():
-        score = d.get("score", 15.0) if isinstance(d, dict) else 15.0
-        lvl = d.get("level", report_data.get("cefr_level", "B1")) if isinstance(d, dict) else "B1"
+        score = d["score"]
+        lvl = escape(report_data["cefr_level"] or "—")
         status_str = "Mastery" if score >= 17 else "Competent" if score >= 13 else "Developing"
         skill_rows.append([
             Paragraph(sk.capitalize(), body_style),
             Paragraph(f"<b>{score}</b> / 20", body_style),
-            Paragraph(f"CEFR {lvl}", body_style),
+            Paragraph(lvl, body_style),
             Paragraph(status_str, body_style),
         ])
 
@@ -942,7 +910,7 @@ def generate_report_card_pdf(report_data: dict[str, Any]) -> bytes:
 
     # Teacher's Formal Commendation
     story.append(Paragraph("Teacher's Formal Commendation & Academic Advice", section_style))
-    story.append(Paragraph(f"<i>\"{report_data.get('teacher_comment', '')}\"</i>", body_style))
+    story.append(Paragraph(f"<i>{escape(report_data['teacher_comment'])}</i>", body_style))
 
     story.append(Spacer(1, 18))
     story.append(Paragraph("<b>Instructor Signature:</b> _______________________ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <b>Official Date:</b> ______________", body_style))

@@ -565,6 +565,31 @@ def create_livekit_token(
 # Automatic Attendance Tracking (>= 70% Presence)
 # ==============================================================================
 
+def _session_minutes(session_id: str) -> int:
+    from teachers.models import ClassSession, TeacherClass
+
+    scheduled = ClassSession.objects.filter(pk=session_id).values_list("duration_minutes", flat=True).first()
+    if scheduled:
+        return scheduled
+    default = TeacherClass.objects.filter(pk=session_id).values_list("default_duration", flat=True).first()
+    # Cohorts without a stored duration retain the existing one-hour convention.
+    return default or 60
+
+
+def _calculate_attendance(record: AttendanceRecord, minutes: int) -> None:
+    percent = min(Decimal(100), Decimal(record.total_connected_seconds) * 100 / (minutes * 60))
+    record.attendance_percentage = round(percent, 2)
+    if not record.teacher_override:
+        if percent >= 70:
+            record.status = AttendanceStatus.PRESENT
+        elif percent >= 30:
+            record.status = AttendanceStatus.TARDY
+        else:
+            record.status = AttendanceStatus.ABSENT
+        record.is_auto_verified = True
+
+
+@transaction.atomic
 def record_livekit_attendance_event(
     session_id: str,
     user_identity: str,
@@ -585,7 +610,7 @@ def record_livekit_attendance_event(
             logger.warning(f"Could not find user for identity: {user_identity}")
             return None
 
-    record, _ = AttendanceRecord.objects.get_or_create(
+    record, _ = AttendanceRecord.objects.select_for_update().get_or_create(
         session_id=str(session_id),
         student=user,
         defaults={
@@ -597,21 +622,27 @@ def record_livekit_attendance_event(
 
     now = event_time or timezone.now()
     if event_type == "participant_joined":
-        if not record.first_joined_at:
+        if not record.first_joined_at or now < record.first_joined_at:
             record.first_joined_at = now
-        record.save(update_fields=["first_joined_at"])
+            record.save(update_fields=["first_joined_at"])
     elif event_type == "participant_left":
-        record.last_left_at = now
-        if duration_seconds > 0:
-            record.total_connected_seconds += duration_seconds
-        record.save(update_fields=["last_left_at", "total_connected_seconds"])
+        from datetime import timedelta
+
+        joined = now - timedelta(seconds=duration_seconds)
+        record.first_joined_at = min(record.first_joined_at or joined, joined)
+        record.last_left_at = max(record.last_left_at or now, now)
+        record.total_connected_seconds += duration_seconds
+        # A delayed leave may arrive after the room has already closed.
+        _calculate_attendance(record, _session_minutes(session_id))
+        record.save()
 
     return record
 
 
+@transaction.atomic
 def finalize_session_attendance(
     session_id: str,
-    session_duration_minutes: int = 60,
+    session_duration_minutes: int | None = None,
 ) -> list[dict[str, Any]]:
     """
     Evaluates in-class presence against the 70% threshold.
@@ -619,40 +650,12 @@ def finalize_session_attendance(
     If 30% <= presence < 70%: Status = TARDY (حضور ناقص / تاخیر)
     Else: Status = ABSENT (غایب)
     """
-    total_session_seconds = max(1, session_duration_minutes * 60)
-    records = AttendanceRecord.objects.filter(session_id=str(session_id))
-    results = []
-
-    for rec in records:
-        if not rec.teacher_override:
-            pct = Decimal(min(100.0, (rec.total_connected_seconds / total_session_seconds) * 100.0))
-            rec.attendance_percentage = round(pct, 2)
-            if pct >= Decimal("70.0"):
-                rec.status = AttendanceStatus.PRESENT
-            elif pct >= Decimal("30.0"):
-                rec.status = AttendanceStatus.TARDY
-            else:
-                rec.status = AttendanceStatus.ABSENT
-            rec.is_auto_verified = True
-            rec.save()
-
-        results.append({
-            "id": str(rec.id),
-            "student_id": str(rec.student_id),
-            "student_name": getattr(rec.student, "get_full_name", lambda: "")() or rec.student.email,
-            "student_email": rec.student.email,
-            "total_connected_seconds": rec.total_connected_seconds,
-            "total_connected_minutes": round(rec.total_connected_seconds / 60, 1),
-            "attendance_percentage": float(rec.attendance_percentage),
-            "status": rec.status,
-            "status_display": rec.get_status_display(),
-            "teacher_override": rec.teacher_override,
-            "teacher_override_reason": rec.teacher_override_reason,
-            "first_joined_at": rec.first_joined_at.isoformat() if rec.first_joined_at else None,
-            "last_left_at": rec.last_left_at.isoformat() if rec.last_left_at else None,
-        })
-
-    return results
+    minutes = session_duration_minutes or _session_minutes(session_id)
+    records = AttendanceRecord.objects.select_for_update().filter(session_id=str(session_id)).order_by("pk")
+    for record in records:
+        _calculate_attendance(record, minutes)
+        record.save(update_fields=["attendance_percentage", "status", "is_auto_verified", "updated_at"])
+    return get_session_attendance_summary(session_id)
 
 
 def teacher_override_attendance(
@@ -666,7 +669,8 @@ def teacher_override_attendance(
     record.status = new_status
     record.teacher_override = True
     record.teacher_override_reason = reason
-    record.save(update_fields=["status", "teacher_override", "teacher_override_reason", "updated_at"])
+    record.is_auto_verified = False
+    record.save(update_fields=["status", "teacher_override", "teacher_override_reason", "is_auto_verified", "updated_at"])
     return record
 
 
@@ -802,6 +806,44 @@ def publish_quiz_results(quiz_id: str) -> LiveClassQuiz:
 # ==============================================================================
 # Whiteboard PDF Export
 # ==============================================================================
+
+def build_whiteboard_pdf(slides):
+    """Render ordered browser snapshots into a private handout."""
+    from io import BytesIO
+    from uuid import uuid4
+
+    from django.core.files.base import ContentFile
+    from PIL import Image, UnidentifiedImageError
+    from reportlab.lib.utils import ImageReader
+    from reportlab.pdfgen.canvas import Canvas
+    from rest_framework.exceptions import ValidationError
+
+    limit = 10 * 1024 * 1024
+    if not slides or len(slides) > 50 or sum(slide.size for slide in slides) > limit:
+        raise ValidationError({"slides": "Supply 1 to 50 slides up to 10 MB in total."})
+    output = BytesIO()
+    document = Canvas(output)
+    pixels = 0
+    for slide in slides:
+        try:
+            with Image.open(slide, formats=["JPEG"]) as image:
+                width, height = image.size
+                pixels += width * height
+                if width * height > 9000000 or pixels > 64000000:
+                    raise ValidationError({"slides": "Reduce the image resolution or number of slides."})
+                image.load()
+                scale = min(1, 1000 / max(width, height))
+                size = (width * scale, height * scale)
+                document.setPageSize(size)
+                document.drawImage(ImageReader(image), 0, 0, *size)
+                document.showPage()
+        except (UnidentifiedImageError, OSError, ValueError, Image.DecompressionBombError):
+            raise ValidationError({"slides": "A slide is not a valid JPEG image."})
+    document.save()
+    if output.tell() > limit:
+        raise ValidationError({"slides": "The handout exceeds 10 MB."})
+    return ContentFile(output.getvalue(), name=f"handout-{uuid4().hex}.pdf")
+
 
 def save_whiteboard_export(
     session_id: str,

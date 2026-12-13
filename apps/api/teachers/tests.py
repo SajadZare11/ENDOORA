@@ -1712,6 +1712,66 @@ class TeacherOSTests(TestCase):
         )
         self.client.force_login(self.teacher)
 
+    def test_teacher_score_validation_rejects_missing_or_impossible_results(self):
+        base = f"/api/teachers/classes/{self.teacher_class.pk}/learners/{self.learner.pk}/"
+        result = self.client.post(base + "dossier/assessments/",
+                                  {"title": "Quiz", "score": 12, "max_score": 10}, format="json")
+        self.assertEqual(result.status_code, 400)
+        payload = {"class_id": str(self.teacher_class.pk), "learner_id": str(self.learner.pk)}
+        for analysis in (
+            {}, {"band": 10}, {"band": "unknown"}, {"band": "NaN"},
+            {"band": True}, {"band": "-0.5"}, {"band": "5.5", "corrections": [None]},
+        ):
+            result = self.client.post("/api/teachers/assessment/approve/",
+                                      {**payload, "analysis": analysis}, format="json")
+            self.assertEqual(result.status_code, 400)
+        result = self.client.post("/api/teachers/assessment/approve/",
+                                  {**payload, "analysis": {"band": 0}}, format="json")
+        self.assertEqual(result.status_code, 200)
+        self.assertEqual(self.client.get(base + "report-card/").data["overall_score"], 0)
+
+    def test_report_requires_active_link_and_recorded_scores(self):
+        from teachers.models import StudentDossier
+
+        base = f"/api/teachers/classes/{self.teacher_class.pk}/learners/{self.learner.pk}/"
+        url = base + "report-card/"
+        self.assertIsNone(self.client.get(url).data["overall_score"])
+        self.assertFalse(StudentDossier.objects.filter(teacher_class=self.teacher_class).exists())
+        self.client.get(base + "dossier/")
+        StudentDossier.objects.filter(teacher_class=self.teacher_class).update(
+            cefr_skills={"reading": {"score": 16}}, strengths=["sample"])
+        self.assertFalse(self.client.get(url).data["cefr_skills"])
+        for action in ("dispatch/", "export/docx/", "export/pdf/"):
+            self.assertEqual(self.client.post(url + action, {"overall_score": 16}, format="json").status_code, 400)
+        self.link.status = "terminated"
+        self.link.save()
+        self.assertEqual(self.client.get(url).status_code, 404)
+        for action in ("dispatch/", "export/docx/", "export/pdf/"):
+            self.assertEqual(self.client.post(url + action, {}, format="json").status_code, 404)
+
+    def test_report_keeps_zero_and_checks_changed_scores(self):
+        from io import BytesIO
+        from docx import Document
+
+        base = f"/api/teachers/classes/{self.teacher_class.pk}/learners/{self.learner.pk}/"
+        url = base + "report-card/"
+        score = base + "dossier/score-skills/"
+        self.assertEqual(self.client.post(score, {}, format="json").status_code, 400)
+        self.assertEqual(self.client.post(score, {"reading": 0, "notes": "No correct answers."},
+                                          format="json").status_code, 200)
+        data = self.client.get(url).data
+        self.assertEqual(data["overall_score"], 0)
+        self.assertIsNone(data["attendance_rate"])
+        self.assertEqual(set(data["cefr_skills"]), {"reading"})
+        result = self.client.post(url + "dispatch/", {"term": "Winter"}, format="json")
+        self.assertEqual(result.data["milestone"]["score"], 0)
+        export = self.client.post(url + "export/docx/", {"report_data": {"overall_score": 16}}, format="json")
+        doc = Document(BytesIO(export.content))
+        self.assertIn("0.0/20", doc.tables[0].cell(0, 3).text)
+        self.assertEqual(self.client.post(score, {"writing": 18}, format="json").status_code, 200)
+        self.assertEqual(self.client.get(url).data["overall_score"], 9)
+        self.assertEqual(self.client.post(url + "dispatch/", {"overall_score": 0}, format="json").status_code, 400)
+
     def test_create_and_list_material(self):
         # 1. Create a lesson plan material
         response = self.client.post(
@@ -1891,7 +1951,7 @@ class TeacherOSTests(TestCase):
             f"/api/teachers/classes/{self.teacher_class.id}/learners/{self.learner.id}/dossier/"
         )
         self.assertEqual(dossier_resp.status_code, 200)
-        self.assertIn("speaking", dossier_resp.data["cefr_skills"])
+        self.assertEqual(dossier_resp.data["cefr_skills"], {})
 
         # 2a. Score today's 7 skills with score < 10 but MISSING diagnostic note -> MUST FAIL (400)
         bad_score_resp = self.client.post(
@@ -2637,6 +2697,11 @@ class TeacherOSTests(TestCase):
         self.assertIn("wordprocessingml.document", pacing_docx_resp["Content-Type"])
 
         # 4. Official Progress Report Card: Data, Dispatch, Docx & PDF
+        scored = self.client.post(
+            f"/api/teachers/classes/{self.teacher_class.id}/learners/{self.learner.id}/dossier/score-skills/",
+            {"reading": 17, "writing": 16}, format="json",
+        )
+        self.assertEqual(scored.status_code, 200)
         report_data_resp = self.client.get(
             f"/api/teachers/classes/{self.teacher_class.id}/learners/{self.learner.id}/report-card/"
         )
@@ -2787,23 +2852,16 @@ class TeacherOSTests(TestCase):
         self.assertEqual(pref_resp.data["preferences"]["preferred_methodology"], "tbl")
         self.assertEqual(pref_resp.data["preferences"]["default_cefr"], "B2")
 
-        # Upgrade Plan to Premium
+        # This former demo endpoint must never issue a receipt or grant paid benefits.
         upgrade_resp = self.client.post(
             "/api/teachers/account/upgrade/",
             {"plan_code": "premium", "gateway": "zarinpal"},
             format="json",
         )
-        self.assertEqual(upgrade_resp.status_code, 200)
-        self.assertTrue(upgrade_resp.data["success"])
-        self.assertEqual(upgrade_resp.data["plan_code"], "premium")
-        self.assertIn("transaction", upgrade_resp.data)
-        self.assertTrue(upgrade_resp.data["transaction"]["ref_id"].startswith("ZP-"))
-
-        # Verify daily limit increased to 999
-        updated_metrics = self.client.get("/api/teachers/usage/")
-        self.assertEqual(updated_metrics.status_code, 200)
-        self.assertEqual(updated_metrics.data["daily_limit"], 999)
-        self.assertEqual(updated_metrics.data["plan_name"], "TeacherOS Premium")
+        self.assertEqual(upgrade_resp.status_code, 410)
+        self.assertNotIn("transaction", upgrade_resp.data)
+        after = self.client.get("/api/teachers/account/summary/").data
+        self.assertEqual(after["plan"], adata["plan"])
 
 
 

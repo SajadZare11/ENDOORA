@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { SidaStudentRecord, SidaGradebookState } from "../../lib/teacher-sida-gradebook";
+import { SidaGradebookState } from "../../lib/teacher-sida-gradebook";
 
 interface OfficialReportCardA4Props {
   gradebook: SidaGradebookState;

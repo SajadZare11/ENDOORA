@@ -367,7 +367,7 @@
 .roomContainer {
   max-width: 78rem;
   margin: 0 auto;
-  padding: 1.5rem 125rem 4rem;
+  padding: 1.5rem 1.25rem 4rem;
   direction: rtl;
   color: #0f172a;
 }

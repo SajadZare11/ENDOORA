@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useRef, useState, useEffect, useCallback } from 'react';
-import { endooraWithCsrf } from '@/lib/endoora-api';
+import React, { useRef, useState, useEffect, useImperativeHandle } from 'react';
+import { endooraApi } from '@/lib/endoora-api';
 import { KaTeXFormulaModal } from './KaTeXFormulaModal';
 
 export type WhiteboardTool =
@@ -37,18 +37,166 @@ export interface WhiteboardSlide {
   strokes: Stroke[];
 }
 
+type BoardEvent =
+  | { type: 'page_change' | 'clear_slide'; pageIndex: number }
+  | { type: 'whiteboard_stroke'; pageIndex: number; stroke: Stroke };
+
+function isBoardEvent(data: unknown): data is BoardEvent {
+  if (!data || typeof data !== 'object') return false;
+  const event = data as Partial<BoardEvent>;
+  if (typeof event.pageIndex !== 'number' || !Number.isInteger(event.pageIndex) ||
+      event.pageIndex < 0 || event.pageIndex >= 50) return false;
+  if (event.type === 'page_change' || event.type === 'clear_slide') return true;
+  if (event.type !== 'whiteboard_stroke' || !event.stroke) return false;
+  const { points, width, color, tool, text } = event.stroke;
+  return typeof color === 'string' && typeof tool === 'string' && Number.isFinite(width) &&
+    (text === undefined || typeof text === 'string') && Array.isArray(points) &&
+    points.every(p => p && Number.isFinite(p.x) && Number.isFinite(p.y));
+}
+
+const renderStrokes = (ctx: CanvasRenderingContext2D, strokes: Stroke[]) => {
+  strokes.forEach((s) => renderSingleStroke(ctx, s));
+};
+
+const renderSingleStroke = (ctx: CanvasRenderingContext2D, s: Stroke) => {
+  if (s.points.length === 0) return;
+  ctx.save();
+  ctx.strokeStyle = s.color;
+  ctx.fillStyle = s.color;
+  ctx.lineWidth = s.width;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  if (s.tool === 'highlighter') {
+    ctx.globalAlpha = 0.35;
+    ctx.lineWidth = s.width * 3.5;
+  } else if (s.tool === 'eraser') {
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = s.width * 4;
+  }
+
+  if (s.tool === 'pen' || s.tool === 'highlighter' || s.tool === 'eraser') {
+    ctx.beginPath();
+    ctx.moveTo(s.points[0].x, s.points[0].y);
+    for (let i = 1; i < s.points.length; i++) {
+      const pt = s.points[i];
+      if (pt.pressure && pt.pressure > 0) {
+        ctx.lineWidth = s.width * (0.5 + pt.pressure * 1.5);
+      }
+      ctx.lineTo(pt.x, pt.y);
+    }
+    ctx.stroke();
+  } else if (s.tool === 'line') {
+    const start = s.points[0];
+    const end = s.points[s.points.length - 1];
+    ctx.beginPath();
+    ctx.moveTo(start.x, start.y);
+    ctx.lineTo(end.x, end.y);
+    ctx.stroke();
+  } else if (s.tool === 'arrow') {
+    const start = s.points[0];
+    const end = s.points[s.points.length - 1];
+    ctx.beginPath();
+    ctx.moveTo(start.x, start.y);
+    ctx.lineTo(end.x, end.y);
+    ctx.stroke();
+
+    // Draw arrowhead
+    const headlen = 14;
+    const angle = Math.atan2(end.y - start.y, end.x - start.x);
+    ctx.beginPath();
+    ctx.moveTo(end.x, end.y);
+    ctx.lineTo(end.x - headlen * Math.cos(angle - Math.PI / 6), end.y - headlen * Math.sin(angle - Math.PI / 6));
+    ctx.lineTo(end.x - headlen * Math.cos(angle + Math.PI / 6), end.y - headlen * Math.sin(angle + Math.PI / 6));
+    ctx.closePath();
+    ctx.fill();
+  } else if (s.tool === 'rect') {
+    const start = s.points[0];
+    const end = s.points[s.points.length - 1];
+    const w = end.x - start.x;
+    const h = end.y - start.y;
+    ctx.beginPath();
+    ctx.strokeRect(start.x, start.y, w, h);
+  } else if (s.tool === 'circle') {
+    const start = s.points[0];
+    const end = s.points[s.points.length - 1];
+    const radiusX = Math.abs(end.x - start.x) / 2;
+    const radiusY = Math.abs(end.y - start.y) / 2;
+    const centerX = Math.min(start.x, end.x) + radiusX;
+    const centerY = Math.min(start.y, end.y) + radiusY;
+    ctx.beginPath();
+    ctx.ellipse(centerX, centerY, radiusX, radiusY, 0, 0, 2 * Math.PI);
+    ctx.stroke();
+  } else if (s.tool === 'grid') {
+    // Coordinate plane / axes
+    const start = s.points[0];
+    const end = s.points[s.points.length - 1];
+    const midX = (start.x + end.x) / 2;
+    const midY = (start.y + end.y) / 2;
+    ctx.strokeStyle = '#475569';
+    ctx.lineWidth = 1.5;
+
+    // X Axis
+    ctx.beginPath();
+    ctx.moveTo(start.x, midY);
+    ctx.lineTo(end.x, midY);
+    ctx.stroke();
+
+    // Y Axis
+    ctx.beginPath();
+    ctx.moveTo(midX, start.y);
+    ctx.lineTo(midX, end.y);
+    ctx.stroke();
+
+    // Axis labels
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '12px Vazirmatn, sans-serif';
+    ctx.fillText('+x', end.x - 16, midY - 6);
+    ctx.fillText('+y', midX + 6, start.y + 16);
+  } else if (s.tool === 'text') {
+    const pos = s.points[0];
+    ctx.font = s.isFormula ? 'italic 20px KaTeX_Main, Times New Roman, serif' : '18px Vazirmatn, sans-serif';
+    ctx.fillStyle = s.color;
+    ctx.fillText(s.text || '', pos.x, pos.y);
+  }
+
+  ctx.restore();
+};
+
+async function snapshot(slide: WhiteboardSlide, width: number, height: number) {
+  const canvas = document.createElement('canvas');
+  const scale = Math.min(1, 1600 / width, 1200 / height);
+  canvas.width = Math.round(width * scale);
+  canvas.height = Math.round(height * scale);
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Canvas unavailable');
+  ctx.scale(scale, scale);
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(0, 0, width, height);
+  if (slide.backgroundImageUrl) {
+    const image = new Image();
+    image.src = slide.backgroundImageUrl;
+    await image.decode();
+    ctx.drawImage(image, 0, 0, width, height);
+  }
+  renderStrokes(ctx, slide.strokes);
+  return new Promise<Blob>((resolve, reject) => {
+    canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Slide unavailable')), 'image/jpeg', 0.9);
+  });
+}
+
 interface InteractiveEducationalWhiteboardProps {
   sessionId: string;
   isTeacher: boolean;
-  onSendStrokeData?: (data: any) => void;
-  incomingStrokeData?: any;
+  onSendStrokeData?: (data: BoardEvent) => void;
+  boardRef?: React.Ref<{ receive: (data: unknown) => void }>;
 }
 
 export function InteractiveEducationalWhiteboard({
   sessionId,
   isTeacher,
   onSendStrokeData,
-  incomingStrokeData,
+  boardRef,
 }: InteractiveEducationalWhiteboardProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -62,7 +210,7 @@ export function InteractiveEducationalWhiteboard({
   // Active Tool state
   const [tool, setTool] = useState<WhiteboardTool>('pen');
   const [color, setColor] = useState<string>('#ffffff');
-  const [lineWidth, setLineWidth] = useState<number>(3);
+  const lineWidth = 3;
   const [isDrawing, setIsDrawing] = useState<boolean>(false);
   const [currentStroke, setCurrentStroke] = useState<Stroke | null>(null);
 
@@ -70,188 +218,61 @@ export function InteractiveEducationalWhiteboard({
   const [showFormulaModal, setShowFormulaModal] = useState<boolean>(false);
   const [isExportingPdf, setIsExportingPdf] = useState<boolean>(false);
   const [pdfDownloadUrl, setPdfDownloadUrl] = useState<string | null>(null);
+  const [handoutError, setHandoutError] = useState('');
 
   const activeSlide = slides[currentPageIndex] || slides[0];
 
-  // Helper to redraw all strokes on the active slide
-  const redrawCanvas = useCallback(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    // Background color: classic chalkboard dark slate
-    ctx.fillStyle = '#0f172a';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    // If there is a background image (e.g. from PDF slide)
-    if (activeSlide.backgroundImageUrl) {
-      const img = new Image();
-      img.src = activeSlide.backgroundImageUrl;
-      img.onload = () => {
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        renderStrokes(ctx, activeSlide.strokes);
-        if (currentStroke) renderSingleStroke(ctx, currentStroke);
-      };
-      return;
-    }
-
-    renderStrokes(ctx, activeSlide.strokes);
-    if (currentStroke) {
-      renderSingleStroke(ctx, currentStroke);
-    }
-  }, [activeSlide, currentStroke]);
-
-  const renderStrokes = (ctx: CanvasRenderingContext2D, strokes: Stroke[]) => {
-    strokes.forEach((s) => renderSingleStroke(ctx, s));
-  };
-
-  const renderSingleStroke = (ctx: CanvasRenderingContext2D, s: Stroke) => {
-    if (s.points.length === 0) return;
-    ctx.save();
-    ctx.strokeStyle = s.color;
-    ctx.fillStyle = s.color;
-    ctx.lineWidth = s.width;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-
-    if (s.tool === 'highlighter') {
-      ctx.globalAlpha = 0.35;
-      ctx.lineWidth = s.width * 3.5;
-    } else if (s.tool === 'eraser') {
-      ctx.strokeStyle = '#0f172a';
-      ctx.lineWidth = s.width * 4;
-    }
-
-    if (s.tool === 'pen' || s.tool === 'highlighter' || s.tool === 'eraser') {
-      ctx.beginPath();
-      ctx.moveTo(s.points[0].x, s.points[0].y);
-      for (let i = 1; i < s.points.length; i++) {
-        const pt = s.points[i];
-        if (pt.pressure && pt.pressure > 0) {
-          ctx.lineWidth = s.width * (0.5 + pt.pressure * 1.5);
-        }
-        ctx.lineTo(pt.x, pt.y);
-      }
-      ctx.stroke();
-    } else if (s.tool === 'line') {
-      const start = s.points[0];
-      const end = s.points[s.points.length - 1];
-      ctx.beginPath();
-      ctx.moveTo(start.x, start.y);
-      ctx.lineTo(end.x, end.y);
-      ctx.stroke();
-    } else if (s.tool === 'arrow') {
-      const start = s.points[0];
-      const end = s.points[s.points.length - 1];
-      ctx.beginPath();
-      ctx.moveTo(start.x, start.y);
-      ctx.lineTo(end.x, end.y);
-      ctx.stroke();
-
-      // Draw arrowhead
-      const headlen = 14;
-      const angle = Math.atan2(end.y - start.y, end.x - start.x);
-      ctx.beginPath();
-      ctx.moveTo(end.x, end.y);
-      ctx.lineTo(end.x - headlen * Math.cos(angle - Math.PI / 6), end.y - headlen * Math.sin(angle - Math.PI / 6));
-      ctx.lineTo(end.x - headlen * Math.cos(angle + Math.PI / 6), end.y - headlen * Math.sin(angle + Math.PI / 6));
-      ctx.closePath();
-      ctx.fill();
-    } else if (s.tool === 'rect') {
-      const start = s.points[0];
-      const end = s.points[s.points.length - 1];
-      const w = end.x - start.x;
-      const h = end.y - start.y;
-      ctx.beginPath();
-      ctx.strokeRect(start.x, start.y, w, h);
-    } else if (s.tool === 'circle') {
-      const start = s.points[0];
-      const end = s.points[s.points.length - 1];
-      const radiusX = Math.abs(end.x - start.x) / 2;
-      const radiusY = Math.abs(end.y - start.y) / 2;
-      const centerX = Math.min(start.x, end.x) + radiusX;
-      const centerY = Math.min(start.y, end.y) + radiusY;
-      ctx.beginPath();
-      ctx.ellipse(centerX, centerY, radiusX, radiusY, 0, 0, 2 * Math.PI);
-      ctx.stroke();
-    } else if (s.tool === 'grid') {
-      // Coordinate plane / axes
-      const start = s.points[0];
-      const end = s.points[s.points.length - 1];
-      const midX = (start.x + end.x) / 2;
-      const midY = (start.y + end.y) / 2;
-      ctx.strokeStyle = '#475569';
-      ctx.lineWidth = 1.5;
-
-      // X Axis
-      ctx.beginPath();
-      ctx.moveTo(start.x, midY);
-      ctx.lineTo(end.x, midY);
-      ctx.stroke();
-
-      // Y Axis
-      ctx.beginPath();
-      ctx.moveTo(midX, start.y);
-      ctx.lineTo(midX, end.y);
-      ctx.stroke();
-
-      // Axis labels
-      ctx.fillStyle = '#94a3b8';
-      ctx.font = '12px Vazirmatn, sans-serif';
-      ctx.fillText('+x', end.x - 16, midY - 6);
-      ctx.fillText('+y', midX + 6, start.y + 16);
-    } else if (s.tool === 'text') {
-      const pos = s.points[0];
-      ctx.font = s.isFormula ? 'italic 20px KaTeX_Main, Times New Roman, serif' : '18px Vazirmatn, sans-serif';
-      ctx.fillStyle = s.color;
-      ctx.fillText(s.text || '', pos.x, pos.y);
-    }
-
-    ctx.restore();
-  };
-
-  // Resize canvas to fill container
   useEffect(() => {
-    const handleResize = () => {
-      const canvas = canvasRef.current;
-      const container = containerRef.current;
-      if (!canvas || !container) return;
-
+    const canvas = canvasRef.current;
+    const container = containerRef.current;
+    const ctx = canvas?.getContext('2d');
+    if (!canvas || !container || !ctx) return;
+    const background = activeSlide.backgroundImageUrl ? new Image() : null;
+    const redraw = () => {
       canvas.width = container.clientWidth;
       canvas.height = container.clientHeight;
-      redrawCanvas();
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      if (background?.complete && background.naturalWidth) {
+        ctx.drawImage(background, 0, 0, canvas.width, canvas.height);
+      }
+      renderStrokes(ctx, activeSlide.strokes);
+      if (currentStroke) renderSingleStroke(ctx, currentStroke);
     };
+    if (background && activeSlide.backgroundImageUrl) {
+      background.onload = redraw;
+      background.src = activeSlide.backgroundImageUrl;
+    }
+    redraw();
+    const observer = new ResizeObserver(redraw);
+    observer.observe(container);
+    return () => {
+      if (background) background.onload = null;
+      observer.disconnect();
+    };
+  }, [activeSlide, currentStroke]);
 
-    handleResize();
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, [redrawCanvas]);
-
-  useEffect(() => {
-    redrawCanvas();
-  }, [redrawCanvas]);
-
-  // Handle incoming strokes from other peers over DataChannel
-  useEffect(() => {
-    if (!incomingStrokeData) return;
-    if (incomingStrokeData.type === 'whiteboard_stroke') {
-      const stroke: Stroke = incomingStrokeData.stroke;
-      const pageIndex = incomingStrokeData.pageIndex ?? currentPageIndex;
-      setSlides((prev) => {
+  // Apply every received packet in order, including bursts within a single React render.
+  useImperativeHandle(boardRef, () => ({
+    receive(data: unknown) {
+      if (isTeacher || !isBoardEvent(data)) return;
+      const { pageIndex } = data;
+      setSlides(prev => {
         const next = [...prev];
-        if (next[pageIndex]) {
-          next[pageIndex] = {
-            ...next[pageIndex],
-            strokes: [...next[pageIndex].strokes, stroke],
-          };
+        while (next.length <= pageIndex) {
+          next.push({ id: 'slide-' + (next.length + 1), pageNumber: next.length + 1, strokes: [] });
+        }
+        const slide = next[pageIndex];
+        if (data.type === 'whiteboard_stroke') {
+          next[pageIndex] = { ...slide, strokes: [...slide.strokes, data.stroke] };
+        } else if (data.type === 'clear_slide') {
+          next[pageIndex] = { ...slide, strokes: [] };
         }
         return next;
       });
-    } else if (incomingStrokeData.type === 'page_change') {
-      setCurrentPageIndex(incomingStrokeData.pageIndex);
-    }
-  }, [incomingStrokeData, currentPageIndex]);
+      if (data.type === 'page_change') setCurrentPageIndex(pageIndex);
+    },
+  }), [isTeacher]);
 
   // Pointer event handlers (supporting Stylus, Pen pressure, Mouse, Touch)
   const getCanvasCoordinates = (e: React.PointerEvent<HTMLCanvasElement>): Point => {
@@ -378,7 +399,7 @@ export function InteractiveEducationalWhiteboard({
     if (currentPageIndex > 0) {
       const prevIdx = currentPageIndex - 1;
       setCurrentPageIndex(prevIdx);
-      if (onSendStrokeData) {
+      if (isTeacher && onSendStrokeData) {
         onSendStrokeData({ type: 'page_change', pageIndex: prevIdx });
       }
     }
@@ -388,7 +409,7 @@ export function InteractiveEducationalWhiteboard({
     if (currentPageIndex < slides.length - 1) {
       const nextIdx = currentPageIndex + 1;
       setCurrentPageIndex(nextIdx);
-      if (onSendStrokeData) {
+      if (isTeacher && onSendStrokeData) {
         onSendStrokeData({ type: 'page_change', pageIndex: nextIdx });
       }
     }
@@ -404,9 +425,10 @@ export function InteractiveEducationalWhiteboard({
       };
       return next;
     });
+    onSendStrokeData?.({ type: 'clear_slide', pageIndex: currentPageIndex });
   };
 
-  // Upload PDF / Slide Image as background
+  // The background image is included in the teacher's exported handout.
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -426,38 +448,36 @@ export function InteractiveEducationalWhiteboard({
     reader.readAsDataURL(file);
   };
 
-  // Automatic PDF Handout Generator (Export all slides to PDF)
   const handleExportPdf = async () => {
+    if (isExportingPdf) return;
     setIsExportingPdf(true);
+    setHandoutError('');
+    setPdfDownloadUrl(null);
     try {
-      const canvas = canvasRef.current;
-      if (!canvas) throw new Error('بوم تخته سیاه در دسترس نیست.');
-
-      // Capture active canvas data url
-      const dataUrl = canvas.toDataURL('image/png');
-
-      // Convert dataUrl to blob
-      const res = await fetch(dataUrl);
-      const blob = await res.blob();
-
-      const formData = new FormData();
-      formData.append('pdf_file', blob, `whiteboard-${sessionId}.png`);
-      formData.append('page_count', String(slides.length));
-
-      // Upload to Django API
-      const apiRes = await endooraWithCsrf(`/api/live-classes/${sessionId}/whiteboard-pdf/`, {
-        method: 'POST',
-        body: formData,
-      });
-
-      if (apiRes.ok) {
-        const data = await apiRes.json();
-        setPdfDownloadUrl(data.pdf_url || dataUrl);
-      } else {
-        setPdfDownloadUrl(dataUrl);
+      const path = `/live-classes/${sessionId}/whiteboard-pdf/`;
+      if (isTeacher) {
+        const canvas = canvasRef.current;
+        if (!canvas?.width || !canvas.height) throw new Error('Canvas unavailable');
+        const { width, height } = canvas;
+        const body = new FormData();
+        let bytes = 0;
+        for (const slide of slides) {
+          const image = await snapshot(slide, width, height);
+          bytes += image.size;
+          if (bytes > 10 * 1024 * 1024) {
+            setHandoutError('حجم جزوه بیش از ۱۰ مگابایت است. اندازه تصاویر را کاهش دهید.');
+            return;
+          }
+          body.append('slides', image, `slide-${slide.pageNumber}.jpg`);
+        }
+        const saved = await endooraApi<{ success: boolean; page_count: number }>(path, { method: 'POST', body });
+        if (!saved.success || saved.page_count !== slides.length) throw new Error('Upload incomplete');
       }
-    } catch (err) {
-      console.error('Export failed:', err);
+      const handout = await endooraApi<{ pdf_url: string; page_count: number }>(path);
+      if (!handout.pdf_url || (isTeacher && handout.page_count !== slides.length)) throw new Error('Handout unavailable');
+      setPdfDownloadUrl(handout.pdf_url);
+    } catch {
+      setHandoutError(isTeacher ? 'ذخیره جزوه تأیید نشد. دوباره تلاش کنید.' : 'جزوه در دسترس نیست. دوباره تلاش کنید.');
     } finally {
       setIsExportingPdf(false);
     }
@@ -612,9 +632,8 @@ export function InteractiveEducationalWhiteboard({
 
           <div style={{ width: '1px', height: '24px', backgroundColor: '#475569', margin: '0 4px' }} />
 
-          {/* PDF / Slide File loader */}
           <label
-            title="بارگذاری اسلاید یا جزوه PDF"
+            title="تصویر پس‌زمینه فقط روی تخته مدرس و در جزوه نهایی دیده می‌شود"
             style={{
               padding: '6px 10px',
               borderRadius: '8px',
@@ -627,10 +646,10 @@ export function InteractiveEducationalWhiteboard({
               gap: '4px',
             }}
           >
-            <span>📑</span> اسلاید PDF
+            <span>📑</span> تصویر جزوه
             <input
               type="file"
-              accept="image/*,application/pdf"
+              accept="image/jpeg,image/png"
               onChange={handleFileUpload}
               style={{ display: 'none' }}
             />
@@ -682,6 +701,8 @@ export function InteractiveEducationalWhiteboard({
           transform: 'translateX(-50%)',
           zIndex: 30,
           display: 'flex',
+          flexWrap: 'wrap',
+          maxWidth: '95%',
           alignItems: 'center',
           gap: '12px',
           backgroundColor: 'rgba(30, 41, 59, 0.9)',
@@ -732,6 +753,7 @@ export function InteractiveEducationalWhiteboard({
         {isTeacher && (
           <button
             onClick={handleAddSlide}
+            disabled={slides.length >= 50}
             style={{
               padding: '6px 12px',
               borderRadius: '6px',
@@ -767,13 +789,14 @@ export function InteractiveEducationalWhiteboard({
             gap: '6px',
           }}
         >
-          <span>📥</span> {isExportingPdf ? 'در حال آماده‌سازی...' : 'دانلود جزوه PDF تخته'}
+          <span>📥</span> {isExportingPdf ? 'در حال آماده‌سازی...' : isTeacher ? 'ذخیره جزوه PDF' : 'بررسی جزوه PDF'}
         </button>
+        {handoutError && <span role="alert">{handoutError}</span>}
 
         {pdfDownloadUrl && (
           <a
             href={pdfDownloadUrl}
-            download={`jozveh-${sessionId}.png`}
+            download={`jozveh-${sessionId}.pdf`}
             style={{
               color: '#38bdf8',
               fontSize: '0.85rem',
@@ -781,7 +804,7 @@ export function InteractiveEducationalWhiteboard({
               fontWeight: 600,
             }}
           >
-            دریافت فایل
+            دریافت آخرین جزوه ذخیره‌شده
           </a>
         )}
       </div>

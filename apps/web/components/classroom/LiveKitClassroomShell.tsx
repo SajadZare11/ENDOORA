@@ -58,43 +58,49 @@ function parseParticipantMeta(metadata?: string): { role?: string; email?: strin
   }
 }
 
-export function LiveKitClassroomShell({
+export function LiveKitClassroomShell(props: LiveKitClassroomShellProps) {
+  const [attempt, setAttempt] = useState(0);
+  return <RoomConnection {...props} key={`${props.sessionId}:${attempt}`} retry={() => setAttempt(n => n + 1)} />;
+}
+
+function RoomConnection({
   sessionId,
   classTitle,
-}: LiveKitClassroomShellProps) {
+  retry,
+}: LiveKitClassroomShellProps & { retry: () => void }) {
   const router = useRouter();
   const [credentials, setCredentials] = useState<RoomCredentials | null>(null);
   const [connecting, setConnecting] = useState<boolean>(true);
   const [errorMessage, setErrorMessage] = useState<string>('');
   const [disconnectedNotice, setDisconnectedNotice] = useState<string>('');
 
-  const connectToRoom = useCallback(async () => {
-    setConnecting(true);
-    setErrorMessage('');
-    setDisconnectedNotice('');
-    try {
-      const room = await endooraApi<RoomCredentials>('/live-classes/token/', {
-        method: 'POST',
-        json: { session_id: sessionId },
-      });
-      setCredentials(room);
-    } catch (error) {
-      if (error instanceof EndooraApiError && [401, 403, 404].includes(error.status)) {
-        setErrorMessage('برای ورود، با حساب عضو همین کلاس وارد شوید.');
-      } else if (error instanceof EndooraApiError && error.status === 503) {
-        setErrorMessage('سرویس کلاس زنده در سرور پیکربندی نشده است.');
-      } else {
-        setErrorMessage('ارتباط با سرویس کلاس برقرار نشد. لطفاً دوباره تلاش کنید.');
-      }
-      setCredentials(null);
-    } finally {
-      setConnecting(false);
-    }
-  }, [sessionId]);
-
   useEffect(() => {
-    void connectToRoom();
-  }, [connectToRoom]);
+    const controller = new AbortController();
+    const { signal } = controller;
+    async function connect() {
+      try {
+        const room = await endooraApi<RoomCredentials>('/live-classes/token/', {
+          method: 'POST',
+          json: { session_id: sessionId },
+          signal,
+        });
+        if (!signal.aborted) setCredentials(room);
+      } catch (error) {
+        if (signal.aborted) return;
+        if (error instanceof EndooraApiError && [401, 403, 404].includes(error.status)) {
+          setErrorMessage('برای ورود، با حساب عضو همین کلاس وارد شوید.');
+        } else if (error instanceof EndooraApiError && error.status === 503) {
+          setErrorMessage('سرویس کلاس زنده در سرور پیکربندی نشده است.');
+        } else {
+          setErrorMessage('ارتباط با سرویس کلاس برقرار نشد. لطفاً دوباره تلاش کنید.');
+        }
+      } finally {
+        if (!signal.aborted) setConnecting(false);
+      }
+    }
+    void connect();
+    return () => controller.abort();
+  }, [sessionId]);
 
   if (connecting) {
     return (
@@ -148,7 +154,7 @@ export function LiveKitClassroomShell({
           <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', marginTop: '16px' }}>
             <button
               type="button"
-              onClick={() => void connectToRoom()}
+              onClick={retry}
               style={{
                 padding: '10px 18px',
                 borderRadius: '8px',
@@ -242,24 +248,20 @@ function LiveKitStudioInner({
   const [activeQuiz, setActiveQuiz] = useState<ActiveQuizState | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [isChatLocked, setIsChatLocked] = useState<boolean>(false);
-  const [incomingStroke, setIncomingStroke] = useState<unknown>(null);
+  const boardRef = useRef<{ receive: (data: unknown) => void }>(null);
 
   const [showRecapModal, setShowRecapModal] = useState<boolean>(false);
   const [attendanceRecords, setAttendanceRecords] = useState<AttendanceRow[]>([]);
   const [aiRecapData, setAiRecapData] = useState<AiRecapData | null>(null);
   const [whiteboardPdfUrl, setWhiteboardPdfUrl] = useState<string | null>(null);
   const [studioNotice, setStudioNotice] = useState<string>('');
-  const joinedAtMapRef = useRef<Map<string, number>>(new Map());
+  const [attendanceError, setAttendanceError] = useState('');
+  const [savingAttendance, setSavingAttendance] = useState(false);
 
   const myHandRaised = raisedHands.has(myIdentity);
 
   const participants: ParticipantInfo[] = useMemo(() => {
-    const now = Date.now();
     return liveParticipants.map((p) => {
-      if (!joinedAtMapRef.current.has(p.identity)) {
-        joinedAtMapRef.current.set(p.identity, now);
-      }
-      const joinedAt = joinedAtMapRef.current.get(p.identity) || now;
       const meta = parseParticipantMeta(p.metadata);
       const pRole: 'teacher' | 'student' = meta.role === 'teacher' ? 'teacher' : 'student';
       return {
@@ -270,20 +272,18 @@ function LiveKitStudioInner({
         isSpeaking: p.isSpeaking,
         isMuted: !p.isMicrophoneEnabled,
         hasHandRaised: raisedHands.has(p.identity),
-        connectedSeconds: Math.max(0, Math.round((now - joinedAt) / 1000)),
-        attendancePercentage: 100,
       };
     });
   }, [liveParticipants, raisedHands]);
 
   const handleIncomingSignal = useCallback(
-    (msg: { payload: Uint8Array }) => {
+    (msg: { payload: Uint8Array; from?: { metadata?: string } }) => {
       try {
         const text = new TextDecoder().decode(msg.payload);
         const payload = JSON.parse(text) as ClassroomSignalPayload;
         switch (payload.type) {
           case 'whiteboard':
-            setIncomingStroke(payload.data);
+            if (parseParticipantMeta(msg.from?.metadata).role === 'teacher') boardRef.current?.receive(payload.data);
             break;
           case 'chat':
             setMessages((prev) =>
@@ -508,19 +508,25 @@ function LiveKitStudioInner({
     void publishSignal({ type: 'chat_lock', locked: nextLocked });
   };
 
-  const handleEndSession = async () => {
+  const loadAttendance = async () => {
+    setAttendanceError('');
     try {
       const attData =
         role === 'teacher'
           ? await endooraApi<{ attendance?: AttendanceRow[] }>(`/live-classes/${sessionId}/attendance/`, {
               method: 'POST',
-              json: { action: 'finalize', duration_minutes: 60 },
+              json: { action: 'finalize' },
             })
           : await endooraApi<{ attendance?: AttendanceRow[] }>(`/live-classes/${sessionId}/attendance/`);
       setAttendanceRecords(attData.attendance || []);
     } catch {
-      // Attendance may not exist yet for newly started rooms
+      setAttendanceRecords([]);
+      setAttendanceError('دریافت اطلاعات حضور و غیاب انجام نشد.');
     }
+  };
+
+  const handleEndSession = async () => {
+    await loadAttendance();
 
     try {
       const recapData = await endooraApi<AiRecapData>(`/live-classes/${sessionId}/recap/`);
@@ -563,8 +569,11 @@ function LiveKitStudioInner({
   };
 
   const handleOverrideAttendance = async (studentId: string, newStatus: string, reason: string) => {
+    if (savingAttendance) return;
+    setSavingAttendance(true);
+    setAttendanceError('');
     try {
-      await endooraApi(`/live-classes/${sessionId}/attendance/`, {
+      const saved = await endooraApi<{ status: AttendanceRow['status']; status_display: string }>(`/live-classes/${sessionId}/attendance/`, {
         method: 'POST',
         json: {
           action: 'override',
@@ -575,11 +584,13 @@ function LiveKitStudioInner({
       });
       setAttendanceRecords((prev) =>
         prev.map((r) =>
-          r.student_id === studentId ? { ...r, status: newStatus as AttendanceRow['status'], teacher_override: true } : r
+          r.student_id === studentId ? { ...r, status: saved.status, status_display: saved.status_display, teacher_override: true } : r
         )
       );
-    } catch (err) {
-      console.error('Attendance override error:', err);
+    } catch {
+      setAttendanceError('ذخیره تغییر تأیید نشد. فهرست را دوباره دریافت کنید.');
+    } finally {
+      setSavingAttendance(false);
     }
   };
 
@@ -796,7 +807,7 @@ function LiveKitStudioInner({
             sessionId={sessionId}
             isTeacher={role === 'teacher'}
             onSendStrokeData={handleSendStroke}
-            incomingStrokeData={incomingStroke}
+            boardRef={boardRef}
           />
 
           {showPodium && (
@@ -989,6 +1000,9 @@ function LiveKitStudioInner({
         sessionId={sessionId}
         isTeacher={role === 'teacher'}
         attendanceList={attendanceRecords}
+        attendanceError={attendanceError}
+        savingAttendance={savingAttendance}
+        onRefreshAttendance={loadAttendance}
         aiRecap={aiRecapData}
         pdfUrl={whiteboardPdfUrl}
         onOverrideAttendance={handleOverrideAttendance}

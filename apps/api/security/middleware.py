@@ -55,7 +55,10 @@ class InputSanitizationMiddleware:
             content_type = request.META.get("CONTENT_TYPE", "")
             if any(ctype in content_type for ctype in ["json", "form-urlencoded", "multipart"]):
                 try:
-                    if request.path.startswith("/api/public/forms/") and request.content_type == "multipart/form-data":
+                    if request.content_type == "multipart/form-data" and (
+                        request.path.startswith("/api/public/forms/")
+                        or re.fullmatch(r"/api/ielts/(?:speaking/draft|mocks)/[0-9a-f-]{36}/audio/[123]/", request.path)
+                    ):
                         # Inspect the form fields. Uploaded audio and documents are
                         # opaque bytes and can be larger than Django's in-memory body limit.
                         body = "\n".join(value for _, values in request.POST.lists() for value in values)

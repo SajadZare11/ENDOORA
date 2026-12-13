@@ -24,6 +24,26 @@ class SystemSettingAdmin(admin.ModelAdmin):
     search_fields = ("key", "description", "owner", "rationale")
     readonly_fields = ("created_at", "updated_at")
     date_hierarchy = "updated_at"
+    def get_queryset(self, request):
+        from core.maintenance import KEY
+        return super().get_queryset(request).exclude(key=KEY)
+
+    def get_form(self, request, obj=None, **kwargs):
+        from core.maintenance import KEY
+        from django import forms
+
+        base = super().get_form(request, obj, **kwargs)
+        if obj is not None:
+            return base
+
+        class FlagForm(base):
+            def clean_key(self):
+                if self.cleaned_data["key"] == KEY:
+                    raise forms.ValidationError("Use the maintenance panel.")
+                return self.cleaned_data["key"]
+
+        return FlagForm
+
 
     def get_readonly_fields(self, request, obj=None):
         fields = list(super().get_readonly_fields(request, obj))

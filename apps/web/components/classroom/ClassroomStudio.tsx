@@ -1,8 +1,7 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import type {
   ClassroomSessionData,
   ClassroomLoggedError,
@@ -30,8 +29,6 @@ export function ClassroomStudio({
   bookingId,
   initialRole = "learner",
 }: ClassroomStudioProps) {
-  const router = useRouter();
-
   const [session, setSession] = useState<ClassroomSessionData>(() =>
     loadClassroomSession(bookingId)
   );

@@ -196,6 +196,99 @@ class LiveClassroomBackendTests(TestCase):
         self.client.force_authenticate(user=self.student2)
         self.assertEqual(self.client.get(f"/api/live-classes/{self.session_id}/attendance/").status_code, 404)
 
+    def _event(self, event_id, kind, room, user, **values):
+        payload = json.dumps({
+            "id": event_id, "event": kind, "room": {"name": room},
+            "participant": {"identity": str(user.pk), **values}, "createdAt": "1800000000",
+        }).encode()
+        token = jwt.encode({"iss": "fixture", "exp": int(time.time()) + 60,
+                            "sha256": base64.b64encode(hashlib.sha256(payload).digest()).decode()},
+                           os.environ["LIVEKIT_API_SECRET"], algorithm="HS256")
+        return self.client.generic("POST", "/api/live-classes/webhooks/livekit/", data=payload,
+                                   content_type="application/webhook+json", HTTP_AUTHORIZATION=token)
+
+    def test_scheduled_attendance_reconnect_late_leave_and_override(self):
+        from datetime import timedelta
+        from django.utils import timezone
+        from teachers.models import ClassSession, TeacherClass
+
+        group = TeacherClass.objects.create(teacher=self.teacher, title="Reading", subject="English")
+        start = timezone.now()
+        session = ClassSession.objects.create(
+            teacher_class=group, learner=self.student1, title="Reading", scheduled_start=start,
+            scheduled_end=start + timedelta(minutes=30), duration_minutes=30,
+        )
+        room = str(session.pk)
+        post = "/api/live-classes/" + room + "/attendance/"
+        for user in (self.teacher, self.student2):
+            event = self._event(str(user.pk), "participant_joined", room, user)
+            self.assertEqual(event.data["status"], "ignored")
+        self.assertFalse(AttendanceRecord.objects.exists())
+        self.assertEqual(self._event("bad", "participant_left", room, self.student1, duration="-1").status_code, 400)
+        for _ in range(2):
+            event = self._event("leave-a", "participant_left", room, self.student1, duration="540")
+            self.assertEqual(event.status_code, 200)
+        self.assertEqual(AttendanceRecord.objects.get().status, AttendanceStatus.TARDY)
+        self._event("end", "room_finished", room, self.teacher)
+        self._event("leave-b", "participant_left", room, self.student1, joinedAt="1799999280")
+        record = AttendanceRecord.objects.get()
+        self.assertEqual(record.total_connected_seconds, 1260)
+        self.assertEqual(record.status, AttendanceStatus.PRESENT)
+        self.assertEqual(record.attendance_percentage, Decimal("70.00"))
+        self.client.force_authenticate(user=self.teacher)
+        row = self.client.post(post, {"action": "finalize", "duration_minutes": 60}).data["attendance"][0]
+        self.assertEqual(row["attendance_percentage"], 70)
+        request = {"action": "override", "student_id": str(self.student2.pk), "status": "excused"}
+        self.assertEqual(self.client.post(post, request).status_code, 404)
+        request["student_id"] = str(self.student1.pk)
+        response = self.client.post(post, request)
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.data["status_display"])
+        self._event("leave-c", "participant_left", room, self.student1, duration=90)
+        record.refresh_from_db()
+        self.assertEqual(record.status, AttendanceStatus.EXCUSED)
+        self.assertFalse(record.is_auto_verified)
+        self.assertEqual(record.attendance_percentage, Decimal("75.00"))
+
+    def test_private_multipage_handout(self):
+        from io import BytesIO
+        from tempfile import TemporaryDirectory
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from PIL import Image
+        from .models import SessionWhiteboardExport
+
+        def slide(color):
+            data = BytesIO()
+            Image.new("RGB", (220, 110), color).save(data, format="JPEG")
+            return SimpleUploadedFile("slide.jpg", data.getvalue(), content_type="image/jpeg")
+
+        path = f"/api/live-classes/{self.session_id}/whiteboard-pdf/"
+        with TemporaryDirectory() as media, self.settings(MEDIA_ROOT=media):
+            self.client.force_authenticate(user=self.student1)
+            self.assertEqual(self.client.post(path, {"slides": [slide("green")]}, format="multipart").status_code, 403)
+            self.client.force_authenticate(user=self.teacher)
+            result = self.client.post(path, {"slides": [slide("red"), slide("blue")],
+                                             "page_count": 99}, format="multipart")
+            self.assertEqual(result.status_code, 201, result.data)
+            self.assertEqual(result.data["page_count"], 2)
+            invalid = SimpleUploadedFile("bad.jpg", b"bad slide", content_type="image/jpeg")
+            self.assertEqual(self.client.post(path, {"slides": [invalid]}, format="multipart").status_code, 400)
+            self.client.force_authenticate(user=self.student1)
+            url = self.client.get(path).data["pdf_url"]
+            download = self.client.get(url)
+            self.assertEqual(download["Cache-Control"], "private, no-store")
+            self.assertEqual(download["Content-Type"], "application/pdf")
+            content = b"".join(download.streaming_content)
+            # Django's test client closes the response when the stream is consumed.
+            self.assertTrue(download.closed)
+            self.assertTrue(content.startswith(b"%PDF-"))
+            self.assertIn(b"/Count 2", content)
+            self.client.force_authenticate(user=self.student2)
+            self.assertEqual(self.client.get(url).status_code, 404)
+            self.client.force_authenticate(user=self.teacher)
+            SessionWhiteboardExport.objects.get().pdf_file.delete(save=False)
+            self.assertEqual(self.client.get(url).status_code, 404)
+
     def test_signed_room_finished_event(self):
         payload = json.dumps({"id": "evt-fixture", "event": "room_finished", "room": {"name": self.session_id}}).encode()
         token = jwt.encode({"iss": "fixture", "exp": int(time.time()) + 60,

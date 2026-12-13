@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
+import Link from "next/link";
 import styles from "./server-ops-godmode.module.css";
 import { endooraWithCsrf } from "@/lib/endoora-api";
 import {
@@ -8,10 +9,8 @@ import {
   DatabaseTableId,
   DatabaseTableMeta,
   CacheTelemetry,
-  MaintenanceModeConfig,
   ApiIntegrationStatus,
   INITIAL_TABLES_META,
-  INITIAL_MAINTENANCE_CONFIG,
   INITIAL_CACHE_TELEMETRY,
   INITIAL_API_INTEGRATIONS,
 } from "@/lib/admin-server-ops-store";
@@ -70,11 +69,6 @@ export default function ServerOperationsGodMode({ adminPin = "" }: { adminPin?: 
   const [customPurgeNamespace, setCustomPurgeNamespace] = useState<string>("throttles:*");
   const [customPurgeRoute, setCustomPurgeRoute] = useState<string>("/pricing");
   const [confirmFlushModal, setConfirmFlushModal] = useState<boolean>(false);
-
-  // 4. Maintenance Gateway State
-  const [maintenance, setMaintenance] = useState<MaintenanceModeConfig>(INITIAL_MAINTENANCE_CONFIG);
-  const [maintenanceSaving, setMaintenanceSaving] = useState<boolean>(false);
-  const [durationPreset, setDurationPreset] = useState<string>("2h");
 
   // 5. API Vault State
   const [apiServices, setApiServices] = useState<ApiIntegrationStatus[]>(INITIAL_API_INTEGRATIONS);
@@ -199,19 +193,6 @@ export default function ServerOperationsGodMode({ adminPin = "" }: { adminPin?: 
     }
   }, []);
 
-  // Fetch Maintenance Config
-  const fetchMaintenance = useCallback(async () => {
-    try {
-      const res = await fetch("/api/admin/server-ops/maintenance");
-      const data = await res.json();
-      if (data.success && data.config) {
-        setMaintenance(data.config);
-      }
-    } catch {
-      // fallback
-    }
-  }, []);
-
   // Fetch API Vault
   const fetchApiVault = useCallback(async () => {
     try {
@@ -287,13 +268,12 @@ export default function ServerOperationsGodMode({ adminPin = "" }: { adminPin?: 
   useEffect(() => {
     fetchTelemetry();
     fetchCache();
-    fetchMaintenance();
     fetchApiVault();
     fetchBackups();
     fetchIncidents();
     fetchTasks();
     fetchDictionary();
-  }, [fetchTelemetry, fetchCache, fetchMaintenance, fetchApiVault, fetchBackups, fetchIncidents, fetchTasks, fetchDictionary]);
+  }, [fetchTelemetry, fetchCache, fetchApiVault, fetchBackups, fetchIncidents, fetchTasks, fetchDictionary]);
 
   // Auto-refresh 5-second ticker for telemetry
   useEffect(() => {
@@ -424,29 +404,6 @@ export default function ServerOperationsGodMode({ adminPin = "" }: { adminPin?: 
     }
   };
 
-  // Save Maintenance Config
-  const handleSaveMaintenance = async (updates: Partial<MaintenanceModeConfig>) => {
-    try {
-      setMaintenanceSaving(true);
-      const res = await endooraWithCsrf("/api/admin/server-ops/maintenance", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...maintenance, ...updates, pin: adminPin }),
-      });
-      const data = await res.json();
-      if (data.success && data.config) {
-        setMaintenance(data.config);
-        notify(data.message);
-      } else {
-        notify(data.error || "خطا در ذخیره حالت تعمیرات", true);
-      }
-    } catch {
-      notify("خطا در ارتباط با سرور", true);
-    } finally {
-      setMaintenanceSaving(false);
-    }
-  };
-
   // Ping API Integration
   const handlePingService = async (serviceId: string) => {
     try {
@@ -477,20 +434,6 @@ export default function ServerOperationsGodMode({ adminPin = "" }: { adminPin?: 
     for (const service of apiServices) {
       await handlePingService(service.id);
     }
-  };
-
-  // Calculate maintenance duration preset
-  const handleDurationPresetChange = (preset: string) => {
-    setDurationPreset(preset);
-    let hours = 2;
-    if (preset === "30m") hours = 0.5;
-    else if (preset === "1h") hours = 1;
-    else if (preset === "2h") hours = 2;
-    else if (preset === "4h") hours = 4;
-    else if (preset === "12h") hours = 12;
-
-    const targetIso = new Date(Date.now() + hours * 3600 * 1000).toISOString();
-    setMaintenance((prev) => ({ ...prev, estimatedCompletionIso: targetIso }));
   };
 
   // ==============================================================================
@@ -835,7 +778,7 @@ export default function ServerOperationsGodMode({ adminPin = "" }: { adminPin?: 
             className={`${styles.tabBtn} ${activeTab === "maintenance" ? styles.tabBtnActive : ""}`}
             onClick={() => setActiveTab("maintenance")}
           >
-            🛑 حالت تعمیرات و خاموشی (حساس)
+            کنترل تعمیرات
           </button>
 
           <button
@@ -1924,148 +1867,9 @@ export default function ServerOperationsGodMode({ adminPin = "" }: { adminPin?: 
         </div>
       )}
 
-      {/* ===================================================================== */}
-      {/* 8. Sub-Tab: Emergency Maintenance Gateway */}
-      {/* ===================================================================== */}
       {activeTab === "maintenance" && (
         <div className={styles.sectionCard}>
-          <div className={styles.sectionHeader}>
-            <div>
-              <h3>دروازه قفل اضطراری پلتفرم و حالت تعمیرات (Emergency Maintenance Gateway)</h3>
-              <p>
-                در هنگام استقرارهای حساس، مهاجرت داده‌ها یا حوادث فنی، سایت را به صورت یکپارچه برای عموم کاربران مسدود کرده و به صفحه شکیل تعمیرات هدایت کنید.
-              </p>
-            </div>
-            <a
-              href="/maintenance"
-              target="_blank"
-              rel="noopener noreferrer"
-              className={styles.btnSecondary}
-              style={{ textDecoration: "none" }}
-            >
-              👁️ پیش‌نمایش زنده صفحه (/maintenance)
-            </a>
-          </div>
-
-          {/* Hero Emergency Lock Switch */}
-          <div className={`${styles.maintenanceHero} ${maintenance.isEnabled ? styles.maintenanceHeroLocked : ""}`}>
-            <div className={styles.heroStatusText}>
-              <h4>
-                {maintenance.isEnabled
-                  ? "🚨 قفل اضطراری سایت در حال حاضر فعال است! (سایت برای عموم مسدود است)"
-                  : "🛡️ سایت در وضعیت عادی و عمومی قرار دارد (عملیات نگهداری غیرفعال است)"}
-              </h4>
-              <p>
-                {maintenance.isEnabled
-                  ? "تمامی بازدیدکنندگان عادی به صفحه اختصاصی نگهداری منتقل می‌شوند مگر اینکه کلید بای‌پس را وارد کنند."
-                  : "بازدیدکنندگان به تمامی صفحات، کلاس‌ها و درگاه‌های خرید بدون محدودیت دسترسی دارند."}
-              </p>
-            </div>
-
-            <label className={styles.toggleSwitch}>
-              <input
-                type="checkbox"
-                checked={maintenance.isEnabled}
-                onChange={(e) => {
-                  const willEnable = e.target.checked;
-                  if (willEnable) {
-                    const confirmed = window.confirm(
-                      "⚠️ اخطار مهم و حساس:\n\nروشن کردن این گزینه بلافاصله سایت را برای تمامی کاربران عادی و دانش‌آموزان مسدود کرده و پیام «سایت در حال بروزرسانی است» را نمایش می‌دهد.\n\nآیا از مسدودسازی موقت سایت اطمینان کامل دارید؟"
-                    );
-                    if (!confirmed) return;
-                  }
-                  handleSaveMaintenance({ isEnabled: willEnable });
-                }}
-                disabled={maintenanceSaving}
-              />
-              <span className={styles.slider} />
-            </label>
-          </div>
-
-          {/* Maintenance Configuration Form */}
-          <div className={styles.formGrid}>
-            <div className={styles.formGroup}>
-              <label>مدت زمان تخمینی تا اتمام عملیات:</label>
-              <div style={{ display: "flex", gap: "0.5rem" }}>
-                {["30m", "1h", "2h", "4h", "12h"].map((preset) => (
-                  <button
-                    key={preset}
-                    type="button"
-                    className={`${styles.btnSecondary} ${durationPreset === preset ? styles.tableSelectBtnActive : ""}`}
-                    onClick={() => handleDurationPresetChange(preset)}
-                    style={{ flex: 1, padding: "0.4rem 0.5rem", fontSize: "0.8rem" }}
-                  >
-                    {preset === "30m" ? "۳۰ دقیقه" : preset === "1h" ? "۱ ساعت" : preset === "2h" ? "۲ ساعت" : preset === "4h" ? "۴ ساعت" : "۱۲ ساعت"}
-                  </button>
-                ))}
-              </div>
-              <input
-                type="text"
-                dir="ltr"
-                className={styles.formInput}
-                value={maintenance.estimatedCompletionIso}
-                onChange={(e) => setMaintenance({ ...maintenance, estimatedCompletionIso: e.target.value })}
-                placeholder="ISO Timestamp"
-              />
-            </div>
-
-            <div className={styles.formGroup}>
-              <label>کلید گذرگاه اختصاصی مدیران (Secret Master Bypass Key):</label>
-              <div style={{ display: "flex", gap: "0.5rem" }}>
-                <input
-                  type="text"
-                  dir="ltr"
-                  className={styles.formInput}
-                  value={maintenance.secretBypassKey}
-                  onChange={(e) => setMaintenance({ ...maintenance, secretBypassKey: e.target.value })}
-                />
-                <button
-                  type="button"
-                  className={styles.btnSecondary}
-                  onClick={() =>
-                    setMaintenance({
-                      ...maintenance,
-                      secretBypassKey: `endoora_master_override_${Math.floor(1000 + Math.random() * 9000)}`,
-                    })
-                  }
-                >
-                  🎲 تصادفی
-                </button>
-              </div>
-              <small style={{ color: "#64748b" }}>با وارد کردن این کلید در صفحه نگهداری، مدیران می‌توانند از سد قفل عبور کنند.</small>
-            </div>
-
-            <div className={styles.formGroup} style={{ gridColumn: "1 / -1" }}>
-              <label>عنوان فارسی پیام نگهداری:</label>
-              <input
-                type="text"
-                className={styles.formInput}
-                value={maintenance.titleFa}
-                onChange={(e) => setMaintenance({ ...maintenance, titleFa: e.target.value })}
-              />
-            </div>
-
-            <div className={styles.formGroup} style={{ gridColumn: "1 / -1" }}>
-              <label>توضیحات فارسی به مخاطبان و زبان‌آموزان:</label>
-              <textarea
-                rows={3}
-                className={styles.formTextarea}
-                value={maintenance.messageFa}
-                onChange={(e) => setMaintenance({ ...maintenance, messageFa: e.target.value })}
-              />
-            </div>
-          </div>
-
-          <div style={{ display: "flex", justifyContent: "flex-end", gap: "0.75rem" }}>
-            <button
-              type="button"
-              className={styles.btnPrimary}
-              onClick={() => handleSaveMaintenance(maintenance)}
-              disabled={maintenanceSaving}
-            >
-              {maintenanceSaving ? "در حال ذخیره‌سازی..." : "💾 ذخیره و اعمال آنی تنظیمات نگهداری"}
-            </button>
-          </div>
+          <Link href="/operations/maintenance" className={styles.btnPrimary}>کنترل تعمیرات و وضعیت عمومی</Link>
         </div>
       )}
 

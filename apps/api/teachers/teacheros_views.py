@@ -3,10 +3,12 @@ from datetime import date, timedelta
 from decimal import Decimal
 
 from django.http import HttpResponse
+from django.db import transaction
 from django.db.models import Q
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework import generics, permissions, status
+from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -51,10 +53,10 @@ from teachers.serializers import (
     WarmupGenerateInputSerializer,
     WarmupPushInputSerializer,
     ReportCardDispatchInputSerializer,
-    ReportCardExportInputSerializer,
+
     TeacherPedagogicalPreferenceSerializer,
     BatchMaterialActionInputSerializer,
-    UpgradePlanInputSerializer,
+
     UpdatePreferencesInputSerializer,
 )
 from .pdf_exporter import create_pdf_export
@@ -683,34 +685,11 @@ class TeacherAccountUpgradeView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def post(self, request):
-        serializer = UpgradePlanInputSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        plan_code = serializer.validated_data["plan_code"]
-        gateway = serializer.validated_data.get("gateway", "zarinpal")
-
-        pref, _ = TeacherPedagogicalPreference.objects.get_or_create(teacher=request.user)
-        pref.plan_code = plan_code
-        if plan_code == "free":
-            pref.plan_expires_at = None
-        else:
-            days = 30 if plan_code == "pro" else 90
-            pref.plan_expires_at = timezone.now() + timedelta(days=days)
-        pref.save()
-
-        ref_id = f"ZP-{uuid.uuid4().hex[:12].upper()}"
-
-        return Response({
-            "success": True,
-            "plan_code": plan_code,
-            "plan_expires_at": pref.plan_expires_at.isoformat() if pref.plan_expires_at else None,
-            "transaction": {
-                "gateway": gateway,
-                "ref_id": ref_id,
-                "status": "paid",
-                "verified_at": timezone.now().isoformat(),
-            },
-            "message": f"Successfully activated {plan_code.upper()} plan via {gateway.title()}.",
-        })
+        # TeacherOS has no verified fulfillment path yet. Never mint a paid receipt here.
+        return Response(
+            {"code": "teacher_upgrades_unavailable", "detail": "Teacher plan changes are unavailable."},
+            status=status.HTTP_410_GONE,
+        )
 
 
 
@@ -1003,37 +982,10 @@ class NextLessonRecommendationView(APIView):
 
 def get_or_create_student_dossier(class_pk, learner_pk, teacher):
     teacher_class = get_object_or_404(TeacherClass, id=class_pk, teacher=teacher)
-    dossier, created = StudentDossier.objects.get_or_create(
-        teacher_class=teacher_class,
-        learner_id=learner_pk,
-        defaults={
-            "teacher": teacher,
-            "cefr_skills": {
-                "speaking": {"score": 12, "confidence": 3, "level": teacher_class.level},
-                "listening": {"score": 14, "confidence": 4, "level": teacher_class.level},
-                "reading": {"score": 15, "confidence": 4, "level": teacher_class.level},
-                "writing": {"score": 11, "confidence": 3, "level": teacher_class.level},
-                "grammar": {"score": 10, "confidence": 2, "level": teacher_class.level},
-                "vocabulary": {"score": 13, "confidence": 3, "level": teacher_class.level},
-                "pronunciation": {"score": 12, "confidence": 3, "level": teacher_class.level},
-            },
-            "target_goals": {
-                "long_term": "Achieve fluent communicative competence and target CEFR certification.",
-                "short_term": "Master present perfect vs past simple and expand daily phrasal verbs.",
-            },
-            "learning_preferences": {
-                "style": "Visual and communicative",
-                "pace": "Moderate with scaffolded guidance",
-                "anxieties": "Speaking anxiety in front of larger groups",
-            },
-            "strengths": ["Reading comprehension", "Active listening", "Consistent homework completion"],
-            "areas_for_development": ["Grammatical accuracy in spontaneous speech", "Prepositional collocations"],
-            "ai_recommendations": [
-                "Incorporate short 2-minute 1-on-1 breakout roleplays to build oral confidence.",
-                "Provide visual cloze exercises for prepositional collocations.",
-            ],
-            "assessment_milestones": [],
-        }
+    get_object_or_404(TeacherLearnerLink, teacher_class=teacher_class, teacher=teacher,
+                      learner_id=learner_pk, status="active")
+    dossier, _ = StudentDossier.objects.select_for_update().get_or_create(
+        teacher_class=teacher_class, learner_id=learner_pk, teacher=teacher,
     )
     return dossier
 
@@ -1041,16 +993,17 @@ def get_or_create_student_dossier(class_pk, learner_pk, teacher):
 class StudentDossierView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
+    @transaction.atomic
     def get(self, request, class_pk, learner_pk):
         dossier = get_or_create_student_dossier(class_pk, learner_pk, request.user)
         return Response(StudentDossierSerializer(dossier).data)
 
+    @transaction.atomic
     def patch(self, request, class_pk, learner_pk):
         dossier = get_or_create_student_dossier(class_pk, learner_pk, request.user)
         for field in [
             "target_goals",
             "learning_preferences",
-            "cefr_skills",
             "strengths",
             "areas_for_development",
             "engagement_index",
@@ -1066,6 +1019,7 @@ class StudentDossierView(APIView):
 class StudentDossierScoreSkillsView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
+    @transaction.atomic
     def post(self, request, class_pk, learner_pk):
         serializer = ScoreSkillsInputSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -1085,16 +1039,11 @@ class StudentDossierScoreSkillsView(APIView):
         dossier.skill_scores_history.append(history_entry)
 
         for skill, score in today_scores.items():
-            if skill in dossier.cefr_skills:
-                dossier.cefr_skills[skill]["score"] = score
-                dossier.cefr_skills[skill]["confidence"] = data.get("confidence", 3)
+            dossier.cefr_skills[skill] = {"score": score, "confidence": data.get("confidence", 3)}
 
-        strengths = [s.title() for s, sc in today_scores.items() if sc >= 10]
-        areas = [s.title() for s, sc in today_scores.items() if sc < 10]
-        if strengths:
-            dossier.strengths = strengths
-        if areas:
-            dossier.areas_for_development = areas
+        recorded = {key: value for entry in dossier.skill_scores_history for key, value in entry.get("scores", {}).items()}
+        dossier.strengths = [s.title() for s, sc in recorded.items() if sc >= 10]
+        dossier.areas_for_development = [s.title() for s, sc in recorded.items() if sc < 10]
 
         dossier.save()
         return Response(StudentDossierSerializer(dossier).data)
@@ -1103,6 +1052,7 @@ class StudentDossierScoreSkillsView(APIView):
 class StudentDossierLogErrorView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
+    @transaction.atomic
     def post(self, request, class_pk, learner_pk):
         serializer = LogErrorInputSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -1128,6 +1078,7 @@ class StudentDossierLogErrorView(APIView):
 class StudentDossierErrorStatusView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
+    @transaction.atomic
     def patch(self, request, class_pk, learner_pk, error_id):
         serializer = UpdateErrorStatusInputSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -1151,6 +1102,7 @@ class StudentDossierErrorStatusView(APIView):
 class StudentDossierAssessmentView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
+    @transaction.atomic
     def post(self, request, class_pk, learner_pk):
         serializer = RecordAssessmentInputSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -1267,6 +1219,7 @@ class TeacherWritingAnalyzeView(APIView):
 class TeacherWritingApproveFeedbackView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
+    @transaction.atomic
     def post(self, request):
         serializer = ApproveFeedbackInputSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -1297,7 +1250,7 @@ class TeacherWritingApproveFeedbackView(APIView):
             dossier.error_profile.append(error_entry)
 
         # 2. Record Assessment Milestone
-        band = float(analysis.get("band", 6.0))
+        band = float(analysis["band"])
         percentage = round((band / 9.0) * 100, 1)
         assessment_entry = {
             "id": str(uuid.uuid4()),
@@ -1315,11 +1268,13 @@ class TeacherWritingApproveFeedbackView(APIView):
         dossier.assessment_milestones.append(assessment_entry)
 
         # 3. Update Writing Skill in cefr_skills & history
-        writing_score_20 = round(min(20.0, max(2.0, (band / 9.0) * 20.0)), 1)
-        if "writing" in dossier.cefr_skills:
-            dossier.cefr_skills["writing"]["score"] = int(writing_score_20)
-            dossier.cefr_skills["writing"]["confidence"] = 4
-            dossier.cefr_skills["writing"]["level"] = analysis.get("cefr", "B1")
+        writing_score_20 = round((band / 9.0) * 20.0, 1)
+        dossier.cefr_skills["writing"] = {"score": writing_score_20, "confidence": 4,
+                                           "level": analysis.get("cefr", "")}
+        dossier.skill_scores_history.append({
+            "date": today_str, "scores": {"writing": writing_score_20}, "confidence": 4,
+            "notes": teacher_notes,
+        })
 
         # 4. Append Next Steps into ai_recommendations
         next_steps = analysis.get("next_steps", [])
@@ -1336,10 +1291,8 @@ class TeacherWritingApproveFeedbackView(APIView):
         # 5. Recalculate strengths and areas for development
         strengths = [s.title() for s, sc in dossier.cefr_skills.items() if sc.get("score", 0) >= 10]
         areas = [s.title() for s, sc in dossier.cefr_skills.items() if sc.get("score", 0) < 10]
-        if strengths:
-            dossier.strengths = strengths
-        if areas:
-            dossier.areas_for_development = areas
+        dossier.strengths = strengths
+        dossier.areas_for_development = areas
 
         dossier.save()
         return Response({
@@ -1573,6 +1526,18 @@ class ClassPacingAuditExportView(APIView):
         return response
 
 
+def build_report(teacher_class, learner_pk, data):
+    report = generate_progress_report_data(
+        teacher_class=teacher_class, learner_id=str(learner_pk),
+        teacher_comment=data.get("teacher_comment", ""), term=data.get("term", ""),
+    )
+    if report["overall_score"] is None:
+        raise ValidationError("Record skill scores before issuing a report.")
+    if "overall_score" in data and data["overall_score"] != report["overall_score"]:
+        raise ValidationError("Scores changed. Reload the report before issuing it.")
+    return report
+
+
 class ReportCardDataView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
@@ -1588,20 +1553,17 @@ class ReportCardDataView(APIView):
 class ReportCardDispatchView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
+    @transaction.atomic
     def post(self, request, class_pk, learner_pk):
         teacher_class = get_object_or_404(TeacherClass, id=class_pk, teacher=request.user)
+        StudentDossier.objects.select_for_update().filter(
+            teacher_class=teacher_class, learner_id=learner_pk, teacher=request.user,
+        ).first()
         serializer = ReportCardDispatchInputSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
 
-        report_data = generate_progress_report_data(
-            teacher_class=teacher_class,
-            learner_id=str(learner_pk),
-            teacher_comment=data.get("teacher_comment", ""),
-            term=data.get("term", "Term 2 - Spring 2026"),
-        )
-        if "overall_score" in data:
-            report_data["overall_score"] = data["overall_score"]
+        report_data = build_report(teacher_class, learner_pk, data)
 
         result = dispatch_report_card_to_learner(
             teacher_class=teacher_class,
@@ -1616,21 +1578,14 @@ class ReportCardExportDocxView(APIView):
 
     def post(self, request, class_pk, learner_pk):
         teacher_class = get_object_or_404(TeacherClass, id=class_pk, teacher=request.user)
-        serializer = ReportCardExportInputSerializer(data=request.data)
+        serializer = ReportCardDispatchInputSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
 
-        report_data = data.get("report_data")
-        if not report_data:
-            report_data = generate_progress_report_data(
-                teacher_class=teacher_class,
-                learner_id=str(learner_pk),
-                teacher_comment=data.get("teacher_comment", ""),
-                term=data.get("term", "Term 2 - Spring 2026"),
-            )
+        report_data = build_report(teacher_class, learner_pk, data)
 
         docx_bytes = generate_report_card_docx(report_data)
-        filename = f"Report_Card_{report_data.get('learner_name', 'Student')[:20].replace(' ', '_')}.docx"
+        filename = f"Report_Card_{learner_pk}.docx"
         response = HttpResponse(
             docx_bytes,
             content_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
@@ -1645,21 +1600,14 @@ class ReportCardExportPdfView(APIView):
 
     def post(self, request, class_pk, learner_pk):
         teacher_class = get_object_or_404(TeacherClass, id=class_pk, teacher=request.user)
-        serializer = ReportCardExportInputSerializer(data=request.data)
+        serializer = ReportCardDispatchInputSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
 
-        report_data = data.get("report_data")
-        if not report_data:
-            report_data = generate_progress_report_data(
-                teacher_class=teacher_class,
-                learner_id=str(learner_pk),
-                teacher_comment=data.get("teacher_comment", ""),
-                term=data.get("term", "Term 2 - Spring 2026"),
-            )
+        report_data = build_report(teacher_class, learner_pk, data)
 
         pdf_bytes = generate_report_card_pdf(report_data)
-        filename = f"Report_Card_{report_data.get('learner_name', 'Student')[:20].replace(' ', '_')}.pdf"
+        filename = f"Report_Card_{learner_pk}.pdf"
         response = HttpResponse(pdf_bytes, content_type="application/pdf")
         response["Content-Disposition"] = f'attachment; filename="{filename}"'
         response["Access-Control-Expose-Headers"] = "Content-Disposition"

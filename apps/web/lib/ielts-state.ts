@@ -2,8 +2,6 @@ import type {
   ExamAttempt,
   IeltsExam,
   IeltsSkill,
-  QuestionGradingResult,
-  SkillScoreSummary,
 } from "@endoora/contracts";
 import {
   getActiveUserId,

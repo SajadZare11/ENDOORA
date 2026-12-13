@@ -13,6 +13,7 @@ from rest_framework.views import APIView
 
 from audit.models import AuditEvent
 from content.models import ContentItem, ContentStatus
+from core.maintenance import KEY as MAINTENANCE_KEY
 from core.models.settings import FeatureFlag
 from courses.models import Course
 from ledger.models import LedgerEntryType, TeacherPayableLedgerEntry
@@ -29,7 +30,7 @@ User = get_user_model()
 
 
 def seed_standard_feature_flags() -> None:
-    if FeatureFlag.objects.exists():
+    if FeatureFlag.objects.exclude(key=MAINTENANCE_KEY).exists():
         return
 
     default_flags = [
@@ -81,7 +82,7 @@ def seed_standard_feature_flags() -> None:
     ]
 
     for item in default_flags:
-        FeatureFlag.objects.create(**item)
+        FeatureFlag.objects.get_or_create(key=item["key"], defaults=item)
 
 
 class AdminDashboardStatsView(APIView):
@@ -186,7 +187,7 @@ class AdminFeatureFlagsListView(APIView):
 
     def get(self, request):
         seed_standard_feature_flags()
-        qs = FeatureFlag.objects.all().order_by("key")
+        qs = FeatureFlag.objects.exclude(key=MAINTENANCE_KEY).order_by("key")
         q = request.query_params.get("q") or request.query_params.get("search")
         if q:
             term = q.strip()
@@ -207,6 +208,8 @@ class AdminFeatureFlagsListView(APIView):
     def post(self, request):
         serializer = FeatureFlagAdminSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
+        if serializer.validated_data["key"] == MAINTENANCE_KEY:
+            return Response({"detail": "Use the maintenance panel."}, status=403)
         flag = serializer.save()
 
         # Audit creation
@@ -230,6 +233,8 @@ class AdminFeatureFlagToggleView(APIView):
     permission_classes = [IsAdministratorOrStaff]
 
     def post(self, request, key):
+        if key == MAINTENANCE_KEY:
+            return Response({"detail": "Use the maintenance panel."}, status=403)
         seed_standard_feature_flags()
         flag = get_object_or_404(FeatureFlag, key=key)
         serializer = FeatureFlagToggleSerializer(data=request.data)

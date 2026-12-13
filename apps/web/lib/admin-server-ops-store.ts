@@ -86,22 +86,6 @@ export interface CacheTelemetry {
 }
 
 // ==============================================================================
-// 4. Emergency Maintenance Gateway Types
-// ==============================================================================
-export interface MaintenanceModeConfig {
-  isEnabled: boolean;
-  titleFa: string;
-  titleEn: string;
-  messageFa: string;
-  messageEn: string;
-  estimatedCompletionIso: string;
-  secretBypassKey: string;
-  allowedIps: string[];
-  contactSupportUrl: string;
-  updatedAt: string;
-  updatedBy: string;
-}
-
 // ==============================================================================
 // 5. Environment & API Gateway Vault Types
 // ==============================================================================
@@ -185,20 +169,6 @@ export const INITIAL_TABLES_META: DatabaseTableMeta[] = [
     columns: ["key", "enabled", "rollout_percentage", "owner", "rationale", "kill_switch_behavior"],
   },
 ];
-
-export const INITIAL_MAINTENANCE_CONFIG: MaintenanceModeConfig = {
-  isEnabled: false,
-  titleFa: "سامانه آموزشی ایندورا در حال ارتقا و بهینه‌سازی است",
-  titleEn: "Endoora Platform is undergoing planned maintenance",
-  messageFa: "ما در حال ارتقای سرورهای هوش مصنوعی و بهینه‌سازی پایگاه داده هستیم. به زودی با امکاناتی نو بازمی‌گردیم.",
-  messageEn: "We are currently performing routine database and AI infrastructure upgrades. We'll be back shortly.",
-  estimatedCompletionIso: new Date(Date.now() + 3600000 * 2).toISOString(), // 2 hours from now
-  secretBypassKey: "endoora_master_override_2026",
-  allowedIps: ["127.0.0.1", "192.168.1.1"],
-  contactSupportUrl: "https://t.me/endoora_support",
-  updatedAt: "1403/08/20 16:30",
-  updatedBy: "مدیر ارشد ایندورا",
-};
 
 export const INITIAL_CACHE_TELEMETRY: CacheTelemetry = {
   redisStatus: "connected",
@@ -332,7 +302,6 @@ const sampleTableData: Record<DatabaseTableId, any[]> = {
   ],
 };
 
-let memoryMaintenance: MaintenanceModeConfig = { ...INITIAL_MAINTENANCE_CONFIG };
 const memoryCacheTelemetry: CacheTelemetry = { ...INITIAL_CACHE_TELEMETRY };
 const memoryApiIntegrations: ApiIntegrationStatus[] = [...INITIAL_API_INTEGRATIONS];
 
@@ -470,42 +439,6 @@ export function purgeCache(
   });
 
   return { success: true, event: newEvent };
-}
-
-// 4. Maintenance Gateway
-export function getMaintenanceConfig(): MaintenanceModeConfig {
-  return { ...memoryMaintenance };
-}
-
-export function saveMaintenanceConfig(
-  config: Partial<MaintenanceModeConfig>,
-  adminUser = "مدیر ارشد ایندورا"
-): { success: boolean; config: MaintenanceModeConfig } {
-  const previousState = memoryMaintenance.isEnabled;
-  memoryMaintenance = {
-    ...memoryMaintenance,
-    ...config,
-    updatedAt: new Date().toLocaleString("fa-IR"),
-    updatedBy: adminUser,
-  };
-
-  recordAuditLog({
-    actor_id: null,
-    actor_email: adminUser,
-    actor_role: "administrator",
-    action: "update",
-    target_app: "maintenance_shield",
-    target_model: "MaintenanceModeConfig",
-    target_pk: "emergency_lock",
-    before_summary: { isEnabled: previousState },
-    after_summary: { isEnabled: memoryMaintenance.isEnabled },
-    reason: memoryMaintenance.isEnabled ? "فعال‌سازی حالت تعمیرات و قفل اضطراری کل سایت" : "غیرفعال‌سازی حالت تعمیرات و بازگشایی عمومی سایت",
-    request_method: "POST",
-    request_path: "/api/admin/server-ops/maintenance",
-    environment: "production",
-  });
-
-  return { success: true, config: memoryMaintenance };
 }
 
 // 5. API Vault

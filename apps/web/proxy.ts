@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyAdminSession } from "./lib/admin-auth";
 import { publicationEvidence } from "./data/downloads/publications";
+import { readMaintenanceStatus } from "./lib/maintenance-status";
 
 const DJANGO_BACKED_ADMIN_PATHS = [
   /^\/api\/admin\/forms(?:\/|$)/,
@@ -12,6 +13,16 @@ const DJANGO_BACKED_ADMIN_PATHS = [
 ];
 
 export async function proxy(request: NextRequest) {
+  if (!request.nextUrl.pathname.startsWith("/api/admin") && !request.nextUrl.pathname.startsWith("/book-data/")) {
+    // Only the public entry points listed in config are checked. Active work and callbacks stay reachable.
+    if (await readMaintenanceStatus()) {
+      return NextResponse.redirect(new URL("/maintenance", request.url), {
+        status: 307,
+        headers: { "Cache-Control": "no-store" },
+      });
+    }
+    return NextResponse.next();
+  }
   if (request.nextUrl.pathname.startsWith("/book-data/")) {
     const id = /^\/book-data\/([a-zA-Z0-9_-]+)\.json$/.exec(request.nextUrl.pathname)?.[1];
     if (process.env.NODE_ENV === "production" && (!id || !Object.hasOwn(publicationEvidence, id) || !publicationEvidence[id].trim())) {
@@ -30,4 +41,6 @@ export async function proxy(request: NextRequest) {
   return NextResponse.next();
 }
 
-export const config = { matcher: ["/api/admin/:path*", "/book-data/:path*"] };
+export const config = {
+  matcher: ["/api/admin/:path*", "/book-data/:path*", "/", "/en", "/auth/register", "/pricing", "/checkout"],
+};

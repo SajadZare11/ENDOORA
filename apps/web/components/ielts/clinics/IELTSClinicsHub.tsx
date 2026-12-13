@@ -1,39 +1,28 @@
 'use client';
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useMemo } from "react";
+import { useBrowserReady } from "../useBrowserReady";
 import Link from "next/link";
 import { ALL_IELTS_CLINICS, CLINIC_SKILL_META } from "@/data/ielts/clinics";
 import {
   getStoredClinicProgress,
   calculateClinicsOverallStats,
-  type ClinicsOverallStats,
+
 } from "@/lib/ielts-clinic-storage";
-import type { ClinicSkill, ClinicProgressRecord } from "@endoora/contracts";
+import type { ClinicSkill } from "@endoora/contracts";
 import styles from "./ielts-clinics.module.css";
 
 export function IELTSClinicsHub() {
+  const ready = useBrowserReady();
+  if (!ready) return <p role="status" lang="fa">در حال بارگذاری پیشرفت تمرین‌ها…</p>;
+  return <ClinicList />;
+}
+
+function ClinicList() {
   const [selectedSkill, setSelectedSkill] = useState<ClinicSkill | "all">("all");
   const [searchQuery, setSearchQuery] = useState("");
-  const [progressMap, setProgressMap] = useState<Record<string, ClinicProgressRecord>>({});
-  const [stats, setStats] = useState<ClinicsOverallStats>({
-    totalClinics: ALL_IELTS_CLINICS.length,
-    completedCount: 0,
-    badgesUnlockedCount: 0,
-    overallAccuracy: 0,
-    totalTimeSpentSeconds: 0,
-    skillBreakdown: {
-      reading: { total: 3, completed: 0, accuracy: 0 },
-      writing: { total: 2, completed: 0, accuracy: 0 },
-      listening: { total: 2, completed: 0, accuracy: 0 },
-      speaking: { total: 2, completed: 0, accuracy: 0 },
-    },
-  });
-
-  useEffect(() => {
-    const progress = getStoredClinicProgress();
-    setProgressMap(progress);
-    setStats(calculateClinicsOverallStats(ALL_IELTS_CLINICS.length));
-  }, []);
+  const [progressMap] = useState(getStoredClinicProgress);
+  const [stats] = useState(() => calculateClinicsOverallStats(ALL_IELTS_CLINICS.length));
 
   const filteredClinics = useMemo(() => {
     return ALL_IELTS_CLINICS.filter((clinic) => {

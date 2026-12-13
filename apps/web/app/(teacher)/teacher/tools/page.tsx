@@ -40,7 +40,7 @@ export default function TeacherToolsPage() {
 
       <ProgressReportCardStudio
         initialClassId={activeClass?.id}
-        classes={classesList as any}
+        classes={classesList}
         locale={locale === "en" ? "en" : "fa"}
       />
     </div>

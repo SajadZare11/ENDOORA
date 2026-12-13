@@ -991,6 +991,53 @@ class MarketplaceDay42Tests(APITestCase):
         self.assertEqual(tx_res.status_code, 200)
         self.assertEqual(tx_res.data["count"], 3)
 
+    def test_sales_controls_and_cancelled_booking(self):
+        from marketplace.models import PaymentTransaction
+        from marketplace.services import cancel_session_booking
+        self.client.force_authenticate(user=self.learner)
+        start = timezone.now() + timedelta(days=3)
+        booking = create_session_booking(self.learner, self.teacher, "speaking", Decimal("50000"), start)
+        order = {"order_type": "booking_session", "order_id": str(booking.pk), "gateway_provider": "sandbox"}
+        topup = {"order_type": "wallet_topup", "amount_toman": 50000, "gateway_provider": "sandbox"}
+        url = "/api/marketplace/checkout/initiate/"
+        with override_settings(ENDOORA_BOOKING_SALES_OPEN=False, ENDOORA_WALLET_TOPUPS_OPEN=False):
+            flags = self.client.get("/api/marketplace/wallet/").data
+            self.assertFalse(flags["booking_sales_open"])
+            self.assertFalse(flags["wallet_topups_open"])
+            for data in (order, topup):
+                self.assertEqual(self.client.post(url, data, format="json").status_code, 400)
+            with self.assertRaises((ValidationError, DRFValidationError)):
+                create_session_booking(self.learner, self.teacher, "reading", Decimal("20000"), start + timedelta(days=1))
+            free = create_session_booking(self.learner, self.teacher, "reading", Decimal("0"), start + timedelta(days=1))
+            self.assertTrue(free.is_paid)
+        cancel_session_booking(self.learner, str(booking.pk))
+        self.assertEqual(self.client.post(url, order, format="json").status_code, 400)
+        self.assertFalse(PaymentTransaction.objects.filter(user=self.learner).exists())
+
+    def test_cancel_while_at_gateway_does_not_fund_a_closed_session(self):
+        from unittest.mock import patch
+        from marketplace.models import BookingEscrow, PaymentTransaction
+        from marketplace.services import cancel_session_booking, initiate_checkout, verify_checkout_payment
+        booking = create_session_booking(
+            self.learner, self.teacher, "speaking", Decimal("50000"), timezone.now() + timedelta(days=2),
+        )
+        args = (self.learner, "booking_session", str(booking.pk), 50000, "sandbox")
+        first = initiate_checkout(*args, idempotency_key="first")
+        resumed = initiate_checkout(*args, idempotency_key="reloaded")
+        self.assertEqual(first["authority"], resumed["authority"])
+        self.assertEqual(PaymentTransaction.objects.filter(booking=booking).count(), 1)
+        cancel_session_booking(self.learner, str(booking.pk))
+        with self.assertRaises(DRFValidationError):
+            initiate_checkout(*args, idempotency_key="first")
+        with patch("marketplace.services.ZarinPalGateway.verify_payment") as gateway:
+            with self.assertRaises(DRFValidationError):
+                verify_checkout_payment(first["authority"])
+            gateway.assert_not_called()
+        booking.refresh_from_db()
+        self.assertFalse(booking.is_paid)
+        self.assertFalse(BookingEscrow.objects.filter(booking=booking).exists())
+        self.assertEqual(PaymentTransaction.objects.get(booking=booking).status, "pending")
+
     def test_checkout_initiate_and_sandbox_verify_for_booking(self):
         from marketplace.models import BookingEscrow, EscrowStatus, PaymentTransactionStatus
         start = timezone.now() + timedelta(days=2)
@@ -1066,17 +1113,17 @@ class MarketplaceDay42Tests(APITestCase):
 
         # 1-Click Pay with wallet
         self.client.force_authenticate(user=self.learner)
-        init_res = self.client.post(
-            "/api/marketplace/checkout/initiate/",
-            data={
-                "order_type": "booking_session",
-                "order_id": str(booking.id),
-                "gateway_provider": "wallet",
-            },
-            format="json",
-        )
+        url = "/api/marketplace/checkout/initiate/"
+        order = {"order_type": "booking_session", "order_id": str(booking.id),
+                 "gateway_provider": "wallet", "idempotency_key": "session-retry"}
+        changed = self.client.post(url, {**order, "amount_toman": 100000}, format="json")
+        self.assertEqual(changed.status_code, 400)
+        init_res = self.client.post(url, order, format="json")
         self.assertEqual(init_res.status_code, 201)
         self.assertTrue(init_res.data["checkout"]["paid_via_wallet"])
+        repeated = self.client.post(url, order, format="json")
+        self.assertEqual(repeated.status_code, 201)
+        self.assertEqual(repeated.data["checkout"]["transaction_id"], init_res.data["checkout"]["transaction_id"])
 
         booking.refresh_from_db()
         self.assertTrue(booking.is_paid)
@@ -1088,6 +1135,19 @@ class MarketplaceDay42Tests(APITestCase):
         # Escrow held
         escrow = BookingEscrow.objects.get(booking=booking)
         self.assertEqual(escrow.status, EscrowStatus.HELD)
+
+        from unittest.mock import patch
+        from marketplace.services import cancel_session_booking
+        with patch("marketplace.services.refund_to_wallet", side_effect=RuntimeError("offline")):
+            with self.assertRaises(RuntimeError):
+                cancel_session_booking(self.learner, str(booking.pk))
+        booking.refresh_from_db()
+        self.assertEqual(booking.status, BookingStatus.CONFIRMED)
+        cancel_session_booking(self.learner, str(booking.pk))
+        self.learner.wallet.refresh_from_db()
+        self.assertEqual(self.learner.wallet.balance_toman, 500000)
+        escrow.refresh_from_db()
+        self.assertEqual(escrow.status, EscrowStatus.REFUNDED_TO_LEARNER)
 
     def test_escrow_release_on_session_completion(self):
         from marketplace.services import deposit_to_wallet, create_booking_escrow, complete_session_booking
@@ -1332,6 +1392,9 @@ class SandboxPaymentSecurityTests(APITestCase):
         )
         self.assertEqual(res.status_code, 200)
         self.assertEqual(res.data["result"]["status"], PaymentTransactionStatus.FAILED)
+        late = self.client.post("/api/marketplace/checkout/verify/",
+                                {"authority": tx.authority, "status": "OK"}, format="json")
+        self.assertEqual(late.status_code, 400)
         booking.refresh_from_db()
         self.assertFalse(booking.is_paid)
         self.assertFalse(BookingEscrow.objects.filter(booking=booking).exists())
@@ -1926,6 +1989,22 @@ class ScopedIdempotencySecurityTests(APITestCase):
 
         # Exactly 1 booking in database
         self.assertEqual(SessionBooking.objects.filter(learner=self.learner_a, idempotency_key=key).count(), 1)
+
+    def test_topup_retries_resume_one_payment_and_disallow_self_funding(self):
+        self.client.force_authenticate(user=self.learner_a)
+        url = "/api/marketplace/checkout/initiate/"
+        data = {"order_type": "wallet_topup", "amount_toman": 50000,
+                "gateway_provider": "sandbox", "idempotency_key": "topup-retry"}
+        first = self.client.post(url, data, format="json")
+        self.assertEqual(first.status_code, 201)
+        second = self.client.post(url, data, format="json")
+        self.assertEqual(second.status_code, 201)
+        tx = first.data["checkout"]
+        self.assertTrue(tx["payment_url"])
+        for field in ("transaction_id", "payment_url", "amount_toman"):
+            self.assertEqual(second.data["checkout"][field], tx[field])
+        data.update(gateway_provider="wallet", idempotency_key="wallet-self")
+        self.assertEqual(self.client.post(url, data, format="json").status_code, 400)
 
     def test_checkout_initiate_idempotency_conflict_rejection(self):
         """Checkout initiation rejects idempotency key reuse with different order amounts."""

@@ -11,8 +11,6 @@ export interface ParticipantInfo {
   isMuted: boolean;
   hasHandRaised: boolean;
   handRaisedAt?: number;
-  connectedSeconds: number;
-  attendancePercentage: number;
 }
 
 interface ClassroomAttendeesPanelProps {
@@ -205,16 +203,15 @@ export function ClassroomAttendeesPanel({
         </div>
       )}
 
-      {/* Students List with 70% Attendance Gauge */}
+      {/* The live roster shows connection state. Attendance is calculated by the server. */}
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '8px', overflowY: 'auto' }}>
         <div style={{ fontSize: '0.85rem', color: '#94a3b8', display: 'flex', justifyContent: 'space-between' }}>
           <span>فهرست دانش‌آموزان ({students.length})</span>
-          <span>درصد حضور (ملاک ≥۷۰٪)</span>
+          <span>وضعیت اتصال</span>
         </div>
 
         {students.map((student) => {
           const isMe = student.id === currentUserId;
-          const isEligible = student.attendancePercentage >= 70;
 
           return (
             <div
@@ -253,37 +250,13 @@ export function ClassroomAttendeesPanel({
                 </div>
 
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span
-                    style={{
-                      fontSize: '0.75rem',
-                      fontWeight: 700,
-                      color: isEligible ? '#4ade80' : '#f59e0b',
-                    }}
-                  >
-                    {student.attendancePercentage}% {isEligible ? '✓ حاضر' : '⏱ در حال محاسبه'}
+                  <span style={{ fontSize: '0.75rem', color: '#4ade80' }}>آنلاین</span>
+                  <span role="img" aria-label={student.isMuted ? 'میکروفون خاموش' : 'میکروفون روشن'}>
+                    {student.isMuted ? '🔇' : '🎙️'}
                   </span>
-                  <span>{student.isMuted ? '🔇' : '🎙️'}</span>
                 </div>
               </div>
 
-              {/* Attendance Progress Bar */}
-              <div
-                style={{
-                  height: '4px',
-                  backgroundColor: '#1e293b',
-                  borderRadius: '2px',
-                  overflow: 'hidden',
-                }}
-              >
-                <div
-                  style={{
-                    height: '100%',
-                    width: `${Math.min(100, student.attendancePercentage)}%`,
-                    backgroundColor: isEligible ? '#22c55e' : '#eab308',
-                    transition: 'width 0.5s ease',
-                  }}
-                />
-              </div>
 
               {/* Teacher controls per student */}
               {isTeacher && (

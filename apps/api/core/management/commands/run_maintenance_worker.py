@@ -54,6 +54,7 @@ class Command(BaseCommand):
                 "cleanup_expired_audio",
                 "purge_expired_data",
                 "purge_stale_drafts",
+                "settle_overdue_mocks",
                 "generate_analytics_rollup",
             ):
                 try:

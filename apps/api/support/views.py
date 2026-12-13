@@ -2,8 +2,11 @@ from rest_framework import status, permissions
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from support.models import FAQCategory, FAQItem, SupportTicket
-from support.services import FAQService, TicketService
+from rest_framework import serializers
+from rest_framework.pagination import PageNumberPagination
+
+from support.models import FAQCategory, FAQItem, SupportTicket, TicketStatus
+from support.services import FAQService, TicketService, TicketConflict, can_handle_tickets, visible_tickets
 from support.serializers import (
     FAQCategorySerializer,
     FAQItemSerializer,
@@ -43,16 +46,26 @@ class FAQHelpfulVoteView(APIView):
         return Response({"error": "FAQ item not found."}, status=status.HTTP_404_NOT_FOUND)
 
 
-class SupportTicketListCreateView(APIView):
+class TicketView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
+    def handle_exception(self, exc):
+        if isinstance(exc, (SupportTicket.DoesNotExist, PermissionError)):
+            return Response({"detail": "Ticket unavailable."}, status=404)
+        if isinstance(exc, TicketConflict):
+            return Response({"detail": str(exc)}, status=409)
+        return super().handle_exception(exc)
+
+    def finalize_response(self, request, response, *args, **kwargs):
+        response = super().finalize_response(request, response, *args, **kwargs)
+        response["Cache-Control"] = "private, no-store"
+        return response
+
+
+class SupportTicketListCreateView(TicketView):
     def get(self, request):
-        if getattr(request.user, "is_staff", False):
-            tickets = SupportTicket.objects.all().order_by("-updated_at")
-        else:
-            tickets = SupportTicket.objects.filter(user=request.user).order_by("-updated_at")
-        serializer = SupportTicketListSerializer(tickets, many=True)
-        return Response(serializer.data, status=status.HTTP_200_OK)
+        tickets = SupportTicket.objects.filter(user=request.user).order_by("-updated_at")
+        return Response(SupportTicketListSerializer(tickets, many=True).data)
 
     def post(self, request):
         serializer = SupportTicketCreateSerializer(data=request.data)
@@ -69,63 +82,63 @@ class SupportTicketListCreateView(APIView):
         return Response(detail_serializer.data, status=status.HTTP_201_CREATED)
 
 
-class SupportTicketDetailView(APIView):
-    permission_classes = [permissions.IsAuthenticated]
-
+class SupportTicketDetailView(TicketView):
     def get(self, request, pk):
-        try:
-            if getattr(request.user, "is_staff", False):
-                ticket = SupportTicket.objects.get(id=pk)
-            else:
-                ticket = SupportTicket.objects.get(id=pk, user=request.user)
-        except SupportTicket.DoesNotExist:
-            return Response({"error": "Ticket not found."}, status=status.HTTP_404_NOT_FOUND)
-
-        serializer = SupportTicketDetailSerializer(ticket, context={"request": request})
-        return Response(serializer.data, status=status.HTTP_200_OK)
+        ticket = visible_tickets(request.user).get(pk=pk)
+        return Response(SupportTicketDetailSerializer(ticket, context={"request": request}).data)
 
 
-class SupportTicketMessageCreateView(APIView):
-    permission_classes = [permissions.IsAuthenticated]
+class TicketReply(serializers.Serializer):
+    body = serializers.CharField(max_length=10000)
+    is_internal = serializers.BooleanField(default=False)
 
+
+class SupportTicketMessageCreateView(TicketView):
     def post(self, request, pk):
-        try:
-            if getattr(request.user, "is_staff", False):
-                ticket = SupportTicket.objects.get(id=pk)
-            else:
-                ticket = SupportTicket.objects.get(id=pk, user=request.user)
-        except SupportTicket.DoesNotExist:
-            return Response({"error": "Ticket not found."}, status=status.HTTP_404_NOT_FOUND)
-
-        body = request.data.get("body", "").strip()
-        if not body:
-            return Response({"error": "Message body cannot be empty."}, status=status.HTTP_400_BAD_REQUEST)
-
-        msg = TicketService.add_message(
-            ticket_id=str(ticket.id),
-            sender_user=request.user,
-            body=body,
-            is_internal=request.user.is_staff and request.data.get("is_internal") is True,
-        )
-        serializer = TicketMessageSerializer(msg)
-        return Response(serializer.data, status=status.HTTP_201_CREATED)
+        reply = TicketReply(data=request.data)
+        reply.is_valid(raise_exception=True)
+        msg = TicketService.add_message(ticket_id=pk, sender_user=request.user, **reply.validated_data)
+        return Response(TicketMessageSerializer(msg).data, status=201)
 
 
-class SupportTicketEscalateView(APIView):
-    permission_classes = [permissions.IsAuthenticated]
+class Escalation(serializers.Serializer):
+    reason = serializers.CharField(required=False, allow_blank=True, max_length=255)
 
+
+class SupportTicketEscalateView(TicketView):
     def post(self, request, pk):
-        reason = request.data.get("reason", "")
-        try:
-            ticket = TicketService.escalate_to_human(
-                ticket_id=str(pk),
-                user=request.user,
-                reason=reason,
-            )
-        except SupportTicket.DoesNotExist:
-            return Response({"error": "Ticket not found."}, status=status.HTTP_404_NOT_FOUND)
-        except PermissionError as e:
-            return Response({"error": str(e)}, status=status.HTTP_403_FORBIDDEN)
+        payload = Escalation(data=request.data)
+        payload.is_valid(raise_exception=True)
+        ticket = TicketService.escalate_to_human(ticket_id=pk, user=request.user, **payload.validated_data)
+        return Response(SupportTicketDetailSerializer(ticket, context={"request": request}).data)
 
-        serializer = SupportTicketDetailSerializer(ticket, context={"request": request})
-        return Response(serializer.data, status=status.HTTP_200_OK)
+
+class TicketQueueView(TicketView):
+    def get(self, request):
+        if not can_handle_tickets(request.user):
+            return Response(status=403)
+        tickets = visible_tickets(request.user).exclude(user=request.user).exclude(
+            status__in=[TicketStatus.RESOLVED, TicketStatus.CLOSED]
+        ).order_by("-escalated_to_human", "updated_at", "pk")
+        paginator = PageNumberPagination()
+        paginator.page_size = 30
+        page = paginator.paginate_queryset(tickets, request)
+        rows = SupportTicketListSerializer(page, many=True).data
+        for ticket, row in zip(page, rows):
+            row["assignment"] = ("mine" if ticket.assigned_to_id == request.user.pk
+                                 else "other" if ticket.assigned_to_id else "free")
+        return paginator.get_paginated_response(rows)
+
+
+class TicketActionView(TicketView):
+    def post(self, request, pk):
+        if not can_handle_tickets(request.user):
+            return Response(status=403)
+        payload = TicketAction(data=request.data)
+        payload.is_valid(raise_exception=True)
+        TicketService.handle(pk, request.user, payload.validated_data["action"])
+        return Response(status=204)
+
+
+class TicketAction(serializers.Serializer):
+    action = serializers.ChoiceField(choices=["claim", "release", "close"])

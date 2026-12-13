@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import styles from "./account.module.css";
 import { Button, Input } from "@endoora/ui";
@@ -8,13 +9,11 @@ import { useTeacherHome } from "@/components/teacher/TeacherShell";
 import {
   fetchTeacherAccountSummary,
   updateTeacherPreferences,
-  upgradeTeacherPlan,
 } from "@/lib/teacheros-api";
 import { endooraApi, getErrorMessage } from "@/lib/endoora-api";
 import { clearActiveUser, scopedLocalStorage } from "@/lib/client-storage";
 import type {
   TeacherAccountSummary,
-  PlanTierOption,
   TeacherPreferences,
 } from "@endoora/contracts";
 import type {
@@ -62,6 +61,7 @@ function formatToman(amount: number): string {
 }
 
 export default function TeacherAccountPage() {
+  const router = useRouter();
   const { locale } = useTeacherHome();
   const isFa = locale === "fa";
 
@@ -119,10 +119,8 @@ export default function TeacherAccountPage() {
   const videoFileInputRef = useRef<HTMLInputElement | null>(null);
   const avatarFileInputRef = useRef<HTMLInputElement | null>(null);
 
-  // Upgrade Modal State
-  const [upgradeTarget, setUpgradeTarget] = useState<PlanTierOption | null>(null);
-  const [upgrading, setUpgrading] = useState(false);
-  const [receipt, setReceipt] = useState<{ ref_id: string; plan_name: string } | null>(null);
+  const [retry, setRetry] = useState(0);
+  const [logoutFailed, setLogoutFailed] = useState(false);
 
   // Logout State & Handler
   const [loggingOut, setLoggingOut] = useState(false);
@@ -135,105 +133,106 @@ export default function TeacherAccountPage() {
         : "Are you sure you want to sign out?"
     );
     if (!confirmed) return;
+    setLogoutFailed(false);
     setLoggingOut(true);
     try {
       await endooraApi<null>("/auth/logout/", {
         method: "POST",
         json: {},
       });
-    } catch {
-      // Proceed with redirect regardless of network status
-    } finally {
       clearActiveUser();
-      window.location.href = "/auth/login";
+      router.replace("/auth/login");
+    } catch {
+      setLoggingOut(false);
+      setLogoutFailed(true);
     }
   };
 
   const loadData = () => {
     setLoading(true);
     setError(null);
-    fetchTeacherAccountSummary()
-      .then(async (data) => {
-        setSummary(data);
-        setPreferences(data.preferences);
-        await initShowcaseState(data.teacher.id, data.teacher.name);
-        setLoading(false);
-      })
-      .catch((err) => {
-        setError(getErrorMessage(err, isFa ? "fa" : "en"));
-        setLoading(false);
-      });
-  };
-
-  const formatListField = (val: unknown): string => {
-    if (Array.isArray(val)) {
-      return val
-        .map((item) => {
-          if (typeof item === "string") return item;
-          if (item && typeof item === "object") {
-            const obj = item as Record<string, unknown>;
-            return [obj.name || obj.degree, obj.institution || obj.issuer, obj.year]
-              .filter(Boolean)
-              .join(" - ");
-          }
-          return "";
-        })
-        .filter(Boolean)
-        .join("، ");
-    }
-    return typeof val === "string" ? val : "";
-  };
-
-  const initShowcaseState = async (tId: string, fallbackName = "") => {
-    let cachedData: Partial<TeacherPublicProfile> | null = null;
-    if (typeof window !== "undefined") {
-      try {
-        const raw = scopedLocalStorage.getItem(`endoora_teacher_public_profile_${tId}`);
-        if (raw) cachedData = JSON.parse(raw);
-      } catch {
-        // ignore storage parse failure
-      }
-    }
-
-    let profileData: Record<string, unknown> = {};
-    try {
-      profileData = await endooraApi<Record<string, unknown>>("/profiles/teacher/");
-    } catch {
-      // Unverified / incomplete teacher profile uses current form defaults until saved
-    }
-
-    setShowcase({
-      name: String(profileData.public_name || cachedData?.name || fallbackName || ""),
-      headline: String(profileData.headline || cachedData?.headline || ""),
-      bio: String(profileData.bio || cachedData?.bio || ""),
-      avatar_url: String(cachedData?.avatar_url || ""),
-      video_intro_url: String(profileData.video_intro_url || cachedData?.video_intro_url || ""),
-      hourly_rate_toman: Number(profileData.hourly_rate_toman ?? cachedData?.hourly_rate_toman ?? 0),
-      trial_discount_percent: Number(cachedData?.trial_discount_percent ?? 0),
-      package_5_discount_percent: Number(cachedData?.package_5_discount_percent ?? 0),
-      package_10_discount_percent: Number(cachedData?.package_10_discount_percent ?? 0),
-      experience_years: Number(profileData.experience_years ?? cachedData?.experience_years ?? 0),
-      response_time_minutes: Number(profileData.response_time_minutes ?? cachedData?.response_time_minutes ?? 30),
-      completed_sessions: Number(cachedData?.social_proof?.completed_sessions ?? 0),
-      city: String(profileData.city || cachedData?.city || ""),
-      languages_text: formatListField(profileData.languages) || formatListField(cachedData?.languages),
-      education: formatListField(profileData.education) || formatListField(cachedData?.education),
-      certifications_text: formatListField(profileData.certifications) || formatListField(cachedData?.certifications),
-      specialties: Array.isArray(profileData.specialties)
-        ? (profileData.specialties as string[])
-        : Array.isArray(cachedData?.specialties)
-          ? cachedData.specialties
-          : [],
-      highlight_tags: Array.isArray(cachedData?.highlight_tags) ? cachedData.highlight_tags : [],
-      methodology: Array.isArray(cachedData?.methodology) ? cachedData.methodology : [],
-      course_materials: Array.isArray(cachedData?.course_materials) ? cachedData.course_materials : [],
-      faqs: Array.isArray(cachedData?.faqs) ? cachedData.faqs : [],
-    });
+    setRetry(n => n + 1);
   };
 
   useEffect(() => {
-    loadData();
-  }, []);
+    let cancelled = false;
+    const formatListField = (val: unknown): string => {
+      if (Array.isArray(val)) {
+        return val
+          .map((item) => {
+            if (typeof item === "string") return item;
+            if (item && typeof item === "object") {
+              const obj = item as Record<string, unknown>;
+              return [obj.name || obj.degree, obj.institution || obj.issuer, obj.year]
+                .filter(Boolean)
+                .join(" - ");
+            }
+            return "";
+          })
+          .filter(Boolean)
+          .join("، ");
+      }
+      return typeof val === "string" ? val : "";
+    };
+
+    const initShowcaseState = async (tId: string, fallbackName = "") => {
+      let cachedData: Partial<TeacherPublicProfile> | null = null;
+      if (typeof window !== "undefined") {
+        try {
+          const raw = scopedLocalStorage.getItem(`endoora_teacher_public_profile_${tId}`);
+          if (raw) cachedData = JSON.parse(raw);
+        } catch {
+          // ignore storage parse failure
+        }
+      }
+
+      let profileData: Record<string, unknown> = {};
+      try {
+        profileData = await endooraApi<Record<string, unknown>>("/profiles/teacher/");
+      } catch {
+        // Unverified / incomplete teacher profile uses current form defaults until saved
+      }
+      if (cancelled) return;
+      setShowcase({
+        name: String(profileData.public_name || cachedData?.name || fallbackName || ""),
+        headline: String(profileData.headline || cachedData?.headline || ""),
+        bio: String(profileData.bio || cachedData?.bio || ""),
+        avatar_url: String(cachedData?.avatar_url || ""),
+        video_intro_url: String(profileData.video_intro_url || cachedData?.video_intro_url || ""),
+        hourly_rate_toman: Number(profileData.hourly_rate_toman ?? cachedData?.hourly_rate_toman ?? 0),
+        trial_discount_percent: Number(cachedData?.trial_discount_percent ?? 0),
+        package_5_discount_percent: Number(cachedData?.package_5_discount_percent ?? 0),
+        package_10_discount_percent: Number(cachedData?.package_10_discount_percent ?? 0),
+        experience_years: Number(profileData.experience_years ?? cachedData?.experience_years ?? 0),
+        response_time_minutes: Number(profileData.response_time_minutes ?? cachedData?.response_time_minutes ?? 30),
+        completed_sessions: Number(cachedData?.social_proof?.completed_sessions ?? 0),
+        city: String(profileData.city || cachedData?.city || ""),
+        languages_text: formatListField(profileData.languages) || formatListField(cachedData?.languages),
+        education: formatListField(profileData.education) || formatListField(cachedData?.education),
+        certifications_text: formatListField(profileData.certifications) || formatListField(cachedData?.certifications),
+        specialties: Array.isArray(profileData.specialties)
+          ? (profileData.specialties as string[])
+          : Array.isArray(cachedData?.specialties)
+            ? cachedData.specialties
+            : [],
+        highlight_tags: Array.isArray(cachedData?.highlight_tags) ? cachedData.highlight_tags : [],
+        methodology: Array.isArray(cachedData?.methodology) ? cachedData.methodology : [],
+        course_materials: Array.isArray(cachedData?.course_materials) ? cachedData.course_materials : [],
+        faqs: Array.isArray(cachedData?.faqs) ? cachedData.faqs : [],
+      });
+    };
+
+    fetchTeacherAccountSummary()
+      .then(async data => {
+        if (cancelled) return;
+        setSummary(data);
+        setPreferences(data.preferences);
+        await initShowcaseState(data.teacher.id, data.teacher.name);
+      })
+      .catch(err => { if (!cancelled) setError(getErrorMessage(err, isFa ? "fa" : "en")); })
+      .finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
+  }, [retry, isFa]);
 
   // Video File Upload Handler
   const handleVideoFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -531,24 +530,6 @@ export default function TeacherAccountPage() {
     return { percent: Math.min(100, score), tips };
   };
 
-  // Confirm Upgrade Simulation
-  const handleConfirmUpgrade = async () => {
-    if (!upgradeTarget) return;
-    setUpgrading(true);
-    try {
-      const res = await upgradeTeacherPlan(upgradeTarget.code as "free" | "pro" | "premium", "zarinpal");
-      setReceipt({
-        ref_id: res.transaction.ref_id,
-        plan_name: upgradeTarget.name_fa,
-      });
-      loadData();
-    } catch {
-      alert(isFa ? "خطا در ارتقای طرح کاربری." : "Failed to upgrade subscription plan.");
-    } finally {
-      setUpgrading(false);
-    }
-  };
-
   if (loading) {
     return (
       <div className={styles.container}>
@@ -666,38 +647,42 @@ export default function TeacherAccountPage() {
         <button
           type="button"
           className={`${styles.tabButton} ${activeTab === "showcase" ? styles.tabButtonActive : ""}`}
+          aria-pressed={activeTab === "showcase"}
           onClick={() => setActiveTab("showcase")}
         >
           <span className={styles.tabIcon}>🌟</span>
-          <span>ویترین و پروفایل عمومی دانش‌آموز</span>
+          <span>{isFa ? "ویترین و پروفایل عمومی مدرس" : "Public teacher profile"}</span>
           <span className={styles.tabBadge}>{completionPercent}٪</span>
         </button>
 
         <button
           type="button"
           className={`${styles.tabButton} ${activeTab === "subscription" ? styles.tabButtonActive : ""}`}
+          aria-pressed={activeTab === "subscription"}
           onClick={() => setActiveTab("subscription")}
         >
           <span className={styles.tabIcon}>⭐</span>
-          <span>اشتراک و سهمیه‌های روزانه</span>
+          <span>{isFa ? "اشتراک و سهمیه‌های روزانه" : "Subscription and daily limits"}</span>
         </button>
 
         <button
           type="button"
           className={`${styles.tabButton} ${activeTab === "pedagogy" ? styles.tabButtonActive : ""}`}
+          aria-pressed={activeTab === "pedagogy"}
           onClick={() => setActiveTab("pedagogy")}
         >
           <span className={styles.tabIcon}>⚙️</span>
-          <span>پیش‌فرض‌های پداگوژیک</span>
+          <span>{isFa ? "پیش‌فرض‌های پداگوژیک" : "Teaching preferences"}</span>
         </button>
 
         <button
           type="button"
           className={`${styles.tabButton} ${activeTab === "security" ? styles.tabButtonActive : ""}`}
+          aria-pressed={activeTab === "security"}
           onClick={() => setActiveTab("security")}
         >
           <span className={styles.tabIcon}>🛡️</span>
-          <span>امنیت و خروج</span>
+          <span>{isFa ? "امنیت و خروج" : "Security and sign-out"}</span>
         </button>
       </nav>
 
@@ -1793,8 +1778,8 @@ export default function TeacherAccountPage() {
               </h2>
               <p className={styles.plansSubtitle}>
                 {isFa
-                  ? "امکان پرداخت مستقیم و آنی با کلیه کارت‌های عضو شبکه شتاب از طریق درگاه امن شاپرک / زرین‌پال"
-                  : "Instant activation with Iranian domestic Shetab payment cards via Zarinpal"}
+                  ? "تغییر طرح در حال حاضر امکان‌پذیر نیست. طرح فعلی شما محفوظ است."
+                  : "Plan changes are currently unavailable. Your existing plan is unchanged."}
               </p>
             </div>
 
@@ -1843,18 +1828,7 @@ export default function TeacherAccountPage() {
                           ✓ {isFa ? "طرح فعال فعلی شما" : "Current Active Plan"}
                         </div>
                       ) : (
-                        <Button
-                          type="button"
-                          variant="primary"
-                          size="sm"
-                          className={styles.upgradeBtn}
-                          onClick={() => {
-                            setReceipt(null);
-                            setUpgradeTarget(p);
-                          }}
-                        >
-                          💳 {isFa ? `ارتقا به ${p.name_fa}` : `Upgrade to ${p.name}`}
-                        </Button>
+                        <span>{isFa ? "فعلاً در دسترس نیست" : "Currently unavailable"}</span>
                       )}
                     </div>
                   </div>
@@ -2075,6 +2049,7 @@ export default function TeacherAccountPage() {
               </span>
             </div>
 
+            {logoutFailed && <p role="alert">{isFa ? "خروج تأیید نشد. دوباره تلاش کنید." : "Sign-out failed. Please retry."}</p>}
             <div className={styles.logoutActionWrap}>
               <Button
                 type="button"
@@ -2092,112 +2067,6 @@ export default function TeacherAccountPage() {
         </div>
       )}
 
-      {/* Upgrade Simulation Modal (Zarinpal) */}
-      {upgradeTarget && (
-        <div className={styles.modalOverlay} onClick={() => setUpgradeTarget(null)}>
-          <div className={styles.modalContent} onClick={(e) => e.stopPropagation()}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <h3 className={styles.modalTitle}>
-                💳 {isFa ? "پرداخت امن شاپرک و زرین‌پال" : "Domestic Payment Simulation"}
-              </h3>
-              <Button
-                type="button"
-                variant="tertiary"
-                size="sm"
-                onClick={() => setUpgradeTarget(null)}
-                style={{ background: "transparent", border: "none", color: "var(--color-muted)", fontSize: "1.4rem", cursor: "pointer" }}
-              >
-                ✕
-              </Button>
-            </div>
-
-            {receipt ? (
-              <div style={{ display: "flex", flexDirection: "column", gap: "16px", textAlign: "center", padding: "16px 0" }}>
-                <div style={{ fontSize: "3rem" }}>🎉</div>
-                <h4 style={{ margin: 0, fontSize: "1.2rem", color: "#10b981", fontWeight: 800 }}>
-                  {isFa ? "پرداخت با موفقیت انجام و طرح فعال شد!" : "Payment successful & plan activated!"}
-                </h4>
-                <p style={{ margin: 0, color: "var(--color-muted)", fontSize: "0.9rem" }}>
-                  {isFa
-                    ? `اشتراک شما به ${receipt.plan_name} ارتقا یافت و سهمیه روزانه بلافاصله افزایش پیدا کرد.`
-                    : `Your subscription has been upgraded to ${upgradeTarget.name}.`}
-                </p>
-                <div style={{ background: "rgba(255,255,255,0.03)", padding: "12px", borderRadius: "8px", border: "1px solid var(--color-border)", fontSize: "0.88rem" }}>
-                  <span>{isFa ? "کد پیگیری تراکنش (Ref ID):" : "Transaction Ref ID:"} </span>
-                  <strong style={{ fontFamily: "monospace", color: "var(--color-endoora-blue)" }}>
-                    {receipt.ref_id}
-                  </strong>
-                </div>
-                <Button
-                  type="button"
-                  variant="primary"
-                  size="sm"
-                  className={styles.upgradeBtn}
-                  onClick={() => setUpgradeTarget(null)}
-                >
-                  {isFa ? "متوجه شدم و بازگشت" : "Done"}
-                </Button>
-              </div>
-            ) : (
-              <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
-                <div className={styles.gatewayBadge}>
-                  🔒 {isFa ? "درگاه پرداخت الکترونیک زرین‌پال (شاپرک)" : "Zarinpal Secure Shetab Gateway"}
-                </div>
-
-                <div style={{ background: "rgba(255,255,255,0.02)", padding: "14px", borderRadius: "8px", border: "1px solid var(--color-border)", display: "flex", flexDirection: "column", gap: "8px" }}>
-                  <div style={{ display: "flex", justifyContent: "space-between" }}>
-                    <span style={{ color: "var(--color-muted)" }}>{isFa ? "طرح انتخابی:" : "Target Plan:"}</span>
-                    <strong>{isFa ? upgradeTarget.name_fa : upgradeTarget.name}</strong>
-                  </div>
-                  <div style={{ display: "flex", justifyContent: "space-between" }}>
-                    <span style={{ color: "var(--color-muted)" }}>{isFa ? "سهمیه روزانه جدید:" : "New Daily Cap:"}</span>
-                    <strong style={{ color: "#10b981" }}>
-                      {upgradeTarget.daily_limit >= 999 ? (isFa ? "نامحدود" : "Unlimited") : `${upgradeTarget.daily_limit} در روز`}
-                    </strong>
-                  </div>
-                  <div style={{ display: "flex", justifyContent: "space-between", borderTop: "1px solid rgba(255,255,255,0.06)", paddingTop: "8px" }}>
-                    <span style={{ color: "var(--color-muted)" }}>{isFa ? "مبلغ قابل پرداخت:" : "Total Payable:"}</span>
-                    <strong style={{ fontSize: "1.2rem", color: "var(--color-endoora-blue)" }}>
-                      {upgradeTarget.price_toman.toLocaleString(isFa ? "fa-IR" : "en-US")} {isFa ? "تومان" : "Toman"}
-                    </strong>
-                  </div>
-                </div>
-
-                <p style={{ margin: 0, fontSize: "0.82rem", color: "var(--color-muted)", lineHeight: 1.5 }}>
-                  {isFa
-                    ? "در محیط عملیاتی، این تراکنش مستقیماً به صفحه پرداخت اینترنتی شاپرک هدایت می‌شود. در این شبیه‌سازی، فعال‌سازی بلافاصله با کد پیگیری معتبر انجام می‌گیرد."
-                    : "Simulated sandbox domestic payment with immediate activation."}
-                </p>
-
-                <div style={{ display: "flex", gap: "10px", justifyContent: "flex-end" }}>
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => setUpgradeTarget(null)}
-                    disabled={upgrading}
-                  >
-                    {isFa ? "انصراف" : "Cancel"}
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="primary"
-                    size="sm"
-                    className={styles.upgradeBtn}
-                    onClick={handleConfirmUpgrade}
-                    loading={upgrading}
-                    disabled={upgrading}
-                  >
-                    {upgrading
-                      ? (isFa ? "در حال اتصال به درگاه..." : "Connecting...")
-                      : (isFa ? "تایید و پرداخت آنلاین" : "Confirm & Pay")}
-                  </Button>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
     </div>
   );
 }

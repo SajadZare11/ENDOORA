@@ -214,6 +214,9 @@ def create_session_booking(
         else:
             calculated_rate = derive_booking_price(teacher=teacher, duration_minutes=duration_minutes)
 
+    if calculated_rate > 0 and not getattr(settings, "ENDOORA_BOOKING_SALES_OPEN", True):
+        raise ValidationError("رزرو جلسات پولی فعلاً فعال نیست.")
+
     scheduled_end = scheduled_start + timedelta(minutes=duration_minutes)
     meeting_url = f"/room/{uuid_slug()}"
 
@@ -686,9 +689,10 @@ def respond_booking_reschedule(user: User, booking_id: str, accept: bool) -> Ses
     return booking
 
 
+@transaction.atomic
 def cancel_session_booking(user: User, booking_id: str, reason: str = "") -> SessionBooking:
     try:
-        booking = SessionBooking.objects.get(id=booking_id)
+        booking = SessionBooking.objects.select_for_update().get(id=booking_id)
     except SessionBooking.DoesNotExist:
         raise ValidationError("جلسه مورد نظر یافت نشد.")
 
@@ -711,14 +715,10 @@ def cancel_session_booking(user: User, booking_id: str, reason: str = "") -> Ses
     booking.cancellation_reason = reason
     booking.cancelled_at = timezone.now()
     booking.save(update_fields=["status", "cancellation_reason", "cancelled_at", "updated_at"])
-    # Auto-refund escrow to learner wallet if held
-    try:
-        escrow = getattr(booking, "escrow", None)
-        if escrow and escrow.status == "held":
-            refund_booking_escrow(booking, refund_percentage=100, reason=f"لغو جلسه: {reason}")
-    except Exception as exc:
-        import logging
-        logging.getLogger(__name__).warning("Failed to auto-refund escrow for booking %s: %s", booking.id, exc)
+    # A held payment and the cancellation must settle together.
+    escrow = getattr(booking, "escrow", None)
+    if escrow and escrow.status == EscrowStatus.HELD:
+        refund_booking_escrow(booking, refund_percentage=100, reason=f"لغو جلسه: {reason}")
     return booking
 
 
@@ -2211,7 +2211,55 @@ def initiate_checkout(
     args = dict(user=user, order_type=order_type, order_id=order_id, amount_toman=amount_toman,
                 gateway_provider=gateway_provider, callback_url=callback_url, idempotency_key=idempotency_key)
     if order_type != PaymentOrderType.SUBSCRIPTION_PLAN:
-        return _initiate_checkout_once(**args)
+        if order_type == PaymentOrderType.WALLET_TOPUP and gateway_provider == PaymentGatewayProvider.WALLET:
+            raise ValidationError("Wallet top-ups require an external payment.")
+        if not user.is_authenticated:
+            raise PermissionDenied("Sign in to begin checkout.")
+        # Serialize retries for this payer, including a lost response after a wallet debit.
+        from marketplace.subscriptions import lock_account
+        from marketplace.zarinpal import ZARINPAL_STARTPAY_URL, is_sandbox_mode_permitted
+        with transaction.atomic():
+            lock_account(user.pk)
+            old = (PaymentTransaction.objects.filter(user=user, idempotency_key=idempotency_key).first()
+                   if idempotency_key else None)
+            # A reload generates a fresh browser key. Keep the original pending
+            # authority instead of starting a second payment for the same slot.
+            if not old and order_type == PaymentOrderType.BOOKING_SESSION and order_id:
+                old = PaymentTransaction.objects.filter(
+                    booking_id=order_id, user=user, order_type=order_type,
+                    status=PaymentTransactionStatus.PENDING,
+                ).order_by("-created_at").first()
+            if not old or old.status != PaymentTransactionStatus.PAID:
+                if order_type == PaymentOrderType.BOOKING_SESSION and not getattr(settings, "ENDOORA_BOOKING_SALES_OPEN", True):
+                    raise ValidationError("پرداخت جلسات فعلاً فعال نیست.")
+                if order_type == PaymentOrderType.WALLET_TOPUP and not getattr(settings, "ENDOORA_WALLET_TOPUPS_OPEN", True):
+                    raise ValidationError("شارژ کیف پول فعلاً فعال نیست.")
+            if not old:
+                return _initiate_checkout_once(**args)
+            if (old.order_type != order_type or old.gateway_provider != gateway_provider
+                    or str(old.booking_id or "") != str(order_id or "")
+                    or (amount_toman not in (None, 0) and old.amount_toman != Decimal(str(amount_toman)))):
+                raise IdempotencyConflictError("Checkout details changed. Start a new order.")
+            via_wallet = old.gateway_provider == PaymentGatewayProvider.WALLET
+            if old.status not in (PaymentTransactionStatus.PAID, PaymentTransactionStatus.PENDING):
+                raise ValidationError("This order is closed. Start a new order.")
+            if old.status == PaymentTransactionStatus.PENDING and old.order_type == PaymentOrderType.BOOKING_SESSION:
+                _lock_payable_booking(old)
+            url = ""
+            if not via_wallet:
+                if not old.authority or old.is_sandbox != is_sandbox_mode_permitted():
+                    raise ValidationError("This payment cannot be resumed.")
+                if old.is_sandbox or old.status == PaymentTransactionStatus.PAID:
+                    url = f"/checkout/callback?Authority={old.authority}&Status=OK"
+                    if old.is_sandbox:
+                        url += "&sandbox=true"
+                else:
+                    url = ZARINPAL_STARTPAY_URL.format(authority=old.authority)
+            return {"transaction_id": str(old.pk), "order_type": old.order_type,
+                    "authority": old.authority or "", "payment_url": url,
+                    "amount_toman": int(old.amount_toman), "amount_rial": int(old.amount_rial),
+                    "status": old.status, "is_sandbox": old.is_sandbox,
+                    "paid_via_wallet": via_wallet, "tracking_code": old.ref_id or ""}
     if not user.is_authenticated:
         raise PermissionDenied("Sign in to purchase a subscription.")
     if not getattr(settings, "ENDOORA_SUBSCRIPTION_SALES_OPEN", True):
@@ -2276,13 +2324,17 @@ def _initiate_checkout_once(
         if not order_id:
             raise ValidationError("شناسه جلسه برای پرداخت الزامی است.")
         try:
-            booking = SessionBooking.objects.get(id=order_id)
+            booking = SessionBooking.objects.select_for_update().get(id=order_id)
         except SessionBooking.DoesNotExist:
             raise ValidationError("جلسه مورد نظر یافت نشد.")
         if booking.learner_id != user.id:
             raise PermissionDenied("فقط رزروکننده جلسه می‌تواند هزینه آن را پرداخت کند.")
         if booking.is_paid:
             raise ValidationError("هزینه این جلسه قبلاً پرداخت شده است.")
+        if booking.status not in (BookingStatus.CONFIRMED, BookingStatus.PENDING_PAYMENT):
+            raise ValidationError("پرداخت برای این جلسه امکان‌پذیر نیست.")
+        if amount_toman not in (None, 0) and Decimal(str(amount_toman)) != booking.rate_toman:
+            raise ValidationError("The session price has changed. Reload the booking.")
         amount = booking.rate_toman
         description = f"رزرو جلسه آموزشی ایندورا: {booking.get_target_skill_display()} با استاد {booking.teacher.get_full_name() or booking.teacher.email}"
 
@@ -2306,34 +2358,13 @@ def _initiate_checkout_once(
     else:
         raise ValidationError("نوع سفارش نامعتبر است.")
 
-    idem_key = idempotency_key or f"idem_{user.id}_{order_type}_{order_id or 'topup'}_{int(timezone.now().timestamp())}"
+    idem_key = idempotency_key or f"checkout-{uuid.uuid4().hex}"
     calculated_checkout_hash = compute_payload_hash({
         "order_type": str(order_type),
         "order_id": str(order_id or ""),
         "gateway_provider": str(gateway_provider),
         "amount_toman": str(amount),
     })
-
-    if idempotency_key:
-        existing_tx = PaymentTransaction.objects.filter(
-            user=user,
-            idempotency_key=idempotency_key,
-        ).first()
-        if existing_tx:
-            if existing_tx.payload_hash and existing_tx.payload_hash != calculated_checkout_hash:
-                raise IdempotencyConflictError("کلید یکتایی پرداخت قبلاً با مشخصات سفارش متفاوتی ثبت شده است.")
-            return {
-                "transaction_id": str(existing_tx.id),
-                "order_type": existing_tx.order_type,
-                "authority": existing_tx.authority or "",
-                "payment_url": getattr(existing_tx, "payment_url", ""),
-                "amount_toman": int(existing_tx.amount_toman),
-                "amount_rial": int(existing_tx.amount_rial),
-                "status": existing_tx.status,
-                "is_sandbox": existing_tx.is_sandbox,
-                "paid_via_wallet": existing_tx.gateway_provider == PaymentGatewayProvider.WALLET,
-                "tracking_code": existing_tx.ref_id or "",
-            }
 
     # Wallet 1-Click Pay
     if gateway_provider == PaymentGatewayProvider.WALLET:
@@ -2485,6 +2516,18 @@ def fulfill_subscription_payment(user: User, plan, tx: PaymentTransaction):
         return sub
 
 
+def _lock_payable_booking(payment: PaymentTransaction) -> SessionBooking:
+    booking = SessionBooking.objects.select_for_update().filter(
+        pk=payment.booking_id, learner_id=payment.user_id, is_paid=False,
+        status__in=[BookingStatus.PENDING_PAYMENT, BookingStatus.CONFIRMED],
+        rate_toman=payment.amount_toman,
+    ).first()
+    if not booking:
+        logger.warning("Booking payment needs reconciliation, transaction=%s", payment.pk)
+        raise ValidationError("وضعیت رزرو تغییر کرده است. پیش از پرداخت مجدد با پشتیبانی تماس بگیرید.")
+    return booking
+
+
 def verify_checkout_payment(authority: str, status_param: str = "OK") -> dict:
     """
     Verify payment authority against ZarinPal/Sandbox gateway and trigger order fulfillment.
@@ -2536,6 +2579,9 @@ def verify_checkout_payment(authority: str, status_param: str = "OK") -> dict:
 
         if tx.is_sandbox and not settings.ZARINPAL_SANDBOX:
             raise ValidationError('تأیید تراکنش آزمایشی در محیط واقعی مجاز نیست.')
+        if tx.status != PaymentTransactionStatus.PENDING:
+            raise ValidationError("This payment is closed. Check the receipt before retrying.")
+        booking = _lock_payable_booking(tx) if tx.order_type == PaymentOrderType.BOOKING_SESSION else None
         client = ZarinPalGateway(is_sandbox=tx.is_sandbox)
         verify_res = client.verify_payment(
             amount_rial=tx.amount_rial,
@@ -2556,8 +2602,7 @@ def verify_checkout_payment(authority: str, status_param: str = "OK") -> dict:
             grant_purchase(tx)
 
         # Fulfillment
-        if tx.order_type == PaymentOrderType.BOOKING_SESSION and tx.booking:
-            booking = tx.booking
+        if booking is not None:
             booking.is_paid = True
             if booking.status == BookingStatus.PENDING_PAYMENT:
                 booking.status = BookingStatus.CONFIRMED

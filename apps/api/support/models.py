@@ -88,6 +88,10 @@ class SupportTicket(models.Model):
         related_name="support_tickets",
         verbose_name=_("کاربر"),
     )
+    assigned_to = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, editable=False,
+        on_delete=models.SET_NULL, related_name="assigned_support_tickets",
+    )
     category = models.CharField(
         max_length=32,
         choices=TicketCategory.choices,

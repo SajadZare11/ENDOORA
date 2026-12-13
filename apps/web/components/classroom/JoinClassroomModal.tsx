@@ -24,7 +24,11 @@ export interface JoinClassroomModalProps {
   locale?: "fa" | "en";
 }
 
-export function JoinClassroomModal({
+export function JoinClassroomModal(props: JoinClassroomModalProps) {
+  return props.isOpen ? <OpenClassroom key={props.classId} {...props} /> : null;
+}
+
+function OpenClassroom({
   isOpen,
   onClose,
   classId,
@@ -51,17 +55,13 @@ export function JoinClassroomModal({
     adobeConnectAppUrl,
   };
 
-  const [accessStatus, setAccessStatus] = useState<ScheduleAccessStatus>(() =>
-    checkClassroomAccess(scheduleInfo)
-  );
+  const [now, setNow] = useState(() => new Date());
+  const accessStatus: ScheduleAccessStatus = checkClassroomAccess(scheduleInfo, now);
 
   useEffect(() => {
-    if (!isOpen) return;
-    const update = () => setAccessStatus(checkClassroomAccess(scheduleInfo));
-    update();
-    const interval = setInterval(update, 15000);
+    const interval = setInterval(() => setNow(new Date()), 15000);
     return () => clearInterval(interval);
-  }, [isOpen, scheduleDays, scheduleTimeStart, scheduleTimeEnd, meetingUrl]);
+  }, []);
 
   useEffect(() => {
     if (!isOpen) return;

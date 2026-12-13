@@ -66,6 +66,33 @@ class SubscriptionTests(TestCase):
             404,
         )
 
+    def test_reconciliation_command_receipt_and_refund_replay(self):
+        from io import StringIO
+        from django.core.management import call_command, CommandError
+
+        pk = self.buy("previous-purchase")["transaction_id"]
+        payment = PaymentTransaction.objects.get(pk=pk)
+        SubscriptionGrant.objects.filter(payment=payment).delete()
+        out = StringIO()
+        call_command("reconcile_subscription", "unresolved", stdout=out)
+        self.assertIn(pk, out.getvalue())
+        args = ["reconcile_subscription", "legacy", "--payment", pk,
+                "--verified-at", payment.verified_at.isoformat(), "--days", str(self.plan.duration_days)]
+        with self.assertRaises(CommandError):
+            call_command(*args, "--reference", "wrong")
+        for _ in range(2):
+            call_command(*args, "--reference", payment.ref_id, stdout=out)
+        self.assertEqual(SubscriptionGrant.objects.filter(payment=payment).count(), 1)
+        out = StringIO()
+        call_command("reconcile_subscription", "unresolved", stdout=out)
+        self.assertNotIn(pk, out.getvalue())
+        for _ in range(2):
+            call_command("reconcile_subscription", "refund", "--payment", pk,
+                         "--reference", "confirmed-refund", stdout=out)
+        payment.refresh_from_db()
+        self.assertEqual(payment.status, "refunded")
+        self.assertFalse(self.user.is_premium)
+
     def test_refund_moves_next_paid_term_forward_and_is_idempotent(self):
         start = timezone.now()
         with patch("django.utils.timezone.now", return_value=start):

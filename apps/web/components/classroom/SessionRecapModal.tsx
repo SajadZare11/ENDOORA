@@ -26,6 +26,9 @@ interface SessionRecapModalProps {
   sessionId: string;
   isTeacher: boolean;
   attendanceList: AttendanceRow[];
+  attendanceError?: string;
+  savingAttendance?: boolean;
+  onRefreshAttendance?: () => Promise<void>;
   aiRecap: AiRecapData | null;
   pdfUrl?: string | null;
   onOverrideAttendance?: (studentId: string, newStatus: string, reason: string) => Promise<void>;
@@ -39,6 +42,9 @@ export function SessionRecapModal({
   sessionId,
   isTeacher,
   attendanceList,
+  attendanceError,
+  savingAttendance,
+  onRefreshAttendance,
   aiRecap,
   pdfUrl,
   onOverrideAttendance,
@@ -188,10 +194,16 @@ export function SessionRecapModal({
                   lineHeight: 1.6,
                 }}
               >
-                💡 وضعیت حضور هر دانش‌آموز بر مبنای حضور حداقل <b>۷۰٪</b> کل زمان جلسه به صورت مستقیم در سامانه مدرسه ثبت شده است. دبیر قبل از بستن نهایی می‌تواند در صورت لزوم وضعیت را ویرایش نماید.
+                حداقل زمان لازم برای ثبت حضور کامل ۷۰٪ جلسه است. زمان اتصال پس از قطع ارتباط به‌روزرسانی می‌شود.
               </div>
-
-              <div style={{ border: '1px solid #334155', borderRadius: '10px', overflow: 'hidden' }}>
+              {attendanceError && <p role="alert">{attendanceError}</p>}
+              {onRefreshAttendance && (
+                <button type="button" disabled={savingAttendance} onClick={onRefreshAttendance}>
+                  دریافت دوباره فهرست
+                </button>
+              )}
+              {!attendanceError && !attendanceList.length && <p role="status">هنوز حضوری ثبت نشده است.</p>}
+              {attendanceList.length > 0 && <div style={{ border: '1px solid #334155', borderRadius: '10px', overflowX: 'auto' }}>
                 <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'right', fontSize: '0.9rem' }}>
                   <thead style={{ backgroundColor: '#0f172a', color: '#cbd5e1' }}>
                     <tr>
@@ -231,6 +243,8 @@ export function SessionRecapModal({
                           {isTeacher && (
                             <td style={{ padding: '12px 14px' }}>
                               <select
+                                aria-label={`تغییر وضعیت حضور ${row.student_name}`}
+                                disabled={savingAttendance}
                                 value={row.status}
                                 onChange={(e) =>
                                   onOverrideAttendance &&
@@ -243,7 +257,6 @@ export function SessionRecapModal({
                                   borderRadius: '6px',
                                   padding: '4px 8px',
                                   fontSize: '0.8rem',
-                                  outline: 'none',
                                 }}
                               >
                                 <option value="present">حاضر</option>
@@ -258,7 +271,7 @@ export function SessionRecapModal({
                     })}
                   </tbody>
                 </table>
-              </div>
+              </div>}
             </div>
           )}
 
@@ -380,7 +393,7 @@ export function SessionRecapModal({
               </div>
               <h4 style={{ margin: '0 0 8px 0', fontSize: '1.1rem', fontWeight: 700 }}>جزوه دست‌نویس تخته‌سیاه (PDF)</h4>
               <p style={{ margin: '0 0 24px 0', color: '#94a3b8', textAlign: 'center', maxWidth: '440px', lineHeight: 1.6, fontSize: '0.9rem' }}>
-                تمام اسلایدها، دست‌نوشته‌ها، اشکال هندسی و فرمول‌های حل‌شده توسط دبیر به صورت مستقیم در یک فایل خروجی آماده دانلود قرار گرفته است.
+                جزوه شامل صفحه‌هایی است که دبیر در آخرین نسخه ذخیره کرده است.
               </p>
 
               {pdfUrl ? (
@@ -405,7 +418,7 @@ export function SessionRecapModal({
                 </a>
               ) : (
                 <div style={{ color: '#f59e0b', fontSize: '0.9rem', fontWeight: 600 }}>
-                  ⏳ در حال آماده‌سازی و بهینه‌سازی فایل جزوه تخته...
+                  جزوه در دسترس نیست. برای بررسی دوباره به تخته برگردید.
                 </div>
               )}
             </div>

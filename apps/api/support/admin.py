@@ -1,5 +1,6 @@
 from django.contrib import admin
 from support.models import FAQCategory, FAQItem, SupportTicket, TicketMessage, TicketAttachment
+from support.services import can_handle_tickets
 
 
 class FAQItemInline(admin.StackedInline):
@@ -35,7 +36,22 @@ class TicketAttachmentInline(admin.TabularInline):
 
 @admin.register(SupportTicket)
 class SupportTicketAdmin(admin.ModelAdmin):
-    list_display = ["title", "user", "category", "status", "escalated_to_human", "created_at", "updated_at"]
+    def has_view_permission(self, request, obj=None):
+        return can_handle_tickets(request.user) and super().has_view_permission(request, obj)
+
+    readonly_fields = ["user", "category", "title", "description", "status", "assigned_to", "escalated_to_human",
+                       "escalation_reason", "cited_faq", "ai_confidence_score"]
+    list_display = ["title", "user", "category", "status", "assigned_to", "updated_at"]
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
     list_filter = ["status", "category", "escalated_to_human"]
     search_fields = ["title", "description", "user__email"]
     inlines = [TicketMessageInline, TicketAttachmentInline]

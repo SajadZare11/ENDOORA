@@ -5,7 +5,7 @@ import { Button, Input, Table } from "@endoora/ui";
 
 import React, { useState, useEffect, useId } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import styles from "./classes.module.css";
 import { useTeacherHome } from "../../../../components/teacher/TeacherShell";
 import {
@@ -40,18 +40,31 @@ import { PERSIAN_DAYS } from "../../../../lib/classroom-schedule";
 type TabKey = "classes" | "sessions" | "hours" | "feedback" | "requests" | "report";
 
 export default function TeacherClassesPage() {
+  return <React.Suspense fallback={<p role="status">…</p>}><ClassRoute /></React.Suspense>;
+}
+
+function ClassRoute() {
+  const params = useSearchParams();
+  const tab = params.get("tab") as TabKey;
+  const learner = params.get("learner") ?? "";
+  const initial = ["classes", "sessions", "hours", "feedback", "requests", "report"].includes(tab) ? tab : "classes";
+  return <ClassWorkspace key={params.toString()} initial={initial} learner={learner} />;
+}
+
+function ClassWorkspace({ initial, learner }: { initial: TabKey; learner: string }) {
   const router = useRouter();
   const { locale, activeClass } = useTeacherHome();
   const isFa = locale === "fa";
 
-  const [activeTab, setActiveTab] = useState<TabKey>("classes");
+  const [activeTab, setActiveTab] = useState<TabKey>(initial);
   const [classes, setClasses] = useState<TeacherClass[]>([]);
   const [selectedClassId, setSelectedClassId] = useState<string | null>(null);
-  const [selectedClassDetail, setSelectedClassDetail] = useState<{
+  const [loadedDetail, setSelectedClassDetail] = useState<{
     class: TeacherClass;
     enrollments: TeacherLearnerLink[];
     sessions: ClassSession[];
   } | null>(null);
+  const selectedClassDetail = loadedDetail?.class.id === selectedClassId ? loadedDetail : null;
 
   const [hoursSummary, setHoursSummary] = useState<TeachingHoursSummary | null>(null);
   const [loading, setLoading] = useState(true);
@@ -65,7 +78,7 @@ export default function TeacherClassesPage() {
   const [showTerminateModal, setShowTerminateModal] = useState(false);
   const [selectedLearnerOverview, setSelectedLearnerOverview] = useState<LearnerOverview | null>(null);
   const [launcherClass, setLauncherClass] = useState<TeacherClass | null>(null);
-  const [selectedLearnerForReport, setSelectedLearnerForReport] = useState<string>("");
+  const [selectedLearnerForReport, setSelectedLearnerForReport] = useState<string>(learner);
 
   // Form states
   const [newClassTitle, setNewClassTitle] = useState("");
@@ -107,7 +120,15 @@ export default function TeacherClassesPage() {
 
   // Open Requests & Cohorts
   const [openRequestsData, setOpenRequestsData] = useState<OpenRequestsResponse | null>(null);
-  const [loadingRequests, setLoadingRequests] = useState(false);
+  const [loadingRequests, setLoadingRequests] = useState(initial === "requests");
+  const [requestError, setRequestError] = useState(false);
+  const [requestVersion, setRequestVersion] = useState(0);
+  function refreshRequests() {
+    setRequestError(false);
+    setOpenRequestsData(null);
+    setLoadingRequests(true);
+    setRequestVersion(v => v + 1);
+  }
   const [showClaimModal, setShowClaimModal] = useState(false);
   const [claimRequestIds, setClaimRequestIds] = useState<string[]>([]);
   const [claimTitle, setClaimTitle] = useState("");
@@ -187,20 +208,6 @@ export default function TeacherClassesPage() {
   };
 
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      const params = new URLSearchParams(window.location.search);
-      const tab = params.get("tab") as TabKey;
-      if (tab && ["classes", "sessions", "hours", "feedback", "requests", "report"].includes(tab)) {
-        setActiveTab(tab);
-      }
-      const learner = params.get("learner");
-      if (learner) {
-        setSelectedLearnerForReport(learner);
-      }
-    }
-  }, []);
-
-  useEffect(() => {
     let cancelled = false;
     Promise.all([fetchTeacherClasses(), fetchTeachingHoursSummary()])
       .then(([classesData, hoursData]) => {
@@ -208,7 +215,7 @@ export default function TeacherClassesPage() {
           setClasses(classesData);
           setHoursSummary(hoursData);
           if (classesData.length > 0) {
-            setSelectedClassId(classesData[0].id);
+            setSelectedClassId(prev => classesData.find(c => c.id === prev)?.id ?? classesData[0].id);
           }
           setLoading(false);
         }
@@ -234,43 +241,22 @@ export default function TeacherClassesPage() {
         }
       })
       .catch(() => {
-        // fallback
+        if (!cancelled) setErrorMsg(isFa ? "دریافت جزئیات کلاس ممکن نشد." : "Could not load class details.");
       });
     return () => {
       cancelled = true;
     };
-  }, [selectedClassId]);
-
-  // Load open class requests helper
-  const loadOpenRequests = async () => {
-    try {
-      setLoadingRequests(true);
-      const data = await fetchTeacherOpenClassRequests();
-      setOpenRequestsData(data);
-    } catch {
-      // fallback
-    } finally {
-      setLoadingRequests(false);
-    }
-  };
+  }, [selectedClassId, isFa]);
 
   useEffect(() => {
-    if (activeTab === "requests") {
-      void loadOpenRequests();
-    }
-  }, [activeTab]);
-
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      const params = new URLSearchParams(window.location.search);
-      const tabParam = params.get("tab");
-      if (tabParam === "feedback") {
-        setActiveTab("feedback");
-      } else if (tabParam === "sessions" || tabParam === "hours" || tabParam === "requests" || tabParam === "classes") {
-        setActiveTab(tabParam);
-      }
-    }
-  }, []);
+    if (activeTab !== "requests") return;
+    let cancelled = false;
+    fetchTeacherOpenClassRequests()
+      .then(data => { if (!cancelled) setOpenRequestsData(data); })
+      .catch(() => { if (!cancelled) setRequestError(true); })
+      .finally(() => { if (!cancelled) setLoadingRequests(false); });
+    return () => { cancelled = true; };
+  }, [activeTab, requestVersion]);
 
   const handleOpenClaimModal = (requestIds: string[], defaultTitle: string, defaultSchedule?: string) => {
     setClaimRequestIds(requestIds);
@@ -295,7 +281,7 @@ export default function TeacherClassesPage() {
         alert(res.message_fa || (isFa ? "کلاس با موفقیت تشکیل و زبان‌آموزان تخصیص یافتند." : "Cohort formed successfully!"));
         setShowClaimModal(false);
         setClaimRequestIds([]);
-        await loadOpenRequests();
+        refreshRequests();
         await loadClasses();
       } else {
         alert(res.error || (isFa ? "خطا در تشکیل کلاس" : "Failed to claim cohort"));
@@ -676,7 +662,7 @@ export default function TeacherClassesPage() {
             aria-selected={activeTab === "requests"}
             data-active={activeTab === "requests"}
             className={styles.tabButton}
-            onClick={() => setActiveTab("requests")}
+            onClick={() => { setActiveTab("requests"); refreshRequests(); }}
           >
             <span className={styles.tabButtonIcon} aria-hidden="true">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -782,6 +768,7 @@ export default function TeacherClassesPage() {
                   role="button"
                   onKeyDown={(e) => {
                     if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
                       setSelectedClassId(cls.id);
                     }
                   }}
@@ -1459,7 +1446,10 @@ export default function TeacherClassesPage() {
             </span>
           </div>
 
-          {loadingRequests ? (
+          {requestError ? <div role="alert">
+            {isFa ? "دریافت درخواست‌ها ممکن نشد." : "Could not load requests."}
+            <button type="button" onClick={refreshRequests}>{isFa ? "تلاش دوباره" : "Retry"}</button>
+          </div> : loadingRequests ? (
             <div className={styles.emptyState}>
               <p>{isFa ? "در حال دریافت استخر درخواست‌ها..." : "Loading requests pool..."}</p>
             </div>
@@ -1473,9 +1463,6 @@ export default function TeacherClassesPage() {
                 <article key={idx} className={styles.cohortCard}>
                   <div className={styles.cohortHeader}>
                     <h3 className={styles.cohortTitle}>{sug.book_title}</h3>
-                    <span className={styles.cohortMatchBadge}>
-                      {isFa ? "تطابق هوشمند ۹۵٪" : "95% Match"}
-                    </span>
                   </div>
 
                   <div className={styles.cohortMetaRow}>

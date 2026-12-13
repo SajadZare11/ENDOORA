@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Button, Input } from "@endoora/ui";
 import { useTeacherHome } from "../../../../components/teacher/TeacherShell";
 import { endooraApi, endooraWithCsrf, getErrorMessage } from "../../../../lib/endoora-api";
@@ -69,29 +69,33 @@ export default function TeacherQuestionBankPage() {
   const [checkResult, setCheckResult] = useState<CheckAnswerResult | null>(null);
   const [checkError, setCheckError] = useState<string | null>(null);
 
-  const loadQuestions = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const params = new URLSearchParams();
-      if (query.trim()) params.set("q", query.trim());
-      if (cefr) params.set("cefr", cefr);
-      if (qType) params.set("type", qType);
-      params.set("limit", "50");
-      const data = await endooraApi<BrowseQuestionItem[]>(
-        `/teachers/question-bank/browse/?${params.toString()}`
-      );
-      setItems(Array.isArray(data) ? data : []);
-    } catch (err) {
-      setError(getErrorMessage(err, isFa ? "fa" : "en"));
-    } finally {
-      setLoading(false);
-    }
-  }, [cefr, isFa, qType, query]);
-
+  const [searchVersion, setSearchVersion] = useState(0);
   useEffect(() => {
-    void loadQuestions();
-  }, [loadQuestions]);
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        const params = new URLSearchParams();
+        if (query.trim()) params.set("q", query.trim());
+        if (cefr) params.set("cefr", cefr);
+        if (qType) params.set("type", qType);
+        params.set("limit", "50");
+        const data = await endooraApi<BrowseQuestionItem[]>(
+          `/teachers/question-bank/browse/?${params.toString()}`, { signal: controller.signal }
+        );
+        if (!controller.signal.aborted) setItems(Array.isArray(data) ? data : []);
+      } catch (err) {
+        if (!controller.signal.aborted) {
+          setItems([]);
+          setError(getErrorMessage(err, isFa ? "fa" : "en"));
+        }
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    }, 200);
+    return () => { clearTimeout(timer); controller.abort(); };
+  }, [cefr, isFa, qType, query, searchVersion]);
 
   const handleOpenPreview = async (versionId: string) => {
     setLoadingDetail(true);
@@ -179,7 +183,7 @@ export default function TeacherQuestionBankPage() {
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          void loadQuestions();
+          setSearchVersion(v => v + 1);
         }}
         style={{
           display: "flex",
@@ -195,6 +199,7 @@ export default function TeacherQuestionBankPage() {
       >
         <Input
           type="text"
+          aria-label={isFa ? "جستجوی سؤال" : "Search questions"}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={isFa ? "جستجو بر اساس عنوان، متن یا شناسه..." : "Search title, prompt, or slug..."}

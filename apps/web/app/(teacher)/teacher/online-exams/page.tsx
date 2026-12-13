@@ -44,8 +44,8 @@ export default function TeacherOnlineExamsPage() {
       setExams((prev) =>
         prev.map((e) => (e.id === examId ? { ...e, status: "published" } : e))
       );
-    } catch (err) {
-      alert("خطا در انتشار آزمون");
+    } catch {
+      alert(isFa ? "خطا در انتشار آزمون" : "Could not publish this exam.");
     } finally {
       setActionLoading(null);
     }
@@ -58,8 +58,8 @@ export default function TeacherOnlineExamsPage() {
       setExams((prev) =>
         prev.map((e) => (e.id === examId ? { ...e, status: "closed" } : e))
       );
-    } catch (err) {
-      alert("خطا در بستن آزمون");
+    } catch {
+      alert(isFa ? "خطا در بستن آزمون" : "Could not close this exam.");
     } finally {
       setActionLoading(null);
     }

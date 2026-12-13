@@ -2,13 +2,15 @@ import base64
 import hashlib
 import hmac
 import os
+from datetime import datetime, timezone
+from uuid import UUID
 
 import jwt
 from django.db import transaction
 from django.http import FileResponse
 from django.shortcuts import get_object_or_404
 from django.urls import reverse
-from rest_framework.exceptions import PermissionDenied, ValidationError
+from rest_framework.exceptions import NotFound, PermissionDenied, ValidationError
 from rest_framework.parsers import JSONParser
 from permissions.base import IsVerifiedTeacher
 from .access import classroom_role
@@ -38,6 +40,7 @@ from .serializers import (
     WhiteboardPdfUploadSerializer,
 )
 from .services import (
+    build_whiteboard_pdf,
     claim_and_create_cohort,
     create_livekit_token,
     finalize_session_attendance,
@@ -275,28 +278,38 @@ class LiveKitWebhookView(APIView):
         event_id = payload.get("id")
         if not isinstance(event_id, str) or not event_id or len(event_id) > 128:
             return Response({"detail": "Event ID is required."}, status=400)
+        try:
+            room_name = str(UUID(str(room_name)))
+        except ValueError:
+            return Response({"status": "ignored", "reason": "unrecognized room"})
+        if event in ("participant_joined", "participant_left"):
+            try:
+                member = get_user_model().objects.get(pk=UUID(str(identity)))
+                if classroom_role(member, room_name) != "student":
+                    return Response({"status": "ignored", "reason": "instructor"})
+            except (ValueError, get_user_model().DoesNotExist, NotFound):
+                return Response({"status": "ignored", "reason": "not enrolled"})
+            try:
+                timestamp = payload.get("createdAt")
+                occurred = datetime.fromtimestamp(int(timestamp), tz=timezone.utc) if timestamp is not None else None
+                duration = 0
+                if event == "participant_left":
+                    if participant.get("duration") is not None:
+                        duration = int(participant["duration"])
+                    else:
+                        duration = int(timestamp) - int(participant["joinedAt"])
+                    if not 0 <= duration <= 2147483647:
+                        raise ValueError
+            except (KeyError, ValueError, TypeError, OSError, OverflowError):
+                return Response({"detail": "Invalid event timing."}, status=400)
         _, created = LiveKitEventReceipt.objects.get_or_create(event_id=event_id)
         if not created:
             return Response({"status": "already processed"})
 
-        if event == "participant_joined":
+        if event in ("participant_joined", "participant_left"):
             record_livekit_attendance_event(
-                session_id=room_name,
-                user_identity=identity,
-                event_type="participant_joined",
-            )
-        elif event == "participant_left":
-            duration = participant.get("duration")
-            if duration is None:
-                try:
-                    duration = max(0, int(payload["createdAt"]) - int(participant["joinedAt"]))
-                except (KeyError, TypeError, ValueError):
-                    duration = 0
-            record_livekit_attendance_event(
-                session_id=room_name,
-                user_identity=identity,
-                event_type="participant_left",
-                duration_seconds=duration,
+                session_id=room_name, user_identity=str(member.pk), event_type=event,
+                event_time=occurred, duration_seconds=duration,
             )
         elif event == "room_finished":
             finalize_session_attendance(session_id=room_name)
@@ -328,18 +341,23 @@ class SessionAttendanceView(APIView):
             serializer = TeacherAttendanceOverrideInputSerializer(data=request.data)
             serializer.is_valid(raise_exception=True)
             d = serializer.validated_data
-            record = teacher_override_attendance(
-                session_id=str(session_id),
-                student_id=d["student_id"],
-                new_status=d["status"],
-                reason=d.get("reason", ""),
-            )
-            return Response({"success": True, "record_id": str(record.id), "status": record.status})
-        else:
-            # Finalize calculation based on 70% threshold
-            duration_minutes = int(request.data.get("duration_minutes", 60))
-            summary = finalize_session_attendance(str(session_id), duration_minutes)
-            return Response({"success": True, "session_id": str(session_id), "attendance": summary})
+            try:
+                student_id = str(UUID(str(d["student_id"])))
+            except ValueError:
+                raise ValidationError("Invalid learner ID.")
+            try:
+                record = teacher_override_attendance(
+                    session_id=str(session_id), student_id=student_id,
+                    new_status=d["status"], reason=d.get("reason", ""),
+                )
+            except AttendanceRecord.DoesNotExist:
+                raise NotFound("Attendance record unavailable.")
+            return Response({"success": True, "record_id": str(record.id), "status": record.status,
+                             "status_display": record.get_status_display()})
+        if action != "finalize":
+            raise ValidationError("Unknown attendance action.")
+        summary = finalize_session_attendance(str(session_id))
+        return Response({"success": True, "session_id": str(session_id), "attendance": summary})
 
 
 # ==============================================================================
@@ -456,7 +474,7 @@ class SessionWhiteboardExportView(APIView):
     def get(self, request, session_id):
         classroom_role(request.user, session_id)
         export = SessionWhiteboardExport.objects.filter(session_id=str(session_id)).first()
-        if not export or not export.pdf_file:
+        if not export or not export.pdf_file or not export.pdf_file.storage.exists(export.pdf_file.name):
             return Response({"available": False, "message": "جزوه هنوز تولید یا آپلود نشده است."}, status=status.HTTP_404_NOT_FOUND)
         if request.query_params.get("download") == "1":
             response = FileResponse(export.pdf_file.open("rb"), as_attachment=True,
@@ -474,14 +492,19 @@ class SessionWhiteboardExportView(APIView):
 
     def post(self, request, session_id):
         classroom_role(request.user, session_id, teacher_only=True)
-        serializer = WhiteboardPdfUploadSerializer(data={**request.FILES.dict(), "session_id": session_id,
-                                                        "page_count": request.data.get("page_count", 1)})
-        serializer.is_valid(raise_exception=True)
-        pdf_file = serializer.validated_data["pdf_file"]
-        if pdf_file.size > 10 * 1024 * 1024 or pdf_file.read(5) != b"%PDF-":
-            raise ValidationError({"pdf_file": "A PDF of up to 10 MB is required."})
-        pdf_file.seek(0)
-        page_count = serializer.validated_data["page_count"]
+        slides = request.FILES.getlist("slides")
+        if slides:
+            pdf_file = build_whiteboard_pdf(slides)
+            page_count = len(slides)
+        else:
+            serializer = WhiteboardPdfUploadSerializer(data={**request.FILES.dict(), "session_id": session_id,
+                                                            "page_count": request.data.get("page_count", 1)})
+            serializer.is_valid(raise_exception=True)
+            pdf_file = serializer.validated_data["pdf_file"]
+            if pdf_file.size > 10 * 1024 * 1024 or pdf_file.read(5) != b"%PDF-":
+                raise ValidationError({"pdf_file": "A PDF of up to 10 MB is required."})
+            pdf_file.seek(0)
+            page_count = serializer.validated_data["page_count"]
         export = save_whiteboard_export(
             session_id=str(session_id),
             pdf_file=pdf_file,

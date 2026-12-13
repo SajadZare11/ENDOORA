@@ -69,7 +69,8 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          if (response && response.status === 200) {
+          if (response && response.status === 200 && !response.redirected &&
+              !response.headers.get("Cache-Control")?.includes("no-store")) {
             const responseClone = response.clone();
             caches.open(PAGES_CACHE).then((cache) => {
               cache.put(request, responseClone);

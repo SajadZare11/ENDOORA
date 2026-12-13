@@ -1,10 +1,10 @@
 'use client';
 
-import React, { useState, useEffect, use } from "react";
+import React, { useState, use } from "react";
+import { useBrowserReady } from "@/components/ielts/useBrowserReady";
 import Link from "next/link";
 import { loadAttemptFromStorage } from "@/lib/ielts-state.ts";
 import { PublicShell } from "@/components/marketing/PublicShell";
-import type { ExamAttempt, QuestionGradingResult } from "@endoora/contracts";
 import styles from "./ielts-results.module.css";
 
 interface PageProps {
@@ -14,27 +14,22 @@ interface PageProps {
 export default function IELTSResultsPage({ params }: PageProps) {
   const { attemptId } = use(params);
 
-  const [attempt, setAttempt] = useState<ExamAttempt | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [filterMode, setFilterMode] = useState<"all" | "incorrect" | "correct">("all");
-
-  useEffect(() => {
-    const loaded = loadAttemptFromStorage(attemptId);
-    if (loaded) {
-      setAttempt(loaded);
-    }
-    setLoading(false);
-  }, [attemptId]);
-
-  if (loading) {
+  const ready = useBrowserReady();
+  if (!ready) {
     return (
       <PublicShell locale="fa" currentPath="/ielts">
-        <div style={{ padding: "80px 20px", textAlign: "center" }}>
+        <div role="status" style={{ padding: "80px 20px", textAlign: "center" }}>
           در حال بارگذاری کارنامه و تحلیل تشخیصی آزمون آیلتس...
         </div>
       </PublicShell>
     );
   }
+  return <StoredResult key={attemptId} attemptId={attemptId} />;
+}
+
+function StoredResult({ attemptId }: { attemptId: string }) {
+  const [attempt] = useState(() => loadAttemptFromStorage(attemptId));
+  const [filterMode, setFilterMode] = useState<"all" | "incorrect" | "correct">("all");
 
   if (!attempt) {
     return (

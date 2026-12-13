@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { Button, Input } from "@endoora/ui";
 import { PublicShell } from "@/components/marketing/PublicShell";
-import { endooraApi, apiErrorMessages } from "@/lib/endoora-api";
+import { endooraApi, EndooraApiError, apiErrorMessages } from "@/lib/endoora-api";
 
 interface CommentItem {
   id: string;
@@ -50,8 +50,9 @@ export default function CommunityPage() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
 
   // Filters
-  const [postTypeFilter, setPostTypeFilter] = useState("");
+  const [filter, setFilter] = useState({ type: "", query: "" });
   const [searchQuery, setSearchQuery] = useState("");
+  const [closed, setClosed] = useState(false);
 
   // Composer state
   const [composerOpen, setComposerOpen] = useState(false);
@@ -66,38 +67,40 @@ export default function CommunityPage() {
   const [openCommentsPostId, setOpenCommentsPostId] = useState<string | null>(null);
   const [commentText, setCommentText] = useState<Record<string, string>>({});
 
-  async function loadFeed() {
-    setLoading(true);
-    setError(null);
-    try {
-      const params = new URLSearchParams();
-      if (postTypeFilter) params.set("post_type", postTypeFilter);
-      if (searchQuery.trim()) params.set("q", searchQuery.trim());
-      const query = params.toString() ? `?${params.toString()}` : "";
-
-      const [postsRes, featuredRes, meRes] = await Promise.allSettled([
-        endooraApi<CommunityPost[]>(`/community/posts/${query}`),
-        endooraApi<{ featured_post: CommunityPost | null }>("/community/posts/featured/"),
-        endooraApi<{ id: number | string }>("/auth/me/"),
-      ]);
-
+  useEffect(() => {
+    const controller = new AbortController();
+    const { signal } = controller;
+    const params = new URLSearchParams();
+    if (filter.type) params.set("post_type", filter.type);
+    if (filter.query) params.set("q", filter.query);
+    const query = params.size ? "?" + params.toString() : "";
+    void Promise.allSettled([
+      endooraApi<CommunityPost[]>(`/community/posts/${query}`, { signal }),
+      endooraApi<{ featured_post: CommunityPost | null }>("/community/posts/featured/", { signal }),
+      endooraApi<{ id: number | string }>("/auth/me/", { signal }),
+    ]).then(([postsRes, featuredRes, meRes]) => {
+      if (signal.aborted) return;
       if (postsRes.status === "fulfilled") {
         setPosts(Array.isArray(postsRes.value) ? postsRes.value : []);
+      } else if (postsRes.reason instanceof EndooraApiError && postsRes.reason.status === 404 &&
+          featuredRes.status === "rejected" && featuredRes.reason instanceof EndooraApiError &&
+          featuredRes.reason.status === 404) {
+        setClosed(true);
       } else {
         setError(apiErrorMessages(postsRes.reason, "fa").join(" "));
       }
-      if (featuredRes.status === "fulfilled") {
-        setFeatured(featuredRes.value.featured_post || null);
-      }
-      setIsAuthenticated(meRes.status === "fulfilled");
-    } finally {
+      setFeatured(featuredRes.status === "fulfilled" ? featuredRes.value.featured_post || null : null);
+      setIsAuthenticated(meRes.status === "fulfilled" && postsRes.status === "fulfilled");
       setLoading(false);
-    }
-  }
+    });
+    return () => controller.abort();
+  }, [filter]);
 
-  useEffect(() => {
-    void loadFeed();
-  }, [postTypeFilter]);
+  function loadFeed(type = filter.type) {
+    setLoading(true);
+    setError(null);
+    setFilter({ type, query: searchQuery.trim() });
+  }
 
   async function handleCreatePost(e: React.FormEvent) {
     e.preventDefault();
@@ -196,6 +199,16 @@ export default function CommunityPage() {
     }
   }
 
+  if (closed) {
+    return <PublicShell locale="fa" currentPath="/community">
+      <main className="account-panel" dir="rtl" lang="fa">
+        <h1>انجمن فعلاً در دسترس نیست</h1>
+        <p>برای پرسش درباره دوره یا پیگیری درخواست، از مرکز پشتیبانی استفاده کنید.</p>
+        <Link href="/support">مرکز پشتیبانی</Link>
+      </main>
+    </PublicShell>;
+  }
+
   return (
     <PublicShell locale="fa" currentPath="/community">
       <main dir="rtl" style={{ maxWidth: "960px", margin: "0 auto", padding: "2rem 1rem", display: "grid", gap: "1.5rem" }}>
@@ -287,13 +300,14 @@ export default function CommunityPage() {
               <button
                 key={t.key || "all"}
                 type="button"
-                onClick={() => setPostTypeFilter(t.key)}
+                onClick={() => loadFeed(t.key)}
+                aria-pressed={filter.type === t.key}
                 style={{
                   padding: "0.45rem 0.9rem",
                   borderRadius: "999px",
                   border: "1px solid var(--color-border, #cbd5e1)",
-                  background: postTypeFilter === t.key ? "var(--color-primary, #2563eb)" : "transparent",
-                  color: postTypeFilter === t.key ? "#ffffff" : "inherit",
+                  background: filter.type === t.key ? "var(--color-primary, #2563eb)" : "transparent",
+                  color: filter.type === t.key ? "#ffffff" : "inherit",
                   cursor: "pointer",
                   fontWeight: 600,
                 }}
@@ -304,6 +318,7 @@ export default function CommunityPage() {
           </div>
           <div style={{ display: "flex", gap: "0.5rem", marginInlineStart: "auto" }}>
             <Input
+              aria-label="جستجو در انجمن"
               placeholder="جستجو در انجمن..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}

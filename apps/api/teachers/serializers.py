@@ -523,6 +523,8 @@ class ScoreSkillsInputSerializer(serializers.Serializer):
 
     def validate(self, attrs):
         skills = ["speaking", "listening", "reading", "writing", "grammar", "vocabulary", "pronunciation"]
+        if not any(k in attrs for k in skills):
+            raise serializers.ValidationError("Enter at least one skill score.")
         low_scores = [k for k in skills if k in attrs and attrs[k] < 10]
         notes = attrs.get("notes", "")
         if low_scores and not (notes and notes.strip()):
@@ -552,6 +554,11 @@ class RecordAssessmentInputSerializer(serializers.Serializer):
     score = serializers.FloatField(min_value=0.0)
     max_score = serializers.FloatField(min_value=1.0, default=100.0)
     notes = serializers.CharField(required=False, default="", allow_blank=True)
+
+    def validate(self, attrs):
+        if not 0 <= attrs["score"] <= attrs["max_score"] < float("inf"):
+            raise serializers.ValidationError("Score must be between zero and the maximum.")
+        return attrs
 
 
 class SpacedReviewItemSerializer(serializers.ModelSerializer):
@@ -622,6 +629,18 @@ class ApproveFeedbackInputSerializer(serializers.Serializer):
     analysis = serializers.DictField()
     teacher_notes = serializers.CharField(required=False, allow_blank=True, default="")
 
+    def validate_analysis(self, value):
+        # Diagnostics sends decimal strings, while the editor also sends numbers.
+        if isinstance(value.get("band"), bool):
+            raise serializers.ValidationError("A numeric writing score is required.")
+        band = serializers.FloatField().run_validation(value.get("band"))
+        if not 0 <= band <= 9:
+            raise serializers.ValidationError("A writing score between zero and nine is required.")
+        corrections = value.get("corrections", [])
+        if not isinstance(corrections, list) or any(not isinstance(c, dict) for c in corrections):
+            raise serializers.ValidationError("Writing corrections must be a list of objects.")
+        return {**value, "band": band}
+
 
 class WritingFeedbackExportInputSerializer(serializers.Serializer):
     analysis = serializers.DictField()
@@ -642,15 +661,9 @@ class WarmupPushInputSerializer(serializers.Serializer):
 
 
 class ReportCardDispatchInputSerializer(serializers.Serializer):
-    term = serializers.CharField(default="Term 2 - Spring 2026", required=False)
-    teacher_comment = serializers.CharField(required=False, allow_blank=True, default="")
-    overall_score = serializers.FloatField(required=False, default=15.0)
-
-
-class ReportCardExportInputSerializer(serializers.Serializer):
-    report_data = serializers.DictField(required=False, default=dict)
-    term = serializers.CharField(default="Term 2 - Spring 2026", required=False)
-    teacher_comment = serializers.CharField(required=False, allow_blank=True, default="")
+    term = serializers.CharField(default="", required=False, allow_blank=True, max_length=120)
+    teacher_comment = serializers.CharField(required=False, allow_blank=True, default="", max_length=4000)
+    overall_score = serializers.FloatField(required=False, min_value=0, max_value=20)
 
 
 class TeacherPedagogicalPreferenceSerializer(serializers.ModelSerializer):
@@ -674,11 +687,6 @@ class TeacherPedagogicalPreferenceSerializer(serializers.ModelSerializer):
 class BatchMaterialActionInputSerializer(serializers.Serializer):
     action = serializers.ChoiceField(choices=["archive", "pin", "unpin", "delete"])
     material_ids = serializers.ListField(child=serializers.UUIDField(), min_length=1)
-
-
-class UpgradePlanInputSerializer(serializers.Serializer):
-    plan_code = serializers.ChoiceField(choices=["free", "pro", "premium"])
-    gateway = serializers.CharField(required=False, default="zarinpal")
 
 
 class UpdatePreferencesInputSerializer(serializers.Serializer):

@@ -8,6 +8,7 @@ from support.models import (
     TicketCategory,
     TicketStatus,
 )
+from support.services import can_handle_tickets
 
 
 class FAQItemSerializer(serializers.ModelSerializer):
@@ -82,7 +83,7 @@ class SupportTicketDetailSerializer(serializers.ModelSerializer):
     def get_messages(self, obj):
         messages = obj.messages.all()
         request = self.context.get("request")
-        if not request or not request.user.is_staff:
+        if not request or obj.user_id == request.user.pk or not can_handle_tickets(request.user):
             messages = messages.filter(is_internal=False)
         return TicketMessageSerializer(messages, many=True).data
 

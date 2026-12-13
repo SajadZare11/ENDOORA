@@ -9,7 +9,6 @@ import styles from "./ielts-practice-hub.module.css";
 import {
   fetchPublicIELTSTests,
   IELTSTestListItem,
-  DEFAULT_FALLBACK_TESTS,
   MANDATORY_IELTS_DISCLAIMER_TEXT,
 } from "../../lib/ielts";
 import {
@@ -22,15 +21,22 @@ import {
 export function IELTSPracticeHub() {
   const router = useRouter();
 
-  const [tests, setTests] = useState<IELTSTestListItem[]>(DEFAULT_FALLBACK_TESTS);
+  const [tests, setTests] = useState<IELTSTestListItem[]>([]);
   const [history, setHistory] = useState<SessionHistoryItem[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [typeFilter, setTypeFilter] = useState<string>("all");
 
   // Selected mode per test: { [testId]: mode }
   const [selectedModes, setSelectedModes] = useState<Record<string, IELTSPracticeMode>>({});
   const [startingTestId, setStartingTestId] = useState<string | null>(null);
+
+  function changeFilter(next: string) {
+    if (next === typeFilter) return;
+    setLoading(true);
+    setError(null);
+    setTypeFilter(next);
+  }
 
   useEffect(() => {
     let ignore = false;
@@ -40,18 +46,15 @@ export function IELTSPracticeHub() {
     ])
       .then(([testsData, historyData]) => {
         if (!ignore) {
-          if (testsData.results && testsData.results.length > 0) {
-            setTests(testsData.results);
-          }
+          setTests(testsData.results ?? []);
           setHistory(historyData || []);
           setLoading(false);
         }
       })
       .catch((err) => {
         if (!ignore) {
-          if (!tests || tests.length === 0) {
-            setError(err instanceof Error ? err.message : "خطا در بارگذاری آزمون‌های شبیه‌ساز آیلتس.");
-          }
+          setTests([]);
+          setError(err instanceof Error ? err.message : "خطا در بارگذاری آزمون‌های شبیه‌ساز آیلتس.");
           setLoading(false);
         }
       });
@@ -163,7 +166,7 @@ export function IELTSPracticeHub() {
               variant={typeFilter === "all" ? "primary" : "secondary"}
               size="sm"
               className={`${styles.filterButton} ${typeFilter === "all" ? styles.filterButtonActive : ""}`}
-              onClick={() => setTypeFilter("all")}
+              onClick={() => changeFilter("all")}
             >
               همه ماک‌ها
             </Button>
@@ -172,7 +175,7 @@ export function IELTSPracticeHub() {
               variant={typeFilter === "academic" ? "primary" : "secondary"}
               size="sm"
               className={`${styles.filterButton} ${typeFilter === "academic" ? styles.filterButtonActive : ""}`}
-              onClick={() => setTypeFilter("academic")}
+              onClick={() => changeFilter("academic")}
             >
               IELTS Academic
             </Button>
@@ -181,7 +184,7 @@ export function IELTSPracticeHub() {
               variant={typeFilter === "general_training" ? "primary" : "secondary"}
               size="sm"
               className={`${styles.filterButton} ${typeFilter === "general_training" ? styles.filterButtonActive : ""}`}
-              onClick={() => setTypeFilter("general_training")}
+              onClick={() => changeFilter("general_training")}
             >
               IELTS General Training
             </Button>

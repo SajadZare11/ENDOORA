@@ -9,15 +9,18 @@ import { endooraApi } from "../../../lib/endoora-api";
 import { verifyCheckoutPayment, CheckoutVerifyResult } from "../../../lib/marketplace";
 
 function CallbackContent() {
-  const searchParams = useSearchParams();
+  const params = useSearchParams();
+  return <PaymentReceipt key={params.toString()} searchParams={params} />;
+}
+
+function PaymentReceipt({ searchParams }: { searchParams: URLSearchParams }) {
 
   const authority = searchParams.get("Authority") || searchParams.get("authority") || "";
   const initialStatus = searchParams.get("Status") || searchParams.get("status") || "OK";
   const isWallet = searchParams.get("wallet") === "true";
-  const isSandbox = searchParams.get("sandbox") === "true";
+
   const transactionId = searchParams.get("transaction_id") || "";
-  const orderType = searchParams.get("order_type") || "";
-  const bookingIdParam = searchParams.get("booking_id") || "";
+
 
   const [loading, setLoading] = useState(true);
   const [result, setResult] = useState<CheckoutVerifyResult | null>(null);
@@ -25,6 +28,11 @@ function CallbackContent() {
 
   useEffect(() => {
     async function verify() {
+      if (isWallet && !transactionId) {
+        setError("شناسه تراکنش یافت نشد.");
+        setLoading(false);
+        return;
+      }
       if (isWallet) {
         try {
           const receipt = await endooraApi<{result: CheckoutVerifyResult}>(`/marketplace/checkout/wallet-receipt/${encodeURIComponent(transactionId)}/`);
@@ -57,24 +65,7 @@ function CallbackContent() {
     }
 
     verify();
-  }, [authority, initialStatus, isWallet, transactionId, orderType, bookingIdParam]);
-
-  const handleSimulateStatus = async (simulateStatus: string) => {
-    if (!authority) return;
-    setLoading(true);
-    setError(null);
-    try {
-      const verifyRes = await verifyCheckoutPayment({
-        authority,
-        status: simulateStatus,
-      });
-      setResult(verifyRes.result);
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "خطا در تست نتیجه پرداخت.");
-    } finally {
-      setLoading(false);
-    }
-  };
+  }, [authority, initialStatus, isWallet, transactionId]);
 
   const handlePrint = () => {
     if (typeof window !== "undefined") {
@@ -97,8 +88,8 @@ function CallbackContent() {
   }
 
   const isSuccess = result?.status === "paid";
-  const refId = result?.ref_id || "پرداخت مستقیم کیف پول";
-  const bookingId = result?.booking_id || bookingIdParam;
+  const refId = result?.ref_id || (isWallet && isSuccess ? result?.transaction_id : "—");
+  const bookingId = result?.booking_id;
 
   return (
     <div className={styles.container}>
@@ -116,8 +107,8 @@ function CallbackContent() {
         </div>
 
         <div className={styles.titleArea}>
-          <h1 className={styles.title}>
-            {isSuccess ? "پرداخت با موفقیت انجام شد" : "پرداخت ناموفق بود"}
+          <h1 className={styles.title} aria-live="polite">
+            {isSuccess ? "پرداخت با موفقیت انجام شد" : error ? "نتیجه پرداخت تأیید نشد" : "پرداخت ناموفق بود"}
           </h1>
           <p className={styles.subtitle}>
             {isSuccess
@@ -126,33 +117,6 @@ function CallbackContent() {
           </p>
         </div>
 
-        {/* Developer Sandbox Switcher */}
-        {isSandbox && authority && (
-          <div className={styles.sandboxBox}>
-            <div className={styles.sandboxHeader}>🛠️ پنل شبیه‌ساز توسعه‌دهندگان (Sandbox Control)</div>
-            <p style={{ margin: 0, fontSize: "var(--font-size-xs)", color: "var(--color-text-secondary)" }}>
-              در محیط سندباکس می‌توانید نتیجه بازگشت از درگاه را تغییر دهید:
-            </p>
-            <div className={styles.sandboxButtons}>
-              <Button
-                type="button"
-                variant="primary"
-                size="sm"
-                onClick={() => handleSimulateStatus("OK")}
-              >
-                شبیه‌سازی پرداخت موفق (Status=OK)
-              </Button>
-              <Button
-                type="button"
-                variant="destructive"
-                size="sm"
-                onClick={() => handleSimulateStatus("NOK")}
-              >
-                شبیه‌سازی انصراف / خطا (Status=NOK)
-              </Button>
-            </div>
-          </div>
-        )}
 
         {/* Details List */}
         <div className={styles.detailsList}>
@@ -201,7 +165,7 @@ function CallbackContent() {
                 color: isSuccess ? "var(--color-success)" : "var(--color-danger)",
               }}
             >
-              {isSuccess ? "تایید شده و ثبت در سامانه" : "ناموفق / لغو شده"}
+              {isSuccess ? "تایید شده و ثبت در سامانه" : error ? "تأیید نشده" : "ناموفق / لغو شده"}
             </span>
           </div>
         </div>
@@ -209,7 +173,7 @@ function CallbackContent() {
         {/* Actions */}
         <div className={styles.actions}>
           {isSuccess && bookingId && (
-            <Link href={`/bookings/${bookingId}`} className={styles.primaryButton}>
+            <Link href={`/bookings/${encodeURIComponent(bookingId)}`} className={styles.primaryButton}>
               <span>مشاهده و ورود به جلسه رزرو شده</span>
               <span>←</span>
             </Link>

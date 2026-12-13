@@ -177,6 +177,11 @@ class FullMockAdmin(admin.ModelAdmin):
     fields = (*readonly_fields, "writing_band", "speaking_band", "feedback")
     list_filter = ("test", "reviewer")
 
+    def formfield_for_dbfield(self, db_field, request, **kwargs):
+        if db_field.name in {"writing_band", "speaking_band", "feedback"}:
+            kwargs["required"] = True
+        return super().formfield_for_dbfield(db_field, request, **kwargs)
+
     def get_queryset(self, request):
         return super().get_queryset(request).filter(finished_at__isnull=False).exclude(learner=request.user)
 
@@ -187,13 +192,13 @@ class FullMockAdmin(admin.ModelAdmin):
         return False
 
     def has_change_permission(self, request, obj=None):
-        return super().has_change_permission(request, obj) and (obj is None or obj.reviewer_id is None)
+        return super().has_change_permission(request, obj) and (obj is None or obj.writing_band is None)
 
     def save_model(self, request, obj, form, change):
         from django.core.exceptions import PermissionDenied
 
         current = FullMock.objects.select_for_update().get(pk=obj.pk)
-        if current.reviewer_id or not obj.feedback.strip():
+        if current.writing_band is not None or current.reviewer_id or not obj.feedback.strip():
             raise PermissionDenied
         obj.reviewer = request.user
         super().save_model(request, obj, form, change)
@@ -208,7 +213,9 @@ class FullMockAdmin(admin.ModelAdmin):
             for task in section.passages_tasks.all():
                 clip = ""
                 if section.section_type == "speaking" and task.order in clips:
-                    clip = format_html('<audio controls preload="none" src="/backend/api/ielts/mocks/{}/audio/{}/"></audio>',
-                                       obj.pk, task.order)
+                    clip = format_html(
+                        '<audio controls preload="none" aria-label="Recorded response for part {}" '
+                        'src="/backend/api/ielts/mocks/{}/audio/{}/"></audio>', task.order, obj.pk, task.order,
+                    )
                 rows.append((task.title, task.content_text, obj.answers.get(section.section_type, {}).get(str(task.pk), ""), clip))
         return format_html_join("", "<h3>{}</h3><p>{}</p><pre>{}</pre>{}", rows)

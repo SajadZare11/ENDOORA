@@ -1,38 +1,12 @@
-import { errorMessage } from "../../../../lib/error-message.ts";
 import { NextResponse } from "next/server";
-import { getMaintenanceConfig } from "@/lib/admin-server-ops-store";
+import { readMaintenanceStatus } from "@/lib/maintenance-status";
 
-export async function GET(request: Request) {
-  try {
-    const { searchParams } = new URL(request.url);
-    const bypassCandidate = searchParams.get("bypassKey");
+export const dynamic = "force-dynamic";
 
-    const config = getMaintenanceConfig();
-
-    if (bypassCandidate) {
-      const isAuthorized = bypassCandidate.trim() === config.secretBypassKey;
-      return NextResponse.json({
-        success: true,
-        authorized: isAuthorized,
-        message: isAuthorized ? "کلید گذر مجاز است." : "کلید نامعتبر است.",
-      });
-    }
-
-    return NextResponse.json({
-      success: true,
-      isEnabled: config.isEnabled,
-      titleFa: config.titleFa,
-      titleEn: config.titleEn,
-      messageFa: config.messageFa,
-      messageEn: config.messageEn,
-      estimatedCompletionIso: config.estimatedCompletionIso,
-      contactSupportUrl: config.contactSupportUrl,
-      updatedAt: config.updatedAt,
-    });
-  } catch (err: unknown) {
-    return NextResponse.json(
-      { success: false, error: errorMessage(err) || "خطا در بررسی وضعیت نگهداری" },
-      { status: 500 }
-    );
-  }
+export async function GET() {
+  const isEnabled = await readMaintenanceStatus();
+  return NextResponse.json({ success: isEnabled !== null, isEnabled }, {
+    status: isEnabled === null ? 503 : 200,
+    headers: { "Cache-Control": "no-store" },
+  });
 }

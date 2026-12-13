@@ -10,53 +10,14 @@ from django.views.decorators.cache import never_cache
 from rest_framework import serializers
 from rest_framework.exceptions import NotFound, ValidationError
 from rest_framework.permissions import IsAuthenticated
+from core.maintenance import maintenance_state, paused_response
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .models import FullMock, IELTSSpeakingSubmission, IELTSTest, SpeakingRecording
-from .scoring import calculate_ielts_band
-from .services import REQUIRED_QUALITY_CHECKLIST_KEYS, evaluate_ielts_answer
-
-SKILLS = ("listening", "reading", "writing", "speaking")
-
-
-def available_tests():
-    return IELTSTest.objects.filter(status="published", is_locked=True, reviewed_at__isnull=False,
-                                    author__isnull=False, reviewed_by__isnull=False).prefetch_related(
-        "sections__passages_tasks__question_groups__questions"
-    )
-
-
-def tasks(section):
-    return section.passages_tasks.all()
-
-
-def questions(section):
-    return [q for task in tasks(section) for group in task.question_groups.all() for q in group.questions.all()]
-
-
-def eligible(test):
-    if test.author_id == test.reviewed_by_id or len(test.copyright_source.strip()) < 10:
-        return False
-    if not all(test.quality_checklist.get(k) is True for k in REQUIRED_QUALITY_CHECKLIST_KEYS):
-        return False
-    sections = list(test.sections.all())
-    if tuple(s.section_type for s in sections) != SKILLS or any(not s.duration_minutes for s in sections):
-        return False
-    if not sections[0].audio_media_url or not sections[0].audio_script.strip():
-        return False
-    for section in sections[:2]:
-        items = questions(section)
-        if sorted(q.question_number for q in items) != list(range(1, 41)):
-            return False
-        if any(q.max_score != 1 or not q.correct_answers or not q.prompt_text.strip() for q in items):
-            return False
-    for section, count in zip(sections[2:], (2, 3)):
-        if [task.order for task in tasks(section)] != list(range(1, count + 1)):
-            return False
-        if any(not task.content_text.strip() for task in tasks(section)):
-            return False
-    return True
+from .mock_service import (
+    SKILLS, advance, available_tests, eligible, expire, questions, settle_overdue_mocks, tasks,
+)
+from .models import FullMock, IELTSSpeakingSubmission, SpeakingRecording
 
 
 def section_data(section):
@@ -74,25 +35,6 @@ def section_data(section):
                          "image": task.media_image_url, "questions": items, "part": task.order})
     return {"skill": section.section_type, "instructions": section.instructions_en, "tasks": passages,
             "audio": section.audio_media_url if section.section_type == "listening" else ""}
-
-
-def grade_objective(mock, section):
-    answers = mock.answers.get(section.section_type, {})
-    correct = sum(evaluate_ielts_answer(q, answers.get(str(q.pk), ""))[0] for q in questions(section))
-    return {"correct": correct, "total": 40,
-            "band": float(calculate_ielts_band(correct, 40, section.section_type, mock.test.test_type))}
-
-
-def advance(mock, sections, now, expired=False):
-    base = mock.deadline if expired else now
-    mock.section += 1
-    if mock.section == len(SKILLS):
-        mock.finished_at = base
-        mock.scores = {s.section_type: grade_objective(mock, s) for s in sections[:2]}
-    else:
-        mock.deadline = base + timedelta(minutes=sections[mock.section].duration_minutes)
-    mock.revision += 1
-    mock.save()
 
 
 def receipt(mock, sections):
@@ -116,13 +58,15 @@ class MockCatalog(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
+        settle_overdue_mocks(learner=request.user)
         tests = [{"id": t.pk, "title": t.title_en, "minutes": sum(s.duration_minutes for s in t.sections.all())}
                  for t in available_tests() if eligible(t)]
         history = FullMock.objects.filter(learner=request.user).order_by("-started_at").values(
-            "id", "test__title_en", "started_at", "finished_at", "reviewer_id")
+            "id", "test__title_en", "started_at", "finished_at", "speaking_band", "writing_band")
         return Response({"tests": tests, "history": [
             {"id": h["id"], "title": h["test__title_en"], "started": h["started_at"],
-             "finished": h["finished_at"], "reviewed": bool(h["reviewer_id"])} for h in history
+             "finished": h["finished_at"], "reviewed": h["speaking_band"] is not None
+             and h["writing_band"] is not None} for h in history
         ]})
 
     @transaction.atomic
@@ -131,18 +75,16 @@ class MockCatalog(APIView):
         test = get_object_or_404(available_tests().select_for_update(), pk=test_id)
         if not eligible(test):
             raise NotFound()
+        if maintenance_state() and not FullMock.objects.filter(
+            learner=request.user, test=test, finished_at=None,
+        ).exists():
+            return paused_response()
         sections = list(test.sections.all())
         mock, _ = FullMock.objects.select_for_update().get_or_create(
             learner=request.user, test=test, finished_at=None,
             defaults={"deadline": timezone.now() + timedelta(minutes=sections[0].duration_minutes)})
         expire(mock, sections)
         return receipt(mock, sections)
-
-
-def expire(mock, sections):
-    now = timezone.now()
-    while not mock.finished_at and mock.deadline <= now:
-        advance(mock, sections, now, expired=True)
 
 
 class Edit(serializers.Serializer):
@@ -165,8 +107,11 @@ class MockAttempt(APIView):
 
     def process(self, request, pk, edit):
         mock = get_object_or_404(FullMock.objects.select_for_update(), pk=pk, learner=request.user)
-        test = get_object_or_404(available_tests(), pk=mock.test_id)
-        if not eligible(test):
+        test = available_tests().filter(pk=mock.test_id).first()
+        if not test or not eligible(test):
+            if mock.finished_at and not edit:
+                # Retain private results without redistributing withdrawn exam material.
+                return receipt(mock, [])
             raise NotFound()
         sections = list(test.sections.all())
         expire(mock, sections)

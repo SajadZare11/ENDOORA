@@ -21,6 +21,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from audit.models import AuditEvent
+from core.maintenance import KEY as MAINTENANCE_KEY, maintenance_state, set_maintenance
 from core.models.settings import FeatureFlag
 from courses.models import Course
 from ledger.models import TeacherPayableLedgerEntry
@@ -1114,6 +1115,8 @@ class AdminServerOpsTableMutateView(APIView):
             )
 
         obj = get_object_or_404(model, pk=row_id)
+        if model is FeatureFlag and obj.key == MAINTENANCE_KEY:
+            return Response({"error": "Use the maintenance panel."}, status=403)
         before_summary = {k: str(getattr(obj, k, "")) for k in updates.keys()}
 
         with transaction.atomic():
@@ -1255,53 +1258,21 @@ class AdminServerOpsMaintenanceView(APIView):
     permission_classes = [IsAdministratorOrStaff]
 
     def get(self, request):
-        flag = FeatureFlag.objects.filter(key="maintenance_mode").first()
-        is_enabled = flag.enabled if flag else False
-        return Response(
-            {
-                "success": True,
-                "config": {
-                    "isEnabled": is_enabled,
-                    "messageFa": "سامانه ایندورا در حال به‌روزرسانی زیرساخت‌های سرور می‌باشد.",
-                    "allowAdminBypass": True,
-                },
-            },
-            status=status.HTTP_200_OK,
-        )
+        return Response({"success": True, "config": {"isEnabled": maintenance_state()}},
+                        headers={"Cache-Control": "private, no-store"})
 
     def post(self, request):
-        pin = request.data.get("pin", "")
-        config = AdminSecurityConfig.get_instance()
-        pin_err = _require_configured_pin(config, pin)
-        if pin_err is not None:
-            return pin_err
-
-        is_enabled = bool(request.data.get("isEnabled", False))
-        flag, _ = FeatureFlag.objects.get_or_create(
-            key="maintenance_mode",
-            defaults={"rationale": "حالت تعمیرات و قفل اضطراری سامانه", "environments": ["production", "staging"]},
-        )
-        flag.enabled = is_enabled
-        flag.save(update_fields=["enabled", "updated_at"])
-
-        AuditEvent.objects.create(
-            actor=request.user,
-            action=AuditEvent.Action.UPDATE,
-            target_app="core",
-            target_model="FeatureFlag",
-            target_pk="maintenance_mode",
-            before_summary={},
-            after_summary={"enabled": is_enabled},
-            reason=f"{'فعال‌سازی' if is_enabled else 'غیرفعال‌سازی'} حالت تعمیرات و قفل سراسری سایت",
-            request_method=request.method,
-            request_path=request.path,
-        )
-
-        return Response(
-            {
-                "success": True,
-                "message": "حالت تعمیرات سایت فعال شد." if is_enabled else "حالت تعمیرات غیرفعال شد و دسترسی عادی برقرار است.",
-                "config": {"isEnabled": is_enabled},
-            },
-            status=status.HTTP_200_OK,
-        )
+        if not (request.user.is_superuser or request.user.role == "administrator"):
+            return Response({"error": "Administrator access required."}, status=403)
+        if not isinstance(request.data, dict) or type(request.data.get("isEnabled")) is not bool:
+            return Response({"error": "Supply a boolean isEnabled."}, status=400)
+        pin = request.data.get("pin")
+        if not isinstance(pin, str) or not pin.strip():
+            return Response({"error": "Administrator PIN required."}, status=403)
+        error = _require_configured_pin(AdminSecurityConfig.get_instance(), pin)
+        if error is not None:
+            return error
+        enabled = set_maintenance(request.data["isEnabled"], request=request,
+                                  reason="Pause new workflows" if request.data["isEnabled"] else "Resume new workflows")
+        return Response({"success": True, "config": {"isEnabled": enabled}},
+                        headers={"Cache-Control": "private, no-store"})

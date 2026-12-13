@@ -25,6 +25,14 @@ jobs:
         env:
           ONNXRUNTIME_NODE_INSTALL_CUDA: skip
       - run: npm run ${{ matrix.command }}
+      - name: Keep IELTS pages, components and data free of lint warnings
+        if: matrix.command == 'lint'
+        working-directory: apps/web
+        run: npx --no-install eslint "{app,components,data}/**/*ielts*/**/*.{ts,tsx}" "lib/ielts*.ts" --max-warnings 0
+      - name: Check account, payment and teacher journeys for lint warnings
+        if: matrix.command == 'lint'
+        working-directory: apps/web
+        run: npx --no-install eslint app/account app/checkout "app/(teacher)/teacher" components/teacher components/classroom lib/teacheros-api.ts lib/marketplace.ts components/FormDialog.tsx --max-warnings 0
 
   backend:
     runs-on: ubuntu-24.04
@@ -114,6 +122,10 @@ jobs:
           python -m pip install playwright==1.65.1
           python -m playwright install --with-deps chromium
           python scripts/check-custom-form-restart.py --api-image endoora-release-smoke-api --web-image endoora-release-smoke-web
+      - name: Verify maintenance controls and restart recovery
+        run: python -u scripts/check-maintenance.py --api-image endoora-release-smoke-api --web-image endoora-release-smoke-web
+      - name: Verify support ownership and private notes
+        run: python -u scripts/check-support-queue.py --api-image endoora-release-smoke-api --web-image endoora-release-smoke-web
       - name: Verify bilingual placement and classroom feedback
         run: python scripts/check-learning-journeys.py --api-image endoora-release-smoke-api --web-image endoora-release-smoke-web
       - name: Verify timed exams, grading and shared-device privacy
@@ -122,6 +134,8 @@ jobs:
         run: python scripts/check-course-recovery.py --api-image endoora-release-smoke-api --web-image endoora-release-smoke-web
       - name: Rehearse account recovery and onboarding with captured email
         run: python scripts/check-account-recovery.py --api-image endoora-release-smoke-api --web-image endoora-release-smoke-web
+      - name: Verify wallet retries, account sessions and teacher reports
+        run: python -u scripts/check-account-classroom.py --api-image endoora-release-smoke-api --web-image endoora-release-smoke-web
       - name: Rehearse bilingual teacher onboarding and verification limits
         run: python scripts/check-teacher-onboarding.py --api-image endoora-release-smoke-api --web-image endoora-release-smoke-web
       - name: Verify IELTS writing and speaking transcript draft recovery

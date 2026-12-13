@@ -1,8 +1,9 @@
 "use client";
 
 import { errorMessage } from "../../../../../../../lib/error-message.ts";
-import { Button, Input } from "@endoora/ui";
+import { Button } from "@endoora/ui";
 import React, { useState, useEffect, use } from "react";
+import { FormDialog } from "@/components/FormDialog";
 import Link from "next/link";
 import styles from "./student-dossier.module.css";
 import { useTeacherHome } from "@/components/teacher/TeacherShell";
@@ -10,7 +11,6 @@ import {
   fetchStudentDossier,
   scoreStudentSkills,
   logStudentError,
-  updateStudentErrorStatus,
   recordStudentAssessment,
   fetchStudentAcademicPortfolio,
   recordStudentLessonMastery,
@@ -19,44 +19,10 @@ import {
   type CurriculumUnit,
   type SubcategoryItem,
 } from "@/lib/teacheros-api";
-import type { StudentDossier, AssessmentMilestoneItem } from "@endoora/contracts";
+import type { StudentDossier } from "@endoora/contracts";
 
 type MainSectionTab = "info_traits" | "academic_status" | "operations";
 type OperationSubOption = "record_mastery" | "send_homework";
-
-const PRESET_GOALS = [
-  "IELTS 7.0+",
-  "Study Abroad",
-  "Job Promotion",
-  "Academic English",
-  "Speaking Fluency",
-  "Immigration",
-  "General English",
-  "Travel",
-];
-
-const PRESET_ACTIVITIES = [
-  "pair work",
-  "role play",
-  "discussion",
-  "games",
-  "reading",
-  "writing",
-  "video",
-  "listening",
-  "projects",
-  "grammar exercises",
-];
-
-const PRESET_BEHAVIORS = [
-  "participates actively",
-  "needs prompting",
-  "prefers preparation time",
-  "learns well through examples",
-  "responds well to visual support",
-  "benefits from repetition",
-  "benefits from explicit grammar explanation",
-];
 
 export default function StudentDossierPage({
   params,
@@ -65,6 +31,10 @@ export default function StudentDossierPage({
 }) {
   const resolvedParams = use(params);
   const { id: classId, studentId } = resolvedParams;
+  return <Dossier key={classId + "/" + studentId} classId={classId} studentId={studentId} />;
+}
+
+function Dossier({ classId, studentId }: { classId: string; studentId: string }) {
   const { locale } = useTeacherHome();
   const isFa = locale === "fa";
 
@@ -84,7 +54,7 @@ export default function StudentDossierPage({
   // Operation 1: Record Lesson Mastery State
   const [masteryUnitNumber, setMasteryUnitNumber] = useState<number>(1);
   const [masterySubcategory, setMasterySubcategory] = useState<SubcategoryItem | null>(null);
-  const [masteryPercentage, setMasteryPercentage] = useState<number>(75);
+  const [masteryPercentage, setMasteryPercentage] = useState<number | "">("");
   const [masterySessionDate, setMasterySessionDate] = useState<string>(
     new Date().toISOString().split("T")[0]
   );
@@ -110,15 +80,7 @@ export default function StudentDossierPage({
 
   // 1-Tap 7-Skill Score Modal
   const [showScoreModal, setShowScoreModal] = useState(false);
-  const [scores, setScores] = useState({
-    speaking: 12,
-    listening: 14,
-    reading: 15,
-    writing: 11,
-    grammar: 10,
-    vocabulary: 13,
-    pronunciation: 12,
-  });
+  const [scores, setScores] = useState<Record<string, number>>({});
   const [confidence, setConfidence] = useState(3);
   const [scoreNotes, setScoreNotes] = useState("");
   const [submittingScores, setSubmittingScores] = useState(false);
@@ -130,15 +92,13 @@ export default function StudentDossierPage({
   const [errorCorrection, setErrorCorrection] = useState("");
   const [errorNotes, setErrorNotes] = useState("");
   const [errorFrequency, setErrorFrequency] = useState<"low" | "medium" | "high">("medium");
-  const [errorStatus, setErrorStatus] = useState<"improving" | "persistent" | "solved">("improving");
   const [submittingError, setSubmittingError] = useState(false);
 
   // Assessment Modal
   const [showAssessmentModal, setShowAssessmentModal] = useState(false);
-  const [assessType, setAssessType] = useState<"formal" | "informal">("informal");
-  const [assessSubtype, setAssessSubtype] = useState("mini_quiz");
+
   const [assessTitle, setAssessTitle] = useState("");
-  const [assessScore, setAssessScore] = useState(18);
+  const [assessScore, setAssessScore] = useState("");
   const [assessMaxScore, setAssessMaxScore] = useState(20);
   const [assessNotes, setAssessNotes] = useState("");
   const [submittingAssessment, setSubmittingAssessment] = useState(false);
@@ -153,20 +113,7 @@ export default function StudentDossierPage({
           fetchStudentAcademicPortfolio(classId, studentId).catch(() => null),
         ]);
         if (!mounted) return;
-        if (dossierData) {
-          setDossier(dossierData);
-          if (dossierData.cefr_skills) {
-            setScores({
-              speaking: dossierData.cefr_skills.speaking?.score ?? 12,
-              listening: dossierData.cefr_skills.listening?.score ?? 14,
-              reading: dossierData.cefr_skills.reading?.score ?? 15,
-              writing: dossierData.cefr_skills.writing?.score ?? 11,
-              grammar: dossierData.cefr_skills.grammar?.score ?? 10,
-              vocabulary: dossierData.cefr_skills.vocabulary?.score ?? 13,
-              pronunciation: dossierData.cefr_skills.pronunciation?.score ?? 12,
-            });
-          }
-        }
+        setDossier(dossierData);
         if (portfolioData) {
           setPortfolio(portfolioData);
           // Set initial unit and subcategory if available
@@ -199,6 +146,7 @@ export default function StudentDossierPage({
 
   // Update selected subcategories when unit changes
   const handleMasteryUnitChange = (unitNum: number) => {
+    setMasteryPercentage("");
     setMasteryUnitNumber(unitNum);
     const u = curriculumUnits.find((item) => item.unit_number === unitNum);
     if (u && u.subcategories && u.subcategories.length > 0) {
@@ -225,6 +173,7 @@ export default function StudentDossierPage({
       alert(isFa ? "لطفاً ابتدا درس و مبحث مورد نظر را انتخاب نمایید." : "Please select unit and subcategory.");
       return;
     }
+    if (masteryPercentage === "") return;
     setSubmittingMastery(true);
     setSuccessBanner(null);
     try {
@@ -247,6 +196,7 @@ export default function StudentDossierPage({
           ? `✅ میزان یادگیری مبحث «${masterySubcategory.title_fa}» با موفقیت ${masteryPercentage}٪ در پرونده تحصیلی ثبت شد.`
           : `✅ Mastery for '${masterySubcategory.title_en}' recorded at ${masteryPercentage}%.`
       );
+      setMasteryPercentage("");
       setMasteryNotes("");
       setRefreshKey((k) => k + 1);
     } catch (err: unknown) {
@@ -313,7 +263,8 @@ export default function StudentDossierPage({
       setDossier(updated);
       setShowScoreModal(false);
       setScoreNotes("");
-      setSuccessBanner(isFa ? "نمرات ۷ مهارت با موفقیت ثبت شد." : "7 skills scores saved.");
+      setScores({});
+      setSuccessBanner(isFa ? "نمرات ثبت شدند." : "Scores saved.");
     } catch {
       alert(isFa ? "خطا در ثبت نمرات مهارت‌ها." : "Failed to score skills.");
     } finally {
@@ -332,7 +283,7 @@ export default function StudentDossierPage({
         correction: errorCorrection,
         notes: errorNotes,
         frequency: errorFrequency,
-        status: errorStatus,
+        status: "improving",
       });
       setShowErrorModal(false);
       setErrorSentence("");
@@ -353,15 +304,16 @@ export default function StudentDossierPage({
     setSubmittingAssessment(true);
     try {
       const res = await recordStudentAssessment(classId, studentId, {
-        type: assessType,
-        subtype: assessSubtype,
+        type: "informal",
+        subtype: "mini_quiz",
         title: assessTitle,
-        score: assessScore,
+        score: Number(assessScore),
         max_score: assessMaxScore,
         notes: assessNotes,
       });
       if (res.dossier) setDossier(res.dossier);
       setShowAssessmentModal(false);
+      setAssessScore("");
       setAssessTitle("");
       setAssessNotes("");
       setRefreshKey((k) => k + 1);
@@ -382,6 +334,15 @@ export default function StudentDossierPage({
       </div>
     );
   }
+
+  if (!dossier) return (
+    <div role="alert">
+      {isFa ? "پرونده در دسترس نیست." : "Student record unavailable."}
+      <button type="button" onClick={() => { setLoading(true); setRefreshKey(k => k + 1); }}>
+        {isFa ? "تلاش دوباره" : "Retry"}
+      </button>
+    </div>
+  );
 
   type SkillKey = "speaking" | "listening" | "reading" | "writing" | "grammar" | "vocabulary" | "pronunciation";
   const skills = dossier?.cefr_skills;
@@ -410,13 +371,13 @@ export default function StudentDossierPage({
   const coursebookTitle =
     portfolio?.learning_portfolio?.coursebook ||
     portfolio?.student_info?.coursebook ||
-    "American English File 2";
+    (isFa ? "ثبت نشده" : "Not recorded");
   const overallMastery = portfolio?.learning_portfolio?.overall_book_mastery ?? 0;
   const pastSessions = portfolio?.academic_status?.past_sessions || [];
   const pastAssignments = portfolio?.academic_status?.past_assignments || [];
-  const pastOutcomes = portfolio?.academic_status?.past_outcomes || [];
+
   const unitsPortfolio = portfolio?.learning_portfolio?.units_portfolio || [];
-  const recentMasteries = portfolio?.learning_portfolio?.recent_masteries || [];
+
 
   return (
     <div className={styles.container}>
@@ -519,7 +480,7 @@ export default function StudentDossierPage({
 
       {/* Success Notification Banner */}
       {successBanner && (
-        <div className={styles.successAlert}>
+        <div role="status" className={styles.successAlert}>
           <span>{successBanner}</span>
           <button
             type="button"
@@ -695,22 +656,30 @@ export default function StudentDossierPage({
                   variant="secondary"
                   size="sm"
                   className="teacher-button teacher-button--secondary"
-                  onClick={() => setShowScoreModal(true)}
+                  onClick={() => { setScores({}); setScoreNotes(""); setShowScoreModal(true); }}
                 >
                   ✏️ {isFa ? "ویرایش نمرات" : "Score"}
                 </Button>
               </div>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
+                <Button type="button" variant="secondary" onClick={() => setShowErrorModal(true)}>
+                  {isFa ? "ثبت خطای زبانی" : "Log language error"}
+                </Button>
+                <Button type="button" variant="secondary" onClick={() => setShowAssessmentModal(true)}>
+                  {isFa ? "ثبت نتیجه آزمون کلاسی" : "Record class quiz"}
+                </Button>
+              </div>
               <div className={styles.skillsList}>
                 {skillsList.map((skill) => {
-                  const scoreVal = skill.data?.score ?? 10;
-                  const pct = Math.round((scoreVal / 20) * 100);
-                  const isHigh = scoreVal >= 12;
+                  const scoreVal = skill.data?.score;
+                  const pct = Math.round(((scoreVal ?? 0) / 20) * 100);
+                  const isHigh = scoreVal != null && scoreVal >= 12;
                   return (
                     <div key={skill.key} className={styles.skillRow}>
                       <div className={styles.skillHeader}>
                         <span>{isFa ? skill.labelFa : skill.labelEn}</span>
                         <span className={isHigh ? styles.scoreBadgeHigh : styles.scoreBadgeLow}>
-                          {scoreVal} / 20 ({pct}٪)
+                          {scoreVal == null ? (isFa ? "ثبت نشده" : "Not assessed") : `${scoreVal} / 20 (${pct}%)`}
                         </span>
                       </div>
                       <div className={styles.progressBar}>
@@ -1066,8 +1035,8 @@ export default function StudentDossierPage({
               <form onSubmit={handleRecordMasterySubmit} style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
                 {/* 1. Unit Selector */}
                 <div className={styles.formGroup}>
-                  <label>📖 {isFa ? "۱. انتخاب درس / یونیت کتاب:" : "1. Select Coursebook Unit:"}</label>
-                  <select
+                  <label htmlFor="mastery-unit">📖 {isFa ? "۱. انتخاب درس / یونیت کتاب:" : "1. Select Coursebook Unit:"}</label>
+                  <select id="mastery-unit"
                     value={masteryUnitNumber}
                     onChange={(e) => handleMasteryUnitChange(Number(e.target.value))}
                     style={{ fontSize: "0.95rem", fontWeight: 600 }}
@@ -1082,18 +1051,18 @@ export default function StudentDossierPage({
 
                 {/* 2. Subcategory Selector */}
                 <div className={styles.formGroup}>
-                  <label>🔍 {isFa ? "۲. انتخاب بخش و ساب‌کتگوری تدریس شده امروز:" : "2. Select Granular Subcategory:"}</label>
-                  <div className={styles.subcatGrid}>
+                  <span id="mastery-topics">🔍 {isFa ? "۲. انتخاب بخش و ساب‌کتگوری تدریس شده امروز:" : "2. Select Granular Subcategory:"}</span>
+                  <div role="group" aria-labelledby="mastery-topics" className={styles.subcatGrid}>
                     {selectedMasteryUnit?.subcategories?.map((sc) => {
                       const isSelected = masterySubcategory?.id === sc.id;
                       return (
-                        <div
+                        <button type="button" aria-pressed={isSelected}
                           key={sc.id}
                           className={styles.subcatItem}
                           data-selected={isSelected}
-                          onClick={() => setMasterySubcategory(sc)}
+                          onClick={() => { setMasterySubcategory(sc); setMasteryPercentage(""); }}
                         >
-                          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                          <span style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                             <strong style={{ fontSize: "0.92rem" }}>{sc.title_fa || sc.title_en}</strong>
                             <span
                               style={{
@@ -1106,11 +1075,11 @@ export default function StudentDossierPage({
                             >
                               {sc.type}
                             </span>
-                          </div>
+                          </span>
                           <span style={{ fontSize: "0.78rem", color: "var(--color-muted)" }}>
                             {sc.title_en}
                           </span>
-                        </div>
+                        </button>
                       );
                     })}
                   </div>
@@ -1119,26 +1088,22 @@ export default function StudentDossierPage({
                 {/* 3. Mastery Percentage Slider & Presets */}
                 <div className={styles.formGroup}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                    <label>💯 {isFa ? "۳. درصد میزان یادگیری دانش‌آموز:" : "3. Student Mastery Percentage:"}</label>
+                    <label htmlFor="mastery-score">💯 {isFa ? "۳. درصد میزان یادگیری دانش‌آموز:" : "3. Student Mastery Percentage:"}</label>
                     <span
                       style={{
                         fontSize: "1.4rem",
                         fontWeight: 800,
-                        color: masteryPercentage >= 70 ? "var(--color-success-green)" : masteryPercentage >= 50 ? "#eab308" : "var(--color-error-red)",
+                        color: masteryPercentage === "" ? "inherit" : masteryPercentage >= 70 ? "var(--color-success-green)" : masteryPercentage >= 50 ? "#eab308" : "var(--color-error-red)",
                       }}
                     >
-                      {masteryPercentage}٪
+                      {masteryPercentage === "" ? "—" : masteryPercentage + "٪"}
                     </span>
                   </div>
 
-                  <input
-                    type="range"
-                    min={0}
-                    max={100}
-                    step={5}
+                  <input id="mastery-score"
+                    type="number" min={0} max={100} step={1} required
                     value={masteryPercentage}
-                    onChange={(e) => setMasteryPercentage(Number(e.target.value))}
-                    style={{ width: "100%", accentColor: "var(--color-endoora-blue)", cursor: "pointer", height: "8px" }}
+                    onChange={e => setMasteryPercentage(e.target.value === "" ? "" : Number(e.target.value))}
                   />
 
                   {/* Quick Presets */}
@@ -1148,6 +1113,7 @@ export default function StudentDossierPage({
                         type="button"
                         key={val}
                         className={styles.presetBtn}
+                        aria-pressed={masteryPercentage === val}
                         data-active={masteryPercentage === val}
                         onClick={() => setMasteryPercentage(val)}
                       >
@@ -1159,8 +1125,8 @@ export default function StudentDossierPage({
 
                 {/* 4. Session Date */}
                 <div className={styles.formGroup}>
-                  <label>📅 {isFa ? "۴. تاریخ جلسه تدریس:" : "4. Session Date:"}</label>
-                  <input
+                  <label htmlFor="mastery-date">📅 {isFa ? "۴. تاریخ جلسه تدریس:" : "4. Session Date:"}</label>
+                  <input id="mastery-date"
                     type="date"
                     value={masterySessionDate}
                     onChange={(e) => setMasterySessionDate(e.target.value)}
@@ -1169,8 +1135,8 @@ export default function StudentDossierPage({
 
                 {/* 5. Teacher Observations Notes */}
                 <div className={styles.formGroup}>
-                  <label>✍️ {isFa ? "۵. مشاهدات و یادداشت مدرس درباره این مبحث:" : "5. Teacher Observations & Notes:"}</label>
-                  <textarea
+                  <label htmlFor="mastery-notes">✍️ {isFa ? "۵. مشاهدات و یادداشت مدرس درباره این مبحث:" : "5. Teacher Observations & Notes:"}</label>
+                  <textarea id="mastery-notes"
                     rows={3}
                     value={masteryNotes}
                     onChange={(e) => setMasteryNotes(e.target.value)}
@@ -1189,7 +1155,7 @@ export default function StudentDossierPage({
                     variant="primary"
                     size="lg"
                     className="teacher-button teacher-button--primary"
-                    disabled={submittingMastery || !masterySubcategory}
+                    disabled={submittingMastery || masteryPercentage === "" || !masterySubcategory}
                   >
                     {submittingMastery
                       ? (isFa ? "در حال ثبت میزان یادگیری..." : "Saving...")
@@ -1244,8 +1210,8 @@ export default function StudentDossierPage({
               <form onSubmit={handleSendHomeworkSubmit} style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
                 {/* 1. Unit Selector */}
                 <div className={styles.formGroup}>
-                  <label>📖 {isFa ? "۱. انتخاب درس / یونیت کتاب:" : "1. Select Coursebook Unit:"}</label>
-                  <select
+                  <label htmlFor="homework-unit">📖 {isFa ? "۱. انتخاب درس / یونیت کتاب:" : "1. Select Coursebook Unit:"}</label>
+                  <select id="homework-unit"
                     value={homeworkUnitNumber}
                     onChange={(e) => handleHomeworkUnitChange(Number(e.target.value))}
                     style={{ fontSize: "0.95rem", fontWeight: 600 }}
@@ -1260,18 +1226,18 @@ export default function StudentDossierPage({
 
                 {/* 2. Subcategory Selector */}
                 <div className={styles.formGroup}>
-                  <label>🔍 {isFa ? "۲. انتخاب مبحث / ساب‌کتگوری سوالات:" : "2. Select Question Topic / Subcategory:"}</label>
-                  <div className={styles.subcatGrid}>
+                  <span id="homework-topics">🔍 {isFa ? "۲. انتخاب مبحث / ساب‌کتگوری سوالات:" : "2. Select Question Topic / Subcategory:"}</span>
+                  <div role="group" aria-labelledby="homework-topics" className={styles.subcatGrid}>
                     {selectedHomeworkUnit?.subcategories?.map((sc) => {
                       const isSelected = homeworkSubcategory?.id === sc.id;
                       return (
-                        <div
+                        <button type="button" aria-pressed={isSelected}
                           key={sc.id}
                           className={styles.subcatItem}
                           data-selected={isSelected}
                           onClick={() => setHomeworkSubcategory(sc)}
                         >
-                          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                          <span style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                             <strong style={{ fontSize: "0.92rem" }}>{sc.title_fa || sc.title_en}</strong>
                             <span
                               style={{
@@ -1284,11 +1250,11 @@ export default function StudentDossierPage({
                             >
                               {sc.type}
                             </span>
-                          </div>
+                          </span>
                           <span style={{ fontSize: "0.78rem", color: "var(--color-muted)" }}>
                             {sc.title_en}
                           </span>
-                        </div>
+                        </button>
                       );
                     })}
                   </div>
@@ -1321,8 +1287,8 @@ export default function StudentDossierPage({
 
                   {/* Question Format */}
                   <div className={styles.formGroup}>
-                    <label>🧩 {isFa ? "۴. نوع سوالات انتخابی:" : "4. Question Type / Format:"}</label>
-                    <select
+                    <label htmlFor="homework-type">🧩 {isFa ? "۴. نوع سوالات انتخابی:" : "4. Question Type / Format:"}</label>
+                    <select id="homework-type"
                       value={homeworkQuestionFormat}
                       onChange={(e) => setHomeworkQuestionFormat(e.target.value as typeof homeworkQuestionFormat)}
                       style={{ fontSize: "0.95rem", fontWeight: 600 }}
@@ -1350,6 +1316,7 @@ export default function StudentDossierPage({
                         type="button"
                         key={item.days}
                         className={styles.presetBtn}
+                        aria-pressed={homeworkDueDays === item.days}
                         data-active={homeworkDueDays === item.days}
                         onClick={() => setHomeworkDueDays(item.days)}
                       >
@@ -1361,8 +1328,8 @@ export default function StudentDossierPage({
 
                 {/* 6. Custom Instructions */}
                 <div className={styles.formGroup}>
-                  <label>📝 {isFa ? "۶. توضیحات و راهنمای حل برای دانش‌آموز:" : "6. Instructions for Learner:"}</label>
-                  <textarea
+                  <label htmlFor="homework-instructions">📝 {isFa ? "۶. توضیحات و راهنمای حل برای دانش‌آموز:" : "6. Instructions for Learner:"}</label>
+                  <textarea id="homework-instructions"
                     rows={3}
                     value={homeworkInstructions}
                     onChange={(e) => setHomeworkInstructions(e.target.value)}
@@ -1396,8 +1363,8 @@ export default function StudentDossierPage({
 
       {/* 1. Skill Score Modal */}
       {showScoreModal && (
-        <div className={styles.modalOverlay} onClick={() => setShowScoreModal(false)}>
-          <div className={styles.modalContent} onClick={(e) => e.stopPropagation()}>
+        <FormDialog close={() => setShowScoreModal(false)} title={isFa ? "نمرات مهارت‌ها" : "Skill scores"}>
+          <div className={styles.modalContent}>
             <h3 style={{ fontSize: "1.2rem", fontWeight: 700, marginBottom: "var(--space-4)" }}>
               📊 {isFa ? "ثبت نمرات ۷ مهارت این جلسه (۰ تا ۲۰)" : "Score 7 Skills (0-20)"}
             </h3>
@@ -1405,25 +1372,33 @@ export default function StudentDossierPage({
               {skillsList.map((skill) => (
                 <div key={skill.key} className={styles.formGroup}>
                   <div style={{ display: "flex", justifyContent: "space-between" }}>
-                    <label>{isFa ? skill.labelFa : skill.labelEn}</label>
+                    <label htmlFor={skill.key}>{isFa ? skill.labelFa : skill.labelEn}</label>
                     <span style={{ fontWeight: 700, color: "var(--color-endoora-blue)" }}>
-                      {scores[skill.key]} / 20
+                      {scores[skill.key] ?? "—"} / 20
                     </span>
                   </div>
                   <input
-                    type="range"
+                    id={skill.key}
+                    type="number"
+                    step={1}
+                    placeholder={isFa ? "بدون تغییر" : "Unchanged"}
                     min={0}
                     max={20}
-                    value={scores[skill.key]}
-                    onChange={(e) => setScores({ ...scores, [skill.key]: Number(e.target.value) })}
+                    value={scores[skill.key] ?? ""}
+                    onChange={(e) => {
+                      const next = { ...scores };
+                      if (e.target.value === "") delete next[skill.key];
+                      else next[skill.key] = Number(e.target.value);
+                      setScores(next);
+                    }}
                     style={{ accentColor: "var(--color-endoora-blue)" }}
                   />
                 </div>
               ))}
 
               <div className={styles.formGroup}>
-                <label>🔍 {isFa ? "میزان اطمینان مدرس (۱ تا ۵):" : "Teacher Confidence (1-5):"}</label>
-                <input
+                <label htmlFor="score-confidence">🔍 {isFa ? "میزان اطمینان مدرس (۱ تا ۵):" : "Teacher Confidence (1-5):"}</label>
+                <input id="score-confidence"
                   type="number"
                   min={1}
                   max={5}
@@ -1433,8 +1408,8 @@ export default function StudentDossierPage({
               </div>
 
               <div className={styles.formGroup}>
-                <label>✍️ {isFa ? "یادداشت تشخیصی مدرس:" : "Diagnostic Notes:"}</label>
-                <textarea
+                <label htmlFor="score-notes">✍️ {isFa ? "یادداشت تشخیصی مدرس:" : "Diagnostic Notes:"}</label>
+                <textarea id="score-notes"
                   rows={3}
                   value={scoreNotes}
                   onChange={(e) => setScoreNotes(e.target.value)}
@@ -1443,7 +1418,7 @@ export default function StudentDossierPage({
               </div>
 
               <div style={{ display: "flex", gap: "var(--space-3)", marginTop: "var(--space-4)" }}>
-                <Button type="submit" variant="primary" disabled={submittingScores}>
+                <Button type="submit" variant="primary" disabled={submittingScores || !Object.keys(scores).length}>
                   {submittingScores ? (isFa ? "در حال ذخیره..." : "Saving...") : (isFa ? "ثبت نمرات" : "Save Scores")}
                 </Button>
                 <Button type="button" variant="secondary" onClick={() => setShowScoreModal(false)}>
@@ -1452,30 +1427,30 @@ export default function StudentDossierPage({
               </div>
             </form>
           </div>
-        </div>
+        </FormDialog>
       )}
 
       {/* 2. Error Log Modal */}
       {showErrorModal && (
-        <div className={styles.modalOverlay} onClick={() => setShowErrorModal(false)}>
-          <div className={styles.modalContent} onClick={(e) => e.stopPropagation()}>
+        <FormDialog close={() => setShowErrorModal(false)} title={isFa ? "ثبت خطای زبانی" : "Log language error"}>
+          <div className={styles.modalContent}>
             <h3 style={{ fontSize: "1.2rem", fontWeight: 700, marginBottom: "var(--space-4)" }}>
               📝 {isFa ? "ثبت خطای زبانی پرتکرار" : "Log Language Error"}
             </h3>
             <form onSubmit={handleErrorSubmit}>
               <div className={styles.formGroup}>
-                <label>{isFa ? "دسته‌بندی خطا:" : "Category:"}</label>
-                <select value={errorCategory} onChange={(e) => setErrorCategory(e.target.value)}>
+                <label htmlFor="error-category">{isFa ? "دسته‌بندی خطا:" : "Category:"}</label>
+                <select id="error-category" value={errorCategory} onChange={(e) => setErrorCategory(e.target.value)}>
                   <option value="grammar">{isFa ? "دستور زبان (Grammar)" : "Grammar"}</option>
-                  <option value="vocabulary">{isFa ? "واژگان (Vocabulary)" : "Vocabulary"}</option>
-                  <option value="pronunciation">{isFa ? "تلفظ (Pronunciation)" : "Pronunciation"}</option>
+                  <option value="lexis">{isFa ? "واژگان (Vocabulary)" : "Vocabulary"}</option>
+                  <option value="phonology">{isFa ? "تلفظ (Pronunciation)" : "Pronunciation"}</option>
                   <option value="l1_interference">{isFa ? "تداخل زبان مادری (L1 Interference)" : "L1 Interference"}</option>
                 </select>
               </div>
 
               <div className={styles.formGroup}>
-                <label>{isFa ? "جمله حاوی خطا:" : "Error Sentence:"}</label>
-                <input
+                <label htmlFor="error-sentence">{isFa ? "جمله حاوی خطا:" : "Error Sentence:"}</label>
+                <input id="error-sentence"
                   type="text"
                   value={errorSentence}
                   onChange={(e) => setErrorSentence(e.target.value)}
@@ -1485,8 +1460,8 @@ export default function StudentDossierPage({
               </div>
 
               <div className={styles.formGroup}>
-                <label>{isFa ? "فرم صحیح جمله:" : "Correct Form:"}</label>
-                <input
+                <label htmlFor="correction">{isFa ? "فرم صحیح جمله:" : "Correct Form:"}</label>
+                <input id="correction"
                   type="text"
                   value={errorCorrection}
                   onChange={(e) => setErrorCorrection(e.target.value)}
@@ -1496,8 +1471,8 @@ export default function StudentDossierPage({
               </div>
 
               <div className={styles.formGroup}>
-                <label>{isFa ? "تکرار:" : "Frequency:"}</label>
-                <select value={errorFrequency} onChange={(e) => setErrorFrequency(e.target.value as typeof errorFrequency)}>
+                <label htmlFor="frequency">{isFa ? "تکرار:" : "Frequency:"}</label>
+                <select id="frequency" value={errorFrequency} onChange={(e) => setErrorFrequency(e.target.value as typeof errorFrequency)}>
                   <option value="low">{isFa ? "کم (Low)" : "Low"}</option>
                   <option value="medium">{isFa ? "متوسط (Medium)" : "Medium"}</option>
                   <option value="high">{isFa ? "زیاد (High)" : "High"}</option>
@@ -1514,20 +1489,20 @@ export default function StudentDossierPage({
               </div>
             </form>
           </div>
-        </div>
+        </FormDialog>
       )}
 
       {/* 3. Assessment Modal */}
       {showAssessmentModal && (
-        <div className={styles.modalOverlay} onClick={() => setShowAssessmentModal(false)}>
-          <div className={styles.modalContent} onClick={(e) => e.stopPropagation()}>
+        <FormDialog close={() => setShowAssessmentModal(false)} title={isFa ? "ثبت نتیجه آزمون کلاسی" : "Record class quiz"}>
+          <div className={styles.modalContent}>
             <h3 style={{ fontSize: "1.2rem", fontWeight: 700, marginBottom: "var(--space-4)" }}>
               📊 {isFa ? "ثبت نتیجه آزمون کلاسی" : "Record Assessment Milestone"}
             </h3>
             <form onSubmit={handleAssessmentSubmit}>
               <div className={styles.formGroup}>
-                <label>{isFa ? "عنوان آزمون:" : "Assessment Title:"}</label>
-                <input
+                <label htmlFor="quiz-title">{isFa ? "عنوان آزمون:" : "Assessment Title:"}</label>
+                <input id="quiz-title"
                   type="text"
                   value={assessTitle}
                   onChange={(e) => setAssessTitle(e.target.value)}
@@ -1538,17 +1513,17 @@ export default function StudentDossierPage({
 
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "var(--space-3)" }}>
                 <div className={styles.formGroup}>
-                  <label>{isFa ? "نمره کسب شده:" : "Score:"}</label>
-                  <input
+                  <label htmlFor="assessment-value">{isFa ? "نمره کسب شده:" : "Score:"}</label>
+                  <input id="assessment-value" min={0} max={assessMaxScore} step="any"
                     type="number"
                     value={assessScore}
-                    onChange={(e) => setAssessScore(Number(e.target.value))}
+                    onChange={(e) => setAssessScore(e.target.value)}
                     required
                   />
                 </div>
                 <div className={styles.formGroup}>
-                  <label>{isFa ? "از نمره کل:" : "Max Score:"}</label>
-                  <input
+                  <label htmlFor="assessment-max">{isFa ? "از نمره کل:" : "Max Score:"}</label>
+                  <input id="assessment-max" min={1} step="any"
                     type="number"
                     value={assessMaxScore}
                     onChange={(e) => setAssessMaxScore(Number(e.target.value))}
@@ -1567,7 +1542,7 @@ export default function StudentDossierPage({
               </div>
             </form>
           </div>
-        </div>
+        </FormDialog>
       )}
     </div>
   );
