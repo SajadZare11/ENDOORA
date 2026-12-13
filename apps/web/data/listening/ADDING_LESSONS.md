@@ -13,8 +13,10 @@
 | فایل‌های MP3 نیتیو و مانیفست زمان‌بندی | `apps/web/public/audio/skills/listening/{lesson-id}.mp3` و `manifest.json` |
 | اسکریپت تولید صوت نیتیو چندگوینده (Edge-TTS) | `scripts/generate_listening_audio.py` |
 | اسکریپت همگام‌سازی خودکار تایم‌کدها با فایل‌های TS | `scripts/sync-listening-audio-manifest.mjs` |
-| صفحه کارگاه درس (۷ مرحله + پلیر) | `apps/web/app/(public)/skills/listening/[lessonId]/page.tsx` |
-| پلیر اصلی صوت | `apps/web/components/listening/ListeningAudioPlayer.tsx` |
+| صفحه کارگاه درس (۷ مرحله + سایدبار چپ) | `apps/web/app/(public)/skills/listening/[lessonId]/page.tsx` |
+| استایل چیدمان دو ستونه کارگاه | `apps/web/app/(public)/skills/listening/listening.module.css` |
+| پلیر اصلی صوت (حالت عمودی `variant="sidebar"`) | `apps/web/components/listening/ListeningAudioPlayer.tsx` |
+| استایل فشرده سایدبار پلیر | `apps/web/components/listening/listening-components.module.css` |
 | موتور پخش صوت و برش جمله‌ای | `apps/web/lib/listening/audio-engine.ts` |
 | شدوئینگ و دیکته صوتی | `apps/web/components/listening/ListeningShadowingStudio.tsx` و `ListeningDictationLab.tsx` |
 | تست خودکار ۴ لایه لیسنینگ | `scripts/check-listening-system.mjs` |
@@ -23,8 +25,11 @@
 
 ## ۲. قوانین غیرقابل‌تغییر (UI / UX و کیفیت صوت)
 
-1. **چیدمان کارگاه (`[lessonId]/page.tsx`)**:
-   - نوار انتخاب حالت (مسیر استاندارد ۷ مرحله‌ای / شدوئینگ / دیکته) و **تب‌های ۷ مرحله‌ای** باید همیشه **بالاتر از پلیر (`ListeningAudioPlayer`)** باشند و کارت محتوای مرحله فعال زیر پلیر قرار بگیرد.
+1. **چیدمان کارگاه (`[lessonId]/page.tsx` و `listening.module.css`)**:
+   - هدر درس، نوار انتخاب حالت (مسیر استاندارد ۷ مرحله‌ای / شدوئینگ / دیکته) و **تب‌های ۷ مرحله‌ای** تمام‌عرض در بالا قرار می‌گیرند.
+   - زیر آن‌ها، چیدمان دو ستونه (`.workshopLayout` با `grid-template-areas: "main sidebar"`) قرار دارد: محتوای مرحله فعال / شدوئینگ / دیکته در ستون سمت راست و پلیر (`ListeningAudioPlayer` با `variant="sidebar"`) به‌صورت **سایدبار چسبان (Sticky) در سمت چپ** (عرض `330px`، `top: 1.5rem`) نمایش داده می‌شود.
+   - در موبایل و تبلت (`max-width: 960px`) سایدبار پلیر به‌صورت خودکار غیرچسبان شده و بالای محتوای مرحله (زیر تب‌ها) قرار می‌گیرد.
+   - ظاهر داخلی پلیر در حالت `sidebar` عمودی و فشرده است: عنوان + نوار زمان + ردیف دکمه پخش/قطع صدا + ردیف دو دکمه «۵ ثانیه» و «تکرار جمله» + نوار انتخاب سرعت (`0.75x` تا `2x`) در پایین کارت.
 2. **پلیر بدون زیرنویس (`ListeningAudioPlayer.tsx`)**:
    - داخل پلیر **به‌هیچ‌وجه** نباید زیرنویس، متن جمله در حال پخش، اسم گوینده یا نوار آبی `Speech Engine` نمایش داده شود. متن کامل فقط در **مرحله ۵ (متن پیاده‌شده)** نمایش داده می‌شود.
 3. **صدای کاملاً طبیعی و نیتیو بدون خواندن اسم گوینده**:

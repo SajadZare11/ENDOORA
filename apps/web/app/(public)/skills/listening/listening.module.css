@@ -282,3 +282,37 @@
   padding: 1.5rem;
   margin-bottom: 1.5rem;
 }
+
+/* Two-Column Workshop Layout: Main Content (Right in RTL) + Sticky Left Sidebar Player */
+.workshopLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 330px;
+  grid-template-areas: "main sidebar";
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.playerSidebar {
+  grid-area: sidebar;
+  position: sticky;
+  top: 1.5rem;
+}
+
+.workshopMain {
+  grid-area: main;
+  min-width: 0;
+}
+
+@media (max-width: 960px) {
+  .workshopLayout {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "sidebar"
+      "main";
+    gap: 1.25rem;
+  }
+
+  .playerSidebar {
+    position: static;
+  }
+}

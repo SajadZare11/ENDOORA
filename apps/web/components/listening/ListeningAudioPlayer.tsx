@@ -10,6 +10,7 @@ interface ListeningAudioPlayerProps {
   sentences: TranscriptSentence[];
   titleFa?: string;
   titleEn?: string;
+  variant?: "default" | "sidebar";
   onSentenceChange?: (index: number) => void;
 }
 
@@ -25,6 +26,7 @@ export const ListeningAudioPlayer: React.FC<ListeningAudioPlayerProps> = ({
   sentences,
   titleFa = "پخش‌کننده تخصصی صوتی",
   titleEn,
+  variant = "default",
   onSentenceChange,
 }) => {
   const [state, setState] = useState<AudioEngineState>(engine.getState());
@@ -38,33 +40,44 @@ export const ListeningAudioPlayer: React.FC<ListeningAudioPlayerProps> = ({
   }, [engine, onSentenceChange]);
 
   const speeds = [0.75, 1.0, 1.25, 1.5, 2.0];
+  const isSidebar = variant === "sidebar";
 
   return (
-    <div className={styles.playerCard} role="region" aria-label="پخش‌کننده صوتی لیسنینگ">
+    <div
+      className={`${styles.playerCard} ${isSidebar ? styles.playerCardSidebar : ""}`}
+      role="region"
+      aria-label="پخش‌کننده صوتی لیسنینگ"
+    >
       {/* Header */}
       <div className={styles.playerHeader}>
         <div className={styles.playerTitleArea}>
           <div className={state.isPlaying ? styles.pulseDot : styles.pulseDotInactive} />
           <div>
             <h3 className={styles.playerTitle}>{titleFa}</h3>
-            {titleEn && <span style={{ fontSize: "0.8rem", color: "#64748b" }}>{titleEn}</span>}
+            {titleEn && (
+              <span style={{ fontSize: "0.8rem", color: "#64748b", display: "block", direction: "ltr", textAlign: "right" }}>
+                {titleEn}
+              </span>
+            )}
           </div>
         </div>
 
-        {/* Speed Selector Pills */}
-        <div className={styles.ratePills} role="group" aria-label="سرعت پخش صدا">
-          {speeds.map((rate) => (
-            <button
-              key={rate}
-              type="button"
-              className={`${styles.ratePill} ${state.playbackRate === rate ? styles.ratePillActive : ""}`}
-              onClick={() => engine.setPlaybackRate(rate)}
-              aria-pressed={state.playbackRate === rate}
-            >
-              {rate}x
-            </button>
-          ))}
-        </div>
+        {/* Speed Selector Pills (inline in default mode) */}
+        {!isSidebar && (
+          <div className={styles.ratePills} role="group" aria-label="سرعت پخش صدا">
+            {speeds.map((rate) => (
+              <button
+                key={rate}
+                type="button"
+                className={`${styles.ratePill} ${state.playbackRate === rate ? styles.ratePillActive : ""}`}
+                onClick={() => engine.setPlaybackRate(rate)}
+                aria-pressed={state.playbackRate === rate}
+              >
+                {rate}x
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Progress & Scrubber */}
@@ -86,51 +99,119 @@ export const ListeningAudioPlayer: React.FC<ListeningAudioPlayerProps> = ({
       </div>
 
       {/* Primary Audio Controls */}
-      <div className={styles.playerControls}>
-        {/* Replay 5 seconds */}
-        <button
-          type="button"
-          onClick={() => engine.replaySeconds(5)}
-          className={styles.secBtn}
-          title="۵ ثانیه به عقب بازگرد"
-          aria-label="۵ ثانیه عقب"
-        >
-          <span>↺</span>
-          <span>۵ ثانیه</span>
-        </button>
+      {isSidebar ? (
+        <div className={styles.playerControls}>
+          <div className={styles.sidebarPrimaryRow}>
+            <button
+              type="button"
+              onClick={() => engine.togglePlay()}
+              className={styles.playBtn}
+              aria-label={state.isPlaying ? "توقف پخش" : "شروع پخش"}
+            >
+              {state.isPlaying ? "⏸" : "▶"}
+            </button>
 
-        {/* Replay current sentence */}
-        <button
-          type="button"
-          onClick={() => engine.replaySentence()}
-          className={styles.secBtn}
-          title="تکرار مجدد جمله فعلی"
-          aria-label="تکرار جمله فعلی"
-        >
-          <span>↻</span>
-          <span>تکرار جمله</span>
-        </button>
+            <button
+              type="button"
+              onClick={() => engine.toggleMute()}
+              className={styles.secBtn}
+              aria-label={state.isMuted ? "وصل صدا" : "قطع صدا"}
+            >
+              {state.isMuted ? "🔇" : "🔊"}
+            </button>
+          </div>
 
-        {/* Main Play/Pause Button */}
-        <button
-          type="button"
-          onClick={() => engine.togglePlay()}
-          className={styles.playBtn}
-          aria-label={state.isPlaying ? "توقف پخش" : "شروع پخش"}
-        >
-          {state.isPlaying ? "⏸" : "▶"}
-        </button>
+          <div className={styles.sidebarSecondaryRow}>
+            <button
+              type="button"
+              onClick={() => engine.replaySeconds(5)}
+              className={styles.secBtn}
+              title="۵ ثانیه به عقب بازگرد"
+              aria-label="۵ ثانیه عقب"
+            >
+              <span>↺</span>
+              <span>۵ ثانیه</span>
+            </button>
 
-        {/* Mute toggle */}
-        <button
-          type="button"
-          onClick={() => engine.toggleMute()}
-          className={styles.secBtn}
-          aria-label={state.isMuted ? "وصل صدا" : "قطع صدا"}
-        >
-          {state.isMuted ? "🔇" : "🔊"}
-        </button>
-      </div>
+            <button
+              type="button"
+              onClick={() => engine.replaySentence()}
+              className={styles.secBtn}
+              title="تکرار مجدد جمله فعلی"
+              aria-label="تکرار جمله فعلی"
+            >
+              <span>↻</span>
+              <span>تکرار جمله</span>
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className={styles.playerControls}>
+          {/* Replay 5 seconds */}
+          <button
+            type="button"
+            onClick={() => engine.replaySeconds(5)}
+            className={styles.secBtn}
+            title="۵ ثانیه به عقب بازگرد"
+            aria-label="۵ ثانیه عقب"
+          >
+            <span>↺</span>
+            <span>۵ ثانیه</span>
+          </button>
+
+          {/* Replay current sentence */}
+          <button
+            type="button"
+            onClick={() => engine.replaySentence()}
+            className={styles.secBtn}
+            title="تکرار مجدد جمله فعلی"
+            aria-label="تکرار جمله فعلی"
+          >
+            <span>↻</span>
+            <span>تکرار جمله</span>
+          </button>
+
+          {/* Main Play/Pause Button */}
+          <button
+            type="button"
+            onClick={() => engine.togglePlay()}
+            className={styles.playBtn}
+            aria-label={state.isPlaying ? "توقف پخش" : "شروع پخش"}
+          >
+            {state.isPlaying ? "⏸" : "▶"}
+          </button>
+
+          {/* Mute toggle */}
+          <button
+            type="button"
+            onClick={() => engine.toggleMute()}
+            className={styles.secBtn}
+            aria-label={state.isMuted ? "وصل صدا" : "قطع صدا"}
+          >
+            {state.isMuted ? "🔇" : "🔊"}
+          </button>
+        </div>
+      )}
+
+      {/* Speed Selector Pills (footer in sidebar mode) */}
+      {isSidebar && (
+        <div className={styles.sidebarRateSection}>
+          <span className={styles.sidebarRateLabel}>سرعت پخش</span>
+          <div className={styles.ratePills} role="group" aria-label="سرعت پخش صدا">
+            {speeds.map((rate) => (
+              <button
+                key={rate}
+                type="button"
+                className={`${styles.ratePill} ${state.playbackRate === rate ? styles.ratePillActive : ""}`}
+                onClick={() => engine.setPlaybackRate(rate)}
+                aria-pressed={state.playbackRate === rate}
+              >
+                {rate}x
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 };

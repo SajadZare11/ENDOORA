@@ -242,18 +242,23 @@ export default function ListeningLessonPage({ params }: LessonPageProps) {
           </div>
         )}
 
-        {/* Main Audio Player Engine */}
-        <ListeningAudioPlayer
-          engine={engine}
-          sentences={lesson.transcript}
-          titleFa={lesson.titleFa}
-          titleEn={lesson.titleEn}
-          onSentenceChange={(idx) => setActiveSentenceIdx(idx)}
-        />
+        {/* Two-Column Workshop Body: Sticky Right Sidebar Player + Left Main Content */}
+        <div className={styles.workshopLayout}>
+          <aside className={styles.playerSidebar}>
+            <ListeningAudioPlayer
+              engine={engine}
+              sentences={lesson.transcript}
+              titleFa={lesson.titleFa}
+              titleEn={lesson.titleEn}
+              variant="sidebar"
+              onSentenceChange={(idx) => setActiveSentenceIdx(idx)}
+            />
+          </aside>
 
-        {/* MODE 1: Standard 7-Stage Sequence */}
-        {activeMode === "standard" && (
-          <div>
+          <div className={styles.workshopMain}>
+            {/* MODE 1: Standard 7-Stage Sequence */}
+            {activeMode === "standard" && (
+              <div>
 
             {/* STAGE 1: Before Listening */}
             {activeStage === 1 && (
@@ -562,21 +567,23 @@ export default function ListeningLessonPage({ params }: LessonPageProps) {
           />
         )}
 
-        {/* MODE 3: Dedicated Dictation Lab */}
-        {activeMode === "dictation" && (
-          <ListeningDictationLab
-            engine={engine}
-            snippets={lesson.transcript.slice(0, 3).map((s, idx) => ({
-              id: s.id,
-              targetSentenceEn: s.textEn,
-              targetSentenceFa: s.textFa,
-              sentenceIndex: idx,
-            }))}
-            onFinish={(accuracy) => {
-              handleStageComplete(7, accuracy);
-            }}
-          />
-        )}
+            {/* MODE 3: Dedicated Dictation Lab */}
+            {activeMode === "dictation" && (
+              <ListeningDictationLab
+                engine={engine}
+                snippets={lesson.transcript.slice(0, 3).map((s, idx) => ({
+                  id: s.id,
+                  targetSentenceEn: s.textEn,
+                  targetSentenceFa: s.textFa,
+                  sentenceIndex: idx,
+                }))}
+                onFinish={(accuracy) => {
+                  handleStageComplete(7, accuracy);
+                }}
+              />
+            )}
+          </div>
+        </div>
 
         {/* Lesson Completion Modal */}
         {showCompletionModal && (
