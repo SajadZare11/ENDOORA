@@ -11,7 +11,8 @@
 | قرارداد TypeScript و تایپ‌ها | `packages/contracts/src/listening.ts` |
 | داده‌های درس‌ها (A1 تا C2) | `apps/web/data/listening/{a1,a2,b1,b2,c1,c2}-lessons.ts` |
 | فایل‌های MP3 نیتیو و مانیفست زمان‌بندی | `apps/web/public/audio/skills/listening/{lesson-id}.mp3` و `manifest.json` |
-| اسکریپت تولید صوت نیتیو چندگوینده (Edge-TTS) | `scripts/generate_listening_audio.py` |
+| اسکریپت تولید صوت نیتیو چندگوینده (Kokoro-82M) | `scripts/generate_listening_audio.py` (متصل به `scripts/native_audio_engine.py`) |
+| استاندارد سراسری صوت کل پروژه | `docs/AUDIO_STANDARD.md` |
 | اسکریپت همگام‌سازی خودکار تایم‌کدها با فایل‌های TS | `scripts/sync-listening-audio-manifest.mjs` |
 | صفحه کارگاه درس (۷ مرحله + سایدبار چپ) | `apps/web/app/(public)/skills/listening/[lessonId]/page.tsx` |
 | استایل چیدمان دو ستونه کارگاه | `apps/web/app/(public)/skills/listening/listening.module.css` |
@@ -64,19 +65,19 @@
 
 ---
 
-### گام ۲: تولید فایل صوتی MP3 نیتیو با Edge-TTS
+### گام ۲: تولید فایل صوتی MP3 نیتیو با موتور مرکزی Kokoro-82M
 در پوشه ریشه `Endoora` دستور زیر را اجرا کنید:
 
 ```powershell
 .\.venv\Scripts\python.exe scripts\generate_listening_audio.py
 ```
 
-- این اسکریپت به‌صورت خودکار درس‌های قبلی که فایل `.mp3` و ورودی `manifest.json` دارند را رد می‌کند و **فقط درس‌های جدید** را می‌سازد.
-- برای هر گوینده، صدای Neural استاندارد و پایدار (نه `*MultilingualNeural` که گاهی در Edge-TTS ناپایدار است) متناسب با `accent` انتخاب می‌کند.
-- سرعت طبیعی متناسب با سطح (`A1: -8%`, `A2: -5%`, `B1: -2%`, `B2-C2: +0%`) و مکث طبیعی بین جملات (`450ms` هنگام تغییر گوینده، `280ms` برای همان گوینده) اعمال می‌کند.
-- زمان دقیق شروع و پایان هر جمله را از روی فریم‌های MP3 محاسبه کرده و در `apps/web/public/audio/skills/listening/manifest.json` ذخیره می‌کند.
+- این اسکریپت از موتور مرکزی **`scripts/native_audio_engine.py` (Kokoro-82M Studio Pipeline)** استفاده می‌کند (جزئیات کامل در `docs/AUDIO_STANDARD.md`).
+- به‌صورت خودکار درس‌های قبلی که با `kokoro-82m` ساخته شده و در `manifest.json` ثبت شده‌اند را رد می‌کند و **فقط درس‌های جدید** را می‌سازد.
+- برای هر گوینده، صدای نیتیو متمایز و متناسب با `accent` انتخاب می‌کند، مکث‌های طبیعی و غیرتکراری بین جملات اعمال می‌کند و با مسترینگ استودیویی + Room Tone بسیار ملایم (`-54 dBFS`) خروجی MP3 128kbps تولید می‌کند.
+- زمان دقیق شروع و پایان هر جمله را در سطح سمپل محاسبه کرده و در `apps/web/public/audio/skills/listening/manifest.json` ذخیره می‌کند.
 
-> **نکته برای بازتولید یک درس قدیمی:** اگر متن یک درس موجود را تغییر دادید، ابتدا فایل `.mp3` آن را از `apps/web/public/audio/skills/listening/` حذف کنید (یا کلید آن را از `manifest.json` پاک کنید) و سپس دوباره اسکریپت بالا را اجرا نمایید.
+> **نکته برای بازتولید یک درس قدیمی:** کافیست دستور را با `--only <lesson-id> --force` اجرا کنید (یا برای بازتولید همه درس‌ها از `--force` استفاده نمایید).
 
 ---
 

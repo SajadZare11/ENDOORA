@@ -47,3 +47,4 @@ apps/api/voice_recordings/
 *.dump
 *.sql
 .agents/
+.cache/
