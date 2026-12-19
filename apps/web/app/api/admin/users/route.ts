@@ -63,7 +63,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(
         {
           success: false,
-          error: `عملیات «${action}» در پنل مدیریت زنده جنگو (/admin/) پشتیبانی می‌شود.`,
+          error: `عملیات «${action}» در این نسخه فعال نیست.`,
         },
         { status: 400 },
       );

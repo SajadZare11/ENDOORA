@@ -21,7 +21,7 @@ RUN --mount=type=cache,target=/root/.cache/pip \
     --mount=type=secret,id=build_ca,target=/run/secrets/build_ca \
     set -eu; \
     if [ -s /run/secrets/build_ca ]; then export PIP_CERT=/run/secrets/build_ca; fi; \
-    pip install -r requirements.txt gunicorn 'uvicorn[standard]'; \
+    pip install -r requirements.txt gunicorn==27.0.1 'uvicorn[standard]'; \
     if [ "$ENDOORA_LOCAL_SEARCH" = "1" ]; then pip install -r search/requirements-local.txt; fi
 
 COPY data/ /app/data/
@@ -31,11 +31,12 @@ RUN set -eu; \
     chmod -R a+rX /app/apps/api /app/data /app/staticfiles; \
     addgroup --system --gid 1001 django; \
     adduser --system --uid 1001 --ingroup django django; \
-    chown -R django:django /app/staticfiles; \
+    mv /app/staticfiles /app/static-bundle; \
+    install -d -o django -g django /app/staticfiles; \
     install -d -o django -g django /app/media /app/vault/backups
 
 USER django
 EXPOSE 8000
 ENV DJANGO_SETTINGS_MODULE=endoora_api.settings.production \
     WEB_CONCURRENCY=4
-CMD ["sh", "-ec", "python manage.py collectstatic --noinput && exec gunicorn endoora_api.wsgi:application --bind 0.0.0.0:8000 --timeout 60"]
+CMD ["sh", "-ec", "cp -R /app/static-bundle/. \"$ENDOORA_STATIC_ROOT/\" && exec gunicorn --preload --no-control-socket endoora_api.wsgi:application --bind 0.0.0.0:8000 --timeout 60"]

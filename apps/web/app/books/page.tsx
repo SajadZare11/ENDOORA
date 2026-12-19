@@ -49,7 +49,7 @@ function Catalogue() {
   // Layout & UI State
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
-  const [openCategoryAccordion, setOpenCategoryAccordion] = useState<string | null>("coursebooks");
+  const [openCategoryAccordion, setOpenCategoryAccordion] = useState<string | null>("novels");
   const [expandedCardIds, setExpandedCardIds] = useState<Set<string>>(new Set());
 
   // Modals & Feedback
@@ -233,7 +233,6 @@ function Catalogue() {
       novels: { count: 0, levels: new Set(), formats: new Set(), genres: new Set(), topTags: [] },
       final_exams: { count: 0, levels: new Set(), formats: new Set(), genres: new Set(), topTags: [] },
       skills_grammar: { count: 0, levels: new Set(), formats: new Set(), genres: new Set(), topTags: [] },
-      videos: { count: 0, levels: new Set(), formats: new Set(), genres: new Set(), topTags: [] },
     };
 
     DOWNLOAD_ITEMS.forEach((item) => {
@@ -344,7 +343,7 @@ function Catalogue() {
               title="گسترش سایدبار"
               aria-label="گسترش سایدبار"
             >
-              ⇤
+              ⇥
             </button>
           </div>
 
@@ -428,7 +427,7 @@ function Catalogue() {
             title="جمع کردن سایدبار"
             aria-label="جمع کردن سایدبار"
           >
-            ⇥
+            ⇤
           </button>
         </div>
 
@@ -855,57 +854,52 @@ function Catalogue() {
 
       {/* 1. Compact Editorial Header */}
       <header className={styles.heroSection}>
-        <div className={styles.heroContent}>
-          <div className={styles.heroBadge}>
-            <span>🏛️</span>
-            <span>کتابخانه آکادمیک و آرشیو بین‌المللی اندورا</span>
-          </div>
+        <div className={styles.heroFrame}>
+          <div className={styles.heroContent}>
+            <div className={styles.heroBadge}>
+              <span>🏛️</span>
+              <span>کتابخانه آکادمیک و آرشیو بین‌المللی اندورا</span>
+            </div>
 
-          <h1 className={styles.heroTitle}>
-            مرجع جامع <span className={styles.heroTitleHighlight}>دانلود منابع زبان انگلیسی</span>
-          </h1>
-          <p className={styles.heroSubtitle}>
-            آرشیو بزرگ کتب بین‌المللی، رمان‌های صوتی، آزمون‌های نهایی دوازدهم کشوری و مراجع رسمی گرامر با دسترسی سریع و آزاد
-          </p>
+            <h1 className={styles.heroTitle}>
+              مرجع جامع <span className={styles.heroTitleHighlight}>دانلود منابع زبان انگلیسی</span>
+            </h1>
+            <p className={styles.heroSubtitle}>
+              آرشیو بزرگ کتب بین‌المللی، رمان‌های صوتی، آزمون‌های نهایی دوازدهم کشوری و مراجع رسمی گرامر با دسترسی سریع و آزاد
+            </p>
 
-          {/* Floating Search Input */}
-          <div className={styles.searchBoxWrapper}>
-            <input
-              ref={searchInputRef}
-              type="text"
-              className={styles.searchInput}
-              placeholder="جستجو در عنوان کتاب، رمان، امتحانات نهایی، گرامر، انتشارات یا سطح..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-            />
-            <span className={styles.searchIcon}>🔍</span>
-            <div className={styles.searchActions}>
-              <span className={styles.searchShortcutHint}>Ctrl + K</span>
-              {searchQuery && (
-                <button
-                  type="button"
-                  className={styles.clearSearchBtn}
-                  onClick={() => setSearchQuery("")}
-                  title="پاک کردن جستجو"
-                >
-                  ✕
-                </button>
-              )}
+            {/* Floating Search Input */}
+            <div className={styles.searchBoxWrapper}>
+              <input
+                ref={searchInputRef}
+                type="text"
+                className={styles.searchInput}
+                placeholder="جستجو در عنوان کتاب، رمان، امتحانات نهایی، گرامر، انتشارات یا سطح..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
+              <span className={styles.searchIcon}>🔍</span>
+              <div className={styles.searchActions}>
+                <span className={styles.searchShortcutHint}>Ctrl + K</span>
+                {searchQuery && (
+                  <button
+                    type="button"
+                    className={styles.clearSearchBtn}
+                    onClick={() => setSearchQuery("")}
+                    title="پاک کردن جستجو"
+                  >
+                    ✕
+                  </button>
+                )}
+              </div>
             </div>
           </div>
         </div>
       </header>
 
-      {/* 2. Main Two-Column Layout (Sidebar Right, Content Left in RTL) */}
+      {/* 2. Main Two-Column Layout (Content Right, Sidebar Left in RTL) */}
       <div className={styles.layoutContainer}>
-        {/* Right: Sticky Sidebar Area (In RTL flex row, 1st child is on right) */}
-        <aside
-          className={`${styles.sidebarWrapper} ${sidebarCollapsed ? styles.sidebarWrapperCollapsed : ""}`}
-        >
-          {renderSidebarContent(sidebarCollapsed)}
-        </aside>
-
-        {/* Left: Main Content Area */}
+        {/* Right: Main Content Area (In RTL flex row, 1st child is on right) */}
         <main className={styles.mainContentArea}>
           {/* Controls & Toolbar Bar */}
           <div className={styles.toolbar}>
@@ -1093,6 +1087,13 @@ function Catalogue() {
             </>
           )}
         </main>
+
+        {/* Left: Sidebar Area (In RTL flex row, 2nd child is on left) */}
+        <aside
+          className={`${styles.sidebarWrapper} ${sidebarCollapsed ? styles.sidebarWrapperCollapsed : ""}`}
+        >
+          {renderSidebarContent(sidebarCollapsed)}
+        </aside>
       </div>
 
       {/* Mobile Drawer (Slide-out from Left) */}
@@ -1172,7 +1173,6 @@ function Catalogue() {
                   <option value="novels">رمان‌ها و شاهکارهای ادبی</option>
                   <option value="final_exams">امتحانات نهایی دوازدهم</option>
                   <option value="skills_grammar">گرامر و واژگان</option>
-                  <option value="videos">دوره‌ها و مستندهای ویدیویی</option>
                 </select>
               </div>
 

@@ -197,3 +197,22 @@ class AccountDeletionRequest(models.Model):
 
     def __str__(self) -> str:
         return f"{self.user_id}:{self.status}"
+
+
+class PilotInvitation(models.Model):
+    """A numbered seat remains allocated after use or revocation."""
+    cohort = models.CharField(max_length=64)
+    seat = models.PositiveIntegerField()
+    code_digest = models.CharField(max_length=64, unique=True)
+    recipient_digest = models.CharField(max_length=64)
+    role = models.CharField(max_length=24)
+    issued_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField()
+    redeemed_at = models.DateTimeField(null=True, blank=True)
+    revoked_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=("cohort", "seat"), name="unique_pilot_seat"),
+            models.CheckConstraint(condition=models.Q(seat__gte=1), name="positive_pilot_seat"),
+        ]

@@ -1,0 +1,222 @@
+[
+  {
+    "id": "b2-001-abandon",
+    "level": "B2",
+    "word": "abandon",
+    "displayTerm": "to abandon (v)",
+    "partOfSpeech": "verb",
+    "partOfSpeechLabelFa": "فعل (Verb)",
+    "phonetic": "/əˈbændən/",
+    "meaningFa": "رها کردن، کنار گذاشتن",
+    "englishDefinition": "To stop doing something before it is finished.",
+    "inductiveClues": {
+      "contextClueEn": "Heavy rain forced us to [ ___ ] the climb.",
+      "situationHintFa": "به دلیل باران نمی‌توانی مسیر را ادامه بدهی.",
+      "synonyms": [],
+      "antonyms": []
+    },
+    "practicalExample": {
+      "sentenceEn": "They had to abandon the project when funding ended.",
+      "translationFa": "با قطع بودجه مجبور شدند پروژه را کنار بگذارند."
+    },
+    "lessonIndex": 1
+  },
+  {
+    "id": "b2-002-absent",
+    "level": "B2",
+    "word": "absent",
+    "displayTerm": "absent (adj)",
+    "partOfSpeech": "adjective",
+    "partOfSpeechLabelFa": "صفت (Adjective)",
+    "phonetic": "/ˈæbsənt/",
+    "meaningFa": "غایب",
+    "englishDefinition": "Not present where someone is expected.",
+    "inductiveClues": {
+      "contextClueEn": "Three pupils were [ ___ ] from class yesterday.",
+      "situationHintFa": "در حضور و غیاب، سه نفر سر کلاس نیستند.",
+      "synonyms": [],
+      "antonyms": []
+    },
+    "practicalExample": {
+      "sentenceEn": "She was absent from the meeting because of illness.",
+      "translationFa": "به دلیل بیماری در جلسه غایب بود."
+    },
+    "lessonIndex": 1
+  },
+  {
+    "id": "b2-003-absolute",
+    "level": "B2",
+    "word": "absolute",
+    "displayTerm": "absolute (adj)",
+    "partOfSpeech": "adjective",
+    "partOfSpeechLabelFa": "صفت (Adjective)",
+    "phonetic": "/ˈæbsəluːt/",
+    "meaningFa": "مطلق، محض",
+    "englishDefinition": "Complete, without any limit or exception.",
+    "inductiveClues": {
+      "contextClueEn": "The pianist paused and the hall fell into [ ___ ] silence.",
+      "situationHintFa": "سکوتی را توصیف کن که هیچ صدایی آن را نمی‌شکند.",
+      "synonyms": [],
+      "antonyms": []
+    },
+    "practicalExample": {
+      "sentenceEn": "We need absolute privacy for this conversation.",
+      "translationFa": "برای این گفت‌وگو به فضایی کاملاً خصوصی نیاز داریم."
+    },
+    "lessonIndex": 1
+  },
+  {
+    "id": "b2-004-absorb",
+    "level": "B2",
+    "word": "absorb",
+    "displayTerm": "to absorb (v)",
+    "partOfSpeech": "verb",
+    "partOfSpeechLabelFa": "فعل (Verb)",
+    "phonetic": "/əbˈzɔːb/",
+    "meaningFa": "جذب کردن",
+    "englishDefinition": "To take liquid or energy into something.",
+    "inductiveClues": {
+      "contextClueEn": "A towel can [ ___ ] a lot of water.",
+      "situationHintFa": "آب به درون الیاف حوله کشیده می‌شود.",
+      "synonyms": [],
+      "antonyms": []
+    },
+    "practicalExample": {
+      "sentenceEn": "Dark surfaces absorb more heat.",
+      "translationFa": "سطوح تیره گرمای بیشتری جذب می‌کنند."
+    },
+    "lessonIndex": 1
+  },
+  {
+    "id": "b2-005-abstract",
+    "level": "B2",
+    "word": "abstract",
+    "displayTerm": "abstract (adj)",
+    "partOfSpeech": "adjective",
+    "partOfSpeechLabelFa": "صفت (Adjective)",
+    "phonetic": "/ˈæbstrækt/",
+    "meaningFa": "انتزاعی",
+    "englishDefinition": "Existing as an idea rather than a physical object.",
+    "inductiveClues": {
+      "contextClueEn": "Justice is an [ ___ ] concept that children learn through examples.",
+      "situationHintFa": "عدالت را نمی‌توان لمس کرد. این نوع مفهوم چه صفتی دارد؟",
+      "synonyms": [],
+      "antonyms": []
+    },
+    "practicalExample": {
+      "sentenceEn": "A story can make an abstract idea easier to understand.",
+      "translationFa": "یک داستان می‌تواند فهم یک ایدهٔ انتزاعی را آسان‌تر کند."
+    },
+    "lessonIndex": 1
+  },
+  {
+    "id": "b2-006-academic",
+    "level": "B2",
+    "word": "academic",
+    "displayTerm": "academic (adj)",
+    "partOfSpeech": "adjective",
+    "partOfSpeechLabelFa": "صفت (Adjective)",
+    "phonetic": "/ˌækəˈdemɪk/",
+    "meaningFa": "دانشگاهی، علمی",
+    "englishDefinition": "Relating to research or study at a university.",
+    "inductiveClues": {
+      "contextClueEn": "The findings appeared in an [ ___ ] journal after peer review.",
+      "situationHintFa": "مجله‌ای را توصیف کن که مقاله‌های پژوهشی منتشر می‌کند.",
+      "synonyms": [],
+      "antonyms": []
+    },
+    "practicalExample": {
+      "sentenceEn": "The library offers a workshop on academic writing.",
+      "translationFa": "کتابخانه کارگاهی دربارهٔ نگارش علمی برگزار می‌کند."
+    },
+    "lessonIndex": 1
+  },
+  {
+    "id": "b2-007-accent",
+    "level": "B2",
+    "word": "accent",
+    "displayTerm": "accent (n)",
+    "partOfSpeech": "noun",
+    "partOfSpeechLabelFa": "اسم (Noun)",
+    "phonetic": "/ˈæksənt/",
+    "meaningFa": "لهجه",
+    "englishDefinition": "A way of pronouncing words common to a region or group.",
+    "inductiveClues": {
+      "contextClueEn": "I recognised her Scottish [ ___ ] as soon as she spoke.",
+      "situationHintFa": "از طرز تلفظ کسی می‌توانی حدس بزنی اهل کجاست.",
+      "synonyms": [],
+      "antonyms": []
+    },
+    "practicalExample": {
+      "sentenceEn": "He speaks English with a slight French accent.",
+      "translationFa": "او انگلیسی را با کمی لهجهٔ فرانسوی صحبت می‌کند."
+    },
+    "lessonIndex": 1
+  },
+  {
+    "id": "b2-008-acceptable",
+    "level": "B2",
+    "word": "acceptable",
+    "displayTerm": "acceptable (adj)",
+    "partOfSpeech": "adjective",
+    "partOfSpeechLabelFa": "صفت (Adjective)",
+    "phonetic": "/əkˈseptəbəl/",
+    "meaningFa": "قابل قبول",
+    "englishDefinition": "Good enough to meet a standard or a rule.",
+    "inductiveClues": {
+      "contextClueEn": "Is a digital copy [ ___ ], or do you need the original?",
+      "situationHintFa": "می‌پرسی آیا نسخهٔ دیجیتال شرایط لازم را دارد یا نه.",
+      "synonyms": [],
+      "antonyms": []
+    },
+    "practicalExample": {
+      "sentenceEn": "Both spellings are acceptable in this exercise.",
+      "translationFa": "هر دو صورت املایی در این تمرین قابل قبول‌اند."
+    },
+    "lessonIndex": 1
+  },
+  {
+    "id": "b2-009-accidentally",
+    "level": "B2",
+    "word": "accidentally",
+    "displayTerm": "accidentally (adv)",
+    "partOfSpeech": "adverb",
+    "partOfSpeechLabelFa": "قید (Adverb)",
+    "phonetic": "/ˌæksɪˈdentəli/",
+    "meaningFa": "به‌اشتباه، ناخواسته",
+    "englishDefinition": "Without planning or intending to do something.",
+    "inductiveClues": {
+      "contextClueEn": "I [ ___ ] sent the message to the wrong group.",
+      "situationHintFa": "کاری بدون قصد قبلی و از روی اشتباه انجام شده است.",
+      "synonyms": [],
+      "antonyms": []
+    },
+    "practicalExample": {
+      "sentenceEn": "She accidentally deleted the last paragraph.",
+      "translationFa": "او به‌اشتباه بند آخر را حذف کرد."
+    },
+    "lessonIndex": 1
+  },
+  {
+    "id": "b2-010-accommodate",
+    "level": "B2",
+    "word": "accommodate",
+    "displayTerm": "to accommodate (v)",
+    "partOfSpeech": "verb",
+    "partOfSpeechLabelFa": "فعل (Verb)",
+    "phonetic": "/əˈkɒmədeɪt/",
+    "meaningFa": "جا دادن، گنجایش داشتن",
+    "englishDefinition": "To provide enough space for people or things.",
+    "inductiveClues": {
+      "contextClueEn": "Can this room [ ___ ] forty guests?",
+      "situationHintFa": "دربارهٔ ظرفیت اتاق برای مهمانان می‌پرسی.",
+      "synonyms": [],
+      "antonyms": []
+    },
+    "practicalExample": {
+      "sentenceEn": "The hall can accommodate two hundred people.",
+      "translationFa": "سالن گنجایش دویست نفر را دارد."
+    },
+    "lessonIndex": 1
+  }
+]

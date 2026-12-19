@@ -6,8 +6,7 @@ export type DownloadCategory =
   | "coursebooks"
   | "novels"
   | "final_exams"
-  | "skills_grammar"
-  | "videos";
+  | "skills_grammar";
 
 export type CEFRLevel = "Starter" | "A1" | "A2" | "B1" | "B2" | "C1" | "C2" | "Grade 12" | "All Levels";
 
@@ -29,7 +28,7 @@ export interface DownloadItem {
   id: string;
   titleFa: string;
   titleEn: string;
-  category: "coursebooks" | "novels" | "final_exams" | "skills_grammar" | "videos";
+  category: "coursebooks" | "novels" | "final_exams" | "skills_grammar";
   categoryLabelFa: string;
   descriptionFa: string;
   descriptionEn?: string;
@@ -58,7 +57,6 @@ const categories: { id: DownloadCategory; labelFa: string; icon: string; count: 
   { id: "final_exams", labelFa: "آرشیو امتحانات نهایی", icon: "📑", count: 0, description: "دفترچه سوالات رسمی خرداد و شهریور همراه با پاسخ‌نامه کلیدی" },
   { id: "novels", labelFa: "کتابخانه و رمان‌ها", icon: "📖", count: 0, description: "شاهکارهای ادبیات داستانی، ناداستان، رشد فردی، علم، فلسفه و تاریخ" },
   { id: "skills_grammar", labelFa: "گرامر، واژگان و اصطلاحات", icon: "💡", count: 0, description: "کتاب‌های ریموند مورفی، ۵۰۴، اصطلاحات آمریکایی و آزمون‌های بین‌المللی" },
-  { id: "videos", labelFa: "دوره‌ها و ویدیوهای مستند", icon: "🎬", count: 0, description: "آرشیو ویدیوهای مستند BBC و سریال آموزشی Practical English" },
 ];
 
 export const catalogue: DownloadItem[] = [
@@ -832,101 +830,6 @@ export const catalogue: DownloadItem[] = [
     downloadUrl: "/downloads/books/4000_essential_words_all_6_volumes.zip",
     mirrorUrl: "/downloads/releases/media-skills/4000-words-pack.zip",
     downloadCount: 8930,
-  },
-
-  // ===========================================================================
-  // 5. Video Masterclasses (دوره‌ها و ویدیوهای آموزشی)
-  // ===========================================================================
-  {
-    id: "video-speakout-series",
-    titleFa: "آرشیو کامل ویدیوهای آموزشی Speakout ویرایش سوم (تمام سطوح A1 تا C2)",
-    titleEn: "Speakout 3rd Edition Video Masterclasses (BBC Authentic Video Series)",
-    category: "videos",
-    categoryLabelFa: "دوره‌ها و ویدیوهای مستند",
-    descriptionFa: "۲۱۳ اپیزود ویدیویی مستند و مصاحبه‌های خیابانی شبکه BBC جهت تقویت لیسنینگ، درک لهجه‌های بریتانیایی، آمریکایی و بین‌المللی با کیفیت 1080p.",
-    format: "video",
-    formatLabel: "ویدیو MP4 Full HD",
-    fileSize: "۶.۸ گیگابایت (به تفکیک درس)",
-    cefrLevel: "All Levels",
-    tags: ["Speakout", "ویدیو BBC", "فیلم آموزشی", "تقویت لیسنینگ", "لهجه نیتیو"],
-    authorOrPublisher: "Pearson & BBC Studio",
-    downloadUrl: "/downloads/videos/speakout_complete_series.html",
-    mirrorUrl: "/downloads/videos/speakout_complete_series.html",
-    isPopular: true,
-    isNew: true,
-    downloadCount: 6180,
-    previewUrl: "/downloads/releases/media-so-a1/1.1.BBC.Interviews.What.s.your.name.mp4",
-    subFiles: [
-      {
-        id: "so-video-a1",
-        titleFa: "مجموعه ویدیوهای مصاحبه خیابانی سطح A1 بی‌بی‌سی",
-        titleEn: "Speakout A1 BBC Street Interviews",
-        format: "video",
-        formatLabel: "MP4 1080p",
-        fileSize: "۵۲۰ مگابایت",
-        downloadUrl: "/downloads/videos/speakout_complete_series.html",
-        mirrorUrl: "/downloads/videos/so-a1-interviews.zip",
-        badge: "سطح A1",
-      },
-      {
-        id: "so-video-b1",
-        titleFa: "مستندهای آموزشی و گزارش‌های سطح B1 شبکه BBC",
-        titleEn: "Speakout B1 BBC Documentaries",
-        format: "video",
-        formatLabel: "MP4 1080p",
-        fileSize: "۸۴۰ مگابایت",
-        downloadUrl: "/downloads/videos/speakout_complete_series.html",
-        mirrorUrl: "/downloads/videos/so-b1-docs.zip",
-        badge: "سطح B1",
-      },
-      {
-        id: "so-video-scripts",
-        titleFa: "متن کامل کلمه به کلمه تمام ویدیوها (Video Scripts Booklet)",
-        titleEn: "Complete Video Subtitles & Scripts (PDF)",
-        format: "pdf",
-        formatLabel: "PDF اسکریپت",
-        fileSize: "۱۴ مگابایت",
-        downloadUrl: "/downloads/videos/speakout_complete_series.html",
-        mirrorUrl: "/downloads/videos/so-video-scripts.pdf",
-        badge: "متن و زیرنویس",
-      },
-    ],
-  },
-  {
-    id: "video-aef-series",
-    titleFa: "آرشیو کامل فیلم‌های آموزشی American English File (از Starter تا C1)",
-    titleEn: "American English File Complete Practical Video Series (Starter to Level 5)",
-    category: "videos",
-    categoryLabelFa: "دوره‌ها و ویدیوهای مستند",
-    descriptionFa: "تمام قسمت‌های سریال داستانی Practical English (ماجراهای جنی و راب در لندن و نیویورک)، ویدیوهای مرور Revise & Check و مستندهای جذاب Short Movies.",
-    format: "video",
-    formatLabel: "ویدیو MP4 Full HD",
-    fileSize: "۸.۲ گیگابایت (به تفکیک قسمت)",
-    cefrLevel: "All Levels",
-    tags: ["American English File", "Practical English", "جنی و راب", "ویدیو آموزشی"],
-    authorOrPublisher: "Oxford University Press",
-    downloadUrl: "/downloads/videos/aef_complete_series.html",
-    mirrorUrl: "/downloads/videos/aef_complete_series.html",
-    isPopular: true,
-    downloadCount: 7420,
-    previewUrl: "/downloads/releases/media-aef-a1/1.10.Practical.English.Episode.1.Calling.Reception.mp4",
-  },
-  {
-    id: "video-reading-workshop",
-    titleFa: "مسترکلاس ویدیویی تکنیک‌های حل درک مطلب (Skimming & Scanning) و کلوزتست",
-    titleEn: "Masterclass: Reading Comprehension & Cloze Test Speed Strategies",
-    category: "videos",
-    categoryLabelFa: "دوره‌ها و ویدیوهای مستند",
-    descriptionFa: "کارگاه تخصصی و فشرده ۳۵ دقیقه‌ای برای پاسخ‌گویی بدون غلط به سوالات درک مطلب امتحانات نهایی و آزمون‌های بین‌المللی با بررسی تکنیک‌های کلمات کلیدی.",
-    format: "video",
-    formatLabel: "ویدیو آموزشی HD",
-    fileSize: "۲۴۰ مگابایت",
-    cefrLevel: "B1",
-    tags: ["تکنیک ریدینگ", "درک مطلب", "کلوزتست", "امتحان نهایی", "آزمون آیلتس"],
-    authorOrPublisher: "دپارتمان آموزش اندورا",
-    downloadUrl: "/downloads/workshops/reading_speed_strategies_1080p.mp4",
-    mirrorUrl: "/downloads/releases/media-skills/reading-workshop.mp4",
-    downloadCount: 3950,
   },
 
   // ===========================================================================

@@ -5,6 +5,9 @@ from accounts.models import User, OneTimeCode
 from audit.models import AuditEvent
 from accounts.models import AccountDeletionRequest
 from voice_lab.services import VoicePipelineService
+from profiles.models import DataExportRequest, LearnerProfile, TeacherProfile
+from data_protection.models import PrivacyConsentPreference
+from support.models import SupportTicket
 
 @transaction.atomic
 def execute_account_erasure(user: User, reason: str = "", operator: User | None = None) -> dict:
@@ -12,6 +15,10 @@ def execute_account_erasure(user: User, reason: str = "", operator: User | None 
     
     # Scramble User PII
     user.email = f"deleted_{user.id.hex[:12]}@deleted.endoora.ir"
+    user.email_verified_at = None
+    user.is_teacher_verified = False
+    user.marketplace_eligible = False
+    user.paid_class_eligible = False
     user.phone = None
     user.phone_verified_at = None
     user.first_name = ""
@@ -21,19 +28,23 @@ def execute_account_erasure(user: User, reason: str = "", operator: User | None 
     user.deactivated_at = timezone.now()
     user.save()
     
-    # Anonymize / clear profiles
-    if hasattr(user, 'learner_profile') and user.learner_profile:
-        user.learner_profile.goal = "other"  # or None if nullable
-        user.learner_profile.preferred_days = []
-        user.learner_profile.notes = ""
-        user.learner_profile.save()
-        
-    if hasattr(user, 'teacher_profile') and user.teacher_profile:
-        user.teacher_profile.bio = ""
-        user.teacher_profile.video_links = {}
-        user.teacher_profile.certificates = []
-        user.teacher_profile.save()
-        
+    LearnerProfile.objects.filter(user=user).update(
+        goal="other", preferred_days=[], age_band="", current_estimate="unknown",
+        preferred_daily_minutes=None, timezone="",
+    )
+    TeacherProfile.objects.filter(user=user).update(
+        public_name="", bio="", experience_years=None, specialties=[], city="", languages=[],
+        headline="", hourly_rate_toman=None, video_intro_url="", education=[], certifications=[],
+        availability_intent=False, verification_intent=False,
+    )
+    PrivacyConsentPreference.objects.filter(user=user).update(
+        client_ip="", user_agent="", analytics_processing=False,
+        marketing_communications=False, ai_model_training_telemetry=False,
+    )
+    DataExportRequest.objects.filter(user=user).delete()
+    SupportTicket.objects.filter(user=user).update(payment=None, offline_draft=None, writing_draft=None)
+    SupportTicket.objects.filter(assigned_to=user).update(assigned_to=None)
+
     voice = VoicePipelineService()
     for recording_id in user.voice_recordings.values_list("pk", flat=True).iterator():
         voice.delete_recording(user, recording_id)

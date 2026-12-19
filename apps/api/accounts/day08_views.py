@@ -17,6 +17,7 @@ from .day08_serializers import (
 )
 from .models import ConsentRecord, OneTimeCode, User
 from .serializers import AccountSerializer
+from .pilot import redeem_invitation, registration_mode
 from .services import normalize_identifier, verify_otp
 
 
@@ -46,13 +47,17 @@ class RegisterView(APIView):
     # Reuse the Day 7 authentication throttle.
     throttle_scope = "auth_login"
 
+    def get_throttles(self):
+        return [] if self.request.method == "GET" else super().get_throttles()
+
+    def get(self, request):
+        return Response({"mode": registration_mode()}, headers={"Cache-Control": "no-store"})
+
     def post(self, request):
-        if getattr(settings, "ENDOORA_REQUIRE_APPROVED_POLICIES", False):
-            versions = f"{settings.ENDOORA_TERMS_VERSION},{settings.ENDOORA_PRIVACY_VERSION}"
-            if (not settings.ENDOORA_TERMS_VERSION or not settings.ENDOORA_PRIVACY_VERSION
-                    or settings.ENDOORA_APPROVED_POLICY_VERSIONS != versions or "day07" in versions):
-                return bilingual_error("registration_paused", "ثبت‌نام تا انتشار شرایط تأییدشده متوقف است.",
-                                       "Registration is paused pending publication of approved policies.", http_status=503)
+        mode = registration_mode()
+        if mode == "closed":
+            return bilingual_error("registration_paused", "ثبت‌نام در حال حاضر متوقف است.",
+                                   "Registration is currently paused.", http_status=503)
         serializer = RegisterSerializer(data=request.data)
 
         if not serializer.is_valid():
@@ -67,9 +72,19 @@ class RegisterView(APIView):
 
         try:
             with transaction.atomic():
+                if mode == "invite" and not redeem_invitation(
+                    request.data.get("invitation_code"), data["email"], data["role"]
+                ):
+                    return bilingual_error(
+                        "invitation_required", "کد دعوت معتبر را برای همین ایمیل و نقش وارد کنید.",
+                        "Enter a valid invitation code for this email and role.", http_status=403,
+                    )
                 user = User.objects.create_user(
                     email=data["email"],
                     password=data["password"],
+                    # The unique index arbitrates concurrent claims. A prior SELECT
+                    # can race and would raise ValidationError instead of a 409.
+                    validate_unique=False,
                     role=data["role"],
                     preferred_locale=data[
                         "preferred_locale"
@@ -105,7 +120,7 @@ class RegisterView(APIView):
             user,
             backend="django.contrib.auth.backends.ModelBackend",
         )
-        request.session.cycle_key()
+        # Django login already rotates the anonymous session or flushes a different user.
 
         return Response(
             AccountSerializer(user).data,

@@ -1,105 +1,1183 @@
-/* Culture Hub Module Styles */
-/* 100% Tokenized, Zero Raw Hex Literals, Logical CSS Properties Only */
+/* Practical English & American Culture Program Hub & 7-Step Studio — Emerald / Slate Theme */
 
 .container {
-  max-inline-size: var(--content-width);
+  max-inline-size: var(--content-width, 1220px);
   margin-inline: auto;
-  padding-inline: var(--space-4);
-  padding-block: var(--space-6) var(--space-12);
+  padding-inline: clamp(var(--space-4, 1rem), 3vw, var(--space-8, 2rem));
+  padding-block: var(--space-6, 1.5rem) var(--space-16, 4rem);
+  direction: rtl;
+  color: var(--color-text, #0f172a);
 }
 
-.heroHeader {
-  text-align: center;
-  margin-block-end: var(--space-8);
-  padding: var(--space-8) var(--space-6);
-  border: 1px solid var(--color-border);
-  border-top: 4px solid var(--skills-emerald-base, #047857);
-  border-radius: var(--radius-card);
-  background-color: var(--color-surface);
-  box-shadow: var(--shadow-subtle);
-}
-
-.badge {
-  display: inline-block;
-  padding-inline: var(--space-3);
-  padding-block: var(--space-1);
-  background: var(--skills-emerald-light, #ecfdf5);
-  color: var(--skills-emerald-base, #047857);
-  border: 1px solid var(--skills-emerald-border, #a7f3d0);
-  border-radius: var(--radius-pill);
-  font-size: var(--font-size-meta);
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.9rem;
   font-weight: 700;
-  margin-block-end: var(--space-2);
+  color: #047857;
+  text-decoration: none;
+  margin-block-end: 1.25rem;
+  transition: opacity 0.15s ease;
 }
 
-.title {
-  font-size: clamp(var(--font-size-h2), 4vw, var(--font-size-hero));
-  font-weight: 800;
-  color: var(--color-text);
-  margin-block-end: var(--space-3);
+.backLink:hover {
+  opacity: 0.8;
+  text-decoration: underline;
 }
 
-.description {
-  max-inline-size: 46rem;
-  margin-inline: auto;
-  font-size: var(--font-size-lead);
-  color: var(--color-text-muted);
-  line-height: var(--line-height-body);
+/* ==================== Hero Banner ==================== */
+.heroCard {
+  background: linear-gradient(135deg, #f8fffc 0%, #ecfdf5 55%, #d1fae5 100%);
+  border-radius: var(--radius-2xl, 24px);
+  padding: clamp(1.5rem, 3.5vw, 2.5rem);
+  color: #0f172a;
+  margin-block-end: 1.75rem;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 14px 34px -16px rgba(4, 120, 87, 0.25);
+  border: 2px solid #047857;
 }
 
-.cardsGrid {
+.heroTopRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.heroCopy {
+  flex: 1 1 420px;
+}
+
+.heroBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: #ffffff;
+  border: 1px solid #34d399;
+  border-radius: 9999px;
+  padding: 0.35rem 0.95rem;
+  font-size: 0.8rem;
+  font-weight: 750;
+  color: #065f46;
+  margin-block-end: 0.85rem;
+}
+
+.heroTitle {
+  font-size: clamp(1.45rem, 3vw, 2.15rem);
+  font-weight: 850;
+  margin: 0 0 0.7rem 0;
+  line-height: 1.32;
+  color: #0f172a;
+}
+
+.heroSubtitle {
+  font-size: 0.98rem;
+  color: #1e293b;
+  line-height: 1.82;
+  margin: 0 0 0.85rem 0;
+  max-inline-size: 740px;
+}
+
+.pragmaticsCallout {
+  background: rgba(255, 255, 255, 0.86);
+  border-inline-start: 4px solid #047857;
+  border-radius: 12px;
+  padding: 0.75rem 1rem;
+  font-size: 0.87rem;
+  line-height: 1.75;
+  color: #334155;
+  max-inline-size: 740px;
+}
+
+.heroStatsGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
-  gap: var(--space-5);
-  margin-block-start: var(--space-6);
+  grid-template-columns: repeat(2, minmax(126px, 1fr));
+  gap: 0.7rem;
+  flex: 0 1 340px;
 }
 
-.card {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-top: 3.5px solid var(--skills-emerald-base, #047857);
-  border-radius: var(--radius-card);
-  padding: var(--space-5);
-  box-shadow: var(--shadow-subtle);
+.heroStatBox {
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid #6ee7b7;
+  border-radius: 16px;
+  padding: 0.85rem 0.75rem;
+  text-align: center;
+}
+
+.heroStatValue {
+  display: block;
+  font-size: 1.28rem;
+  font-weight: 850;
+  color: #065f46;
+  line-height: 1.2;
+}
+
+.heroStatLabel {
+  display: block;
+  font-size: 0.75rem;
+  color: #047857;
+  margin-block-start: 0.25rem;
+  font-weight: 700;
+}
+
+.heroProgressBarWrap {
+  margin-block-start: 1.35rem;
+  padding-block-start: 1.15rem;
+  border-block-start: 1px solid #a7f3d0;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.heroProgressLabel {
+  font-size: 0.88rem;
+  font-weight: 750;
+  color: #065f46;
+  min-inline-size: 155px;
+}
+
+.progressTrack {
+  flex: 1 1 220px;
+  block-size: 10px;
+  border-radius: 9999px;
+  background: #a7f3d0;
+  overflow: hidden;
+}
+
+.progressFill {
+  block-size: 100%;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #047857, #10b981);
+  transition: width 0.35s ease;
+}
+
+.resumeButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: #047857;
+  color: #ffffff;
+  font-weight: 750;
+  font-size: 0.88rem;
+  padding: 0.65rem 1.2rem;
+  border-radius: 12px;
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.resumeButton:hover {
+  background: #065f46;
+  transform: translateY(-1px);
+}
+
+.diversityBanner {
+  margin-block-start: 1rem;
+  background: #fffbeb;
+  border: 1px solid #fcd34d;
+  border-radius: 14px;
+  padding: 0.8rem 1rem;
+  font-size: 0.85rem;
+  line-height: 1.75;
+  color: #78350f;
+}
+
+/* ==================== Pillars & 7-Step Daily Formula ==================== */
+.sectionBlock {
+  margin-block-end: 2rem;
+}
+
+.sectionHeadingRow {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-block-end: 0.9rem;
+}
+
+.sectionHeading {
+  font-size: 1.18rem;
+  font-weight: 800;
+  margin: 0;
+  color: #0f172a;
+}
+
+.sectionCaption {
+  font-size: 0.86rem;
+  color: #475569;
+  margin: 0.25rem 0 0 0;
+}
+
+.pillarsStrip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 0.7rem;
+  margin-block-end: 1.35rem;
+}
+
+.pillarPill {
+  background: var(--color-surface, #ffffff);
+  border: 1px solid var(--color-border, #e2e8f0);
+  border-top: 3px solid #047857;
+  border-radius: 14px;
+  padding: 0.85rem 0.95rem;
+}
+
+.pillarTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-block-end: 0.35rem;
+}
+
+.pillarTitleFa {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.pillarTitleEn {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #047857;
+  direction: ltr;
+  font-family: var(--font-family-latin, sans-serif);
+}
+
+.pillarDesc {
+  font-size: 0.8rem;
+  color: #475569;
+  line-height: 1.65;
+  margin: 0;
+}
+
+.methodStrip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.65rem;
+  margin-block-end: 1.75rem;
+}
+
+.methodPill {
+  background: var(--color-surface, #ffffff);
+  border: 1px solid var(--color-border, #e2e8f0);
+  border-radius: 14px;
+  padding: 0.8rem 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.methodPillTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.74rem;
+  font-weight: 750;
+  color: #047857;
+}
+
+.methodPillTitle {
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.methodPillSub {
+  font-size: 0.74rem;
+  color: #64748b;
+  line-height: 1.5;
+}
+
+/* ==================== CEFR Level Switcher ==================== */
+.levelTabs {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.65rem;
+  margin-block-end: 1.25rem;
+}
+
+@media (max-width: 900px) {
+  .levelTabs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .levelTabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.levelTabBtn {
+  background: var(--color-surface, #ffffff);
+  border: 1.5px solid var(--color-border, #e2e8f0);
+  border-radius: 16px;
+  padding: 0.85rem 0.7rem;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  text-align: center;
+}
+
+.levelTabBtn:hover {
+  transform: translateY(-2px);
+  border-color: var(--level-accent, #047857);
+}
+
+.levelTabActive {
+  border-color: var(--level-accent, #047857);
+  background: color-mix(in srgb, var(--level-accent, #047857) 8%, #ffffff);
+  box-shadow: 0 8px 20px -10px color-mix(in srgb, var(--level-accent, #047857) 45%, transparent);
+}
+
+.levelTabCode {
+  font-size: 1.2rem;
+  font-weight: 900;
+  color: var(--level-accent, #047857);
+  font-family: var(--font-family-latin, sans-serif);
+}
+
+.levelTabName {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #334155;
+  line-height: 1.35;
+}
+
+.levelTabCount {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #64748b;
+  background: #f1f5f9;
+  padding: 0.12rem 0.55rem;
+  border-radius: 9999px;
+  margin-block-start: 0.15rem;
+}
+
+/* ==================== Active Level Header & Filter Bar ==================== */
+.levelHeaderCard {
+  background: var(--color-surface, #ffffff);
+  border: 1.5px solid color-mix(in srgb, var(--level-accent, #047857) 35%, #e2e8f0);
+  border-inline-start: 5px solid var(--level-accent, #047857);
+  border-radius: 18px;
+  padding: 1.25rem 1.35rem;
+  margin-block-end: 1.15rem;
+}
+
+.levelHeaderTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-block-end: 0.9rem;
+}
+
+.levelPartBadge {
+  display: inline-block;
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: var(--level-accent, #047857);
+  background: color-mix(in srgb, var(--level-accent, #047857) 10%, #ffffff);
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  margin-block-end: 0.45rem;
+}
+
+.levelTitleHeading {
+  font-size: 1.22rem;
+  font-weight: 850;
+  margin: 0;
+  color: #0f172a;
+}
+
+.levelDurationBadge {
+  font-size: 0.8rem;
+  font-weight: 750;
+  color: #334155;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  padding: 0.45rem 0.85rem;
+  border-radius: 12px;
+}
+
+.levelGoalsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 0.85rem;
+}
+
+.levelGoalBox {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 0.8rem 0.95rem;
+  font-size: 0.86rem;
+  line-height: 1.75;
+  color: #334155;
+}
+
+.levelGoalLabel {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: var(--level-accent, #047857);
+  margin-block-end: 0.25rem;
+}
+
+.filterBar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-block-end: 1.15rem;
+}
+
+.searchInput {
+  flex: 1 1 240px;
+  padding: 0.62rem 0.95rem;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 12px;
+  font-size: 0.88rem;
+  background: #ffffff;
+  color: #0f172a;
+}
+
+.searchInput:focus {
+  outline: none;
+  border-color: #047857;
+}
+
+.filterSelect {
+  padding: 0.62rem 0.9rem;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 12px;
+  font-size: 0.86rem;
+  background: #ffffff;
+  color: #0f172a;
+  font-weight: 600;
+}
+
+.clearFilterBtn {
+  padding: 0.58rem 0.9rem;
+  border-radius: 12px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #334155;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* ==================== Lesson Cards Grid ==================== */
+.subGroupHeading {
+  font-size: 1rem;
+  font-weight: 850;
+  color: var(--level-accent, #047857);
+  margin: 1.4rem 0 0.75rem 0;
+  padding-inline-start: 0.75rem;
+  border-inline-start: 4px solid var(--level-accent, #047857);
+}
+
+.lessonsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1rem;
+  margin-block-end: 1.5rem;
+}
+
+.lessonCard {
+  background: var(--color-surface, #ffffff);
+  border: 1px solid var(--color-border, #e2e8f0);
+  border-top: 3.5px solid var(--level-accent, #047857);
+  border-radius: 18px;
+  padding: 1.1rem 1.15rem;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  transition: transform var(--motion-fast) ease, box-shadow var(--motion-fast) ease, border-color var(--motion-fast) ease;
+  gap: 0.85rem;
+  box-shadow: 0 4px 14px -8px rgba(15, 23, 42, 0.12);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
 }
 
-.card:hover {
-  transform: translateY(-4px);
-  border-color: #34d399;
-  box-shadow: 0 12px 24px -4px rgba(4, 120, 87, 0.15);
+.lessonCard:hover {
+  transform: translateY(-3px);
+  border-color: var(--level-accent, #047857);
+  box-shadow: 0 12px 24px -12px rgba(4, 120, 87, 0.22);
 }
 
-.cardCategory {
-  font-size: var(--font-size-meta);
+.lessonCardTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.lessonNumBadge {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: var(--level-accent, #047857);
+  background: color-mix(in srgb, var(--level-accent, #047857) 10%, #ffffff);
+  padding: 0.22rem 0.65rem;
+  border-radius: 9999px;
+}
+
+.scoreBadge {
+  font-size: 0.74rem;
+  font-weight: 800;
+  background: #ecfdf5;
+  color: #065f46;
+  border: 1px solid #a7f3d0;
+  padding: 0.2rem 0.55rem;
+  border-radius: 9999px;
+}
+
+.reviewDueBadge {
+  font-size: 0.72rem;
+  font-weight: 800;
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fcd34d;
+  padding: 0.2rem 0.55rem;
+  border-radius: 9999px;
+}
+
+.lessonTitleFa {
+  font-size: 1.02rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin: 0.4rem 0 0.2rem 0;
+  line-height: 1.4;
+}
+
+.lessonTitleEn {
+  font-size: 0.82rem;
   font-weight: 700;
-  color: var(--skills-emerald-base, #047857);
-  margin-block-end: var(--space-2);
-}
-
-.cardTitleFa {
-  font-size: var(--font-size-body);
-  font-weight: 700;
-  color: var(--color-text);
-  margin-block-end: var(--space-2);
-  line-height: var(--line-height-heading);
-}
-
-.cardTitleEn {
-  font-size: var(--font-size-small);
-  color: var(--color-text-muted);
-  font-family: var(--font-family-latin);
-  margin-block-end: var(--space-3);
+  color: #475569;
+  font-family: var(--font-family-latin, sans-serif);
   direction: ltr;
   text-align: start;
+  margin: 0 0 0.55rem 0;
 }
 
-.cardBody {
-  font-size: var(--font-size-small);
-  color: var(--color-text-muted);
-  line-height: var(--line-height-body);
-  margin-block-end: var(--space-4);
+.lessonSituationPreview {
+  font-size: 0.82rem;
+  color: #475569;
+  line-height: 1.65;
+  margin: 0 0 0.65rem 0;
+}
+
+.phrasePreviewRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  direction: ltr;
+  justify-content: flex-end;
+}
+
+.phraseChip {
+  font-size: 0.73rem;
+  font-family: var(--font-family-latin, sans-serif);
+  background: #f1f5f9;
+  color: #1e293b;
+  border: 1px solid #e2e8f0;
+  padding: 0.18rem 0.5rem;
+  border-radius: 8px;
+}
+
+.themeTagRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-block-start: 0.55rem;
+}
+
+.themeTag {
+  font-size: 0.71rem;
+  font-weight: 700;
+  color: #065f46;
+  background: #ecfdf5;
+  padding: 0.16rem 0.5rem;
+  border-radius: 9999px;
+}
+
+.stepDotsRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-block-end: 0.6rem;
+}
+
+.stepDots {
+  display: flex;
+  gap: 0.3rem;
+}
+
+.stepDot {
+  inline-size: 16px;
+  block-size: 6px;
+  border-radius: 9999px;
+  background: #e2e8f0;
+}
+
+.stepDotDone {
+  background: var(--level-accent, #047857);
+}
+
+.stepDotText {
+  font-size: 0.74rem;
+  color: #64748b;
+  font-weight: 700;
+}
+
+.lessonCta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: color-mix(in srgb, var(--level-accent, #047857) 10%, #ffffff);
+  color: var(--level-accent, #047857);
+  border: 1px solid color-mix(in srgb, var(--level-accent, #047857) 35%, transparent);
+  border-radius: 12px;
+  padding: 0.6rem 0.9rem;
+  font-size: 0.84rem;
+  font-weight: 800;
+  text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.lessonCta:hover {
+  background: var(--level-accent, #047857);
+  color: #ffffff;
+}
+
+/* ==================== Capstone Banner Card ==================== */
+.capstoneCard {
+  background: linear-gradient(135deg, #064e3b 0%, #047857 60%, #0d9488 100%);
+  color: #ffffff;
+  border-radius: 20px;
+  padding: 1.4rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+  margin-block-end: 2.25rem;
+  box-shadow: 0 14px 28px -14px rgba(4, 120, 87, 0.45);
+}
+
+.capstoneCopy {
+  flex: 1 1 420px;
+}
+
+.capstoneBadge {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 800;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  margin-block-end: 0.5rem;
+}
+
+.capstoneTitle {
+  font-size: 1.18rem;
+  font-weight: 850;
+  margin: 0 0 0.4rem 0;
+  color: #ffffff;
+}
+
+.capstoneDesc {
+  font-size: 0.88rem;
+  line-height: 1.75;
+  color: #ecfdf5;
+  margin: 0;
+}
+
+.capstoneBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: #ffffff;
+  color: #065f46;
+  font-weight: 850;
+  font-size: 0.9rem;
+  padding: 0.75rem 1.25rem;
+  border-radius: 14px;
+  text-decoration: none;
+  transition: transform 0.15s ease;
+}
+
+.capstoneBtn:hover {
+  transform: translateY(-2px);
+}
+
+/* ==================== Companion Toolkit Tabs ==================== */
+.toolkitSection {
+  background: var(--color-surface, #ffffff);
+  border: 1.5px solid var(--color-border, #e2e8f0);
+  border-radius: 22px;
+  padding: clamp(1.1rem, 2.5vw, 1.75rem);
+  box-shadow: 0 8px 26px -16px rgba(15, 23, 42, 0.14);
+}
+
+.toolkitTabBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding-block-end: 1rem;
+  margin-block-end: 1.25rem;
+  border-block-end: 1.5px solid #e2e8f0;
+}
+
+.toolkitTabBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.58rem 0.95rem;
+  border-radius: 12px;
+  border: 1.5px solid #e2e8f0;
+  background: #f8fafc;
+  color: #334155;
+  font-size: 0.83rem;
+  font-weight: 750;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.toolkitTabBtn:hover {
+  border-color: #047857;
+  color: #065f46;
+}
+
+.toolkitTabActive {
+  background: #047857;
+  border-color: #047857;
+  color: #ffffff;
+}
+
+.toolkitTabActive:hover {
+  color: #ffffff;
+}
+
+/* ==================== Generic Cards, Tables & Grids ==================== */
+.twoColGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1rem;
+}
+
+.threeColGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 0.9rem;
+}
+
+.infoCard {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 1rem 1.1rem;
+}
+
+.whiteCard {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 1.05rem 1.15rem;
+}
+
+.clickableThemeCard {
+  background: #ffffff;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 0.95rem 1rem;
+  text-align: start;
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.15s ease, background-color 0.15s ease;
+}
+
+.clickableThemeCard:hover {
+  border-color: #047857;
+  background: #f0fdf4;
+  transform: translateY(-2px);
+}
+
+.tableWrap {
+  overflow-x: auto;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+.dataTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+}
+
+.dataTable th {
+  background: #ecfdf5;
+  color: #065f46;
+  font-weight: 800;
+  text-align: start;
+  padding: 0.75rem 0.9rem;
+  border-bottom: 1.5px solid #a7f3d0;
+}
+
+.dataTable td {
+  padding: 0.75rem 0.9rem;
+  border-bottom: 1px solid #e2e8f0;
+  vertical-align: top;
+  line-height: 1.65;
+}
+
+.dataTable tr:last-child td {
+  border-bottom: none;
+}
+
+/* ==================== Interactive Buttons & Controls ==================== */
+.primaryBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  background: #047857;
+  color: #ffffff;
+  border: none;
+  border-radius: 12px;
+  padding: 0.62rem 1.1rem;
+  font-size: 0.86rem;
+  font-weight: 750;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+}
+
+.primaryBtn:hover {
+  background: #065f46;
+}
+
+.secondaryBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  background: #ffffff;
+  color: #0f172a;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 11px;
+  padding: 0.52rem 0.9rem;
+  font-size: 0.83rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.secondaryBtn:hover {
+  border-color: #047857;
+  background: #f0fdf4;
+}
+
+.audioChipBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  background: #ecfdf5;
+  color: #065f46;
+  border: 1px solid #6ee7b7;
+  border-radius: 9999px;
+  padding: 0.28rem 0.68rem;
+  font-size: 0.76rem;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.audioChipBtn:hover {
+  background: #d1fae5;
+}
+
+.ltrText {
+  direction: ltr;
+  text-align: left;
+  font-family: var(--font-family-latin, sans-serif);
+}
+
+/* ==================== Quiz Options ==================== */
+.quizCard {
+  background: #ffffff;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 1.1rem 1.2rem;
+  margin-block-end: 0.95rem;
+}
+
+.quizOptionBtn {
+  width: 100%;
+  text-align: left;
+  direction: ltr;
+  font-family: var(--font-family-latin, sans-serif);
+  background: #f8fafc;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 12px;
+  padding: 0.72rem 0.95rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #0f172a;
+  cursor: pointer;
+  margin-block-start: 0.5rem;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.quizOptionBtn:hover {
+  border-color: #047857;
+  background: #f0fdf4;
+}
+
+.quizOptionCorrect {
+  background: #ecfdf5;
+  border-color: #059669;
+  color: #065f46;
+}
+
+.quizOptionWrong {
+  background: #fef2f2;
+  border-color: #dc2626;
+  color: #991b1b;
+}
+
+.quizFeedbackBox {
+  margin-block-start: 0.65rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: 10px;
+  font-size: 0.84rem;
+  line-height: 1.7;
+}
+
+/* ==================== Studio Layout (Lesson & Capstone) ==================== */
+.studioHeader {
+  background: linear-gradient(135deg, #f8fffc 0%, #ecfdf5 100%);
+  border: 1.5px solid color-mix(in srgb, var(--level-accent, #047857) 40%, #cbd5e1);
+  border-top: 5px solid var(--level-accent, #047857);
+  border-radius: 20px;
+  padding: 1.35rem 1.5rem;
+  margin-block-end: 1.25rem;
+}
+
+.studioStepper {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-block-end: 1.35rem;
+}
+
+@media (max-width: 960px) {
+  .studioStepper {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .studioStepper {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.stepBtn {
+  background: #ffffff;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 0.68rem 0.6rem;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  text-align: start;
+  transition: all 0.15s ease;
+}
+
+.stepBtn:hover {
+  border-color: var(--level-accent, #047857);
+}
+
+.stepBtnActive {
+  background: color-mix(in srgb, var(--level-accent, #047857) 10%, #ffffff);
+  border-color: var(--level-accent, #047857);
+  box-shadow: 0 6px 16px -10px color-mix(in srgb, var(--level-accent, #047857) 55%, transparent);
+}
+
+.stepBtnCompleted {
+  border-color: #10b981;
+}
+
+.studioPanel {
+  background: #ffffff;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 20px;
+  padding: clamp(1.1rem, 2.5vw, 1.75rem);
+  margin-block-end: 1.25rem;
+}
+
+.dialogueLineCard {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 0.85rem 1rem;
+  margin-block-end: 0.65rem;
+}
+
+.dialogueLineActive {
+  background: #ecfdf5;
+  border-color: #10b981;
+}
+
+.notebookGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.85rem;
+}
+
+.fieldLabel {
+  display: block;
+  font-size: 0.83rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin-block-end: 0.25rem;
+}
+
+.fieldHint {
+  display: block;
+  font-size: 0.74rem;
+  color: #64748b;
+  margin-block-end: 0.35rem;
+}
+
+.textArea,
+.textInput {
+  width: 100%;
+  padding: 0.65rem 0.85rem;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 12px;
+  font-size: 0.86rem;
+  font-family: inherit;
+  color: #0f172a;
+  background: #ffffff;
+  line-height: 1.65;
+}
+
+.textArea:focus,
+.textInput:focus {
+  outline: none;
+  border-color: #047857;
+}
+
+.promptBox {
+  background: #0f172a;
+  color: #e2e8f0;
+  border-radius: 14px;
+  padding: 1rem 1.15rem;
+  font-size: 0.8rem;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  direction: ltr;
+  text-align: left;
+  overflow-x: auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.waveformRow {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  block-size: 38px;
+  padding-inline: 0.5rem;
+}
+
+.waveBar {
+  inline-size: 4px;
+  border-radius: 9999px;
+  background: #047857;
+  transition: height 0.08s ease;
+}
+
+.rubricRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #f8fafc;
+  margin-block-end: 0.55rem;
+}
+
+.scorePills {
+  display: flex;
+  gap: 0.35rem;
+  direction: ltr;
+}
+
+.scorePillBtn {
+  inline-size: 34px;
+  block-size: 34px;
+  border-radius: 10px;
+  border: 1.5px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.scorePillActive {
+  background: #047857;
+  border-color: #047857;
+  color: #ffffff;
+}
+
+.srsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.6rem;
+}
+
+.srsChip {
+  border: 1.5px solid #cbd5e1;
+  border-radius: 12px;
+  padding: 0.65rem 0.75rem;
+  background: #ffffff;
+  text-align: start;
+  cursor: pointer;
+}
+
+.srsChipDone {
+  background: #ecfdf5;
+  border-color: #059669;
+}
+
+.studioFooterNav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-block-start: 1.25rem;
+  padding-block-start: 1rem;
+  border-block-start: 1.5px solid #e2e8f0;
 }

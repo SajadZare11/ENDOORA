@@ -8,6 +8,7 @@ from rest_framework import permissions, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from core.maintenance import AssessmentPaused, paused_response
 from teachers.assignment_serializers import (
     AssignmentAccommodationInputSerializer,
     AssignmentAccommodationSerializer,
@@ -435,6 +436,8 @@ class LearnerAssignmentStartView(APIView):
             )
             payload = AssignmentService.get_attempt_learner_payload(attempt)
             return Response(payload, status=status.HTTP_200_OK)
+        except AssessmentPaused:
+            return paused_response()
         except PermissionDenied as pe:
             return Response({"detail": str(pe)}, status=status.HTTP_403_FORBIDDEN)
         except ValidationError as ve:

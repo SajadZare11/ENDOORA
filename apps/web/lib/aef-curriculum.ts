@@ -4,7 +4,7 @@
  * Standardized 6-Skill Assessments: Listening, Vocabulary, Grammar, Speaking, Reading, Writing
  */
 
-import { SkillType, ChoiceQuestion, SpeakingQuestion, WritingQuestion, TranscriptLine } from "./video-learning";
+import type { ChoiceQuestion, SpeakingQuestion, WritingQuestion, TranscriptLine } from "./video-learning.ts";
 
 export type AEFLevelTier = "a1" | "a2" | "b1" | "b2" | "c1" | "c2";
 

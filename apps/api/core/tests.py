@@ -36,6 +36,36 @@ class HealthEndpointTests(SimpleTestCase):
         self.assertEqual(response.json()["status"], "degraded")
 
 
+    @override_settings(CACHES={"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+                                          "LOCATION": "test-health-budgets"}})
+    @patch("core.views._database_ok", return_value=True)
+    @patch("core.views._redis_ok", return_value=True)
+    def test_guest_and_probe_limits_are_independent(self, _redis, _database):
+        from django.contrib.auth.models import AnonymousUser
+        from django.core.cache import cache
+        from security.throttles import RoleBasedThrottle
+
+        cache.clear()
+        self.addCleanup(cache.clear)
+        guest = RequestFactory().get("/")
+        guest.user = AnonymousUser()
+        for _ in range(30):
+            self.assertTrue(RoleBasedThrottle().allow_request(guest, None))
+        self.assertFalse(RoleBasedThrottle().allow_request(guest, None))
+        self.assertEqual(self.client.get(reverse("health")).status_code, 200)
+        for _ in range(29):
+            self.assertEqual(self.client.get(reverse("liveness")).status_code, 200)
+        self.assertEqual(self.client.get(reverse("health")).status_code, 429)
+        self.assertEqual(_database.call_count, 1)
+        self.assertEqual(_redis.call_count, 1)
+        other = "192.0.2.11"
+        self.assertEqual(self.client.get(reverse("health"), REMOTE_ADDR=other).status_code, 200)
+        guest.META["REMOTE_ADDR"] = other
+        for _ in range(30):
+            self.assertTrue(RoleBasedThrottle().allow_request(guest, None))
+        self.assertFalse(RoleBasedThrottle().allow_request(guest, None))
+
+
 class TimezoneValidationTests(SimpleTestCase):
     def test_default_timezone_is_asia_tehran(self) -> None:
         with patch.dict(os.environ, {}, clear=False):
@@ -151,7 +181,15 @@ class MaintenanceWorkerCommandTests(SimpleTestCase):
     def test_maintenance_worker_continues_when_one_job_fails(self, mock_call_command) -> None:
         from django.core.management import call_command as invoke_cmd
 
-        invoke_cmd("run_maintenance_worker", once=True)
+        from django.core.management.base import CommandError
+        from tempfile import TemporaryDirectory
+        from core.worker_health import health
+
+        with TemporaryDirectory() as root:
+            receipt = Path(root) / "health"
+            with self.assertRaisesRegex(CommandError, "cleanup_expired_audio"):
+                invoke_cmd("run_maintenance_worker", once=True, health_file=str(receipt))
+            self.assertFalse(health(receipt, 3900, 90300))
         self.assertEqual(mock_call_command.call_count, 6)
 
     @patch("core.management.commands.run_maintenance_worker.call_command",

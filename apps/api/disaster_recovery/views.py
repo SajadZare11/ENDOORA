@@ -6,7 +6,7 @@ from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from admin_dashboard.permissions import IsAdministratorOrStaff
+from admin_dashboard.permissions import IsOperationsAdmin
 from disaster_recovery.models import DatabaseBackupSnapshot
 from disaster_recovery.serializers import (
     BackupTriggerSerializer,
@@ -28,7 +28,7 @@ class DisasterRecoveryStatusView(APIView):
     RPO/RTO SLA metrics, and backup summary (OPS-004).
     """
 
-    permission_classes = [IsAdministratorOrStaff]
+    permission_classes = [IsOperationsAdmin]
 
     def get(self, request) -> Response:
         telemetry = get_ha_cluster_telemetry()
@@ -40,7 +40,7 @@ class DatabaseBackupListView(APIView):
     Returns list of all encrypted database backup snapshots.
     """
 
-    permission_classes = [IsAdministratorOrStaff]
+    permission_classes = [IsOperationsAdmin]
 
     def get(self, request) -> Response:
         require_demo_operations()
@@ -54,7 +54,7 @@ class DatabaseBackupTriggerView(APIView):
     Triggers creation of a new encrypted database backup with SHA-256 verification.
     """
 
-    permission_classes = [IsAdministratorOrStaff]
+    permission_classes = [IsOperationsAdmin]
 
     def post(self, request) -> Response:
         serializer = BackupTriggerSerializer(data=request.data)
@@ -86,7 +86,7 @@ class DatabaseBackupVerifyView(APIView):
     Performs on-demand cryptographic SHA-256 integrity verification of a backup snapshot.
     """
 
-    permission_classes = [IsAdministratorOrStaff]
+    permission_classes = [IsOperationsAdmin]
 
     def post(self, request, pk: str) -> Response:
         try:
@@ -114,7 +114,7 @@ class DisasterRecoveryFailoverDrillView(APIView):
     Returns automated failover drill runbook, simulated failover latency, and SLA verification.
     """
 
-    permission_classes = [IsAdministratorOrStaff]
+    permission_classes = [IsOperationsAdmin]
 
     def get(self, request) -> Response:
         drill_data = get_failover_drill_checklist()

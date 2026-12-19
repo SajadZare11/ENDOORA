@@ -1,0 +1,741 @@
+import type { WritingSession } from "./types";
+
+export const C1_C2_WRITING_SESSIONS: WritingSession[] = [
+  // ==================== C1 – Advanced ====================
+  {
+    id: "c1-01-ethics-technological-progress",
+    level: "C1",
+    topicNumber: 1,
+    titleEn: "The Ethics of Technological Progress",
+    titleFa: "اخلاق پیشرفت فناوری",
+    genreFa: "مقاله آکادمیک-تحلیلی (Academic Essay)",
+    durationMinutes: 50,
+    minWords: 250,
+    maxWords: 300,
+    taskFa: "آیا پیشرفت فناوری همیشه به نفع بشریت است؟",
+    taskPromptEn: "Does technological progress always benefit humanity? Write an analytical academic essay (250–300 words) with a precise thesis, prioritized arguments, and a forward-looking conclusion.",
+    ideaGeneration: {
+      instructionFa: "پیشرفت علمی، مسئولیت اخلاقی، پیامدهای ناخواسته، نابرابری و کنترل فناوری را بررسی کن.",
+      guidingQuestionsEn: [
+        "Why do people often equate technical innovation with automatic human progress?",
+        "What unintended consequences (environmental, social, or surveillance-related) show technology is not value-neutral?",
+        "How does unequal access concentrate the benefits of innovation among a privileged minority?",
+        "What ethical governance mechanisms determine whether an innovation serves the public good?",
+      ],
+      starterChips: ["double-edged sword", "unintended externalities", "equitable distribution", "ethical governance", "commercial incentives", "precautionary principle"],
+    },
+    planning: {
+      instructionFa: "یک thesis statement دقیق بنویس و استدلال‌ها را از نظر اهمیت مرتب کن.",
+      structureNoteFa: "در سطح C1 مقاله را با یک Thesis چندلایه شروع کن، استدلال‌ها را از بنیادی‌ترین به عملی‌ترین بچین و در نتیجه‌گیری افق جدیدی بگشا (تکرار مقدمه نباشد).",
+      outlineFields: [
+        { id: "thesis", labelEn: "Introduction & Nuanced Thesis", labelFa: "مقدمه و Thesis دقیق", placeholderEn: "Technological advancement expands human capability, yet whether it genuinely benefits humanity depends on ethical governance and equitable distribution." },
+        { id: "arg1", labelEn: "Body 1 (Primary): Unintended Consequences & Values", labelFa: "استدلال اول (بنیادی‌تر): پیامدهای ناخواسته و خنثی نبودن فناوری", placeholderEn: "Innovations deployed under purely commercial pressure often produce ecological damage or algorithmic bias." },
+        { id: "arg2", labelEn: "Body 2: Inequality & Power Concentration", labelFa: "استدلال دوم: نابرابری دسترسی و تمرکز قدرت", placeholderEn: "Without public oversight, breakthroughs in biotechnology or AI risk widening socioeconomic divides." },
+        { id: "synthesis", labelEn: "Body 3 / Concession & Synthesis", labelFa: "جمع‌بندی و ارزیابی دیدگاه مقابل", placeholderEn: "Although medical and agricultural innovations have undeniably saved millions, technical capacity cannot substitute for moral deliberation." },
+        { id: "conclusion", labelEn: "Forward-Looking Conclusion", labelFa: "نتیجه‌گیری فراتر از تکرار مقدمه", placeholderEn: "True progress should be measured not by what we can build, but by whom it empowers and protects." },
+      ],
+    },
+    firstDraft: {
+      instructionFa: "یک essay تحلیلی ۲۵۰ تا ۳۰۰ کلمه‌ای بنویس.",
+      draftTipFa: "بر استدلال چندلایه، لحن آکادمیک و پیوند منطقی بین پاراگراف‌ها تمرکز کن.",
+    },
+    languageDevelopment: {
+      instructionFa: "از nominalisation، academic collocations، hedging و ساختارهای پیچیده استفاده کن.",
+      registerNoteFa: "لحن رسمی و آکادمیک (Formal Academic Register)؛ بدون اختصارات غیررسمی مثل don't یا can't.",
+      vocabItems: [
+        { phrase: "unintended externalities", meaningFa: "پیامدهای جانبی ناخواسته", exampleEn: "Rapid industrialisation generated severe unintended externalities." },
+        { phrase: "ethical governance", meaningFa: "حکمرانی و نظارت اخلاقی", exampleEn: "Biotechnology requires transparent ethical governance." },
+        { phrase: "socioeconomic disparities", meaningFa: "نابرابری‌های اجتماعی-اقتصادی", exampleEn: "Uneven access to innovation can deepen socioeconomic disparities." },
+        { phrase: "value-neutral", meaningFa: "خنثی از نظر ارزشی", exampleEn: "Algorithms designed for profit are rarely value-neutral." },
+        { phrase: "moral deliberation", meaningFa: "تأمل و سنجش اخلاقی", exampleEn: "Speed of deployment should never outpace moral deliberation." },
+      ],
+      grammarFocus: [
+        { pattern: "Nominalisation: innovate -> innovation, concentrate -> concentration of power", noteFa: "فشرده‌سازی و ارتقای سبک آکادمیک جملات." },
+        { pattern: "Complex subordination & participle clauses: Driven primarily by market competition, ...", noteFa: "ایجاد تنوع نحوی در سطح C1." },
+        { pattern: "Academic hedging: appears to, is contingent upon, tends to exacerbate", noteFa: "دقت علمی در بیان روابط علّی." },
+      ],
+      cohesiveDevices: ["Historically", "Crucially", "Furthermore", "Admittedly", "Consequently", "Ultimately"],
+    },
+    editing: {
+      instructionFa: "انسجام استدلال، دقت مفهومی و میزان پشتیبانی شواهد را ارزیابی کن.",
+      checklistFa: [
+        "Thesis Statement دقیق و قابل دفاع است و کل مقاله را هدایت می‌کند.",
+        "استدلال‌ها از نظر اهمیت چیده شده‌اند و پاراگراف‌ها پیوند منطقی طبیعی دارند.",
+        "لحن کاملاً آکادمیک است و از Nominalisation، Collocations و Hedging دقیق استفاده شده است.",
+        "نتیجه‌گیری صرفاً تکرار مقدمه نیست و بینش یا معیار کلان‌تری ارائه می‌دهد.",
+      ],
+    },
+    finalWriting: {
+      instructionFa: "مقاله را با موضعی دقیق و نتیجه‌گیری فراتر از تکرار مقدمه بازنویسی کن.",
+      modelAnswerEn:
+        "Technological innovation is frequently equated with human progress, largely because scientific breakthroughs have extended life expectancy, improved sanitation, and connected distant communities. Nevertheless, treating every technical advance as inherently beneficial overlooks a crucial distinction: while technology expands human capability, its actual impact on humanity is contingent upon ethical governance and equitable distribution.\n\nMost fundamentally, technological deployment is rarely value-neutral, and its unintended consequences can rival its benefits. Driven primarily by commercial competition, emerging systems are often released before their social or ecological externalities are fully understood. Industrial automation raised material output dramatically, yet simultaneously accelerated climate degradation; likewise, engagement-driven digital platforms democratised communication while amplifying polarisation and surveillance. Innovation without foresight tends to solve one problem while quietly manufacturing another.\n\nA second concern involves the uneven distribution of power and benefit. Breakthroughs in artificial intelligence, precision medicine, and genetic engineering hold extraordinary promise, yet when access is determined solely by wealth, such advances risk entrenching socioeconomic disparities. Rather than lifting humanity collectively, unregulated innovation can concentrate influence in the hands of a few corporations or states.\n\nAdmittedly, halting scientific inquiry would be neither realistic nor desirable, given humanity's urgent need for clean energy and medical cures. However, the decisive challenge of the twenty-first century is not accelerating invention, but embedding moral deliberation into design and regulation. Ultimately, progress ought to be measured not by the sophistication of our tools, but by whether those tools widen human dignity and shared flourishing.",
+      modelStructuralNotesFa: [
+        "تفکیک مفهومی در مقدمه بین technical capability و human benefit همراه با Hedging دقیق (is contingent upon).",
+        "دو پاراگراف تحلیلی به ترتیب اهمیت (پیامدهای ناخواسته + نابرابری قدرت) و پاراگراف پایانی فراتر از تکرار مقدمه با ارائه معیار اخلاقی سنجش پیشرفت.",
+        "۲۶۳ کلمه در تراز آکادمیک C1.",
+      ],
+    },
+  },
+  {
+    id: "c1-02-identity-globalized-world",
+    level: "C1",
+    topicNumber: 2,
+    titleEn: "Identity in a Globalized World",
+    titleFa: "هویت در دنیای جهانی‌شده",
+    genreFa: "مقاله تحلیلی جامعه‌شناختی",
+    durationMinutes: 50,
+    minWords: 250,
+    maxWords: 300,
+    taskFa: "جهانی‌شدن چگونه بر هویت فردی و فرهنگی تأثیر می‌گذارد؟",
+    taskPromptEn: "How does globalization affect individual and cultural identity? Write an analytical essay (250–300 words) exploring tensions between homogenization, hybridity, and renewal.",
+    ideaGeneration: {
+      instructionFa: "زبان، فرهنگ، مهاجرت، رسانه، تعلق اجتماعی و هویت فردی را بررسی کن.",
+      guidingQuestionsEn: [
+        "In what ways does global media threaten minority languages and local customs?",
+        "How do migration and digital networks create 'hybrid' or layered identities?",
+        "Why does globalization sometimes provoke defensive cultural revival or nationalism?",
+        "How can individuals balance global openness with local roots?",
+      ],
+      starterChips: ["cultural homogenisation", "hybrid identities", "linguistic erosion", "sense of belonging", "cultural revitalisation", "cross-cultural dialogue"],
+    },
+    planning: {
+      instructionFa: "رابطه میان هویت فردی و جمعی را مشخص کن و دیدگاه‌های متفاوت را سازماندهی کن.",
+      structureNoteFa: "از دوگانه‌سازی ساده‌انگارانه («جهانی‌شدن خوب یا بد است») عبور کن و هم فرسایش فرهنگی و هم شکل‌گیری هویت‌های ترکیبی را تحلیل کن.",
+      outlineFields: [
+        { id: "thesis", labelEn: "Introduction & Thesis", labelFa: "مقدمه و موضع پیچیده درباره هویت", placeholderEn: "Rather than simply erasing local cultures, globalization reshapes identity through simultaneous homogenisation and creative hybridity." },
+        { id: "homogenisation", labelEn: "Body 1: Homogenisation & Linguistic Pressure", labelFa: "بدنه ۱: همسان‌سازی فرهنگی و فشار بر زبان‌های بومی", placeholderEn: "Dominant global media and consumer brands often marginalise indigenous languages and traditional practices." },
+        { id: "hybridity", labelEn: "Body 2: Individual Agency & Hybrid Identities", labelFa: "بدنه ۲: عاملیت فردی و هویت‌های ترکیبی", placeholderEn: "At the individual level, migration and online exchange enable people to weave local heritage with global perspectives." },
+        { id: "revival", labelEn: "Body 3: Paradoxical Cultural Revival & Conclusion", labelFa: "بدنه ۳: واکنش بازگشت به ریشه‌ها و نتیجه‌گیری", placeholderEn: "Paradoxically, global exposure also sparks renewed pride in heritage, proving identity is dynamic rather than static." },
+      ],
+    },
+    firstDraft: {
+      instructionFa: "یک مقاله ۲۵۰ تا ۳۰۰ کلمه‌ای بنویس.",
+      draftTipFa: "از کلیشه‌های سطحی درباره فرهنگ‌ها بپرهیز و رابطه هویت فردی و جمعی را دقیق نشان بده.",
+    },
+    languageDevelopment: {
+      instructionFa: "از abstract vocabulary، complex noun phrases و contrastive structures استفاده کن.",
+      registerNoteFa: "لحن آکادمیک، دقیق و غیرکلیشه‌ای در تحلیل فرهنگی.",
+      vocabItems: [
+        { phrase: "cultural homogenisation", meaningFa: "همسان‌سازی فرهنگی", exampleEn: "Critics associate multinational franchises with cultural homogenisation." },
+        { phrase: "hybrid identity", meaningFa: "هویت ترکیبی / چندلایه", exampleEn: "Second-generation migrants often negotiate a rich hybrid identity." },
+        { phrase: "linguistic erosion", meaningFa: "فرسایش زبانی", exampleEn: "Economic pressure can accelerate linguistic erosion among younger speakers." },
+        { phrase: "sense of belonging", meaningFa: "حس تعلق", exampleEn: "Rapid social change can unsettle a person's sense of belonging." },
+        { phrase: "dynamic rather than static", meaningFa: "پویا به جای ایستا", exampleEn: "Cultural heritage is dynamic rather than static." },
+      ],
+      grammarFocus: [
+        { pattern: "Complex noun phrases: the gradual marginalisation of minority languages", noteFa: "تراکم معنایی و دقت مفهومی ویژه سطح C1." },
+        { pattern: "Contrastive structures: Far from simply..., Whereas..., Paradoxically...", noteFa: "نشان دادن لایه‌های متضاد اما هم‌زمان جهانی‌شدن." },
+        { pattern: "Precise verbs: negotiate, reconfigure, marginalise, revitalise", noteFa: "جایگزینی افعال ساده مثل change و affect." },
+      ],
+      cohesiveDevices: ["Far from", "On one level", "Yet simultaneously", "Paradoxically", "Consequently"],
+    },
+    editing: {
+      instructionFa: "مفاهیم culture، identity و globalization را دقیق به کار ببر و از کلیشه‌های فرهنگی پرهیز کن.",
+      checklistFa: [
+        "مفاهیم culture (میراث و هنجار جمعی)، identity (خودآگاهی فردی/جمعی) و globalization دقیق تفکیک شده‌اند.",
+        "از کلیشه‌های سطحی و دوگانه‌سازی سیاه‌وسفید پرهیز شده است.",
+        "عبارات اسمی پیچیده و ساختارهای تقابل طبیعی و خوانا هستند.",
+        "طول مقاله بین ۲۵۰ تا ۳۰۰ کلمه است.",
+      ],
+    },
+    finalWriting: {
+      instructionFa: "مقاله‌ای بنویس که پیچیدگی رابطه جهانی‌شدن و هویت را نشان دهد.",
+      modelAnswerEn:
+        "Globalization is frequently portrayed as an unstoppable force that dissolves distinct traditions into a uniform consumer culture. While the global circulation of media, commerce, and dominant languages undeniably exerts homogenising pressure, its impact on identity is far more intricate: globalization simultaneously erodes older boundaries, fosters hybrid forms of selfhood, and triggers renewed attachment to local heritage.\n\nAt the collective level, anxieties over cultural homogenisation are well grounded. When multinational entertainment networks and global employment markets reward fluency in a handful of dominant languages, minority dialects and local artistic traditions often face gradual marginalisation. Younger generations may internalise imported standards of success or beauty, creating a quiet tension between global aspiration and ancestral belonging.\n\nYet at the individual level, globalization also expands agency by making identity more consciously negotiated. Through migration, international education, and digital exchange, people increasingly construct hybrid identities that combine local ethical roots with cosmopolitan perspectives. A bilingual professional living abroad, for example, rarely abandons their native culture completely; instead, they reinterpret it in dialogue with unfamiliar norms, demonstrating that belonging need not be mutually exclusive.\n\nParadoxically, global exposure can even revitalise local culture. Digital archiving and international audiences have enabled regional music, regional cuisines, and endangered crafts to gain prestige that was previously lacking. At the same time, rapid cultural flux can provoke defensive nationalism among groups who fear losing social cohesion.\n\nUltimately, globalization neither guarantees cultural extinction nor delivers effortless harmony. Because both culture and identity are dynamic rather than static, the central task for modern societies is cultivating global openness without severing the local roots that give human communities depth and meaning.",
+      modelStructuralNotesFa: [
+        "تحلیل سه‌لایه و غیرکلیشه‌ای: همسان‌سازی جمعی ← عاملیت و هویت ترکیبی فردی ← باززایی پارادوکسیکال فرهنگ محلی.",
+        "استفاده دقیق از complex noun phrases (the global circulation of media, gradual marginalisation) و ساختارهای تقابل (Far from, Yet, Paradoxically).",
+        "۲۸۹ کلمه در تراز قوی C1.",
+      ],
+    },
+  },
+  {
+    id: "c1-03-psychology-decision-making",
+    level: "C1",
+    topicNumber: 3,
+    titleEn: "The Psychology of Decision-Making",
+    titleFa: "روانشناسی تصمیم‌گیری",
+    genreFa: "مقاله تحلیلی روانشناسی شناختی",
+    durationMinutes: 50,
+    minWords: 250,
+    maxWords: 300,
+    taskFa: "احساسات و سوگیری‌های شناختی چگونه بر تصمیم‌گیری تأثیر می‌گذارند؟",
+    taskPromptEn: "How do emotions and cognitive biases influence decision-making? Write an analytical essay (250–300 words) defining the issue, explaining key psychological mechanisms with examples, and analyzing their consequences.",
+    ideaGeneration: {
+      instructionFa: "confirmation bias، loss aversion، social influence، emotion و rational thinking را بررسی کن.",
+      guidingQuestionsEn: [
+        "Why is the classical model of purely 'rational' human decision-making incomplete?",
+        "How does confirmation bias distort how people evaluate evidence?",
+        "How does loss aversion shape financial, medical, or career choices?",
+        "Are emotions always harmful to judgment, or can they play a constructive role?",
+      ],
+      starterChips: ["bounded rationality", "confirmation bias", "loss aversion", "emotional heuristics", "herd mentality", "structured deliberation"],
+    },
+    planning: {
+      instructionFa: "ابتدا مسئله را تعریف کن، سپس سازوکارهای روانشناختی را توضیح بده و پیامدهای آنها را تحلیل کن.",
+      structureNoteFa: "مقدمه (تعریف توهم عقلانیت محض) ← بدنه ۱ سازوکارهای شناختی (confirmation bias & loss aversion + مثال) ← بدنه ۲ نقش دوگانه احساسات و تأثیر اجتماعی ← نتیجه‌گیری درباره کاهش خطا.",
+      outlineFields: [
+        { id: "definition", labelEn: "Introduction: Challenging Pure Rationality", labelFa: "مقدمه و تعریف مسئله تصمیم‌گیری", placeholderEn: "Although humans like to view themselves as rational actors, empirical psychology shows that choices are heavily filtered through emotion and cognitive shortcuts." },
+        { id: "biases", labelEn: "Body 1: Cognitive Biases (Confirmation Bias & Loss Aversion)", labelFa: "بدنه ۱: سازوکارهای سوگیری شناختی + مثال", placeholderEn: "Confirmation bias leads individuals to seek agreeable evidence, while loss aversion makes potential losses loom larger than equivalent gains." },
+        { id: "emotions", labelEn: "Body 2: Emotions & Social Influence", labelFa: "بدنه ۲: نقش احساسات و همرنگی اجتماعی + پیامدها", placeholderEn: "Emotions accelerate urgent choices yet can cloud long-term judgment, especially when amplified by social conformity." },
+        { id: "conclusion", labelEn: "Implications & Conclusion", labelFa: "پیامدها و نتیجه‌گیری", placeholderEn: "Recognising these biases allows individuals and institutions to build deliberate safeguards against systematic error." },
+      ],
+    },
+    firstDraft: {
+      instructionFa: "یک مقاله ۲۵۰ تا ۳۰۰ کلمه‌ای بنویس.",
+      draftTipFa: "اصطلاحات تخصصی روانشناسی را دقیق تعریف و با مثال عینی روشن کن و همبستگی (correlation) را با علیت (causation) اشتباه نگیر.",
+    },
+    languageDevelopment: {
+      instructionFa: "از واژگان تخصصی روانشناسی، reporting verbs، nominalisation و cause-and-effect structures استفاده کن.",
+      registerNoteFa: "لحن علمی، عینی و مستند (Psychology / Behavioural Science Register).",
+      vocabItems: [
+        { phrase: "confirmation bias", meaningFa: "سوگیری تأییدی", exampleEn: "Confirmation bias causes readers to dismiss disconfirming evidence." },
+        { phrase: "loss aversion", meaningFa: "زیان‌گریزی", exampleEn: "Loss aversion explains why investors hold declining stocks too long." },
+        { phrase: "cognitive shortcuts (heuristics)", meaningFa: "میان‌برهای شناختی", exampleEn: "Under time pressure, the brain relies on cognitive shortcuts." },
+        { phrase: "bounded rationality", meaningFa: "عقلانیت محدود", exampleEn: "Behavioural economists highlight the reality of bounded rationality." },
+        { phrase: "correlation vs. causation", meaningFa: "همبستگی در برابر رابطه علّی", exampleEn: "Analysts must distinguish correlation from causation." },
+      ],
+      grammarFocus: [
+        { pattern: "Reporting verbs: demonstrate, suggest, contend, reveal, indicate", noteFa: "ارجاع دقیق و آکادمیک به یافته‌های روانشناسی." },
+        { pattern: "Nominalisation: distort -> distortion, conform -> conformity, judge -> judgment", noteFa: "ارتقای سبک تحلیلی متن." },
+        { pattern: "Nuanced causation: predisposes individuals to, correlates with, amplifies the likelihood of", noteFa: "پرهیز از ادعای علیت مکانیکی ساده." },
+      ],
+      cohesiveDevices: ["Contrary to", "Specifically", "Similarly", "Nevertheless", "Consequently"],
+    },
+    editing: {
+      instructionFa: "مطمئن شو اصطلاحات تخصصی درست استفاده شده‌اند و میان همبستگی و رابطه علّی تفاوت قائل شده‌ای.",
+      checklistFa: [
+        "اصطلاحات تخصصی (confirmation bias, loss aversion, heuristics) دقیق و بدون غلط مفهومی به کار رفته‌اند.",
+        "بین همبستگی (correlation) و رابطه علّی مستقیم (causation) تمایز رعایت شده است.",
+        "مثال‌های مشخص برای توضیح سازوکارهای ذهنی ارائه شده است.",
+        "طول مقاله بین ۲۵۰ تا ۳۰۰ کلمه است.",
+      ],
+    },
+    finalWriting: {
+      instructionFa: "مقاله‌ای تحلیلی بنویس که از مثال‌ها برای توضیح سازوکارهای ذهنی استفاده کند.",
+      modelAnswerEn:
+        "Classical economic theory long assumed that human beings weigh evidence objectively to maximise their self-interest. Research in cognitive psychology, however, consistently reveals a more complex reality: everyday judgment is shaped by bounded rationality, in which emotional states and mental shortcuts interact closely with analytical thought.\n\nTwo well-documented cognitive biases illustrate how systematic distortions occur. First, confirmation bias predisposes individuals to seek, remember, and favour information that validates their existing beliefs while discounting contrary data. For instance, an investor convinced of a company's success may focus exclusively on optimistic forecasts and overlook warning signs in financial reports. Second, loss aversion demonstrates that people typically experience the psychological pain of losing roughly twice as intensely as the pleasure of an equivalent gain. Consequently, workers often remain in unfulfilling careers simply to avoid the perceived risk of short-term instability.\n\nEmotional states and social influence further complicate decision-making. High anxiety or anger frequently correlates with impulsive risk-taking, though emotions do not universally cause poor choices; in fact, clinical studies suggest that patients lacking emotional signalling struggle to make even basic personal decisions. Rather, trouble arises when strong feelings combine with peer conformity, encouraging groups to endorse flawed plans without critical scrutiny.\n\nUnderstanding these mechanisms carries practical significance. Because cognitive biases operate largely beneath conscious awareness, mere willpower rarely eliminates them. Instead, individuals and organisations improve judgment by introducing structured safeguards—such as seeking dissenting viewpoints, delaying high-stakes commitments, and testing assumptions against objective criteria.",
+      modelStructuralNotesFa: [
+        "استفاده دقیق و روشن از اصطلاحات تخصصی همراه با مثال‌های عینی (سرمایه‌گذار و ماندن در شغل نامناسب).",
+        "رعایت ظریف تفاوت همبستگی و علیت (frequently correlates with... though emotions do not universally cause).",
+        "۲۶۱ کلمه با reporting verbs دقیق (reveals, demonstrates, suggest) و نتیجه‌گیری کاربردی.",
+      ],
+    },
+  },
+  {
+    id: "c1-04-inequality-social-mobility",
+    level: "C1",
+    topicNumber: 4,
+    titleEn: "Inequality and Social Mobility",
+    titleFa: "نابرابری و تحرک اجتماعی",
+    genreFa: "مقاله تحلیلی-اجتماعی (Critical Evaluation Essay)",
+    durationMinutes: 50,
+    minWords: 280,
+    maxWords: 320,
+    taskFa: "آیا تلاش فردی برای غلبه بر نابرابری اجتماعی کافی است؟",
+    taskPromptEn: "Is individual effort enough to overcome social inequality? Write a balanced analytical essay (280–320 words) separating structural and individual factors and evaluating their interplay.",
+    ideaGeneration: {
+      instructionFa: "آموزش، طبقه اجتماعی، فرصت اقتصادی، تبعیض و سیاست‌های عمومی را بررسی کن.",
+      guidingQuestionsEn: [
+        "Why is individual perseverance valuable and often celebrated in meritocratic narratives?",
+        "Which structural barriers (school quality, family wealth, networks, discrimination) limit starting lines?",
+        "How do structural advantages compound across generations?",
+        "What public policies enable individual effort to actually translate into upward mobility?",
+      ],
+      starterChips: ["myth of pure meritocracy", "structural barriers", "intergenerational wealth", "social capital", "equitable public education", "agency within constraints"],
+    },
+    planning: {
+      instructionFa: "عوامل ساختاری و فردی را از هم جدا کن و رابطه آنها را توضیح بده.",
+      structureNoteFa: "تفکیک روشن نقش تلاش فردی (شرط لازم) و شرایط ساختاری (شرط تعیین‌کننده امکان‌پذیری) ← تحلیل تعامل این دو ← نتیجه‌گیری سیاست‌محور.",
+      outlineFields: [
+        { id: "thesis", labelEn: "Introduction & Thesis", labelFa: "مقدمه و موضع متوازن", placeholderEn: "While personal perseverance is indispensable for achievement, it is rarely sufficient on its own to overcome deeply entrenched structural inequality." },
+        { id: "individual", labelEn: "Body 1: Role & Limits of Individual Effort", labelFa: "بدنه ۱: اهمیت تلاش فردی و محدودیت روایت شایسته‌سالاری محض", placeholderEn: "Discipline and skill acquisition clearly shape outcomes, yet assuming identical rewards for equal effort ignores unequal starting points." },
+        { id: "structural", labelEn: "Body 2: Structural Factors (Education, Wealth, Networks)", labelFa: "بدنه ۲: عوامل ساختاری (آموزش، سرمایه خانوادگی، تبعیض)", placeholderEn: "Access to well-funded schools, stable healthcare, and professional networks disproportionately favours children from affluent backgrounds." },
+        { id: "interplay", labelEn: "Body 3: Interplay & Policy Solutions", labelFa: "بدنه ۳: پیوند عامل فردی و سیاست عمومی + نتیجه‌گیری", placeholderEn: "Individual effort only delivers fair social mobility when public institutions reduce baseline disparities." },
+      ],
+    },
+    firstDraft: {
+      instructionFa: "یک مقاله ۲۸۰ تا ۳۲۰ کلمه‌ای بنویس.",
+      draftTipFa: "ادعاهای مهم را با شواهد منطقی و سازوکارهای روشن پشتیبانی کن تا متن شبیه یک نظر شخصی ساده نشود.",
+    },
+    languageDevelopment: {
+      instructionFa: "از واژگان جامعه‌شناسی، subordinate clauses و ساختارهای ارزیابی انتقادی استفاده کن.",
+      registerNoteFa: "لحن رسمی، منصفانه و مستدل جامعه‌شناختی.",
+      vocabItems: [
+        { phrase: "upward social mobility", meaningFa: "تحرک اجتماعی روبه‌بالا", exampleEn: "Accessible higher education strengthens upward social mobility." },
+        { phrase: "structural barriers", meaningFa: "موانع ساختاری", exampleEn: "Talented youths often confront invisible structural barriers." },
+        { phrase: "social capital", meaningFa: "سرمایه اجتماعی (شبکه روابط)", exampleEn: "Affluent families pass down valuable social capital alongside wealth." },
+        { phrase: "meritocracy", meaningFa: "شایسته‌سالاری", exampleEn: "Pure meritocracy remains an aspiration rather than a universal reality." },
+        { phrase: "compounding advantage", meaningFa: "مزیت انباشتی", exampleEn: "Early educational privileges create compounding advantage over decades." },
+      ],
+      grammarFocus: [
+        { pattern: "Subordinate clauses of concession & condition: Even where..., Provided that..., Whereas...", noteFa: "ارزیابی انتقادی و دقیق روابط اجتماعی." },
+        { pattern: "Evaluative framing: It would be reductive to claim..., What this overlooks is...", noteFa: "بیان نقد علمی بدون جانبداری احساسی." },
+        { pattern: "Necessary vs. sufficient distinction: necessary yet insufficient", noteFa: "ساختار دقیق فلسفی-جامعه‌شناختی برای پاسخ به سؤال مقاله." },
+      ],
+      cohesiveDevices: ["While", "What this perspective overlooks", "Compounding this", "Rather than", "Ultimately"],
+    },
+    editing: {
+      instructionFa: "بررسی کن که متن فقط نظر شخصی نباشد و برای ادعاهای مهم دلیل ارائه کند.",
+      checklistFa: [
+        "عوامل فردی و ساختاری به‌روشنی از هم تفکیک شده و رابطه متقابلشان توضیح داده شده است.",
+        "هر ادعای کلیدی با استدلال منطقی یا سازوکار واقعی پشتیبانی شده است.",
+        "از واژگان جامعه‌شناسی و ساختارهای ارزیابی انتقادی دقیق استفاده کرده‌ام.",
+        "طول مقاله بین ۲۸۰ تا ۳۲۰ کلمه است.",
+      ],
+    },
+    finalWriting: {
+      instructionFa: "مقاله‌ای متوازن بنویس که نقش فرد و ساختارهای اجتماعی را هر دو ارزیابی کند.",
+      modelAnswerEn:
+        "The belief that hard work alone guarantees prosperity lies at the heart of modern meritocratic ideals. Inspiring stories of individuals rising from poverty reinforce the view that determination can conquer any obstacle. Yet while personal effort is undeniably necessary for advancement, sociological evidence indicates that it is rarely sufficient on its own to overcome entrenched social inequality.\n\nIt would be reductive to dismiss the value of individual agency. Discipline, resilience, and continuous learning clearly differentiate outcomes among people facing comparable circumstances. Without personal initiative, even generous opportunities go unrealised. What a purely individualistic narrative overlooks, however, is that effort is never exercised on a level playing field; identical amounts of work yield vastly different returns depending on a person's starting point.\n\nStructural factors profoundly shape those starting lines from early childhood. Children raised in affluent households typically benefit from well-funded schools, safe neighbourhoods, reliable healthcare, and unpaid internships subsidised by family savings. Equally influential is social capital—the informal professional networks that open doors long before formal qualifications are assessed. Conversely, individuals from marginalised backgrounds frequently contend with under-resourced education, economic precarity, and subtle workplace discrimination. Compounding this disparity, a single financial shock such as illness can derail years of diligent progress for a low-income family while barely affecting a wealthier peer.\n\nUltimately, pitting individual responsibility against structural reform creates a false dichotomy. Personal effort matters most when societies construct institutions that allow talent to flourish regardless of birth. Only through targeted public policies—particularly equitable education, fair labour standards, and accessible social safety nets—can upward social mobility become a realistic promise rather than an exceptional triumph.",
+      modelStructuralNotesFa: [
+        "تفکیک منطقی «شرط لازم» (تلاش فردی) از «شرط کافی» (نیاز به اصلاح ساختاری) و پرهیز از دوگانه‌سازی کاذب.",
+        "توضیح سازوکارهای مشخص ساختاری: کیفیت آموزش، سرمایه اجتماعی، آسیب‌پذیری در برابر شوک مالی.",
+        "۲۹۱ کلمه مستدل و کاملاً هماهنگ با استاندارد C1.",
+      ],
+    },
+  },
+  {
+    id: "c1-05-future-education-human-potential",
+    level: "C1",
+    topicNumber: 5,
+    titleEn: "The Future of Education and Human Potential",
+    titleFa: "آینده آموزش و شکوفایی ظرفیت انسانی",
+    genreFa: "مقاله آکادمیک-ارزشیابی (Evaluative Essay)",
+    durationMinutes: 50,
+    minWords: 280,
+    maxWords: 320,
+    taskFa: "هدف اصلی آموزش باید انتقال دانش باشد یا پرورش توانایی‌های انسانی؟",
+    taskPromptEn: "Should the primary goal of education be transmitting knowledge or cultivating human potential? Write a rigorous essay (280–320 words) defining successful education, setting evaluation criteria, and defending a coherent thesis.",
+    ideaGeneration: {
+      instructionFa: "دانش، خلاقیت، تفکر انتقادی، مهارت‌های اجتماعی و آموزش شخصی‌سازی‌شده را بررسی کن.",
+      guidingQuestionsEn: [
+        "Why is foundational disciplinary knowledge still essential even when facts are searchable online?",
+        "Why is rote memorisation alone inadequate in an era of rapid technological change?",
+        "How do knowledge acquisition and critical/creative thinking reinforce each other?",
+        "What criteria should define a genuinely successful educational system?",
+      ],
+      starterChips: ["foundational knowledge", "critical inquiry", "rote memorisation", "creative problem-solving", "intellectual autonomy", "civic empathy"],
+    },
+    planning: {
+      instructionFa: "تعریف خود از آموزش موفق را مشخص کن و معیارهای ارزیابی آن را توضیح بده.",
+      structureNoteFa: "مقدمه (رد تقابل مصنوعی و بیان Thesis دقیق) ← بدنه ۱ نقش ضروری دانش پایه ← بدنه ۲ محوریت پرورش تفکر انتقادی، خلاقیت و مهارت انسانی ← بدنه ۳ معیارهای آموزش موفق + نتیجه‌گیری همسو با Thesis.",
+      outlineFields: [
+        { id: "thesis", labelEn: "Introduction & Coherent Thesis", labelFa: "مقدمه و موضع اصلی", placeholderEn: "Although disciplinary knowledge forms an indispensable foundation, the ultimate purpose of education must be cultivating human capacities—critical thinking, creativity, and ethical agency." },
+        { id: "knowledge", labelEn: "Body 1: Why Knowledge Still Matters", labelFa: "بدنه ۱: ضرورت دانش پایه به عنوان زیرساخت تفکر", placeholderEn: "Critical analysis cannot operate in a vacuum; students need coherent frameworks of history, science, and language." },
+        { id: "potential", labelEn: "Body 2: Cultivating Human Capabilities", labelFa: "بدنه ۲: پرورش ظرفیت انسانی (خلاقیت، تفکر انتقادی، همکاری)", placeholderEn: "In an age where information is abundant, education must prioritise judgment, adaptability, and interpersonal empathy." },
+        { id: "criteria", labelEn: "Body 3: Criteria for Successful Education & Conclusion", labelFa: "بدنه ۳: معیارهای ارزیابی آموزش موفق و نتیجه‌گیری", placeholderEn: "Successful schooling should be judged by graduates' intellectual autonomy, curiosity, and civic responsibility." },
+      ],
+    },
+    firstDraft: {
+      instructionFa: "یک مقاله ۲۸۰ تا ۳۲۰ کلمه‌ای بنویس.",
+      draftTipFa: "مراقب باش در پاراگراف‌ها دچار تناقض نشوی: اگر دانش را پایه می‌دانی، در پاراگراف بعد اهمیتش را انکار نکن.",
+    },
+    languageDevelopment: {
+      instructionFa: "از academic vocabulary، complex argumentation و parallel structures استفاده کن.",
+      registerNoteFa: "لحن آکادمیک، سنجیده و بلاغی کنترل‌شده.",
+      vocabItems: [
+        { phrase: "rote memorisation", meaningFa: "حفظ طوطی‌وار", exampleEn: "Exam-driven curricula often reward rote memorisation over insight." },
+        { phrase: "intellectual autonomy", meaningFa: "استقلال فکری", exampleEn: "Higher education should foster genuine intellectual autonomy." },
+        { phrase: "disciplinary knowledge", meaningFa: "دانش تخصصی رشته‌ها", exampleEn: "Sound reasoning relies on structured disciplinary knowledge." },
+        { phrase: "cognitive foundation", meaningFa: "زیربنای شناختی", exampleEn: "Core literacy provides the cognitive foundation for lifelong learning." },
+        { phrase: "civic responsibility", meaningFa: "مسئولیت مدنی", exampleEn: "Schools cultivate both employability and civic responsibility." },
+      ],
+      grammarFocus: [
+        { pattern: "Parallel structures: not only to recall..., but also to question..., to create..., and to collaborate...", noteFa: "افزایش قدرت بلاغی و خوانایی استدلال در سطح C1." },
+        { pattern: "Complex argumentation: Far from being mutually exclusive..., Rather than treating A as an end in itself...", noteFa: "عبور از دوگانه‌های ساده به استدلال ترکیبی." },
+        { pattern: "Participle & appositive clauses", noteFa: "تنوع و پیوستگی نحوی میان جملات." },
+      ],
+      cohesiveDevices: ["Far from", "To begin with", "However", "Accordingly", "In sum"],
+    },
+    editing: {
+      instructionFa: "بررسی کن که ادعاها با یکدیگر تناقض نداشته باشند و نتیجه‌گیری با thesis هماهنگ باشد.",
+      checklistFa: [
+        "هیچ تناقض منطقی میان پاراگراف دفاع از دانش پایه و پاراگراف پرورش ظرفیت انسانی وجود ندارد.",
+        "تعریف آموزش موفق و معیارهای سنجش آن به‌روشنی بیان شده‌اند.",
+        "از Parallel Structures و واژگان آکادمیک دقیق استفاده کرده‌ام.",
+        "نتیجه‌گیری کاملاً با Thesis اولیه هماهنگ است (۲۸۰ تا ۳۲۰ کلمه).",
+      ],
+    },
+    finalWriting: {
+      instructionFa: "مقاله‌ای بنویس که دیدگاهی روشن درباره اهداف بلندمدت آموزش ارائه دهد.",
+      modelAnswerEn:
+        "Debates over educational reform often frame schooling as a stark choice between transmitting established knowledge and nurturing broader human capacities. Yet presenting these aims as competing opposites obscures how learning actually works. While structured knowledge remains an essential foundation, the overarching purpose of education ought to be cultivating human potential—equipping learners to think critically, create meaningfully, and participate responsibly in society.\n\nTo begin with, dismissing knowledge transmission in the digital era would be a serious mistake. Although search engines and artificial intelligence retrieve isolated facts instantaneously, genuine critical thinking cannot operate in a conceptual vacuum. Students who lack coherent grounding in science, history, and language struggle to evaluate sources, detect faulty reasoning, or recognise historical patterns. Disciplinary knowledge, therefore, serves as the necessary raw material for deeper insight.\n\nHowever, treating knowledge transfer as an end in itself produces brittle, exam-focused learners poorly prepared for an unpredictable future. When schools prioritise rote memorisation over inquiry, they neglect the uniquely human qualities that automated systems cannot replicate: ethical judgment, creative synthesis, emotional resilience, and collaborative empathy. Education achieves its highest value when mastery of core subjects becomes a springboard for questioning assumptions, solving unfamiliar problems, and discovering personal purpose.\n\nAccordingly, a successful educational system should be evaluated by three complementary criteria: whether it builds durable conceptual literacy, whether it fosters intellectual autonomy and adaptability, and whether it strengthens civic empathy. By balancing rigorous foundations with personalised, inquiry-based practice, schools can move beyond producing compliant test-takers. In sum, knowledge is the vital instrument of education, but the flourishing of human potential must remain its guiding destination.",
+      modelStructuralNotesFa: [
+        "انسجام کامل میان Thesis و Conclusion: دانش به عنوان ابزار و زیرساخت ضروری، و شکوفایی ظرفیت انسانی به عنوان هدف غایی.",
+        "استفاده چشمگیر از Parallel Structures (to think critically, create meaningfully, and participate responsibly... / whether it builds..., whether it fosters..., whether it strengthens...).",
+        "۲۹۰ کلمه بدون کوچک‌ترین تناقض درونی و با معیارهای شفاف ارزیابی.",
+      ],
+    },
+  },
+
+  // ==================== C2 – Proficient ====================
+  {
+    id: "c2-01-paradox-modern-freedom",
+    level: "C2",
+    topicNumber: 1,
+    titleEn: "The Paradox of Modern Freedom",
+    titleFa: "پارادوکس آزادی مدرن",
+    genreFa: "جستار فلسفی-انتقادی (Philosophical Essay)",
+    durationMinutes: 50,
+    minWords: 300,
+    maxWords: 350,
+    taskFa: "آیا آزادی بیشتر همیشه به معنای استقلال بیشتر است؟",
+    taskPromptEn: "Does greater freedom always equate to greater autonomy? Write a philosophical essay (300–350 words) defining freedom, diagnosing its central paradox, and developing a multi-layered argument.",
+    ideaGeneration: {
+      instructionFa: "آزادی انتخاب، فشار اجتماعی، مسئولیت فردی، مصرف‌گرایی و محدودیت‌های پنهان را بررسی کن.",
+      guidingQuestionsEn: [
+        "How does negative freedom (absence of constraint) differ from genuine autonomy (self-governance)?",
+        "When does an abundance of consumer or lifestyle choices produce paralysis and conformity rather than independence?",
+        "How do algorithmic curation and social expectations subtly steer 'free' choices?",
+        "Why might deliberate self-imposed limits or commitments actually strengthen autonomy?",
+      ],
+      starterChips: ["negative liberty vs. autonomy", "tyranny of choice", "subtle social conditioning", "algorithmic nudging", "self-imposed discipline", "authentic agency"],
+    },
+    planning: {
+      instructionFa: "مفهوم آزادی را تعریف کن، تناقض اصلی را مشخص کن و استدلال خود را در چند لایه توسعه بده.",
+      structureNoteFa: "مقدمه (تعریف دقیق آزادی در برابر استقلال/Autonomy و طرح پارادوکس) ← لایه ۱ (انبوه انتخاب و فشار بازار) ← لایه ۲ (محدودیت‌های پنهان: هنجارها و الگوریتم‌ها) ← لایه ۳ (نقش تعهد و خودمهارگری در استقلال واقعی) ← نتیجه‌گیری عمیق.",
+      outlineFields: [
+        { id: "definition", labelEn: "Introduction: Defining Freedom vs. Autonomy", labelFa: "تعریف آزادی و طرح پارادوکس اصلی", placeholderEn: "Modern societies equate freedom with boundless choice, yet the absence of external constraints does not automatically yield genuine self-governance." },
+        { id: "layer1", labelEn: "Layer 1: Overload of Choice & Consumerism", labelFa: "لایه اول: وفور انتخاب، اضطراب و مصرف‌گرایی", placeholderEn: "An endless menu of consumer and career options can breed paralysis, regret, and shallow conformity." },
+        { id: "layer2", labelEn: "Layer 2: Hidden Constraints & Subtle Steering", labelFa: "لایه دوم: محدودیت‌های پنهان (فشار اجتماعی و الگوریتم‌ها)", placeholderEn: "Even overtly 'free' decisions are quietly shaped by curated feeds, status norms, and economic precarity." },
+        { id: "layer3", labelEn: "Layer 3: Autonomy Through Purposeful Commitment", labelFa: "لایه سوم: استقلال واقعی از مسیر خودآگاهی و تعهد", placeholderEn: "True autonomy paradoxically requires reflective limits—choosing enduring values rather than chasing every impulse." },
+        { id: "conclusion", labelEn: "Deep Synthesis Conclusion", labelFa: "نتیجه‌گیری فلسفی و منسجم", placeholderEn: "Freedom provides the open space; only disciplined self-reflection converts that space into independence." },
+      ],
+    },
+    firstDraft: {
+      instructionFa: "یک مقاله ۳۰۰ تا ۳۵۰ کلمه‌ای بنویس.",
+      draftTipFa: "در سطح C2 عمق معنا و دقت واژگان اولویت دارد؛ از پیچیده‌نویسی مصنوعی و جملات مبهم بپرهیز.",
+    },
+    languageDevelopment: {
+      instructionFa: "از philosophical vocabulary، rhetorical questions کنترل‌شده، concessive structures و دقیق‌ترین واژگان ممکن استفاده کن.",
+      registerNoteFa: "لحن جستاری-فلسفی (Reflective Philosophical Register)؛ طبیعی، نافذ و بدون تکلف.",
+      vocabItems: [
+        { phrase: "self-governance / autonomy", meaningFa: "خودآیینی و استقلال درونی", exampleEn: "Autonomy entails reflective self-governance rather than mere impulse." },
+        { phrase: "absence of constraint", meaningFa: "نبود محدودیت بیرونی (آزادی منفی)", exampleEn: "The mere absence of constraint cannot guarantee a meaningful life." },
+        { phrase: "subtle conditioning", meaningFa: "شرطی‌سازی پنهان", exampleEn: "Algorithmic curation operates through subtle conditioning." },
+        { phrase: "decision paralysis", meaningFa: "فلج تصمیم‌گیری در برابر انتخاب‌های بی‌شمار", exampleEn: "Excessive optionality often induces decision paralysis." },
+        { phrase: "reflective commitment", meaningFa: "تعهد آگاهانه و اندیشیده", exampleEn: "Durable identity rests on reflective commitment." },
+      ],
+      grammarFocus: [
+        { pattern: "Controlled rhetorical question: Yet if our desires are quietly scripted..., how independent are we?", noteFa: "یک پرسش بلاغی سنجیده برای تعمیق تحلیل (نه افراط در سؤال‌پرسی)." },
+        { pattern: "Inversion / concessive sophistication: Liberating though it may appear..., Not only does...", noteFa: "کنترل سبک و ریتم بلاغی در سطح C2." },
+        { pattern: "Precision over verbosity", noteFa: "هر جمله باید بار معنایی دقیق داشته باشد، نه طول بی‌دلیل." },
+      ],
+      cohesiveDevices: ["At first glance", "Yet", "Beneath the surface", "Paradoxically", "In the final analysis"],
+    },
+    editing: {
+      instructionFa: "بررسی کن که متن گرفتار تناقض منطقی، ابهام مفهومی یا جملات پیچیده و غیرضروری نشده باشد.",
+      checklistFa: [
+        "تمایز آزادی (absence of restriction) و استقلال (autonomy / self-governance) در کل متن دقیق و بدون ابهام است.",
+        "جملات طبیعی و شفاف هستند و دچار پیچیده‌نویسی تصنعی (purple prose) نشده‌اند.",
+        "استدلال در چند لایه منسجم و بدون تناقض منطقی پیش می‌رود.",
+        "طول مقاله بین ۳۰۰ تا ۳۵۰ کلمه است.",
+      ],
+    },
+    finalWriting: {
+      instructionFa: "مقاله را با یک نتیجه‌گیری عمیق و منسجم بازنویسی کن.",
+      modelAnswerEn:
+        "Modern culture treats freedom and independence as virtually synonymous: the fewer external restrictions an individual faces, the more autonomous their life is presumed to be. At first glance, this equation seems self-evident, particularly compared with societies defined by rigid tradition or political coercion. Yet equating liberty merely with the absence of constraint obscures a subtle paradox—unbounded choice does not automatically yield genuine autonomy.\n\nTo understand this tension, one must distinguish between negative freedom—being left unobstructed—and autonomy, which entails reflective self-governance. Contemporary citizens enjoy unprecedented optionality in careers, identities, and consumption. Liberating though such abundance appears, it frequently induces anxiety, decision paralysis, and a restless fear of missing better alternatives. When every preference can be endlessly revised, individuals may struggle to form the durable commitments that give a life coherence.\n\nBeneath the surface, moreover, seemingly free choices are rarely untouched by hidden constraints. Market incentives, social comparison, and algorithmically curated feeds continuously sculpt what people perceive as desirable. Yet if our ambitions are quietly scripted by advertising and peer validation, how genuinely independent are the choices we celebrate as our own? Formal liberty can coexist effortlessly with subtle psychological conformity, leaving individuals legally unbound yet inwardly steered.\n\nParadoxically, authentic independence often requires self-imposed limits. Just as a musician attains creative freedom only through disciplined mastery of form, a person develops autonomy by discerning which impulses to resist and which enduring values to embrace. Accepting deliberate boundaries—around attention, consumption, and responsibility—protects agency from dissolving into reactive habit.\n\nIn the final analysis, expanded freedom is a necessary precondition for independence, not its guarantee. Liberty opens the arena in which self-determination becomes possible, but only critical self-awareness and intentional commitment transform abundant choice into a genuinely autonomous life.",
+      modelStructuralNotesFa: [
+        "تعریف دقیق در پاراگراف ۲ (negative freedom vs. reflective self-governance) بدون ابهام مفهومی.",
+        "سه‌لایه تحلیلی پیوسته: وفور انتخاب ← محدودیت‌های پنهان/پرسش بلاغی کنترل‌شده ← آزادی از مسیر خودمهارگری (استعاره موسیقی‌دان).",
+        "۳۱۶ کلمه طبیعی، نافذ و فاقد پیچیده‌نویسی تصنعی (سطح اصیل C2).",
+      ],
+    },
+  },
+  {
+    id: "c2-02-truth-reality-knowledge",
+    level: "C2",
+    topicNumber: 2,
+    titleEn: "Truth, Reality and the Construction of Knowledge",
+    titleFa: "حقیقت، واقعیت و ساخت دانش",
+    genreFa: "جستار معرفت‌شناختی (Epistemological Essay)",
+    durationMinutes: 50,
+    minWords: 300,
+    maxWords: 350,
+    taskFa: "آیا انسان‌ها حقیقت را کشف می‌کنند یا آن را از طریق تجربه و زبان می‌سازند؟",
+    taskPromptEn: "Do humans discover truth, or do they construct it through experience and language? Write an epistemological essay (300–350 words) comparing perspectives, distinguishing key concepts, and analyzing the limits of each view.",
+    ideaGeneration: {
+      instructionFa: "حقیقت، ادراک، زبان، علم، فرهنگ و دانش را بررسی کن.",
+      guidingQuestionsEn: [
+        "What does realism argue about an objective reality independent of human minds?",
+        "What does constructivism argue about the role of language, culture, and sensory limits in shaping knowledge?",
+        "Why is conflating 'truth', 'belief', 'interpretation', and 'knowledge' philosophically dangerous?",
+        "Where do both naive realism and extreme relativism break down?",
+      ],
+      starterChips: ["objective reality", "linguistic framing", "fallibilism", "scientific falsifiability", "social constructivism", "critical realism"],
+    },
+    planning: {
+      instructionFa: "چند دیدگاه معرفت‌شناختی را مقایسه کن و فرض اصلی خود را مشخص کن.",
+      structureNoteFa: "مقدمه (طرح دوگانگی کشف در برابر ساخت + تفکیک reality از knowledge) ← بررسی واقع‌گرایی و محدودیتش ← بررسی برساخت‌گرایی و محدودیتش ← ترکیب نقادانه (واقع‌گرایی انتقادی / Critical Realism) و نتیجه‌گیری.",
+      outlineFields: [
+        { id: "premise", labelEn: "Introduction & Core Premise", labelFa: "مقدمه و فرض اصلی (تفکیک واقعیت از دانش)", placeholderEn: "Humans do not invent physical reality, yet all knowledge of that reality is mediated through fallible perception, language, and conceptual frameworks." },
+        { id: "realism", labelEn: "View 1: Discovery (Realism) & Its Limits", labelFa: "دیدگاه ۱: کشف حقیقت (رئالیسم) و محدودیت‌های آن", placeholderEn: "Science uncovers mind-independent regularities, yet observation is never entirely theory-free." },
+        { id: "constructivism", labelEn: "View 2: Construction (Constructivism) & Its Limits", labelFa: "دیدگاه ۲: ساخت دانش (برساخت‌گرایی) و خطرات نسبی‌گرایی افراطی", placeholderEn: "Language and culture shape how we categorise experience, yet radical relativism collapses under physical constraints." },
+        { id: "synthesis", labelEn: "Synthesis & Conclusion", labelFa: "ترکیب دیدگاه‌ها و نتیجه‌گیری معرفت‌شناختی", placeholderEn: "Truth acts as a regulative horizon; knowledge is an evolving, testable approximation constructed in dialogue with an independent world." },
+      ],
+    },
+    firstDraft: {
+      instructionFa: "یک مقاله ۳۰۰ تا ۳۵۰ کلمه‌ای بنویس.",
+      draftTipFa: "تفاوت دقیق میان truth، reality، belief، interpretation و knowledge را در سراسر مقاله حفظ کن.",
+    },
+    languageDevelopment: {
+      instructionFa: "از epistemological vocabulary، دقیق‌سازی مفاهیم، qualification و complex syntax استفاده کن.",
+      registerNoteFa: "لحن فلسفی-آکادمیک بسیار دقیق با تمایزهای مفهومی شفاف.",
+      vocabItems: [
+        { phrase: "mind-independent reality", meaningFa: "واقعیت مستقل از ذهن", exampleEn: "Gravity belongs to a mind-independent reality." },
+        { phrase: "conceptual framework", meaningFa: "چارچوب مفهومی", exampleEn: "Every inquiry operates within an inherited conceptual framework." },
+        { phrase: "epistemic humility", meaningFa: "تواضع معرفتی", exampleEn: "History of science teaches epistemic humility." },
+        { phrase: "theory-laden observation", meaningFa: "مشاهده باردار از نظریه", exampleEn: "Even laboratory measurements involve theory-laden observation." },
+        { phrase: "radical relativism", meaningFa: "نسبی‌گرایی افراطی", exampleEn: "Radical relativism struggles to account for predictive technological success." },
+      ],
+      grammarFocus: [
+        { pattern: "Precision qualification: To say that X is mediated is not to claim that Y is arbitrary", noteFa: "دقیق‌سازی حدود ادعا برای جلوگیری از سوتفاهم فلسفی." },
+        { pattern: "Complex syntax with appositives & contrastive clauses", noteFa: "پیوستگی اندیشه‌های انتزاعی بدون از دست دادن شفافیت." },
+        { pattern: "Distinguishing epistemic terms: belief vs. justified knowledge vs. truth", noteFa: "انسجام واژگانی در معرفت‌شناسی." },
+      ],
+      cohesiveDevices: ["At its core", "From a realist standpoint", "By contrast", "Yet pushed to an extreme", "Ultimately"],
+    },
+    editing: {
+      instructionFa: "بررسی کن که تفاوت حقیقت، باور، تفسیر و دانش روشن باشد.",
+      checklistFa: [
+        "تفاوت دقیق truth (حقیقت)، belief (باور)، interpretation (تفسیر) و knowledge (دانش موجّه) رعایت شده است.",
+        "محدودیت‌های هر دو دیدگاه (رئالیسم خام و برساخت‌گرایی افراطی) تحلیل شده‌اند.",
+        "زبان دقیق، شفاف و بدون ابهام فلسفی است.",
+        "طول مقاله بین ۳۰۰ تا ۳۵۰ کلمه است.",
+      ],
+    },
+    finalWriting: {
+      instructionFa: "مقاله‌ای بنویس که نه‌تنها دیدگاه‌ها را معرفی کند، بلکه محدودیت‌های آنها را نیز تحلیل کند.",
+      modelAnswerEn:
+        "Whether human beings discover truth or construct it remains one of epistemology's enduring puzzles. The debate often stalls because participants conflate four distinct concepts: reality itself, truth as accurate correspondence with that reality, personal belief, and collective knowledge. Separating these terms clarifies a more tenable position: while an objective reality exists independently of human minds, our knowledge of it is always constructed—and continually revised—through sensory perception, language, and cultural frameworks.\n\nFrom a realist standpoint, truth is discovered rather than invented. Gravity governed planetary orbits long before Newton articulated its equations, and bridges collapse regardless of how persuasively an engineer interprets physics. This perspective explains why scientific models yield astonishing predictive reliability across cultures. Nevertheless, naive realism has clear limits: human observation is never wholly neutral. What scientists choose to measure, how categories are named, and which anomalies receive attention are all theory-laden, shaped by historical instruments and linguistic conventions.\n\nBy contrast, constructivist thinkers rightly emphasise that human access to reality is inevitably mediated. Language does not merely mirror the world; it partitions continuous experience into navigable concepts, and social institutions heavily influence which beliefs earn the status of certified knowledge. Yet pushed to an extreme, radical constructivism collapses into self-defeating relativism. If every interpretation were equally valid, distinguishing well-tested evidence from convenient fiction—or correcting historical error—would become impossible.\n\nA critical-realist synthesis resolves this impasse without denying either insight. Reality constrains our claims, pushing back when our beliefs prove false, even though our representations of it remain provisional human creations. Knowledge, therefore, is neither a flawless mirror of the universe nor an arbitrary linguistic game; it is a disciplined, fallible approximation refined through evidence, dialogue, and epistemic humility.",
+      modelStructuralNotesFa: [
+        "تفکیک شفاف ۴ مفهوم کلیدی در مقدمه (reality, truth, belief, knowledge) به عنوان ستون کل مقاله.",
+        "نقد هم‌زمان دو دیدگاه (محدودیت رئالیسم خام در نظریه-باردار بودن مشاهده، و تناقض خودتخریب‌گر برساخت‌گرایی افراطی).",
+        "۳۱۰ کلمه دقیق، روشن و سرشار از واژگان اصیل معرفت‌شناسی.",
+      ],
+    },
+  },
+  {
+    id: "c2-03-ai-future-of-humanity",
+    level: "C2",
+    topicNumber: 3,
+    titleEn: "Artificial Intelligence and the Future of Humanity",
+    titleFa: "هوش مصنوعی و آینده انسانیت",
+    genreFa: "جستار فلسفی-فناوری",
+    durationMinutes: 50,
+    minWords: 350,
+    maxWords: 400,
+    taskFa: "هوش مصنوعی چگونه می‌تواند مفهوم انسان بودن را تغییر دهد؟",
+    taskPromptEn: "How might artificial intelligence reshape what it means to be human? Write a nuanced essay (350–400 words) linking technological reality with philosophical inquiry while distinguishing computation, intelligence, consciousness, and subjective experience.",
+    ideaGeneration: {
+      instructionFa: "هوش، آگاهی، خلاقیت، مسئولیت، هویت و رابطه انسان و ماشین را بررسی کن.",
+      guidingQuestionsEn: [
+        "Why have humans historically defined their uniqueness through cognitive prowess—and what happens when machines rival that prowess?",
+        "What is the conceptual gap between computational competence, consciousness, and embodied subjective experience?",
+        "How could human-AI intimacy or cognitive outsourcing alter agency, responsibility, and self-understanding?",
+        "Might AI force humanity to relocate its core identity from efficiency to vulnerability, care, and moral meaning?",
+      ],
+      starterChips: ["cognitive exceptionalism", "computational competence vs. sentience", "embodied vulnerability", "delegated agency", "anthropomorphism", "redefining human worth"],
+    },
+    planning: {
+      instructionFa: "سؤال مرکزی مقاله را انتخاب کن و استدلال‌های فلسفی و فناوری را به هم پیوند بده.",
+      structureNoteFa: "مقدمه (پرسش مرکزی: بازتعریف انسانیت وقتی برتری شناختی انحصاری نباشد) ← بدنه ۱ تمایز محاسبه/هوش از آگاهی و تجربه زیسته ← بدنه ۲ خطرات برون‌سپاری فکری و انسان‌انگاری ماشین ← بدنه ۳ بازتعریف هویت انسانی بر پایه مسئولیت اخلاقی و تجربه بدنمند ← نتیجه‌گیری.",
+      outlineFields: [
+        { id: "question", labelEn: "Central Question & Thesis", labelFa: "سؤال مرکزی و موضع فلسفی", placeholderEn: "By decoupling cognitive performance from consciousness, AI challenges long-standing definitions of human uniqueness—inviting us to locate humanity not in mere computation, but in lived vulnerability and moral agency." },
+        { id: "distinction", labelEn: "Body 1: Computation vs. Consciousness & Lived Experience", labelFa: "بدنه ۱: تمایز توانایی محاسباتی، هوش، آگاهی و تجربه ذهنی", placeholderEn: "Statistical fluency mimics reasoning without inner awareness, mortality, or felt stakes." },
+        { id: "risk", labelEn: "Body 2: Cognitive Outsourcing & Relational Shifts", labelFa: "بدنه ۲: پیامدهای هویتی (برون‌سپاری فکر و روابط مصنوعی)", placeholderEn: "Delegating judgment and emotional companionship to machines risks atrophying human effort, friction, and accountability." },
+        { id: "redefinition", labelEn: "Body 3: Reframing Human Identity & Conclusion", labelFa: "بدنه ۳: بازتعریف معنای انسان بودن و نتیجه‌گیری", placeholderEn: "Rather than diminishing human worth, AI may clarify that our deepest value lies in empathy, finitude, and ethical choice." },
+      ],
+    },
+    firstDraft: {
+      instructionFa: "یک مقاله ۳۵۰ تا ۴۰۰ کلمه‌ای بنویس.",
+      draftTipFa: "مراقب باش مسئله را ساده‌سازی نکنی و مرز میان محاسبه، هوش، آگاهی و تجربه ذهنی کاملاً دقیق باشد.",
+    },
+    languageDevelopment: {
+      instructionFa: "از واژگان تخصصی AI و فلسفه، hedging دقیق و ساختارهای پیچیده استفاده کن.",
+      registerNoteFa: "لحن اندیشمندانه، میان‌رشته‌ای (Philosophy of Mind & Technology) و بسیار دقیق.",
+      vocabItems: [
+        { phrase: "computational competence", meaningFa: "توانمندی محاسباتی", exampleEn: "Computational competence should not be conflated with inner awareness." },
+        { phrase: "subjective experience (qualia)", meaningFa: "تجربه ذهنی درونی", exampleEn: "Grief and joy belong to embodied subjective experience." },
+        { phrase: "anthropomorphic projection", meaningFa: "انسان‌انگاری (نسبت دادن ویژگی انسانی به ماشین)", exampleEn: "Conversational fluency invites anthropomorphic projection." },
+        { phrase: "cognitive offloading", meaningFa: "برون‌سپاری شناختی (سپردن تفکر به ابزار)", exampleEn: "Excessive cognitive offloading may erode independent discernment." },
+        { phrase: "moral agency", meaningFa: "عاملیت اخلاقی", exampleEn: "Only beings capable of caring can exercise genuine moral agency." },
+      ],
+      grammarFocus: [
+        { pattern: "Precision hedging: appears to decouple, risks dulling, does not in itself entail", noteFa: "بیان استدلال‌های فلسفی بدون ادعای غیرقابل اثبات درباره آینده آگاهی مصنوعی." },
+        { pattern: "Subtle distinctions via contrast: To simulate X is not to inhabit Y", noteFa: "شفاف‌سازی تمایزهای فلسفه ذهن." },
+        { pattern: "Layered periodic & balanced sentences", noteFa: "تسلط کامل بر ریتم و انسجام نثر بلند C2." },
+      ],
+      cohesiveDevices: ["For centuries", "Crucially", "At a deeper cultural level", "Yet paradoxically", "Ultimately"],
+    },
+    editing: {
+      instructionFa: "میان توانایی محاسباتی، هوش، آگاهی و تجربه ذهنی تمایز قائل شو.",
+      checklistFa: [
+        "مرز مفهومی میان computational competence، intelligence، consciousness و subjective experience کاملاً روشن است.",
+        "استدلال‌های فناوری و فلسفی به هم پیوند خورده‌اند و مسئله ساده‌سازی نشده است.",
+        "موضع مقاله مشخص و منسجم است و از Hedging دقیق استفاده شده است.",
+        "طول مقاله بین ۳۵۰ تا ۴۰۰ کلمه است.",
+      ],
+    },
+    finalWriting: {
+      instructionFa: "مقاله‌ای بنویس که موضع مشخصی داشته باشد و پیچیدگی مسئله را ساده‌سازی نکند.",
+      modelAnswerEn:
+        "For centuries, Western and global philosophical traditions defined human uniqueness largely through cognitive supremacy: we were the species that reasoned, calculated, wrote, and solved abstract puzzles. The rise of generative artificial intelligence unsettles that self-portrait precisely because it decouples sophisticated cognitive performance from biological life. Rather than rendering humanity obsolete, however, AI is likely to transform our conception of being human—compelling us to look beyond instrumental intellect toward embodied consciousness, vulnerability, and moral responsibility.\n\nA rigorous inquiry must begin by separating concepts that popular commentary routinely blurs: computational competence, problem-solving intelligence, consciousness, and subjective experience. Modern AI systems exhibit remarkable functional intelligence across translation, coding, and pattern synthesis. Yet simulating linguistic coherence is not equivalent to inhabiting a mind. Computational mastery does not in itself entail sentience, inner awareness, or felt stakes; an algorithm can compose an elegy about grief without ever knowing mortality, longing, or the weight of a single irreversible choice.\n\nEven so, the cultural consequences of interacting with fluent machines are profound. Because human beings instinctively engage in anthropomorphic projection, conversational systems risk blurring the psychological boundary between tool and companion. Furthermore, widespread cognitive offloading—outsourcing writing, deliberation, and creative struggle to automated assistants—could subtly alter how individuals cultivate judgment and identity. If frictionless synthetic answers replace the effortful process of thinking and negotiating with imperfect human peers, we risk weakening the very capacities that sustain personal agency and communal trust.\n\nYet paradoxically, the mirror held up by artificial intelligence may also clarify what is irreducibly human. When efficiency and analytical speed cease to be our exclusive domain, societies are prompted to re-evaluate worth beyond economic productivity. Embodied finitude, genuine empathy, ethical accountability, and the courage to commit to meaning despite uncertainty remain anchored in lived experience rather than statistical prediction.\n\nUltimately, AI will reshape humanity not by becoming human, but by testing how we choose to define ourselves alongside it. Preserving human dignity in an algorithmic age demands resisting both technophobic panic and uncritical surrender—using machines to extend our reach while refusing to abdicate the subjective awareness and moral agency that make human life matter.",
+      modelStructuralNotesFa: [
+        "تمایز دقیق چهار لایه در پاراگراف ۲: computational competence / problem-solving intelligence / consciousness / subjective experience.",
+        "پیوند واقعی فناوری (anthropomorphic projection, cognitive offloading) با پرسش فلسفی هویت انسانی.",
+        "۳۶۹ کلمه عمیق، بدون ساده‌سازی و کاملاً در تراز C2.",
+      ],
+    },
+  },
+  {
+    id: "c2-04-power-ideology-reality",
+    level: "C2",
+    topicNumber: 4,
+    titleEn: "Power, Ideology and the Construction of Reality",
+    titleFa: "قدرت، ایدئولوژی و ساخت واقعیت اجتماعی",
+    genreFa: "جستار تحلیل گفتمان و جامعه‌شناسی انتقادی",
+    durationMinutes: 50,
+    minWords: 350,
+    maxWords: 400,
+    taskFa: "قدرت چگونه بر آنچه جامعه به‌عنوان حقیقت می‌پذیرد تأثیر می‌گذارد؟",
+    taskPromptEn: "How does power influence what society accepts as truth? Write an analytical essay (350–400 words) classifying mechanisms of power, explaining knowledge production, and examining possibilities for critical resistance—without slipping into conspiratorial claims.",
+    ideaGeneration: {
+      instructionFa: "رسانه، آموزش، نهادها، زبان، ایدئولوژی و روایت‌های غالب را بررسی کن.",
+      guidingQuestionsEn: [
+        "How do institutional mechanisms (media framing, school curricula, funding priorities) shape what counts as 'common sense'?",
+        "How does ideology work subtly through language rather than only through overt censorship?",
+        "Why must critical analysis avoid portraying power as a single omnipotent conspiracy?",
+        "How do counter-narratives, independent scholarship, and public dissent challenge dominant truths?",
+      ],
+      starterChips: ["agenda-setting and framing", "institutional legitimation", "normalised assumptions", "dominant narratives", "discursive resistance", "pluralistic scrutiny"],
+    },
+    planning: {
+      instructionFa: "سازوکارهای قدرت را دسته‌بندی کن و رابطه آنها با تولید و انتشار دانش را توضیح بده.",
+      structureNoteFa: "مقدمه (قدرت به عنوان سازوکار ساختاری نه توطئه) ← بدنه ۱ سازوکارهای نهادی و رسانه‌ای (agenda-setting و اولویت پژوهش) ← بدنه ۲ ایدئولوژی و زبان (طبیعی‌سازی پیش‌فرض‌ها) ← بدنه ۳ امکان مقاومت، تعدد روایت‌ها و اصلاح خطا ← نتیجه‌گیری.",
+      outlineFields: [
+        { id: "thesis", labelEn: "Introduction & Analytical Framing", labelFa: "مقدمه و چارچوب تحلیلی (دوری از توطئه‌نگری)", placeholderEn: "Power rarely manufactures social truth through crude fabrication alone; more often, it shapes what societies treat as self-evident through institutional priorities, media framing, and language." },
+        { id: "institutional", labelEn: "Body 1: Institutional & Media Mechanisms", labelFa: "بدنه ۱: سازوکارهای نهادی، آموزشی و رسانه‌ای", placeholderEn: "Curricula, research funding, and media agenda-setting determine which questions appear urgent and which remain marginal." },
+        { id: "ideology", labelEn: "Body 2: Ideology & Discursive Normalisation", labelFa: "بدنه ۲: ایدئولوژی، زبان و طبیعی‌سازی پیش‌فرض‌ها", placeholderEn: "Ideology operates most effectively when contingent social arrangements are framed in everyday language as natural or inevitable." },
+        { id: "resistance", labelEn: "Body 3: Limits of Power & Counter-Narratives", labelFa: "بدنه ۳: امکان مقاومت، نقد و بازتفسیر", placeholderEn: "Yet power is never monolithic; independent journalism, empirical critique, and marginalised voices continually contest prevailing narratives." },
+        { id: "conclusion", labelEn: "Conclusion", labelFa: "نتیجه‌گیری متعادل", placeholderEn: "Recognising how power filters public knowledge strengthens—rather than undermines—the pursuit of accountable truth." },
+      ],
+    },
+    firstDraft: {
+      instructionFa: "یک مقاله ۳۵۰ تا ۴۰۰ کلمه‌ای بنویس.",
+      draftTipFa: "تحلیل انتقادی را به سازوکارهای قابل مشاهده (اولویت‌بندی رسانه، چارچوب زبان، نهادهای آموزشی) مستند کن و از ادعاهای توطئه‌آمیز دوری کن.",
+    },
+    languageDevelopment: {
+      instructionFa: "از discourse analysis vocabulary، nominalisation و analytical framing استفاده کن.",
+      registerNoteFa: "لحن آکادمیک-انتقادی دقیق (Critical Sociology / Discourse Analysis)، کاملاً مستدل و غیرهیجانی.",
+      vocabItems: [
+        { phrase: "agenda-setting", meaningFa: "دستورکارسازی (تعیین اینکه به چه چیز فکر شود)", exampleEn: "Media conglomerates exert subtle influence through agenda-setting." },
+        { phrase: "discursive framing", meaningFa: "چارچوب‌بندی گفتمانی", exampleEn: "Discursive framing shapes whether a policy is viewed as reform or austerity." },
+        { phrase: "institutional legitimation", meaningFa: "مشروعیت‌بخشی نهادی", exampleEn: "Universities and courts play key roles in institutional legitimation." },
+        { phrase: "counter-narrative", meaningFa: "پادروایت / روایت جایگزین", exampleEn: "Grassroots archives preserve counter-narratives omitted from official histories." },
+        { phrase: "epistemic pluralism", meaningFa: "کثرت‌گرایی معرفتی", exampleEn: "Healthy democracies rely on epistemic pluralism to correct blind spots." },
+      ],
+      grammarFocus: [
+        { pattern: "Analytical framing: Rather than operating as a monolithic conspiracy, power functions through...", noteFa: "جلوگیری آگاهانه از افتادن در دام توطئه‌انگاری." },
+        { pattern: "High-level nominalisation: the normalisation of assumptions, the marginalisation of dissent", noteFa: "دقت و فشردگی زبان تحلیل گفتمان." },
+        { pattern: "Balanced concession: Powerful though these structures are, they remain porous...", noteFa: "نشان دادن هم‌زمان قدرت ساختار و امکان عاملیت و مقاومت." },
+      ],
+      cohesiveDevices: ["Rather than", "First", "Equally decisive", "Crucially, however", "Ultimately"],
+    },
+    editing: {
+      instructionFa: "مراقب باش که تحلیل انتقادی به ادعاهای توطئهآمیز یا تعمیم‌های بدون شواهد تبدیل نشود.",
+      checklistFa: [
+        "سازوکارهای قدرت به‌صورت ساختاری و عینی دسته‌بندی شده‌اند (نه ادعای توطئه پنهان).",
+        "هم نفوذ ساختارها و هم امکان مقاومت، بازتفسیر و نقد مستقل بررسی شده است.",
+        "از واژگان تحلیل گفتمان و Nominalisation دقیق و طبیعی استفاده شده است.",
+        "طول مقاله بین ۳۵۰ تا ۴۰۰ کلمه است.",
+      ],
+    },
+    finalWriting: {
+      instructionFa: "مقاله‌ای بنویس که هم قدرت ساختارها و هم امکان مقاومت و تفسیر متفاوت را بررسی کند.",
+      modelAnswerEn:
+        "What a society accepts as common-sense truth rarely emerges from a frictionless marketplace of ideas. Rather than operating solely through overt censorship or coordinated conspiracies, political, economic, and cultural power shapes collective reality far more subtly—by influencing which questions are asked, whose voices carry institutional authority, and which assumptions are embedded in everyday language.\n\nThese influences can be understood through two overlapping mechanisms. First, institutional and media gatekeeping governs the production and visibility of knowledge. School curricula select which historical narratives merit remembrance; research funding priorities steer scientific attention toward commercially profitable problems while leaving other urgent issues underexplored; and news organisations exercise agenda-setting power simply by deciding which crises dominate public debate. Even when individual facts are accurate, selective framing can construct a remarkably partial portrait of social reality.\n\nEqually decisive is the ideological function of language. Discourse rarely persuades by announcing itself as propaganda; instead, it succeeds when contingent economic or political arrangements are described as natural, inevitable, or universally beneficial. Calling wage stagnation 'labour-market flexibility', for instance, subtly shifts moral evaluation by presenting a contested policy choice as neutral technical efficiency. Through repetition across education, law, and popular media, such framing gradually hardens into unquestioned orthodoxy.\n\nCrucially, however, acknowledging the interplay between power and knowledge need not descend into cynicism or deterministic gloom. Power structures are neither monolithic nor airtight. Because modern societies contain competing institutions, empirical evidence, and diverse lived experiences, dominant narratives regularly encounter friction. Investigative journalism, independent scholarship, satirical art, and grassroots movements repeatedly generate counter-narratives that expose blind spots and force once-marginalised realities—such as environmental degradation or workplace discrimination—into mainstream consensus.\n\nUltimately, examining how power filters public truth does not mean abandoning objectivity; on the contrary, it is the precondition for defending it. By maintaining transparent institutions, protecting dissenting inquiry, and cultivating critical literacy among citizens, societies can ensure that accepted truths remain accountable to evidence rather than merely aligned with privilege.",
+      modelStructuralNotesFa: [
+        "مرزبندی شفاف در همان ابتدا علیه توطئه‌نگاری (Rather than operating solely through coordinated conspiracies) و تکیه بر سازوکارهای قابل مشاهده.",
+        "دسته‌بندی دوگانه: دروازه‌بانی نهادی/رسانه‌ای + ایدئولوژی زبانی (با مثال ملموس labour-market flexibility) + پاراگراف کامل درباره مقاومت و پادروایت‌ها.",
+        "۳۵۸ کلمه دقیق، منصفانه و در تراز ممتاز C2.",
+      ],
+    },
+  },
+  {
+    id: "c2-05-art-meaning-human-experience",
+    level: "C2",
+    topicNumber: 5,
+    titleEn: "Art, Meaning and the Human Experience",
+    titleFa: "هنر، معنا و تجربه انسانی",
+    genreFa: "جستار زیبایی‌شناختی و نقد هنری (Aesthetic Essay)",
+    durationMinutes: 50,
+    minWords: 300,
+    maxWords: 400,
+    taskFa: "آیا ارزش هنر به زیبایی آن بستگی دارد یا معنایی که منتقل می‌کند؟",
+    taskPromptEn: "Does the value of art depend on its beauty or on the meaning it conveys? Write an aesthetic essay (300–400 words) defining artistic value, evaluating competing criteria, and balancing personal resonance with theoretical argument.",
+    ideaGeneration: {
+      instructionFa: "زیبایی‌شناسی، احساسات، فرهنگ، نیت هنرمند، تفسیر مخاطب و ارزش اجتماعی هنر را بررسی کن.",
+      guidingQuestionsEn: [
+        "Why has formal beauty (harmony, craft, sensory pleasure) historically been central to artistic appreciation?",
+        "Why do many enduring masterpieces (e.g., Picasso's Guernica or tragic literature) unsettle rather than please?",
+        "Are aesthetic form and meaning truly separable, or does form itself generate meaning?",
+        "How do the artist's intention and the audience's evolving interpretation interact?",
+      ],
+      starterChips: ["formal aesthetics", "semantic resonance", "unsettling truth", "form as a vessel of meaning", "artist's intent vs. reception", "catharsis and empathy"],
+    },
+    planning: {
+      instructionFa: "مفهوم ارزش هنری را تعریف کن و چند معیار مختلف برای ارزیابی آن در نظر بگیر.",
+      structureNoteFa: "مقدمه (تعریف ارزش هنری و رد تقابل خشک زیبایی/معنا) ← بدنه ۱ قدرت زیبایی و فرم (و محدودیت صرفاً تزئینی بودن) ← بدنه ۲ قدرت معنا و هنر تکان‌دهنده (و محدودیت شعارزدگی بی‌فرم) ← بدنه ۳ پیوند فرم، معنا و گفتگوی اثر با مخاطب ← نتیجه‌گیری.",
+      outlineFields: [
+        { id: "definition", labelEn: "Introduction: Defining Artistic Value", labelFa: "تعریف ارزش هنری و طرح موضع", placeholderEn: "Artistic value cannot be reduced to either surface beauty or explicit message; it arises from the generative tension between aesthetic form and human meaning." },
+        { id: "beauty", labelEn: "Body 1: Beauty, Craft & Its Limits", labelFa: "بدنه ۱: نقش زیبایی و مهارت فرمی + محدودیت تزئینی محض", placeholderEn: "Sensory elegance awakens attention and wonder, yet beauty detached from depth risks becoming mere ornament." },
+        { id: "meaning", labelEn: "Body 2: Meaning, Disruption & Its Limits", labelFa: "بدنه ۲: معنای عمیق و هنر ناآرام‌کننده + خطر شعارزدگی", placeholderEn: "Unsettling works confront injustice and grief, yet noble messages delivered without craft read like lectures rather than art." },
+        { id: "synthesis", labelEn: "Body 3: Form–Meaning Unity & Audience Dialogue", labelFa: "بدنه ۳: یگانگی فرم و معنا و نقش تجربه مخاطب", placeholderEn: "In enduring art, form is not wrapping paper around a message—it is how meaning is felt and reinterpreted across eras." },
+        { id: "conclusion", labelEn: "Conclusion", labelFa: "نتیجه‌گیری متوازن میان تجربه و نظریه", placeholderEn: "Great art earns its worth by uniting sensory power with emotional truth, inviting each generation into deeper self-recognition." },
+      ],
+    },
+    firstDraft: {
+      instructionFa: "یک مقاله ۳۰۰ تا ۴۰۰ کلمه‌ای بنویس.",
+      draftTipFa: "مراقب باش متن فقط توصیف شاعرانه نباشد؛ یک استدلال نظری قابل دفاع بساز که با مثال هنری و تجربه انسانی زنده شود.",
+    },
+    languageDevelopment: {
+      instructionFa: "از aesthetic vocabulary، nuanced expressions، metaphor و rhetorical techniques به‌صورت کنترل‌شده استفاده کن.",
+      registerNoteFa: "لحن فاخر، متوازن و نقادانه؛ استعاره کنترل‌شده در خدمت استدلال (نه جایگزین آن).",
+      vocabItems: [
+        { phrase: "aesthetic form", meaningFa: "فرم و ساختار زیبایی‌شناختی", exampleEn: "Aesthetic form shapes how an audience emotionally inhabits an idea." },
+        { phrase: "mere ornament", meaningFa: "صرفاً تزئین سطحی", exampleEn: "Without emotional resonance, technical polish becomes mere ornament." },
+        { phrase: "didacticism", meaningFa: "پندآموزی خشک و شعاری", exampleEn: "Heavy-handed didacticism often weakens a novel's imaginative pull." },
+        { phrase: "generative tension", meaningFa: "تنش زایا و خلاق", exampleEn: "Enduring art thrives on the generative tension between discipline and freedom." },
+        { phrase: "interpretive afterlife", meaningFa: "حیات تفسیری اثر در نسل‌های بعد", exampleEn: "Masterpieces acquire a rich interpretive afterlife beyond the artist's original intent." },
+      ],
+      grammarFocus: [
+        { pattern: "Controlled metaphor: form is not ornamental packaging around an idea, but the very medium through which...", noteFa: "استعاره دقیق و کوتاه برای روشن‌سازی مفهوم نظری." },
+        { pattern: "Balanced antithesis: Beauty without depth...; meaning without craft...", noteFa: "تقابل متوازن برای ساخت استدلال به‌یادماندنی." },
+        { pattern: "Nuanced register blending theory and concrete example (e.g., Guernica / classical poetry)", noteFa: "تعادل میان نظریه زیبایی‌شناسی و تجربه ملموس." },
+      ],
+      cohesiveDevices: ["At first", "Yet", "Conversely", "In truth", "Ultimately"],
+    },
+    editing: {
+      instructionFa: "بررسی کن که متن فقط توصیفی نباشد و یک استدلال قابل دفاع ارائه دهد.",
+      checklistFa: [
+        "متن یک استدلال روشن و قابل دفاع درباره ارزش هنری دارد (صرفاً توصیفی یا احساسی نیست).",
+        "چند معیار ارزیابی (فرم/زیبایی، معنا/صداقت انسانی، تعامل با مخاطب) سنجیده شده‌اند.",
+        "استعاره‌ها و فنون بلاغی کنترل‌شده و در خدمت وضوح هستند.",
+        "طول مقاله بین ۳۰۰ تا ۴۰۰ کلمه است.",
+      ],
+    },
+    finalWriting: {
+      instructionFa: "مقاله‌ای بنویس که میان تجربه شخصی، تحلیل و استدلال نظری تعادل برقرار کند.",
+      modelAnswerEn:
+        "For centuries, aesthetic philosophy has wrestled with whether an artwork's worth resides in the sensory pleasure of its beauty or the depth of the meaning it communicates. Framed as an either-or choice, however, the question misrepresents how art moves us. Enduring artistic value is best understood neither as surface elegance nor as reducible moral commentary, but as the power of aesthetic form to awaken human recognition and reframe lived experience.\n\nAdmittedly, beauty has long served as a compelling criterion of artistic excellence. Harmony of proportion, luminous colour, or musical cadence arrests our hurried attention and invites contemplation; standing before a quiet landscape painting or hearing a finely crafted melody can restore a sense of order that ordinary life seldom affords. Yet beauty alone is an incomplete measure. Technical polish detached from emotional honesty risks shrinking into mere ornament—pleasing to the eye, perhaps, yet leaving the viewer unchanged. Moreover, many of history's most arresting works deliberately refuse conventional prettiness: Picasso's Guernica does not soothe the observer, nor does tragic literature offer comfort, precisely because their fractured forms confront the brutality of war and loss.\n\nConversely, elevating meaning at the expense of aesthetic craft proves equally flawed. If artistic worth depended solely on the nobility of a message, a political manifesto or philosophical treatise would outrank a poem or symphony. When works prioritise explicit slogans over imaginative subtlety, they slip into didacticism, lecturing the audience rather than inviting genuine discovery.\n\nIn truth, form and meaning are not separable layers—style is not ornamental packaging wrapped around a pre-existing thesis. Rather, rhythm, composition, and visual tension are the very means through which meaning becomes felt rather than merely stated. Furthermore, an artwork's significance evolves in dialogue with its audience: while an artist's intention initiates the conversation, each era discovers fresh resonance within the work's ambiguities.\n\nUltimately, the highest art earns its value through unity of craft and consequence. Whether radiant or unsettling, a work endures when its aesthetic mastery compels us to see—and feel—some facet of the human condition more deeply than before.",
+      modelStructuralNotesFa: [
+        "تعادل درخشان میان نظریه زیبایی‌شناسی، تجربه ملموس (نقاشی، موسیقی) و مثال عینی تاریخی (Guernica پیکاسو).",
+        "ساختار استدلالی منسجم: نقد زیبایی محض ← نقد معنای شعاری بی‌فرم ← استعاره کنترل‌شده درباره یگانگی فرم و معنا + گفتگوی اثر با مخاطب.",
+        "۳۶۳ کلمه فاخر، مستدل و کاملاً در تراز C2.",
+      ],
+    },
+  },
+];

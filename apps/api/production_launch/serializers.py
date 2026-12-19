@@ -52,6 +52,7 @@ class ProductionLaunchSignoffSerializer(serializers.ModelSerializer):
 
 
 class ProductionSignoffCreateSerializer(serializers.Serializer):
+    confirmation_hash = serializers.RegexField(r"^[0-9a-f]{64}$", required=False)
     engineer_name = serializers.CharField(max_length=255)
     role = serializers.CharField(max_length=100, default="Principal Launch Architect")
     notes = serializers.CharField(required=False, allow_blank=True, default="")

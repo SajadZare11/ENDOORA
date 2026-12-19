@@ -38,6 +38,19 @@ for (const route of [...publicRoutes, ...infrastructureRoutes, ...ctaRoutes]) {
   const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
 
   if (!title || !description || !canonical) failures.push(`${route}: missing title, description, or canonical metadata`);
+  if (canonical) {
+    const fa = route === "/en" ? "/" : route.replace(/^\/en\//, "/");
+    const en = fa === "/" ? "/en" : "/en" + fa;
+    for (const [label, href, expected] of [
+      ["canonical", canonical, route],
+      ["fa-IR", html.match(/<link rel="alternate" hreflang="fa-IR" href="([^"]+)"/i)?.[1], fa],
+      ["en", html.match(/<link rel="alternate" hreflang="en" href="([^"]+)"/i)?.[1], en],
+    ]) {
+      if (!href || !URL.canParse(href) || new URL(href).pathname !== expected) {
+        failures.push(`${route}: expected ${label} path ${expected}, got ${href}`);
+      }
+    }
+  }
   if (title) {
     if (titles.has(title)) failures.push(`${route}: title duplicates ${titles.get(title)} (${title})`);
     else titles.set(title, route);
@@ -53,9 +66,11 @@ if (unknown.status !== 404) failures.push(`/this-route-must-not-exist-day06: exp
 
 const faHome = await (await fetch(`${baseUrl}/`)).text();
 const enHome = await (await fetch(`${baseUrl}/en`)).text();
+// AccountActions renders guest registration only after the session check.
+// check-candidate-roles.py verifies both localized registration links in Chromium.
 for (const [route, html, expected] of [
-  ["/", faHome, ['href="/placement"', 'href="/auth/register"', 'application/ld+json']],
-  ["/en", enHome, ['href="/en/placement"', 'href="/auth/register?locale=en"', 'application/ld+json']],
+  ["/", faHome, ['href="/placement"', 'application/ld+json']],
+  ["/en", enHome, ['href="/en/placement"', 'application/ld+json']],
 ]) {
   for (const marker of expected) if (!html.includes(marker)) failures.push(`${route}: missing ${marker}`);
 }

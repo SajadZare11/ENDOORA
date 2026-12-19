@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from django.contrib.auth import get_user_model
+from django.core.management.base import CommandError
 from django.core.management import call_command
 from django.test import TestCase
 from rest_framework import status
@@ -39,7 +40,8 @@ class ProductionLaunchBackendTests(TestCase):
         self.assertEqual(result["total_flows"], 7)
         self.assertEqual(result["passed_flows"], 7)
         self.assertEqual(len(result["flows"]), 7)
-        self.assertGreater(result["duration_ms"], 0)
+        self.assertGreaterEqual(result["duration_ms"], 0)
+        self.assertEqual(result["kind"], "service_diagnostics")
 
         log = GoldenFlowVerificationLog.objects.get(id=result["run_id"])
         self.assertEqual(log.operator, self.admin)
@@ -61,7 +63,8 @@ class ProductionLaunchBackendTests(TestCase):
         self.assertEqual(found_ids, expected_ids)
         for flow in result["flows"]:
             self.assertEqual(flow["status"], "PASS")
-            self.assertGreaterEqual(len(flow["steps"]), 4)
+            self.assertTrue(flow["steps"])
+            self.assertTrue(all(step["status"] == "PASS" for step in flow["steps"]))
             self.assertTrue(len(flow["evidence"]) > 0)
 
     def test_launch_gate_checklist_evaluator(self):
@@ -73,10 +76,12 @@ class ProductionLaunchBackendTests(TestCase):
         self.assertEqual(scorecard["passed_count"], 10)
         self.assertEqual(len(scorecard["checks"]), 10)
 
-    def test_launch_gate_checklist_has_release_hash(self):
+    def test_diagnostics_alone_cannot_issue_release_hash(self):
         scorecard = LaunchGateChecklistEvaluator.evaluate_readiness()
         self.assertIn("confirmation_hash", scorecard)
-        self.assertEqual(len(scorecard["confirmation_hash"]), 64)
+        self.assertEqual(scorecard["confirmation_hash"], "")
+        self.assertFalse(scorecard["release_eligible"])
+        self.assertFalse(GoldenFlowVerificationLog.objects.exists())
 
     def test_checklist_categories_covered(self):
         scorecard = LaunchGateChecklistEvaluator.evaluate_readiness()
@@ -91,7 +96,7 @@ class ProductionLaunchBackendTests(TestCase):
             "Analytics & Telemetry",
             "PWA & Resilience",
             "Incident Response",
-            "End-to-End Golden Flows",
+            "Service prerequisites",
         }
         self.assertEqual(categories, expected)
 
@@ -131,22 +136,11 @@ class ProductionLaunchBackendTests(TestCase):
         self.assertEqual(resp.data["total_flows"], 7)
         self.assertEqual(resp.data["score"], 100)
 
-    def test_production_signoff_api_post_and_get(self):
+    def test_signoff_denied_without_candidate_evidence(self):
         self.client.force_authenticate(user=self.admin)
-        payload = {
-            "engineer_name": "Sajad Zare",
-            "role": "Principal Lead Architect",
-            "notes": "All 60 roadmap milestones completed and verified.",
-        }
-        post_resp = self.client.post("/api/launch/signoff/", payload, format="json")
-        self.assertEqual(post_resp.status_code, status.HTTP_201_CREATED)
-        self.assertEqual(post_resp.data["engineer_name"], "Sajad Zare")
-        self.assertEqual(post_resp.data["status"], "CONDITIONAL")
-        self.assertEqual(len(post_resp.data["confirmation_hash"]), 64)
-
-        get_resp = self.client.get("/api/launch/signoff/")
-        self.assertEqual(get_resp.status_code, status.HTTP_200_OK)
-        self.assertEqual(get_resp.data["engineer_name"], "Sajad Zare")
+        response = self.client.post("/api/launch/signoff/", {"engineer_name": "Reviewer"}, format="json")
+        self.assertEqual(response.status_code, 409)
+        self.assertFalse(ProductionLaunchSignoff.objects.exists())
 
     def test_production_signoff_api_validation_error(self):
         self.client.force_authenticate(user=self.admin)
@@ -166,7 +160,9 @@ class ProductionLaunchBackendTests(TestCase):
         self.assertTrue(GoldenFlowVerificationLog.objects.exists())
 
     def test_command_verify_production_launch_readiness(self):
-        call_command("verify_production_launch_readiness")
+        with self.assertRaises(CommandError):
+            call_command("verify_production_launch_readiness")
+        call_command("verify_production_launch_readiness", "--diagnostics-only")
         scorecard = LaunchGateChecklistEvaluator.evaluate_readiness()
         self.assertEqual(scorecard["score"], 100)
 
@@ -212,17 +208,11 @@ class LaunchGateReadinessVerificationTests(TestCase):
             self.assertEqual(check_04["status"], "FAIL")
             self.assertEqual(scorecard["status"], "ACTION_REQUIRED")
 
-    def test_failed_golden_flow_fails_check_10(self):
-        # Create a failing rehearsal log
-        GoldenFlowVerificationLog.objects.create(
-            status=GoldenFlowStatus.FAIL,
-            score=45,
-            total_flows=7,
-            passed_flows=3,
-            duration_ms=120,
-        )
-        scorecard = LaunchGateChecklistEvaluator.evaluate_readiness()
-        check_10 = next(c for c in scorecard["checks"] if c["id"] == "check_10_golden_flows")
-        self.assertEqual(check_10["status"], "FAIL")
+    def test_failed_current_diagnostic_fails_check_10_despite_old_pass(self):
+        from unittest.mock import patch
+        GoldenFlowVerificationRunner.run_rehearsal()
+        with patch("production_launch.services.launch_gate_checklist.inspect_services",
+                   return_value=[{"status": "FAIL", "steps": []}]):
+            scorecard = LaunchGateChecklistEvaluator.evaluate_readiness()
+        self.assertEqual(scorecard["checks"][-1]["status"], "FAIL")
         self.assertEqual(scorecard["status"], "ACTION_REQUIRED")
-

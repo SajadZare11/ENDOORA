@@ -57,6 +57,7 @@ class FAQItem(models.Model):
 
 class TicketCategory(models.TextChoices):
     PAYMENTS = "payments", _("پرداخت و امور مالی")
+    DRAFTS = "drafts", _("پیش‌نویس گمشده")
     ACCOUNT = "account", _("حساب کاربری")
     SECURITY = "security", _("امنیت و دسترسی")
     COURSES = "courses", _("دوره‌ها و محتوای آموزشی")
@@ -91,6 +92,15 @@ class SupportTicket(models.Model):
     assigned_to = models.ForeignKey(
         settings.AUTH_USER_MODEL, null=True, blank=True, editable=False,
         on_delete=models.SET_NULL, related_name="assigned_support_tickets",
+    )
+    payment = models.ForeignKey(
+        "marketplace.PaymentTransaction", null=True, blank=True, editable=False, on_delete=models.SET_NULL,
+    )
+    offline_draft = models.ForeignKey(
+        "offline_sync.OfflineDraft", null=True, blank=True, editable=False, on_delete=models.SET_NULL,
+    )
+    writing_draft = models.ForeignKey(
+        "writing_mentor.WritingDraft", null=True, blank=True, editable=False, on_delete=models.SET_NULL,
     )
     category = models.CharField(
         max_length=32,
@@ -135,6 +145,17 @@ class SupportTicket(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=(
+                    models.Q(payment__isnull=True, offline_draft__isnull=True, writing_draft__isnull=True)
+                    | models.Q(category="payments", offline_draft__isnull=True, writing_draft__isnull=True)
+                    | (models.Q(category="drafts", payment__isnull=True)
+                       & (models.Q(offline_draft__isnull=True) | models.Q(writing_draft__isnull=True)))
+                ),
+                name="ticket_single_matching_record",
+            ),
+        ]
         verbose_name = _("تیکت پشتیبانی")
         verbose_name_plural = _("تیکت‌های پشتیبانی")
         ordering = ["-updated_at"]

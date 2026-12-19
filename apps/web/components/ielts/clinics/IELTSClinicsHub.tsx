@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useState, useMemo } from "react";
 import { useBrowserReady } from "../useBrowserReady";
@@ -48,7 +48,7 @@ function ClinicList() {
           📑 بانک آزمون‌های ماک
         </Link>
         <Link href="/ielts/clinics" className={`${styles.navTab} ${styles.navTabActive}`}>
-          🎯 کلینیک‌های استراتژی و تله‌زدایی
+          🎯 ترفندها و اشتباهات رایج
         </Link>
         <Link href="/ielts/writing" className={styles.navTab}>
           ✍️ شبیه‌ساز رایتینگ

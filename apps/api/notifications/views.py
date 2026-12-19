@@ -7,7 +7,7 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from admin_dashboard.permissions import IsAdministratorOrStaff
+from admin_dashboard.permissions import IsOperationsAdmin
 from .models import Notification, NotificationPreference
 from .services.dispatcher import NotificationDispatcher
 
@@ -140,7 +140,7 @@ class NotificationPreferencesView(APIView):
 
 
 class AdminNotificationBroadcastView(APIView):
-    permission_classes = [IsAdministratorOrStaff]
+    permission_classes = [IsOperationsAdmin]
 
     def post(self, request: Request) -> Response:
         title = request.data.get("title", "").strip()
@@ -167,7 +167,7 @@ class AdminNotificationBroadcastView(APIView):
 
 
 class AdminNotificationTelemetryView(APIView):
-    permission_classes = [IsAdministratorOrStaff]
+    permission_classes = [IsOperationsAdmin]
 
     def get(self, request: Request) -> Response:
         telemetry = NotificationDispatcher.get_notifications_telemetry()

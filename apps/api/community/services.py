@@ -5,7 +5,7 @@ from typing import Optional, List, Dict, Any
 from django.conf import settings
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
-from django.db.models import Q, F
+from django.db.models import Q, F, Count, Exists, OuterRef, Prefetch, Subquery
 from django.utils import timezone
 
 from .models import (
@@ -23,6 +23,36 @@ logger = logging.getLogger(__name__)
 
 class CommunityService:
     @staticmethod
+    def hidden_authors(user):
+        if not user or not user.is_authenticated:
+            return set()
+        hidden = UserBlock.objects.filter(blocker=user).values_list("blocked_user_id", flat=True)
+        reverse = UserBlock.objects.filter(blocked_user=user, is_mute_only=False).values_list("blocker_id", flat=True)
+        return set(hidden) | set(reverse)
+
+    @staticmethod
+    def visible_comments(post, user=None, *, hidden=None):
+        if hidden is None:
+            hidden = CommunityService.hidden_authors(user)
+        comments = PostComment.objects.filter(status=PostStatus.PUBLISHED).exclude(author_id__in=hidden)
+        if post is not None:
+            comments = comments.filter(post=post)
+        # A reply must not expose the context of a hidden parent.
+        return comments.filter(Q(parent__isnull=True) | Q(parent__in=comments.filter(parent__isnull=True)))
+
+    @staticmethod
+    def with_feed_details(posts, user):
+        # Batch visible previews and counts rather than issuing queries for each post.
+        comments = CommunityService.visible_comments(None, user)
+        totals = comments.filter(post_id=OuterRef('pk')).order_by().values('post_id').annotate(n=Count('pk'))
+        posts = posts.annotate(visible_count=Subquery(totals.values('n'))).prefetch_related(
+            Prefetch('comments', queryset=comments.order_by('created_at', 'pk')[:5], to_attr='preview_comments')
+        )
+        if user.is_authenticated:
+            posts = posts.annotate(reacted=Exists(PostReaction.objects.filter(post_id=OuterRef('pk'), user=user)))
+        return posts
+
+    @staticmethod
     def are_comments_enabled() -> bool:
         return getattr(settings, 'COMMUNITY_COMMENTS_ENABLED', True)
 
@@ -38,32 +68,18 @@ class CommunityService:
         """
         Lists community posts.
         Automatically excludes posts from blocked users if user is authenticated.
-        Excludes removed or draft posts unless user is staff.
+        The public feed never doubles as a staff review queue.
         """
-        qs = CommunityPost.objects.select_related('author', 'featured_by').all()
-
-        # Visibility filter
-        if user and user.is_authenticated and user.is_staff:
-            # Staff can see all except hard removed if requested
-            qs = qs.exclude(status=PostStatus.REMOVED)
-        elif user and user.is_authenticated:
-            qs = qs.filter(
-                Q(status=PostStatus.PUBLISHED) | Q(author=user)
-            )
-        else:
-            qs = qs.filter(status=PostStatus.PUBLISHED)
-
-        # Block filter: hide posts written by blocked users or users who blocked this user
+        allowed = Q(audience=PostAudience.ALL)
         if user and user.is_authenticated:
-            blocked_user_ids = set(
-                UserBlock.objects.filter(blocker=user).values_list('blocked_user_id', flat=True)
-            )
-            blocked_by_ids = set(
-                UserBlock.objects.filter(blocked_user=user, is_mute_only=False).values_list('blocker_id', flat=True)
-            )
-            all_hidden_ids = blocked_user_ids | blocked_by_ids
-            if all_hidden_ids:
-                qs = qs.exclude(author_id__in=all_hidden_ids)
+            allowed |= Q(author=user)
+            if user.role == 'teacher':
+                allowed |= Q(audience=PostAudience.TEACHERS)
+            elif user.role == 'learner':
+                allowed |= Q(audience=PostAudience.LEARNERS)
+        qs = CommunityPost.objects.filter(allowed, status=PostStatus.PUBLISHED).exclude(
+            author_id__in=CommunityService.hidden_authors(user)
+        )
 
         if post_type and post_type != 'all':
             qs = qs.filter(post_type=post_type)
@@ -93,25 +109,9 @@ class CommunityService:
     def get_post_detail(post_id: str, user: Optional[Any] = None) -> CommunityPost:
         """Retrieve post detail with blocking and status permissions check."""
         try:
-            post = CommunityPost.objects.select_related('author', 'featured_by').get(id=post_id)
+            post = CommunityService.list_posts(user=user).get(id=post_id)
         except CommunityPost.DoesNotExist:
             raise ValidationError({'post_id': 'پست مورد نظر یافت نشد.'})
-
-        # Check blocking
-        if user and user.is_authenticated:
-            is_blocked = UserBlock.objects.filter(
-                Q(blocker=user, blocked_user=post.author) |
-                Q(blocker=post.author, blocked_user=user, is_mute_only=False)
-            ).exists()
-            if is_blocked:
-                raise PermissionDenied('به دلیل مسدودیت کاربر، امکان مشاهده این محتوا وجود ندارد.')
-
-        # Check status
-        if post.status != PostStatus.PUBLISHED:
-            is_author = user and user.is_authenticated and post.author_id == user.id
-            is_staff = user and user.is_authenticated and user.is_staff
-            if not is_author and not is_staff:
-                raise PermissionDenied('این پست در دسترس عموم نیست.')
 
         # Increment view count
         CommunityPost.objects.filter(id=post.id).update(view_count=F('view_count') + 1)
@@ -127,12 +127,7 @@ class CommunityService:
         author_name = user.get_full_name() or 'کاربر ایندورا'
         author_role = getattr(user, 'role', 'learner')
 
-        # Check verified teacher status
-        is_verified_teacher = False
-        if hasattr(user, 'teacher_profile'):
-            is_verified_teacher = getattr(user.teacher_profile, 'is_verified', False)
-        elif author_role == 'teacher' or user.is_staff:
-            is_verified_teacher = True
+        is_verified_teacher = author_role == 'teacher' and user.is_teacher_verified
 
         post = CommunityPost(
             author=user,
@@ -181,6 +176,7 @@ class CommunityService:
         }
 
     @staticmethod
+    @transaction.atomic
     def add_comment(post_id: str, user: Any, content: str, parent_id: Optional[str] = None) -> PostComment:
         """Adds a comment to a post, respecting the comments feature flag and PII scanner."""
         if not CommunityService.are_comments_enabled():
@@ -189,12 +185,16 @@ class CommunityService:
         if not user or not user.is_authenticated:
             raise PermissionDenied('برای ثبت نظر باید وارد حساب شوید.')
 
-        post = CommunityPost.objects.get(id=post_id)
-        parent = None
-        if parent_id:
-            parent = PostComment.objects.get(id=parent_id, post=post)
-
-        author_name = user.get_full_name() or getattr(user, 'username', 'زبان‌آموز')
+        try:
+            post = CommunityService.list_posts(user=user).select_for_update().get(id=post_id)
+            parent = None
+            if parent_id:
+                parent = CommunityService.visible_comments(post, user).get(id=parent_id, parent__isnull=True)
+        except (CommunityPost.DoesNotExist, PostComment.DoesNotExist):
+            raise ValidationError({'post_id': 'نوشته یا دیدگاه در دسترس نیست.'})
+        if not isinstance(content, str) or not content.strip() or len(content) > 5000:
+            raise ValidationError({'content': 'متن دیدگاه باید بین ۱ تا ۵۰۰۰ نویسه باشد.'})
+        author_name = user.get_full_name() or 'کاربر ایندورا'
 
         comment = PostComment(
             post=post,
@@ -219,13 +219,17 @@ class CommunityService:
         Requires staff / editorial permissions.
         Prevents automatic algorithm/popularity manipulation.
         """
-        if not editor_user or not editor_user.is_authenticated or not editor_user.is_staff:
+        if not (editor_user and editor_user.is_authenticated and editor_user.is_staff and
+                (editor_user.is_superuser or editor_user.role in ('administrator', 'editor'))):
             raise PermissionDenied('تنها تیم تحریریه و مدیران سامانه مجاز به انتخاب پست برگزیده ماه هستند.')
 
         if not editorial_note or not editorial_note.strip():
             raise ValidationError({'editorial_note': 'توضیحات و دلایل تحریریه برای انتخاب پست برگزیده الزامی است.'})
 
-        post = CommunityPost.objects.get(id=post_id)
+        try:
+            post = CommunityService.list_posts(user=editor_user).get(id=post_id)
+        except CommunityPost.DoesNotExist:
+            raise ValidationError({'post_id': 'نوشته در دسترس نیست.'})
         post.is_monthly_featured = True
         post.featured_at = timezone.now()
         post.featured_by = editor_user

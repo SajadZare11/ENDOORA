@@ -5,6 +5,7 @@ import { EndooraApiError } from "@/lib/endoora-api";
 import { Button } from "@endoora/ui";
 
 import React, { useState, useEffect } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import styles from "./ielts-writing.module.css";
 import {
@@ -30,12 +31,17 @@ function IELTSWritingRoom() {
 function IELTSWritingRoomContent({ searchParams }: { searchParams: URLSearchParams }) {
   const draftIdParam = searchParams.get("draftId");
   const examIdParam = searchParams.get("examId") || searchParams.get("testId");
+  const queryString = searchParams.toString();
+  const returnPath = queryString ? `/ielts/writing?${queryString}` : "/ielts/writing";
+  const loginHref = `/auth/login?next=${encodeURIComponent(returnPath)}`;
 
   const [prompts, setPrompts] = useState<IELTSWritingPrompt[]>([]);
   const [activeTask, setActiveTask] = useState<1 | 2>(1);
   const [loading, setLoading] = useState(true);
   const [initialKey, setInitialKey] = useState<string | null>(null);
   const [loadError, setLoadError] = useState(false);
+  const [isGuest, setIsGuest] = useState(false);
+  const [authRequiredError, setAuthRequiredError] = useState(false);
   const [diagramFailed, setDiagramFailed] = useState(false);
 
   // Draft text and telemetry
@@ -60,10 +66,25 @@ function IELTSWritingRoomContent({ searchParams }: { searchParams: URLSearchPara
         const second = available.find((p) => p.task_type === "writing_task2_essay" && p.test_id === first?.test_id);
         if (!first || !second) throw new Error("Incomplete writing prompts");
         setPrompts([first, second]);
+        let guestMode = false;
         const draft = await fetchWritingDraft(draftIdParam || undefined).catch((err) => {
-          if (!draftIdParam && err instanceof EndooraApiError && err.status === 404) return null;
+          if (err instanceof EndooraApiError) {
+            if (!draftIdParam && err.status === 404) return null;
+            if (err.status === 401 || err.status === 403) {
+              if (!draftIdParam) {
+                guestMode = true;
+                return null;
+              }
+              setAuthRequiredError(true);
+              throw err;
+            }
+          }
           throw err;
         });
+        if (guestMode) {
+          setIsGuest(true);
+          return;
+        }
         if (draftIdParam && draft?.status !== "draft") throw new Error("Draft unavailable");
         const matches = draft && draft.task1_prompt_text.trim() === first.content_text.trim()
           && draft.task2_prompt_text.trim() === second.content_text.trim();
@@ -148,12 +169,33 @@ function IELTSWritingRoomContent({ searchParams }: { searchParams: URLSearchPara
   if (loadError || loading) {
     return (
       <PublicShell locale="fa" currentPath="/ielts/writing">
-        {loadError ? (
-          <div role="alert" lang="fa" dir="rtl">
-            <p>بارگذاری پیش‌نویس ممکن نشد. ورود به حساب و نشانی صفحه را بررسی کنید.</p>
-            <Button type="button" onClick={() => window.location.reload()}>تلاش دوباره</Button>
-          </div>
-        ) : <p role="status">در حال بارگذاری تمرین…</p>}
+        <div className={styles.statusWrapper} lang="fa" dir="rtl">
+          {loadError ? (
+            <div role="alert" className={styles.statusCard}>
+              <p className={styles.statusMessage}>
+                {authRequiredError
+                  ? "برای مشاهده و ادامه این پیش‌نویس، ابتدا وارد حساب کاربری خود شوید."
+                  : "بارگذاری پیش‌نویس ممکن نشد. ورود به حساب و نشانی صفحه را بررسی کنید."}
+              </p>
+              <div className={styles.statusActions}>
+                <Link href={loginHref} className={styles.loginLinkBtn}>
+                  ورود به حساب کاربری
+                </Link>
+                {authRequiredError ? (
+                  <Link href="/ielts/writing" className={styles.secondaryLinkBtn}>
+                    شروع تمرین جدید بدون ورود
+                  </Link>
+                ) : (
+                  <Button type="button" variant="secondary" onClick={() => window.location.reload()}>
+                    تلاش دوباره
+                  </Button>
+                )}
+              </div>
+            </div>
+          ) : (
+            <p role="status" className={styles.statusCard}>در حال بارگذاری تمرین…</p>
+          )}
+        </div>
       </PublicShell>
     );
   }
@@ -207,23 +249,40 @@ function IELTSWritingRoomContent({ searchParams }: { searchParams: URLSearchPara
               {contrastTheme === "standard" ? "🌙 پوسته تیره" : "☀️ پوسته روشن"}
             </Button>
 
-            <Button
-              type="button"
-              variant="primary"
-              size="sm"
-              className={styles.submitBtn}
-              onClick={draftSave.retry}
-              loading={draftSave.state === "saving"}
-              disabled={!draftSave.canSave}
-            >
-              ذخیره پیش‌نویس
-            </Button>
+            {isGuest ? (
+              <Link href={loginHref} className={styles.loginLinkBtn}>
+                ورود برای ذخیره پیش‌نویس
+              </Link>
+            ) : (
+              <Button
+                type="button"
+                variant="primary"
+                size="sm"
+                className={styles.submitBtn}
+                onClick={draftSave.retry}
+                loading={draftSave.state === "saving"}
+                disabled={!draftSave.canSave}
+              >
+                ذخیره پیش‌نویس
+              </Button>
+            )}
           </div>
         </div>
       </div>
 
       {/* 78rem Aligned Exam Body */}
       <div className={styles.examBody}>
+        {isGuest && (
+          <aside className={styles.guestBanner} role="note" lang="fa" dir="rtl">
+            <span>
+              در حالت مهمان هستید؛ می‌توانید تمرین را انجام دهید اما برای ذخیره خودکار پیش‌نویس باید وارد حساب کاربری شوید.
+            </span>
+            <Link href={loginHref} className={styles.guestLoginLink}>
+              ورود به حساب کاربری
+            </Link>
+          </aside>
+        )}
+
         {/* Mandatory Disclaimer */}
         <aside className={styles.disclaimerBar} role="note">
           <span className={styles.disclaimerBadge}>سلب مسئولیت</span>
@@ -316,14 +375,25 @@ function IELTSWritingRoomContent({ searchParams }: { searchParams: URLSearchPara
 
               <div className={styles.autosaveBadge}>
                 <span className={styles.autosaveDot} />
-                <span role="status" lang="fa">
-                  {draftSave.state === "pending" && "تغییرات هنوز ذخیره نشده‌اند."}
-                  {draftSave.state === "saving" && "در حال ذخیره…"}
-                  {draftSave.state === "saved" && "متن پاسخ در حساب شما ذخیره شد."}
-                  {draftSave.state === "error" && "ذخیره تأیید نشد. صفحه را نبندید."}
-                  {draftSave.state === "idle" && (submissionId ? "پیش‌نویس بازیابی شد." : "در انتظار پاسخ…")}
-                </span>
-                {draftSave.state === "error" && <Button type="button" onClick={draftSave.retry}>تلاش دوباره برای ذخیره</Button>}
+                {isGuest ? (
+                  <span role="status" lang="fa">
+                    حالت مهمان (ذخیره خودکار غیرفعال) ·{" "}
+                    <Link href={loginHref} className={styles.inlineLoginLink}>
+                      ورود به حساب
+                    </Link>
+                  </span>
+                ) : (
+                  <>
+                    <span role="status" lang="fa">
+                      {draftSave.state === "pending" && "تغییرات هنوز ذخیره نشده‌اند."}
+                      {draftSave.state === "saving" && "در حال ذخیره…"}
+                      {draftSave.state === "saved" && "متن پاسخ در حساب شما ذخیره شد."}
+                      {draftSave.state === "error" && "ذخیره تأیید نشد. صفحه را نبندید."}
+                      {draftSave.state === "idle" && (submissionId ? "پیش‌نویس بازیابی شد." : "در انتظار پاسخ…")}
+                    </span>
+                    {draftSave.state === "error" && <Button type="button" onClick={draftSave.retry}>تلاش دوباره برای ذخیره</Button>}
+                  </>
+                )}
               </div>
             </div>
 

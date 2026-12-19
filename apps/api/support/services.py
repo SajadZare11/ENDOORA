@@ -11,6 +11,7 @@ from django.db.models import Q, F
 from django.utils import timezone
 
 from search.normalizer import normalize_text, tokenize
+from support.records import resolve_reference, read_record_status
 from support.models import (
     FAQCategory,
     FAQItem,
@@ -25,6 +26,7 @@ from support.models import (
 # Mandatory escalation categories that MUST NEVER be handled by AI answers
 SENSITIVE_CATEGORIES = {
     TicketCategory.PAYMENTS,
+    TicketCategory.DRAFTS,
     TicketCategory.ACCOUNT,
     TicketCategory.SECURITY,
 }
@@ -70,7 +72,7 @@ class AITriageService:
     def triage_ticket(ticket: SupportTicket) -> SupportTicket:
         """
         AI Support Triage Engine with Mandatory Safety Gates:
-        1. If category is PAYMENTS, ACCOUNT, or SECURITY:
+        1. If category is PAYMENTS, DRAFTS, ACCOUNT, or SECURITY:
            AI is strictly forbidden from drafting responses.
            Ticket is immediately escalated to human staff.
         2. For other categories:
@@ -83,7 +85,7 @@ class AITriageService:
             ticket.status = TicketStatus.ESCALATED
             ticket.escalated_to_human = True
             ticket.escalation_reason = (
-                "Mandatory safety policy: Financial, account, and security issues require human staff review."
+                "Mandatory safety policy: Payment, missing draft, account, and security issues require human staff review."
             )
             ticket.save(update_fields=["status", "escalated_to_human", "escalation_reason", "updated_at"])
 
@@ -91,7 +93,7 @@ class AITriageService:
                 ticket=ticket,
                 sender_type=SenderType.AI_AGENT,
                 body=(
-                    "درخواست شما مربوط به موضوعات حساس (امور مالی/حساب کاربری/امنیت) است "
+                    f"درخواست شما در بخش {ticket.get_category_display()} نیاز به بررسی انسانی دارد "
                     "و جهت حفظ امنیت شما، بلافاصله جهت بررسی به کارشناس پشتیبانی ارجاع گردید."
                 ),
             )
@@ -189,6 +191,34 @@ def visible_tickets(user):
     return tickets.filter(user=user)
 
 
+def assigned_and_open(ticket, operator):
+    return (
+        operator.pk == ticket.assigned_to_id and operator.pk != ticket.user_id
+        and ticket.status not in (TicketStatus.CLOSED, TicketStatus.RESOLVED)
+        and can_handle_tickets(operator)
+    )
+
+
+def can_check_record(ticket, operator):
+    return assigned_and_open(ticket, operator) and bool(
+        ticket.payment_id or ticket.offline_draft_id or ticket.writing_draft_id
+    )
+
+
+@transaction.atomic
+def check_record(ticket_id, operator):
+    ticket = SupportTicket.objects.select_for_update().get(pk=ticket_id)
+    if not assigned_and_open(ticket, operator):
+        raise PermissionError
+    result = read_record_status(ticket)
+    if result:
+        TicketMessage.objects.create(
+            ticket=ticket, sender_type=SenderType.STAFF, sender_user=operator, is_internal=True,
+            body="کارشناس وضعیت مورد انتخابی کاربر را بررسی کرد.",
+        )
+    return result
+
+
 class TicketService:
     @staticmethod
     @transaction.atomic
@@ -198,8 +228,10 @@ class TicketService:
         title: str,
         description: str,
         attachments: Optional[List[Dict[str, Any]]] = None,
+        reference: str = "",
     ) -> SupportTicket:
         ticket = SupportTicket.objects.create(
+            **resolve_reference(user, category, reference),
             user=user,
             category=category,
             title=title.strip(),
@@ -307,3 +339,19 @@ class TicketService:
             ticket.escalated_to_human = True
         ticket.save(update_fields=["status", "escalated_to_human", "updated_at"])
         return msg
+
+
+def support_coverage():
+    from django.conf import settings
+    from django.core.exceptions import ValidationError
+    from django.core.validators import validate_email
+
+    hours = settings.ENDOORA_SUPPORT_HOURS.strip()
+    email = settings.ENDOORA_SUPPORT_ESCALATION_EMAIL.strip()
+    if not hours or not email or len(hours) > 255:
+        return None
+    try:
+        validate_email(email)
+    except ValidationError:
+        return None
+    return {"hours": hours, "email": email}

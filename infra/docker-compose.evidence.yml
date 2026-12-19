@@ -1,0 +1,10 @@
+# Use with docker-compose.prod.yml after the release owner reviews the index.
+services:
+  api:
+    volumes:
+      - type: bind
+        source: ${ENDOORA_EVIDENCE_HOST_DIR:?Supply the reviewed evidence directory}
+        target: /app/release-evidence
+        read_only: true
+        bind:
+          create_host_path: false

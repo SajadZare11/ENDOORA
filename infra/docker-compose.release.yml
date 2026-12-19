@@ -1,0 +1,15 @@
+# Apply last to run the reviewed application images, including the same API code on the worker.
+# Stage both registry digests on the host first. Missing local images must stop the change.
+services:
+  api:
+    build: !reset null
+    image: "${ENDOORA_API_REPOSITORY:?Supply API repository}@${ENDOORA_API_DIGEST:?Supply API digest}"
+    pull_policy: never
+  worker:
+    build: !reset null
+    image: "${ENDOORA_API_REPOSITORY:?Supply API repository}@${ENDOORA_API_DIGEST:?Supply API digest}"
+    pull_policy: never
+  web:
+    build: !reset null
+    image: "${ENDOORA_WEB_REPOSITORY:?Supply web repository}@${ENDOORA_WEB_DIGEST:?Supply web digest}"
+    pull_policy: never

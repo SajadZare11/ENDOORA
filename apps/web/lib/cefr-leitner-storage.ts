@@ -17,14 +17,35 @@ import { scopedLocalStorage } from "./client-storage.ts";
 export { getWordById };
 
 const STORAGE_KEY_PREFIX = "cefr_deck_v2_";
+const CUSTOM_WORDS_KEY_PREFIX = "cefr_custom_words_v1_";
 const ACTIVE_LEVEL_KEY = "cefr_active_level_v2";
 const EVENT_NAME = "endoora:cefr-leitner-updated";
 
-/**
- * Check if running in browser
- */
-function isClient(): boolean {
-  return typeof window !== "undefined";
+export function getCustomWordsForLevel(level: CEFRLevel): Record<string, CEFRWord> {
+  try {
+    const raw = scopedLocalStorage.getItem(`${CUSTOM_WORDS_KEY_PREFIX}${level}`);
+    if (!raw) return {};
+    return JSON.parse(raw) as Record<string, CEFRWord>;
+  } catch {
+    return {};
+  }
+}
+
+export function saveCustomWordForLevel(word: CEFRWord): void {
+  try {
+    const existing = getCustomWordsForLevel(word.level);
+    existing[word.id] = word;
+    scopedLocalStorage.setItem(
+      `${CUSTOM_WORDS_KEY_PREFIX}${word.level}`,
+      JSON.stringify(existing)
+    );
+  } catch (err) {
+    console.error(`Failed to save custom CEFR word for ${word.level}:`, err);
+  }
+}
+
+export function resolveLeitnerWord(level: CEFRLevel, wordId: string): CEFRWord | undefined {
+  return getWordById(level, wordId) ?? getCustomWordsForLevel(level)[wordId];
 }
 
 /**
@@ -105,7 +126,7 @@ export function getDueCardsForLevel(
 
   for (const card of Object.values(deck)) {
     if (isCardDue(card)) {
-      const word = getWordById(level, card.wordId);
+      const word = resolveLeitnerWord(level, card.wordId);
       if (word) {
         dueItems.push({ card, word });
       }
@@ -163,7 +184,7 @@ export function getNextAvailableLesson(level: CEFRLevel): {
     if (unlearned.length > 0) {
       return {
         lessonIndex: l,
-        words: lessonWords,
+        words: unlearned,
         unlearnedCount: unlearned.length,
       };
     }
@@ -180,7 +201,12 @@ export function getNextAvailableLesson(level: CEFRLevel): {
  * Add a new word to Box 1 (تازه‌واردها) after inductive study
  */
 export function addWordToBox1(word: CEFRWord): CEFRCardState {
+  if (!getWordById(word.level, word.id)) {
+    saveCustomWordForLevel(word);
+  }
   const deck = getLevelDeck(word.level);
+  const existing = deck[word.id];
+  if (existing?.wordId === word.id && existing.level === word.level) return existing;
   const now = new Date();
   const nextReview = new Date(now.getTime() + LEITNER_INTERVALS[1] * 24 * 60 * 60 * 1000);
 
@@ -292,7 +318,25 @@ export function getLevelStats(level: CEFRLevel): CEFRLevelStats {
   let masteredCount = 0;
   let learnedCount = 0;
 
-  for (const card of Object.values(deck)) {
+  const coreIds = new Set(allWords.map((w) => w.id));
+  const customWordsMap = getCustomWordsForLevel(level);
+
+  for (const word of allWords) {
+    const card = deck[word.id];
+    if (!card || card.level !== level || card.wordId !== word.id) continue;
+    learnedCount++;
+    boxCounts[card.boxLevel] = (boxCounts[card.boxLevel] || 0) + 1;
+    if (isCardDue(card)) {
+      dueTodayCount++;
+    }
+    if (card.isMastered || card.boxLevel === 5) {
+      masteredCount++;
+    }
+  }
+
+  for (const [customId, card] of Object.entries(deck)) {
+    if (coreIds.has(customId)) continue;
+    if (!card || card.level !== level || !customWordsMap[customId]) continue;
     learnedCount++;
     boxCounts[card.boxLevel] = (boxCounts[card.boxLevel] || 0) + 1;
     if (isCardDue(card)) {
@@ -329,47 +373,6 @@ export function getAllLevelsStats(): Record<CEFRLevel, CEFRLevelStats> {
     C1: getLevelStats("C1"),
     C2: getLevelStats("C2"),
   };
-}
-
-/**
- * Initialize starter seed words in Box 1 for A1 if totally empty
- */
-export function seedInitialCardsIfEmpty(): void {
-  if (!isClient()) return;
-  const a1Deck = getLevelDeck("A1");
-  if (Object.keys(a1Deck).length > 0) return;
-
-  const a1Words = getVocabForLevel("A1");
-  if (a1Words.length === 0) return;
-
-  const now = new Date();
-  const seedSlice = a1Words.slice(0, 10);
-  const initialDeck: Record<string, CEFRCardState> = {};
-
-  seedSlice.forEach((word, idx) => {
-    const isDue = idx < 4;
-    const nextReview = isDue
-      ? new Date(now.getTime() - 1000).toISOString()
-      : new Date(now.getTime() + ((idx % 3) + 1) * 24 * 3600 * 1000).toISOString();
-
-    const boxLevel = (idx === 0 ? 2 : 1) as LeitnerBoxLevel;
-
-    initialDeck[word.id] = {
-      wordId: word.id,
-      level: "A1",
-      boxLevel,
-      intervalDays: LEITNER_INTERVALS[boxLevel],
-      lastReviewedAt: now.toISOString(),
-      nextReviewAt: nextReview,
-      consecutiveSuccesses: boxLevel === 2 ? 1 : 0,
-      lapseCount: 0,
-      totalReviews: 1,
-      isMastered: false,
-      addedAt: now.toISOString(),
-    };
-  });
-
-  saveLevelDeck("A1", initialDeck);
 }
 
 export { LEITNER_INTERVALS, LEITNER_BOX_META, CEFR_LEVELS_META };

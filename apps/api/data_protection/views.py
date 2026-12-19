@@ -1,27 +1,45 @@
 from __future__ import annotations
 import json
+from django.conf import settings
 from django.utils import timezone
+from accounts.services import policy_versions_approved
 from django.http import HttpResponse
 from rest_framework.views import APIView
 from rest_framework.response import Response
-from rest_framework.permissions import IsAuthenticated, AllowAny
+from rest_framework.permissions import IsAuthenticated, AllowAny, BasePermission
 from rest_framework import status
 from django.shortcuts import get_object_or_404
 
-from admin_dashboard.permissions import IsAdministratorOrStaff
 from data_protection.models import PrivacyConsentPreference, DataPurgeLog
-from data_protection.serializers import PrivacyConsentPreferenceSerializer, DataPurgeLogSerializer, PrivacyTelemetrySerializer
+from data_protection.serializers import PrivacyConsentPreferenceSerializer, DataPurgeLogSerializer
 from data_protection.services.export_service import compile_full_user_data_export, process_data_export_request
 from data_protection.services.retention_service import run_retention_purge
 from profiles.models import DataExportRequest
 from accounts.models import AccountDeletionRequest
 
 
-class PrivacyPreferencesView(APIView):
+class PrivacyAdmin(BasePermission):
+    def has_permission(self, request, view):
+        user = request.user
+        return user.is_authenticated and user.is_active and (
+            user.is_superuser or (user.is_staff and user.role == "administrator")
+        )
+
+
+class PrivateView(APIView):
+    def finalize_response(self, request, response, *args, **kwargs):
+        response = super().finalize_response(request, response, *args, **kwargs)
+        response["Cache-Control"] = "private, no-store"
+        return response
+
+
+class PrivacyPreferencesView(PrivateView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        prefs, _ = PrivacyConsentPreference.objects.get_or_create(user=request.user)
+        prefs, _ = PrivacyConsentPreference.objects.get_or_create(
+            user=request.user, defaults={"policy_version": settings.ENDOORA_PRIVACY_VERSION},
+        )
         serializer = PrivacyConsentPreferenceSerializer(prefs)
         return Response(serializer.data)
 
@@ -33,6 +51,7 @@ class PrivacyPreferencesView(APIView):
         serializer = PrivacyConsentPreferenceSerializer(prefs, data=request.data, partial=True)
         if serializer.is_valid():
             serializer.save(
+                policy_version=settings.ENDOORA_PRIVACY_VERSION,
                 client_ip=request.META.get("REMOTE_ADDR", ""),
                 user_agent=request.META.get("HTTP_USER_AGENT", "")[:255]
             )
@@ -45,23 +64,20 @@ class PrivacyPolicyManifestView(APIView):
 
     def get(self, request):
         return Response({
-            "active_policy_version": "day52-2026-09-15",
-            "last_updated": "2026-09-15T00:00:00Z",
+            "active_policy_version": settings.ENDOORA_PRIVACY_VERSION if policy_versions_approved() else None,
+            "configured_privacy_version": settings.ENDOORA_PRIVACY_VERSION,
+            "configured_terms_version": settings.ENDOORA_TERMS_VERSION,
             "retention_schedules": {
-                "voice_recordings": "7_days/30_days",
-                "deletion_grace_period": "7_days",
-                "financial_records": "7_years",
-                "stale_otps": "30_days",
-                "export_links": "48_hours"
+                "voice_recordings": "immediate/7_days/30_days/keep",
+                "deletion_grace_period": f"{settings.ENDOORA_ACCOUNT_DELETE_DELAY_DAYS}_days",
+                "financial_records": "pending_review",
+                "stale_otps": "30_days_or_7_days_after_use",
+                "export_links": "48_hours",
             },
-            "compliance": {
-                "gdpr_articles": ["15", "17", "20"],
-                "iran_data_protection_act": True
-            }
         })
 
 
-class DataExportTriggerView(APIView):
+class DataExportTriggerView(PrivateView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
@@ -81,7 +97,7 @@ class DataExportTriggerView(APIView):
         }, status=status.HTTP_201_CREATED if created else status.HTTP_200_OK)
 
 
-class DataExportDownloadView(APIView):
+class DataExportDownloadView(PrivateView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request, export_id):
@@ -91,7 +107,7 @@ class DataExportDownloadView(APIView):
 
         # Enforce 48-hour temporary link expiry (F24)
         from datetime import timedelta
-        if export_request.completed_at and timezone.now() > export_request.completed_at + timedelta(hours=48):
+        if not export_request.completed_at or timezone.now() >= export_request.completed_at + timedelta(hours=48):
             return Response(
                 {"error": "لینک دانلود منقضی شده است. لطفاً مجدداً درخواست استخراج ارسال کنید.", "code": "EXPORT_EXPIRED"},
                 status=status.HTTP_410_GONE,
@@ -107,8 +123,8 @@ class DataExportDownloadView(APIView):
         return response
 
 
-class AdminPrivacyTelemetryView(APIView):
-    permission_classes = [IsAdministratorOrStaff]
+class AdminPrivacyTelemetryView(PrivateView):
+    permission_classes = [PrivacyAdmin]
 
     def get(self, request):
         deletion_pending = AccountDeletionRequest.objects.filter(status=AccountDeletionRequest.Status.PENDING).count()
@@ -131,27 +147,25 @@ class AdminPrivacyTelemetryView(APIView):
                 "completed_count": export_completed
             },
             "retention_schedules": [
-                {"category": "Voice Recordings", "period": "7-30 Days"},
-                {"category": "Account Deletion Grace", "period": "7 Days"},
-                {"category": "Financial Ledgers", "period": "7 Years"},
-                {"category": "Stale OTPs", "period": "30 Days"},
+                {"category": "Voice Recordings", "period": "Immediate, 7 days, 30 days or keep"},
+                {"category": "Account Deletion Grace", "period": f"{settings.ENDOORA_ACCOUNT_DELETE_DELAY_DAYS} days"},
+                {"category": "Financial Ledgers", "period": "Pending review"},
+                {"category": "Stale OTPs", "period": "30 days or 7 days after use"},
                 {"category": "Export Links", "period": "48 Hours"},
             ],
             "recent_purge_logs": DataPurgeLogSerializer(recent_logs, many=True).data,
             "compliance_scorecard": {}
         }
         
-        serializer = PrivacyTelemetrySerializer(data=data)
-        serializer.is_valid(raise_exception=True)
-        return Response(serializer.validated_data)
+        return Response(data)
 
 
-class AdminTriggerPurgeView(APIView):
-    permission_classes = [IsAdministratorOrStaff]
+class AdminTriggerPurgeView(PrivateView):
+    permission_classes = [PrivacyAdmin]
 
     def post(self, request):
-        dry_run = request.data.get("dry_run", False)
-        if isinstance(dry_run, str):
-            dry_run = dry_run.lower() == "true"
+        dry_run = request.data.get("dry_run") if isinstance(request.data, dict) else None
+        if not isinstance(dry_run, bool):
+            return Response({"dry_run": "Provide an explicit JSON boolean."}, status=400)
         result = run_retention_purge(dry_run=dry_run, operator=request.user, trigger="manual_operator")
         return Response(result)

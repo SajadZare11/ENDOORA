@@ -20,7 +20,7 @@ from rest_framework.views import APIView
 from audit.models import AuditEvent
 from .custom_form_schema import AutomationSettings, FormDefinition
 from .models import CustomForm, CustomFormAttachment, CustomFormSubmission
-from .permissions import IsAdministratorOrStaff
+from .permissions import IsOperationsAdmin
 
 
 def failure(message, status=400):
@@ -47,7 +47,7 @@ def unavailable(form):
 
 
 class OperatorView(APIView):
-    permission_classes = [IsAdministratorOrStaff]
+    permission_classes = [IsOperationsAdmin]
 
     def finalize_response(self, request, response, *args, **kwargs):
         response = super().finalize_response(request, response, *args, **kwargs)

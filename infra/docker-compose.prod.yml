@@ -46,6 +46,7 @@ services:
         - "import http.client; conn = http.client.HTTPConnection('127.0.0.1', 8000, timeout=4); conn.request('GET', '/api/health/', headers={'X-Forwarded-Proto': 'https'}); raise SystemExit(conn.getresponse().status != 200)"
       interval: 15s
       timeout: 5s
+      start_interval: 2s
       start_period: 30s
       retries: 5
     environment:
@@ -54,8 +55,19 @@ services:
       ENDOORA_FORM_TEST_WEBHOOK_URL: ${ENDOORA_FORM_TEST_WEBHOOK_URL:-}
       ENDOORA_TERMS_VERSION: ${ENDOORA_TERMS_VERSION:-2026-11-27-v1}
       ENDOORA_PRIVACY_VERSION: ${ENDOORA_PRIVACY_VERSION:-2026-11-27-v1}
+      ENDOORA_REGISTRATION_MODE: "${ENDOORA_REGISTRATION_MODE:-closed}"
+      ENDOORA_PILOT_ID: "${ENDOORA_PILOT_ID:-}"
+      ENDOORA_PILOT_LIMIT: "${ENDOORA_PILOT_LIMIT:-0}"
       ENDOORA_APPROVED_POLICY_VERSIONS: "${ENDOORA_APPROVED_POLICY_VERSIONS:-}"
       ENDOORA_COMMUNITY_CLOSED: "${ENDOORA_COMMUNITY_CLOSED:-1}"
+      ENDOORA_SUPPORT_HOURS: "${ENDOORA_SUPPORT_HOURS:-}"
+      ENDOORA_SUPPORT_ESCALATION_EMAIL: "${ENDOORA_SUPPORT_ESCALATION_EMAIL:-}"
+      ENDOORA_RELEASE_INDEX_SHA256: "${ENDOORA_RELEASE_INDEX_SHA256:-}"
+      ENDOORA_GIT_SHA: "${ENDOORA_GIT_SHA:-}"
+      ENDOORA_API_DIGEST: "${ENDOORA_API_DIGEST:-}"
+      ENDOORA_WEB_DIGEST: "${ENDOORA_WEB_DIGEST:-}"
+      ENDOORA_CONFIG_SHA256: "${ENDOORA_CONFIG_SHA256:-}"
+      ENDOORA_ASSETS_SHA256: "${ENDOORA_ASSETS_SHA256:-}"
       DJANGO_SETTINGS_MODULE: endoora_api.settings.production
       ENDOORA_DEBUG: "0"
       ENDOORA_DJANGO_SECRET_KEY: ${ENDOORA_DJANGO_SECRET_KEY:?Set a Django secret}
@@ -114,7 +126,15 @@ services:
       dockerfile: apps/api/Dockerfile
     container_name: endoora-prod-worker
     restart: always
-    command: ["python", "manage.py", "run_maintenance_worker", "--interval", "3600", "--backup-interval", "86400"]
+    command: ["python", "manage.py", "run_maintenance_worker", "--interval", "3600", "--backup-interval", "86400", "--health-file", "/run/endoora-worker/cycle.json"]
+    tmpfs:
+      - /run/endoora-worker:uid=1001,gid=1001,mode=0700
+    healthcheck:
+      test: ["CMD", "python", "-m", "core.worker_health", "/run/endoora-worker/cycle.json", "--max-age", "3900", "--max-backup-age", "90300"]
+      interval: 30s
+      timeout: 5s
+      start_period: 5m
+      retries: 3
     environment:
       RESTIC_REPOSITORY: ${RESTIC_REPOSITORY:-}
       ENDOORA_BACKUP_STORAGE_PATH: /app/vault/backups
@@ -162,9 +182,17 @@ services:
         - CMD
         - node
         - -e
-        - "fetch('http://127.0.0.1:3000/api/health', {redirect: 'error'}).then(async response => process.exit(response.ok && (await response.json()).service === 'endoora-web' ? 0 : 1)).catch(() => process.exit(1))"
+        - >-
+          Promise.all(['/api/health', '/api/public/maintenance'].map(async path => {
+            const response = await fetch('http://127.0.0.1:3000' + path,
+              {redirect: 'error', signal: AbortSignal.timeout(4000)});
+            if (!response.ok) throw Error();
+            return response.json();
+          })).then(([web, pause]) => process.exit(web.service === 'endoora-web'
+            && pause.success === true && typeof pause.isEnabled === 'boolean' ? 0 : 1)).catch(() => process.exit(1))
       interval: 15s
       timeout: 5s
+      start_interval: 2s
       start_period: 30s
       retries: 5
     environment:

@@ -67,6 +67,14 @@ export function setActiveUserId(userId: string | null): void {
         }
       }
     }
+    // Culture guests use tab-local scratch space, separate from account notebooks.
+    if (typeof window !== "undefined") {
+      try {
+        window.sessionStorage.removeItem(getScopedStorageKey("endoora_culture_program_v1", null));
+      } catch {
+        // Storage can be disabled in private browsing.
+      }
+    }
     // When switching accounts, clear guest scratch data to prevent cross-account inheritance
     clearGuestData();
 

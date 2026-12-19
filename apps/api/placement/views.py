@@ -11,6 +11,7 @@ from rest_framework import permissions, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from core.maintenance import AssessmentPaused, paused_response
 from assessment.models import PlacementResponse
 from assessment.services import item_key_to_uuid, evaluate_placement_answers
 from questions.models import QuestionVersion
@@ -72,7 +73,10 @@ class PlacementSessionListCreateView(APIView):
         return Response(serializer.data, status=status.HTTP_200_OK)
 
     def post(self, request):
-        session, created = PlacementSession.get_or_create_active_session(user=request.user)
+        try:
+            session, created = PlacementSession.get_or_create_active_session(user=request.user)
+        except AssessmentPaused:
+            return paused_response()
         answers = {answer.question_key: answer.answer_value for answer in session.answers.all()}
         grades = answer_grades(read_bank(), answers) if answers else {}
         serializer = PlacementSessionSerializer(session)

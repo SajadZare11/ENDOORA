@@ -11,7 +11,8 @@ type Ticket = {
   assignment: "free" | "mine" | "other";
 };
 type Queue = { results: Ticket[]; count: number; next: string | null };
-type Detail = { id: string; description: string; messages: {
+type RecordStatus = { status: string; updated_at: string; version?: number };
+type Detail = { id: string; can_check_record: boolean; description: string; messages: {
   id: string; sender_type: string; body: string; is_internal: boolean; created_at: string;
 }[] };
 const endpoint = "/support/queue/";
@@ -33,6 +34,7 @@ export default function SupportQueue() {
   const [queue, setQueue] = useState<Queue | null>(null);
   const [page, setPage] = useState(1);
   const [detail, setDetail] = useState<Detail | null>(null);
+  const [record, setRecord] = useState<RecordStatus | null>(null);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -48,6 +50,7 @@ export default function SupportQueue() {
     if (lock.current) return;
     lock.current = true;
     setBusy(true);
+    setRecord(null);
     setError("");
     setNotice("");
     try { await work(); }
@@ -122,6 +125,20 @@ export default function SupportQueue() {
       {current.assignment === "free" ? <button disabled={busy} onClick={() => change(current, "claim")}>پذیرش درخواست</button>
         : <button disabled={busy} onClick={() => change(current, "release")}>بازگرداندن به صف</button>}
       {current.assignment === "mine" && <>
+        {detail.can_check_record && <section>
+          <h3>پیگیری مورد انتخابی کاربر</h3>
+          <p>این بررسی در تاریخچه خصوصی ثبت می‌شود.</p>
+          <button disabled={busy} onClick={() => act(async () => {
+            const result = await endooraApi<RecordStatus | null>(endpoint + current.id + "/record/", { method: "POST", json: {} });
+            if (!result) setNotice("مورد انتخابی دیگر در دسترس نیست.");
+            setRecord(result);
+            setDetail(await endooraApi<Detail>(path(current.id)));
+          })}>بررسی وضعیت</button>
+          {record && <p role="status">
+            {record.status} · آخرین تغییر <time dateTime={record.updated_at}>{new Date(record.updated_at).toLocaleString("fa-IR")}</time>
+            {record.version !== undefined && <> · نسخه {record.version}</>}
+          </p>}
+        </section>}
         <form onSubmit={e => send(e, current, false)}>
           <label>پاسخ برای کاربر<textarea name="body" required maxLength={10000} rows={4}/></label>
           <button disabled={busy}>ارسال پاسخ به کاربر</button>

@@ -1,7 +1,8 @@
+import { readFileSync } from "node:fs";
+import { hasUsableGloss } from "../apps/web/data/cefr/quality.ts";
 import {
   CEFR_VOCAB_REGISTRY,
   getVocabForLevel,
-  getWordById,
   CEFR_LEVELS_META,
   LEITNER_BOX_META,
   LEITNER_INTERVALS,
@@ -9,14 +10,40 @@ import {
 
 console.log("=== RUNNING CEFR VOCABULARY & LEITNER ENGINE TESTS ===");
 
-// 1. Verify all 6 levels exist in registry
+// The practice selection has at least one complete ten-card lesson per level.
 const levels = ["A1", "A2", "B1", "B2", "C1", "C2"];
-for (const lvl of levels) {
-  const words = getVocabForLevel(lvl);
-  if (!Array.isArray(words) || words.length === 0) {
-    throw new Error(`Expected vocabulary for level ${lvl}, but found none!`);
+for (const level of levels) {
+  if (!Array.isArray(CEFR_VOCAB_REGISTRY[level]) || !CEFR_LEVELS_META[level]) {
+    throw new Error(`CEFR registry or metadata missing for ${level}`);
   }
-  console.log(`✓ Level ${lvl}: loaded ${words.length} vocabulary items`);
+}
+let total = 0;
+let held = 0;
+for (const level of levels) {
+  const cards = getVocabForLevel(level);
+  const source = JSON.parse(readFileSync(new URL(
+    "../apps/web/data/cefr/" + level.toLowerCase() + "-vocab.json", import.meta.url
+  )));
+  const sourceWords = new Map(source.map(row => [row.id, row.word]));
+  const practice = JSON.parse(readFileSync(new URL(
+    "../apps/web/data/cefr/" + level.toLowerCase() + "-practice.json", import.meta.url
+  )));
+  if (cards.length !== practice.length || cards.some(row =>
+      sourceWords.get(row.id) !== row.word || !hasUsableGloss(row))) {
+    throw new Error("Invalid or filtered practice selection for " + level);
+  }
+  if (cards.length < (level === "A1" ? 32 : 10)) throw new Error("Missing starter content for " + level);
+  cards.forEach((row, index) => {
+    if (row.lessonIndex !== 1 + Math.floor(index / 10)) throw new Error("Non-contiguous lessons at " + row.id);
+  });
+  const remaining = source.length - cards.length;
+  total += cards.length;
+  held += remaining;
+  console.log(level, "practice", cards.length, "held", remaining);
+}
+if (process.argv.includes("--full") && held) {
+  console.error("Full catalogue blocked.", held, "source entries outside the practice selection.");
+  process.exitCode = 1;
 }
 
 // 2. Verify A1 Word Schema & Inductive Clues
@@ -38,14 +65,20 @@ if (!testWord.inductiveClues.contextClueEn.includes("[ ___ ]")) {
   throw new Error(`Expected inductive clue to contain masked [ ___ ], but got: ${testWord.inductiveClues.contextClueEn}`);
 }
 
-// 3. Verify All A1 Words Have Required Fields
-for (let i = 0; i < a1Words.length; i++) {
-  const w = a1Words[i];
-  if (!w.id || !w.word || !w.meaningFa || !w.inductiveClues || !w.practicalExample) {
-    throw new Error(`A1 word at index ${i} is missing mandatory fields: ${JSON.stringify(w)}`);
+// 3. Check all available entries, including future levels and duplicate IDs.
+for (const level of levels) {
+  const ids = new Set();
+  for (const w of getVocabForLevel(level)) {
+    if (!w.id || ids.has(w.id) || w.level !== level || !w.word?.trim() || !w.meaningFa?.trim() ||
+        !w.englishDefinition?.trim() || !w.phonetic?.trim() || !w.partOfSpeechLabelFa?.trim() ||
+        !w.inductiveClues?.contextClueEn?.includes("[ ___ ]") || !w.inductiveClues?.situationHintFa?.trim() ||
+        !w.practicalExample?.sentenceEn?.trim() || !w.practicalExample?.translationFa?.trim()) {
+      throw new Error(`Invalid or duplicate vocabulary entry in ${level}: ${w.id}`);
+    }
+    ids.add(w.id);
   }
 }
-console.log(`✓ All ${a1Words.length} A1 words successfully validated with complete inductive schema.`);
+console.log(`✓ All ${total} practice cards successfully validated with complete inductive schema.`);
 
 // 4. Verify 5 Leitner Boxes Metadata & Intervals
 for (let b = 1; b <= 5; b++) {
@@ -63,13 +96,14 @@ console.log("✓ 5-Box Leitner interval progression (1, 3, 7, 14, 30 days) and v
 // 5. Verify Storage & Leitner Transitions
 // Setup mock localStorage in Node
 const mockStorage = {};
-globalThis.localStorage = {
+const localStorage = {
   getItem: (key) => mockStorage[key] || null,
   setItem: (key, val) => { mockStorage[key] = String(val); },
   removeItem: (key) => { delete mockStorage[key]; },
   clear: () => { Object.keys(mockStorage).forEach(k => delete mockStorage[k]); }
 };
 globalThis.window = {
+  localStorage,
   dispatchEvent: () => true
 };
 
@@ -77,10 +111,23 @@ const {
   addWordToBox1,
   promoteCard,
   demoteCard,
-  getLevelStats,
-  getDueCardsForLevel,
-  getNextAvailableLesson,
+  getLevelStats, getNextAvailableLesson,
 } = await import("../apps/web/lib/cefr-leitner-storage.ts");
+
+for (const level of levels) {
+  const stats = getLevelStats(level);
+  const lesson = getNextAvailableLesson(level);
+  if (stats.learnedCount || stats.dueTodayCount || lesson.lessonIndex !== 1 || lesson.words.length !== 10) {
+    throw new Error("Invalid new learner state for " + level);
+  }
+}
+for (const level of levels.slice(1)) {
+  const first = getVocabForLevel(level)[0];
+  addWordToBox1(first);
+  if (getLevelStats(level).learnedCount !== 1 || getLevelStats("A1").learnedCount !== 0) {
+    throw new Error("Cross-level progress for " + level);
+  }
+}
 
 // Add word to Box 1
 const card1 = addWordToBox1(testWord);
@@ -93,6 +140,9 @@ console.log("✓ addWordToBox1 correctly registered card into Box 1 (1-day inter
 const card2 = promoteCard("A1", testWord.id);
 if (card2.boxLevel !== 2 || card2.intervalDays !== 3) {
   throw new Error(`Promote to Box 2 failed: ${JSON.stringify(card2)}`);
+}
+if (addWordToBox1(testWord).boxLevel !== 2 || getNextAvailableLesson("A1").words.some(w => w.id === testWord.id)) {
+  throw new Error("Reopening the lesson reset an existing review or repeated a learned word");
 }
 const card3 = promoteCard("A1", testWord.id);
 if (card3.boxLevel !== 3 || card3.intervalDays !== 7) {
@@ -122,4 +172,4 @@ if (stats.learnedCount !== 1 || stats.boxCounts[1] !== 1) {
 }
 console.log(`✓ getLevelStats computed accurately: ${JSON.stringify(stats)}`);
 
-console.log("=== ALL CEFR ENGINE & STORAGE TESTS PASSED SUCCESSFULLY ===");
+console.log("Six-level starter lessons and storage checks passed.");

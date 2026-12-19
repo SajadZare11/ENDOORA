@@ -8,7 +8,10 @@ import {
   SPEAKING_STEPS,
   buildAssessmentPrompt,
   getSpeakingLevelMeta,
+  type SpeakingAudioAccent,
+  type SpeakingAudioTrackManifest,
   type SpeakingSession,
+  type SpeakingSessionAudioManifest,
   type SpeakingStepId,
 } from "@/data/speaking";
 import {
@@ -29,7 +32,12 @@ interface SpeechRecognitionLike {
   lang: string;
   continuous: boolean;
   interimResults: boolean;
-  onresult: ((event: { resultIndex: number; results: ArrayLike<{ isFinal: boolean; 0: { transcript: string } }> }) => void) | null;
+  onresult:
+    | ((event: {
+        resultIndex: number;
+        results: ArrayLike<{ isFinal: boolean; 0: { transcript: string } }>;
+      }) => void)
+    | null;
   onerror: (() => void) | null;
   onend: (() => void) | null;
   start: () => void;
@@ -48,25 +56,87 @@ function getSpeechRecognitionCtor(): SpeechRecognitionCtor | null {
 }
 
 function formatSeconds(totalSec: number): string {
-  const m = Math.floor(totalSec / 60);
-  const s = totalSec % 60;
+  const safe = Math.max(0, Math.floor(totalSec));
+  const m = Math.floor(safe / 60);
+  const s = safe % 60;
   return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
 }
 
-export function SpeakingPracticeStudio({ session }: { session: SpeakingSession }) {
+function computeSmartShadowingPauseMs(
+  segmentDurationSec: number,
+  playbackRate: number
+): number {
+  const effectiveDurationSec = Math.max(1.2, segmentDurationSec) / Math.max(0.5, playbackRate);
+  return Math.max(3500, Math.min(12000, Math.round(effectiveDurationSec * 1450)));
+}
+
+type ShadowingState = "idle" | "playing" | "repeat-pause" | "paused";
+
+interface ActiveSegmentStopper {
+  endSeconds: number;
+  onReached: () => void;
+}
+
+export function SpeakingPracticeStudio({
+  session,
+  audioManifest = null,
+}: {
+  session: SpeakingSession;
+  audioManifest?: SpeakingSessionAudioManifest | null;
+}) {
   const levelMeta = useMemo(() => getSpeakingLevelMeta(session.level), [session.level]);
   const [store, setStore] = useState<SpeakingProgressStore>(createEmptyProgressStore);
   const [activeStepIndex, setActiveStepIndex] = useState(0);
 
   // Audio playback controls
-  const [accent, setAccent] = useState<"en-US" | "en-GB">("en-US");
-  const [speechRate, setSpeechRate] = useState<number>(0.92);
+  const [accent, setAccent] = useState<SpeakingAudioAccent>("en-US");
+  const [speechRate, setSpeechRate] = useState<number>(1.0);
   const [showTranscript, setShowTranscript] = useState<boolean>(true);
+
+  const accentAudio = useMemo(
+    () => audioManifest?.accents?.[accent] ?? null,
+    [audioManifest, accent]
+  );
+  const listeningTrack = accentAudio?.listening ?? null;
+  const shadowingTrack = accentAudio?.shadowing ?? null;
+  const vocabularyTrack = accentAudio?.vocabulary ?? null;
+  const questionsTrack = accentAudio?.questions ?? null;
+  const hasStudioAudio = accentAudio !== null;
+
+  // Shared Studio MP3 playback state
   const [activeLineIdx, setActiveLineIdx] = useState<number | null>(null);
-  const [isPlayingSequence, setIsPlayingSequence] = useState(false);
-  const [shadowingPauseActive, setShadowingPauseActive] = useState(false);
+  const [activeVocabIdx, setActiveVocabIdx] = useState<number | null>(null);
+  const [activeQuestionIdx, setActiveQuestionIdx] = useState<number | null>(null);
+  const [usingEmergencyFallback, setUsingEmergencyFallback] = useState(false);
+
+  // Listening studio player state
+  const [listeningPlaying, setListeningPlaying] = useState(false);
+  const [listeningPaused, setListeningPaused] = useState(false);
+  const [listeningCurrentTime, setListeningCurrentTime] = useState(0);
+  const [listeningDuration, setListeningDuration] = useState<number>(
+    listeningTrack?.durationSeconds ?? 0
+  );
+
+  // Shadowing studio state
+  const [shadowingState, setShadowingState] = useState<ShadowingState>("idle");
+  const [shadowingIdx, setShadowingIdx] = useState<number | null>(null);
+  const [shadowingPauseSecLeft, setShadowingPauseSecLeft] = useState<number>(0);
+
+  // Refs for precision playback & cleanup
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const loadedUrlRef = useRef<string | null>(null);
+  const modeRef = useRef<
+    "idle" | "listening-full" | "listening-single" | "shadowing-auto" | "shadowing-single" | "vocab" | "question"
+  >("idle");
+  const segmentStopperRef = useRef<ActiveSegmentStopper | null>(null);
+  const rafRef = useRef<number | null>(null);
   const sequenceCancelRef = useRef(false);
-  const pauseTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pauseTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const pauseRemainingMsRef = useRef<number>(0);
+  const pausedDuringRepeatRef = useRef<boolean>(false);
+  const shadowingCurrentIdxRef = useRef<number>(0);
+  const speechRateRef = useRef<number>(speechRate);
+  speechRateRef.current = speechRate;
 
   // Per-step countdown timer
   const activeStep = SPEAKING_STEPS[activeStepIndex];
@@ -95,6 +165,53 @@ export function SpeakingPracticeStudio({ session }: { session: SpeakingSession }
   });
   const [evalSavedToast, setEvalSavedToast] = useState(false);
 
+  const clearRafAndTimers = useCallback(() => {
+    if (rafRef.current !== null) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+    if (pauseTimerRef.current !== null) {
+      clearInterval(pauseTimerRef.current);
+      pauseTimerRef.current = null;
+    }
+  }, []);
+
+  const stopAudioPlayback = useCallback(() => {
+    sequenceCancelRef.current = true;
+    segmentStopperRef.current = null;
+    modeRef.current = "idle";
+    pausedDuringRepeatRef.current = false;
+    pauseRemainingMsRef.current = 0;
+    clearRafAndTimers();
+
+    if (audioRef.current) {
+      audioRef.current.pause();
+    }
+    stopEnglishSpeech();
+
+    setListeningPlaying(false);
+    setListeningPaused(false);
+    setListeningCurrentTime(0);
+    setShadowingState("idle");
+    setShadowingIdx(null);
+    setShadowingPauseSecLeft(0);
+    setActiveLineIdx(null);
+    setActiveVocabIdx(null);
+    setActiveQuestionIdx(null);
+  }, [clearRafAndTimers]);
+
+  // Keep listeningDuration synced when accent changes
+  useEffect(() => {
+    setListeningDuration(listeningTrack?.durationSeconds ?? 0);
+  }, [listeningTrack]);
+
+  // Apply playbackRate live when user adjusts speed
+  useEffect(() => {
+    if (audioRef.current) {
+      audioRef.current.playbackRate = speechRate;
+    }
+  }, [speechRate]);
+
   // Load persisted progress
   useEffect(() => {
     setStore(loadSpeakingProgress());
@@ -110,27 +227,38 @@ export function SpeakingPracticeStudio({ session }: { session: SpeakingSession }
     };
   }, []);
 
-  // Cleanup speech & timers on unmount
+  // Cleanup speech, audio & timers on unmount
   useEffect(() => {
     return () => {
       sequenceCancelRef.current = true;
-      if (pauseTimeoutRef.current) clearTimeout(pauseTimeoutRef.current);
+      clearRafAndTimers();
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current.src = "";
+        audioRef.current = null;
+      }
       stopEnglishSpeech();
       recognitionRef.current?.stop();
     };
-  }, []);
+  }, [clearRafAndTimers]);
 
-  // Reset step timer when changing steps
+  // Reset step timer & audio when changing steps
   useEffect(() => {
     setTimerRunning(false);
     setSecondsLeft(SPEAKING_STEPS[activeStepIndex].durationMinutes * 60);
-    sequenceCancelRef.current = true;
-    if (pauseTimeoutRef.current) clearTimeout(pauseTimeoutRef.current);
-    stopEnglishSpeech();
-    setIsPlayingSequence(false);
-    setShadowingPauseActive(false);
-    setActiveLineIdx(null);
-  }, [activeStepIndex]);
+    stopAudioPlayback();
+  }, [activeStepIndex, stopAudioPlayback]);
+
+  // Stop audio cleanly when accent switches
+  const handleSelectAccent = useCallback(
+    (nextAccent: SpeakingAudioAccent) => {
+      if (nextAccent === accent) return;
+      stopAudioPlayback();
+      setUsingEmergencyFallback(false);
+      setAccent(nextAccent);
+    },
+    [accent, stopAudioPlayback]
+  );
 
   useEffect(() => {
     if (!timerRunning) return;
@@ -159,75 +287,534 @@ export function SpeakingPracticeStudio({ session }: { session: SpeakingSession }
     return null;
   }, [session.id]);
 
-  const stopAudioPlayback = useCallback(() => {
-    sequenceCancelRef.current = true;
-    if (pauseTimeoutRef.current) {
-      clearTimeout(pauseTimeoutRef.current);
-      pauseTimeoutRef.current = null;
+  // Helper: ensure Audio element is loaded with target URL & ready to seek
+  const prepareStudioAudio = useCallback(async (url: string): Promise<HTMLAudioElement> => {
+    if (typeof window === "undefined") {
+      throw new Error("Audio unavailable on server");
     }
-    stopEnglishSpeech();
-    setIsPlayingSequence(false);
-    setShadowingPauseActive(false);
-    setActiveLineIdx(null);
+    if (!audioRef.current) {
+      audioRef.current = new Audio();
+      audioRef.current.preload = "auto";
+    }
+    const audio = audioRef.current;
+
+    if (loadedUrlRef.current !== url) {
+      audio.pause();
+      audio.src = url;
+      loadedUrlRef.current = url;
+      audio.load();
+    }
+
+    if (audio.readyState < 1) {
+      await new Promise<void>((resolve, reject) => {
+        const onMeta = () => {
+          cleanup();
+          resolve();
+        };
+        const onErr = () => {
+          cleanup();
+          reject(new Error(`Failed to load ${url}`));
+        };
+        const cleanup = () => {
+          audio.removeEventListener("loadedmetadata", onMeta);
+          audio.removeEventListener("error", onErr);
+        };
+        audio.addEventListener("loadedmetadata", onMeta, { once: true });
+        audio.addEventListener("error", onErr, { once: true });
+      });
+    }
+
+    return audio;
   }, []);
 
-  const playSingleText = useCallback(
-    (text: string, lineIdx?: number) => {
-      stopAudioPlayback();
-      if (lineIdx !== undefined) setActiveLineIdx(lineIdx);
+  // Precision RAF ticker for live seek bar, line highlight, and exact segment stop
+  const startPlaybackMonitor = useCallback(() => {
+    if (rafRef.current !== null) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+
+    const tick = () => {
+      const audio = audioRef.current;
+      if (!audio || audio.paused) {
+        rafRef.current = null;
+        return;
+      }
+
+      const now = audio.currentTime;
+      const mode = modeRef.current;
+
+      if (mode === "listening-full") {
+        setListeningCurrentTime(now);
+        if (listeningTrack) {
+          const matched = listeningTrack.segments.find(
+            (seg) => now >= seg.startSeconds - 0.05 && now <= seg.endSeconds + 0.16
+          );
+          setActiveLineIdx(matched ? matched.index : null);
+        }
+      }
+
+      const stopper = segmentStopperRef.current;
+      if (stopper && now >= stopper.endSeconds) {
+        audio.pause();
+        segmentStopperRef.current = null;
+        rafRef.current = null;
+        stopper.onReached();
+        return;
+      }
+
+      rafRef.current = requestAnimationFrame(tick);
+    };
+
+    rafRef.current = requestAnimationFrame(tick);
+  }, [listeningTrack]);
+
+  // Emergency SpeechSynthesis fallback for single line (only if MP3 fails to load)
+  const fallbackSingleSpeech = useCallback(
+    (text: string, onEnd: () => void) => {
+      setUsingEmergencyFallback(true);
       playEnglishSpeech(text, {
         accent,
-        rate: speechRate,
-        onEnd: () => {
-          setActiveLineIdx(null);
-        },
+        rate: speechRateRef.current,
+        onEnd,
       });
     },
-    [accent, speechRate, stopAudioPlayback]
+    [accent]
   );
 
-  const playSequence = useCallback(
-    (lines: string[], pauseMsBetweenLines = 450) => {
-      stopAudioPlayback();
-      if (lines.length === 0) return;
-
+  // Emergency SpeechSynthesis fallback for Listening sequence
+  const fallbackListeningSequence = useCallback(
+    (lines: string[]) => {
+      setUsingEmergencyFallback(true);
       sequenceCancelRef.current = false;
-      setIsPlayingSequence(true);
+      setListeningPlaying(true);
+      setListeningPaused(false);
 
-      const playNext = (index: number) => {
-        if (sequenceCancelRef.current || index >= lines.length) {
-          setIsPlayingSequence(false);
-          setShadowingPauseActive(false);
+      const playNext = (idx: number) => {
+        if (sequenceCancelRef.current || idx >= lines.length) {
+          setListeningPlaying(false);
           setActiveLineIdx(null);
           return;
         }
-        setActiveLineIdx(index);
-        setShadowingPauseActive(false);
-        playEnglishSpeech(lines[index], {
+        setActiveLineIdx(idx);
+        playEnglishSpeech(lines[idx], {
           accent,
-          rate: speechRate,
+          rate: speechRateRef.current,
           onEnd: () => {
             if (sequenceCancelRef.current) return;
-            if (index + 1 >= lines.length) {
-              setIsPlayingSequence(false);
-              setShadowingPauseActive(false);
-              setActiveLineIdx(null);
-              return;
-            }
-            if (pauseMsBetweenLines >= 1500) {
-              setShadowingPauseActive(true);
-            }
-            pauseTimeoutRef.current = setTimeout(() => {
-              playNext(index + 1);
-            }, pauseMsBetweenLines);
+            setTimeout(() => playNext(idx + 1), 450);
           },
         });
       };
 
       playNext(0);
     },
-    [accent, speechRate, stopAudioPlayback]
+    [accent]
   );
+
+  // ==================== STEP 1: LISTENING PLAYER ====================
+  const startListeningFullFrom = useCallback(
+    async (startTimeSec: number) => {
+      if (!listeningTrack) {
+        fallbackListeningSequence(session.listening.script.map((l) => l.textEn));
+        return;
+      }
+
+      try {
+        clearRafAndTimers();
+        stopEnglishSpeech();
+        sequenceCancelRef.current = false;
+        segmentStopperRef.current = null;
+        modeRef.current = "listening-full";
+
+        const audio = await prepareStudioAudio(listeningTrack.url);
+        if (sequenceCancelRef.current) return;
+
+        const dur = Number.isFinite(audio.duration) && audio.duration > 0
+          ? audio.duration
+          : listeningTrack.durationSeconds;
+        setListeningDuration(dur);
+
+        const clampedStart = startTimeSec >= dur - 0.15 ? 0 : Math.max(0, startTimeSec);
+        audio.currentTime = clampedStart;
+        audio.playbackRate = speechRateRef.current;
+
+        audio.onended = () => {
+          if (modeRef.current !== "listening-full") return;
+          modeRef.current = "idle";
+          clearRafAndTimers();
+          setListeningPlaying(false);
+          setListeningPaused(false);
+          setListeningCurrentTime(0);
+          setActiveLineIdx(null);
+        };
+
+        await audio.play();
+        setUsingEmergencyFallback(false);
+        setListeningPlaying(true);
+        setListeningPaused(false);
+        setListeningCurrentTime(clampedStart);
+        startPlaybackMonitor();
+      } catch {
+        fallbackListeningSequence(session.listening.script.map((l) => l.textEn));
+      }
+    },
+    [
+      clearRafAndTimers,
+      fallbackListeningSequence,
+      listeningTrack,
+      prepareStudioAudio,
+      session.listening.script,
+      startPlaybackMonitor,
+    ]
+  );
+
+  const handleToggleListeningPlay = useCallback(() => {
+    if (listeningPlaying) {
+      if (audioRef.current && modeRef.current === "listening-full") {
+        audioRef.current.pause();
+        clearRafAndTimers();
+        setListeningPlaying(false);
+        setListeningPaused(true);
+      } else {
+        stopAudioPlayback();
+      }
+      return;
+    }
+
+    if (
+      listeningPaused &&
+      audioRef.current &&
+      listeningTrack &&
+      loadedUrlRef.current === listeningTrack.url
+    ) {
+      modeRef.current = "listening-full";
+      audioRef.current.playbackRate = speechRateRef.current;
+      void audioRef.current.play().then(() => {
+        setListeningPlaying(true);
+        setListeningPaused(false);
+        startPlaybackMonitor();
+      });
+      return;
+    }
+
+    void startListeningFullFrom(listeningCurrentTime);
+  }, [
+    clearRafAndTimers,
+    listeningCurrentTime,
+    listeningPaused,
+    listeningPlaying,
+    listeningTrack,
+    startListeningFullFrom,
+    startPlaybackMonitor,
+    stopAudioPlayback,
+  ]);
+
+  const handleSeekListening = useCallback(
+    (nextTime: number) => {
+      setListeningCurrentTime(nextTime);
+      if (listeningTrack) {
+        const matched = listeningTrack.segments.find(
+          (seg) => nextTime >= seg.startSeconds - 0.05 && nextTime <= seg.endSeconds + 0.16
+        );
+        setActiveLineIdx(matched ? matched.index : null);
+      }
+      if (
+        audioRef.current &&
+        listeningTrack &&
+        loadedUrlRef.current === listeningTrack.url &&
+        audioRef.current.readyState >= 1
+      ) {
+        audioRef.current.currentTime = nextTime;
+      }
+    },
+    [listeningTrack]
+  );
+
+  // Generic isolated segment player (Listening line, Shadowing sentence, Vocab phrase, Question)
+  const playIsolatedSegment = useCallback(
+    async ({
+      track,
+      index,
+      fallbackText,
+      mode,
+      onStart,
+      onDone,
+    }: {
+      track: SpeakingAudioTrackManifest | null;
+      index: number;
+      fallbackText: string;
+      mode: "listening-single" | "shadowing-single" | "vocab" | "question";
+      onStart: () => void;
+      onDone: () => void;
+    }) => {
+      stopAudioPlayback();
+      sequenceCancelRef.current = false;
+      onStart();
+
+      const seg = track?.segments[index];
+      if (!track || !seg) {
+        fallbackSingleSpeech(fallbackText, onDone);
+        return;
+      }
+
+      try {
+        modeRef.current = mode;
+        const audio = await prepareStudioAudio(track.url);
+        if (sequenceCancelRef.current) return;
+
+        const dur = Number.isFinite(audio.duration) && audio.duration > 0
+          ? audio.duration
+          : track.durationSeconds;
+        const stopAt = Math.min(dur, seg.endSeconds + 0.06);
+
+        audio.currentTime = Math.max(0, seg.startSeconds);
+        audio.playbackRate = speechRateRef.current;
+        audio.onended = () => {
+          if (modeRef.current !== mode) return;
+          modeRef.current = "idle";
+          segmentStopperRef.current = null;
+          clearRafAndTimers();
+          onDone();
+        };
+
+        segmentStopperRef.current = {
+          endSeconds: stopAt,
+          onReached: () => {
+            modeRef.current = "idle";
+            onDone();
+          },
+        };
+
+        await audio.play();
+        setUsingEmergencyFallback(false);
+        startPlaybackMonitor();
+      } catch {
+        fallbackSingleSpeech(fallbackText, onDone);
+      }
+    },
+    [
+      clearRafAndTimers,
+      fallbackSingleSpeech,
+      prepareStudioAudio,
+      startPlaybackMonitor,
+      stopAudioPlayback,
+    ]
+  );
+
+  // ==================== STEP 2: SMART SHADOWING ====================
+  const beginShadowingRepeatCountdown = useCallback(
+    (nextIndex: number, totalCount: number, pauseMs: number, playSentenceFn: (i: number) => void) => {
+      if (sequenceCancelRef.current) return;
+      if (nextIndex >= totalCount) {
+        stopAudioPlayback();
+        return;
+      }
+
+      clearRafAndTimers();
+      pausedDuringRepeatRef.current = false;
+      pauseRemainingMsRef.current = pauseMs;
+      setShadowingState("repeat-pause");
+      setShadowingPauseSecLeft(Math.max(1, Math.ceil(pauseMs / 1000)));
+
+      let lastTick = Date.now();
+      pauseTimerRef.current = setInterval(() => {
+        if (sequenceCancelRef.current) {
+          clearRafAndTimers();
+          return;
+        }
+        const now = Date.now();
+        const dt = now - lastTick;
+        lastTick = now;
+        pauseRemainingMsRef.current = Math.max(0, pauseRemainingMsRef.current - dt);
+        setShadowingPauseSecLeft(Math.max(0, Math.ceil(pauseRemainingMsRef.current / 1000)));
+
+        if (pauseRemainingMsRef.current <= 0) {
+          clearRafAndTimers();
+          playSentenceFn(nextIndex);
+        }
+      }, 200);
+    },
+    [clearRafAndTimers, stopAudioPlayback]
+  );
+
+  const playAutoShadowingSentence = useCallback(
+    async (idx: number) => {
+      const sentences = session.shadowing.sentences;
+      if (sequenceCancelRef.current || idx >= sentences.length) {
+        stopAudioPlayback();
+        return;
+      }
+
+      shadowingCurrentIdxRef.current = idx;
+      setShadowingIdx(idx);
+      setActiveLineIdx(idx);
+      setShadowingState("playing");
+      setShadowingPauseSecLeft(0);
+
+      const seg = shadowingTrack?.segments[idx];
+      if (!shadowingTrack || !seg) {
+        // Emergency fallback via browser SpeechSynthesis
+        const approxDur = Math.max(1.8, sentences[idx].split(/\s+/).length * 0.42);
+        const pauseMs = computeSmartShadowingPauseMs(approxDur, speechRateRef.current);
+        fallbackSingleSpeech(sentences[idx], () => {
+          if (sequenceCancelRef.current) return;
+          beginShadowingRepeatCountdown(
+            idx + 1,
+            sentences.length,
+            pauseMs,
+            (nextI) => void playAutoShadowingSentence(nextI)
+          );
+        });
+        return;
+      }
+
+      try {
+        modeRef.current = "shadowing-auto";
+        const audio = await prepareStudioAudio(shadowingTrack.url);
+        if (sequenceCancelRef.current) return;
+
+        const dur = Number.isFinite(audio.duration) && audio.duration > 0
+          ? audio.duration
+          : shadowingTrack.durationSeconds;
+        const stopAt = Math.min(dur, seg.endSeconds + 0.06);
+        const segDur = Math.max(1.2, seg.endSeconds - seg.startSeconds);
+        const pauseMs = computeSmartShadowingPauseMs(segDur, speechRateRef.current);
+
+        audio.currentTime = Math.max(0, seg.startSeconds);
+        audio.playbackRate = speechRateRef.current;
+
+        const handleSentenceComplete = () => {
+          if (sequenceCancelRef.current) return;
+          if (idx + 1 >= sentences.length) {
+            // Final sentence: still give the learner repeat time, then finish cleanly
+            beginShadowingRepeatCountdown(
+              sentences.length,
+              sentences.length + 1,
+              pauseMs,
+              () => stopAudioPlayback()
+            );
+            return;
+          }
+          beginShadowingRepeatCountdown(
+            idx + 1,
+            sentences.length,
+            pauseMs,
+            (nextI) => void playAutoShadowingSentence(nextI)
+          );
+        };
+
+        audio.onended = () => {
+          if (modeRef.current !== "shadowing-auto") return;
+          segmentStopperRef.current = null;
+          clearRafAndTimers();
+          handleSentenceComplete();
+        };
+
+        segmentStopperRef.current = {
+          endSeconds: stopAt,
+          onReached: handleSentenceComplete,
+        };
+
+        await audio.play();
+        setUsingEmergencyFallback(false);
+        startPlaybackMonitor();
+      } catch {
+        const approxDur = Math.max(1.8, sentences[idx].split(/\s+/).length * 0.42);
+        const pauseMs = computeSmartShadowingPauseMs(approxDur, speechRateRef.current);
+        fallbackSingleSpeech(sentences[idx], () => {
+          if (sequenceCancelRef.current) return;
+          beginShadowingRepeatCountdown(
+            idx + 1,
+            sentences.length,
+            pauseMs,
+            (nextI) => void playAutoShadowingSentence(nextI)
+          );
+        });
+      }
+    },
+    [
+      beginShadowingRepeatCountdown,
+      clearRafAndTimers,
+      fallbackSingleSpeech,
+      prepareStudioAudio,
+      session.shadowing.sentences,
+      shadowingTrack,
+      startPlaybackMonitor,
+      stopAudioPlayback,
+    ]
+  );
+
+  const handleStartShadowing = useCallback(() => {
+    stopAudioPlayback();
+    sequenceCancelRef.current = false;
+    void playAutoShadowingSentence(0);
+  }, [playAutoShadowingSentence, stopAudioPlayback]);
+
+  const handleTogglePauseShadowing = useCallback(() => {
+    if (shadowingState === "playing") {
+      pausedDuringRepeatRef.current = false;
+      if (audioRef.current) {
+        audioRef.current.pause();
+      }
+      clearRafAndTimers();
+      setShadowingState("paused");
+      return;
+    }
+
+    if (shadowingState === "repeat-pause") {
+      pausedDuringRepeatRef.current = true;
+      clearRafAndTimers();
+      setShadowingState("paused");
+      return;
+    }
+
+    if (shadowingState === "paused") {
+      const curIdx = shadowingCurrentIdxRef.current;
+      if (pausedDuringRepeatRef.current) {
+        const remaining = Math.max(1000, pauseRemainingMsRef.current);
+        const total = session.shadowing.sentences.length;
+        if (curIdx + 1 >= total) {
+          beginShadowingRepeatCountdown(total, total + 1, remaining, () => stopAudioPlayback());
+        } else {
+          beginShadowingRepeatCountdown(
+            curIdx + 1,
+            total,
+            remaining,
+            (nextI) => void playAutoShadowingSentence(nextI)
+          );
+        }
+      } else if (audioRef.current && shadowingTrack && loadedUrlRef.current === shadowingTrack.url) {
+        modeRef.current = "shadowing-auto";
+        audioRef.current.playbackRate = speechRateRef.current;
+        void audioRef.current.play().then(() => {
+          setShadowingState("playing");
+          startPlaybackMonitor();
+        });
+      } else {
+        void playAutoShadowingSentence(curIdx);
+      }
+    }
+  }, [
+    beginShadowingRepeatCountdown,
+    clearRafAndTimers,
+    playAutoShadowingSentence,
+    session.shadowing.sentences.length,
+    shadowingState,
+    shadowingTrack,
+    startPlaybackMonitor,
+    stopAudioPlayback,
+  ]);
+
+  const handleSkipShadowingPause = useCallback(() => {
+    const nextIdx = shadowingCurrentIdxRef.current + 1;
+    clearRafAndTimers();
+    if (nextIdx >= session.shadowing.sentences.length) {
+      stopAudioPlayback();
+    } else {
+      void playAutoShadowingSentence(nextIdx);
+    }
+  }, [clearRafAndTimers, playAutoShadowingSentence, session.shadowing.sentences.length, stopAudioPlayback]);
 
   // Live Speech-to-Text helper
   const toggleLiveTranscript = useCallback(
@@ -335,6 +922,44 @@ export function SpeakingPracticeStudio({ session }: { session: SpeakingSession }
 
   const isCurrentStepDone = sessionProgress.completedSteps.includes(activeStep.id);
 
+  // Reusable Accent & Speed selector group across all 4 audio-bearing steps
+  const renderAccentAndSpeedControls = (showSpeed = true) => (
+    <div className={styles.controlGroup}>
+      {hasStudioAudio && !usingEmergencyFallback && (
+        <span className={styles.audioEngineBadge} title="تولیدشده با موتور استودیویی Kokoro-82M">
+          🎙️ صدای طبیعی استودیویی
+        </span>
+      )}
+      <button
+        type="button"
+        className={`${styles.secondaryBtn} ${accent === "en-US" ? styles.secondaryBtnActive : ""}`}
+        onClick={() => handleSelectAccent("en-US")}
+      >
+        🇺🇸 US
+      </button>
+      <button
+        type="button"
+        className={`${styles.secondaryBtn} ${accent === "en-GB" ? styles.secondaryBtnActive : ""}`}
+        onClick={() => handleSelectAccent("en-GB")}
+      >
+        🇬🇧 UK
+      </button>
+      {showSpeed && (
+        <select
+          aria-label="سرعت پخش"
+          className={styles.secondaryBtn}
+          value={speechRate}
+          onChange={(e) => setSpeechRate(Number(e.target.value))}
+        >
+          <option value={0.75}>0.75x آهسته</option>
+          <option value={0.85}>0.85x کمی آهسته</option>
+          <option value={1.0}>1.0x طبیعی</option>
+          <option value={1.15}>1.15x سریع</option>
+        </select>
+      )}
+    </div>
+  );
+
   return (
     <div
       className={styles.container}
@@ -350,7 +975,8 @@ export function SpeakingPracticeStudio({ session }: { session: SpeakingSession }
         <div className={styles.studioHeaderRow}>
           <div>
             <span className={styles.levelPartBadge}>
-              سطح {session.level} ({levelMeta.titleEn}) • موضوع {session.topicNumber} از ۵ • {session.durationMinutes} دقیقه
+              سطح {session.level} ({levelMeta.titleEn}) • موضوع {session.topicNumber} از ۵ •{" "}
+              {session.durationMinutes} دقیقه
             </span>
             <h1 className={styles.studioTitleEn}>{session.titleEn}</h1>
             <p className={styles.studioTitleFa}>{session.titleFa}</p>
@@ -413,7 +1039,8 @@ export function SpeakingPracticeStudio({ session }: { session: SpeakingSession }
         <div className={styles.stepPanelHeader}>
           <div>
             <h2 className={styles.stepPanelTitle}>
-              {activeStep.icon} مرحله {activeStep.order}: {activeStep.titleEn} – {activeStep.durationMinutes} دقیقه
+              {activeStep.icon} مرحله {activeStep.order}: {activeStep.titleEn} –{" "}
+              {activeStep.durationMinutes} دقیقه
             </h2>
             <p className={styles.stepPanelInstruction}>
               {activeStep.id === "listening" && session.listening.instructionFa}
@@ -432,74 +1059,70 @@ export function SpeakingPracticeStudio({ session }: { session: SpeakingSession }
               isCurrentStepDone ? styles.completeToggleDone : ""
             }`}
           >
-            <span>{isCurrentStepDone ? "✓ این مرحله تکمیل شد" : "علامت‌گذاری به‌عنوان تکمیل‌شده"}</span>
+            <span>
+              {isCurrentStepDone ? "✓ این مرحله تکمیل شد" : "علامت‌گذاری به‌عنوان تکمیل‌شده"}
+            </span>
           </button>
         </div>
 
         {/* ==================== STEP 1: LISTENING ==================== */}
         {activeStep.id === "listening" && (
           <div>
-            <div className={styles.audioControlsBar}>
-              <div className={styles.controlGroup}>
-                {!isPlayingSequence ? (
+            <div className={styles.studioPlayerWrap}>
+              <div className={styles.studioPlayerTopRow}>
+                <div className={styles.controlGroup}>
                   <button
                     type="button"
                     className={styles.primaryBtn}
-                    onClick={() =>
-                      playSequence(
-                        session.listening.script.map((l) => l.textEn),
-                        500
-                      )
-                    }
+                    onClick={handleToggleListeningPlay}
                   >
-                    <span>▶ پخش کامل فایل صوتی</span>
+                    <span>
+                      {listeningPlaying
+                        ? "⏸ مکث پخش"
+                        : listeningPaused
+                        ? "▶ ادامه پخش"
+                        : "▶ پخش کامل فایل صوتی"}
+                    </span>
                   </button>
-                ) : (
+
+                  {(listeningPlaying || listeningPaused || listeningCurrentTime > 0) && (
+                    <button
+                      type="button"
+                      className={styles.secondaryBtn}
+                      onClick={stopAudioPlayback}
+                    >
+                      <span>⏹ از ابتدا</span>
+                    </button>
+                  )}
+
                   <button
                     type="button"
                     className={styles.secondaryBtn}
-                    onClick={stopAudioPlayback}
+                    onClick={() => setShowTranscript((v) => !v)}
                   >
-                    <span>⏹ توقف پخش</span>
+                    {showTranscript ? "🙈 مخفی کردن متن (گوش‌دادن خالص)" : "👁️ نمایش متن مکالمه"}
                   </button>
-                )}
+                </div>
 
-                <button
-                  type="button"
-                  className={styles.secondaryBtn}
-                  onClick={() => setShowTranscript((v) => !v)}
-                >
-                  {showTranscript ? "🙈 مخفی کردن متن (گوش‌دادن خالص)" : "👁️ نمایش متن مکالمه"}
-                </button>
+                {renderAccentAndSpeedControls(true)}
               </div>
 
-              <div className={styles.controlGroup}>
-                <button
-                  type="button"
-                  className={`${styles.secondaryBtn} ${accent === "en-US" ? styles.secondaryBtnActive : ""}`}
-                  onClick={() => setAccent("en-US")}
-                >
-                  🇺🇸 US
-                </button>
-                <button
-                  type="button"
-                  className={`${styles.secondaryBtn} ${accent === "en-GB" ? styles.secondaryBtnActive : ""}`}
-                  onClick={() => setAccent("en-GB")}
-                >
-                  🇬🇧 UK
-                </button>
-                <select
-                  aria-label="سرعت پخش"
-                  className={styles.secondaryBtn}
-                  value={speechRate}
-                  onChange={(e) => setSpeechRate(Number(e.target.value))}
-                >
-                  <option value={0.75}>0.75x آهسته</option>
-                  <option value={0.92}>0.9x طبیعی</option>
-                  <option value={1.0}>1.0x عادی</option>
-                  <option value={1.15}>1.15x سریع</option>
-                </select>
-              </div>
+              {listeningTrack && listeningDuration > 0 && (
+                <div className={styles.scrubberRow}>
+                  <span className={styles.scrubberTime}>{formatSeconds(listeningCurrentTime)}</span>
+                  <input
+                    type="range"
+                    aria-label="نوار پیشرفت فایل صوتی"
+                    className={styles.scrubberRange}
+                    min={0}
+                    max={listeningDuration}
+                    step={0.1}
+                    value={Math.min(listeningCurrentTime, listeningDuration)}
+                    onChange={(e) => handleSeekListening(Number(e.target.value))}
+                  />
+                  <span className={styles.scrubberTime}>{formatSeconds(listeningDuration)}</span>
+                </div>
+              )}
             </div>
 
             {showTranscript ? (
@@ -521,7 +1144,16 @@ export function SpeakingPracticeStudio({ session }: { session: SpeakingSession }
                     <button
                       type="button"
                       className={styles.secondaryBtn}
-                      onClick={() => playSingleText(line.textEn, i)}
+                      onClick={() =>
+                        void playIsolatedSegment({
+                          track: listeningTrack,
+                          index: i,
+                          fallbackText: line.textEn,
+                          mode: "listening-single",
+                          onStart: () => setActiveLineIdx(i),
+                          onDone: () => setActiveLineIdx(null),
+                        })
+                      }
                       title="پخش همین جمله"
                     >
                       🔊
@@ -530,8 +1162,12 @@ export function SpeakingPracticeStudio({ session }: { session: SpeakingSession }
                 ))}
               </div>
             ) : (
-              <div className={styles.disclaimerNote} style={{ textAlign: "center", padding: "1.5rem" }}>
-                🎧 متن مکالمه مخفی است تا تمرکز کامل روی شنیدار داشته باشی. روی «پخش کامل فایل صوتی» کلیک کن و پس از شنیدن، در صورت نیاز متن را نمایش بده.
+              <div
+                className={styles.disclaimerNote}
+                style={{ textAlign: "center", padding: "1.5rem" }}
+              >
+                🎧 متن مکالمه مخفی است تا تمرکز کامل روی شنیدار داشته باشی. روی «پخش کامل فایل
+                صوتی» کلیک کن و پس از شنیدن، در صورت نیاز متن را نمایش بده.
               </div>
             )}
 
@@ -550,7 +1186,10 @@ export function SpeakingPracticeStudio({ session }: { session: SpeakingSession }
                 {session.listening.keyPhrases && (
                   <div className={styles.focusCard}>
                     <h3 className={styles.focusCardTitle}>💬 عباراتی که باید بشنوی:</h3>
-                    <ul className={styles.focusList} style={{ direction: "ltr", textAlign: "left" }}>
+                    <ul
+                      className={styles.focusList}
+                      style={{ direction: "ltr", textAlign: "left" }}
+                    >
                       {session.listening.keyPhrases.map((ph, i) => (
                         <li key={i}>{ph}</li>
                       ))}
@@ -567,56 +1206,50 @@ export function SpeakingPracticeStudio({ session }: { session: SpeakingSession }
           <div>
             <div className={styles.audioControlsBar}>
               <div className={styles.controlGroup}>
-                {!isPlayingSequence ? (
+                {shadowingState === "idle" ? (
                   <button
                     type="button"
                     className={styles.primaryBtn}
-                    onClick={() => playSequence(session.shadowing.sentences, 3500)}
+                    onClick={handleStartShadowing}
                   >
-                    <span>🗣️ پخش خودکار Shadowing (با مکث ۳.۵ ثانیه‌ای برای تکرار)</span>
+                    <span>🗣️ پخش خودکار Shadowing (مکث هوشمند متناسب با طول جمله)</span>
                   </button>
                 ) : (
-                  <button
-                    type="button"
-                    className={styles.secondaryBtn}
-                    onClick={stopAudioPlayback}
-                  >
-                    <span>⏹ توقف Shadowing</span>
-                  </button>
+                  <>
+                    <button
+                      type="button"
+                      className={styles.primaryBtn}
+                      onClick={handleTogglePauseShadowing}
+                    >
+                      <span>{shadowingState === "paused" ? "▶ ادامه Shadowing" : "⏸ مکث"}</span>
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.secondaryBtn}
+                      onClick={stopAudioPlayback}
+                    >
+                      <span>⏹ توقف</span>
+                    </button>
+                  </>
                 )}
               </div>
 
-              <div className={styles.controlGroup}>
-                <button
-                  type="button"
-                  className={`${styles.secondaryBtn} ${accent === "en-US" ? styles.secondaryBtnActive : ""}`}
-                  onClick={() => setAccent("en-US")}
-                >
-                  🇺🇸 US
-                </button>
-                <button
-                  type="button"
-                  className={`${styles.secondaryBtn} ${accent === "en-GB" ? styles.secondaryBtnActive : ""}`}
-                  onClick={() => setAccent("en-GB")}
-                >
-                  🇬🇧 UK
-                </button>
-                <select
-                  aria-label="سرعت Shadowing"
-                  className={styles.secondaryBtn}
-                  value={speechRate}
-                  onChange={(e) => setSpeechRate(Number(e.target.value))}
-                >
-                  <option value={0.75}>0.75x آهسته</option>
-                  <option value={0.92}>0.9x طبیعی</option>
-                  <option value={1.0}>1.0x عادی</option>
-                </select>
-              </div>
+              {renderAccentAndSpeedControls(true)}
             </div>
 
-            {shadowingPauseActive && (
-              <div className={styles.finalAdviceBox} style={{ marginBottom: "1rem", textAlign: "center" }}>
-                🎙️ نوبت توست! جمله را با صدای بلند و با همان آهنگ و مکث تکرار کن...
+            {shadowingState === "repeat-pause" && (
+              <div className={styles.shadowingPauseBanner}>
+                <span>
+                  🎙️ نوبت توست! جمله {(shadowingIdx ?? 0) + 1} را با صدای بلند و با همان آهنگ و مکث
+                  تکرار کن... ({shadowingPauseSecLeft} ثانیه)
+                </span>
+                <button
+                  type="button"
+                  className={styles.secondaryBtn}
+                  onClick={handleSkipShadowingPause}
+                >
+                  ⏭ جمله بعدی
+                </button>
               </div>
             )}
 
@@ -635,7 +1268,16 @@ export function SpeakingPracticeStudio({ session }: { session: SpeakingSession }
                   <button
                     type="button"
                     className={styles.secondaryBtn}
-                    onClick={() => playSingleText(sentence, idx)}
+                    onClick={() =>
+                      void playIsolatedSegment({
+                        track: shadowingTrack,
+                        index: idx,
+                        fallbackText: sentence,
+                        mode: "shadowing-single",
+                        onStart: () => setActiveLineIdx(idx),
+                        onDone: () => setActiveLineIdx(null),
+                      })
+                    }
                   >
                     🔊 پخش و تکرار
                   </button>
@@ -647,71 +1289,117 @@ export function SpeakingPracticeStudio({ session }: { session: SpeakingSession }
 
         {/* ==================== STEP 3: VOCABULARY ==================== */}
         {activeStep.id === "vocabulary" && (
-          <div className={styles.vocabList}>
-            {session.vocabulary.items.map((item) => {
-              const savedSentence = sessionProgress.vocabSentences[item.phrase] ?? "";
-              return (
-                <div key={item.phrase} className={styles.vocabRowCard}>
-                  <div className={styles.vocabRowTop}>
-                    <div className={styles.controlGroup}>
-                      <span className={styles.vocabPhraseEn}>{item.phrase}</span>
-                      <button
-                        type="button"
-                        className={styles.secondaryBtn}
-                        onClick={() => playSingleText(item.phrase)}
-                        title="شنیدن تلفظ"
-                      >
-                        🔊 تلفظ
-                      </button>
-                    </div>
-                    <span className={styles.vocabMeaningFa}>{item.meaningFa}</span>
-                  </div>
+          <div>
+            <div className={styles.audioControlsBar}>
+              <span style={{ fontSize: "0.84rem", fontWeight: 750, color: "var(--color-muted)" }}>
+                🔊 برای شنیدن تلفظ طبیعی هر عبارت با لهجه دلخواه، روی دکمه تلفظ کلیک کن:
+              </span>
+              {renderAccentAndSpeedControls(true)}
+            </div>
 
-                  <input
-                    type="text"
-                    className={styles.textInput}
-                    placeholder={`Write your own English sentence using "${item.phrase}"...`}
-                    value={savedSentence}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      updateSessionProgress(
-                        session.id,
-                        (cur) => ({
-                          ...cur,
-                          vocabSentences: {
-                            ...cur.vocabSentences,
-                            [item.phrase]: val,
-                          },
-                        }),
-                        session.level
-                      );
-                    }}
-                  />
-                </div>
-              );
-            })}
+            <div className={styles.vocabList}>
+              {session.vocabulary.items.map((item, idx) => {
+                const savedSentence = sessionProgress.vocabSentences[item.phrase] ?? "";
+                return (
+                  <div
+                    key={item.phrase}
+                    className={`${styles.vocabRowCard} ${
+                      activeVocabIdx === idx ? styles.vocabRowActive : ""
+                    }`}
+                  >
+                    <div className={styles.vocabRowTop}>
+                      <div className={styles.controlGroup}>
+                        <span className={styles.vocabPhraseEn}>{item.phrase}</span>
+                        <button
+                          type="button"
+                          className={styles.secondaryBtn}
+                          onClick={() =>
+                            void playIsolatedSegment({
+                              track: vocabularyTrack,
+                              index: idx,
+                              fallbackText: item.phrase,
+                              mode: "vocab",
+                              onStart: () => setActiveVocabIdx(idx),
+                              onDone: () => setActiveVocabIdx(null),
+                            })
+                          }
+                          title="شنیدن تلفظ"
+                        >
+                          🔊 تلفظ
+                        </button>
+                      </div>
+                      <span className={styles.vocabMeaningFa}>{item.meaningFa}</span>
+                    </div>
+
+                    <input
+                      type="text"
+                      className={styles.textInput}
+                      placeholder={`Write your own English sentence using "${item.phrase}"...`}
+                      value={savedSentence}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        updateSessionProgress(
+                          session.id,
+                          (cur) => ({
+                            ...cur,
+                            vocabSentences: {
+                              ...cur.vocabSentences,
+                              [item.phrase]: val,
+                            },
+                          }),
+                          session.level
+                        );
+                      }}
+                    />
+                  </div>
+                );
+              })}
+            </div>
           </div>
         )}
 
         {/* ==================== STEP 4: FIRST SPEAKING ==================== */}
         {activeStep.id === "first-speaking" && (
           <div>
+            <div className={styles.audioControlsBar}>
+              <span style={{ fontSize: "0.84rem", fontWeight: 750, color: "var(--color-muted)" }}>
+                🎧 شنیدن سؤال‌های آزمون‌گر با لهجه انتخابی:
+              </span>
+              {renderAccentAndSpeedControls(false)}
+            </div>
+
             {session.firstSpeaking.minMinutes && (
               <div className={styles.disclaimerNote}>
-                🎯 هدف زمانی این مرحله: حداقل <strong>{session.firstSpeaking.minMinutes} دقیقه</strong> پیوسته و بدون توقف برای اشتباهات جزئی صحبت کن.
+                🎯 هدف زمانی این مرحله: حداقل{" "}
+                <strong>{session.firstSpeaking.minMinutes} دقیقه</strong> پیوسته و بدون توقف برای
+                اشتباهات جزئی صحبت کن.
               </div>
             )}
 
             <div className={styles.questionsList}>
               {session.firstSpeaking.questions.map((q, idx) => (
-                <div key={idx} className={styles.questionItem}>
+                <div
+                  key={idx}
+                  className={`${styles.questionItem} ${
+                    activeQuestionIdx === idx ? styles.questionItemActive : ""
+                  }`}
+                >
                   <span>
                     {idx + 1}. {q}
                   </span>
                   <button
                     type="button"
                     className={styles.secondaryBtn}
-                    onClick={() => playSingleText(q)}
+                    onClick={() =>
+                      void playIsolatedSegment({
+                        track: questionsTrack,
+                        index: idx,
+                        fallbackText: q,
+                        mode: "question",
+                        onStart: () => setActiveQuestionIdx(idx),
+                        onDone: () => setActiveQuestionIdx(null),
+                      })
+                    }
                     title="شنیدن سؤال"
                   >
                     🔊
@@ -736,7 +1424,9 @@ export function SpeakingPracticeStudio({ session }: { session: SpeakingSession }
                     }
                   }}
                 >
-                  <span>{firstRecorder.isRecording ? "⏹ توقف ضبط صحبت اول" : "🎙️ شروع ضبط صحبت اول"}</span>
+                  <span>
+                    {firstRecorder.isRecording ? "⏹ توقف ضبط صحبت اول" : "🎙️ شروع ضبط صحبت اول"}
+                  </span>
                   <span>({formatSeconds(firstRecorder.recordingDuration)})</span>
                 </button>
 
@@ -787,7 +1477,12 @@ export function SpeakingPracticeStudio({ session }: { session: SpeakingSession }
             <div>
               <label
                 htmlFor="first-transcript"
-                style={{ display: "block", fontSize: "0.88rem", fontWeight: 750, marginBottom: "0.4rem" }}
+                style={{
+                  display: "block",
+                  fontSize: "0.88rem",
+                  fontWeight: 750,
+                  marginBottom: "0.4rem",
+                }}
               >
                 متن صحبت اول (اختیاری — برای ارسال سریع‌تر به ChatGPT در مرحله بعد):
               </label>
@@ -840,7 +1535,12 @@ export function SpeakingPracticeStudio({ session }: { session: SpeakingSession }
             <div style={{ marginTop: "1.25rem" }}>
               <label
                 htmlFor="feedback-notes"
-                style={{ display: "block", fontSize: "0.9rem", fontWeight: 800, marginBottom: "0.45rem" }}
+                style={{
+                  display: "block",
+                  fontSize: "0.9rem",
+                  fontWeight: 800,
+                  marginBottom: "0.45rem",
+                }}
               >
                 یادداشت اصلاحات و نکات مهم (در مرحله ۶ هنگام صحبت دوم جلوی چشمت نمایش داده می‌شود):
               </label>
@@ -892,13 +1592,16 @@ export function SpeakingPracticeStudio({ session }: { session: SpeakingSession }
                   </div>
                 ) : (
                   <p style={{ fontSize: "0.84rem", color: "var(--color-muted)", margin: 0 }}>
-                    در مرحله ۴ هنوز صدایی ضبط نکرده‌ای. می‌توانی به مرحله ۴ برگردی و صدای اول را ضبط کنی تا اینجا با صدای دوم مقایسه کنی.
+                    در مرحله ۴ هنوز صدایی ضبط نکرده‌ای. می‌توانی به مرحله ۴ برگردی و صدای اول را ضبط
+                    کنی تا اینجا با صدای دوم مقایسه کنی.
                   </p>
                 )}
               </div>
 
               <div className={styles.compareCard}>
-                <h3 className={styles.focusCardTitle}>🔁 ضبط دوم (Repetition – نسخه بهبودیافته)</h3>
+                <h3 className={styles.focusCardTitle}>
+                  🔁 ضبط دوم (Repetition – نسخه بهبودیافته)
+                </h3>
                 <div className={styles.recorderControls}>
                   <button
                     type="button"
@@ -933,7 +1636,11 @@ export function SpeakingPracticeStudio({ session }: { session: SpeakingSession }
                 </div>
 
                 {repeatRecorder.isRecording && (
-                  <div className={styles.waveformBars} style={{ marginTop: "0.65rem" }} aria-hidden="true">
+                  <div
+                    className={styles.waveformBars}
+                    style={{ marginTop: "0.65rem" }}
+                    aria-hidden="true"
+                  >
                     {repeatRecorder.waveformData.map((bar, i) => (
                       <span
                         key={i}
@@ -962,11 +1669,15 @@ export function SpeakingPracticeStudio({ session }: { session: SpeakingSession }
 
             {/* 5 x 20 = 100 Evaluation Form */}
             <div style={{ marginTop: "1.5rem" }}>
-              <h3 className={styles.sectionTitle} style={{ fontSize: "1.08rem", marginBottom: "0.4rem" }}>
+              <h3
+                className={styles.sectionTitle}
+                style={{ fontSize: "1.08rem", marginBottom: "0.4rem" }}
+              >
                 📊 ثبت نمره ارزیابی این جلسه (۵ معیار ۲۰ نمره‌ای = ۱۰۰)
               </h3>
               <p className={styles.sectionSubtitle} style={{ marginBottom: "1rem" }}>
-                امتیازهایی را که از ارزیابی ChatGPT یا خودارزیابی گرفته‌ای ثبت کن تا روند پیشرفتت در صفحه اصلی ذخیره شود.
+                امتیازهایی را که از ارزیابی ChatGPT یا خودارزیابی گرفته‌ای ثبت کن تا روند پیشرفتت در
+                صفحه اصلی ذخیره شود.
               </p>
 
               <div className={styles.evalGrid}>
@@ -978,7 +1689,13 @@ export function SpeakingPracticeStudio({ session }: { session: SpeakingSession }
                         {scores[criterion.key]} / {criterion.maxScore}
                       </span>
                     </div>
-                    <div style={{ fontSize: "0.76rem", color: "var(--color-muted)", marginBottom: "0.45rem" }}>
+                    <div
+                      style={{
+                        fontSize: "0.76rem",
+                        color: "var(--color-muted)",
+                        marginBottom: "0.45rem",
+                      }}
+                    >
                       {criterion.titleFa}
                     </div>
                     <input
@@ -1021,7 +1738,9 @@ export function SpeakingPracticeStudio({ session }: { session: SpeakingSession }
                   <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
                     {sessionProgress.evaluations.map((ev, i) => (
                       <span key={i} className={styles.topicScoreBadge}>
-                        نوبت {sessionProgress.evaluations.length - i}: {ev.total}/100 (F:{ev.fluency} L:{ev.lexical} G:{ev.grammar} P:{ev.pronunciation} C:{ev.content})
+                        نوبت {sessionProgress.evaluations.length - i}: {ev.total}/100 (F:
+                        {ev.fluency} L:{ev.lexical} G:{ev.grammar} P:{ev.pronunciation} C:
+                        {ev.content})
                       </span>
                     ))}
                   </div>
@@ -1048,7 +1767,9 @@ export function SpeakingPracticeStudio({ session }: { session: SpeakingSession }
 
           {activeStepIndex < SPEAKING_STEPS.length - 1 ? (
             <button type="button" className={styles.primaryBtn} onClick={handleMarkAndNext}>
-              <span>تکمیل و رفتن به مرحله بعد ({SPEAKING_STEPS[activeStepIndex + 1].titleEn}) ←</span>
+              <span>
+                تکمیل و رفتن به مرحله بعد ({SPEAKING_STEPS[activeStepIndex + 1].titleEn}) ←
+              </span>
             </button>
           ) : nextSession ? (
             <Link
@@ -1057,7 +1778,9 @@ export function SpeakingPracticeStudio({ session }: { session: SpeakingSession }
               style={{ textDecoration: "none" }}
               onClick={() => toggleSessionStep(session.id, "repetition", true, session.level)}
             >
-              <span>جلسه بعدی: {nextSession.level} – {nextSession.titleEn} ←</span>
+              <span>
+                جلسه بعدی: {nextSession.level} – {nextSession.titleEn} ←
+              </span>
             </Link>
           ) : (
             <Link

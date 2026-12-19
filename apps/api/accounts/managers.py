@@ -7,13 +7,13 @@ class UserManager(BaseUserManager):
     def _normalize_email(self, email: str) -> str:
         return self.normalize_email(email).strip().lower()
 
-    def create_user(self, email: str, password: str | None = None, **extra_fields):
+    def create_user(self, email: str, password: str | None = None, *, validate_unique=True, **extra_fields):
         if not email:
             raise ValueError("An email address is required.")
         email = self._normalize_email(email)
         user = self.model(email=email, **extra_fields)
         user.set_password(password)
-        user.full_clean(exclude=["password"])
+        user.full_clean(exclude=["password"], validate_unique=validate_unique)
         user.save(using=self._db)
         return user
 

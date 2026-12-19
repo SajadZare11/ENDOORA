@@ -29,7 +29,7 @@ from questions.models import QuestionVersion
 from marketplace.models import UserSubscription, SubscriptionStatus
 
 from .models import AdminSecurityConfig, SiteCmsSnapshot, SiteCmsDraft, SiteMediaAsset
-from .permissions import IsAdministratorOrStaff
+from .permissions import IsOperationsAdmin, IsSiteEditor
 from .serializers import (
     AdminSecurityPinVerifySerializer,
     AdminSecurityPinChangeSerializer,
@@ -59,18 +59,18 @@ DEFAULT_FALLBACK_CMS: dict[str, Any] = {
         "textColor": "#ffffff",
     },
     "hero": {
-        "badgeFa": "پلتفرم پیشرو آموزش زبان با هوش مصنوعی",
-        "badgeEn": "AI-Powered English Learning",
-        "titleFa": "انگلیسی رو راحت، خودمانی و هوشمند یاد بگیر",
-        "titleEn": "Master English with Smart, Friendly Guidance",
-        "subtitleFa": "با تعیین سطح رایگان، دوره‌های استاندارد CEFR، پارتنر هوش مصنوعی و کلاس‌های اساتید برتر، مسیر یادگیری‌ات را بساز.",
-        "subtitleEn": "From CEFR foundation to native fluency with personalized AI feedback.",
-        "primaryCtaLabelFa": "تعیین سطح رایگان (۳ دقیقه)",
-        "primaryCtaLabelEn": "Free Placement Test",
+        "badgeFa": "روشی خودمانی، اصولی و هوشمند برای یادگیری زبان",
+        "badgeEn": "A friendly, grounded, and smart English learning journey",
+        "titleFa": "ایندورا، انگلیسی راحت و هوشمند",
+        "titleEn": "Turn English learning into a personal path toward real opportunities.",
+        "subtitleFa": "توی چند دقیقه رایگان تعیین سطح شو، بهترین کتاب آموزشی متناسب با خودت رو بگیر و با کلاس‌های آنلاین و تمرین‌های روزانه ۱۰ دقیقه‌ای، راحت انگلیسی صحبت کن.",
+        "subtitleEn": "Endoora turns your level, goals, and learning patterns into one clear path—from placement to daily practice and teacher guidance.",
+        "primaryCtaLabelFa": "شروع تعیین سطح رایگان",
+        "primaryCtaLabelEn": "Start free placement",
         "primaryCtaHref": "/placement",
-        "secondaryCtaLabelFa": "مشاهده کلاس‌ها و اساتید",
-        "secondaryCtaLabelEn": "Explore Teachers",
-        "secondaryCtaHref": "/teachers",
+        "secondaryCtaLabelFa": "مراحل یادگیری و کلاس‌ها",
+        "secondaryCtaLabelEn": "Explore learning loop",
+        "secondaryCtaHref": "#how",
         "trustPill1Fa": "بیش از ۱۵ هزار زبان‌آموز فعال",
         "trustPill1En": "15,000+ Active Learners",
         "trustPill2Fa": "اساتید تأیید صلاحیت‌شده",
@@ -227,7 +227,7 @@ DEFAULT_FALLBACK_CMS: dict[str, Any] = {
 # ==============================================================================
 
 class AdminPinVerifyView(APIView):
-    permission_classes = [IsAdministratorOrStaff]
+    permission_classes = [IsOperationsAdmin]
 
 def _require_configured_pin(config: AdminSecurityConfig, pin: str | None) -> Response | None:
     if not config.is_pin_configured:
@@ -263,7 +263,7 @@ def _require_configured_pin(config: AdminSecurityConfig, pin: str | None) -> Res
 
 
 class AdminPinVerifyView(APIView):
-    permission_classes = [IsAdministratorOrStaff]
+    permission_classes = [IsOperationsAdmin]
 
     def post(self, request):
         serializer = AdminSecurityPinVerifySerializer(data=request.data)
@@ -313,7 +313,7 @@ class AdminPinVerifyView(APIView):
 
 
 class AdminPinChangeView(APIView):
-    permission_classes = [IsAdministratorOrStaff]
+    permission_classes = [IsOperationsAdmin]
 
     def post(self, request):
         serializer = AdminSecurityPinChangeSerializer(data=request.data)
@@ -357,7 +357,7 @@ class AdminPinChangeView(APIView):
 # ==============================================================================
 
 class AdminCmsView(APIView):
-    permission_classes = [IsAdministratorOrStaff]
+    permission_classes = [IsSiteEditor]
 
     def get(self, request):
         # 1. Get Live snapshot
@@ -388,6 +388,7 @@ class AdminCmsView(APIView):
                 "success": True,
                 "live": live_snapshot.content_json,
                 "liveVersion": live_snapshot.version,
+                "canManageForms": IsOperationsAdmin().has_permission(request, self),
                 "draft": draft_record.content_json,
                 "versions": [
                     {
@@ -434,8 +435,12 @@ class AdminCmsView(APIView):
                 or DEFAULT_FALLBACK_CMS
             )
 
+            if not isinstance(data_to_publish, dict) or not isinstance(data_to_publish.get("hero"), dict):
+                return Response({"success": False, "error": "محتوای صفحه اصلی معتبر نیست."},
+                                status=status.HTTP_400_BAD_REQUEST)
             latest_version = SiteCmsSnapshot.objects.order_by("-version").values_list("version", flat=True).first() or 0
-            new_version = latest_version + 1
+            # The homepage reserves version 1 for its built-in copy, even before the first editor GET.
+            new_version = max(1, latest_version) + 1
 
             with transaction.atomic():
                 SiteCmsSnapshot.objects.filter(is_live=True).update(is_live=False)
@@ -455,7 +460,7 @@ class AdminCmsView(APIView):
                     draft.save()
 
                 # Invalidate public cache
-                cache.delete("endoora_live_site_cms")
+                transaction.on_commit(lambda: cache.delete("endoora_live_site_cms_v2"))
 
                 AuditEvent.objects.create(
                     actor=user,
@@ -502,7 +507,7 @@ class AdminCmsView(APIView):
                 draft.updated_by = user
                 draft.save()
 
-                cache.delete("endoora_live_site_cms")
+                transaction.on_commit(lambda: cache.delete("endoora_live_site_cms_v2"))
 
                 AuditEvent.objects.create(
                     actor=user,
@@ -561,7 +566,7 @@ class AdminCmsView(APIView):
                 draft.updated_by = user
                 draft.save()
 
-                cache.delete("endoora_live_site_cms")
+                transaction.on_commit(lambda: cache.delete("endoora_live_site_cms_v2"))
 
             return Response(
                 {
@@ -586,13 +591,15 @@ class PublicSiteContentView(APIView):
     permission_classes = [permissions.AllowAny]
 
     def get(self, request):
-        cache_key = "endoora_live_site_cms"
+        cache_key = "endoora_live_site_cms_v2"
         cached_data = cache.get(cache_key)
         if cached_data:
             return Response({"success": True, "content": cached_data}, status=status.HTTP_200_OK)
 
         live_snapshot = SiteCmsSnapshot.objects.filter(is_live=True).first()
-        content = live_snapshot.content_json if live_snapshot else DEFAULT_FALLBACK_CMS
+        # The draft embeds its previous version. Only the live snapshot determines publication.
+        content = ({**live_snapshot.content_json, "version": live_snapshot.version}
+                   if live_snapshot and isinstance(live_snapshot.content_json, dict) else DEFAULT_FALLBACK_CMS)
         cache.set(cache_key, content, timeout=300)
 
         return Response({"success": True, "content": content}, status=status.HTTP_200_OK)
@@ -603,7 +610,7 @@ class PublicSiteContentView(APIView):
 # ==============================================================================
 
 class AdminMediaListView(APIView):
-    permission_classes = [IsAdministratorOrStaff]
+    permission_classes = [IsSiteEditor]
     parser_classes = [MultiPartParser, FormParser, JSONParser]
 
     def get(self, request):
@@ -682,7 +689,7 @@ class AdminMediaListView(APIView):
 
 
 class AdminMediaDetailView(APIView):
-    permission_classes = [IsAdministratorOrStaff]
+    permission_classes = [IsSiteEditor]
 
     def delete(self, request, asset_id):
         asset = get_object_or_404(SiteMediaAsset, id=asset_id)
@@ -718,7 +725,7 @@ class AdminMediaDetailView(APIView):
 # ==============================================================================
 
 class AdminImpersonateView(APIView):
-    permission_classes = [IsAdministratorOrStaff]
+    permission_classes = [IsOperationsAdmin]
 
     def post(self, request, user_id):
         target_user = get_object_or_404(User, id=user_id)
@@ -804,7 +811,7 @@ class AdminImpersonateExitView(APIView):
 
 
 class AdminKillSessionsView(APIView):
-    permission_classes = [IsAdministratorOrStaff]
+    permission_classes = [IsOperationsAdmin]
 
     def post(self, request, user_id):
         target_user = get_object_or_404(User, id=user_id)
@@ -843,7 +850,7 @@ class AdminKillSessionsView(APIView):
 
 
 class AdminGrantSubscriptionView(APIView):
-    permission_classes = [IsAdministratorOrStaff]
+    permission_classes = [IsOperationsAdmin]
 
     def post(self, request, user_id):
         target_user = get_object_or_404(User, id=user_id)
@@ -962,7 +969,7 @@ TABLE_MODEL_MAPPING = {
 
 
 class AdminServerOpsTablesView(APIView):
-    permission_classes = [IsAdministratorOrStaff]
+    permission_classes = [IsOperationsAdmin]
 
     def get(self, request):
         tables_meta = []
@@ -983,7 +990,7 @@ class AdminServerOpsTablesView(APIView):
 
 
 class AdminServerOpsTableDataView(APIView):
-    permission_classes = [IsAdministratorOrStaff]
+    permission_classes = [IsOperationsAdmin]
 
     def get(self, request, table_name):
         if table_name not in TABLE_MODEL_MAPPING:
@@ -1073,7 +1080,7 @@ def _validate_readonly_sql(raw_query: str) -> str:
 
 
 class AdminServerOpsTableMutateView(APIView):
-    permission_classes = [IsAdministratorOrStaff]
+    permission_classes = [IsOperationsAdmin]
 
     def post(self, request, table_name):
         if table_name not in TABLE_MODEL_MAPPING:
@@ -1146,7 +1153,7 @@ class AdminServerOpsTableMutateView(APIView):
 
 
 class AdminServerOpsSqlView(APIView):
-    permission_classes = [IsAdministratorOrStaff]
+    permission_classes = [IsOperationsAdmin]
 
     def post(self, request):
         if not request.user.is_superuser:
@@ -1229,7 +1236,7 @@ class AdminServerOpsSqlView(APIView):
 
 
 class AdminServerOpsCacheView(APIView):
-    permission_classes = [IsAdministratorOrStaff]
+    permission_classes = [IsOperationsAdmin]
 
     def post(self, request):
         namespace = request.data.get("namespace", "all")
@@ -1255,7 +1262,7 @@ class AdminServerOpsCacheView(APIView):
 
 
 class AdminServerOpsMaintenanceView(APIView):
-    permission_classes = [IsAdministratorOrStaff]
+    permission_classes = [IsOperationsAdmin]
 
     def get(self, request):
         return Response({"success": True, "config": {"isEnabled": maintenance_state()}},

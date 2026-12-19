@@ -32,6 +32,12 @@ def check_recordings(browser, origin):
 
 
 def placement(page, origin, locale):
+    def failed_request(response):
+        path = urlsplit(response.url).path
+        if response.status >= 400 and path.startswith("/backend/api/"):
+            print(f"Placement {locale}: {response.status} {path} retry-after={response.headers.get('retry-after')}", flush=True)
+
+    page.on("response", failed_request)
     page.goto(origin + "/placement/report")
     expect(page.locator('a[href="/placement/demo"]').last).to_be_visible()
     page.goto(origin + "/placement/demo?start=1")
@@ -60,8 +66,16 @@ def placement(page, origin, locale):
                 retry = page.get_by_role("button", name=re.compile("Retry saving answer|تلاش دوباره برای ذخیره"))
                 expect(retry).to_be_visible()
                 submit_and_wait(page, retry, "/answers/")
+                # Exercise a bounded automatic resume, including hosts that do not hit a real rate limit.
+                if locale == "fa":
+                    page.route("**/placement/questions/", lambda route: route.fulfill(
+                        status=429, headers={"Retry-After": "1"}, json={"detail": "Test backoff"}), times=1)
                 page.reload()
-                expect(choice).to_have_attribute("aria-pressed", "true")
+                if locale == "fa":
+                    expect(page.get_by_text("درخواست‌ها زیاد است.", exact=False)).to_be_visible(timeout=15000)
+                expect(choice).to_have_attribute("aria-pressed", "true", timeout=80000)
+                assert card.get_attribute("data-question-id") == current
+                print(f"PASS {locale} restored the same saved placement answer after reload", flush=True)
             else:
                 submit_and_wait(page, choice, "/answers/")
         elif page.locator("textarea").count() and not page.locator("button[aria-expanded]").filter(has_text=re.compile("response|متنی")).count():

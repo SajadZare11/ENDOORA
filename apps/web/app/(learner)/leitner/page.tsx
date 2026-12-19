@@ -1,22 +1,18 @@
 "use client";
 
-import React, { useState, useEffect, useCallback, useMemo } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
+import { useLeitnerOverview } from "../../../lib/use-leitner-overview";
 import { useLearnerHome } from "../../../components/learner/LearnerShell";
 import {
   CEFRLevel,
   CEFRWord,
-  CEFRLevelStats,
   CEFRCardState,
 } from "../../../data/cefr/types";
 import {
-  getActiveCefrLevel,
   setActiveCefrLevel,
-  getLevelStats,
-  getAllLevelsStats,
   getDueCardsForLevel,
   getNextAvailableLesson,
-  seedInitialCardsIfEmpty,
 } from "../../../lib/cefr-leitner-storage";
 import {
   LeitnerLevelSelector,
@@ -33,9 +29,6 @@ export default function LeitnerPage() {
   const { locale } = useLearnerHome();
   const isFa = locale === "fa";
 
-  // Active level state (A1 to C2)
-  const [activeLevel, setActiveLevel] = useState<CEFRLevel>("A1");
-
   // Mode: "overview" | "lesson" | "review"
   const [mode, setMode] = useState<"overview" | "lesson" | "review">("overview");
 
@@ -44,54 +37,17 @@ export default function LeitnerPage() {
   const [currentLessonIndex, setCurrentLessonIndex] = useState(1);
   const [dueItems, setDueItems] = useState<Array<{ card: CEFRCardState; word: CEFRWord }>>([]);
 
-  // Stats across all levels
-  const [allStats, setAllStats] = useState<Record<CEFRLevel, CEFRLevelStats>>({
-    A1: { level: "A1", totalWords: 0, learnedCount: 0, dueTodayCount: 0, boxCounts: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }, masteredCount: 0, progressPercentage: 0 },
-    A2: { level: "A2", totalWords: 0, learnedCount: 0, dueTodayCount: 0, boxCounts: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }, masteredCount: 0, progressPercentage: 0 },
-    B1: { level: "B1", totalWords: 0, learnedCount: 0, dueTodayCount: 0, boxCounts: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }, masteredCount: 0, progressPercentage: 0 },
-    B2: { level: "B2", totalWords: 0, learnedCount: 0, dueTodayCount: 0, boxCounts: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }, masteredCount: 0, progressPercentage: 0 },
-    C1: { level: "C1", totalWords: 0, learnedCount: 0, dueTodayCount: 0, boxCounts: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }, masteredCount: 0, progressPercentage: 0 },
-    C2: { level: "C2", totalWords: 0, learnedCount: 0, dueTodayCount: 0, boxCounts: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }, masteredCount: 0, progressPercentage: 0 },
-  });
-
-  // Refresh stats for all levels
-  const refreshStats = useCallback(() => {
-    try {
-      const stats = getAllLevelsStats();
-      setAllStats(stats);
-    } catch (err) {
-      console.error("Failed to load levels stats:", err);
-    }
-  }, []);
-
-  // Initialize on mount
-  useEffect(() => {
-    seedInitialCardsIfEmpty();
-    const storedLvl = getActiveCefrLevel();
-    setActiveLevel(storedLvl);
-    refreshStats();
-
-    const handleUpdate = () => {
-      refreshStats();
-    };
-
-    window.addEventListener("endoora:cefr-leitner-updated", handleUpdate);
-    return () => window.removeEventListener("endoora:cefr-leitner-updated", handleUpdate);
-  }, [refreshStats]);
+  const overview = useLeitnerOverview();
+  if (!overview) return <p role="status">{isFa ? "در حال خواندن پیشرفت شما…" : "Loading your progress…"}</p>;
+  const { activeLevel, allStats } = overview;
 
   // Handle Level Selection
   const handleSelectLevel = (lvl: CEFRLevel) => {
-    setActiveLevel(lvl);
     setActiveCefrLevel(lvl);
     setMode("overview");
   };
 
-  // Find next available lesson index for active level
-  const nextLessonInfo = useMemo(() => {
-    return getNextAvailableLesson(activeLevel);
-  }, [activeLevel, allStats]);
-
-  // Launch a new 10-word inductive lesson
+  // Resume with the remaining words, preserving earlier review schedules.
   const handleStartNewLesson = () => {
     const info = getNextAvailableLesson(activeLevel);
     setSessionWords(info.words);
@@ -129,11 +85,10 @@ export default function LeitnerPage() {
   // Return to overview after lesson/review
   const handleSessionComplete = () => {
     setMode("overview");
-    refreshStats();
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const currentLevelStats = allStats[activeLevel] || getLevelStats(activeLevel);
+  const currentLevelStats = allStats[activeLevel];
 
   return (
     <div className={styles.container}>
@@ -191,7 +146,6 @@ export default function LeitnerPage() {
             <LeitnerShelf
               level={activeLevel}
               stats={currentLevelStats}
-              nextLessonIndex={nextLessonInfo.lessonIndex}
               onStartNewLesson={handleStartNewLesson}
               onStartDueReview={handleStartDueReview}
             />

@@ -1,6 +1,9 @@
 from __future__ import annotations
 
 import io
+from datetime import timedelta
+from unittest.mock import patch
+from django.utils import timezone
 import uuid
 from django.contrib.auth import get_user_model
 from django.core.management import call_command
@@ -16,6 +19,11 @@ User = get_user_model()
 
 class ObservabilityTelemetryTests(TestCase):
     def setUp(self) -> None:
+        STRUCTURED_LOG_BUFFER.clear()
+        self.addCleanup(STRUCTURED_LOG_BUFFER.clear)
+        probe = patch.object(telemetry_service, "_redis_ok", return_value=True)
+        probe.start()
+        self.addCleanup(probe.stop)
         self.client = APIClient()
         self.admin_user = User.objects.create_user(
             email="admin.obs@endoora.ir",
@@ -56,9 +64,55 @@ class ObservabilityTelemetryTests(TestCase):
         self.assertIn("redis_cache", overview)
         self.assertIn("worker_queues", overview)
         self.assertIn("alerts_summary", overview)
-        self.assertGreaterEqual(overview["apm_metrics"]["uptime_percentage"], 99.0)
+        self.assertEqual(overview["status"], "UNVERIFIED")
+        self.assertEqual(overview["apm_metrics"]["sample_count"], 0)
+        self.assertIsNone(overview["apm_metrics"]["uptime_percentage"])
+        self.assertIsNone(overview["apm_metrics"]["p95_latency_ms"])
+        self.assertFalse(IncidentAlert.objects.exists())
+        self.assertFalse(SystemMetricSnapshot.objects.exists())
+        self.assertEqual(telemetry_service.get_recent_traces(), [])
+        self.assertFalse(DistributedTraceRecord.objects.exists())
+        self.assertEqual(telemetry_service.get_structured_logs(), [])
+
+    def test_scoped_sample_and_failed_dependency(self):
+        now = timezone.now()
+        for duration in range(1, 21):
+            STRUCTURED_LOG_BUFFER.appendleft(dict(timestamp=now.isoformat(), duration_ms=duration,
+                                                   status_code=500 if duration == 9 else 200))
+        STRUCTURED_LOG_BUFFER.append(dict(timestamp=(now-timedelta(minutes=6)).isoformat(),
+                                          duration_ms=9000, status_code=503))
+        overview = telemetry_service.get_observability_overview()
+        self.assertEqual(overview["status"], "REVIEW_REQUIRED")
+        sample = overview["apm_metrics"]
+        self.assertEqual(sample["sample_count"], 20)
+        self.assertEqual(sample["p50_latency_ms"], 10)
+        self.assertEqual(sample["p95_latency_ms"], 19)
+        self.assertEqual(sample["p99_latency_ms"], 20)
+        self.assertEqual(sample["error_rate_percentage"], 5)
+        STRUCTURED_LOG_BUFFER.clear()
+        with patch.object(telemetry_service, "_redis_ok", return_value=False):
+            report = telemetry_service.get_observability_overview()
+        self.assertEqual(report["status"], "REVIEW_REQUIRED")
+        self.assertEqual(report["redis_cache"]["status"], "error")
+
+    def test_legacy_samples_do_not_appear_as_measurements(self):
+        IncidentAlert.objects.create(title="Database Connection Pool Normalization",
+            details="PgBouncer active pool returned to steady state at 18/100 connections.")
+        SystemMetricSnapshot.objects.create()
+        DistributedTraceRecord.objects.create(trace_id="example", span_id="root", service_name="web-gateway",
+            operation_name="HTTP GET /api/taxonomy/skills/", duration_ms=28.4,
+            metadata={"cache_control": "public, max-age=3600"})
+        DistributedTraceRecord.objects.create(trace_id="example", span_id="child", parent_span_id="root",
+            operation_name="child", duration_ms=1)
+        self.assertEqual(telemetry_service.get_recent_traces(), [])
+        result = telemetry_service.get_observability_overview()
+        self.assertIsNone(result["apm_metrics"]["uptime_percentage"])
+        self.assertEqual(result["alerts_summary"]["active_count"], 0)
+        self.assertEqual(DistributedTraceRecord.objects.count(), 2)
+        self.assertEqual(IncidentAlert.objects.count(), 1)
 
     def test_distributed_traces_service(self) -> None:
+        telemetry_service.simulate_latency_drill()
         traces = telemetry_service.get_recent_traces(limit=5)
         self.assertTrue(len(traces) > 0)
         first_trace = traces[0]
@@ -67,6 +121,7 @@ class ObservabilityTelemetryTests(TestCase):
         self.assertIn("total_duration_ms", first_trace)
 
     def test_structured_logs_service(self) -> None:
+        self.client.get("/api/health/")
         logs = telemetry_service.get_structured_logs(limit=10)
         self.assertTrue(len(logs) > 0)
         first_log = logs[0]
@@ -87,6 +142,14 @@ class ObservabilityTelemetryTests(TestCase):
         alert.refresh_from_db()
         self.assertEqual(alert.status, IncidentAlert.Status.ACKNOWLEDGED)
         self.assertEqual(alert.acknowledged_by, self.admin_user)
+        first = alert.acknowledged_at
+        again = telemetry_service.acknowledge_alert(str(alert.id), self.admin_user)
+        self.assertEqual(again["acknowledged_at"], first.isoformat())
+        alert.status = IncidentAlert.Status.RESOLVED
+        alert.save()
+        self.assertFalse(telemetry_service.acknowledge_alert(str(alert.id), self.admin_user)["success"])
+        alert.refresh_from_db()
+        self.assertEqual(alert.status, IncidentAlert.Status.RESOLVED)
 
     def test_acknowledge_alert_invalid_id(self) -> None:
         res = telemetry_service.acknowledge_alert(str(uuid.uuid4()), self.admin_user)
@@ -141,7 +204,8 @@ class ObservabilityTelemetryTests(TestCase):
         call_command("check_system_health", stdout=out)
         output = out.getvalue()
         self.assertIn("ENDOORA PRODUCTION OBSERVABILITY", output)
-        self.assertIn("System Uptime", output)
+        self.assertIn("not measured", output)
+        self.assertNotIn("99.85", output)
 
     def test_check_system_health_command_json(self) -> None:
         out = io.StringIO()

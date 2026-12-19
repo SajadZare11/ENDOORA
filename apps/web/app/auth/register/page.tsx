@@ -1,4 +1,5 @@
 "use client";
+import { useRegistrationMode } from "@/lib/use-registration-mode";
 import { useJourneyLocale } from "@/lib/journey-locale";
 
 import { getReturnPath } from "@/lib/return-path";
@@ -116,6 +117,8 @@ function looksLikeEmail(value: string): boolean {
 export default function RegisterPage() {
   const { locale, setLocale, accountHref } = useJourneyLocale();
 
+  const mode = useRegistrationMode();
+  const [invitation, setInvitation] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [role, setRole] =
@@ -164,6 +167,7 @@ export default function RegisterPage() {
     event: FormEvent<HTMLFormElement>,
   ) {
     event.preventDefault();
+    if (submitting || (mode !== "public" && mode !== "invite")) return;
 
     setServerErrors([]);
 
@@ -183,6 +187,7 @@ export default function RegisterPage() {
           method: "POST",
           json: {
             email: email.trim(),
+            ...(mode === "invite" ? { invitation_code: invitation.trim() } : {}),
             password,
             role,
             preferred_locale: locale,
@@ -231,6 +236,25 @@ export default function RegisterPage() {
     );
   }
 
+  if (mode !== "public" && mode !== "invite") {
+    const fa = locale === "fa";
+    const status = {
+      closed: fa ? "ثبت‌نام فعلاً متوقف است. اگر حساب دارید می‌توانید وارد شوید." : "Registration is paused. Existing members can still sign in.",
+      loading: fa ? "در حال بررسی وضعیت ثبت‌نام…" : "Checking registration…",
+      error: fa ? "وضعیت ثبت‌نام در دسترس نیست." : "Registration status is unavailable.",
+    };
+    return (
+      <AuthShell locale={locale} onLocaleChange={setLocale} title={t.title}
+        description={status[mode]} footer={<Link href={accountHref("/auth/login")}>{t.login}</Link>}>
+        {mode === "error" ? (
+          <Button type="button" onClick={() => window.location.reload()}>{fa ? "تلاش دوباره" : "Try again"}</Button>
+        ) : (
+          <Link href="/support">{fa ? "پشتیبانی" : "Support"}</Link>
+        )}
+      </AuthShell>
+    );
+  }
+
   const allErrors = [
     ...Object.values(errors).filter(
       (value): value is string =>
@@ -244,7 +268,10 @@ export default function RegisterPage() {
       locale={locale}
       onLocaleChange={setLocale}
       title={t.title}
-      description={t.description}
+      description={mode === "invite"
+        ? (locale === "fa" ? "برای شرکت در دوره آزمایشی، کد دعوت و ایمیل و نقش مربوط به آن را وارد کنید."
+          : "To join the pilot, enter your invitation code and use the email and role on your invitation.")
+        : t.description}
       footer={
         <>
           {t.already}{" "}
@@ -259,6 +286,14 @@ export default function RegisterPage() {
         onSubmit={handleSubmit}
         noValidate
       >
+        {mode === "invite" && (
+          <div className="endoora-field">
+            <label htmlFor="register-invitation">{locale === "fa" ? "کد دعوت" : "Invitation code"}</label>
+            <Input id="register-invitation" type="text" dir="ltr" required autoComplete="off"
+              autoCapitalize="none" spellCheck={false} maxLength={64} value={invitation}
+              onChange={event => setInvitation(event.target.value)} />
+          </div>
+        )}
         {allErrors.length > 0 ? (
           <div
             className="endoora-error-summary"
@@ -443,7 +478,7 @@ export default function RegisterPage() {
             type="submit"
             variant="primary"
             loading={submitting}
-            disabled={submitting}
+            disabled={submitting || (mode === "invite" && !invitation.trim())}
           >
             {submitting
               ? t.submitting

@@ -75,14 +75,17 @@ class MockCatalog(APIView):
         test = get_object_or_404(available_tests().select_for_update(), pk=test_id)
         if not eligible(test):
             raise NotFound()
-        if maintenance_state() and not FullMock.objects.filter(
+        # Lock and resume the same row. A separate existence check could race a final submission.
+        mock = FullMock.objects.select_for_update().filter(
             learner=request.user, test=test, finished_at=None,
-        ).exists():
+        ).first()
+        if mock is None and maintenance_state():
             return paused_response()
         sections = list(test.sections.all())
-        mock, _ = FullMock.objects.select_for_update().get_or_create(
-            learner=request.user, test=test, finished_at=None,
-            defaults={"deadline": timezone.now() + timedelta(minutes=sections[0].duration_minutes)})
+        if mock is None:
+            mock = FullMock.objects.create(
+                learner=request.user, test=test,
+                deadline=timezone.now() + timedelta(minutes=sections[0].duration_minutes))
         expire(mock, sections)
         return receipt(mock, sections)
 

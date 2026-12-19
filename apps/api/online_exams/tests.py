@@ -350,6 +350,25 @@ class ExamOwnershipAndEnrollmentSecurityTests(APITestCase):
         self.assertEqual(data["by_type"], {"mcq": 40})
         self.assertEqual(data["questions"][0]["answered"], 1)
 
+    def test_pause_prevents_new_exam_without_spending_an_attempt(self):
+        from core.maintenance import set_maintenance
+
+        self.client.force_authenticate(self.student_enrolled)
+        url = f"/api/online-exams/{self.exam_pub.pk}/submissions/"
+        set_maintenance(True, reason="Change")
+        blocked = self.client.post(url, {"resume": True}, format="json")
+        self.assertEqual(blocked.status_code, 503)
+        self.assertEqual(blocked.json()["code"], "maintenance")
+        self.assertEqual(blocked["Cache-Control"], "no-store")
+        self.assertFalse(self.exam_pub.submissions.exists())
+        set_maintenance(False, reason="Reopened")
+        attempt = self.client.post(url).data
+        set_maintenance(True, reason="Change")
+        resumed = self.client.post(url, {"resume": True}, format="json")
+        self.assertEqual(resumed.data["id"], attempt["id"])
+        self.assertEqual(resumed.data["time_limit_expires_at"], attempt["time_limit_expires_at"])
+        self.assertEqual(self.exam_pub.submissions.count(), 1)
+
     def test_prompts_only_visible_during_the_learners_timed_attempt(self):
         self.client.force_authenticate(self.student_enrolled)
         exam_url = f"/api/online-exams/{self.exam_pub.pk}/"

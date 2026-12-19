@@ -2,7 +2,8 @@ from __future__ import annotations
 
 from django.conf import settings
 from django.db import connection
-from rest_framework.decorators import api_view, permission_classes
+from rest_framework.decorators import api_view, authentication_classes, permission_classes, throttle_classes
+from rest_framework.throttling import AnonRateThrottle
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 import redis
@@ -30,14 +31,24 @@ def _redis_ok() -> bool:
         return False
 
 
+class ProbeThrottle(AnonRateThrottle):
+    # Health probes must neither spend nor depend on the guest browsing budget.
+    scope = "health_probes"
+    rate = "30/minute"
+
+
 @api_view(["GET"])
+@authentication_classes([])
 @permission_classes([AllowAny])
+@throttle_classes([ProbeThrottle])
 def liveness(_request):
     return Response({"status": "ok", "service": "endoora-api"})
 
 
 @api_view(["GET"])
+@authentication_classes([])
 @permission_classes([AllowAny])
+@throttle_classes([ProbeThrottle])
 def health(_request):
     database_ok = _database_ok()
     redis_ok = _redis_ok()

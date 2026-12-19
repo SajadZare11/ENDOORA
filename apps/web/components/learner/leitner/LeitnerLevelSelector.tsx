@@ -27,7 +27,7 @@ export const LeitnerLevelSelector: React.FC<LeitnerLevelSelectorProps> = ({
         <div>
           <h3 className={styles.levelSelectorTitle}>سطوح استاندارد واژگان اروپایی (CEFR)</h3>
           <p className={styles.levelSelectorSubtitle}>
-            سطح مورد نظر خود را برای یادگیری و مرور کلمات در جعبه‌های ۵گانه لایتنر انتخاب کنید
+            این مجموعهٔ آزمایشی شامل ۳۲ واژه در سطح A1 و ۱۰ واژه در هر یک از سطوح A2 تا C2 است. پیشرفت شما در همین مرورگر ذخیره می‌شود.
           </p>
         </div>
       </div>

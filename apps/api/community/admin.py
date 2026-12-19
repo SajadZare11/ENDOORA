@@ -4,8 +4,19 @@ from django.contrib import admin
 from .models import CommunityPost, PostComment, PostReaction, UserBlock
 
 
+class ReviewedContent(admin.ModelAdmin):
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+
 @admin.register(CommunityPost)
-class CommunityPostAdmin(admin.ModelAdmin):
+class CommunityPostAdmin(ReviewedContent):
     list_display = ('title_fa', 'post_type', 'author_name', 'status', 'is_verified_teacher', 'is_monthly_featured', 'created_at')
     list_filter = ('post_type', 'status', 'is_verified_teacher', 'is_monthly_featured', 'audience')
     search_fields = ('title_fa', 'title_en', 'content_fa', 'author_name')
@@ -13,7 +24,7 @@ class CommunityPostAdmin(admin.ModelAdmin):
 
 
 @admin.register(PostComment)
-class PostCommentAdmin(admin.ModelAdmin):
+class PostCommentAdmin(ReviewedContent):
     list_display = ('author_name', 'post', 'status', 'created_at')
     list_filter = ('status', 'created_at')
     search_fields = ('content', 'author_name')

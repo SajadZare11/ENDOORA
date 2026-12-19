@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from rest_framework import serializers
+from .services import CommunityService
 from .models import (
     CommunityPost,
     PostComment,
@@ -38,6 +39,7 @@ class PostCommentSerializer(serializers.ModelSerializer):
 class CommunityPostSerializer(serializers.ModelSerializer):
     comments = serializers.SerializerMethodField()
     is_user_reacted = serializers.SerializerMethodField()
+    comments_count = serializers.SerializerMethodField()
 
     class Meta:
         model = CommunityPost
@@ -59,7 +61,6 @@ class CommunityPostSerializer(serializers.ModelSerializer):
             'lesson_plan_metadata',
             'is_monthly_featured',
             'featured_at',
-            'editorial_review_notes',
             'view_count',
             'reactions_count',
             'comments_count',
@@ -78,7 +79,6 @@ class CommunityPostSerializer(serializers.ModelSerializer):
             'is_verified_teacher',
             'is_monthly_featured',
             'featured_at',
-            'editorial_review_notes',
             'view_count',
             'reactions_count',
             'comments_count',
@@ -86,12 +86,26 @@ class CommunityPostSerializer(serializers.ModelSerializer):
             'updated_at',
         ]
 
+    def visible_comments(self, obj):
+        if 'hidden' not in self.context:
+            request = self.context.get('request')
+            self.context['hidden'] = CommunityService.hidden_authors(request.user if request else None)
+        return CommunityService.visible_comments(obj, hidden=self.context['hidden'])
+
+    def get_comments_count(self, obj):
+        if hasattr(obj, 'visible_count'):
+            return obj.visible_count or 0
+        return self.visible_comments(obj).count()
+
     def get_comments(self, obj) -> list:
-        # Return recent top-level comments
-        top_level = obj.comments.filter(parent__isnull=True, status='published')[:5]
-        return PostCommentSerializer(top_level, many=True).data
+        if hasattr(obj, 'preview_comments'):
+            return PostCommentSerializer(obj.preview_comments, many=True).data
+        comments = self.visible_comments(obj).order_by('created_at')[:5]
+        return PostCommentSerializer(comments, many=True).data
 
     def get_is_user_reacted(self, obj) -> bool:
+        if hasattr(obj, 'reacted'):
+            return obj.reacted
         request = self.context.get('request')
         if not request or not request.user or not request.user.is_authenticated:
             return False
@@ -115,8 +129,19 @@ class CommunityPostCreateSerializer(serializers.ModelSerializer):
         ]
 
 
+class BlockRequest(serializers.Serializer):
+    target_user_id = serializers.UUIDField()
+    reason = serializers.CharField(required=False, allow_blank=True, default="", max_length=255)
+    is_mute = serializers.BooleanField(default=False)
+
+
 class UserBlockSerializer(serializers.ModelSerializer):
+    display_name = serializers.SerializerMethodField()
+
+    def get_display_name(self, obj):
+        return obj.blocked_user.get_full_name() or "کاربر ایندورا"
+
     class Meta:
         model = UserBlock
-        fields = ['id', 'blocker', 'blocked_user', 'reason', 'is_mute_only', 'created_at']
-        read_only_fields = ['id', 'blocker', 'created_at']
+        fields = ['id', 'blocked_user', 'display_name', 'reason', 'is_mute_only', 'created_at']
+        read_only_fields = fields

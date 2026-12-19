@@ -6,6 +6,7 @@ import {
   ALL_SPEAKING_SESSIONS,
   getSpeakingSessionById,
 } from "@/data/speaking";
+import { getSpeakingSessionAudio } from "@/lib/speaking/audio-manifest";
 
 export function generateStaticParams() {
   return ALL_SPEAKING_SESSIONS.map((session) => ({
@@ -39,9 +40,11 @@ export default async function SpeakingSessionPage({
     notFound();
   }
 
+  const audioManifest = getSpeakingSessionAudio(session.id);
+
   return (
     <PublicShell locale="fa" currentPath="/skills/speaking">
-      <SpeakingPracticeStudio session={session} />
+      <SpeakingPracticeStudio session={session} audioManifest={audioManifest} />
     </PublicShell>
   );
 }

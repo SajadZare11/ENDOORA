@@ -57,13 +57,15 @@ export interface LaunchStatusScorecard {
   evaluated_at: string;
   confirmation_hash: string;
   checks: LaunchCheckItem[];
+  release_eligible: boolean;
+  release_blockers: string[];
   latest_rehearsal: {
     id: string | null;
     score: number;
     passed_flows: number;
     total_flows: number;
     duration_ms: number;
-    rehearsed_at: string;
+    rehearsed_at: string | null;
   };
   latest_signoff: {
     id: string | null;
@@ -93,7 +95,7 @@ export function fetchLaunchStatus() {
 export function triggerGoldenFlowRehearsal() {
   return endooraApi<GoldenFlowRehearsalResult>("/launch/rehearsal/", {method: "POST"});
 }
-export function submitProductionSignoff(payload: {engineer_name: string; role?: string; notes?: string}) {
+export function submitProductionSignoff(payload: {confirmation_hash: string; engineer_name: string; role?: string; notes?: string}) {
   return endooraApi<ProductionLaunchSignoffRecord>("/launch/signoff/", {method: "POST", json: payload});
 }
 export function fetchProductionSignoff() {

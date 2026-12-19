@@ -8,7 +8,7 @@ from support.models import (
     TicketCategory,
     TicketStatus,
 )
-from support.services import can_handle_tickets
+from support.services import can_handle_tickets, can_check_record
 
 
 class FAQItemSerializer(serializers.ModelSerializer):
@@ -79,6 +79,11 @@ class SupportTicketDetailSerializer(serializers.ModelSerializer):
     category_display = serializers.CharField(source="get_category_display", read_only=True)
     status_display = serializers.CharField(source="get_status_display", read_only=True)
     messages = serializers.SerializerMethodField()
+    can_check_record = serializers.SerializerMethodField()
+
+    def get_can_check_record(self, obj):
+        request = self.context.get("request")
+        return bool(request and can_check_record(obj, request.user))
 
     def get_messages(self, obj):
         messages = obj.messages.all()
@@ -106,6 +111,7 @@ class SupportTicketDetailSerializer(serializers.ModelSerializer):
             "cited_faq_detail",
             "ai_confidence_score",
             "messages",
+            "can_check_record",
             "attachments",
             "created_at",
             "updated_at",
@@ -116,4 +122,5 @@ class SupportTicketCreateSerializer(serializers.Serializer):
     category = serializers.ChoiceField(choices=TicketCategory.choices)
     title = serializers.CharField(max_length=255)
     description = serializers.CharField()
+    reference = serializers.CharField(max_length=64, required=False, allow_blank=True, default="")
     attachments = serializers.ListField(child=serializers.DictField(), required=False, default=list)

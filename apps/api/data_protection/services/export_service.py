@@ -11,7 +11,7 @@ from profiles.models import DataExportRequest
 
 def compile_full_user_data_export(user: User) -> dict:
     """
-    Compiles an authoritative, complete, cross-domain account data export archive (F24).
+    Compile the supported account data sections for the authenticated requester.
     Excludes all passwords, hashes, authentication tokens, and internal-only secrets.
     """
     data = {}
@@ -32,6 +32,7 @@ def compile_full_user_data_export(user: User) -> dict:
     if hasattr(user, "privacy_preferences"):
         prefs = user.privacy_preferences
         data["privacy_preferences"] = {
+            "policy_version": prefs.policy_version,
             "functional_storage": prefs.functional_storage,
             "analytics_processing": prefs.analytics_processing,
             "ai_model_training_telemetry": prefs.ai_model_training_telemetry,
@@ -61,14 +62,23 @@ def compile_full_user_data_export(user: User) -> dict:
         data["profiles"]["learner_profile"] = {
             "goal": getattr(lp, "goal", ""),
             "preferred_days": getattr(lp, "preferred_days", []),
-            "notes": getattr(lp, "notes", ""),
+            "age_band": lp.age_band,
+            "current_estimate": lp.current_estimate,
+            "preferred_daily_minutes": lp.preferred_daily_minutes,
+            "timezone": lp.timezone,
         }
-    elif hasattr(user, "teacher_profile") and user.teacher_profile:
+    if hasattr(user, "teacher_profile") and user.teacher_profile:
         tp = user.teacher_profile
         data["profiles"]["teacher_profile"] = {
             "bio": getattr(tp, "bio", ""),
-            "video_links": getattr(tp, "video_links", []),
-            "certificates": getattr(tp, "certificates", []),
+            "public_name": tp.public_name,
+            "city": tp.city,
+            "headline": tp.headline,
+            "specialties": tp.specialties,
+            "languages": tp.languages,
+            "education": tp.education,
+            "video_intro_url": tp.video_intro_url,
+            "certifications": tp.certifications,
         }
 
     # 4. Learning History & Assessment Submissions
@@ -205,6 +215,21 @@ def compile_full_user_data_export(user: User) -> dict:
     community_data["posts_count"] = CommunityPost.objects.filter(author=user).count()
     community_data["comments_count"] = PostComment.objects.filter(author=user).count()
     data["community"] = community_data
+
+    # Match the customer conversation without exposing staff notes or record links.
+    from django.db.models import Prefetch
+    from support.models import SupportTicket, TicketMessage
+    tickets = SupportTicket.objects.filter(user=user).prefetch_related(Prefetch(
+        "messages", queryset=TicketMessage.objects.filter(is_internal=False).order_by("created_at", "pk"),
+        to_attr="public_messages",
+    )).order_by("created_at", "pk")
+    data["support"] = [
+        {"id": str(ticket.pk), "category": ticket.category, "title": ticket.title,
+         "description": ticket.description, "status": ticket.status,
+         "messages": [{"sender": m.sender_type, "body": m.body, "created_at": m.created_at.isoformat()}
+                      for m in ticket.public_messages]}
+        for ticket in tickets
+    ]
 
     # Calculate deterministic SHA-256 integrity checksum over the formatted JSON data
     compiled_json_str = json.dumps(data, sort_keys=True)

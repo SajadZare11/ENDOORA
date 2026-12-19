@@ -2,6 +2,8 @@
 
 The production maintenance worker takes a full PostgreSQL custom-format dump on its first maintenance cycle and then every 24 hours while running. After an error it tries again on the next hourly cycle. The worker stores the dump as `/database.dump` in an encrypted restic repository. A successful scheduled run reads the entire file back from that repository and records its SHA-256 digest, byte count and repository snapshot ID in `DatabaseBackupSnapshot`. A separate restore drill establishes whether another PostgreSQL server can use the archive.
 
+The [worker health and launch review](FIRST_72_HOURS.md) describes the cycle receipt and checks after the switch.
+
 ## Configure staging and production
 
 1. Provision a separate off-host repository for each environment. Use the storage provider's retention and deletion protection appropriate to the recovery window. Confirm the recovery operator can still access the repository if the application host is lost.
@@ -14,6 +16,8 @@ docker compose -f infra/docker-compose.prod.yml run --rm -T worker python manage
 ```
 
 A missing repository, failed dump or failed read-back makes the one-shot run exit unsuccessfully. Inspect the worker logs and the failed snapshot record. When only a database backup is needed, run `python manage.py run_database_backup --type=full --verify` in the configured worker. The full database includes application tables, migrations and sequences. User media, database roles, deployment secrets and point-in-time recovery need their own recovery arrangements.
+
+Before a planned restore, preserve the [independent access register](CUTOVER_CHECKS.md) for the verified archive and check for later changes. The restored database alone cannot reconstruct intervening closures and seat withdrawals.
 
 ## Restore a particular snapshot
 

@@ -30,6 +30,9 @@ class ModerationAction(models.TextChoices):
     USER_WARNED = 'user_warned', 'ارسال اخطار رسمی به کاربر'
     USER_MUTED = 'user_muted', 'بی‌صدا کردن کاربر (محرومیت از ثبت نظر و پست)'
     USER_SUSPENDED = 'user_suspended', 'مسدودسازی موقت یا دائم حساب کاربری'
+    APPEAL_SUBMITTED = 'appeal_submitted', 'ثبت اعتراض'
+    RESTORED = 'restored', 'بازگردانی محتوا'
+    UPHELD = 'upheld', 'تأیید حذف'
 
 
 class Report(models.Model):
@@ -105,6 +108,17 @@ class Report(models.Model):
         default=ModerationAction.NONE
     )
     resolution_notes = models.TextField(blank=True)
+    appeal_text = models.TextField(blank=True)
+    appealed_at = models.DateTimeField(null=True, blank=True, db_index=True)
+    appeal_decision = models.CharField(max_length=16, blank=True, choices=[
+        (ModerationAction.RESTORED, 'Restored'), (ModerationAction.UPHELD, 'Upheld'),
+    ])
+    appeal_explanation = models.TextField(blank=True)
+    appeal_reviewer = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
+        related_name='reviewed_community_appeals',
+    )
+    appeal_reviewed_at = models.DateTimeField(null=True, blank=True)
 
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)
     updated_at = models.DateTimeField(auto_now=True)

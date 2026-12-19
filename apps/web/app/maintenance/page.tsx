@@ -42,13 +42,15 @@ export default function MaintenancePage() {
           <h1>{messages[state][0]}</h1>
           <h2 lang="en" dir="ltr">{messages[state][1]}</h2>
           {state === "paused" && <>
-            <p>ثبت‌نام، رزرو، پرداخت و شروع آزمون کامل آیلتس موقتاً متوقف شده است. اگر آزمون را شروع کرده‌اید، زمان آن همچنان در حال گذر است. برای ادامه به آزمون برگردید.</p>
-            <p lang="en" dir="ltr">New registrations, bookings, payments and full IELTS mock starts are paused. If you started a mock, the timer is still running. Return to your exam to continue.</p>
+            <p>ثبت‌نام، رزرو، پرداخت و شروع آزمون، تعیین سطح یا تکلیف جدید موقتاً متوقف است. زمان فعالیت‌های قبلی همچنان می‌گذرد. برای ادامه و ثبت پاسخ‌ها به همان صفحه یا لینک آزمون برگردید.</p>
+            <p lang="en" dir="ltr">New registrations, bookings and payments are paused. You can’t start a new exam, placement test or assignment right now. Timers keep running. Return to your original page or exam link to continue and submit your answers.</p>
           </>}
         </div>
         <nav aria-label="دسترسی‌های ایندورا" style={{ display: "flex", gap: "1rem", flexWrap: "wrap", marginBlock: "1.5rem" }}>
           {state === "open" && <Link prefetch={false} style={{ color: "#99f6e4" }} href="/">خانه / Home</Link>}
-          <Link prefetch={false} style={{ color: "#99f6e4" }} href="/ielts/mock">ادامه آزمون / Resume mock</Link>
+          <Link prefetch={false} style={{ color: "#99f6e4" }} href="/ielts/mock">ادامه آیلتس / Resume IELTS</Link>
+          <Link prefetch={false} style={{ color: "#99f6e4" }} href="/placement">تعیین سطح / Placement</Link>
+          <Link prefetch={false} style={{ color: "#99f6e4" }} href="/assignments">تکالیف / Assignments</Link>
           <Link prefetch={false} style={{ color: "#99f6e4" }} href="/auth/login">ورود / Sign in</Link>
           <Link prefetch={false} style={{ color: "#99f6e4" }} href="/support">پشتیبانی / Support</Link>
         </nav>

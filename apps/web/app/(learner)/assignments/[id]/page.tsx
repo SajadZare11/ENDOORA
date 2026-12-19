@@ -1,5 +1,7 @@
 "use client";
 
+import { assessmentPauseMessage } from "@/lib/endoora-api";
+
 import React, { use, useEffect, useState } from "react";
 import Link from "next/link";
 import { Button, Input } from "@endoora/ui";
@@ -73,7 +75,7 @@ export default function LearnerAttemptPage({ params }: PageProps) {
         }
       } catch (err: unknown) {
         if (!cancelled) {
-          setError(err instanceof Error ? err.message : "خطا در شروع تکلیف یا پایان مهلت.");
+          setError(assessmentPauseMessage(err, "fa") ?? (err instanceof Error ? err.message : "خطا در شروع تکلیف یا پایان مهلت."));
         }
       } finally {
         if (!cancelled) {

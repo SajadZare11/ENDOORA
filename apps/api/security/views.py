@@ -4,10 +4,10 @@ from rest_framework.response import Response
 from rest_framework.permissions import AllowAny
 from django.conf import settings
 from django.utils import timezone
-from admin_dashboard.permissions import IsAdministratorOrStaff
+from admin_dashboard.permissions import IsOperationsAdmin
 
 class SecurityAuditView(APIView):
-    permission_classes = [IsAdministratorOrStaff]
+    permission_classes = [IsOperationsAdmin]
 
     def get(self, request):
         return Response({
@@ -54,7 +54,7 @@ class SecurityHealthCheckView(APIView):
 from security.services.pen_test_runner import PenTestRunner
 
 class SecurityScannerStatusView(APIView):
-    permission_classes = [IsAdministratorOrStaff]
+    permission_classes = [IsOperationsAdmin]
 
     def get(self, request):
         # Returns the latest scan report, for now it will just run it.
@@ -63,7 +63,7 @@ class SecurityScannerStatusView(APIView):
         return Response(report)
 
 class SecurityScannerRunView(APIView):
-    permission_classes = [IsAdministratorOrStaff]
+    permission_classes = [IsOperationsAdmin]
 
     def post(self, request):
         runner = PenTestRunner()

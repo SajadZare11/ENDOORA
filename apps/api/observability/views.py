@@ -6,12 +6,12 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from admin_dashboard.permissions import IsAdministratorOrStaff
+from admin_dashboard.permissions import IsOperationsAdmin
 from .services import telemetry_service
 
 
 class ObservabilityOverviewView(APIView):
-    permission_classes = [IsAdministratorOrStaff]
+    permission_classes = [IsOperationsAdmin]
 
     def get(self, request: Request) -> Response:
         overview = telemetry_service.get_observability_overview()
@@ -19,7 +19,7 @@ class ObservabilityOverviewView(APIView):
 
 
 class DistributedTraceListView(APIView):
-    permission_classes = [IsAdministratorOrStaff]
+    permission_classes = [IsOperationsAdmin]
 
     def get(self, request: Request) -> Response:
         limit = int(request.query_params.get("limit", 20))
@@ -28,7 +28,7 @@ class DistributedTraceListView(APIView):
 
 
 class StructuredLogListView(APIView):
-    permission_classes = [IsAdministratorOrStaff]
+    permission_classes = [IsOperationsAdmin]
 
     def get(self, request: Request) -> Response:
         limit = int(request.query_params.get("limit", 50))
@@ -39,7 +39,7 @@ class StructuredLogListView(APIView):
 
 
 class IncidentAlertAcknowledgeView(APIView):
-    permission_classes = [IsAdministratorOrStaff]
+    permission_classes = [IsOperationsAdmin]
 
     def post(self, request: Request, pk: str) -> Response:
         result = telemetry_service.acknowledge_alert(alert_id=pk, user=request.user)
@@ -49,7 +49,7 @@ class IncidentAlertAcknowledgeView(APIView):
 
 
 class SimulateLatencyDrillView(APIView):
-    permission_classes = [IsAdministratorOrStaff]
+    permission_classes = [IsOperationsAdmin]
 
     def post(self, request: Request) -> Response:
         duration = float(request.data.get("duration_ms", 480.0))

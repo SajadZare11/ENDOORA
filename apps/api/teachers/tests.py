@@ -828,10 +828,19 @@ class TeacherAssignmentDay34Tests(TestCase):
         self.assertEqual(list_resp.data[0]["title"], "Grammar Milestone 1")
         self.assertIsNone(list_resp.data[0]["latest_result_id"])
 
-        # Start attempt
-        start_resp = self.client.post(f"/api/teachers/assignments/{assignment.id}/start/")
+        from core.maintenance import set_maintenance
+        from teachers.models import AssignmentAttempt
+
+        start_url = f"/api/teachers/assignments/{assignment.id}/start/"
+        set_maintenance(True, reason="Change")
+        self.assertEqual(self.client.post(start_url).status_code, 503)
+        self.assertFalse(AssignmentAttempt.objects.filter(assignment=assignment).exists())
+        set_maintenance(False, reason="Reopened")
+        start_resp = self.client.post(start_url)
         self.assertEqual(start_resp.status_code, 200)
         attempt_id = start_resp.data["attempt_id"]
+        set_maintenance(True, reason="Change")
+        self.assertEqual(self.client.post(start_url).data["attempt_id"], attempt_id)
         self.assertEqual(start_resp.data["status"], "in_progress")
         self.assertEqual(len(start_resp.data["questions"]), 2)
 

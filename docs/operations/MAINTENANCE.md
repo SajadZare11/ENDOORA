@@ -5,15 +5,19 @@ Use this procedure for changes that allow active learners and payment callbacks 
 ## Before the change
 
 1. Record the incident or change reference, person responsible, planned interval and recovery decision in the operations log. Confirm the database and both application services are healthy.
-2. Review active exams, existing bookings and pending payments. The timer on an existing IELTS mock continues to run. Keep support available. Do not restart services during an active exam unless the incident requires it.
-3. Sign in at `/operations/maintenance` and check the current status. Staff may read it. Changing it requires an administrator or superuser with a configured administrator PIN. Keep the PIN out of URLs, logs, screenshots and incident records. If the pause is already active, contact its owner before changing anything.
+2. Review active exams, existing bookings and pending payments. Timers on open exams, IELTS mocks, placement tests and timed assignments continue to run. Keep support available. Do not restart services during an active exam unless the incident requires it.
+3. Sign in at `/operations/maintenance` and check the current status. The operator control requires an active staff administrator or superuser. Changing the state also requires a configured administrator PIN. Anyone can read the enabled state at `/api/public/maintenance`. Keep the PIN out of URLs, logs, screenshots and incident records. If the pause is already active, contact its owner before changing anything.
 
 ## Pause and verify
 
 1. Enter the PIN and choose **شروع تعمیرات**. Wait for the saved message and confirm the status after reloading. After a timeout read the status again before retrying.
 2. In a second private browser open the homepage. Confirm the bilingual notice, sign-in, support and resume links. Check `/api/public/maintenance` for `isEnabled: true`. The Next.js proxy redirects fresh visits to `/`, `/en`, `/auth/register`, `/pricing` and `/checkout` to `/maintenance`. Already open tabs can continue to display older content.
-3. The API temporarily refuses registration, new marketplace bookings, offer acceptance, checkout initiation and new full IELTS mocks. These attempts receive HTTP 503 with code `maintenance` and `Retry-After: 60`. A retry after one minute may still be refused. Check booking and payment status before repeating any request.
-4. Sign-in, support, existing bookings, exam resume and saves, and payment verification remain outside the pause. Monitor failures in these flows. Do not ask a learner returning from a payment gateway to pay again before reconciliation.
+3. The API temporarily refuses registration, new marketplace bookings, offer acceptance, checkout initiation and new online exams, full IELTS mocks, placement tests and assignment attempts. These attempts receive HTTP 503 with code `maintenance` and `Retry-After: 60`. A retry after one minute may still be refused. Check booking and payment status before repeating any request.
+4. Sign-in, support, existing bookings, assessment resumes, saves, submissions and payment verification remain available. Learners can return via their original exam link, the assignment list, the placement test or the IELTS page. Reopening a valid attempt preserves its original deadline. Expired or exhausted attempts remain subject to normal restrictions. Monitor failures in these flows. Do not ask a learner returning from a payment gateway to pay again before reconciliation.
+
+## Confirm active work has finished
+
+Use the [launch checks](CUTOVER_CHECKS.md) before switching versions. Monitor unfinished IELTS mocks separately from older IELTS sessions. An overdue section can still have saved answers that need processing. Let the normal finalization workflow finish and investigate stalled attempts before proceeding. Keep the pause in place across restarts and confirm it on every replica. A request already in flight when the switch changed may still finish. Recheck counts after traffic drains.
 
 ## Reopen
 

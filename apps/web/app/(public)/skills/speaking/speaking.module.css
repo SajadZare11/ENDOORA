@@ -855,6 +855,89 @@
   margin-block-end: 1.15rem;
 }
 
+.studioPlayerWrap {
+  background: var(--color-bg-subtle, #f8fafc);
+  border: 1px solid var(--color-border, #e2e8f0);
+  border-radius: 14px;
+  padding: 0.9rem 1rem;
+  margin-block-end: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.studioPlayerTopRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.scrubberRow {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  direction: ltr;
+  padding-block-start: 0.45rem;
+  border-block-start: 1px solid var(--color-border, #e2e8f0);
+}
+
+.scrubberTime {
+  font-size: 0.78rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-muted, #475569);
+  min-inline-size: 2.8rem;
+  text-align: center;
+}
+
+.scrubberRange {
+  flex: 1;
+  accent-color: #047857;
+  cursor: pointer;
+  height: 6px;
+}
+
+.audioEngineBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.74rem;
+  font-weight: 750;
+  padding: 0.22rem 0.65rem;
+  border-radius: 9999px;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #047857;
+}
+
+.shadowingPauseBanner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+  background: #ecfdf5;
+  border: 1.5px solid #10b981;
+  color: #065f46;
+  border-radius: 12px;
+  padding: 0.75rem 1rem;
+  margin-block-end: 1rem;
+  font-size: 0.88rem;
+  font-weight: 750;
+}
+
+.vocabRowActive {
+  background: #ecfdf5;
+  border-color: #10b981;
+}
+
+.questionItemActive {
+  background: #ecfdf5;
+  border-color: #10b981;
+}
+
 .controlGroup {
   display: flex;
   align-items: center;
@@ -1204,7 +1287,21 @@
 }
 
 :global(.dark) .scriptLineActive,
-:global([data-theme="dark"]) .scriptLineActive {
+:global([data-theme="dark"]) .scriptLineActive,
+:global(.dark) .vocabRowActive,
+:global([data-theme="dark"]) .vocabRowActive,
+:global(.dark) .questionItemActive,
+:global([data-theme="dark"]) .questionItemActive,
+:global(.dark) .shadowingPauseBanner,
+:global([data-theme="dark"]) .shadowingPauseBanner {
   background: rgba(6, 78, 59, 0.35);
   border-color: #10b981;
+  color: #d1fae5;
+}
+
+:global(.dark) .audioEngineBadge,
+:global([data-theme="dark"]) .audioEngineBadge {
+  background: rgba(6, 78, 59, 0.35);
+  border-color: rgba(52, 211, 153, 0.35);
+  color: #a7f3d0;
 }

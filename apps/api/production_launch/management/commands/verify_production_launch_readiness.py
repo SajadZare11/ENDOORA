@@ -18,6 +18,8 @@ class Command(BaseCommand):
     help = "Evaluates the 10-Point Master Launch Readiness Matrix for Endoora (LAUNCH-001)."
 
     def add_arguments(self, parser: Any) -> None:
+        parser.add_argument("--diagnostics-only", action="store_true",
+                            help="Run local service checks without requesting release eligibility.")
         parser.add_argument(
             "--json",
             action="store_true",
@@ -44,6 +46,11 @@ class Command(BaseCommand):
 
         scorecard = LaunchGateChecklistEvaluator.evaluate_readiness()
 
+        if not options["diagnostics_only"] and not scorecard["release_eligible"]:
+            if options.get("json"):
+                write_line(self.stdout, json.dumps(scorecard, indent=2, ensure_ascii=False))
+            raise CommandError("Release blocked. " + " ".join(scorecard["release_blockers"]))
+
         if options.get("json"):
             write_line(self.stdout, json.dumps(scorecard, indent=2, ensure_ascii=False))
             min_score = options.get("min_score", 100)
@@ -55,12 +62,12 @@ class Command(BaseCommand):
         write_line(
             self.stdout,
             self.style.SUCCESS(
-                f"[SUCCESS] Production Launch Gate Evaluation:\n"
+                f"[SUCCESS] Service diagnostics:\n"
                 f"  Score:         {scorecard['score']}%\n"
                 f"  Status:        {scorecard['status']}\n"
                 f"  Certification: {scorecard['certification']}\n"
                 f"  Passed Checks: {scorecard['passed_count']} / {scorecard['total_checks']}\n"
-                f"  Release Hash:  {scorecard['confirmation_hash'][:16]}..."
+                f"  Reviewed evidence hash:  {scorecard['confirmation_hash'][:16]}..."
             )
         )
 

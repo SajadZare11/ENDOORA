@@ -10,6 +10,7 @@ from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
 
+from core.maintenance import require_assessment_start
 from questions.grading import grade_response
 from questions.models import QuestionVersion
 from teachers.models import (
@@ -369,9 +370,10 @@ class AssignmentService:
         return results
 
     @staticmethod
+    @transaction.atomic
     def start_learner_attempt(learner: Any, assignment_id: str) -> AssignmentAttempt:
         """Starts a new learner attempt or resumes an active in-progress attempt."""
-        assignment = Assignment.objects.filter(id=assignment_id).first()
+        assignment = Assignment.objects.select_for_update().filter(id=assignment_id).first()
         if not assignment:
             raise ValidationError("Assignment not found.")
 
@@ -420,6 +422,7 @@ class AssignmentService:
         if eff_time_limit:
             expires_at = timezone.now() + timedelta(minutes=eff_time_limit)
 
+        require_assessment_start()
         attempt = AssignmentAttempt.objects.create(
             assignment=assignment,
             learner=learner,

@@ -7,7 +7,7 @@ import { CURATED_A1_DICTIONARY, parseToken, normalizePOS } from "./cefr-seed-cur
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const CEFR_SOURCE_DIR = "E:/0/Work/Website/The General Website/Books and CEFR";
+const CEFR_SOURCE_DIR = path.resolve(__dirname, "../../Books and CEFR");
 const OUTPUT_DIR = path.resolve(__dirname, "../apps/web/data/cefr");
 
 if (!fs.existsSync(OUTPUT_DIR)) {
@@ -215,14 +215,6 @@ function processLevel(level) {
   const outJsonPath = path.join(OUTPUT_DIR, `${level.toLowerCase()}-vocab.json`);
   fs.writeFileSync(outJsonPath, JSON.stringify(words, null, 2), "utf8");
 
-  const outTsPath = path.join(OUTPUT_DIR, `${level.toLowerCase()}-vocab.ts`);
-  const tsContent = `import type { CEFRWord } from "./types";
-import data from "./${level.toLowerCase()}-vocab.json";
-
-export const CEFR_${level}_VOCAB: CEFRWord[] = data as CEFRWord[];
-`;
-  fs.writeFileSync(outTsPath, tsContent, "utf8");
-
   console.log(`✓ Level ${level}: ${words.length} items -> ${outJsonPath}`);
   return words;
 }
@@ -234,38 +226,6 @@ function buildAll() {
     summary[lvl] = list.length;
   }
 
-  // Create main index.ts
-  const indexTsContent = `import type { CEFRLevel, CEFRWord } from "./types";
-import { CEFR_A1_VOCAB } from "./a1-vocab";
-import { CEFR_A2_VOCAB } from "./a2-vocab";
-import { CEFR_B1_VOCAB } from "./b1-vocab";
-import { CEFR_B2_VOCAB } from "./b2-vocab";
-import { CEFR_C1_VOCAB } from "./c1-vocab";
-import { CEFR_C2_VOCAB } from "./c2-vocab";
-
-export * from "./types";
-export { CEFR_A1_VOCAB, CEFR_A2_VOCAB, CEFR_B1_VOCAB, CEFR_B2_VOCAB, CEFR_C1_VOCAB, CEFR_C2_VOCAB };
-
-export const CEFR_VOCAB_REGISTRY: Record<CEFRLevel, CEFRWord[]> = {
-  A1: CEFR_A1_VOCAB,
-  A2: CEFR_A2_VOCAB,
-  B1: CEFR_B1_VOCAB,
-  B2: CEFR_B2_VOCAB,
-  C1: CEFR_C1_VOCAB,
-  C2: CEFR_C2_VOCAB,
-};
-
-export function getVocabForLevel(level: CEFRLevel): CEFRWord[] {
-  return CEFR_VOCAB_REGISTRY[level] || [];
-}
-
-export function getWordById(level: CEFRLevel, wordId: string): CEFRWord | undefined {
-  const words = getVocabForLevel(level);
-  return words.find((w) => w.id === wordId);
-}
-`;
-  fs.writeFileSync(path.join(OUTPUT_DIR, "index.ts"), indexTsContent, "utf8");
-  console.log("✓ Created main registry: index.ts");
   console.log("Summary:", summary);
 }
 

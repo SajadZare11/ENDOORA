@@ -277,3 +277,16 @@ ENDOORA_DR_CLUSTER_NAME = os.getenv("ENDOORA_DR_CLUSTER_NAME", "pg16-ha-tehran")
 ENDOORA_BACKUP_STORAGE_PATH = os.getenv("ENDOORA_BACKUP_STORAGE_PATH", "vault/backups")
 ENDOORA_DR_RPO_TARGET_SECONDS = env_int("ENDOORA_DR_RPO_TARGET_SECONDS", default=300)
 ENDOORA_DR_RTO_TARGET_SECONDS = env_int("ENDOORA_DR_RTO_TARGET_SECONDS", default=900)
+
+# Public service information must be supplied by the duty owner.
+ENDOORA_REGISTRATION_MODE = os.getenv("ENDOORA_REGISTRATION_MODE", "public").strip().lower()
+ENDOORA_PILOT_ID = os.getenv("ENDOORA_PILOT_ID", "").strip()
+ENDOORA_PILOT_LIMIT = env_int("ENDOORA_PILOT_LIMIT", 0)
+ENDOORA_SUPPORT_HOURS = os.getenv("ENDOORA_SUPPORT_HOURS", "")
+ENDOORA_SUPPORT_ESCALATION_EMAIL = os.getenv("ENDOORA_SUPPORT_ESCALATION_EMAIL", "")
+ENDOORA_RELEASE_EVIDENCE_DIR = os.getenv("ENDOORA_RELEASE_EVIDENCE_DIR", "/app/release-evidence")
+ENDOORA_RELEASE_INDEX_SHA256 = os.getenv("ENDOORA_RELEASE_INDEX_SHA256", "")
+ENDOORA_CANDIDATE = {
+    key: os.getenv("ENDOORA_" + key.upper(), "")
+    for key in ("git_sha", "api_digest", "web_digest", "config_sha256", "assets_sha256")
+}

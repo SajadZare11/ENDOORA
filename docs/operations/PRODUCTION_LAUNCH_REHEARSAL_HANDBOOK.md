@@ -1,3 +1,7 @@
+> **نسخه بایگانی‌شده** — برای تصمیم انتشار از [راهنمای ارزیابی نسخه](CANDIDATE_QUALIFICATION.md) استفاده کنید. امتیاز فنی ۱۰۰ به‌تنهایی مجوز انتشار نیست.
+>
+> **Archived procedure.** Use [candidate qualification](CANDIDATE_QUALIFICATION.md) for release decisions. Historical rehearsal scores cannot establish readiness.
+
 # راهنمای جامع آمادگی پروداکشن، مانور مسیرهای طلایی و گواهی انتشار (LAUNCH-001)
 ## Production Launch Readiness, End-to-End Golden Flow Verification & Launch Rehearsal Handbook
 

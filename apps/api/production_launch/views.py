@@ -4,7 +4,7 @@ from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from admin_dashboard.permissions import IsAdministratorOrStaff
+from admin_dashboard.permissions import IsOperationsAdmin
 from .models import GoldenFlowVerificationLog, ProductionLaunchSignoff
 from .serializers import (
     GoldenFlowVerificationLogSerializer,
@@ -15,33 +15,37 @@ from .services.golden_flow_runner import GoldenFlowVerificationRunner
 from .services.launch_gate_checklist import LaunchGateChecklistEvaluator
 
 
-class LaunchStatusView(APIView):
-    """Returns the comprehensive 10-Point Master Launch Readiness Matrix and status."""
+class LaunchView(APIView):
+    permission_classes = [IsOperationsAdmin]
 
-    permission_classes = [IsAdministratorOrStaff]
+    def finalize_response(self, request, response, *args, **kwargs):
+        response = super().finalize_response(request, response, *args, **kwargs)
+        response["Cache-Control"] = "private, no-store"
+        return response
+
+
+class LaunchStatusView(LaunchView):
+    """Returns the comprehensive 10-Point Master Launch Readiness Matrix and status."""
 
     def get(self, request):
         scorecard = LaunchGateChecklistEvaluator.evaluate_readiness()
         return Response(scorecard, status=status.HTTP_200_OK)
 
 
-class GoldenFlowRehearsalView(APIView):
-    """Triggers an automated end-to-end rehearsal across all 7 Golden Flows."""
-
-    permission_classes = [IsAdministratorOrStaff]
+class GoldenFlowRehearsalView(LaunchView):
+    """Record service diagnostics only."""
 
     def post(self, request):
         result = GoldenFlowVerificationRunner.run_rehearsal(operator=request.user)
         return Response(result, status=status.HTTP_201_CREATED)
 
 
-class ProductionSignoffView(APIView):
+class ProductionSignoffView(LaunchView):
     """Retrieves or executes the formal production launch authorization sign-off."""
 
-    permission_classes = [IsAdministratorOrStaff]
-
     def get(self, request):
-        latest = ProductionLaunchSignoff.objects.order_by("-signed_at").first()
+        current = LaunchGateChecklistEvaluator.evaluate_readiness()["latest_signoff"]
+        latest = ProductionLaunchSignoff.objects.filter(pk=current["id"]).first() if current else None
         if not latest:
             return Response({"detail": "هیچ امضای تاییدیه‌ای هنوز ثبت نشده است."}, status=status.HTTP_404_NOT_FOUND)
         return Response(ProductionLaunchSignoffSerializer(latest).data, status=status.HTTP_200_OK)
@@ -53,14 +57,15 @@ class ProductionSignoffView(APIView):
 
         scorecard = LaunchGateChecklistEvaluator.evaluate_readiness()
         confirmation_hash = scorecard.get("confirmation_hash", "")
-        if not confirmation_hash or scorecard.get("status") != "REHEARSAL_PASSED" or scorecard.get("score") != 100:
+        if (not scorecard["release_eligible"] or not confirmation_hash
+                or serializer.validated_data.get("confirmation_hash") != confirmation_hash):
             return Response({"detail": "Launch evidence is incomplete."}, status=status.HTTP_409_CONFLICT)
 
         signoff = ProductionLaunchSignoff.objects.create(
             authorized_by=request.user if request.user.is_authenticated else None,
             engineer_name=serializer.validated_data["engineer_name"],
             role=serializer.validated_data.get("role", "Principal Launch Architect"),
-            checklist_version="day60-launch-v1.0",
+            checklist_version="candidate-v2",
             status=ProductionLaunchSignoff.Status.CONDITIONAL,
             verification_score=scorecard["score"],
             confirmation_hash=confirmation_hash,
@@ -70,10 +75,8 @@ class ProductionSignoffView(APIView):
         return Response(ProductionLaunchSignoffSerializer(signoff).data, status=status.HTTP_201_CREATED)
 
 
-class GoldenFlowHistoryView(APIView):
+class GoldenFlowHistoryView(LaunchView):
     """Returns historical Golden Flow rehearsal audit logs."""
-
-    permission_classes = [IsAdministratorOrStaff]
 
     def get(self, request):
         logs = GoldenFlowVerificationLog.objects.order_by("-rehearsed_at")[:20]

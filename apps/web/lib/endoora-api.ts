@@ -10,11 +10,14 @@ export class EndooraApiError extends Error {
   readonly status: number;
   readonly data: unknown;
 
-  constructor(status: number, data: unknown) {
+  readonly retryAfterSeconds: number | null;
+
+  constructor(status: number, data: unknown, retryAfter: string | null = null) {
     super(`Endoora API request failed with status ${status}.`);
     this.name = "EndooraApiError";
     this.status = status;
     this.data = data;
+    this.retryAfterSeconds = retryAfter && /^\d+$/.test(retryAfter) ? Number(retryAfter) : null;
   }
 }
 
@@ -49,7 +52,7 @@ export async function fetchCsrfToken(): Promise<string> {
   const data = await parseResponse(response);
 
   if (!response.ok || !isObject(data) || typeof data.csrf_token !== "string") {
-    throw new EndooraApiError(response.status, data);
+    throw new EndooraApiError(response.status, data, response.headers.get("Retry-After"));
   }
 
   return data.csrf_token;
@@ -129,10 +132,18 @@ export async function endooraApi<T>(path: string, options: ApiRequestOptions = {
   const data = await parseResponse(response);
 
   if (!response.ok) {
-    throw new EndooraApiError(response.status, data);
+    throw new EndooraApiError(response.status, data, response.headers.get("Retry-After"));
   }
 
   return data as T;
+}
+
+export function assessmentPauseMessage(error: unknown, locale: EndooraLocale): string | null {
+  if (!(error instanceof EndooraApiError) || error.status !== 503 ||
+      !isObject(error.data) || error.data.code !== "maintenance") return null;
+  return locale === "fa"
+    ? "به دلیل تعمیرات، شروع فعالیت جدید موقتاً متوقف است. این درخواست از تعداد دفعات مجاز شما کم نکرد. پس از پایان تعمیرات دوباره تلاش کنید."
+    : "New attempts are paused for maintenance. This request did not use an attempt. Try again after maintenance.";
 }
 
 export function apiErrorMessages(

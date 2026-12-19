@@ -178,7 +178,7 @@ export function validateCouponForBasket(params: {
   }
 
   // Scope check
-  if (coupon.scope !== "all" && scope && coupon.scope !== scope) {
+  if (coupon.scope !== "all" && coupon.scope !== scope) {
     return {
       valid: false,
       discountAmountToman: 0,

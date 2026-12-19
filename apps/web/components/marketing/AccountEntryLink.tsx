@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
+import { useRegistrationMode } from "../../lib/use-registration-mode";
 import { endooraApi } from "../../lib/endoora-api";
 import { accountPath, type PublicLocale } from "../../lib/public-site";
 
@@ -36,6 +37,14 @@ export function AccountActions({
 }: AccountActionsProps) {
   const [session, setSession] = useState<SessionState>({ kind: "checking" });
   const isFa = locale === "fa";
+  const registration = useRegistrationMode();
+  const labels = {
+    invite: isFa ? "ثبت‌نام با دعوت‌نامه" : "Join with invitation",
+    closed: isFa ? "ثبت‌نام متوقف است" : "Registration paused",
+    public: isFa ? "ثبت‌نام رایگان" : "Sign Up",
+    loading: isFa ? "ثبت‌نام" : "Registration",
+    error: isFa ? "وضعیت ثبت‌نام" : "Registration status",
+  };
 
   useEffect(() => {
     let active = true;
@@ -106,7 +115,7 @@ export function AccountActions({
         data-auth-state="anonymous"
         href={accountPath(locale, "/auth/register")}
       >
-        <span>{isFa ? "ثبت‌نام رایگان" : "Sign Up"}</span>
+        <span>{labels[registration]}</span>
       </Link>
     </>
   );

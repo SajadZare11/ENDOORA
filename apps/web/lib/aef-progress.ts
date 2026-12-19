@@ -1,7 +1,7 @@
 "use client";
 
-import { SkillType } from "./video-learning";
-import { getAEFLessonsByLevel } from "./aef-curriculum";
+import type { SkillType } from "./video-learning.ts";
+import { getAEFLessonsByLevel } from "./aef-curriculum.ts";
 import { scopedLocalStorage, getActiveUserId } from "./client-storage.ts";
 
 export interface AEFLessonProgress {

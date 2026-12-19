@@ -92,3 +92,40 @@ export interface AssessmentCriterion {
   maxScore: number;
   descriptionFa: string;
 }
+
+export type SpeakingAudioAccent = "en-US" | "en-GB";
+
+export type SpeakingAudioTrackKey =
+  | "listening"
+  | "shadowing"
+  | "vocabulary"
+  | "questions";
+
+export interface SpeakingAudioSegmentTiming {
+  index: number;
+  startSeconds: number;
+  endSeconds: number;
+  voice?: string;
+}
+
+export interface SpeakingAudioTrackManifest {
+  url: string;
+  durationSeconds: number;
+  segments: SpeakingAudioSegmentTiming[];
+  voices?: Record<string, string>;
+}
+
+export interface SpeakingAccentAudioManifest {
+  accent: SpeakingAudioAccent;
+  engine: "kokoro-82m";
+  listening: SpeakingAudioTrackManifest;
+  shadowing: SpeakingAudioTrackManifest;
+  vocabulary: SpeakingAudioTrackManifest;
+  questions: SpeakingAudioTrackManifest;
+}
+
+export interface SpeakingSessionAudioManifest {
+  sessionId: string;
+  level: SpeakingCefrLevel;
+  accents: Partial<Record<SpeakingAudioAccent, SpeakingAccentAudioManifest>>;
+}

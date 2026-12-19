@@ -6,6 +6,8 @@ from django.contrib.auth import get_user_model
 from django.db import models, transaction
 from django.utils import timezone
 
+from core.maintenance import require_assessment_start
+
 
 class PlacementSession(models.Model):
     class Status(models.TextChoices):
@@ -141,6 +143,7 @@ class PlacementSession(models.Model):
             else:
                 return sess, False
 
+        require_assessment_start()
         new_session = cls.objects.create(
             user=user,
             status=cls.Status.ACTIVE,

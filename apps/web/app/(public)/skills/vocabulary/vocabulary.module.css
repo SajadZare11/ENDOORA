@@ -1,0 +1,1296 @@
+/* Vocabulary Program Hub & 7-Step Interactive Studio Styles */
+
+.container {
+  max-inline-size: var(--content-width, 1200px);
+  margin-inline: auto;
+  padding-inline: clamp(var(--space-4, 1rem), 3vw, var(--space-8, 2rem));
+  padding-block: var(--space-6, 1.5rem) var(--space-16, 4rem);
+  direction: rtl;
+}
+
+.topNavRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-block-end: 1.15rem;
+}
+
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--color-action, #047857);
+  text-decoration: none;
+  transition: opacity 0.15s ease;
+}
+
+.backLink:hover {
+  opacity: 0.8;
+  text-decoration: underline;
+}
+
+.quickLinksRow {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+
+.quickPillLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.4rem 0.85rem;
+  border-radius: 9999px;
+  font-size: 0.8rem;
+  font-weight: 750;
+  text-decoration: none;
+  border: 1px solid var(--color-border, #e2e8f0);
+  background: var(--color-surface, #ffffff);
+  color: var(--color-text, #0f172a);
+  transition: all 0.15s ease;
+}
+
+.quickPillLink:hover {
+  border-color: #059669;
+  color: #047857;
+  background: #ecfdf5;
+}
+
+.quickPillAccent {
+  border-color: #c7d2fe;
+  background: #eef2ff;
+  color: #3730a3;
+}
+
+.quickPillAccent:hover {
+  border-color: #4f46e5;
+  background: #e0e7ff;
+  color: #312e81;
+}
+
+/* ==================== Hero Dashboard ==================== */
+.heroCard {
+  background: #ffffff;
+  border-radius: var(--radius-2xl, 24px);
+  padding: clamp(1.35rem, 3vw, 2.25rem);
+  color: #0f172a;
+  margin-block-end: 1.5rem;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 12px 30px -14px rgba(5, 150, 105, 0.16);
+  border: 2px solid #059669;
+}
+
+.heroTopRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.heroCopy {
+  flex: 1 1 360px;
+}
+
+.heroBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  border-radius: 9999px;
+  padding: 0.32rem 0.88rem;
+  font-size: 0.78rem;
+  font-weight: 750;
+  color: #047857;
+  margin-block-end: 0.75rem;
+}
+
+.heroTitle {
+  font-size: clamp(1.45rem, 2.8vw, 2.05rem);
+  font-weight: 850;
+  margin: 0 0 0.55rem 0;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  color: #0f172a;
+}
+
+.heroSubtitle {
+  font-size: 0.94rem;
+  color: #334155;
+  line-height: 1.75;
+  margin: 0;
+  max-inline-size: 650px;
+}
+
+.heroStatsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(100px, 1fr));
+  gap: 0.65rem;
+  flex: 0 1 380px;
+}
+
+.heroStatBox {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 0.8rem 0.65rem;
+  text-align: center;
+}
+
+.heroStatBoxHighlight {
+  background: #f0fdf4;
+  border-color: #a7f3d0;
+}
+
+.heroStatValue {
+  display: block;
+  font-size: 1.25rem;
+  font-weight: 850;
+  color: #064e3b;
+  line-height: 1.2;
+}
+
+.heroStatLabel {
+  display: block;
+  font-size: 0.74rem;
+  color: #475569;
+  margin-block-start: 0.25rem;
+  font-weight: 700;
+}
+
+.heroProgressBarWrap {
+  margin-block-start: 1.25rem;
+  padding-block-start: 1rem;
+  border-block-start: 1px solid #d1fae5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.9rem;
+  flex-wrap: wrap;
+}
+
+.heroProgressLabel {
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: #065f46;
+}
+
+.progressTrack {
+  flex: 1 1 220px;
+  height: 9px;
+  border-radius: 9999px;
+  background: #e2e8f0;
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #059669, #10b981);
+  transition: width 0.35s ease;
+}
+
+.resumeButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.58rem 1.15rem;
+  border-radius: 9999px;
+  background: #047857;
+  color: #ffffff;
+  font-size: 0.84rem;
+  font-weight: 800;
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.resumeButton:hover {
+  background: #065f46;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(4, 120, 87, 0.22);
+}
+
+/* ==================== 7-Step Daily Strip ==================== */
+.methodStrip {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.55rem;
+  margin-block-end: 1.5rem;
+}
+
+@media (max-width: 1020px) {
+  .methodStrip {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .methodStrip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.methodPill {
+  background: var(--color-surface, #ffffff);
+  border: 1px solid var(--color-border, #e2e8f0);
+  border-radius: 13px;
+  padding: 0.65rem 0.7rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+}
+
+.methodPillTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  font-weight: 750;
+  color: var(--color-muted, #64748b);
+}
+
+.methodPillTitle {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--color-text, #0f172a);
+}
+
+.methodPillSub {
+  font-size: 0.72rem;
+  color: var(--color-muted, #64748b);
+}
+
+/* ==================== Hub Main Workspace Tabs ==================== */
+.hubViewTabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: #f1f5f9;
+  padding: 0.35rem;
+  border-radius: 14px;
+  margin-block-end: 1.4rem;
+  flex-wrap: wrap;
+}
+
+.hubViewTabBtn {
+  border: none;
+  background: transparent;
+  color: #475569;
+  font-size: 0.86rem;
+  font-weight: 750;
+  padding: 0.55rem 1.05rem;
+  border-radius: 10px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  transition: all 0.15s ease;
+}
+
+.hubViewTabBtn:hover {
+  color: #0f172a;
+}
+
+.hubViewTabActive {
+  background: #ffffff;
+  color: #047857;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+}
+
+.countBadge {
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 0.1rem 0.45rem;
+  border-radius: 9999px;
+  background: #d1fae5;
+  color: #065f46;
+}
+
+/* ==================== CEFR Level Tabs ==================== */
+.levelTabs {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin-block-end: 1.35rem;
+}
+
+@media (max-width: 820px) {
+  .levelTabs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .levelTabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.levelTabBtn {
+  background: var(--color-surface, #ffffff);
+  border: 2px solid var(--color-border, #e2e8f0);
+  border-radius: 15px;
+  padding: 0.8rem 0.7rem;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.18s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  color: var(--color-text, #0f172a);
+}
+
+.levelTabBtn:hover {
+  border-color: var(--level-accent, #059669);
+  transform: translateY(-1px);
+}
+
+.levelTabActive {
+  border-color: var(--level-accent, #059669);
+  background: color-mix(in srgb, var(--level-accent, #059669) 8%, #ffffff);
+  box-shadow: 0 6px 18px -10px var(--level-accent, #059669);
+}
+
+.levelTabCode {
+  font-size: 1.15rem;
+  font-weight: 900;
+  color: var(--level-accent, #059669);
+}
+
+.levelTabName {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--color-muted, #64748b);
+}
+
+.levelTabCount {
+  font-size: 0.72rem;
+  font-weight: 750;
+  color: #334155;
+  margin-block-start: 0.1rem;
+}
+
+/* ==================== Active Level Header ==================== */
+.levelHeaderCard {
+  background: #ffffff;
+  border: 1px solid var(--color-border, #e2e8f0);
+  border-inline-start: 5px solid var(--level-accent, #059669);
+  border-radius: 18px;
+  padding: 1.25rem 1.4rem;
+  margin-block-end: 1.35rem;
+}
+
+.levelHeaderTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-block-end: 0.85rem;
+}
+
+.levelPartBadge {
+  display: inline-block;
+  font-size: 0.74rem;
+  font-weight: 800;
+  padding: 0.22rem 0.65rem;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--level-accent, #059669) 12%, #ffffff);
+  color: var(--level-accent, #059669);
+  margin-block-end: 0.4rem;
+}
+
+.levelTitleHeading {
+  font-size: 1.2rem;
+  font-weight: 850;
+  margin: 0;
+  color: #0f172a;
+}
+
+.levelMetaPills {
+  display: flex;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.levelMetaPill {
+  font-size: 0.78rem;
+  font-weight: 750;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  padding: 0.35rem 0.75rem;
+  border-radius: 9999px;
+  color: #334155;
+}
+
+.levelGoalText {
+  font-size: 0.9rem;
+  color: #334155;
+  line-height: 1.7;
+  margin: 0 0 0.75rem 0;
+}
+
+.focusTagsRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.focusTag {
+  font-size: 0.76rem;
+  font-weight: 650;
+  padding: 0.24rem 0.65rem;
+  border-radius: 8px;
+  background: #f1f5f9;
+  color: #334155;
+}
+
+/* ==================== 6 Topic Cards Grid ==================== */
+.topicsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.05rem;
+  margin-block-end: 1.75rem;
+}
+
+@media (max-width: 980px) {
+  .topicsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .topicsGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.topicCard {
+  background: #ffffff;
+  border: 1px solid var(--color-border, #e2e8f0);
+  border-radius: 20px;
+  padding: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1rem;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.topicCard::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  height: 4px;
+  background: var(--level-accent, #059669);
+  opacity: 0.85;
+}
+
+.topicCard:hover {
+  transform: translateY(-2px);
+  border-color: var(--level-accent, #059669);
+  box-shadow: 0 14px 28px -16px rgba(15, 23, 42, 0.22);
+}
+
+.topicCardTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-block-end: 0.7rem;
+}
+
+.topicIconWrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.topicIconBadge {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  background: color-mix(in srgb, var(--level-accent, #059669) 12%, #ffffff);
+  border: 1px solid color-mix(in srgb, var(--level-accent, #059669) 25%, #ffffff);
+}
+
+.topicNumberBadge {
+  font-size: 0.74rem;
+  font-weight: 750;
+  color: #475569;
+}
+
+.topicScoreBadge {
+  font-size: 0.74rem;
+  font-weight: 800;
+  padding: 0.2rem 0.55rem;
+  border-radius: 9999px;
+  background: #ecfdf5;
+  color: #047857;
+  border: 1px solid #a7f3d0;
+}
+
+.topicTitleEn {
+  font-size: 1.02rem;
+  font-weight: 850;
+  color: #0f172a;
+  margin: 0 0 0.2rem 0;
+  direction: ltr;
+  text-align: left;
+}
+
+.topicTitleFa {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #475569;
+  margin: 0 0 0.75rem 0;
+}
+
+.vocabPreviewRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  direction: ltr;
+  justify-content: flex-start;
+}
+
+.vocabChip {
+  font-size: 0.72rem;
+  font-weight: 650;
+  padding: 0.2rem 0.52rem;
+  border-radius: 8px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  color: #334155;
+}
+
+.vocabChipMore {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+  color: #047857;
+  font-weight: 750;
+}
+
+.stepDotsRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.stepDots {
+  display: flex;
+  gap: 0.3rem;
+}
+
+.stepDot {
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+  background: #e2e8f0;
+  transition: background 0.15s ease;
+}
+
+.stepDotDone {
+  background: var(--level-accent, #059669);
+}
+
+.stepDotText {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #64748b;
+}
+
+.topicCta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.65rem 1rem;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--level-accent, #059669) 10%, #ffffff);
+  color: var(--level-accent, #059669);
+  border: 1px solid color-mix(in srgb, var(--level-accent, #059669) 28%, #ffffff);
+  font-size: 0.84rem;
+  font-weight: 800;
+  text-decoration: none;
+  margin-block-start: 0.75rem;
+  transition: all 0.15s ease;
+}
+
+.topicCta:hover {
+  background: var(--level-accent, #059669);
+  color: #ffffff;
+}
+
+/* ==================== Collapsible Guide / Accordion ==================== */
+.accordionList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.accordionItem {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.accordionTrigger {
+  width: 100%;
+  background: #ffffff;
+  border: none;
+  padding: 1rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  cursor: pointer;
+  text-align: right;
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.accordionTrigger:hover {
+  background: #f8fafc;
+}
+
+.accordionBody {
+  padding: 0 1.25rem 1.25rem 1.25rem;
+  border-top: 1px solid #f1f5f9;
+}
+
+.cardsGrid2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+  margin-block-start: 0.9rem;
+}
+
+@media (max-width: 720px) {
+  .cardsGrid2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.cardsGrid3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem;
+  margin-block-start: 0.9rem;
+}
+
+@media (max-width: 820px) {
+  .cardsGrid3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.infoSubCard {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 0.95rem 1rem;
+}
+
+.infoSubCardTitle {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin: 0 0 0.3rem 0;
+}
+
+.infoSubCardText {
+  font-size: 0.83rem;
+  color: #475569;
+  line-height: 1.65;
+  margin: 0;
+}
+
+.formulaBox {
+  margin-block-start: 1rem;
+  padding: 0.95rem 1.15rem;
+  border-radius: 14px;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #065f46;
+  font-size: 0.88rem;
+  font-weight: 750;
+  line-height: 1.7;
+}
+
+.dataTableWrap {
+  overflow-x: auto;
+  margin-block-start: 0.9rem;
+}
+
+.dataTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+}
+
+.dataTable th,
+.dataTable td {
+  padding: 0.65rem 0.8rem;
+  border-bottom: 1px solid #e2e8f0;
+  text-align: right;
+  vertical-align: top;
+}
+
+.dataTable th {
+  background: #f8fafc;
+  font-weight: 800;
+  color: #334155;
+}
+
+/* ==================== Studio Workspace (/skills/vocabulary/[topicId]) ==================== */
+.studioHeader {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-top: 5px solid var(--level-accent, #059669);
+  border-radius: 20px;
+  padding: 1.3rem 1.5rem;
+  margin-block-end: 1.25rem;
+}
+
+.studioHeaderTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.studioTitleEn {
+  font-size: clamp(1.25rem, 2.4vw, 1.7rem);
+  font-weight: 850;
+  margin: 0.25rem 0 0.2rem 0;
+  color: #0f172a;
+  direction: ltr;
+  text-align: left;
+}
+
+.studioTitleFa {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #475569;
+  margin: 0;
+}
+
+.audioControlsBar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.controlChipBtn {
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  padding: 0.38rem 0.72rem;
+  border-radius: 10px;
+  font-size: 0.78rem;
+  font-weight: 750;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.controlChipBtn:hover {
+  border-color: #059669;
+  color: #047857;
+}
+
+.controlChipActive {
+  background: #047857;
+  border-color: #047857;
+  color: #ffffff;
+}
+
+.stepperGrid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-block-end: 1.3rem;
+}
+
+@media (max-width: 980px) {
+  .stepperGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .stepperGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.stepTabBtn {
+  background: #ffffff;
+  border: 2px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 0.65rem 0.6rem;
+  cursor: pointer;
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  transition: all 0.16s ease;
+}
+
+.stepTabBtn:hover {
+  border-color: var(--level-accent, #059669);
+}
+
+.stepTabActive {
+  border-color: var(--level-accent, #059669);
+  background: color-mix(in srgb, var(--level-accent, #059669) 9%, #ffffff);
+}
+
+.stepTabDone {
+  border-color: #10b981;
+}
+
+.stepTabTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  font-weight: 750;
+  color: #64748b;
+}
+
+.stepTabLabel {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.studioPanel {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 20px;
+  padding: clamp(1.15rem, 2.5vw, 1.75rem);
+  margin-block-end: 1.25rem;
+}
+
+.panelHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding-block-end: 1rem;
+  margin-block-end: 1.15rem;
+  border-block-end: 1px solid #f1f5f9;
+}
+
+.panelTitle {
+  font-size: 1.15rem;
+  font-weight: 850;
+  color: #0f172a;
+  margin: 0 0 0.3rem 0;
+}
+
+.panelSubtitle {
+  font-size: 0.86rem;
+  color: #475569;
+  margin: 0;
+  line-height: 1.65;
+}
+
+.primaryBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.6rem 1.15rem;
+  border-radius: 12px;
+  background: #047857;
+  color: #ffffff;
+  border: none;
+  font-size: 0.85rem;
+  font-weight: 800;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.15s ease, transform 0.12s ease;
+}
+
+.primaryBtn:hover {
+  background: #065f46;
+}
+
+.primaryBtn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.secondaryBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.55rem 1rem;
+  border-radius: 12px;
+  background: #f8fafc;
+  color: #0f172a;
+  border: 1px solid #cbd5e1;
+  font-size: 0.84rem;
+  font-weight: 750;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.15s ease;
+}
+
+.secondaryBtn:hover {
+  border-color: #059669;
+  color: #047857;
+  background: #ecfdf5;
+}
+
+.dangerBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.55rem 1rem;
+  border-radius: 12px;
+  background: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+  font-size: 0.84rem;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.dangerBtn:hover {
+  background: #fee2e2;
+}
+
+/* ==================== Reading & Listening Surfaces ==================== */
+.ltrReadingBox {
+  direction: ltr;
+  text-align: left;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 1.25rem 1.35rem;
+  line-height: 1.85;
+  font-size: 0.98rem;
+  color: #0f172a;
+}
+
+.highlightedWord {
+  background: #fef08a;
+  color: #713f12;
+  padding: 0.08rem 0.28rem;
+  border-radius: 6px;
+  font-weight: 750;
+  cursor: pointer;
+  border: none;
+  font: inherit;
+  transition: background 0.15s ease;
+}
+
+.highlightedWord:hover {
+  background: #fde047;
+}
+
+.highlightedWordExtracted {
+  background: #bbf7d0;
+  color: #14532d;
+}
+
+.dialogueList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  direction: ltr;
+  text-align: left;
+}
+
+.dialogueRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+
+.dialogueRowActive {
+  background: #ecfdf5;
+  border-color: #10b981;
+}
+
+.speakerTag {
+  display: inline-block;
+  font-size: 0.74rem;
+  font-weight: 850;
+  color: #047857;
+  background: #d1fae5;
+  padding: 0.12rem 0.5rem;
+  border-radius: 6px;
+  margin-inline-end: 0.5rem;
+}
+
+/* ==================== Lexical Dossier Card (Step 4) ==================== */
+.dossierLayout {
+  display: grid;
+  grid-template-columns: 270px 1fr;
+  gap: 1.15rem;
+}
+
+@media (max-width: 860px) {
+  .dossierLayout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.wordRail {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  max-height: 620px;
+  overflow-y: auto;
+}
+
+.wordRailBtn {
+  width: 100%;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 0.65rem 0.8rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  text-align: left;
+  direction: ltr;
+  transition: all 0.14s ease;
+}
+
+.wordRailBtn:hover {
+  border-color: #059669;
+}
+
+.wordRailActive {
+  border-color: #059669;
+  background: #ecfdf5;
+}
+
+.dossierDetailCard {
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  padding: 1.25rem;
+  background: #ffffff;
+}
+
+.dossierHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding-block-end: 0.9rem;
+  margin-block-end: 1rem;
+  border-block-end: 1px solid #f1f5f9;
+}
+
+.dossierHeadword {
+  font-size: 1.5rem;
+  font-weight: 900;
+  color: #0f172a;
+  margin: 0;
+  direction: ltr;
+}
+
+.dossierIpa {
+  font-size: 0.92rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: #047857;
+  direction: ltr;
+}
+
+.dossierGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+@media (max-width: 640px) {
+  .dossierGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.dossierField {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 0.75rem 0.9rem;
+}
+
+.dossierFieldFull {
+  grid-column: 1 / -1;
+}
+
+.dossierFieldLabel {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #64748b;
+  margin-block-end: 0.3rem;
+  display: block;
+}
+
+.dossierFieldValueEn {
+  font-size: 0.9rem;
+  color: #0f172a;
+  direction: ltr;
+  text-align: left;
+  line-height: 1.6;
+}
+
+.dossierFieldValueFa {
+  font-size: 0.88rem;
+  color: #1e293b;
+  line-height: 1.7;
+}
+
+.chipListLtr {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  direction: ltr;
+}
+
+.collocationChip {
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.24rem 0.6rem;
+  border-radius: 8px;
+  background: #eef2ff;
+  color: #3730a3;
+  border: 1px solid #c7d2fe;
+}
+
+/* ==================== Active Recall & Flashcard ==================== */
+.flashcardBox {
+  border: 2px solid #cbd5e1;
+  border-radius: 20px;
+  padding: 1.5rem;
+  background: #f8fafc;
+  text-align: center;
+  max-inline-size: 680px;
+  margin-inline: auto;
+}
+
+.textInput,
+.textArea,
+.selectInput {
+  width: 100%;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  padding: 0.65rem 0.85rem;
+  font-size: 0.9rem;
+  color: #0f172a;
+  background: #ffffff;
+  font-family: inherit;
+}
+
+.textInput:focus,
+.textArea:focus,
+.selectInput:focus {
+  outline: 2px solid #059669;
+  border-color: #059669;
+}
+
+.ltrInput {
+  direction: ltr;
+  text-align: left;
+}
+
+/* ==================== Production Tracker ==================== */
+.coverageBarCard {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 0.9rem 1rem;
+  margin-block-end: 0.9rem;
+}
+
+.wordStatusChip {
+  font-size: 0.76rem;
+  font-weight: 750;
+  padding: 0.25rem 0.6rem;
+  border-radius: 9999px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #475569;
+}
+
+.wordStatusUsed {
+  background: #dcfce7;
+  border-color: #4ade80;
+  color: #166534;
+}
+
+.waveformRow {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 36px;
+  padding-inline: 0.5rem;
+}
+
+.waveformBar {
+  width: 4px;
+  border-radius: 9999px;
+  background: #059669;
+  transition: height 0.08s ease;
+}
+
+.promptBox {
+  background: #0f172a;
+  color: #e2e8f0;
+  border-radius: 14px;
+  padding: 1rem 1.15rem;
+  font-size: 0.8rem;
+  line-height: 1.65;
+  direction: ltr;
+  text-align: left;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  max-height: 280px;
+}
+
+.studioFooterNav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}

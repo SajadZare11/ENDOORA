@@ -63,7 +63,18 @@ node scripts/sync-listening-audio-manifest.mjs
 .\.venv\Scripts\python.exe scripts\generate_reference_audio.py
 ```
 
-### د) استفاده در هر ماژول یا صفحه جدید در آینده
+### د) برنامه جامع Speaking از A1 تا C2 (`/skills/speaking`)
+تولید فایل‌های MP3 استودیویی دو لهجه (`en-US` و `en-GB`) برای هر ۴ بخش Listening، Shadowing، Vocabulary و First Speaking به‌همراه `manifest.json` با زمان‌بندی دقیق در سطح سمپل:
+```powershell
+# تولید فقط جلسات جدید (جلسات موجود رد می‌شوند)
+.\.venv\Scripts\python.exe scripts\generate_speaking_audio.py
+
+# بازتولید یک جلسه خاص یا کل جلسات
+.\.venv\Scripts\python.exe scripts\generate_speaking_audio.py --only a1-1-introducing-yourself --force
+.\.venv\Scripts\python.exe scripts\generate_speaking_audio.py --force
+```
+
+### هـ) استفاده در هر ماژول یا صفحه جدید در آینده
 در هر اسکریپت پایتون جدید، کافیست `NativeAudioEngine` را ایمپورت کنید:
 
 ```python

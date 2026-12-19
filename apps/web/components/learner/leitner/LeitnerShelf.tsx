@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React from "react";
+import { useLeitnerOverview } from "../../../lib/use-leitner-overview";
 import { useRouter } from "next/navigation";
 import {
   CEFRLevel,
@@ -10,8 +11,6 @@ import {
   CEFR_LEVELS_META,
 } from "../../../data/cefr/types";
 import {
-  getActiveCefrLevel,
-  getLevelStats,
   getNextAvailableLesson,
 } from "../../../lib/cefr-leitner-storage";
 import styles from "./leitner.module.css";
@@ -33,25 +32,13 @@ export const LeitnerShelf: React.FC<LeitnerShelfProps> = ({
   nextLessonIndex: propNextLessonIndex,
   onStartNewLesson,
   onStartDueReview,
-  onScrollToWordlist,
 }) => {
   const router = useRouter();
-  const [internalLevel, setInternalLevel] = useState<CEFRLevel>("A1");
-  const [internalStats, setInternalStats] = useState<CEFRLevelStats | null>(null);
-
-  useEffect(() => {
-    if (!propLevel) {
-      const active = getActiveCefrLevel();
-      setInternalLevel(active);
-      setInternalStats(getLevelStats(active));
-    }
-  }, [propLevel]);
-
-  const level = propLevel || internalLevel;
-  const stats =
-    propStats ||
-    internalStats ||
-    getLevelStats(level);
+  const overview = useLeitnerOverview();
+  if (!overview) return null;
+  const level = propLevel ?? overview.activeLevel;
+  const stats = propStats ?? overview.allStats[level];
+  const completed = stats.totalWords > 0 && stats.learnedCount === stats.totalWords;
 
   const nextLessonIndex =
     propNextLessonIndex ?? getNextAvailableLesson(level).lessonIndex;
@@ -98,7 +85,7 @@ export const LeitnerShelf: React.FC<LeitnerShelfProps> = ({
             className={styles.startLessonButton}
             onClick={handleNewLesson}
           >
-            🚀 شروع درس جدید (درس {nextLessonIndex})
+            {completed ? "تمرین دوبارهٔ درس اول" : `🚀 شروع درس جدید (درس ${nextLessonIndex})`}
           </button>
         </div>
       </div>
@@ -122,7 +109,7 @@ export const LeitnerShelf: React.FC<LeitnerShelfProps> = ({
             <p className={styles.dueTodayDesc}>
               {stats.dueTodayCount > 0
                 ? "برای تثبیت واژه‌ها در حافظه بلندمدت و جلوگیری از فراموشی، مرور با بازیابی فعال را آغاز کنید."
-                : "عالی است! می‌توانید یک درس ۱۰ واژه‌ای جدید شروع کنید یا کلمات را در جدول زیر کاوش نمایید."}
+                : "می‌توانید واژه‌های این سطح را تمرین کنید یا در جدول زیر ببینید."}
             </p>
           </div>
         </div>
@@ -142,7 +129,7 @@ export const LeitnerShelf: React.FC<LeitnerShelfProps> = ({
               className={styles.dueLessonActionBtn}
               onClick={handleNewLesson}
             >
-              شروع درس بعدی 🚀
+              {completed ? "تمرین دوباره" : "شروع درس بعدی 🚀"}
             </button>
           )}
         </div>

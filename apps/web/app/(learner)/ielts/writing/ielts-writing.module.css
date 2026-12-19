@@ -493,3 +493,111 @@
   cursor: pointer;
   box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
 }
+
+/* Status / Auth Gate & Guest Banner */
+.statusWrapper {
+  width: min(var(--content-width, 78rem), calc(100% - (2 * var(--space-6))));
+  margin-inline: auto;
+  padding-block: var(--space-8);
+  display: flex;
+  justify-content: center;
+}
+
+.statusCard {
+  width: min(36rem, 100%);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  text-align: start;
+}
+
+.statusMessage {
+  margin: 0;
+  font-size: var(--font-size-md);
+  line-height: 1.7;
+  color: var(--color-text-primary);
+}
+
+.statusActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.loginLinkBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding-inline: var(--space-4);
+  padding-block: var(--space-2);
+  background-color: #9f1239;
+  color: #ffffff;
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  border-radius: var(--radius-control);
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+}
+
+.loginLinkBtn:hover {
+  background-color: #881337;
+}
+
+.secondaryLinkBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding-inline: var(--space-4);
+  padding-block: var(--space-2);
+  background-color: var(--color-surface);
+  color: var(--color-text-primary);
+  border: 1px solid var(--color-border);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  border-radius: var(--radius-control);
+  text-decoration: none;
+}
+
+.guestBanner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-inline: var(--space-4);
+  padding-block: var(--space-3);
+  background-color: rgba(190, 18, 60, 0.08);
+  border: 1px solid rgba(190, 18, 60, 0.25);
+  border-radius: var(--radius-control);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-primary);
+}
+
+.guestLoginLink {
+  display: inline-flex;
+  align-items: center;
+  padding-inline: var(--space-3);
+  padding-block: var(--space-1);
+  background-color: #9f1239;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: var(--font-size-xs);
+  border-radius: var(--radius-control);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.guestLoginLink:hover {
+  background-color: #881337;
+}
+
+.inlineLoginLink {
+  color: #9f1239;
+  font-weight: 700;
+  text-decoration: underline;
+}

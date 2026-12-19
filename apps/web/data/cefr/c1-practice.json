@@ -1,0 +1,222 @@
+[
+  {
+    "id": "c1-001-abolish",
+    "level": "C1",
+    "word": "abolish",
+    "displayTerm": "to abolish (v)",
+    "partOfSpeech": "verb",
+    "partOfSpeechLabelFa": "فعل (Verb)",
+    "phonetic": "/əˈbɒlɪʃ/",
+    "meaningFa": "لغو کردن، برچیدن",
+    "englishDefinition": "To officially end a practice, law or system.",
+    "inductiveClues": {
+      "contextClueEn": "The council voted to [ ___ ] the outdated parking fee.",
+      "situationHintFa": "شورا تصمیم گرفته دریافت یک عوارض قدیمی را برای همیشه متوقف کند.",
+      "synonyms": [],
+      "antonyms": []
+    },
+    "practicalExample": {
+      "sentenceEn": "The school plans to abolish entrance exams.",
+      "translationFa": "مدرسه قصد دارد آزمون‌های ورودی را حذف کند."
+    },
+    "lessonIndex": 1
+  },
+  {
+    "id": "c1-002-abortion",
+    "level": "C1",
+    "word": "abortion",
+    "displayTerm": "abortion (n)",
+    "partOfSpeech": "noun",
+    "partOfSpeechLabelFa": "اسم (Noun)",
+    "phonetic": "/əˈbɔːʃən/",
+    "meaningFa": "سقط عمدی جنین",
+    "englishDefinition": "The deliberate ending of a pregnancy.",
+    "inductiveClues": {
+      "contextClueEn": "The seminar examined how newspapers cover the topic of [ ___ ].",
+      "situationHintFa": "واژهٔ مربوط به پایان عمدی بارداری را به یاد بیاور.",
+      "synonyms": [],
+      "antonyms": []
+    },
+    "practicalExample": {
+      "sentenceEn": "The report discussed public attitudes towards abortion.",
+      "translationFa": "این گزارش نگرش عمومی به سقط عمدی جنین را بررسی کرد."
+    },
+    "lessonIndex": 1
+  },
+  {
+    "id": "c1-003-absence",
+    "level": "C1",
+    "word": "absence",
+    "displayTerm": "absence (n)",
+    "partOfSpeech": "noun",
+    "partOfSpeechLabelFa": "اسم (Noun)",
+    "phonetic": "/ˈæbsəns/",
+    "meaningFa": "نبود، فقدان",
+    "englishDefinition": "The state of something being missing or lacking.",
+    "inductiveClues": {
+      "contextClueEn": "In the [ ___ ] of clear evidence, the committee delayed its decision.",
+      "situationHintFa": "کمیته هنوز شواهد روشنی در اختیار ندارد.",
+      "synonyms": [],
+      "antonyms": []
+    },
+    "practicalExample": {
+      "sentenceEn": "The absence of a timetable made planning difficult.",
+      "translationFa": "نبود جدول زمانی برنامه‌ریزی را دشوار کرد."
+    },
+    "lessonIndex": 1
+  },
+  {
+    "id": "c1-004-absurd",
+    "level": "C1",
+    "word": "absurd",
+    "displayTerm": "absurd (adj)",
+    "partOfSpeech": "adjective",
+    "partOfSpeechLabelFa": "صفت (Adjective)",
+    "phonetic": "/əbˈsɜːd/",
+    "meaningFa": "پوچ، نامعقول",
+    "englishDefinition": "So unreasonable that it seems ridiculous.",
+    "inductiveClues": {
+      "contextClueEn": "Paying more for delivery than for the sofa seemed [ ___ ].",
+      "situationHintFa": "هزینهٔ حمل از قیمت کالا بیشتر است و این منطقی به نظر نمی‌رسد.",
+      "synonyms": [],
+      "antonyms": []
+    },
+    "practicalExample": {
+      "sentenceEn": "It would be absurd to judge a novel by its length alone.",
+      "translationFa": "قضاوت دربارهٔ یک رمان فقط از روی طول آن نامعقول است."
+    },
+    "lessonIndex": 1
+  },
+  {
+    "id": "c1-005-abuse",
+    "level": "C1",
+    "word": "abuse",
+    "displayTerm": "abuse (n)",
+    "partOfSpeech": "noun",
+    "partOfSpeechLabelFa": "اسم (Noun)",
+    "phonetic": "/əˈbjuːs/",
+    "meaningFa": "سوءاستفاده",
+    "englishDefinition": "The improper use of power or a position of trust.",
+    "inductiveClues": {
+      "contextClueEn": "Using public funds for personal trips is an [ ___ ] of power.",
+      "situationHintFa": "کسی از اختیار شغلی خود برای منفعت شخصی استفاده می‌کند.",
+      "synonyms": [],
+      "antonyms": []
+    },
+    "practicalExample": {
+      "sentenceEn": "The inquiry uncovered an abuse of authority.",
+      "translationFa": "تحقیقات یک مورد سوءاستفاده از اختیار را آشکار کرد."
+    },
+    "lessonIndex": 1
+  },
+  {
+    "id": "c1-006-academy",
+    "level": "C1",
+    "word": "academy",
+    "displayTerm": "academy (n)",
+    "partOfSpeech": "noun",
+    "partOfSpeechLabelFa": "اسم (Noun)",
+    "phonetic": "/əˈkædəmi/",
+    "meaningFa": "آکادمی، آموزشگاه تخصصی",
+    "englishDefinition": "A school devoted to a particular skill or profession.",
+    "inductiveClues": {
+      "contextClueEn": "Young musicians auditioned for a place at the music [ ___ ].",
+      "situationHintFa": "مرکزی برای آموزش تخصصی موسیقی به هنرجویان.",
+      "synonyms": [],
+      "antonyms": []
+    },
+    "practicalExample": {
+      "sentenceEn": "The dance academy offers evening classes.",
+      "translationFa": "آموزشگاه رقص کلاس‌های عصرانه برگزار می‌کند."
+    },
+    "lessonIndex": 1
+  },
+  {
+    "id": "c1-007-accelerate",
+    "level": "C1",
+    "word": "accelerate",
+    "displayTerm": "to accelerate (v)",
+    "partOfSpeech": "verb",
+    "partOfSpeechLabelFa": "فعل (Verb)",
+    "phonetic": "/əkˈseləreɪt/",
+    "meaningFa": "سرعت بخشیدن به",
+    "englishDefinition": "To make a process happen faster.",
+    "inductiveClues": {
+      "contextClueEn": "A simpler application form could [ ___ ] the approval process.",
+      "situationHintFa": "می‌خواهی زمان رسیدگی به درخواست‌ها کوتاه‌تر شود.",
+      "synonyms": [],
+      "antonyms": []
+    },
+    "practicalExample": {
+      "sentenceEn": "The extra funding will accelerate the repairs.",
+      "translationFa": "بودجهٔ اضافی به تعمیرات سرعت خواهد بخشید."
+    },
+    "lessonIndex": 1
+  },
+  {
+    "id": "c1-008-acceptance",
+    "level": "C1",
+    "word": "acceptance",
+    "displayTerm": "acceptance (n)",
+    "partOfSpeech": "noun",
+    "partOfSpeechLabelFa": "اسم (Noun)",
+    "phonetic": "/əkˈseptəns/",
+    "meaningFa": "پذیرش، مقبولیت",
+    "englishDefinition": "Willingness to recognise something as valid or suitable.",
+    "inductiveClues": {
+      "contextClueEn": "The idea gradually gained public [ ___ ].",
+      "situationHintFa": "مردم کم‌کم با یک فکر تازه موافقت می‌کنند.",
+      "synonyms": [],
+      "antonyms": []
+    },
+    "practicalExample": {
+      "sentenceEn": "The proposal met with widespread acceptance.",
+      "translationFa": "این پیشنهاد با پذیرش گسترده روبه‌رو شد."
+    },
+    "lessonIndex": 1
+  },
+  {
+    "id": "c1-009-accessible",
+    "level": "C1",
+    "word": "accessible",
+    "displayTerm": "accessible (adj)",
+    "partOfSpeech": "adjective",
+    "partOfSpeechLabelFa": "صفت (Adjective)",
+    "phonetic": "/əkˈsesəbəl/",
+    "meaningFa": "در دسترس، قابل استفاده",
+    "englishDefinition": "Easy for people to reach, understand or use.",
+    "inductiveClues": {
+      "contextClueEn": "Captions make the video [ ___ ] to viewers who cannot hear it.",
+      "situationHintFa": "زیرنویس استفاده از ویدئو را برای افراد ناشنوا ممکن می‌کند.",
+      "synonyms": [],
+      "antonyms": []
+    },
+    "practicalExample": {
+      "sentenceEn": "A ramp makes the library accessible to wheelchair users.",
+      "translationFa": "سطح شیب‌دار دسترسی افرادِ دارای ویلچر به کتابخانه را فراهم می‌کند."
+    },
+    "lessonIndex": 1
+  },
+  {
+    "id": "c1-010-accomplishment",
+    "level": "C1",
+    "word": "accomplishment",
+    "displayTerm": "accomplishment (n)",
+    "partOfSpeech": "noun",
+    "partOfSpeechLabelFa": "اسم (Noun)",
+    "phonetic": "/əˈkʌmplɪʃmənt/",
+    "meaningFa": "دستاورد",
+    "englishDefinition": "A result that takes considerable skill or effort.",
+    "inductiveClues": {
+      "contextClueEn": "Restoring the damaged manuscript was a remarkable [ ___ ].",
+      "situationHintFa": "کاری دشوار با مهارت و تلاش به نتیجه رسیده است.",
+      "synonyms": [],
+      "antonyms": []
+    },
+    "practicalExample": {
+      "sentenceEn": "Completing the bridge on time was a major accomplishment.",
+      "translationFa": "تکمیل به‌موقع پل دستاورد بزرگی بود."
+    },
+    "lessonIndex": 1
+  }
+]

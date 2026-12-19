@@ -20,7 +20,7 @@ Each path below follows `/api/admin/`. **Django** indicates a backend connection
 | `autonomous-ops/incidents` | GET,POST | Preview | Incident lead — verify response history in `/operations/incidents`. |
 | `autonomous-ops/tasks` | GET,POST | Preview | Operations — hold task execution from this panel. Verify the scheduled job independently. |
 | `broadcast` | GET,POST | Preview | Communications — hold bulk sends pending consent and delivery checks. |
-| `community` | GET,POST | Preview | Moderators — keep community closed until report, block and appeal are proven. |
+| `community` | GET,POST | Preview | Moderators — use the [review and appeal queue](COMMUNITY_REVIEW.md) at `/operations/moderation`. Keep publication closed pending staging and staffing sign-off. |
 | `exams/integrity` | GET,POST | Preview | Assessment lead — hold integrity decisions pending evidence access and appeal review. |
 | `finance/refunds` | GET,POST | Preview | Finance — hold automatic refunds until provider reconciliation is proven. |
 | `finance/risk-alerts` | GET,POST | Preview | Finance — hold alert resolution pending an assigned reviewer and audit trail. |
@@ -47,6 +47,12 @@ Each path below follows `/api/admin/`. **Django** indicates a backend connection
 | `teachers/verifications` | GET,POST | Preview | Recruitment — review applications in `/operator/forms`. Hold credential approval until separately verified. |
 | `treasury` | GET,POST | Preview | Finance — hold treasury changes pending a reconciled ledger and approvals. |
 | `users` | GET,POST | Django | Administrator — search users or run permitted account actions via `/api/admin-ops/users/`. Check audit events. |
+
+## Production roles
+
+Account administration, forms, the launch dashboard and server controls in the admin dashboard require active staff administrators or superusers. Active staff editors can use the CMS and media endpoints. An editor has no form-management link. Staff status by itself does not authorize these operations. Support operators should work in the [queue](SUPPORT_QUEUE.md). The same administrator check protects backup management, incident operations, monitoring logs, security audits, AI operations, analytics, draft telemetry and notification broadcasts. Review separate services against their own permission rules before assignment.
+
+Use the [role rehearsal](CANDIDATE_QUALIFICATION.md) to verify draft visibility, publishing, account deactivation, session revocation and the recorded audit events. The production user endpoint rejects `issue_strike`. Use the moderated report workflow for review and appeal.
 
 ## Other staff routes
 

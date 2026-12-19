@@ -15,7 +15,12 @@ class AccountSerializer(serializers.ModelSerializer):
     email_verified = serializers.BooleanField(read_only=True)
     phone_verified = serializers.BooleanField(read_only=True)
     capabilities = serializers.DictField(read_only=True)
-    is_premium = serializers.BooleanField(read_only=True)
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        # Both fields describe the same subscription snapshot.
+        data["is_premium"] = data["capabilities"]["is_premium"]
+        return data
 
     class Meta:
         model = User
@@ -29,7 +34,6 @@ class AccountSerializer(serializers.ModelSerializer):
             "preferred_locale",
             "capabilities",
             "is_active",
-            "is_premium",
             "is_staff",
             "is_superuser",
         )
@@ -40,7 +44,6 @@ class AccountSerializer(serializers.ModelSerializer):
             "role",
             "capabilities",
             "is_active",
-            "is_premium",
             "is_staff",
             "is_superuser",
         )

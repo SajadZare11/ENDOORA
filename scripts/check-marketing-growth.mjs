@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import os from "node:os";
+import { mock } from "node:test";
 import path from "node:path";
 
 console.log("🧪 Starting Automated Growth, Marketing & Promotional Campaign System Integrity Checks...\n");
@@ -115,7 +117,13 @@ assert.ok(checkoutContent.includes("amount_toman: payableAmountToman"), "Payment
 assert.ok(!checkoutContent.includes("appliedCoupon"), "Client-side discounts cannot alter a server-priced order");
 
 // 6. Dynamic Testing of Marketing Store & Calculation Logic
-import("../apps/web/lib/marketing-store.ts").then((marketingStore) => {
+const source = process.cwd();
+const sandbox = fs.mkdtempSync(path.join(os.tmpdir(), "endoora-coupon-"));
+try {
+  process.chdir(sandbox);
+  const marketingStore = await import("../apps/web/lib/marketing-store.ts");
+  // The fixture campaigns overlap on 15 November. Keep their real expiry dates.
+  mock.timers.enable({ apis: ["Date"], now: Date.parse("2026-11-15T12:00:00Z") });
   console.log("\n📦 Running Dynamic Marketing Store & Calculation Verification...");
 
   // Reset seed before tests for idempotency
@@ -152,6 +160,10 @@ import("../apps/web/lib/marketing-store.ts").then((marketingStore) => {
   assert.equal(percentCapped.discountAmountToman, 200000, "30% of 1M is 300k, capped at 200k");
   assert.equal(percentCapped.finalPayableToman, 800000);
 
+  assert.equal(marketingStore.validateCouponForBasket({
+    code: "GOLDEN30", basketAmountToman: 1000000,
+  }).valid, false, "A subscription coupon requires an explicit matching scope");
+
   // Scope mismatch
   const scopeFail = marketingStore.validateCouponForBasket({
     code: "GOLDEN30",
@@ -176,6 +188,15 @@ import("../apps/web/lib/marketing-store.ts").then((marketingStore) => {
   });
   assert.equal(phoneForbidden.valid, false, "Unauthorized phone must fail Win-Back check");
   console.log("✅ Targeted Win-Back phone restriction verified.");
+
+  mock.timers.setTime(Date.parse("2026-12-01T00:00:00Z"));
+  const expired = marketingStore.validateCouponForBasket({
+    code: "GOLDEN30", basketAmountToman: 1000000, scope: "subscription",
+  });
+  assert.equal(expired.valid, false);
+  assert.equal(expired.finalPayableToman, 1000000);
+  assert.equal(expired.discountAmountToman, 0);
+  mock.timers.setTime(Date.parse("2026-11-15T12:00:00Z"));
 
   // D. Create, Toggle, Delete Coupon
   const createRes = marketingStore.createCoupon({
@@ -231,7 +252,9 @@ import("../apps/web/lib/marketing-store.ts").then((marketingStore) => {
   console.log("✅ Seed reset verified.");
 
   console.log("\n🎉 ALL GROWTH & MARKETING INTEGRITY CHECKS PASSED SUCCESSFULLY!");
-}).catch((err) => {
-  console.error("❌ Verification failed:", err);
-  process.exit(1);
-});
+  assert.ok(fs.existsSync(path.join(sandbox, "data", "marketing-operations.json")));
+} finally {
+  mock.timers.reset();
+  process.chdir(source);
+  fs.rmSync(sandbox, {recursive: true, force: true});
+}

@@ -1,0 +1,10 @@
+# Optional read-only directory produced by scripts/rollback_assets.py.
+services:
+  nginx:
+    volumes:
+      - type: bind
+        source: ${ENDOORA_ROLLBACK_ASSETS_DIR:?Supply the approved release pair directory}
+        target: /var/www/endoora/releases
+        read_only: true
+        bind:
+          create_host_path: false

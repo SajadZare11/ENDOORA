@@ -6,7 +6,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from admin_dashboard.permissions import IsAdministratorOrStaff
+from admin_dashboard.permissions import IsOperationsAdmin
 from .models import OfflineDraft
 from .serializers import (
     BatchSyncRequestSerializer,
@@ -183,7 +183,7 @@ class ConflictResolveView(APIView):
 class OfflineOpsTelemetryView(APIView):
     """Operational resilience and PWA telemetry for administrators and operations."""
 
-    permission_classes = [IsAdministratorOrStaff]
+    permission_classes = [IsOperationsAdmin]
 
     def get(self, request):
         telemetry = OfflineTelemetryService.get_operations_telemetry()

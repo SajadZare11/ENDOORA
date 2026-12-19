@@ -23,7 +23,6 @@ import {
 } from "@/lib/listening/progress";
 import { ListeningProgressBar } from "@/components/listening/ListeningProgressBar";
 import { DifficultyProfileModal } from "@/components/listening/DifficultyProfileModal";
-import { SkillGameBanner } from "@/components/skills";
 import styles from "./listening.module.css";
 
 export default function ListeningLibraryPage() {
@@ -92,20 +91,6 @@ export default function ListeningLibraryPage() {
             <span>بازگشت به هاب مهارت‌های شش‌گانه ایندورا</span>
           </Link>
         </div>
-
-        {/* Hero Section */}
-        <section className={styles.heroCard}>
-          <div className={styles.heroBadge}>
-            <span>🎧 سامانه جامع لیسنینگ بر مبنای استاندارد CEFR</span>
-          </div>
-          <h1 className={styles.heroTitle}>آموزش گام‌به‌گام مهارت شنیداری (A1 تا C2)</h1>
-          <p className={styles.heroSubtitle}>
-            تقویت ادراک صوتی زبان انگلیسی بدون ترجمه ذهنی؛ با مدل پداگوژیک ۷ مرحله‌ای، پلیر صوتی پیشرفته با بازگشت ۵ ثانیه و تکرار جمله، استودیوی شدوئینگ، و آزمایشگاه دیکته هوشمند.
-          </p>
-        </section>
-
-        {/* 10-Level CEFR Interactive Game Arena Banner */}
-        <SkillGameBanner skill="listening" skillTitleFa="شنیداری و صوت" />
 
         {/* Dynamic Progress Dashboard */}
         <ListeningProgressBar

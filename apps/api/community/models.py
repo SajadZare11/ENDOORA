@@ -140,7 +140,7 @@ class CommunityPost(models.Model):
 
         # 2. Teacher Verification for Teacher Experience
         if self.post_type == PostType.TEACHER_EXPERIENCE:
-            if not self.is_verified_teacher and self.author_role != 'teacher':
+            if not self.is_verified_teacher or self.author_role != 'teacher':
                 raise ValidationError({
                     'post_type': 'ثبت "تجربه استاد" فقط برای مدرسان تأییدشده ممکن است. لطفاً مدرک تدریس خود را در پنل ثبت کنید.'
                 })

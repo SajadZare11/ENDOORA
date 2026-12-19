@@ -5,6 +5,7 @@ from decimal import Decimal
 from django.db import models, transaction
 from django.http import FileResponse, Http404, HttpResponse
 from django.urls import reverse
+from core.maintenance import maintenance_state, paused_response
 from voice_lab.models import VoiceRecording
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -295,6 +296,8 @@ class ExamSubmissionViewSet(viewsets.ModelViewSet):
         if count >= exam.max_attempts or (active and not active.is_time_expired(now)):
             return Response({"error": "سقف دفعات مجاز برای شرکت در این آزمون تکمیل شده است."},
                             status=status.HTTP_400_BAD_REQUEST)
+        if maintenance_state():
+            return paused_response()
         time_limit = now + timedelta(minutes=exam.duration_minutes)
         if exam.ends_at:
             time_limit = min(time_limit, exam.ends_at)

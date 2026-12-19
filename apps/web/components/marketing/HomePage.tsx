@@ -577,11 +577,38 @@ function ShowcaseInteractiveDetail({ stepKey, isFa }: { stepKey: string; isFa: b
   return null;
 }
 
+const DEFAULT_HERO_COPY = {
+  fa: {
+    subtitle:
+      "توی چند دقیقه رایگان تعیین سطح شو، بهترین کتاب آموزشی متناسب با خودت رو بگیر و با کلاس‌های آنلاین و تمرین‌های روزانه ۱۰ دقیقه‌ای، راحت انگلیسی صحبت کن.",
+    primaryCtaLabel: "شروع تعیین سطح رایگان",
+    primaryCtaHref: "/placement",
+    secondaryCtaLabel: "مراحل یادگیری و کلاس‌ها",
+    secondaryCtaHref: "#how",
+  },
+  en: {
+    subtitle:
+      "Endoora turns your level, goals, and learning patterns into one clear path—from placement to daily practice and teacher guidance.",
+    primaryCtaLabel: "Start free placement",
+    primaryCtaHref: "/placement",
+    secondaryCtaLabel: "Explore learning loop",
+    secondaryCtaHref: "#how",
+  },
+} as const;
+
+const FALLBACK_CMS_TITLES = new Set([
+  DEFAULT_SITE_CONTENT.hero.titleFa,
+  DEFAULT_SITE_CONTENT.hero.titleEn,
+  "انگلیسی رو راحت، خودمانی و هوشمند یاد بگیر",
+  "Master English with Smart, Friendly Guidance",
+  "ایندورا، انگلیسی راحت و هوشمند",
+]);
+
 export function HomePage({ locale }: { locale: PublicLocale }) {
   const isFa = locale === "fa";
   const [selectedStepIndex, setSelectedStepIndex] = useState<number>(0);
-  const [publishedTitle, setPublishedTitle] = useState<{ fa: string; en: string } | null>(null);
-  const [cmsContent, setCmsContent] = useState<SiteContentData>(DEFAULT_SITE_CONTENT);
+  const [publishedTitle, setPublishedTitle] = useState<{ fa?: string; en?: string } | null>(null);
+  const [cmsHero, setCmsHero] = useState<SiteContentData["hero"] | null>(null);
 
   useEffect(() => {
     let ignore = false;
@@ -590,9 +617,19 @@ export function HomePage({ locale }: { locale: PublicLocale }) {
       .then((json) => {
         if (!ignore && (json?.content || json?.live)) {
           const content: SiteContentData = json.content || json.live;
-          if (!content.hero) return;
-          setCmsContent(content);
-          setPublishedTitle({ fa: content.hero.titleFa, en: content.hero.titleEn });
+          if (!content.hero || (content.version ?? 1) <= 1) return;
+          setCmsHero(content.hero);
+          const customFa =
+            content.hero.titleFa && !FALLBACK_CMS_TITLES.has(content.hero.titleFa.trim())
+              ? content.hero.titleFa.trim()
+              : undefined;
+          const customEn =
+            content.hero.titleEn && !FALLBACK_CMS_TITLES.has(content.hero.titleEn.trim())
+              ? content.hero.titleEn.trim()
+              : undefined;
+          if (customFa || customEn) {
+            setPublishedTitle({ fa: customFa, en: customEn });
+          }
         }
       })
       .catch(() => {});
@@ -699,13 +736,13 @@ export function HomePage({ locale }: { locale: PublicLocale }) {
               <>Turn English learning into a personal path toward <span className={styles.heroAccent}>real opportunities.</span></>
             ))}
           </h1>
-          <p>{isFa ? (cmsContent.hero.subtitleFa || "توی چند دقیقه رایگان تعیین سطح شو، بهترین کتاب آموزشی متناسب با خودت رو بگیر و با کلاس‌های آنلاین و تمرین‌های روزانه ۱۰ دقیقه‌ای، راحت انگلیسی صحبت کن.") : cmsContent.hero.subtitleEn || "Endoora turns your level, goals, and learning patterns into one clear path—from placement to daily practice and teacher guidance."}</p>
-                    <div className={styles.heroActions}>
-            <Link className={styles.primaryButton} href={cmsContent.hero.primaryCtaHref ? localizedPath(locale, cmsContent.hero.primaryCtaHref) : localizedPath(locale, "/placement")}>
-              <span>{isFa ? (cmsContent.hero.primaryCtaLabelFa || "شروع تعیین سطح رایگان") : "Start free placement"}</span><span aria-hidden="true">{isFa ? "←" : "→"}</span>
+          <p>{isFa ? (cmsHero?.subtitleFa || DEFAULT_HERO_COPY.fa.subtitle) : (cmsHero?.subtitleEn || DEFAULT_HERO_COPY.en.subtitle)}</p>
+          <div className={styles.heroActions}>
+            <Link className={styles.primaryButton} href={cmsHero?.primaryCtaHref ? localizedPath(locale, cmsHero.primaryCtaHref) : localizedPath(locale, DEFAULT_HERO_COPY[locale].primaryCtaHref)}>
+              <span>{isFa ? (cmsHero?.primaryCtaLabelFa || DEFAULT_HERO_COPY.fa.primaryCtaLabel) : (cmsHero?.primaryCtaLabelEn || DEFAULT_HERO_COPY.en.primaryCtaLabel)}</span><span aria-hidden="true">{isFa ? "←" : "→"}</span>
             </Link>
-            <Link className={styles.secondaryButton} href={cmsContent.hero.secondaryCtaHref || "#how"}>
-              <span>{isFa ? (cmsContent.hero.secondaryCtaLabelFa || "مراحل یادگیری و کلاس‌ها") : "Explore learning loop"}</span><span aria-hidden="true">↓</span>
+            <Link className={styles.secondaryButton} href={cmsHero?.secondaryCtaHref || DEFAULT_HERO_COPY[locale].secondaryCtaHref}>
+              <span>{isFa ? (cmsHero?.secondaryCtaLabelFa || DEFAULT_HERO_COPY.fa.secondaryCtaLabel) : (cmsHero?.secondaryCtaLabelEn || DEFAULT_HERO_COPY.en.secondaryCtaLabel)}</span><span aria-hidden="true">↓</span>
             </Link>
           </div>
         </div>

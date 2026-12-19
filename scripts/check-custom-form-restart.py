@@ -104,7 +104,7 @@ def main():
         password = secrets.token_urlsafe(28)
         run("exec", "-T", "api", "python", "manage.py", "shell", "-v", "0", "-c",
             "import sys; from django.contrib.auth import get_user_model; "
-            f"get_user_model().objects.create_user(email='{OPERATOR}', password=sys.stdin.read(), is_staff=True)",
+            f"get_user_model().objects.create_user(email='{OPERATOR}', password=sys.stdin.read(), role='administrator', is_staff=True)",
             input=password, text=True)
         browser_proof(origin, password, restart)
 

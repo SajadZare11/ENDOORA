@@ -6,6 +6,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { endooraApi, EndooraApiError } from "@/lib/endoora-api";
 import { usePracticeDraftSave } from "@/lib/use-practice-draft-save";
 import { MANDATORY_IELTS_DISCLAIMER_TEXT } from "@/lib/ielts";
+import { PublicShell } from "@/components/marketing/PublicShell";
+import { IeltsAuthGate } from "./IeltsAuthGate";
 import styles from "./reviewed-practice.module.css";
 
 type Answers = Record<string, string | string[]>;
@@ -316,12 +318,15 @@ function MockPage({ id }: { id: string | null }) {
   const router = useRouter();
   const [data, setData] = useState<Catalog | Active | Report | null>(null);
   const [error, setError] = useState("");
+  const [authRequired, setAuthRequired] = useState(false);
   const [starting, setStarting] = useState(false);
   const [version, setVersion] = useState(0);
+  const returnPath = id ? `/ielts/mock?attempt=${encodeURIComponent(id)}` : "/ielts/mock";
 
   function reload() {
     setData(null);
     setError("");
+    setAuthRequired(false);
     setVersion(value => value + 1);
   }
 
@@ -329,7 +334,14 @@ function MockPage({ id }: { id: string | null }) {
     const controller = new AbortController();
     endooraApi<Catalog | Active | Report>(id ? base + encodeURIComponent(id) + "/" : base, { signal: controller.signal })
       .then(value => { if (!controller.signal.aborted) setData(value); })
-      .catch(() => { if (!controller.signal.aborted) setError("دریافت آزمون ممکن نشد. ورود به حساب را بررسی کنید."); });
+      .catch(err => {
+        if (controller.signal.aborted) return;
+        if (err instanceof EndooraApiError && (err.status === 401 || err.status === 403)) {
+          setAuthRequired(true);
+        } else {
+          setError("دریافت اطلاعات آزمون ممکن نشد. اتصال اینترنت یا وضعیت سرور را بررسی کرده و دوباره تلاش کنید.");
+        }
+      });
     return () => controller.abort();
   }, [id, version]);
 
@@ -338,33 +350,71 @@ function MockPage({ id }: { id: string | null }) {
     try {
       const attempt = await endooraApi<Base>(base, { method: "POST", json: { test } });
       router.push("/ielts/mock?attempt=" + attempt.id);
-    } catch {
+    } catch (err) {
       setStarting(false);
-      setError("شروع آزمون ممکن نشد.");
+      if (err instanceof EndooraApiError && (err.status === 401 || err.status === 403)) {
+        setAuthRequired(true);
+      } else {
+        setError("شروع آزمون ممکن نشد. لطفاً دوباره تلاش کنید.");
+      }
     }
   }
 
-  return <main className={styles.page} lang="fa" dir="rtl">
-    <p role="note">{MANDATORY_IELTS_DISCLAIMER_TEXT}</p>
-    {error ? <p role="alert">{error} <button onClick={reload}>تلاش دوباره</button> <Link href="/auth/login?next=/ielts/mock">ورود</Link></p>
-      : !data ? <p role="status">در حال دریافت…</p>
-      : "tests" in data ? <>
-        <h1>آزمون کامل آیلتس</h1>
-        <p>شنیداری، خواندن، نگارش و گفتار به‌ترتیب اجرا می‌شوند. زمان در صورت بستن صفحه ادامه دارد. نگارش و گفتار را ارزیاب بررسی می‌کند.</p>
-        {!data.tests.length && <p>پس از تأیید محتوای هر چهار بخش، آزمون اینجا نمایش داده می‌شود.</p>}
-        {data.tests.map(test => <div key={test.id}>
-          <bdi>{test.title}</bdi> · {test.minutes} دقیقه
-          <button disabled={starting} onClick={() => start(test.id)}>شروع یا ادامه آزمون</button>
-        </div>)}
-        <h2>آزمون‌های من</h2>
-        {data.history.map(attempt => <p key={attempt.id}>
-          <Link href={"/ielts/mock?attempt=" + attempt.id}>
-            <bdi>{attempt.title}</bdi> · {new Date(attempt.started).toLocaleString("fa-IR")} ·
-            {attempt.finished ? attempt.reviewed ? " کارنامه" : " در انتظار بررسی" : " ادامه"}
-          </Link>
-        </p>)}
-        <Link href="/ielts">تمرین‌های آیلتس</Link>
-      </> : "current" in data ? <Exam key={data.current.skill} attempt={data} onNext={setData} reload={reload} />
-        : <Results report={data} />}
-  </main>;
+  if (authRequired) {
+    return (
+      <PublicShell locale="fa" currentPath="/ielts/mock">
+        <IeltsAuthGate
+          mode="auth"
+          title="برای شرکت در آزمون کامل آیلتس وارد شوید"
+          description={
+            id
+              ? "برای مشاهده یا ادامه این آزمون ماک و ذخیره پاسخ‌ها، ابتدا وارد حساب کاربری خود شوید."
+              : "برای مشاهده فهرست آزمون‌های کامل آیلتس، ثبت زمان و ذخیره پاسخ‌ها در حساب خود، وارد شوید یا حساب رایگان بسازید."
+          }
+          returnPath={returnPath}
+        />
+      </PublicShell>
+    );
+  }
+
+  if (error) {
+    return (
+      <PublicShell locale="fa" currentPath="/ielts/mock">
+        <IeltsAuthGate
+          mode="error"
+          title="دریافت آزمون ممکن نشد"
+          description={error}
+          returnPath={returnPath}
+          onRetry={reload}
+        />
+      </PublicShell>
+    );
+  }
+
+  return (
+    <PublicShell locale="fa" currentPath="/ielts/mock">
+      <main className={styles.page} lang="fa" dir="rtl">
+        <p role="note">{MANDATORY_IELTS_DISCLAIMER_TEXT}</p>
+        {!data ? <p role="status">در حال دریافت…</p>
+          : "tests" in data ? <>
+            <h1>آزمون کامل آیلتس</h1>
+            <p>شنیداری، خواندن، نگارش و گفتار به‌ترتیب اجرا می‌شوند. زمان در صورت بستن صفحه ادامه دارد. نگارش و گفتار را ارزیاب بررسی می‌کند.</p>
+            {!data.tests.length && <p>پس از تأیید محتوای هر چهار بخش، آزمون اینجا نمایش داده می‌شود.</p>}
+            {data.tests.map(test => <div key={test.id}>
+              <bdi>{test.title}</bdi> · {test.minutes} دقیقه
+              <button disabled={starting} onClick={() => start(test.id)}>شروع یا ادامه آزمون</button>
+            </div>)}
+            <h2>آزمون‌های من</h2>
+            {data.history.map(attempt => <p key={attempt.id}>
+              <Link href={"/ielts/mock?attempt=" + attempt.id}>
+                <bdi>{attempt.title}</bdi> · {new Date(attempt.started).toLocaleString("fa-IR")} ·
+                {attempt.finished ? attempt.reviewed ? " کارنامه" : " در انتظار بررسی" : " ادامه"}
+              </Link>
+            </p>)}
+            <Link href="/ielts">تمرین‌های آیلتس</Link>
+          </> : "current" in data ? <Exam key={data.current.skill} attempt={data} onNext={setData} reload={reload} />
+            : <Results report={data} />}
+      </main>
+    </PublicShell>
+  );
 }

@@ -1,0 +1,222 @@
+[
+  {
+    "id": "a2-001-ability",
+    "level": "A2",
+    "word": "ability",
+    "displayTerm": "ability (n)",
+    "partOfSpeech": "noun",
+    "partOfSpeechLabelFa": "اسم (Noun)",
+    "phonetic": "/əˈbɪləti/",
+    "meaningFa": "توانایی",
+    "englishDefinition": "The skill or power to do something.",
+    "inductiveClues": {
+      "contextClueEn": "Her [ ___ ] to remember names surprised us.",
+      "situationHintFa": "وقتی کسی از پس کاری برمی‌آید، چه چیزی دارد؟",
+      "synonyms": [],
+      "antonyms": []
+    },
+    "practicalExample": {
+      "sentenceEn": "Swimming is a useful ability.",
+      "translationFa": "شنا کردن توانایی مفیدی است."
+    },
+    "lessonIndex": 1
+  },
+  {
+    "id": "a2-002-able",
+    "level": "A2",
+    "word": "able",
+    "displayTerm": "able (adj)",
+    "partOfSpeech": "adjective",
+    "partOfSpeechLabelFa": "صفت (Adjective)",
+    "phonetic": "/ˈeɪbəl/",
+    "meaningFa": "قادر، توانا",
+    "englishDefinition": "Having the skill or time to do something.",
+    "inductiveClues": {
+      "contextClueEn": "Will you be [ ___ ] to come on Friday?",
+      "situationHintFa": "می‌خواهی بپرسی دوستت می‌تواند جمعه بیاید یا نه.",
+      "synonyms": [],
+      "antonyms": []
+    },
+    "practicalExample": {
+      "sentenceEn": "I am able to walk again.",
+      "translationFa": "دوباره می‌توانم راه بروم."
+    },
+    "lessonIndex": 1
+  },
+  {
+    "id": "a2-003-abroad",
+    "level": "A2",
+    "word": "abroad",
+    "displayTerm": "abroad (adv)",
+    "partOfSpeech": "adverb",
+    "partOfSpeechLabelFa": "قید (Adverb)",
+    "phonetic": "/əˈbrɔːd/",
+    "meaningFa": "در خارج از کشور، به خارج از کشور",
+    "englishDefinition": "In or to another country.",
+    "inductiveClues": {
+      "contextClueEn": "She left Iran to study [ ___ ] in Italy.",
+      "situationHintFa": "دانشجویی برای تحصیل به کشوری دیگر می‌رود.",
+      "synonyms": [],
+      "antonyms": []
+    },
+    "practicalExample": {
+      "sentenceEn": "My brother lives abroad.",
+      "translationFa": "برادرم خارج از کشور زندگی می‌کند."
+    },
+    "lessonIndex": 1
+  },
+  {
+    "id": "a2-004-accept",
+    "level": "A2",
+    "word": "accept",
+    "displayTerm": "to accept (v)",
+    "partOfSpeech": "verb",
+    "partOfSpeechLabelFa": "فعل (Verb)",
+    "phonetic": "/əkˈsept/",
+    "meaningFa": "پذیرفتن",
+    "englishDefinition": "To say yes to an offer or invitation.",
+    "inductiveClues": {
+      "contextClueEn": "Did you [ ___ ] the job offer?",
+      "situationHintFa": "وقتی به پیشنهاد کار پاسخ مثبت می‌دهی، چه می‌کنی؟",
+      "synonyms": [],
+      "antonyms": []
+    },
+    "practicalExample": {
+      "sentenceEn": "We are happy to accept your invitation.",
+      "translationFa": "با خوشحالی دعوت شما را می‌پذیریم."
+    },
+    "lessonIndex": 1
+  },
+  {
+    "id": "a2-005-accident",
+    "level": "A2",
+    "word": "accident",
+    "displayTerm": "accident (n)",
+    "partOfSpeech": "noun",
+    "partOfSpeechLabelFa": "اسم (Noun)",
+    "phonetic": "/ˈæksɪdənt/",
+    "meaningFa": "حادثه، تصادف",
+    "englishDefinition": "An unexpected event that causes damage or injury.",
+    "inductiveClues": {
+      "contextClueEn": "Two cars hit each other in an [ ___ ] near school.",
+      "situationHintFa": "دو ماشین به هم خورده‌اند. چه اتفاقی افتاده است؟",
+      "synonyms": [],
+      "antonyms": []
+    },
+    "practicalExample": {
+      "sentenceEn": "Nobody was hurt in the accident.",
+      "translationFa": "در این تصادف کسی آسیب ندید."
+    },
+    "lessonIndex": 1
+  },
+  {
+    "id": "a2-006-achieve",
+    "level": "A2",
+    "word": "achieve",
+    "displayTerm": "to achieve (v)",
+    "partOfSpeech": "verb",
+    "partOfSpeechLabelFa": "فعل (Verb)",
+    "phonetic": "/əˈtʃiːv/",
+    "meaningFa": "دست یافتن به",
+    "englishDefinition": "To reach a goal by working for it.",
+    "inductiveClues": {
+      "contextClueEn": "Daily practice helped her [ ___ ] her goal.",
+      "situationHintFa": "با تمرین به هدفی که داشتی می‌رسی.",
+      "synonyms": [],
+      "antonyms": []
+    },
+    "practicalExample": {
+      "sentenceEn": "What do you want to achieve this year?",
+      "translationFa": "امسال می‌خواهی به چه چیزی دست پیدا کنی؟"
+    },
+    "lessonIndex": 1
+  },
+  {
+    "id": "a2-007-act",
+    "level": "A2",
+    "word": "act",
+    "displayTerm": "to act (v)",
+    "partOfSpeech": "verb",
+    "partOfSpeechLabelFa": "فعل (Verb)",
+    "phonetic": "/ækt/",
+    "meaningFa": "بازی کردن در فیلم یا نمایش",
+    "englishDefinition": "To play a character on stage or in a film.",
+    "inductiveClues": {
+      "contextClueEn": "Two students will [ ___ ] in the school play.",
+      "situationHintFa": "دو دانش‌آموز در نمایش مدرسه نقش دارند.",
+      "synonyms": [],
+      "antonyms": []
+    },
+    "practicalExample": {
+      "sentenceEn": "I want to act in a comedy.",
+      "translationFa": "می‌خواهم در یک فیلم کمدی بازی کنم."
+    },
+    "lessonIndex": 1
+  },
+  {
+    "id": "a2-008-active",
+    "level": "A2",
+    "word": "active",
+    "displayTerm": "active (adj)",
+    "partOfSpeech": "adjective",
+    "partOfSpeechLabelFa": "صفت (Adjective)",
+    "phonetic": "/ˈæktɪv/",
+    "meaningFa": "فعال، پرتحرک",
+    "englishDefinition": "Moving often or doing a lot of things.",
+    "inductiveClues": {
+      "contextClueEn": "Walking to work keeps me [ ___ ].",
+      "situationHintFa": "کسی که زیاد حرکت می‌کند و ورزش می‌کند چه ویژگی‌ای دارد؟",
+      "synonyms": [],
+      "antonyms": []
+    },
+    "practicalExample": {
+      "sentenceEn": "My grandmother is still very active.",
+      "translationFa": "مادربزرگم هنوز خیلی پرتحرک است."
+    },
+    "lessonIndex": 1
+  },
+  {
+    "id": "a2-009-actually",
+    "level": "A2",
+    "word": "actually",
+    "displayTerm": "actually (adv)",
+    "partOfSpeech": "adverb",
+    "partOfSpeechLabelFa": "قید (Adverb)",
+    "phonetic": "/ˈæktʃuəli/",
+    "meaningFa": "در واقع",
+    "englishDefinition": "Used to correct an idea or tell someone a surprising fact.",
+    "inductiveClues": {
+      "contextClueEn": "I thought it was tea, but it was [ ___ ] coffee.",
+      "situationHintFa": "می‌خواهی برداشت اشتباه کسی را اصلاح کنی.",
+      "synonyms": [],
+      "antonyms": []
+    },
+    "practicalExample": {
+      "sentenceEn": "The test was actually quite easy.",
+      "translationFa": "امتحان در واقع خیلی آسان بود."
+    },
+    "lessonIndex": 1
+  },
+  {
+    "id": "a2-010-advantage",
+    "level": "A2",
+    "word": "advantage",
+    "displayTerm": "advantage (n)",
+    "partOfSpeech": "noun",
+    "partOfSpeechLabelFa": "اسم (Noun)",
+    "phonetic": "/ədˈvɑːntɪdʒ/",
+    "meaningFa": "مزیت",
+    "englishDefinition": "Something that makes a situation better for you.",
+    "inductiveClues": {
+      "contextClueEn": "One [ ___ ] of living here is the short walk to school.",
+      "situationHintFa": "نزدیکی مدرسه یک نکته مثبت این محله است.",
+      "synonyms": [],
+      "antonyms": []
+    },
+    "practicalExample": {
+      "sentenceEn": "Speaking two languages is an advantage in this job.",
+      "translationFa": "دانستن دو زبان در این شغل یک مزیت است."
+    },
+    "lessonIndex": 1
+  }
+]

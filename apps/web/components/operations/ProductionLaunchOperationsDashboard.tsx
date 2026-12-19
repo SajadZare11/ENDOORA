@@ -48,9 +48,9 @@ export function ProductionLaunchOperationsDashboard() {
 
   // Signoff form state
   const [engineerName, setEngineerName] = useState<string>("");
-  const [engineerRole, setEngineerRole] = useState<string>("Principal Launch Architect");
+  const [engineerRole, setEngineerRole] = useState<string>("");
   const [signoffNotes, setSignoffNotes] = useState<string>(
-    "تأییدیه نهایی آمادگی کامل پلتفرم برای بهره‌برداری تجاری و رونمایی عمومی."
+    ""
   );
   const [isSigning, setIsSigning] = useState<boolean>(false);
 
@@ -69,27 +69,16 @@ export function ProductionLaunchOperationsDashboard() {
 
   const handleRunRehearsal = async () => {
     setIsRehearsing(true);
-    setFeedback("در حال اجرای مانور بدون تخریب هفت مسیر طلایی پلتفرم...");
-    setTerminalLogs([
-      `[${new Date().toLocaleTimeString("fa-IR")}] 🚀 آغاز مانور جامع پروداکشن (Synthetic Rehearsal Runner)...`,
-      "[*] بررسی دسترسی‌ها و ایزولاسیون کامل نشست‌های آزمایشی...",
-    ]);
-
+    setFeedback("در حال بررسی سرویس‌ها…");
+    setTerminalLogs([]);
     try {
       const result: GoldenFlowRehearsalResult = await triggerGoldenFlowRehearsal();
       if (result.flows && result.flows.length > 0) {
         setflows(result.flows);
       }
 
-      setTerminalLogs((prev) => [
-        ...prev,
-        ...result.flows.map(
-          (f) => `[OK] ${f.flow_id} (${f.duration_ms}ms) -> ${f.status} - گام‌های اعتبارسنجی: ${f.steps.length}`
-        ),
-        `[SUCCESS] مانور با موفقیت کامل به پایان رسید. امتیاز نهایی: ${result.score}% در ${result.duration_ms} میلی‌ثانیه.`,
-      ]);
-
-      setFeedback(`مانور با موفقیت انجام شد: ${result.passed_flows} از ${result.total_flows} مسیر با موفقیت تأیید شدند.`);
+      setTerminalLogs(result.flows.map(f => `${f.flow_id} · ${f.status} · ${f.duration_ms} ms`));
+      setFeedback(`بررسی سرویس‌ها انجام شد. ${result.passed_flows} از ${result.total_flows} گروه در دسترس است.`);
 
       // Refresh status and history
       const [newSc, newHist] = await Promise.all([fetchLaunchStatus(), fetchRehearsalHistory()]);
@@ -104,10 +93,11 @@ export function ProductionLaunchOperationsDashboard() {
 
   const handleSignoffSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!engineerName.trim()) return;
+    if (!engineerName.trim() || !scorecard?.release_eligible || isSigning) return;
     setIsSigning(true);
     try {
       const record = await submitProductionSignoff({
+        confirmation_hash: scorecard.confirmation_hash,
         engineer_name: engineerName,
         role: engineerRole,
         notes: signoffNotes,
@@ -146,11 +136,10 @@ export function ProductionLaunchOperationsDashboard() {
       <header className={styles.header}>
         <h1 className={styles.headerTitle}>
           <span>🚀</span>
-          <span>داشبورد نهایی پروداکشن و مانور انتشار (Production Launch & Golden Flow Rehearsal)</span>
+          <span>بررسی سرویس‌ها و شواهد انتشار</span>
         </h1>
         <p className={styles.headerSubtitle}>
-          دروازه جامع بازبینی پروداکشن (LAUNCH-001)، ارزیابی ۱۰ معیاری انطباق و مانور شبیه‌سازی ۷ مسیر حیاتی محصول بدون
-          دستکاری داده‌های واقعی.
+          امتیاز فنی فقط وضعیت سرویس‌ها را نشان می‌دهد. برای ثبت تأیید مشروط، شواهد آزمون همین نسخه لازم است.
         </p>
 
         <div className={styles.headerActions}>
@@ -160,7 +149,7 @@ export function ProductionLaunchOperationsDashboard() {
             onClick={handleRunRehearsal}
             disabled={isRehearsing}
           >
-            <span>{isRehearsing ? "⏳ در حال مانور..." : "🔄 مانور هفت مسیر طلایی (Run Rehearsal)"}</span>
+            <span>{isRehearsing ? "⏳ در حال مانور..." : "بررسی سرویس‌ها"}</span>
           </Button>
           <Button
             type="button"
@@ -209,23 +198,23 @@ export function ProductionLaunchOperationsDashboard() {
         <div className={styles.masterTop}>
           <div className={styles.masterTitleGroup}>
             <div className={styles.masterMainTitle}>
-              <span>دروازه نهایی آمادگی پروداکشن (Master Production Gate LAUNCH-001)</span>
+              <span>نتیجه بررسی فنی</span>
               <span className={styles.masterCertBadge}>{scorecard.certification}</span>
             </div>
             <p className={styles.headerSubtitle}>
-              ارزیابی خودکار کلیه زیرسیستم‌های داده‌ای، آزمون‌ها، امنیت، DR، هوش مصنوعی، مانیتورینگ، PWA و سناریوهای طلایی.
+              {scorecard.release_eligible ? "امکان ثبت تأیید مشروط وجود دارد." : "انتشار متوقف است."}
             </p>
           </div>
           <div className={styles.scoreGauge}>
             <span className={styles.scoreNumber}>{scorecard.score}</span>
-            <span className={styles.scorePercent}>/ 100% آمادگی</span>
+            <span className={styles.scorePercent}>/ 100</span>
           </div>
         </div>
 
         <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-4, 16px)", alignItems: "center" }}>
           <div>
             <span style={{ fontSize: "var(--font-size-xs, 12px)", color: "var(--color-text-muted)" }}>
-              هش رمزنگاری تأییدیه انتشار:
+              شناسه بررسی:
             </span>{" "}
             <code className={styles.signoffHash}>{scorecard.confirmation_hash}</code>
           </div>
@@ -240,10 +229,15 @@ export function ProductionLaunchOperationsDashboard() {
         </div>
       </section>
 
+      {!scorecard.release_eligible && <section className={styles.section} aria-labelledby="release-holds">
+        <h2 id="release-holds" className={styles.sectionTitle}>موارد باز پیش از انتشار</h2>
+        <ul>{scorecard.release_blockers.map(reason => <li key={reason}>{reason}</li>)}</ul>
+      </section>}
+
       {/* KPI Cards */}
       <div className={styles.kpiGrid}>
         <div className={styles.kpiCard}>
-          <span className={styles.kpiLabel}>امتیاز دروازه پروداکشن</span>
+          <span className={styles.kpiLabel}>امتیاز فنی</span>
           <span className={styles.kpiValue} style={{ color: "var(--color-success-text)" }}>
             {scorecard.score}%
           </span>
@@ -253,19 +247,19 @@ export function ProductionLaunchOperationsDashboard() {
         </div>
 
         <div className={styles.kpiCard}>
-          <span className={styles.kpiLabel}>مسیرهای طلایی پاس‌شده</span>
+          <span className={styles.kpiLabel}>گروه‌های سرویس فعال</span>
           <span className={styles.kpiValue} style={{ color: "var(--color-success-text)" }}>
             {scorecard.latest_rehearsal?.passed_flows ?? 0} / {scorecard.latest_rehearsal?.total_flows ?? 0}
           </span>
-          <span className={styles.kpiMeta}>پوشش ۱۰۰٪ چرخه حیات محصول</span>
+          <span className={styles.kpiMeta}>نتیجه آخرین بررسی ثبت‌شده</span>
         </div>
 
         <div className={styles.kpiCard}>
-          <span className={styles.kpiLabel}>مدت‌زمان مانور شبیه‌سازی</span>
+          <span className={styles.kpiLabel}>زمان بررسی سرویس‌ها</span>
           <span className={styles.kpiValue}>
             {scorecard.latest_rehearsal?.duration_ms ?? 0} <span style={{ fontSize: "14px" }}>ms</span>
           </span>
-          <span className={styles.kpiMeta}>میانگین زمان اجرای هر مسیر: ۳۵ میلی‌ثانیه</span>
+          <span className={styles.kpiMeta}>زمان اندازه‌گیری‌شده روی سرور</span>
         </div>
 
         <div className={styles.kpiCard}>
@@ -274,7 +268,7 @@ export function ProductionLaunchOperationsDashboard() {
             {scorecard.latest_signoff?.engineer_name || ""}
           </span>
           <span className={styles.kpiMeta}>
-            وضعیت: {scorecard.latest_signoff?.status === "APPROVED" ? "✅ تأیید شده" : "در انتظار"}
+            {scorecard.latest_signoff?.status === "CONDITIONAL" ? "تأیید مشروط" : "در انتظار"}
           </span>
         </div>
       </div>
@@ -284,10 +278,10 @@ export function ProductionLaunchOperationsDashboard() {
         <div className={styles.sectionHeader}>
           <h2 className={styles.sectionTitle}>
             <span>🛡️</span>
-            <span>ماتریس ارزیابی ۱۰ معیاری آمادگی پروداکشن (10-Point Gate Checklist)</span>
+            <span>ده بررسی فنی</span>
           </h2>
           <span style={{ fontSize: "var(--font-size-xs, 12px)", color: "var(--color-text-muted)" }}>
-            مطابق با استانداردهای پایداری، امنیت، انطباق و تجربه کاربری
+            نتیجه بررسی‌های داخلی سرور
           </span>
         </div>
 
@@ -296,7 +290,7 @@ export function ProductionLaunchOperationsDashboard() {
             <div key={chk.id} className={styles.matrixCard}>
               <div className={styles.matrixHeader}>
                 <span className={styles.matrixName}>{chk.name}</span>
-                <span className={styles.matrixPassBadge}>✅ {chk.status}</span>
+                <span className={styles.matrixPassBadge}>{chk.status === "PASS" ? "✓" : "✗"} {chk.status}</span>
               </div>
               <span className={styles.matrixCategory}>{chk.category}</span>
               <p className={styles.matrixRequirement}>
@@ -315,7 +309,7 @@ export function ProductionLaunchOperationsDashboard() {
         <div className={styles.sectionHeader}>
           <h2 className={styles.sectionTitle}>
             <span>⚡</span>
-            <span>مانور هفت مسیر طلایی کاربر و سیستم (End-to-End Golden Flows)</span>
+            <span>جزئیات سرویس‌ها</span>
           </h2>
           <Button
             type="button"
@@ -323,12 +317,12 @@ export function ProductionLaunchOperationsDashboard() {
             onClick={handleRunRehearsal}
             disabled={isRehearsing}
           >
-            <span>{isRehearsing ? "در حال اجرای مانور..." : "اجرای مجدد مانور (Run Rehearsal)"}</span>
+            <span>{isRehearsing ? "در حال اجرای مانور..." : "بررسی دوباره سرویس‌ها"}</span>
           </Button>
         </div>
 
         <p className={styles.headerSubtitle} style={{ marginBlockEnd: "var(--space-4, 16px)" }}>
-          شبیه‌سازی کامل تراکنش‌ها در محیط سندباکس بدون ایجاد یا تغییر داده‌های تولیدی، تضمین‌کننده عملکرد یکپارچه اجزای پلتفرم.
+          این بررسی وضعیت ماژول‌های سرور را گزارش می‌کند. آزمون کاربر و تراکنش به‌صورت جداگانه انجام می‌شود.
         </p>
 
         <div className={styles.flowGrid}>
@@ -338,14 +332,14 @@ export function ProductionLaunchOperationsDashboard() {
                 <span className={styles.flowTitle}>{flow.name}</span>
                 <div style={{ display: "flex", gap: "var(--space-2, 8px)", alignItems: "center" }}>
                   <span style={{ fontSize: "12px", color: "var(--color-text-muted)" }}>{flow.duration_ms} ms</span>
-                  <span className={styles.matrixPassBadge}>✅ {flow.status}</span>
+                  <span className={styles.matrixPassBadge}>{flow.status === "PASS" ? "✓" : "✗"} {flow.status}</span>
                 </div>
               </div>
 
               <div className={styles.flowStepsList}>
                 {flow.steps.map((st) => (
                   <div key={st.step} className={styles.flowStepItem}>
-                    <span className={styles.flowStepIcon}>✓</span>
+                    <span className={styles.flowStepIcon}>{st.status === "PASS" ? "✓" : "✗"}</span>
                     <span>
                       گام {st.step}: {st.description}
                     </span>
@@ -374,10 +368,10 @@ export function ProductionLaunchOperationsDashboard() {
         <div className={styles.sectionHeader}>
           <h2 className={styles.sectionTitle}>
             <span>✍️</span>
-            <span>امضای دیجیتال و گواهی بهره‌برداری پروداکشن (Rehearsal sign-off)</span>
+            <span>ثبت نتیجه بازبینی نسخه</span>
           </h2>
           <span style={{ fontSize: "var(--font-size-xs, 12px)", color: "var(--color-text-muted)" }}>
-            ثبت رسمی انتشار و صدور هش تأییدیه غیرقابل انکار
+            ثبت تأیید مشروط نسخه بررسی‌شده
           </span>
         </div>
 
@@ -386,7 +380,7 @@ export function ProductionLaunchOperationsDashboard() {
             <div className={styles.signoffRow}>
               <div>
                 <strong style={{ fontSize: "var(--font-size-sm, 14px)", color: "var(--color-text)" }}>
-                  آخرین تأییدیه ثبت‌شده:
+                  تأیید مشروط این نسخه:
                 </strong>{" "}
                 <span style={{ fontSize: "var(--font-size-sm, 14px)", color: "var(--color-primary)", fontWeight: 700 }}>
                   {scorecard.latest_signoff.engineer_name}
@@ -487,9 +481,9 @@ export function ProductionLaunchOperationsDashboard() {
               <Button
                 type="submit"
                 className={styles.btnPrimary}
-                disabled={isSigning}
+                disabled={isSigning || !scorecard.release_eligible}
               >
-                <span>{isSigning ? "در حال ثبت گواهی..." : "📜 ثبت رسمی امضای پروداکشن (Sign & Certify)"}</span>
+                <span>{isSigning ? "در حال ثبت گواهی..." : "ثبت تأیید مشروط"}</span>
               </Button>
             </div>
           </form>
@@ -514,8 +508,8 @@ export function ProductionLaunchOperationsDashboard() {
               <tr>
                 <th>شناسه مانور</th>
                 <th>کاربر / مجری</th>
-                <th>تعداد مسیرها</th>
-                <th>مسیرهای موفق</th>
+                <th>تعداد گروه‌ها</th>
+                <th>گروه‌های فعال</th>
                 <th>مدت زمان</th>
                 <th>امتیاز</th>
                 <th>وضعیت</th>
@@ -542,7 +536,7 @@ export function ProductionLaunchOperationsDashboard() {
               {history.length === 0 && (
                 <tr>
                   <td colSpan={8} style={{ textAlign: "center", color: "var(--color-text-muted)", paddingBlock: "24px" }}>
-                    هنوز مانوری در پایگاه داده ثبت نشده است. روی &quot;مانور هفت مسیر طلایی&quot; کلیک کنید.
+                    هنوز بررسی ثبت نشده است.
                   </td>
                 </tr>
               )}

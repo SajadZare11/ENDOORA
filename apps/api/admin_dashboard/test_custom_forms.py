@@ -14,7 +14,7 @@ class CustomFormTests(APITestCase):
     public_url = "/api/public/forms/test-survey"
 
     def setUp(self):
-        self.staff = get_user_model().objects.create_user(email="operator@example.invalid", is_staff=True)
+        self.staff = get_user_model().objects.create_user(email="operator@example.invalid", role="administrator", is_staff=True)
         self.learner = get_user_model().objects.create_user(email="learner@example.invalid")
         self.form = {
             "id": "test-form", "slug": "test-survey", "titleFa": "Survey", "status": "published",

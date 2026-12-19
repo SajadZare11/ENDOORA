@@ -78,12 +78,14 @@ class AdminGodModeTests(TestCase):
         self.assertEqual(res_draft.status_code, status.HTTP_200_OK)
         self.assertEqual(res_draft.data["draft"]["hero"]["titleFa"], "تستی برای ذخیره پیش‌نویس")
 
+        self.assertEqual(self.client.get("/api/admin-ops/cms/public/").data["content"]["version"], 1)
         # 3. Publish draft
-        res_pub = self.client.post(
-            "/api/admin-ops/cms/",
-            {"action": "publish", "summary": "انتشار تست تیتر جدید"},
-            format="json",
-        )
+        with self.captureOnCommitCallbacks(execute=True):
+            res_pub = self.client.post(
+                "/api/admin-ops/cms/",
+                {"action": "publish", "summary": "انتشار تست تیتر جدید"},
+                format="json",
+            )
         self.assertEqual(res_pub.status_code, status.HTTP_200_OK)
         self.assertEqual(res_pub.data["published"]["version"], 2)
 
@@ -91,17 +93,20 @@ class AdminGodModeTests(TestCase):
         self.client.force_authenticate(user=None)
         res_public = self.client.get("/api/admin-ops/cms/public/")
         self.assertEqual(res_public.status_code, status.HTTP_200_OK)
+        self.assertEqual(res_public.data["content"]["version"], 2)
         self.assertEqual(res_public.data["content"]["hero"]["titleFa"], "تستی برای ذخیره پیش‌نویس")
 
         # 5. Rollback to version 1
         self.client.force_authenticate(user=self.admin)
-        res_rollback = self.client.post(
-            "/api/admin-ops/cms/",
-            {"action": "rollback", "version": 1},
-            format="json",
-        )
+        with self.captureOnCommitCallbacks(execute=True):
+            res_rollback = self.client.post(
+                "/api/admin-ops/cms/",
+                {"action": "rollback", "version": 1},
+                format="json",
+            )
         self.assertEqual(res_rollback.status_code, status.HTTP_200_OK)
         self.assertEqual(res_rollback.data["version"], 1)
+        self.assertEqual(self.client.get("/api/admin-ops/cms/public/").data["content"]["version"], 1)
 
     def test_media_asset_manager(self):
         # 1. Upload media asset

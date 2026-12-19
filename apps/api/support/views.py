@@ -5,8 +5,9 @@ from rest_framework.views import APIView
 from rest_framework import serializers
 from rest_framework.pagination import PageNumberPagination
 
+from support.records import recent_records
 from support.models import FAQCategory, FAQItem, SupportTicket, TicketStatus
-from support.services import FAQService, TicketService, TicketConflict, can_handle_tickets, visible_tickets
+from support.services import support_coverage, FAQService, TicketService, TicketConflict, can_handle_tickets, check_record, visible_tickets
 from support.serializers import (
     FAQCategorySerializer,
     FAQItemSerializer,
@@ -15,6 +16,13 @@ from support.serializers import (
     SupportTicketCreateSerializer,
     TicketMessageSerializer,
 )
+
+
+class CoverageView(APIView):
+    permission_classes = [permissions.AllowAny]
+
+    def get(self, request):
+        return Response(support_coverage(), headers={"Cache-Control": "no-store"})
 
 
 class FAQListView(APIView):
@@ -77,6 +85,7 @@ class SupportTicketListCreateView(TicketView):
             title=serializer.validated_data["title"],
             description=serializer.validated_data["description"],
             attachments=serializer.validated_data.get("attachments", []),
+            reference=serializer.validated_data["reference"],
         )
         detail_serializer = SupportTicketDetailSerializer(ticket, context={"request": request})
         return Response(detail_serializer.data, status=status.HTTP_201_CREATED)
@@ -128,6 +137,17 @@ class TicketQueueView(TicketView):
             row["assignment"] = ("mine" if ticket.assigned_to_id == request.user.pk
                                  else "other" if ticket.assigned_to_id else "free")
         return paginator.get_paginated_response(rows)
+
+
+class RecentRecordsView(TicketView):
+    def get(self, request, category):
+        return Response(recent_records(request.user, category))
+
+
+class CheckRecordView(TicketView):
+    def post(self, request, pk):
+        result = check_record(pk, request.user)
+        return Response(result) if result else Response(status=204)
 
 
 class TicketActionView(TicketView):

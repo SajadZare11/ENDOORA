@@ -47,24 +47,28 @@
 
 .topNavTrack {
   display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  margin-block-end: 2rem;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 0.4rem;
+  margin-block-start: 1.75rem;
+  padding-block-start: 1.5rem;
+  border-top: 1px dashed var(--ielts-paper-border-strong, #ebd9d7);
   overflow-x: auto;
-  padding-block-end: 0.5rem;
   scrollbar-width: thin;
 }
 
 .navTabBtn {
   display: inline-flex;
+  flex: 1 1 auto;
+  justify-content: center;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.65rem 1.25rem;
+  gap: 0.35rem;
+  padding: 0.6rem 0.55rem;
   border-radius: 12px;
   background: var(--color-surface, #ffffff);
   border: 1px solid var(--ielts-paper-border, #e2e8f0);
   color: var(--color-text-secondary, #475569);
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
   font-weight: 700;
   text-decoration: none;
   cursor: pointer;
@@ -155,12 +159,13 @@
 .heroContent {
   position: relative;
   z-index: 2;
-  max-width: 800px;
+  text-align: center;
 }
 
 .heroKickerRow {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 0.75rem;
   margin-block-end: 0.85rem;
   flex-wrap: wrap;

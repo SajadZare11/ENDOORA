@@ -4,7 +4,7 @@ from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from admin_dashboard.permissions import IsAdministratorOrStaff
+from admin_dashboard.permissions import IsOperationsAdmin
 from ai_gateway.models import AIRequestLog
 from ai_gateway.services_ops import (
     get_ai_operations_overview,
@@ -21,7 +21,7 @@ class AIOperationsOverviewView(APIView):
     latency percentiles, and provider budget controls (OPS-005).
     """
 
-    permission_classes = [IsAdministratorOrStaff]
+    permission_classes = [IsOperationsAdmin]
 
     def get(self, request) -> Response:
         overview = get_ai_operations_overview()
@@ -33,7 +33,7 @@ class AIPromptRegistryListView(APIView):
     Returns the versioned prompt templates catalog with schema and evaluation metadata.
     """
 
-    permission_classes = [IsAdministratorOrStaff]
+    permission_classes = [IsOperationsAdmin]
 
     def get(self, request) -> Response:
         prompts = get_prompt_registry_catalog()
@@ -45,7 +45,7 @@ class AIModelRouterStatusView(APIView):
     Returns the active model router tiers, fallback priority cascade, and circuit breaker status.
     """
 
-    permission_classes = [IsAdministratorOrStaff]
+    permission_classes = [IsOperationsAdmin]
 
     def get(self, request) -> Response:
         overview = get_ai_operations_overview()
@@ -64,7 +64,7 @@ class AIRequestLogListView(APIView):
     Returns recent structured request audit logs with latency, tokens, cost, and fallback indicators.
     """
 
-    permission_classes = [IsAdministratorOrStaff]
+    permission_classes = [IsOperationsAdmin]
 
     def get(self, request) -> Response:
         logs = AIRequestLog.objects.all().order_by("-created_at")[:50]
@@ -94,7 +94,7 @@ class AIPromptTestView(APIView):
     Runs automated schema validation and synthetic benchmark test against a prompt template.
     """
 
-    permission_classes = [IsAdministratorOrStaff]
+    permission_classes = [IsOperationsAdmin]
 
     def post(self, request, prompt_id: str) -> Response:
         test_params = request.data.get("test_params", {})
@@ -107,7 +107,7 @@ class AICircuitBreakerResetView(APIView):
     Manually resets a tripped provider circuit breaker and logs an immutable audit event.
     """
 
-    permission_classes = [IsAdministratorOrStaff]
+    permission_classes = [IsOperationsAdmin]
 
     def post(self, request) -> Response:
         provider_name = request.data.get("provider_name", "openrouter_main")
@@ -120,7 +120,7 @@ class AIProviderBudgetUpdateView(APIView):
     Updates the daily budget cap for the AI provider and logs an immutable audit event.
     """
 
-    permission_classes = [IsAdministratorOrStaff]
+    permission_classes = [IsOperationsAdmin]
 
     def post(self, request) -> Response:
         daily_budget_usd = request.data.get("daily_budget_usd")

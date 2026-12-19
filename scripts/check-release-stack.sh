@@ -26,7 +26,7 @@ openssl req -x509 -nodes -days 1 -newkey rsa:2048 -subj '/CN=endoora.ir' \
 "${compose[@]}" up -d postgres redis
 "${compose[@]}" run --rm api python manage.py migrate --noinput
 "${compose[@]}" run --rm api python manage.py shell -c \
-  'from django.conf import settings; assert settings.ENDOORA_COMMUNITY_CLOSED and not settings.ENDOORA_APPROVED_POLICY_VERSIONS'
+  'from django.conf import settings; assert settings.ENDOORA_REGISTRATION_MODE == "closed" and settings.ENDOORA_COMMUNITY_CLOSED and not settings.ENDOORA_APPROVED_POLICY_VERSIONS'
 "${compose[@]}" run --rm api python manage.py shell -c \
   'from placement.views import read_bank; assert all(any(i["section"] == s for i in read_bank()) for s in ["grammar","vocabulary","reading","listening","speaking","writing"])'
 "${compose[@]}" run --rm -T worker restic --no-cache init

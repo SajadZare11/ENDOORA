@@ -104,6 +104,7 @@ export function FeatureFlagsOperations() {
         </Link>
         <Link href="/operations/maintenance" className={styles.opsTab}>کنترل تعمیرات</Link>
         <Link href="/operations/support" className={styles.opsTab}>صف پشتیبانی</Link>
+        <Link href="/operations/moderation" className={styles.opsTab}>نظارت بر انجمن</Link>
         <Link href="/operations/audit" className={styles.opsTab}>
           ردپای ممیزی تغییرات (OPS-003)
         </Link>

@@ -17,7 +17,15 @@ import {
 
 export function generateStaticParams() {
   return (Object.keys(SKILLS_CONTENT) as SkillKey[])
-    .filter((skill) => skill !== "listening" && skill !== "speaking")
+    .filter(
+      (skill) =>
+        skill !== "listening" &&
+        skill !== "speaking" &&
+        skill !== "writing" &&
+        skill !== "reading" &&
+        skill !== "vocabulary" &&
+        skill !== "grammar"
+    )
     .map((skill) => ({
       skill,
     }));
@@ -49,6 +57,18 @@ export default async function SkillDetailPage({
   }
   if (skill === "speaking") {
     redirect("/skills/speaking");
+  }
+  if (skill === "vocabulary") {
+    redirect("/skills/vocabulary");
+  }
+  if (skill === "reading") {
+    redirect("/skills/reading");
+  }
+  if (skill === "writing") {
+    redirect("/skills/writing");
+  }
+  if (skill === "grammar") {
+    redirect("/skills/grammar");
   }
   const data = SKILLS_CONTENT[skill as SkillKey];
   if (!data) {

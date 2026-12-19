@@ -1,0 +1,222 @@
+[
+  {
+    "id": "b1-001-absolutely",
+    "level": "B1",
+    "word": "absolutely",
+    "displayTerm": "absolutely (adv)",
+    "partOfSpeech": "adverb",
+    "partOfSpeechLabelFa": "قید (Adverb)",
+    "phonetic": "/ˈæbsəluːtli/",
+    "meaningFa": "کاملاً، قطعاً",
+    "englishDefinition": "Completely or without any doubt.",
+    "inductiveClues": {
+      "contextClueEn": "Are you [ ___ ] sure the train leaves at six?",
+      "situationHintFa": "می‌خواهی مطمئن شوی هیچ تردیدی درباره ساعت حرکت نیست.",
+      "synonyms": [],
+      "antonyms": []
+    },
+    "practicalExample": {
+      "sentenceEn": "You are absolutely right.",
+      "translationFa": "کاملاً حق با توست."
+    },
+    "lessonIndex": 1
+  },
+  {
+    "id": "b1-002-academic",
+    "level": "B1",
+    "word": "academic",
+    "displayTerm": "academic (adj)",
+    "partOfSpeech": "adjective",
+    "partOfSpeechLabelFa": "صفت (Adjective)",
+    "phonetic": "/ˌækəˈdemɪk/",
+    "meaningFa": "تحصیلی، دانشگاهی",
+    "englishDefinition": "Connected with studying at school or university.",
+    "inductiveClues": {
+      "contextClueEn": "The new [ ___ ] year starts in September.",
+      "situationHintFa": "سال مربوط به درس و دانشگاه را توصیف کن.",
+      "synonyms": [],
+      "antonyms": []
+    },
+    "practicalExample": {
+      "sentenceEn": "Students can ask for academic advice.",
+      "translationFa": "دانشجویان می‌توانند مشاوره تحصیلی بگیرند."
+    },
+    "lessonIndex": 1
+  },
+  {
+    "id": "b1-003-access",
+    "level": "B1",
+    "word": "access",
+    "displayTerm": "access (n)",
+    "partOfSpeech": "noun",
+    "partOfSpeechLabelFa": "اسم (Noun)",
+    "phonetic": "/ˈækses/",
+    "meaningFa": "دسترسی",
+    "englishDefinition": "The opportunity or right to use something.",
+    "inductiveClues": {
+      "contextClueEn": "Students have free [ ___ ] to the library database.",
+      "situationHintFa": "دانشجویان اجازه دارند بدون پرداخت هزینه از پایگاه داده استفاده کنند.",
+      "synonyms": [],
+      "antonyms": []
+    },
+    "practicalExample": {
+      "sentenceEn": "We have internet access at home.",
+      "translationFa": "در خانه به اینترنت دسترسی داریم."
+    },
+    "lessonIndex": 1
+  },
+  {
+    "id": "b1-004-accommodation",
+    "level": "B1",
+    "word": "accommodation",
+    "displayTerm": "accommodation (n)",
+    "partOfSpeech": "noun",
+    "partOfSpeechLabelFa": "اسم (Noun)",
+    "phonetic": "/əˌkɒməˈdeɪʃən/",
+    "meaningFa": "محل اقامت",
+    "englishDefinition": "A place to live or stay.",
+    "inductiveClues": {
+      "contextClueEn": "The hotel was full, so we needed other [ ___ ].",
+      "situationHintFa": "در سفر به جایی برای ماندن نیاز داری.",
+      "synonyms": [],
+      "antonyms": []
+    },
+    "practicalExample": {
+      "sentenceEn": "The price includes accommodation and breakfast.",
+      "translationFa": "هزینه شامل محل اقامت و صبحانه است."
+    },
+    "lessonIndex": 1
+  },
+  {
+    "id": "b1-005-account",
+    "level": "B1",
+    "word": "account",
+    "displayTerm": "account (n)",
+    "partOfSpeech": "noun",
+    "partOfSpeechLabelFa": "اسم (Noun)",
+    "phonetic": "/əˈkaʊnt/",
+    "meaningFa": "حساب",
+    "englishDefinition": "An arrangement with a bank to keep or manage your money.",
+    "inductiveClues": {
+      "contextClueEn": "I opened a savings [ ___ ] at the bank.",
+      "situationHintFa": "می‌خواهی پول خود را در بانک پس‌انداز کنی.",
+      "synonyms": [],
+      "antonyms": []
+    },
+    "practicalExample": {
+      "sentenceEn": "The money is in my bank account.",
+      "translationFa": "پول در حساب بانکی من است."
+    },
+    "lessonIndex": 1
+  },
+  {
+    "id": "b1-006-according-to",
+    "level": "B1",
+    "word": "according to",
+    "displayTerm": "according to (prep)",
+    "partOfSpeech": "preposition",
+    "partOfSpeechLabelFa": "حرف اضافه (Preposition)",
+    "phonetic": "/əˈkɔːdɪŋ tuː/",
+    "meaningFa": "طبق، به گفتهٔ",
+    "englishDefinition": "Used to say where information comes from.",
+    "inductiveClues": {
+      "contextClueEn": "The bus leaves at six, [ ___ ] the timetable.",
+      "situationHintFa": "برای گفتن منبع خبر از چه عبارتی استفاده می‌کنی؟",
+      "synonyms": [],
+      "antonyms": []
+    },
+    "practicalExample": {
+      "sentenceEn": "According to the map, the park is nearby.",
+      "translationFa": "طبق نقشه، پارک همین نزدیکی است."
+    },
+    "lessonIndex": 1
+  },
+  {
+    "id": "b1-007-achievement",
+    "level": "B1",
+    "word": "achievement",
+    "displayTerm": "achievement (n)",
+    "partOfSpeech": "noun",
+    "partOfSpeechLabelFa": "اسم (Noun)",
+    "phonetic": "/əˈtʃiːvmənt/",
+    "meaningFa": "دستاورد، موفقیت",
+    "englishDefinition": "Something good you have done through effort.",
+    "inductiveClues": {
+      "contextClueEn": "Finishing the race was a real [ ___ ] for him.",
+      "situationHintFa": "نتیجه‌ای ارزشمند که برایش تلاش کرده‌ای.",
+      "synonyms": [],
+      "antonyms": []
+    },
+    "practicalExample": {
+      "sentenceEn": "Learning to read was her proudest achievement.",
+      "translationFa": "یاد گرفتن خواندن موفقیتی بود که بیش از همه به آن افتخار می‌کرد."
+    },
+    "lessonIndex": 1
+  },
+  {
+    "id": "b1-008-ad",
+    "level": "B1",
+    "word": "ad",
+    "displayTerm": "ad (n)",
+    "partOfSpeech": "noun",
+    "partOfSpeechLabelFa": "اسم (Noun)",
+    "phonetic": "/æd/",
+    "meaningFa": "آگهی، تبلیغ",
+    "englishDefinition": "A short message that promotes something.",
+    "inductiveClues": {
+      "contextClueEn": "I saw an [ ___ ] for a used bike in the paper.",
+      "situationHintFa": "در روزنامه پیام کوتاهی برای فروش دوچرخه دیده‌ای.",
+      "synonyms": [],
+      "antonyms": []
+    },
+    "practicalExample": {
+      "sentenceEn": "We put an ad online to sell our sofa.",
+      "translationFa": "برای فروش مبل‌مان یک آگهی اینترنتی گذاشتیم."
+    },
+    "lessonIndex": 1
+  },
+  {
+    "id": "b1-009-addition",
+    "level": "B1",
+    "word": "addition",
+    "displayTerm": "addition (n)",
+    "partOfSpeech": "noun",
+    "partOfSpeechLabelFa": "اسم (Noun)",
+    "phonetic": "/əˈdɪʃən/",
+    "meaningFa": "چیز یا فرد اضافه‌شده",
+    "englishDefinition": "Someone or something new that becomes part of a group.",
+    "inductiveClues": {
+      "contextClueEn": "The new goalkeeper is a great [ ___ ] to our team.",
+      "situationHintFa": "بازیکن تازه‌ای به تیم پیوسته و آن را قوی‌تر کرده است.",
+      "synonyms": [],
+      "antonyms": []
+    },
+    "practicalExample": {
+      "sentenceEn": "This desk is a useful addition to the classroom.",
+      "translationFa": "این میز وسیله مفیدی است که به کلاس اضافه شده است."
+    },
+    "lessonIndex": 1
+  },
+  {
+    "id": "b1-010-admire",
+    "level": "B1",
+    "word": "admire",
+    "displayTerm": "to admire (v)",
+    "partOfSpeech": "verb",
+    "partOfSpeechLabelFa": "فعل (Verb)",
+    "phonetic": "/ədˈmaɪə/",
+    "meaningFa": "تحسین کردن",
+    "englishDefinition": "To respect someone for a good quality.",
+    "inductiveClues": {
+      "contextClueEn": "I [ ___ ] the way she stays calm under pressure.",
+      "situationHintFa": "برای خونسردی او ارزش و احترام قائلی.",
+      "synonyms": [],
+      "antonyms": []
+    },
+    "practicalExample": {
+      "sentenceEn": "I admire your patience.",
+      "translationFa": "صبرت را تحسین می‌کنم."
+    },
+    "lessonIndex": 1
+  }
+]

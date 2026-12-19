@@ -85,12 +85,14 @@ CEFR_SPEEDS: dict[str, float] = {
 }
 
 FEMALE_HINTS = (
-    "diana", "elena", "sarah", "emma", "anna", "lisa", "maria", "maya",
-    "receptionist", "barista", "host", "clara", "woman", "female",
+    "diana", "elena", "sarah", "sara", "emma", "anna", "lisa", "maria", "maya",
+    "nadia", "hannah", "leila", "receptionist", "barista", "host", "clara",
+    "woman", "female",
 )
 MALE_HINTS = (
     "marcus", "thorne", "chen", "professor", "critic", "announcer",
     "kevin", "liam", "male", "david", "george",
+    "ali", "tom", "daniel", "lucas", "omar", "waiter",
 )
 
 

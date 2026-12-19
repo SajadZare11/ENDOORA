@@ -18,7 +18,7 @@ class MaintenanceTests(TestCase):
 
     def setUp(self):
         self.client = APIClient()
-        self.admin = get_user_model().objects.create_user("admin@example.invalid", role="administrator")
+        self.admin = get_user_model().objects.create_user("admin@example.invalid", role="administrator", is_staff=True)
         self.support = get_user_model().objects.create_user("staff@example.invalid", role="support", is_staff=True)
         self.pin = "54132678"
         AdminSecurityConfig.get_instance().set_pin(self.pin)
@@ -27,6 +27,9 @@ class MaintenanceTests(TestCase):
         self.assertEqual(self.client.get(self.public).json(), {"success": True, "isEnabled": False})
         payload = {"pin": self.pin, "isEnabled": True}
         self.client.force_authenticate(self.support)
+        self.assertEqual(self.client.post(self.control, payload, format="json").status_code, 403)
+        unstaffed = get_user_model().objects.create_user("unstaffed@example.invalid", role="administrator")
+        self.client.force_authenticate(unstaffed)
         self.assertEqual(self.client.post(self.control, payload, format="json").status_code, 403)
         self.client.force_authenticate(self.admin)
         for value in ("false", None, 0):

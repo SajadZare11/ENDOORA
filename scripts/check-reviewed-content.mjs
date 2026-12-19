@@ -23,8 +23,10 @@ assert.ok(tested >= 980);
 let kept = 0, held = 0;
 for (const level of ["a1","a2","b1","b2","c1","c2"]) {
   const cards = JSON.parse(readFileSync(new URL("../apps/web/data/cefr/"+level+"-vocab.json", import.meta.url)));
-  kept += cards.filter(hasUsableGloss).length;
-  held += cards.filter(c => !hasUsableGloss(c)).length;
+  const practice = JSON.parse(readFileSync(new URL("../apps/web/data/cefr/"+level+"-practice.json", import.meta.url)));
+  assert.ok(practice.length >= 10 && practice.every(hasUsableGloss), level);
+  kept += practice.length;
+  held += cards.length - practice.length;
 }
 assert.ok(kept > 0);
 console.log({tamrinQuestions: tested, usableVocabulary: kept, heldVocabulary: held});

@@ -79,8 +79,12 @@ AdminSecurityConfig.get_instance().set_pin(pin)
         guest.goto(origin + "/")
         guest.wait_for_url(origin + "/maintenance")
         expect(guest.get_by_role("heading", name="Endoora is undergoing maintenance")).to_be_visible()
+        expect(guest.get_by_text("Timers keep running", exact=False)).to_be_visible()
+        expect(guest.get_by_text("زمان فعالیت‌های قبلی", exact=False)).to_be_visible()
+        for path in ("/placement", "/assignments", "/ielts/mock"):
+            expect(guest.locator(f'main nav a[href="{path}"]').first).to_be_visible()
         assert guest.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
-        for path in ("/auth/login", "/support", "/checkout/callback", "/ielts/mock"):
+        for path in ("/auth/login", "/support", "/checkout/callback", "/ielts/mock", "/placement", "/assignments"):
             response = guest.request.get(origin + path, max_redirects=0)
             assert response.status < 400 and "maintenance" not in response.headers.get("location", ""), (path, response.status)
         print("PASS staff control, public pause, blocked entry points and continuing work")

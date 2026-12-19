@@ -1,9 +1,9 @@
 "use client";
 
-import { SkillType } from "./video-learning";
-import { getRealLifeLessonsByLevel } from "./real-life-curriculum";
+import type { SkillType } from "./video-learning.ts";
+import { getRealLifeLessonsByLevel } from "./real-life-curriculum.ts";
 
-import { scopedLocalStorage, getActiveUserId } from "./client-storage";
+import { scopedLocalStorage, getActiveUserId } from "./client-storage.ts";
 
 export interface RealLifeLessonProgress {
   lessonId: string;

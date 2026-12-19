@@ -124,7 +124,9 @@ export function MonitoringOperationsDashboard() {
   const apm = overview.apm_metrics;
   const db = overview.database_pool;
   const redis = overview.redis_cache;
-  const workers = overview.worker_queues;
+  const hasSample = apm.scope === "process" && apm.sample_count > 0;
+  const connectionLabel = (value: string) =>
+    value === "ok" ? "متصل" : value === "error" ? "خطای اتصال" : "نامشخص";
   const alerts = overview.alerts_summary;
 
   return (
@@ -191,13 +193,12 @@ export function MonitoringOperationsDashboard() {
             <span>📊 پایش بلادرنگ تولید، لاگ‌های ساختاریافته و ردگیری توزیع‌شده (OPS-006)</span>
           </h1>
           <p className={styles.headerSubtitle}>
-            نظارت سرتاسری بر عملکرد سرویس‌ها (APM)، صدک‌های تاخیر p50/p95/p99، زنجیره ردیابی درخواست‌ها و هشدارها
+            زمان پاسخ، وضعیت اتصال سرویس‌ها، ردگیری درخواست‌ها و هشدارهای ثبت‌شده
           </p>
         </div>
         <div className={styles.headerBadgeGroup}>
-          <span className={styles.statusBadge}>
-            <span className={styles.statusDot} />
-            وضعیت کلی: {overview.status === "OPTIMAL" ? "سالم و بهینه (OPTIMAL)" : overview.status}
+          <span role="status">
+            {overview.status === "REVIEW_REQUIRED" ? "نیازمند بررسی" : "وضعیت کلی تأیید نشده است"}
           </span>
           <Button className={styles.secondaryButton} onClick={handleSimulateDrill}>
             ⚡ اجرای مانور آزمایشی تاخیر
@@ -207,8 +208,12 @@ export function MonitoringOperationsDashboard() {
             onClick={async () => {
               setLoading(true);
               try {
-                const ov = await fetchObservabilityOverview();
+                const [ov, recent, entries] = await Promise.all([
+                  fetchObservabilityOverview(), fetchWaterfallTraces(10), fetchStructuredLogs(30, logLevel, logSearch),
+                ]);
                 setOverview(ov);
+                setTraces(recent);
+                setLogs(entries);
                 setError(null);
               } catch (err) {
                 setError(
@@ -232,127 +237,46 @@ export function MonitoringOperationsDashboard() {
         </div>
       )}
 
-      {/* 3. APM Posture KPI Cards */}
-      <section className={styles.kpiGrid}>
-        <div className={styles.kpiCard}>
-          <div className={styles.kpiHeader}>
-            <span>پایداری سیستم (Uptime SLA)</span>
-            <span>🎯 ۹۹.۵۰٪</span>
-          </div>
-          <div className={styles.kpiValue}>{apm.uptime_percentage}%</div>
-          <div className={styles.kpiSubtext}>مطابق با تعهد SLA استاندارد سازمانی</div>
-        </div>
-
-        <div className={styles.kpiCard}>
-          <div className={styles.kpiHeader}>
-            <span>تاخیر پردازش صدک ۹۵ (p95 Latency)</span>
-            <span>⚡ p50: {apm.p50_latency_ms}ms</span>
-          </div>
-          <div className={styles.kpiValue}>{apm.p95_latency_ms} ms</div>
-          <div className={styles.kpiSubtext}>صدک ۹۹: {apm.p99_latency_ms}ms (محدوده مجاز زیر ۴۰۰ms)</div>
-        </div>
-
-        <div className={styles.kpiCard}>
-          <div className={styles.kpiHeader}>
-            <span>نرخ درخواست‌ها (Throughput)</span>
-            <span>🌐 ترافیک فعال</span>
-          </div>
-          <div className={styles.kpiValue}>{apm.requests_per_second} RPS</div>
-          <div className={styles.kpiSubtext}>میانگین بار همزمان روی سرورهای وب</div>
-        </div>
-
-        <div className={styles.kpiCard}>
-          <div className={styles.kpiHeader}>
-            <span>نرخ خطای سرویس‌ها (Error Rate)</span>
-            <span>🛡️ سقف مجاز: ۰.۵۰٪</span>
-          </div>
-          <div className={styles.kpiValue}>{apm.error_rate_percentage}%</div>
-          <div className={styles.kpiSubtext}>مجموع خطاهای ۴xx و ۵xx در ۲۴ ساعت گذشته</div>
-        </div>
-
-        <div className={styles.kpiCard}>
-          <div className={styles.kpiHeader}>
-            <span>نرخ اصابت حافظه نهان (Redis Hit)</span>
-            <span>⚡ سنتینل فعال</span>
-          </div>
-          <div className={styles.kpiValue}>{redis.hit_ratio_percentage}%</div>
-          <div className={styles.kpiSubtext}>{redis.keys_count.toLocaleString("fa-IR")} کلید در حافظه نهان</div>
-        </div>
-
-        <div className={styles.kpiCard}>
-          <div className={styles.kpiHeader}>
-            <span>صف‌های کار پردازش (Worker Queues)</span>
-            <span>⚙️ ۶ ورکر فعال</span>
-          </div>
-          <div className={styles.kpiValue}>{workers.queue_depth} وظیفه</div>
-          <div className={styles.kpiSubtext}>{workers.active_tasks} تسک در حال اجرا / ۱ خطا در ۲۴h</div>
-        </div>
+      <section className={styles.section} aria-label="نمونهٔ درخواست‌های اخیر">
+        <h2 className={styles.sectionTitle}>درخواست‌های اخیر این فرایند</h2>
+        <p className={styles.sectionSubtitle}>
+          آمار فقط مربوط به حداکثر ۱۵۰ درخواست اخیر همین فرایند در پنج دقیقهٔ گذشته است.
+          برای بررسی همهٔ کاربران، گزارش درگاه را ببینید.
+        </p>
+        {hasSample ? (
+          <>
+            <div className={styles.kpiGrid}>
+              {[
+                ["تعداد درخواست‌ها", apm.sample_count],
+                ["میانهٔ زمان پاسخ", apm.p50_latency_ms + " ms"],
+                ["صدک ۹۵ زمان پاسخ", apm.p95_latency_ms + " ms"],
+                ["صدک ۹۹ زمان پاسخ", apm.p99_latency_ms + " ms"],
+                ["خطاهای سرور (5xx)", apm.error_rate_percentage + "%"],
+              ].map(([label, value]) => (
+                <div className={styles.kpiCard} key={label}>
+                  <span className={styles.kpiHeader}>{label}</span>
+                  <span className={styles.kpiValue} dir="ltr">{value}</span>
+                </div>
+              ))}
+            </div>
+            {apm.last_request_at && <p className={styles.kpiSubtext}>
+              آخرین درخواست نمونه در زمان محلی مرورگر {new Date(apm.last_request_at).toLocaleString("fa-IR")}
+            </p>}
+          </>
+        ) : (
+          <p role="status">هنوز نمونه‌ای از درخواست‌های اخیر این فرایند در دسترس نیست.</p>
+        )}
       </section>
 
-      {/* 4. Infrastructure Health & Connection Pools */}
       <section className={styles.section}>
-        <div className={styles.sectionHeader}>
-          <h2 className={styles.sectionTitle}>🖥️ سلامت کلاسترها و استخرهای ارتباطی زیرساخت</h2>
-          <span className={styles.sectionSubtitle}>وضعیت پایگاه داده، رپلیکاها، صفوف سلری و حافظه نهان</span>
+        <h2 className={styles.sectionTitle}>بررسی اتصال سرویس‌ها</h2>
+        <div className={styles.kpiGrid}>
+          <div className={styles.kpiCard}>پایگاه داده · {connectionLabel(db.status)}</div>
+          <div className={styles.kpiCard}>ردیس · {connectionLabel(redis.status)}</div>
         </div>
-        <div className={styles.infraGrid}>
-          <div className={styles.infraCard}>
-            <div className={styles.infraCardTitle}>
-              <span>کلاستر پایگاه داده PostgreSQL 16</span>
-              <span className={styles.statusBadge}>سالم ({db.status})</span>
-            </div>
-            <div className={styles.infraMetaRow}>
-              <span>استخر ارتباطات فعال (PgBouncer):</span>
-              <span style={{ direction: "ltr" }}>{db.active_connections} / {db.max_connections}</span>
-            </div>
-            <div className={styles.infraMetaRow}>
-              <span>اتصالات در دسترس:</span>
-              <span style={{ direction: "ltr" }}>{db.available_connections}</span>
-            </div>
-            <div className={styles.infraMetaRow}>
-              <span>کوئری‌های کند در ساعت اخیر:</span>
-              <span>{db.slow_queries_last_hour} مورد (&gt;100ms)</span>
-            </div>
-          </div>
-
-          <div className={styles.infraCard}>
-            <div className={styles.infraCardTitle}>
-              <span>کلاستر ردیس و سنتینل (Redis Sentinel)</span>
-              <span className={styles.statusBadge}>سالم ({redis.status})</span>
-            </div>
-            <div className={styles.infraMetaRow}>
-              <span>توپولوژی دسترسی‌پذیری:</span>
-              <span>{redis.topology}</span>
-            </div>
-            <div className={styles.infraMetaRow}>
-              <span>حافظه مصرفی:</span>
-              <span style={{ direction: "ltr" }}>{redis.memory_used_mb} MB</span>
-            </div>
-            <div className={styles.infraMetaRow}>
-              <span>نرخ اصابت کش:</span>
-              <span style={{ direction: "ltr" }}>{redis.hit_ratio_percentage}%</span>
-            </div>
-          </div>
-
-          <div className={styles.infraCard}>
-            <div className={styles.infraCardTitle}>
-              <span>پردازش صف‌های پس‌زمینه (Celery)</span>
-              <span className={styles.statusBadge}>سالم ({workers.status})</span>
-            </div>
-            <div className={styles.infraMetaRow}>
-              <span>صف اصلی:</span>
-              <span style={{ direction: "ltr" }}>{workers.queue_name}</span>
-            </div>
-            <div className={styles.infraMetaRow}>
-              <span>تعداد ورکر فعال:</span>
-              <span style={{ direction: "ltr" }}>{workers.active_workers} Workers</span>
-            </div>
-            <div className={styles.infraMetaRow}>
-              <span>خطاهای ۲۴ ساعت گذشته:</span>
-              <span>{workers.failed_tasks_24h} مورد</span>
-            </div>
-          </div>
-        </div>
+        <p className={styles.sectionSubtitle}>
+          زمان در دسترس بودن کل سامانه و وضعیت پردازش‌های پس‌زمینه در این صفحه اندازه‌گیری نمی‌شود.
+        </p>
       </section>
 
       {/* 5. Incident Alerts & Active Triggers */}
@@ -366,7 +290,7 @@ export function MonitoringOperationsDashboard() {
 
         {alerts.active_items.length === 0 ? (
           <div className={styles.alertCardResolved}>
-            <span>✅ در حال حاضر هیچ هشدار فعالی در سیستم وجود ندارد و تمامی سرویس‌ها در وضعیت پایدار هستند.</span>
+            <span>در حال حاضر هشدار فعالی ثبت نشده است.</span>
           </div>
         ) : (
           alerts.active_items.map((item: IncidentAlertItem) => (
@@ -410,6 +334,7 @@ export function MonitoringOperationsDashboard() {
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
+          {traces.length === 0 && <p>هنوز ردگیری ثبت نشده است.</p>}
           {traces.map((trace) => {
             const isExpanded = expandedTraceId === trace.trace_id;
             return (

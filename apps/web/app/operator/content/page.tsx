@@ -5,17 +5,18 @@ import { useEffect, useState } from "react";
 import { endooraApi } from "@/lib/endoora-api";
 import type { SiteContentData } from "@/lib/site-cms-content";
 
-type Snapshot = { draft: SiteContentData; liveVersion: number };
+type Snapshot = { draft: SiteContentData; liveVersion: number; canManageForms: boolean };
 const endpoint = "/admin-ops/cms/";
 
 export default function OperatorContentPage() {
   const [draft, setDraft] = useState<SiteContentData | null>(null);
+  const [canManageForms, setCanManageForms] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("در حال دریافت پیش‌نویس…");
   useEffect(() => {
     let current = true;
     endooraApi<Snapshot>(endpoint).then(snapshot => {
-      if (current) { setDraft(snapshot.draft); setMessage("نسخه منتشرشده " + snapshot.liveVersion); }
+      if (current) { setDraft(snapshot.draft); setCanManageForms(snapshot.canManageForms); setMessage("نسخه منتشرشده " + snapshot.liveVersion); }
     }).catch(() => { if (current) setMessage("دسترسی به پیش‌نویس ممکن نیست. با حساب مدیر وارد شوید."); });
     return () => { current = false; };
   }, []);
@@ -41,7 +42,7 @@ export default function OperatorContentPage() {
       <button onClick={() => save("save_draft")}>ذخیره پیش‌نویس</button>{" "}
       <button onClick={() => save("publish")}>انتشار در سایت</button>
     </fieldset>}
-    {draft && <p><Link href="/operator/forms">مدیریت فرم‌ها و پاسخ‌های ثبت‌شده</Link></p>}
+    {draft && canManageForms && <p><Link href="/operator/forms">مدیریت فرم‌ها و پاسخ‌های ثبت‌شده</Link></p>}
     <p><Link href="/">مشاهده سایت منتشرشده</Link></p>
   </main>;
 }

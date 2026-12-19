@@ -75,31 +75,20 @@ class SearchIndexingService:
         )
 
     @staticmethod
-    def index_community_post(post) -> SearchDocument:
-        # Only index active public posts
-        if getattr(post, "status", "active") != "active":
-            SearchDocument.objects.filter(
-                target_id=str(post.id),
-                content_type=SearchContentType.COMMUNITY_POST,
-            ).delete()
+    def index_community_post(post) -> Optional[SearchDocument]:
+        from community.models import PostStatus, PostAudience, PostType
+        kinds = [SearchContentType.COMMUNITY_POST, SearchContentType.LESSON_PLAN]
+        existing = SearchDocument.objects.filter(target_id=str(post.pk), content_type__in=kinds)
+        if post.status != PostStatus.PUBLISHED or post.audience != PostAudience.ALL:
+            existing.delete()
             return None
-
-        content_type = (
-            SearchContentType.LESSON_PLAN
-            if getattr(post, "category", "") == "lesson_plan"
-            else SearchContentType.COMMUNITY_POST
-        )
-
+        kind = kinds[1] if post.post_type == PostType.LESSON_PLAN else kinds[0]
+        existing.exclude(content_type=kind).delete()
         return SearchIndexingService.index_document(
-            target_id=str(post.id),
-            content_type=content_type,
-            title=post.title,
-            content=post.content,
-            target_url=f"/community#post-{post.id}",
-            visibility=SearchVisibility.PUBLIC,
-            owner_id=getattr(post, "author_id", None),
-            tags=[post.category] if getattr(post, "category", None) else [],
-            popularity_score=getattr(post, "likes_count", 0),
+            target_id=str(post.id), content_type=kind, title=post.title_fa,
+            content=post.content_fa, target_url=f"/community#post-{post.id}",
+            visibility=SearchVisibility.PUBLIC, owner_id=post.author_id,
+            tags=post.tags, popularity_score=post.reactions_count,
         )
 
     @staticmethod
@@ -212,6 +201,22 @@ class SearchService:
         # 1. Base query with permission filter
         perm_filter = SearchService.build_permission_filter(user)
         queryset = SearchDocument.objects.filter(perm_filter)
+        community = Q(content_type__in=[SearchContentType.COMMUNITY_POST, SearchContentType.LESSON_PLAN])
+        if getattr(settings, "ENDOORA_COMMUNITY_CLOSED", False):
+            queryset = queryset.exclude(community)
+        else:
+            from django.db.models.functions import Cast, Replace
+            from community.services import CommunityService
+            # UUIDs are stored without hyphens on SQLite and with hyphens on PostgreSQL.
+            def compact(expr):
+                return Replace(Cast(expr, models.CharField()), models.Value("-"), models.Value(""))
+
+            visible = CommunityService.list_posts(user).filter(audience="all").order_by().annotate(
+                compact_id=compact("pk"),
+            ).values("compact_id")
+            queryset = queryset.alias(compact_target=compact("target_id")).filter(
+                ~community | Q(compact_target__in=visible)
+            )
 
         # 2. Filter by category if requested
         if content_type:

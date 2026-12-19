@@ -5,7 +5,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from admin_dashboard.permissions import IsAdministratorOrStaff
+from admin_dashboard.permissions import IsOperationsAdmin
 from analytics.models import ProductAnalyticsEvent
 from analytics.serializers import (
     ProductAnalyticsEventSerializer,
@@ -62,7 +62,7 @@ class AdminAnalyticsOverviewView(APIView):
     Admin-only endpoint returning high-level product analytics KPIs,
     14-day activity trends, and category breakdowns.
     """
-    permission_classes = [IsAdministratorOrStaff]
+    permission_classes = [IsOperationsAdmin]
 
     def get(self, request):
         try:
@@ -77,7 +77,7 @@ class AdminFunnelsListView(APIView):
     """
     Admin-only endpoint returning summary cards for all registered funnels.
     """
-    permission_classes = [IsAdministratorOrStaff]
+    permission_classes = [IsOperationsAdmin]
 
     def get(self, request):
         try:
@@ -93,7 +93,7 @@ class AdminFunnelDetailView(APIView):
     Admin-only endpoint returning step-by-step conversion and drop-off analysis
     for a specific funnel.
     """
-    permission_classes = [IsAdministratorOrStaff]
+    permission_classes = [IsOperationsAdmin]
 
     def get(self, request, slug: str):
         try:
@@ -111,7 +111,7 @@ class AdminCohortsView(APIView):
     """
     Admin-only endpoint returning weekly retention cohorts heatmap matrix.
     """
-    permission_classes = [IsAdministratorOrStaff]
+    permission_classes = [IsOperationsAdmin]
 
     def get(self, request):
         try:
@@ -126,7 +126,7 @@ class AdminEventsStreamView(APIView):
     """
     Admin-only endpoint streaming recent bounded analytics events.
     """
-    permission_classes = [IsAdministratorOrStaff]
+    permission_classes = [IsOperationsAdmin]
 
     def get(self, request):
         category = request.query_params.get("category")

@@ -14,6 +14,14 @@ from .phone import normalize_iranian_mobile
 from .providers import OtpDeliveryError, get_otp_provider
 
 
+def policy_versions_approved() -> bool:
+    terms = settings.ENDOORA_TERMS_VERSION
+    privacy = settings.ENDOORA_PRIVACY_VERSION
+    versions = f"{terms},{privacy}"
+    return bool(terms and privacy and "day07" not in versions
+                and getattr(settings, "ENDOORA_APPROVED_POLICY_VERSIONS", "") == versions)
+
+
 def normalize_identifier(identifier: str) -> str:
     value = identifier.strip()
     if "@" in value:
@@ -137,6 +145,8 @@ def deactivate_account(user: User) -> None:
 
 @transaction.atomic
 def request_account_deletion(user: User, reason_code: str = "") -> AccountDeletionRequest:
+    # Use the same lock order as cancellation and the scheduled worker.
+    user = User.objects.select_for_update().get(pk=user.pk)
     pending = user.deletion_requests.filter(
         status=AccountDeletionRequest.Status.PENDING
     ).first()
@@ -153,6 +163,7 @@ def request_account_deletion(user: User, reason_code: str = "") -> AccountDeleti
 
 @transaction.atomic
 def cancel_account_deletion(user: User) -> AccountDeletionRequest | None:
+    user = User.objects.select_for_update().get(pk=user.pk)
     pending = (
         user.deletion_requests.select_for_update()
         .filter(status=AccountDeletionRequest.Status.PENDING)
@@ -161,7 +172,10 @@ def cancel_account_deletion(user: User) -> AccountDeletionRequest | None:
     if pending is None:
         return None
 
+    # Also cancel duplicates left by older simultaneous submissions.
     pending.status = AccountDeletionRequest.Status.CANCELLED
     pending.cancelled_at = timezone.now()
-    pending.save(update_fields=["status", "cancelled_at"])
+    user.deletion_requests.filter(status=AccountDeletionRequest.Status.PENDING).update(
+        status=pending.status, cancelled_at=pending.cancelled_at,
+    )
     return pending

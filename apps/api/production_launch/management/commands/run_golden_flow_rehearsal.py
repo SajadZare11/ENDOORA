@@ -15,7 +15,7 @@ def write_line(out: Any, text: str) -> None:
 
 
 class Command(BaseCommand):
-    help = "Runs synthetic automated rehearsals across all 7 Golden Flows (LAUNCH-001)."
+    help = "Record Django service diagnostics only."
 
     def add_arguments(self, parser: Any) -> None:
         parser.add_argument(
@@ -42,11 +42,11 @@ class Command(BaseCommand):
             write_line(self.stdout, json.dumps(result, indent=2, ensure_ascii=False))
             return
 
-        write_line(self.stdout, self.style.NOTICE("Initiating End-to-End Golden Flow Rehearsal..."))
+        write_line(self.stdout, self.style.NOTICE("Checking Django services..."))
         write_line(
             self.stdout,
             self.style.SUCCESS(
-                f"[SUCCESS] Golden Flow Rehearsal Completed:\n"
+                f"Service diagnostics completed.\n"
                 f"  Run ID:       {result['run_id']}\n"
                 f"  Overall Score:{result['score']}%\n"
                 f"  Status:       {result['status']}\n"
@@ -56,7 +56,7 @@ class Command(BaseCommand):
         )
 
         for flow in result["flows"]:
-            write_line(self.stdout, f"  [OK] {flow['flow_id']} ({flow['duration_ms']} ms)")
+            write_line(self.stdout, f"  [{flow['status']}] {flow['flow_id']} ({flow['duration_ms']} ms)")
             if options.get("verbose"):
                 for step in flow.get("steps", []):
                     write_line(self.stdout, f"       -> Step {step['step']}: {step['description']} [{step['status']}]")

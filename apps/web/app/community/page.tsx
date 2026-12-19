@@ -5,9 +5,11 @@ import Link from "next/link";
 import { Button, Input } from "@endoora/ui";
 import { PublicShell } from "@/components/marketing/PublicShell";
 import { endooraApi, EndooraApiError, apiErrorMessages } from "@/lib/endoora-api";
+import { MyCommunityControls, ReportControls } from "./CommunityControls";
 
 interface CommentItem {
   id: string;
+  author: string;
   author_name: string;
   content: string;
   created_at: string;
@@ -15,7 +17,7 @@ interface CommentItem {
 
 interface CommunityPost {
   id: string;
-  author: number;
+  author: string;
   author_name: string;
   author_role: string;
   is_verified_teacher: boolean;
@@ -47,7 +49,9 @@ export default function CommunityPage() {
   const [featured, setFeatured] = useState<CommunityPost | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [userId, setUserId] = useState("");
+  const isAuthenticated = Boolean(userId);
+  const [blockRevision, setBlockRevision] = useState(0);
 
   // Filters
   const [filter, setFilter] = useState({ type: "", query: "" });
@@ -90,7 +94,7 @@ export default function CommunityPage() {
         setError(apiErrorMessages(postsRes.reason, "fa").join(" "));
       }
       setFeatured(featuredRes.status === "fulfilled" ? featuredRes.value.featured_post || null : null);
-      setIsAuthenticated(meRes.status === "fulfilled" && postsRes.status === "fulfilled");
+      setUserId(meRes.status === "fulfilled" && postsRes.status === "fulfilled" ? String(meRes.value.id) : "");
       setLoading(false);
     });
     return () => controller.abort();
@@ -183,20 +187,20 @@ export default function CommunityPage() {
     }
   }
 
-  async function handleReportPost(postId: string) {
+  function refreshBlocks() {
+    setBlockRevision(n => n + 1);
+    setFeatured(null);
+    setFeedback("فهرست مسدودیت‌ها به‌روز شد.");
+    loadFeed();
+  }
+
+  async function showComments(post: CommunityPost) {
+    if (openCommentsPostId === post.id) { setOpenCommentsPostId(null); return; }
+    setOpenCommentsPostId(post.id);
     try {
-      await endooraApi("/moderation/reports/", {
-        method: "POST",
-        json: {
-          target_type: "community_post",
-          target_id: postId,
-          reason: "community_guideline_review",
-        },
-      });
-      setFeedback("گزارش شما برای بررسی تیم نظارت ثبت شد.");
-    } catch (err) {
-      setFeedback(apiErrorMessages(err, "fa").join(" "));
-    }
+      const { comments } = await endooraApi<{ comments: CommentItem[] }>(`/community/posts/${post.id}/comments/`);
+      setPosts(rows => rows.map(item => item.id === post.id ? { ...item, comments, comments_count: comments.length } : item));
+    } catch (err) { setFeedback(apiErrorMessages(err, "fa").join(" ")); }
   }
 
   if (closed) {
@@ -205,6 +209,7 @@ export default function CommunityPage() {
         <h1>انجمن فعلاً در دسترس نیست</h1>
         <p>برای پرسش درباره دوره یا پیگیری درخواست، از مرکز پشتیبانی استفاده کنید.</p>
         <Link href="/support">مرکز پشتیبانی</Link>
+        <MyCommunityControls closed/>
       </main>
     </PublicShell>;
   }
@@ -229,6 +234,7 @@ export default function CommunityPage() {
             </Link>
           )}
         </header>
+        {isAuthenticated && <MyCommunityControls key={blockRevision} closed={false} changed={refreshBlocks}/>}
 
         {feedback && (
           <div
@@ -258,6 +264,7 @@ export default function CommunityPage() {
           >
             <h2 style={{ margin: 0, fontSize: "1.1rem" }}>ایجاد نوشته جدید</h2>
             <select
+              aria-label="نوع نوشته"
               value={newPostType}
               onChange={(e) => setNewPostType(e.target.value)}
               style={{ padding: "0.55rem", borderRadius: "8px", border: "1px solid var(--color-border, #cbd5e1)" }}
@@ -267,12 +274,14 @@ export default function CommunityPage() {
               ))}
             </select>
             <Input
+              aria-label="عنوان نوشته"
               placeholder="عنوان پرسش یا یادداشت..."
               value={newTitle}
               onChange={(e) => setNewTitle(e.target.value)}
               required
             />
             <textarea
+              aria-label="متن نوشته"
               rows={4}
               placeholder="متن کامل پرسش یا نکته آموزشی..."
               value={newContent}
@@ -281,6 +290,7 @@ export default function CommunityPage() {
               style={{ padding: "0.75rem", borderRadius: "8px", border: "1px solid var(--color-border, #cbd5e1)" }}
             />
             <Input
+              aria-label="برچسب‌های نوشته"
               placeholder="برچسب‌ها (با کاما جدا کنید، مثال: IELTS, Writing)"
               value={newTags}
               onChange={(e) => setNewTags(e.target.value)}
@@ -372,6 +382,7 @@ export default function CommunityPage() {
             {posts.map((post) => (
               <article
                 key={post.id}
+                id={`post-${post.id}`}
                 style={{
                   padding: "1.25rem",
                   borderRadius: "14px",
@@ -418,6 +429,9 @@ export default function CommunityPage() {
                 <div style={{ display: "flex", gap: "1rem", alignItems: "center", flexWrap: "wrap", paddingTop: "0.25rem" }}>
                   <button
                     type="button"
+                    disabled={!isAuthenticated}
+                    aria-label="پسندیدن نوشته"
+                    aria-pressed={Boolean(post.is_user_reacted)}
                     onClick={() => void handleToggleReaction(post.id)}
                     style={{
                       background: "transparent",
@@ -431,9 +445,8 @@ export default function CommunityPage() {
                   </button>
                   <button
                     type="button"
-                    onClick={() =>
-                      setOpenCommentsPostId((cur) => (cur === post.id ? null : post.id))
-                    }
+                    aria-expanded={openCommentsPostId === post.id}
+                    onClick={() => void showComments(post)}
                     style={{
                       background: "transparent",
                       border: "1px solid var(--color-border, #cbd5e1)",
@@ -444,22 +457,9 @@ export default function CommunityPage() {
                   >
                     💬 دیدگاه‌ها ({post.comments_count})
                   </button>
-                  {isAuthenticated && (
-                    <button
-                      type="button"
-                      onClick={() => void handleReportPost(post.id)}
-                      style={{
-                        marginInlineStart: "auto",
-                        background: "transparent",
-                        border: "none",
-                        color: "var(--color-muted, #64748b)",
-                        cursor: "pointer",
-                        fontSize: "0.82rem",
-                      }}
-                    >
-                      🚩 گزارش
-                    </button>
-                  )}
+                  {isAuthenticated && post.author !== userId &&
+                    <ReportControls target={post} kind="post" changed={refreshBlocks}/>}
+
                 </div>
 
                 {openCommentsPostId === post.id && (
@@ -468,11 +468,14 @@ export default function CommunityPage() {
                       <div key={c.id} style={{ padding: "0.5rem 0.75rem", borderRadius: "8px", background: "var(--color-surface-elevated, #f8fafc)" }}>
                         <strong>{c.author_name}: </strong>
                         <span>{c.content}</span>
+                        {isAuthenticated && c.author !== userId &&
+                          <ReportControls target={c} kind="comment" changed={refreshBlocks}/>}
                       </div>
                     ))}
                     {isAuthenticated && (
                       <div style={{ display: "flex", gap: "0.5rem" }}>
                         <Input
+                          aria-label="متن دیدگاه"
                           placeholder="دیدگاه خود را بنویسید..."
                           value={commentText[post.id] || ""}
                           onChange={(e) =>

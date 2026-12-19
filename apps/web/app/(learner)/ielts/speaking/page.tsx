@@ -16,6 +16,7 @@ import {
   MANDATORY_IELTS_DISCLAIMER_TEXT,
 } from "../../../../lib/ielts-speaking";
 import { PublicShell } from "../../../../components/marketing/PublicShell";
+import { IeltsAuthGate } from "@/components/ielts/IeltsAuthGate";
 import { SpectrogramPronunciationLab } from "@/components/phonetics/SpectrogramPronunciationLab";
 
 const NUM_METER_BARS = 24;
@@ -28,12 +29,15 @@ function IELTSSpeakingRoom() {
 function IELTSSpeakingRoomContent({ searchParams }: { searchParams: URLSearchParams }) {
   const draftIdParam = searchParams.get("draftId");
   const examIdParam = searchParams.get("examId") || searchParams.get("testId");
+  const queryString = searchParams.toString();
+  const returnPath = queryString ? `/ielts/speaking?${queryString}` : "/ielts/speaking";
 
   const [prompts, setPrompts] = useState<IELTSSpeakingPrompt[]>([DEFAULT_SPEAKING_FALLBACK_PROMPT]);
   const [activePart, setActivePart] = useState<1 | 2 | 3>(1);
   const [loading, setLoading] = useState(true);
   const [initialKey, setInitialKey] = useState<string | null>(null);
   const [loadError, setLoadError] = useState(false);
+  const [authRequired, setAuthRequired] = useState(false);
 
   // Consent & hardware state
   const [showConsentModal, setShowConsentModal] = useState(true);
@@ -145,7 +149,12 @@ function IELTSSpeakingRoomContent({ searchParams }: { searchParams: URLSearchPar
         if (!prompt) throw new Error("Missing speaking prompt");
         setPrompts([prompt]);
         const draft = await fetchSpeakingDraft(draftIdParam || undefined).catch((err) => {
-          if (!draftIdParam && err instanceof EndooraApiError && err.status === 404) return null;
+          if (err instanceof EndooraApiError) {
+            if (!draftIdParam && err.status === 404) return null;
+            if (err.status === 401 || err.status === 403) {
+              setAuthRequired(true);
+            }
+          }
           throw err;
         });
         if (draftIdParam && draft?.status !== "draft") throw new Error("Draft unavailable");
@@ -441,11 +450,24 @@ function IELTSSpeakingRoomContent({ searchParams }: { searchParams: URLSearchPar
     return (
       <PublicShell locale="fa" currentPath="/ielts/speaking">
         {loadError ? (
-          <div role="alert" lang="fa" dir="rtl">
-            <p>بارگذاری پیش‌نویس ممکن نشد. ورود به حساب و نشانی صفحه را بررسی کنید.</p>
-            <Button type="button" onClick={() => window.location.reload()}>تلاش دوباره</Button>
-          </div>
-        ) : <p role="status">در حال بارگذاری تمرین…</p>}
+          <IeltsAuthGate
+            mode={authRequired ? "auth" : "error"}
+            title={
+              authRequired
+                ? "برای ورود به اتاق شبیه‌ساز مکالمه وارد حساب شوید"
+                : "بارگذاری تمرین مکالمه ممکن نشد"
+            }
+            description={
+              authRequired
+                ? "برای شروع شبیه‌ساز مکالمه آیلتس و ذخیره صدا و متن پاسخ‌ها در حساب کاربری، وارد شوید یا حساب رایگان بسازید."
+                : "بارگذاری پیش‌نویس ممکن نشد. اتصال به سرور یا نشانی صفحه را بررسی کرده و دوباره تلاش کنید."
+            }
+            returnPath={returnPath}
+            onRetry={() => window.location.reload()}
+          />
+        ) : (
+          <p role="status" style={{ padding: "3rem", textAlign: "center" }}>در حال بارگذاری تمرین…</p>
+        )}
       </PublicShell>
     );
   }

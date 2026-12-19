@@ -80,50 +80,7 @@ export function IELTSCatalog() {
 
   return (
     <div className={styles.container}>
-      {/* Top Navigation Tabs */}
-      <nav className={styles.topNavTrack} aria-label="بخش‌های آیلتس ایندورا">
-        <button
-          type="button"
-          className={`${styles.navTabBtn} ${activeTab === "catalog" ? styles.navTabActive : ""}`}
-          onClick={() => setActiveTab("catalog")}
-        >
-          <span>📚</span>
-          <span>تمرین تک‌مهارتی</span>
-          <span className={styles.navTabBadge}>{ALL_IELTS_EXAMS.length}</span>
-        </button>
 
-        <button
-          type="button"
-          className={`${styles.navTabBtn} ${activeTab === "results" ? styles.navTabActive : ""}`}
-          onClick={() => setActiveTab("results")}
-        >
-          <span>📋</span>
-          <span>کارنامه‌ها و نتایج من</span>
-          {recentAttempts.length > 0 && (
-            <span className={styles.navTabBadge}>{recentAttempts.length}</span>
-          )}
-        </button>
-
-        <Link href="/ielts/mock" className={styles.navTabBtn}>آزمون کامل آیلتس</Link>
-        <Link href="/ielts/practice" className={styles.navTabBtn}>
-          تمرین‌های بازبینی‌شده
-        </Link>
-
-        <Link href="/ielts/clinics" className={styles.navTabBtn}>
-          <span>🎯</span>
-          <span>کلینیک‌های استراتژی و تله‌زدایی</span>
-        </Link>
-
-        <Link href="/ielts/writing" className={styles.navTabBtn}>
-          <span>✍️</span>
-          <span>شبیه‌ساز رایتینگ</span>
-        </Link>
-
-        <Link href="/ielts/speaking" className={styles.navTabBtn}>
-          <span>🎙️</span>
-          <span>شبیه‌ساز اسپیکینگ</span>
-        </Link>
-      </nav>
 
       {/* Hero Section */}
       <header className={styles.heroSection}>
@@ -134,11 +91,56 @@ export function IELTSCatalog() {
               <span lang="en">IELTS-like practice — not official IELTS</span>
             </span>
           </div>
-          <h1 className={styles.heroTitle}>تمرین شبیه‌ساز آیلتس — غیررسمی</h1>
+          <h1 className={styles.heroTitle}>تمرین شبیه‌ساز آیلتس</h1>
           <p className={styles.subtitle}>
             برای تمرین یک مهارت از فهرست زیر استفاده کنید. آزمون کامل شامل شنیداری، خواندن، نگارش و گفتار است.
           </p>
           <Link href="/ielts/mock" className={styles.primaryStartExamBtn}>آزمون‌های چهارمهارتی و کارنامه‌ها</Link>
+          {/* Quick access tabs */}
+          <nav className={styles.topNavTrack} aria-label="بخش‌های آیلتس ایندورا">
+            <button
+              type="button"
+              className={`${styles.navTabBtn} ${activeTab === "catalog" ? styles.navTabActive : ""}`}
+              onClick={() => setActiveTab("catalog")}
+            >
+              <span>📚</span>
+              <span>تمرین تک‌مهارتی</span>
+              <span className={styles.navTabBadge}>{ALL_IELTS_EXAMS.length}</span>
+            </button>
+    
+            <button
+              type="button"
+              className={`${styles.navTabBtn} ${activeTab === "results" ? styles.navTabActive : ""}`}
+              onClick={() => setActiveTab("results")}
+            >
+              <span>📋</span>
+              <span>کارنامه‌ها و نتایج من</span>
+              {recentAttempts.length > 0 && (
+                <span className={styles.navTabBadge}>{recentAttempts.length}</span>
+              )}
+            </button>
+    
+            <Link href="/ielts/mock" className={styles.navTabBtn}>آزمون کامل آیلتس</Link>
+
+            <Link href="/ielts/practice" className={styles.navTabBtn}>
+              تمرین‌های بازبینی‌شده
+            </Link>
+
+            <Link href="/ielts/clinics" className={styles.navTabBtn}>
+              <span>🎯</span>
+              <span>ترفندها و اشتباهات رایج</span>
+            </Link>
+    
+            <Link href="/ielts/writing" className={styles.navTabBtn}>
+              <span>✍️</span>
+              <span>شبیه‌ساز رایتینگ</span>
+            </Link>
+    
+            <Link href="/ielts/speaking" className={styles.navTabBtn}>
+              <span>🎙️</span>
+              <span>شبیه‌ساز اسپیکینگ</span>
+            </Link>
+          </nav>
         </div>
       </header>
 

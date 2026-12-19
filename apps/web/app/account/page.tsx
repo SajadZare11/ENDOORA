@@ -24,8 +24,10 @@ import {
 import {
   apiErrorMessages,
   endooraApi,
+  endooraFetch,
   type EndooraLocale,
 } from "../../lib/endoora-api";
+import { triggerDataExport, updatePrivacyPreferences } from "@/lib/privacy-ops";
 import { clearActiveUser, setActiveUserId } from "../../lib/client-storage";
 
 export type AccountTab =
@@ -212,6 +214,10 @@ function AccountContent() {
   const [ticketSubject, setTicketSubject] = useState("");
   const [ticketMessage, setTicketMessage] = useState("");
 
+  const [exporting, setExporting] = useState(false);
+  const [savingDeletion, setSavingDeletion] = useState(false);
+  const [refusing, setRefusing] = useState(false);
+  const [privacyNotice, setPrivacyNotice] = useState("");
   const [deletePhrase, setDeletePhrase] = useState("");
   const [deleteReason, setDeleteReason] = useState("privacy");
   const [loggingOut, setLoggingOut] = useState(false);
@@ -440,35 +446,50 @@ function AccountContent() {
   }
 
   async function handleRequestDataExport() {
+    if (exporting) return;
+    setExporting(true);
     try {
-      const req = await endooraApi<{ id: string; status: string }>("/privacy/export/", {
-        method: "POST",
-      });
-      if (req.id) {
-        try {
-          const payload = await endooraApi<Record<string, unknown>>(
-            `/privacy/export/${req.id}/download/`,
-          );
-          const blob = new Blob([JSON.stringify(payload, null, 2)], {
-            type: "application/json",
-          });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement("a");
-          a.href = url;
-          a.download = `endoora-data-export-${new Date().toISOString().slice(0, 10)}.json`;
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-          URL.revokeObjectURL(url);
-        } catch {
-          // Export may still be queued asynchronously on server
-        }
+      const req = await triggerDataExport();
+      if (!req.id || req.status !== "completed") throw new Error("Export unavailable");
+      const response = await endooraFetch(`/privacy/export/${req.id}/download/`);
+      if (!response.ok || !response.headers.get("content-type")?.includes("application/json")) {
+        throw new Error("Download unavailable");
       }
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `endoora-data-export-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast("دانلود خروجی داده‌ها آغاز شد.");
       const fresh = await endooraApi<AccountSummaryResponse>("/profiles/account-summary/");
-      applySummary(fresh);
-      showToast("درخواست خروجی رسمی داده‌های حساب ثبت و آماده شد.");
-    } catch (err) {
-      showToast(apiErrorMessages(err, locale).join(" "));
+      setSummary(fresh);
+    } catch {
+      showToast("دانلود یا به‌روزرسانی وضعیت تأیید نشد. پوشه دانلود را بررسی کنید.");
+    } finally {
+      setExporting(false);
+    }
+  }
+
+  async function refuseOptionalProcessing() {
+    setRefusing(true);
+    setPrivacyNotice("");
+    try {
+      const saved = await updatePrivacyPreferences({
+        analytics_processing: false,
+        ai_model_training_telemetry: false,
+        marketing_communications: false,
+      });
+      if (saved.analytics_processing !== false || saved.ai_model_training_telemetry !== false ||
+          saved.marketing_communications !== false) throw new Error("Preference not confirmed");
+      setPrivacyNotice("مخالفت شما با هر سه مورد ثبت شد.");
+    } catch {
+      setPrivacyNotice("ثبت انتخاب تأیید نشد. دوباره تلاش کنید.");
+    } finally {
+      setRefusing(false);
     }
   }
 
@@ -500,18 +521,20 @@ function AccountContent() {
 
   async function handleDeletionAction(e: React.FormEvent) {
     e.preventDefault();
+    if (savingDeletion) return;
+    setSavingDeletion(true);
     try {
       if (pendingDelete) {
         await endooraApi("/auth/deletion-request/cancel/", {
           method: "POST",
-          json: { confirmation: "KEEP" },
+          json: { confirm: deletePhrase },
         });
         showToast("درخواست حذف حساب لغو شد و حساب شما فعال باقی ماند.");
       } else {
         await endooraApi("/auth/deletion-request/", {
           method: "POST",
           json: {
-            confirmation: "DELETE",
+            confirm: deletePhrase,
             reason_code: deleteReason,
           },
         });
@@ -522,6 +545,8 @@ function AccountContent() {
       applySummary(fresh);
     } catch (err) {
       showToast(apiErrorMessages(err, locale).join(" "));
+    } finally {
+      setSavingDeletion(false);
     }
   }
 
@@ -1117,6 +1142,7 @@ function AccountContent() {
               <button
                 type="button"
                 className={`${styles.actionBtn} ${styles.actionBtnPrimary}`}
+                disabled={exporting}
                 onClick={() => void handleRequestDataExport()}
               >
                 دریافت خروجی داده‌ها (JSON)
@@ -1131,7 +1157,15 @@ function AccountContent() {
           </div>
 
           <div className={styles.cardSection}>
+            <h2 className={styles.sectionTitle}>حریم خصوصی</h2>
+            <p className={styles.sectionSubtitle}>می‌توانید با تحلیل اختیاری فعالیت، استفاده از داده‌ها برای آموزش هوش مصنوعی و پیام‌های تبلیغاتی مخالفت کنید. ذخیره‌سازی ضروری برای کارکرد حساب فعال می‌ماند.</p>
+            <button type="button" className={`${styles.actionBtn} ${styles.actionBtnSecondary}`}
+              disabled={refusing} onClick={() => void refuseOptionalProcessing()}>رد همه موارد اختیاری</button>
+            <p role="status">{privacyNotice}</p>
+          </div>
+          <div className={styles.cardSection}>
             <h2 className={styles.sectionTitle}>پشتیبانی و تیکت‌های من</h2>
+            <Link href="/support">پیگیری پیام‌ها، تراکنش‌ها و پیش‌نویس‌های گمشده</Link>
             <form onSubmit={handleSendTicket} style={{ maxWidth: "36rem", display: "grid", gap: "0.85rem" }}>
               <div className={styles.formField}>
                 <label className={styles.formLabel}>دسته‌بندی</label>
@@ -1141,9 +1175,9 @@ function AccountContent() {
                   onChange={(e) => setTicketCategory(e.target.value)}
                 >
                   <option value="technical">فنی و کاربری</option>
-                  <option value="payment">مالی و پرداخت</option>
-                  <option value="class_booking">کلاس و رزرو</option>
-                  <option value="legal">حقوقی / گزارش محتوا</option>
+                  <option value="payments">مالی و پرداخت</option>
+                  <option value="courses">کلاس و رزرو</option>
+                  <option value="other">حقوقی / گزارش محتوا</option>
                 </select>
               </div>
               <div className={styles.formField}>
@@ -1240,6 +1274,7 @@ function AccountContent() {
               <button
                 type="submit"
                 className={`${styles.actionBtn} ${styles.actionBtnSecondary}`}
+                disabled={savingDeletion}
                 style={{ alignSelf: "flex-start" }}
               >
                 {pendingDelete ? "لغو درخواست حذف حساب" : "ثبت درخواست حذف حساب"}

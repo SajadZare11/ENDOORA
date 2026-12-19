@@ -12,6 +12,7 @@ from .serializers import (
     CommunityPostCreateSerializer,
     PostCommentSerializer,
     UserBlockSerializer,
+    BlockRequest,
 )
 from .services import CommunityService
 
@@ -34,6 +35,7 @@ def posts_list_create_view(request):
             query=query,
             featured_only=featured_only,
         )
+        posts = CommunityService.with_feed_details(posts, request.user)
         serializer = CommunityPostSerializer(posts, many=True, context={'request': request})
         return Response(serializer.data)
 
@@ -79,11 +81,11 @@ def post_detail_view(request, post_id):
         if not request.user.is_authenticated:
             return Response({'detail': 'احراز هویت الزامی است.'}, status=status.HTTP_401_UNAUTHORIZED)
         try:
-            post = CommunityPost.objects.get(id=post_id)
-            if post.author_id != request.user.id and not request.user.is_staff:
-                return Response({'detail': 'اجازه حذف این پست را ندارید.'}, status=status.HTTP_403_FORBIDDEN)
-            post.status = 'removed'
-            post.save(update_fields=['status'])
+            # Staff removals must go through the audited moderation path.
+            post = CommunityPost.objects.get(id=post_id, author=request.user, status='published')
+            updated = CommunityPost.objects.filter(pk=post.pk, status='published').update(status='removed')
+            if not updated:
+                raise CommunityPost.DoesNotExist
             return Response({'status': 'removed'}, status=status.HTTP_200_OK)
         except CommunityPost.DoesNotExist:
             return Response({'detail': 'پست یافت نشد.'}, status=status.HTTP_404_NOT_FOUND)
@@ -107,8 +109,8 @@ def post_reaction_view(request, post_id):
 def post_comments_view(request, post_id):
     if request.method == 'GET':
         try:
-            post = CommunityPost.objects.get(id=post_id)
-            comments = post.comments.filter(status='published').order_by('created_at')
+            post = CommunityService.list_posts(request.user).get(id=post_id)
+            comments = CommunityService.visible_comments(post, request.user).order_by('created_at')
             serializer = PostCommentSerializer(comments, many=True)
             return Response({
                 'enabled': CommunityService.are_comments_enabled(),
@@ -159,13 +161,15 @@ def feature_post_editorial_view(request, post_id):
 @permission_classes([IsAuthenticated])
 def user_block_view(request):
     if request.method == 'GET':
-        blocks = UserBlock.objects.filter(blocker=request.user)
+        blocks = UserBlock.objects.filter(blocker=request.user).select_related("blocked_user")
         return Response(UserBlockSerializer(blocks, many=True).data)
 
     elif request.method == 'POST':
-        target_id = request.data.get('target_user_id')
-        reason = request.data.get('reason', '')
-        is_mute = request.data.get('is_mute', False)
+        payload = BlockRequest(data=request.data)
+        payload.is_valid(raise_exception=True)
+        target_id = payload.validated_data['target_user_id']
+        reason = payload.validated_data['reason']
+        is_mute = payload.validated_data['is_mute']
 
         from django.contrib.auth import get_user_model
         User = get_user_model()

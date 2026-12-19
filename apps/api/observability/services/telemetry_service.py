@@ -1,59 +1,54 @@
 from __future__ import annotations
 
-import time
+from math import ceil
 import uuid
-from datetime import timedelta
+from datetime import datetime, timedelta
 from typing import Any
+from django.conf import settings
+from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
-from ..models import DistributedTraceRecord, IncidentAlert, SystemMetricSnapshot
+from core.views import _database_ok, _redis_ok
+from ..models import DistributedTraceRecord, IncidentAlert
 from ..middleware import STRUCTURED_LOG_BUFFER
 
 
-def seed_default_alerts_if_empty() -> None:
-    if IncidentAlert.objects.count() == 0:
-        IncidentAlert.objects.create(
-            title="Database Connection Pool Normalization",
-            title_fa="تثبیت ظرفیت اتصالات کلاستر پایگاه داده",
-            severity=IncidentAlert.Severity.INFO,
-            component=IncidentAlert.Component.DATABASE,
-            status=IncidentAlert.Status.RESOLVED,
-            details="PgBouncer active pool returned to steady state at 18/100 connections.",
-            threshold_breach="Active connections < 75%",
-            resolved_at=timezone.now() - timedelta(minutes=45),
-        )
-        IncidentAlert.objects.create(
-            title="Occasional External AI Model Latency Spike",
-            title_fa="نوسان مقطعی تاخیر ارائه‌دهنده خارجی مدل هوش مصنوعی",
-            severity=IncidentAlert.Severity.LOW,
-            component=IncidentAlert.Component.AI_GATEWAY,
-            status=IncidentAlert.Status.ACTIVE,
-            details="Provider mistralai/mistral-7b-instruct response latency reached 480ms (circuit breaker intact).",
-            threshold_breach="Provider Latency > 450ms",
-        )
+def process_sample(now: datetime) -> dict[str, Any]:
+    """The ring buffer is local to one process. It cannot establish uptime or server capacity."""
+    cutoff = now - timedelta(minutes=5)
+    records = [row for row in list(STRUCTURED_LOG_BUFFER)
+               if cutoff <= datetime.fromisoformat(row["timestamp"]) <= now]
+    durations = sorted(row["duration_ms"] for row in records)
+    count = len(durations)
+
+    def percentile(fraction):
+        return durations[ceil(fraction * count) - 1] if count else None
+
+    return {
+        "scope": "process", "sample_count": count,
+        "last_request_at": max((row["timestamp"] for row in records), default=None),
+        "p50_latency_ms": percentile(.50), "p95_latency_ms": percentile(.95), "p99_latency_ms": percentile(.99),
+        "error_rate_percentage": round(100 * sum(r["status_code"] >= 500 for r in records) / count, 2)
+        if count else None,
+        "uptime_percentage": None, "requests_per_second": None,
+    }
 
 
 def get_observability_overview() -> dict[str, Any]:
-    seed_default_alerts_if_empty()
-
-    latest_snapshot = SystemMetricSnapshot.objects.first()
-    if not latest_snapshot:
-        latest_snapshot = SystemMetricSnapshot.objects.create(
-            uptime_percentage=99.85,
-            p50_latency_ms=42.0,
-            p95_latency_ms=185.0,
-            p99_latency_ms=340.0,
-            requests_per_second=142.5,
-            error_rate_percentage=0.15,
-            db_pool_active=18,
-            db_pool_available=82,
-            redis_hit_ratio=96.4,
-            worker_queue_depth=4,
-            worker_active_tasks=12,
-            active_alerts_count=IncidentAlert.objects.filter(status=IncidentAlert.Status.ACTIVE).count(),
-        )
-
-    active_alerts = list(IncidentAlert.objects.filter(status=IncidentAlert.Status.ACTIVE)[:5])
-    resolved_alerts = list(IncidentAlert.objects.filter(status=IncidentAlert.Status.RESOLVED)[:3])
+    # Earlier versions inserted these two exact examples on first read. Preserve the rows
+    # for audit but do not count them as real incidents.
+    incidents = IncidentAlert.objects.exclude(
+        Q(title="Database Connection Pool Normalization",
+          details="PgBouncer active pool returned to steady state at 18/100 connections.") |
+        Q(title="Occasional External AI Model Latency Spike",
+          details="Provider mistralai/mistral-7b-instruct response latency reached 480ms (circuit breaker intact).")
+    )
+    active_alerts = list(incidents.filter(status=IncidentAlert.Status.ACTIVE)[:5])
+    resolved_alerts = list(incidents.filter(status=IncidentAlert.Status.RESOLVED)[:3])
+    now = timezone.now()
+    sample = process_sample(now)
+    db_ready, redis_ready = _database_ok(), _redis_ok()
+    review = active_alerts or sample["error_rate_percentage"] or not db_ready or not redis_ready
 
     def serialize_alert(a: IncidentAlert) -> dict[str, Any]:
         return {
@@ -71,163 +66,36 @@ def get_observability_overview() -> dict[str, Any]:
         }
 
     return {
-        "status": "OPTIMAL",
-        "service_name": "endoora-production-platform",
-        "environment": "production",
-        "evaluated_at": timezone.now().isoformat(),
-        "apm_metrics": {
-            "uptime_percentage": latest_snapshot.uptime_percentage,
-            "p50_latency_ms": latest_snapshot.p50_latency_ms,
-            "p95_latency_ms": latest_snapshot.p95_latency_ms,
-            "p99_latency_ms": latest_snapshot.p99_latency_ms,
-            "requests_per_second": latest_snapshot.requests_per_second,
-            "error_rate_percentage": latest_snapshot.error_rate_percentage,
-            "sla_target_percentage": 99.50,
-            "status": "HEALTHY",
-        },
-        "database_pool": {
-            "cluster_nodes": 3,
-            "engine": "PostgreSQL 16 HA + PgBouncer",
-            "active_connections": latest_snapshot.db_pool_active,
-            "available_connections": latest_snapshot.db_pool_available,
-            "max_connections": 100,
-            "slow_queries_last_hour": 0,
-            "status": "OPTIMAL",
-        },
-        "redis_cache": {
-            "topology": "Redis Sentinel (Quorum 2/3)",
-            "hit_ratio_percentage": latest_snapshot.redis_hit_ratio,
-            "keys_count": 14280,
-            "memory_used_mb": 142.8,
-            "status": "OPTIMAL",
-        },
-        "worker_queues": {
-            "queue_name": "celery-high-priority",
-            "queue_depth": latest_snapshot.worker_queue_depth,
-            "active_workers": 6,
-            "active_tasks": latest_snapshot.worker_active_tasks,
-            "failed_tasks_24h": 1,
-            "status": "OPTIMAL",
-        },
+        "status": "REVIEW_REQUIRED" if review else "UNVERIFIED",
+        "service_name": "endoora-api",
+        "environment": settings.ENDOORA_ENV,
+        "evaluated_at": now.isoformat(),
+        "apm_metrics": sample,
+        "database_pool": {"status": "ok" if db_ready else "error"},
+        "redis_cache": {"status": "ok" if redis_ready else "error"},
+        "worker_queues": {"status": "unavailable"},
         "alerts_summary": {
-            "active_count": IncidentAlert.objects.filter(status=IncidentAlert.Status.ACTIVE).count(),
-            "acknowledged_count": IncidentAlert.objects.filter(status=IncidentAlert.Status.ACKNOWLEDGED).count(),
-            "resolved_count": IncidentAlert.objects.filter(status=IncidentAlert.Status.RESOLVED).count(),
+            "active_count": incidents.filter(status=IncidentAlert.Status.ACTIVE).count(),
+            "acknowledged_count": incidents.filter(status=IncidentAlert.Status.ACKNOWLEDGED).count(),
+            "resolved_count": incidents.filter(status=IncidentAlert.Status.RESOLVED).count(),
             "active_items": [serialize_alert(a) for a in active_alerts],
             "recent_resolved": [serialize_alert(a) for a in resolved_alerts],
         },
     }
 
 
-def seed_default_traces_if_empty() -> None:
-    if DistributedTraceRecord.objects.count() == 0:
-        # Trace 1: Learner Dashboard Aggregated API
-        t1 = uuid.uuid4().hex[:16]
-        s1 = uuid.uuid4().hex[:12]
-        s1_db = uuid.uuid4().hex[:12]
-        s1_cache = uuid.uuid4().hex[:12]
-        DistributedTraceRecord.objects.create(
-            trace_id=t1,
-            span_id=s1,
-            parent_span_id=None,
-            service_name="web-gateway",
-            operation_name="HTTP GET /api/dashboard/home/",
-            duration_ms=64.2,
-            status="OK",
-            http_method="GET",
-            http_status=200,
-            metadata={"user_role": "learner", "client_ip": "5.218.42.19"},
-        )
-        DistributedTraceRecord.objects.create(
-            trace_id=t1,
-            span_id=s1_cache,
-            parent_span_id=s1,
-            service_name="redis-cache",
-            operation_name="REDIS GET user:session:cache",
-            duration_ms=2.1,
-            status="OK",
-            metadata={"hit": True, "key_type": "string"},
-        )
-        DistributedTraceRecord.objects.create(
-            trace_id=t1,
-            span_id=s1_db,
-            parent_span_id=s1,
-            service_name="db-postgresql",
-            operation_name="SQL SELECT missions_dailymission WHERE learner_id",
-            duration_ms=14.5,
-            status="OK",
-            metadata={"rows_returned": 1, "table": "missions_dailymission"},
-        )
-
-        # Trace 2: AI Writing Mentor Evaluation
-        t2 = uuid.uuid4().hex[:16]
-        s2 = uuid.uuid4().hex[:12]
-        s2_auth = uuid.uuid4().hex[:12]
-        s2_ai = uuid.uuid4().hex[:12]
-        DistributedTraceRecord.objects.create(
-            trace_id=t2,
-            span_id=s2,
-            parent_span_id=None,
-            service_name="web-gateway",
-            operation_name="HTTP POST /api/writing-mentor/evaluate/",
-            duration_ms=385.0,
-            status="OK",
-            http_method="POST",
-            http_status=200,
-            metadata={"task_type": "ielts_task2", "words": 284},
-        )
-        DistributedTraceRecord.objects.create(
-            trace_id=t2,
-            span_id=s2_auth,
-            parent_span_id=s2,
-            service_name="django-auth",
-            operation_name="SessionAuthentication.authenticate",
-            duration_ms=3.4,
-            status="OK",
-        )
-        DistributedTraceRecord.objects.create(
-            trace_id=t2,
-            span_id=s2_ai,
-            parent_span_id=s2,
-            service_name="ai-gateway",
-            operation_name="ModelRouter.cascade google/gemma-2-9b-it:free",
-            duration_ms=320.0,
-            status="OK",
-            metadata={"prompt_id": "writing_eval_v1", "tokens": 1420},
-        )
-
-        # Trace 3: Taxonomy Skills Explorer
-        t3 = uuid.uuid4().hex[:16]
-        s3 = uuid.uuid4().hex[:12]
-        s3_db = uuid.uuid4().hex[:12]
-        DistributedTraceRecord.objects.create(
-            trace_id=t3,
-            span_id=s3,
-            parent_span_id=None,
-            service_name="web-gateway",
-            operation_name="HTTP GET /api/taxonomy/skills/",
-            duration_ms=28.4,
-            status="OK",
-            http_method="GET",
-            http_status=200,
-            metadata={"cache_control": "public, max-age=3600"},
-        )
-        DistributedTraceRecord.objects.create(
-            trace_id=t3,
-            span_id=s3_db,
-            parent_span_id=s3,
-            service_name="db-postgresql",
-            operation_name="SQL SELECT taxonomy_skillnode ORDER BY cefr_level",
-            duration_ms=8.1,
-            status="OK",
-            metadata={"rows_returned": 62},
-        )
-
-
 def get_recent_traces(limit: int = 20) -> list[dict[str, Any]]:
-    seed_default_traces_if_empty()
-
-    spans = list(DistributedTraceRecord.objects.all()[: limit * 3])
+    # Hide the complete legacy sample trees, including their child spans.
+    examples = DistributedTraceRecord.objects.filter(
+        Q(operation_name="HTTP GET /api/dashboard/home/", duration_ms=64.2,
+          metadata={"user_role": "learner", "client_ip": "5.218.42.19"}) |
+        Q(operation_name="HTTP POST /api/writing-mentor/evaluate/", duration_ms=385.0,
+          metadata={"task_type": "ielts_task2", "words": 284}) |
+        Q(operation_name="HTTP GET /api/taxonomy/skills/", duration_ms=28.4,
+          metadata={"cache_control": "public, max-age=3600"}),
+        service_name="web-gateway", parent_span_id=None,
+    ).order_by().values("trace_id")
+    spans = list(DistributedTraceRecord.objects.exclude(trace_id__in=examples)[:limit * 3])
 
     # Group spans by trace_id to construct hierarchical waterfall trees
     traces_map: dict[str, list[dict[str, Any]]] = {}
@@ -253,8 +121,6 @@ def get_recent_traces(limit: int = 20) -> list[dict[str, Any]]:
         # Find root span (parent_span_id is None)
         root = next((sp for sp in span_list if not sp["parent_span_id"]), span_list[0])
         total_duration = root["duration_ms"]
-        children = [sp for sp in span_list if sp["span_id"] != root["span_id"]]
-
         result_traces.append({
             "trace_id": tid,
             "root_service": root["service_name"],
@@ -273,72 +139,6 @@ def get_recent_traces(limit: int = 20) -> list[dict[str, Any]]:
 def get_structured_logs(limit: int = 50, level: str | None = None, search: str | None = None) -> list[dict[str, Any]]:
     logs = list(STRUCTURED_LOG_BUFFER)
 
-    if not logs:
-        # Generate synthetic realistic log stream for initial view
-        now = timezone.now()
-        logs = [
-            {
-                "timestamp": (now - timedelta(seconds=2)).isoformat(),
-                "level": "INFO",
-                "trace_id": uuid.uuid4().hex[:16],
-                "correlation_id": uuid.uuid4().hex[:16],
-                "method": "GET",
-                "path": "/api/dashboard/home/",
-                "status_code": 200,
-                "duration_ms": 58.4,
-                "client_ip": "5.218.42.19",
-                "user_id": "usr_learner_101",
-            },
-            {
-                "timestamp": (now - timedelta(seconds=7)).isoformat(),
-                "level": "INFO",
-                "trace_id": uuid.uuid4().hex[:16],
-                "correlation_id": uuid.uuid4().hex[:16],
-                "method": "POST",
-                "path": "/api/writing-mentor/evaluate/",
-                "status_code": 200,
-                "duration_ms": 385.0,
-                "client_ip": "185.120.40.12",
-                "user_id": "usr_learner_204",
-            },
-            {
-                "timestamp": (now - timedelta(seconds=14)).isoformat(),
-                "level": "WARNING",
-                "trace_id": uuid.uuid4().hex[:16],
-                "correlation_id": uuid.uuid4().hex[:16],
-                "method": "POST",
-                "path": "/api/auth/login/",
-                "status_code": 401,
-                "duration_ms": 42.1,
-                "client_ip": "91.99.12.8",
-                "user_id": None,
-            },
-            {
-                "timestamp": (now - timedelta(seconds=25)).isoformat(),
-                "level": "INFO",
-                "trace_id": uuid.uuid4().hex[:16],
-                "correlation_id": uuid.uuid4().hex[:16],
-                "method": "GET",
-                "path": "/api/taxonomy/skills/",
-                "status_code": 200,
-                "duration_ms": 24.6,
-                "client_ip": "5.218.42.19",
-                "user_id": "usr_learner_101",
-            },
-            {
-                "timestamp": (now - timedelta(seconds=38)).isoformat(),
-                "level": "INFO",
-                "trace_id": uuid.uuid4().hex[:16],
-                "correlation_id": uuid.uuid4().hex[:16],
-                "method": "GET",
-                "path": "/api/health/",
-                "status_code": 200,
-                "duration_ms": 1.2,
-                "client_ip": "127.0.0.1",
-                "user_id": None,
-            },
-        ]
-
     # Filter
     filtered = logs
     if level and level != "ALL":
@@ -355,12 +155,20 @@ def get_structured_logs(limit: int = 50, level: str | None = None, search: str |
     return filtered[:limit]
 
 
+@transaction.atomic
 def acknowledge_alert(alert_id: str, user: Any) -> dict[str, Any]:
     try:
-        alert = IncidentAlert.objects.get(id=alert_id)
+        alert = IncidentAlert.objects.select_for_update().get(id=alert_id)
     except (IncidentAlert.DoesNotExist, ValueError):
         return {"success": False, "error": "هشدار مورد نظر یافت نشد."}
 
+    if alert.status == IncidentAlert.Status.RESOLVED:
+        return {"success": False, "error": "این هشدار قبلاً برطرف شده است."}
+    if alert.status == IncidentAlert.Status.ACKNOWLEDGED:
+        return {
+            "success": True, "alert_id": str(alert.id), "status": alert.status,
+            "acknowledged_at": alert.acknowledged_at.isoformat() if alert.acknowledged_at else None,
+        }
     alert.status = IncidentAlert.Status.ACKNOWLEDGED
     alert.acknowledged_at = timezone.now()
     if user and getattr(user, "is_authenticated", False):
@@ -397,8 +205,8 @@ def simulate_latency_drill(duration_spike_ms: float = 480.0) -> dict[str, Any]:
         severity=IncidentAlert.Severity.MEDIUM,
         component=IncidentAlert.Component.API,
         status=IncidentAlert.Status.ACTIVE,
-        details=f"Drill simulated latency of {duration_spike_ms}ms triggered alert rule p95 > 250ms.",
-        threshold_breach=f"Duration: {duration_spike_ms}ms > 250ms SLA boundary",
+        details=f"Operator drill only. Simulated response time {duration_spike_ms} ms.",
+        threshold_breach="Simulation only",
     )
 
     return {

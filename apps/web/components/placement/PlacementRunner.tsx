@@ -4,7 +4,7 @@ import { useJourneyLocale } from "@/lib/journey-locale";
 import { Button } from "@endoora/ui";
 import Link from "next/link";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
-import { endooraApi, EndooraApiError } from "@/lib/endoora-api";
+import { assessmentPauseMessage, endooraApi, EndooraApiError } from "@/lib/endoora-api";
 import EndooraBackground from "@/components/design/EndooraBackground";
 import GlassCard from "@/components/design/GlassCard";
 import { AudioWaveformPlayer } from "./AudioWaveformPlayer";
@@ -18,7 +18,6 @@ import {
   selectNextAdaptiveItem,
   isItemCorrect,
   calculatePlacementSummary,
-  CEFR_DESCRIPTIONS,
   CefrLevel,
   SectionType,
   SECTION_ITEM_QUOTAS,
@@ -27,8 +26,6 @@ import {
 } from "@/lib/adaptive-engine";
 import { GUEST_PRACTICE_ITEMS } from "@/lib/placement-item-bank";
 import styles from "@/components/placement/placement.module.css";
-
-type Locale = "fa" | "en";
 
 type SessionAccount = {
   id: string;
@@ -221,6 +218,11 @@ function formatTimer(seconds: number): string {
   return `${m < 10 ? "0" : ""}${m}:${s < 10 ? "0" : ""}${s}`;
 }
 
+function firstGrammarItem(pool: AdaptiveItem[]) {
+  const grammar = pool.filter(item => item.section === "grammar");
+  return selectNextAdaptiveItem(grammar, new Set(), "A2") || grammar[0];
+}
+
 export function PlacementRunner() {
   const { locale } = useJourneyLocale();
   const [responseDraft, setResponseDraft] = useState<{ item: string; value: string } | null>(null);
@@ -238,6 +240,7 @@ export function PlacementRunner() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isExpired, setIsExpired] = useState(false);
+  const [waitingToResume, setWaitingToResume] = useState(false);
   const [isOffline, setIsOffline] = useState(false);
 
   // Section countdown timer based on section durations (Grammar 15m, Vocab 15m, Reading 12m, Listening 10m, Speaking 10m, Writing 10m)
@@ -268,21 +271,22 @@ export function PlacementRunner() {
   // Initialize or resume placement session
   useEffect(() => {
     let isMounted = true;
+    let retryTimer: number | undefined;
 
-    async function initSession() {
+    async function initSession(retried = false) {
       const params = new URLSearchParams(window.location.search);
       const immediate = params.get("start") === "1" || ["1","true"].includes(params.get("guest") || "");
       try {
         const account = await endooraApi<SessionAccount>("/auth/me/");
         if (!isMounted) return;
         accountResolved.current = true;
-        setAuthState({kind:"authenticated",account});
         const finalKey = "placement-final-" + account.id;
         const awaiting = sessionStorage.getItem(finalKey);
         if (awaiting) {
           const previous = await endooraApi<PlacementSessionData>("/placement/sessions/" + encodeURIComponent(awaiting) + "/");
           if (!isMounted) return;
           if (previous.status === "submitted") {
+            setAuthState({kind:"authenticated",account});
             setSession(previous);
             setIsSubmitted(true);
             sessionStorage.removeItem(finalKey);
@@ -296,6 +300,7 @@ export function PlacementRunner() {
         ]);
         if (!isMounted) return;
         if (!items.length) throw new Error("Placement bank unavailable");
+        setAuthState({kind:"authenticated",account});
         const pool = items;
         grades.current = data.answer_grades;
         setAllQuestionsPool(pool);
@@ -318,9 +323,7 @@ export function PlacementRunner() {
           const item = selectNextAdaptiveItem(pool.filter(q => q.section === data.current_section),used,evaluate(history,restored,grades.current).currentCefr);
           if(item) {history.push(item); used.add(item.id);}
         }
-        setAnswers(restored); setActiveQuestions(history); setAskedItemIds(used);
-        setAdaptiveState(evaluate(history,restored,grades.current)); setCurrentIndex(Math.max(0,history.length-1));
-        setHasStarted(immediate || history.length > 0);
+        let resumeIndex = Math.max(0, history.length - 1);
         const saved = sessionStorage.getItem("placement-pending-" + data.id);
         if (saved) {
           const draft = JSON.parse(saved) as NonNullable<typeof pending.current>;
@@ -328,13 +331,36 @@ export function PlacementRunner() {
           if (item && typeof draft.value === "string" && typeof draft.id === "string") {
             pending.current = draft;
             if (!used.has(item.id)) { history.push(item); used.add(item.id); }
-            setCurrentIndex(history.findIndex(q => q.id === item.id));
+            resumeIndex = history.findIndex(q => q.id === item.id);
             setRetryAnswer(true);
-            setHasStarted(true);
           }
         }
+        const shouldStart = immediate || history.length > 0;
+        if (!history.length) {
+          const first = firstGrammarItem(pool);
+          if (!first) throw new Error("Missing placement grammar items");
+          history.push(first);
+          used.add(first.id);
+        }
+        setAnswers(restored);
+        setActiveQuestions(history);
+        setAskedItemIds(used);
+        setAdaptiveState(evaluate(history, restored, grades.current));
+        setCurrentIndex(resumeIndex);
+        setHasStarted(shouldStart);
       } catch (e) {
         if (!isMounted) return;
+        // Only retry loading the active assessment. Never replay an answer or final submission.
+        if (!retried && e instanceof EndooraApiError && e.status === 429 &&
+            e.retryAfterSeconds !== null && e.retryAfterSeconds <= 60) {
+          setWaitingToResume(true);
+          retryTimer = window.setTimeout(() => {
+            if (isMounted) void initSession(true).finally(() => {
+              if (isMounted) setWaitingToResume(false);
+            });
+          }, (e.retryAfterSeconds + 1) * 1000);
+          return;
+        }
         if (e instanceof EndooraApiError && [401,403].includes(e.status) && !accountResolved.current) {
           setAuthState({kind:"anonymous"});
           try {
@@ -349,10 +375,18 @@ export function PlacementRunner() {
               setHasStarted(true); return;
             }
           } catch { /* A new guest session can start when browser storage is unavailable. */ }
+          const first = firstGrammarItem(DEFAULT_ITEMS_BANK);
+          if (first) {
+            setActiveQuestions([first]);
+            setAskedItemIds(new Set([first.id]));
+          }
           setHasStarted(immediate);
-        } else setError(document.documentElement.lang === "en"
-          ? "Your assessment could not be loaded. Reload the page to try again."
-          : "دریافت نشست انجام نشد. صفحه را دوباره بارگیری کنید.");
+        } else {
+          const language = document.documentElement.lang === "en" ? "en" : "fa";
+          setError(assessmentPauseMessage(e, language) ?? (language === "en"
+            ? "Your assessment could not be loaded. Reload the page to try again."
+            : "دریافت نشست انجام نشد. صفحه را دوباره بارگیری کنید."));
+        }
       }
     }
     void initSession();
@@ -369,6 +403,7 @@ export function PlacementRunner() {
 
     return () => {
       isMounted = false;
+      window.clearTimeout(retryTimer);
       window.removeEventListener("online", handleOnline);
       window.removeEventListener("offline", handleOffline);
     };
@@ -383,21 +418,6 @@ export function PlacementRunner() {
     const timer = window.setTimeout(() => setSectionTimeRemaining(value => Math.max(0,value-1)),1000);
     return () => window.clearTimeout(timer);
   }, [hasStarted,isSubmitted,isExpired,sectionTimeRemaining,currentSectionIndex]);
-
-  // Initialize initial adaptive question when test starts
-  useEffect(() => {
-    if (hasStarted && activeQuestions.length === 0 && allQuestionsPool.length > 0) {
-      const sectionItems = allQuestionsPool.filter((q) => q.section === "grammar");
-      const targetCefr: CefrLevel = "A2"; // Baseline starting point
-      const initialItem = selectNextAdaptiveItem(sectionItems, new Set(), targetCefr) || sectionItems[0];
-
-      if (initialItem) {
-        setActiveQuestions([initialItem]);
-        setAskedItemIds(new Set([initialItem.id]));
-        setCurrentIndex(0);
-      }
-    }
-  }, [hasStarted, activeQuestions.length, allQuestionsPool]);
 
   useEffect(() => {
     if (authState.kind !== "anonymous" || !hasStarted || !activeQuestions.length || isSubmitted) return;
@@ -616,6 +636,9 @@ export function PlacementRunner() {
   return (
     <EndooraBackground>
       <div className={styles.container} dir={locale === "fa" ? "rtl" : "ltr"}>
+        {waitingToResume && <p role="status">{locale === "fa"
+          ? "درخواست‌ها زیاد است. تا یک دقیقه دیگر باز کردن آزمون را دوباره امتحان می‌کنیم. صفحه را باز نگه دارید."
+          : "The server is busy. We’ll retry opening your assessment in about a minute or less. Keep this page open."}</p>}
         {error && <p role="alert">{error}</p>}
         {retryAnswer && <Button disabled={saving} onClick={() => {
           const draft = pending.current;
@@ -637,7 +660,7 @@ export function PlacementRunner() {
         )}
 
         {/* Pre-Test Overview & Auth Gate */}
-        {!hasStarted && !isSubmitted && !isExpired && (
+        {!waitingToResume && !hasStarted && !isSubmitted && !isExpired && (
           <GlassCard>
             <div className={styles.hero}>
               <h1 className={styles.heroHeading}>

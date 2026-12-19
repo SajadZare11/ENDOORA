@@ -19,7 +19,7 @@ from courses.models import Course
 from ledger.models import LedgerEntryType, TeacherPayableLedgerEntry
 from moderation.models import ModerationStatus, Report
 from questions.models import QuestionVersion
-from .permissions import IsAdministratorOrStaff
+from .permissions import IsOperationsAdmin
 from .serializers import (
     AuditEventAdminSerializer,
     FeatureFlagAdminSerializer,
@@ -86,7 +86,7 @@ def seed_standard_feature_flags() -> None:
 
 
 class AdminDashboardStatsView(APIView):
-    permission_classes = [IsAdministratorOrStaff]
+    permission_classes = [IsOperationsAdmin]
 
     def get(self, request):
         seed_standard_feature_flags()
@@ -183,7 +183,7 @@ class AdminDashboardStatsView(APIView):
 
 
 class AdminFeatureFlagsListView(APIView):
-    permission_classes = [IsAdministratorOrStaff]
+    permission_classes = [IsOperationsAdmin]
 
     def get(self, request):
         seed_standard_feature_flags()
@@ -230,7 +230,7 @@ class AdminFeatureFlagsListView(APIView):
 
 
 class AdminFeatureFlagToggleView(APIView):
-    permission_classes = [IsAdministratorOrStaff]
+    permission_classes = [IsOperationsAdmin]
 
     def post(self, request, key):
         if key == MAINTENANCE_KEY:
@@ -286,7 +286,7 @@ class AdminFeatureFlagToggleView(APIView):
 
 
 class AdminAuditLogsListView(APIView):
-    permission_classes = [IsAdministratorOrStaff]
+    permission_classes = [IsOperationsAdmin]
 
     def get(self, request):
         qs = AuditEvent.objects.select_related("actor").all().order_by("-occurred_at")
@@ -323,7 +323,7 @@ class AdminAuditLogsListView(APIView):
 
 
 class AdminUsersListView(APIView):
-    permission_classes = [IsAdministratorOrStaff]
+    permission_classes = [IsOperationsAdmin]
 
     def get(self, request):
         qs = User.objects.all().order_by("-date_joined")
@@ -348,23 +348,24 @@ class AdminUsersListView(APIView):
         elif status_filter == "banned":
             qs = qs.filter(is_active=False)
 
-        total_users = User.objects.count()
-        active_users = User.objects.filter(is_active=True).count()
-        banned_users = User.objects.filter(is_active=False).count()
-        learners_count = User.objects.filter(role=User.Role.LEARNER).count()
-        teachers_count = User.objects.filter(role=User.Role.TEACHER).count()
-        admins_count = User.objects.filter(role=User.Role.ADMINISTRATOR).count()
-
-        from marketplace.models import UserWallet
-        total_wallet_balance = sum(
-            UserWallet.objects.values_list("balance_toman", flat=True),
-            Decimal("0"),
+        counts = User.objects.aggregate(
+            totalUsers=Count("pk"),
+            activeUsers=Count("pk", filter=Q(is_active=True)),
+            bannedUsers=Count("pk", filter=Q(is_active=False)),
+            learners=Count("pk", filter=Q(role=User.Role.LEARNER)),
+            teachers=Count("pk", filter=Q(role=User.Role.TEACHER)),
+            admins=Count("pk", filter=Q(role=User.Role.ADMINISTRATOR)),
         )
+        from marketplace.models import UserWallet
+        total_wallet_balance = UserWallet.objects.aggregate(total=Sum("balance_toman"))["total"] or 0
 
-        limit = min(int(request.query_params.get("limit", 100)), 500)
+        try:
+            limit = max(1, min(int(request.query_params.get("limit", 100)), 500))
+        except ValueError:
+            return Response({"error": "Invalid limit."}, status=400)
         users_list = []
-        for u in qs[:limit]:
-            wallet, _ = UserWallet.objects.get_or_create(user=u)
+        for u in qs.select_related("wallet")[:limit]:
+            wallet = getattr(u, "wallet", None)
             users_list.append({
                 "id": str(u.id),
                 "name": f"{u.first_name} {u.last_name}".strip() or u.email,
@@ -373,7 +374,7 @@ class AdminUsersListView(APIView):
                 "role": u.role,
                 "isActive": u.is_active,
                 "isStaff": u.is_staff,
-                "walletBalanceToman": int(wallet.balance_toman),
+                "walletBalanceToman": int(wallet.balance_toman) if wallet else 0,
                 "createdAt": u.date_joined.isoformat() if u.date_joined else "",
             })
 
@@ -381,19 +382,14 @@ class AdminUsersListView(APIView):
             "success": True,
             "users": users_list,
             "stats": {
-                "totalUsers": total_users,
-                "activeUsers": active_users,
-                "bannedUsers": banned_users,
-                "learners": learners_count,
-                "teachers": teachers_count,
-                "admins": admins_count,
+                **counts,
                 "totalWalletBalanceToman": int(total_wallet_balance),
             },
         }, status=status.HTTP_200_OK)
 
 
 class AdminUserActionView(APIView):
-    permission_classes = [IsAdministratorOrStaff]
+    permission_classes = [IsOperationsAdmin]
 
     def post(self, request, user_id=None):
         target_id = user_id or request.data.get("userId") or request.data.get("user_id")

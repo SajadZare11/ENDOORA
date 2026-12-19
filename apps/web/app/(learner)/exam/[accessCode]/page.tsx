@@ -3,6 +3,7 @@
 import React, { useEffect, useState, use } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { assessmentPauseMessage } from "@/lib/endoora-api";
 import styles from "@/components/exam/exam.module.css";
 import { Button } from "@endoora/ui";
 import { getExamByAccessCode, startExamSubmission, type StudentExamView } from "@/lib/online-exams";
@@ -15,6 +16,7 @@ export default function ExamLobbyPage({ params }: { params: Promise<{ accessCode
   const [exam, setExam] = useState<StudentExamView | null>(null);
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [pause, setPause] = useState<string | null>(null);
   const [starting, setStarting] = useState(false);
 
   useEffect(() => {
@@ -35,6 +37,7 @@ export default function ExamLobbyPage({ params }: { params: Promise<{ accessCode
   const handleStartExam = async () => {
     if (!exam) return;
     try {
+      setPause(null);
       setStarting(true);
       if (!exam.active_submission_id) await startExamSubmission(exam.id, accessCode);
 
@@ -50,7 +53,9 @@ export default function ExamLobbyPage({ params }: { params: Promise<{ accessCode
       // Navigate to exam runner
       router.push(`/exam/${accessCode}/take`);
     } catch (err: unknown) {
-      setErrorMsg(err instanceof Error ? err.message : "خطا در شروع آزمون. مجدداً تلاش کنید.");
+      const message = assessmentPauseMessage(err, "fa");
+      if (message) setPause(message);
+      else setErrorMsg(err instanceof Error ? err.message : "خطا در شروع آزمون. مجدداً تلاش کنید.");
       setStarting(false);
     }
   };
@@ -153,6 +158,7 @@ export default function ExamLobbyPage({ params }: { params: Promise<{ accessCode
             مشاهده آخرین کارنامه و بازخورد
           </Link></p>
         )}
+        {pause && <p role="alert">{pause} <Link href="/maintenance" prefetch={false}>وضعیت تعمیرات</Link></p>}
         {exam.status !== "published" && !exam.active_submission_id ? <p>این آزمون بسته شده است.</p> :
           !exam.active_submission_id && exam.attempts_remaining === 0 ? <p>دفعات مجاز شرکت در آزمون تمام شده است.</p> : (
         <Button

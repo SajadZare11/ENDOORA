@@ -71,6 +71,24 @@ class PlacementSessionEngineTests(APITestCase):
         self.assertEqual(data["answers_count"], 0)
         self.assertEqual(len(data["answers"]), 0)
 
+    def test_pause_prevents_new_and_expired_replacements_but_preserves_resume(self):
+        from core.maintenance import set_maintenance
+
+        url = "/api/placement/sessions/"
+        self.client.force_authenticate(user=self.user_a)
+        set_maintenance(True, reason="Release")
+        self.assertEqual(self.client.post(url).status_code, 503)
+        self.assertFalse(PlacementSession.objects.exists())
+        set_maintenance(False, reason="Reopened")
+        first = self.client.post(url).json()
+        set_maintenance(True, reason="Release")
+        self.assertEqual(self.client.post(url).json()["id"], first["id"])
+        PlacementSession.objects.filter(pk=first["id"]).update(expires_at=timezone.now()-timedelta(seconds=1))
+        blocked = self.client.post(url)
+        self.assertEqual(blocked.status_code, 503)
+        self.assertEqual(blocked["Retry-After"], "60")
+        self.assertEqual(PlacementSession.objects.count(), 1)
+
     def test_resume_existing_active_session(self):
         self.client.force_authenticate(user=self.user_a)
         res1 = self.client.post("/api/placement/sessions/")

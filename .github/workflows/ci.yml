@@ -25,6 +25,16 @@ jobs:
         env:
           ONNXRUNTIME_NODE_INSTALL_CUDA: skip
       - run: npm run ${{ matrix.command }}
+      - name: Exercise preview pricing, video progression and six vocabulary starter levels
+        if: matrix.command == 'check:public'
+        run: |
+          node --experimental-strip-types scripts/check-culture-catalog.mjs
+          node --experimental-strip-types scripts/test-audio-manifests.mjs
+          node --experimental-strip-types scripts/check-marketing-growth.mjs
+          node --experimental-strip-types scripts/test-aef-progression.mjs
+          node --experimental-strip-types scripts/test-real-life-progression.mjs
+          node --experimental-strip-types scripts/test-cefr-leitner-engine.mjs
+          node --experimental-strip-types scripts/check-reviewed-content.mjs
       - name: Keep IELTS pages, components and data free of lint warnings
         if: matrix.command == 'lint'
         working-directory: apps/web
@@ -98,6 +108,8 @@ jobs:
         with:
           python-version-file: apps/api/.python-version
       - run: python -m unittest scripts.test_scan_secrets
+      - name: Verify offline candidate packaging
+        run: python -m unittest scripts.test_candidate_package scripts.test_rollback_assets scripts.test_release_images
       - run: python scripts/scan_secrets.py
 
   release-smoke:
@@ -112,11 +124,15 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
+      - name: Check vocabulary delivery in the release image
+        run: docker run --rm --network none -i --entrypoint node endoora-release-smoke-web --input-type=module - < scripts/check-cefr-bundle.mjs
       - name: Check approved book links against the release image
         run: node scripts/check-book-publication.mjs --image endoora-release-smoke-web
       - uses: actions/setup-python@v7
         with:
           python-version-file: apps/api/.python-version
+      - name: Verify pinned application images and web readiness settings
+        run: python -m unittest scripts.test_release_compose scripts.test_launch_traffic scripts.test_launch_site scripts.test_private_preview
       - name: Verify forms after a private restart
         run: |
           python -m pip install playwright==1.65.1
@@ -124,8 +140,22 @@ jobs:
           python scripts/check-custom-form-restart.py --api-image endoora-release-smoke-api --web-image endoora-release-smoke-web
       - name: Verify maintenance controls and restart recovery
         run: python -u scripts/check-maintenance.py --api-image endoora-release-smoke-api --web-image endoora-release-smoke-web
-      - name: Verify support ownership and private notes
+      - name: Verify deployed account actions, role boundaries and public metadata
+        run: python -u scripts/check-candidate-roles.py --api-image endoora-release-smoke-api --web-image endoora-release-smoke-web
+      - name: Verify pilot admission, listening playback and restart recovery
+        run: python -u scripts/check-pilot.py --api-image endoora-release-smoke-api --web-image endoora-release-smoke-web
+      - name: Restore encrypted pilot records on an isolated second PostgreSQL server
+        run: python -u scripts/check-pilot-recovery.py --api-image endoora-release-smoke-api
+      - name: Rehearse invited exam saves, restart and concurrent submissions
+        run: python -u scripts/check-pilot-workload.py --api-image endoora-release-smoke-api --web-image endoora-release-smoke-web
+      - name: Check paired lesson saves and recovery for 16 simultaneous learner sessions
+        run: python -u scripts/check_learner_cohort.py --api-image endoora-release-smoke-api --web-image endoora-release-smoke-web
+      - name: Check local monitoring, operator acknowledgement and unsigned launch refusal
+        run: python -u scripts/check-monitoring.py --api-image endoora-release-smoke-api --web-image endoora-release-smoke-web
+      - name: Verify support ownership, private notes, account export and scheduled closure
         run: python -u scripts/check-support-queue.py --api-image endoora-release-smoke-api --web-image endoora-release-smoke-web
+      - name: Verify community blocking and independent appeals on a private stack
+        run: python -u scripts/check-community-review.py --api-image endoora-release-smoke-api --web-image endoora-release-smoke-web
       - name: Verify bilingual placement and classroom feedback
         run: python scripts/check-learning-journeys.py --api-image endoora-release-smoke-api --web-image endoora-release-smoke-web
       - name: Verify timed exams, grading and shared-device privacy

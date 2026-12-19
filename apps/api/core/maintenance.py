@@ -28,7 +28,7 @@ def set_maintenance(enabled, *, reason, request=None):
         defaults={
             "owner": "Operations",
             "environments": ["production", "staging"],
-            "rationale": "Temporarily pause new registrations, bookings, payments and full mock starts.",
+            "rationale": "Temporarily pause new registrations, bookings, payments and assessments.",
             "kill_switch_behavior": FeatureFlag.KillSwitchBehavior.RETRY_LATER,
         },
     )
@@ -50,6 +50,15 @@ def set_maintenance(enabled, *, reason, request=None):
             request_path=request.path if request else "set_maintenance_mode",
         )
     return flag.enabled
+
+
+class AssessmentPaused(Exception):
+    """An existing attempt can continue, but a new attempt cannot start."""
+
+
+def require_assessment_start():
+    if maintenance_state():
+        raise AssessmentPaused
 
 
 def paused_response():

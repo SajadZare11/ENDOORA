@@ -1,5 +1,7 @@
 from __future__ import annotations
 import json
+import socket
+from unittest.mock import patch
 from django.test import TestCase, RequestFactory
 from django.urls import reverse
 from rest_framework.test import APIClient
@@ -163,6 +165,23 @@ class PenTestRunnerTests(TestCase):
         self.learner = User.objects.create_user(email="learner_pt@example.com", password="password", role="learner")
         self.admin = User.objects.create_user(email="admin_pt@example.com", password="password", role="administrator", is_staff=True)
         self.runner = PenTestRunner()
+        # A local test double for the validator only. No system resolver lookup,
+        # container host mapping or network connection is involved in this test.
+        resolver = patch("security.validators.socket", spec=socket)
+        self.dns = resolver.start()
+        self.addCleanup(resolver.stop)
+        self.dns.gaierror = socket.gaierror
+        self.dns.gethostbyname.side_effect = {
+            "127.0.0.1": "127.0.0.1",
+            "169.254.169.254": "169.254.169.254",
+            "example.com": "93.184.216.34",
+        }.__getitem__
+
+    def test_unavailable_dns_does_not_pass_url_validation(self):
+        from security.validators import validate_external_url
+        self.dns.gethostbyname.side_effect = socket.gaierror("offline")
+        self.assertFalse(validate_external_url("https://example.com"))
+        self.assertEqual(self.runner._probe_a10_ssrf_protection()["status"], "FAIL")
 
     def test_pen_test_runner_all_probes_pass(self):
         report = self.runner.run_full_scan()

@@ -53,13 +53,13 @@ if (!faHomeRoute.includes('<PublicShell locale="fa"') || !enHomeRoute.includes('
   throw new Error("Persian and English homepages must use the localized public shell.");
 }
 
-const home = read("apps/web/components/marketing/HomePage.tsx");
+const home = read("apps/web/components/marketing/HomePage.tsx").replace(/\{\/\*[\s\S]*?\*\/\}/g, "");
 for (const requiredText of [
-  'localizedPath(locale, "/placement")',
+  'primaryCtaHref: "/placement"',
+  'localizedPath(locale, DEFAULT_HERO_COPY[locale].primaryCtaHref)',
   '<section id="how"',
-  '<section id="features"',
-  '<section id="faq"',
-  "PublicFaq",
+  '<section id="waitlist"',
+  '<WaitlistForm locale={locale}',
   "application/ld+json",
   "Mistake Genome",
   "Daily Mission",
@@ -74,6 +74,13 @@ if (home.includes("styles.kicker") || home.includes("A new door to your English<
   throw new Error("The homepage hero must not contain a decorative kicker or tagline above the H1.");
 }
 
+const help = read("apps/web/components/marketing/GenericPublicPage.tsx");
+if (!help.includes('pageKey === "help"') || !help.includes("<PublicFaq locale={locale}")) {
+  throw new Error("The localized help route must mount the accessible FAQ.");
+}
+for (const feature of ["learner-twin", "mistake-genome", "daily-mission"]) {
+  if (!featureKeys.includes(feature)) throw new Error(`Missing public feature route: ${feature}`);
+}
 const faq = read("apps/web/components/marketing/PublicFaq.tsx");
 const questionCount = (faq.match(/question:/g) ?? []).length;
 if (questionCount !== 10 || !faq.includes("<details") || !faq.includes("<summary")) {
@@ -88,7 +95,9 @@ const publicShell = read("apps/web/components/marketing/PublicShell.tsx");
 if (!publicShell.includes("<AnalyticsConsent locale={locale}")) {
   throw new Error("Analytics consent must be mounted in the shared public shell for every public entry route.");
 }
-if (!publicShell.includes("<AccountEntryLink") || publicShell.includes('href={accountPath(locale, "/auth/login")}')) {
+const header = read("apps/web/components/marketing/PublicHeader.tsx");
+if (!publicShell.includes("<PublicHeader") || !header.includes("<AccountActions") ||
+    header.includes('href={accountPath(locale, "/auth/login")}')) {
   throw new Error("The public shell must use the session-aware account entry instead of a static login link.");
 }
 const accountEntry = read("apps/web/components/marketing/AccountEntryLink.tsx");

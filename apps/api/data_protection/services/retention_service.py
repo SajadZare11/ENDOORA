@@ -1,10 +1,11 @@
 from __future__ import annotations
 import time
 from datetime import timedelta
+from django.db import transaction
 from django.utils import timezone
 from data_protection.models import DataPurgeLog
 from data_protection.services.erasure_service import execute_account_erasure
-from accounts.models import AccountDeletionRequest, OneTimeCode
+from accounts.models import AccountDeletionRequest, OneTimeCode, User
 from voice_lab.models import VoiceRecording
 from voice_lab.services import VoicePipelineService
 from profiles.models import DataExportRequest
@@ -12,18 +13,22 @@ from profiles.models import DataExportRequest
 def run_retention_purge(dry_run: bool = False, operator=None, trigger: str = "automated_cron") -> dict:
     start_time = time.time()
     
-    # 1. Deletions
-    pending_deletions = AccountDeletionRequest.objects.filter(
-        status=AccountDeletionRequest.Status.PENDING,
-        scheduled_for__lte=timezone.now()
-    ).select_related('user')
-    accounts_to_erase = list(pending_deletions)
-    accounts_erased_count = len(accounts_to_erase)
-    
+    cutoff = timezone.now()
+    due = AccountDeletionRequest.objects.filter(
+        status=AccountDeletionRequest.Status.PENDING, scheduled_for__lte=cutoff,
+    )
+    candidates = due.order_by().values_list("user_id", flat=True).distinct()
+    accounts_erased_count = candidates.count() if dry_run else 0
     if not dry_run:
-        for item in accounts_to_erase:
-            execute_account_erasure(item.user, reason="Scheduled deletion grace period elapsed", operator=operator)
-            
+        for user_id in candidates.iterator():
+            with transaction.atomic():
+                user = User.objects.select_for_update().filter(pk=user_id).first()
+                # The customer may have cancelled while the worker waited for this lock.
+                if user is None or not due.select_for_update().filter(user_id=user_id).exists():
+                    continue
+                execute_account_erasure(user, reason="Scheduled deletion grace period elapsed", operator=operator)
+                accounts_erased_count += 1
+
     # 2. Expired Audio Recordings
     if dry_run:
         audio_purged_count = VoiceRecording.objects.filter(is_deleted=False, expires_at__lte=timezone.now()).count()
@@ -32,7 +37,6 @@ def run_retention_purge(dry_run: bool = False, operator=None, trigger: str = "au
 
     # 3. Stale OTP Codes
     # created > 30 days ago or consumed > 7 days ago
-    # OneTimeCode has 'created_at' and 'consumed_at'? Let's assume these fields exist.
     stale_otps = OneTimeCode.objects.filter(
         created_at__lt=timezone.now() - timedelta(days=30)
     ) | OneTimeCode.objects.filter(

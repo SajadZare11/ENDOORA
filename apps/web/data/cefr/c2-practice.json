@@ -1,0 +1,222 @@
+[
+  {
+    "id": "c2-001-abate",
+    "level": "C2",
+    "word": "abate",
+    "displayTerm": "to abate (v)",
+    "partOfSpeech": "verb",
+    "partOfSpeechLabelFa": "فعل (Verb)",
+    "phonetic": "/əˈbeɪt/",
+    "meaningFa": "فروکش کردن",
+    "englishDefinition": "To become less intense or severe.",
+    "inductiveClues": {
+      "contextClueEn": "We waited for the storm to [ ___ ] before setting sail.",
+      "situationHintFa": "ملوان‌ها منتظر کم شدن شدت توفان هستند.",
+      "synonyms": [],
+      "antonyms": []
+    },
+    "practicalExample": {
+      "sentenceEn": "The noise began to abate after midnight.",
+      "translationFa": "پس از نیمه‌شب سروصدا کم‌کم فروکش کرد."
+    },
+    "lessonIndex": 1
+  },
+  {
+    "id": "c2-002-abdicate",
+    "level": "C2",
+    "word": "abdicate",
+    "displayTerm": "to abdicate (v)",
+    "partOfSpeech": "verb",
+    "partOfSpeechLabelFa": "فعل (Verb)",
+    "phonetic": "/ˈæbdɪkeɪt/",
+    "meaningFa": "از سلطنت کناره گرفتن",
+    "englishDefinition": "To formally give up the throne.",
+    "inductiveClues": {
+      "contextClueEn": "The queen decided to [ ___ ] in favour of her son.",
+      "situationHintFa": "ملکه می‌خواهد تاج و تخت را به پسرش واگذار کند.",
+      "synonyms": [],
+      "antonyms": []
+    },
+    "practicalExample": {
+      "sentenceEn": "The king refused to abdicate despite mounting pressure.",
+      "translationFa": "پادشاه با وجود فشار فزاینده از کناره‌گیری از سلطنت خودداری کرد."
+    },
+    "lessonIndex": 1
+  },
+  {
+    "id": "c2-003-aberration",
+    "level": "C2",
+    "word": "aberration",
+    "displayTerm": "aberration (n)",
+    "partOfSpeech": "noun",
+    "partOfSpeechLabelFa": "اسم (Noun)",
+    "phonetic": "/ˌæbəˈreɪʃən/",
+    "meaningFa": "انحراف از روال معمول، مورد استثنایی",
+    "englishDefinition": "An unusual departure from an established pattern.",
+    "inductiveClues": {
+      "contextClueEn": "The sudden drop in sales proved to be an [ ___ ] in an otherwise steady year.",
+      "situationHintFa": "افت فروش فقط یک بار رخ داده و با روند عادی تفاوت دارد.",
+      "synonyms": [],
+      "antonyms": []
+    },
+    "practicalExample": {
+      "sentenceEn": "The team treated the odd reading as an aberration.",
+      "translationFa": "گروه آن عدد غیرعادی را موردی استثنایی تلقی کرد."
+    },
+    "lessonIndex": 1
+  },
+  {
+    "id": "c2-004-abet",
+    "level": "C2",
+    "word": "abet",
+    "displayTerm": "to abet (v)",
+    "partOfSpeech": "verb",
+    "partOfSpeechLabelFa": "فعل (Verb)",
+    "phonetic": "/əˈbet/",
+    "meaningFa": "در کار خلاف به کسی یاری رساندن",
+    "englishDefinition": "To help or encourage someone to do something wrong.",
+    "inductiveClues": {
+      "contextClueEn": "The clerk refused to aid and [ ___ ] the fraud.",
+      "situationHintFa": "واژه‌ای که در کنار aid برای همدستی در تخلف می‌آید.",
+      "synonyms": [],
+      "antonyms": []
+    },
+    "practicalExample": {
+      "sentenceEn": "Silence can abet wrongdoing.",
+      "translationFa": "سکوت می‌تواند به تداوم تخلف کمک کند."
+    },
+    "lessonIndex": 1
+  },
+  {
+    "id": "c2-005-abeyance",
+    "level": "C2",
+    "word": "abeyance",
+    "displayTerm": "abeyance (n)",
+    "partOfSpeech": "noun",
+    "partOfSpeechLabelFa": "اسم (Noun)",
+    "phonetic": "/əˈbeɪəns/",
+    "meaningFa": "تعلیق موقت",
+    "englishDefinition": "A state in which action is temporarily suspended.",
+    "inductiveClues": {
+      "contextClueEn": "The plans were held in [ ___ ] pending a funding decision.",
+      "situationHintFa": "برنامه تا زمان اعلام بودجه موقتاً متوقف مانده است.",
+      "synonyms": [],
+      "antonyms": []
+    },
+    "practicalExample": {
+      "sentenceEn": "The appeal remains in abeyance until June.",
+      "translationFa": "رسیدگی به درخواست تجدیدنظر تا ژوئن در حالت تعلیق می‌ماند."
+    },
+    "lessonIndex": 1
+  },
+  {
+    "id": "c2-006-abhor",
+    "level": "C2",
+    "word": "abhor",
+    "displayTerm": "to abhor (v)",
+    "partOfSpeech": "verb",
+    "partOfSpeechLabelFa": "فعل (Verb)",
+    "phonetic": "/əbˈhɔː/",
+    "meaningFa": "به‌شدت بیزار بودن از",
+    "englishDefinition": "To feel deep disgust at something.",
+    "inductiveClues": {
+      "contextClueEn": "Many readers [ ___ ] cruelty in any form.",
+      "situationHintFa": "حسی بسیار شدیدتر از دوست نداشتن را بیان کن.",
+      "synonyms": [],
+      "antonyms": []
+    },
+    "practicalExample": {
+      "sentenceEn": "I abhor the deliberate distortion of facts.",
+      "translationFa": "از تحریف عمدی واقعیت‌ها به‌شدت بیزارم."
+    },
+    "lessonIndex": 1
+  },
+  {
+    "id": "c2-007-abiding",
+    "level": "C2",
+    "word": "abiding",
+    "displayTerm": "abiding (adj)",
+    "partOfSpeech": "adjective",
+    "partOfSpeechLabelFa": "صفت (Adjective)",
+    "phonetic": "/əˈbaɪdɪŋ/",
+    "meaningFa": "ماندگار، پایدار",
+    "englishDefinition": "Lasting for a very long time.",
+    "inductiveClues": {
+      "contextClueEn": "Her travels left her with an [ ___ ] love of the sea.",
+      "situationHintFa": "علاقه‌ای را توصیف کن که سال‌ها از بین نمی‌رود.",
+      "synonyms": [],
+      "antonyms": []
+    },
+    "practicalExample": {
+      "sentenceEn": "He has an abiding interest in local history.",
+      "translationFa": "او علاقه‌ای دیرینه و پایدار به تاریخ محلی دارد."
+    },
+    "lessonIndex": 1
+  },
+  {
+    "id": "c2-008-abject",
+    "level": "C2",
+    "word": "abject",
+    "displayTerm": "abject (adj)",
+    "partOfSpeech": "adjective",
+    "partOfSpeechLabelFa": "صفت (Adjective)",
+    "phonetic": "/ˈæbdʒekt/",
+    "meaningFa": "مطلق، فلاکت‌بار",
+    "englishDefinition": "Extremely bad, often to the point of humiliation.",
+    "inductiveClues": {
+      "contextClueEn": "The expedition ended in [ ___ ] failure.",
+      "situationHintFa": "شکستی را توصیف کن که تمام‌عیار و خفت‌بار است.",
+      "synonyms": [],
+      "antonyms": []
+    },
+    "practicalExample": {
+      "sentenceEn": "The novel depicts a family living in abject poverty.",
+      "translationFa": "رمان خانواده‌ای را به تصویر می‌کشد که در فقر مطلق زندگی می‌کند."
+    },
+    "lessonIndex": 1
+  },
+  {
+    "id": "c2-009-abjure",
+    "level": "C2",
+    "word": "abjure",
+    "displayTerm": "to abjure (v)",
+    "partOfSpeech": "verb",
+    "partOfSpeechLabelFa": "فعل (Verb)",
+    "phonetic": "/əbˈdʒʊə/",
+    "meaningFa": "رسماً از عقیده‌ای دست کشیدن",
+    "englishDefinition": "To formally declare that one rejects a belief or practice.",
+    "inductiveClues": {
+      "contextClueEn": "The dissenter was ordered to [ ___ ] his beliefs in public.",
+      "situationHintFa": "از کسی خواسته‌اند در برابر جمع از باورهای خود اعلام برائت کند.",
+      "synonyms": [],
+      "antonyms": []
+    },
+    "practicalExample": {
+      "sentenceEn": "She refused to abjure her principles.",
+      "translationFa": "او حاضر نشد رسماً از اصول خود دست بکشد."
+    },
+    "lessonIndex": 1
+  },
+  {
+    "id": "c2-010-abrogate",
+    "level": "C2",
+    "word": "abrogate",
+    "displayTerm": "to abrogate (v)",
+    "partOfSpeech": "verb",
+    "partOfSpeechLabelFa": "فعل (Verb)",
+    "phonetic": "/ˈæbrəɡeɪt/",
+    "meaningFa": "رسماً لغو کردن",
+    "englishDefinition": "To officially cancel an agreement or obligation.",
+    "inductiveClues": {
+      "contextClueEn": "Neither side wished to [ ___ ] the treaty.",
+      "situationHintFa": "دو طرف نمی‌خواهند به پیمان خود رسماً پایان دهند.",
+      "synonyms": [],
+      "antonyms": []
+    },
+    "practicalExample": {
+      "sentenceEn": "The delegates voted to abrogate the agreement.",
+      "translationFa": "نمایندگان به لغو رسمی توافق‌نامه رأی دادند."
+    },
+    "lessonIndex": 1
+  }
+]

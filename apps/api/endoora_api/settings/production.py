@@ -41,7 +41,8 @@ ENDOORA_WALLET_TOPUPS_OPEN = env_bool("ENDOORA_WALLET_TOPUPS_OPEN", default=Fals
 MIDDLEWARE = list(MIDDLEWARE)
 MIDDLEWARE.insert(MIDDLEWARE.index("django.middleware.security.SecurityMiddleware") + 1, "whitenoise.middleware.WhiteNoiseMiddleware")
 
-# Enable registration with approved legal versions published in public-site.ts.
+# Policy approval alone must never open signups.
+ENDOORA_REGISTRATION_MODE = os.getenv("ENDOORA_REGISTRATION_MODE", "closed").strip().lower()
 ENDOORA_REQUIRE_APPROVED_POLICIES = True
 ENDOORA_APPROVED_POLICY_VERSIONS = os.getenv("ENDOORA_APPROVED_POLICY_VERSIONS", "")
 

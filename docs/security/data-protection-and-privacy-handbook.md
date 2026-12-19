@@ -1,3 +1,5 @@
+> **Historical design notes.** Use the [current release inventory and verification procedure](../operations/PRIVACY_RELEASE.md) for implemented behavior and outstanding approvals. Earlier compliance, retention and automation statements below are unverified.
+
 # Data Protection, GDPR/Persian Privacy Compliance & Automated Data Purging Handbook (SEC-002)
 
 ## Executive Summary

@@ -77,7 +77,7 @@ def submit_and_wait(page, button, suffix, *, read_json=True):
     return response.json() if read_json else None
 
 
-def register(page, origin, locale, password, role="learner"):
+def register(page, origin, locale, password, role="learner", *, invitation=None):
     email = f"{role}-{locale}@example.invalid"
     page.goto(origin + ("/en" if locale == "en" else "/"))
     url = "/auth/register" + ("?locale=en" if locale == "en" else "")
@@ -86,6 +86,8 @@ def register(page, origin, locale, password, role="learner"):
     expect(page.locator("html")).to_have_attribute("dir", "ltr" if locale == "en" else "rtl")
     form = page.locator("form").filter(has=page.locator("#register-email"))
     form.locator(f'input[name="role"][value="{role}"]').check()
+    if invitation is not None:
+        form.locator("#register-invitation").fill(invitation)
     form.locator("#register-email").fill(email)
     form.locator("#register-password").fill(password)
     for check in form.locator('input[type="checkbox"]').all():

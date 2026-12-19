@@ -4,7 +4,7 @@
  * Features All 126 Real Lessons Across 8 Levels (A1 to C1-C2) Matching All Local MP4 Files
  */
 
-import { SkillType, ChoiceQuestion, SpeakingQuestion, WritingQuestion, TranscriptLine } from "./video-learning";
+import type { ChoiceQuestion, SpeakingQuestion, WritingQuestion, TranscriptLine } from "./video-learning.ts";
 
 export type RealLifeLevelTier = "a1" | "a2" | "a2_plus" | "b1" | "b1_plus" | "b2" | "b2_plus" | "c1_c2";
 
@@ -50,7 +50,14 @@ export interface RealLifeVideoLesson {
     speaking: SpeakingQuestion;
     reading: ChoiceQuestion;
     writing: WritingQuestion;
-    dictation?: any;
+    dictation?: {
+      skill: "dictation";
+      promptFa: string;
+      promptEn: string;
+      targetText: string;
+      hintFa: string;
+      explanationFa: string;
+    };
   };
 }
 
