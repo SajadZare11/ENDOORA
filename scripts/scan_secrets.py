@@ -46,6 +46,10 @@ def is_obvious_placeholder(value: str) -> bool:
     normalized = value.strip().lower()
     if not normalized:
         return True
+    if normalized.startswith("${"):
+        return True
+    if normalized.lstrip("(").startswith(("process.env.", "os.getenv(", "os.environ")):
+        return True
     return any(marker in normalized for marker in PLACEHOLDER_MARKERS)
 
 

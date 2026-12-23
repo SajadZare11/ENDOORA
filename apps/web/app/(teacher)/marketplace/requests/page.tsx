@@ -71,7 +71,6 @@ export default function MarketplaceRequestsPage() {
 
   useEffect(() => {
     if (!selectedRequest) {
-      setOfferCommissionPreview(null);
       return;
     }
     let cancelled = false;
@@ -164,11 +163,13 @@ export default function MarketplaceRequestsPage() {
     setOnlineFormat(req.online_format || "video");
     setIntroNote("");
     setOfferError(null);
+    setOfferCommissionPreview(null);
   };
 
   const handleCloseOfferModal = () => {
     setSelectedRequest(null);
     setOfferError(null);
+    setOfferCommissionPreview(null);
   };
 
   const handleSubmitOffer = async (e: React.FormEvent) => {

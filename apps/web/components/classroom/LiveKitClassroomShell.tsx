@@ -79,61 +79,84 @@ function RoomConnection({
   const [disconnectedNotice, setDisconnectedNotice] = useState<string>('');
   const [activeSupervisorMode, setActiveSupervisorMode] = useState<'silent' | 'takeover' | null>(supervisorMode);
 
+  const requestCredentials = useCallback(
+    async (modeOverride: 'silent' | 'takeover' | null, pin?: string, signal?: AbortSignal) => {
+      if (modeOverride) {
+        const res = await endooraApi<{ success: boolean; data: RoomCredentials }>(
+          `/admin/live-dispatcher/rooms/${encodeURIComponent(sessionId)}/supervisor-token/`,
+          {
+            method: 'POST',
+            json: {
+              mode: modeOverride,
+              ...(pin ? { pin } : {}),
+              reason: modeOverride === 'takeover' ? 'In-room supervisor escalation' : 'Silent supervisor observation',
+            },
+            signal,
+          }
+        );
+        return res.data;
+      }
+      return endooraApi<RoomCredentials>('/live-classes/token/', {
+        method: 'POST',
+        json: { session_id: sessionId },
+        signal,
+      });
+    },
+    [sessionId]
+  );
+
+  const handleConnectError = useCallback((error: unknown, modeOverride: 'silent' | 'takeover' | null) => {
+    if (error instanceof EndooraApiError && [401, 403, 404].includes(error.status)) {
+      setErrorMessage(
+        modeOverride
+          ? 'دسترسی ناظر ارشد یا پین امنیتی معتبر برای ورود نظارتی الزامی است.'
+          : 'برای ورود، با حساب عضو همین کلاس وارد شوید.'
+      );
+    } else if (error instanceof EndooraApiError && error.status === 503) {
+      setErrorMessage('سرویس کلاس زنده در سرور پیکربندی نشده است.');
+    } else {
+      setErrorMessage('ارتباط با سرویس کلاس برقرار نشد. لطفاً دوباره تلاش کنید.');
+    }
+  }, []);
+
   const connectWithMode = useCallback(
     async (modeOverride: 'silent' | 'takeover' | null, pin?: string, signal?: AbortSignal) => {
       setConnecting(true);
       setErrorMessage('');
       try {
-        if (modeOverride) {
-          const res = await endooraApi<{ success: boolean; data: RoomCredentials }>(
-            `/admin/live-dispatcher/rooms/${encodeURIComponent(sessionId)}/supervisor-token/`,
-            {
-              method: 'POST',
-              json: {
-                mode: modeOverride,
-                ...(pin ? { pin } : {}),
-                reason: modeOverride === 'takeover' ? 'In-room supervisor escalation' : 'Silent supervisor observation',
-              },
-              signal,
-            }
-          );
-          if (!signal?.aborted) {
-            setCredentials(res.data);
-            setActiveSupervisorMode(modeOverride);
-          }
-        } else {
-          const room = await endooraApi<RoomCredentials>('/live-classes/token/', {
-            method: 'POST',
-            json: { session_id: sessionId },
-            signal,
-          });
-          if (!signal?.aborted) setCredentials(room);
+        const room = await requestCredentials(modeOverride, pin, signal);
+        if (!signal?.aborted) {
+          setCredentials(room);
+          if (modeOverride) setActiveSupervisorMode(modeOverride);
         }
       } catch (error) {
         if (signal?.aborted) return;
-        if (error instanceof EndooraApiError && [401, 403, 404].includes(error.status)) {
-          setErrorMessage(
-            modeOverride
-              ? 'دسترسی ناظر ارشد یا پین امنیتی معتبر برای ورود نظارتی الزامی است.'
-              : 'برای ورود، با حساب عضو همین کلاس وارد شوید.'
-          );
-        } else if (error instanceof EndooraApiError && error.status === 503) {
-          setErrorMessage('سرویس کلاس زنده در سرور پیکربندی نشده است.');
-        } else {
-          setErrorMessage('ارتباط با سرویس کلاس برقرار نشد. لطفاً دوباره تلاش کنید.');
-        }
+        handleConnectError(error, modeOverride);
       } finally {
         if (!signal?.aborted) setConnecting(false);
       }
     },
-    [sessionId]
+    [requestCredentials, handleConnectError]
   );
 
   useEffect(() => {
     const controller = new AbortController();
-    void connectWithMode(supervisorMode, undefined, controller.signal);
+    requestCredentials(supervisorMode, undefined, controller.signal)
+      .then((room) => {
+        if (controller.signal.aborted) return;
+        setErrorMessage('');
+        setCredentials(room);
+        if (supervisorMode) setActiveSupervisorMode(supervisorMode);
+      })
+      .catch((error) => {
+        if (controller.signal.aborted) return;
+        handleConnectError(error, supervisorMode);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setConnecting(false);
+      });
     return () => controller.abort();
-  }, [connectWithMode, supervisorMode]);
+  }, [requestCredentials, handleConnectError, supervisorMode]);
 
   const handleEscalateToTakeover = async () => {
     const pin = window.prompt('برای تبدیل حالت ناظر نامرئی به مداخله مستقیم (صدا و تصویر)، پین امنیتی مدیر ارشد را وارد کنید:');

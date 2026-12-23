@@ -1,12 +1,31 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import {
   DEFAULT_MEDIA_DRM_POLICY,
   fetchPublicMediaDrmPolicy,
   resolveLearnerWatermarkIdentity,
   type MediaDrmPolicy,
 } from "@/lib/media-drm-client";
+
+const SERVER_IDENTITY_SNAPSHOT = JSON.stringify({
+  name: "کاربر اندورا",
+  phone: "09••-•••-••••",
+  userId: "END-LEARNER",
+});
+
+function subscribeToIdentityStorage(onStoreChange: () => void) {
+  window.addEventListener("storage", onStoreChange);
+  return () => window.removeEventListener("storage", onStoreChange);
+}
+
+function getClientIdentitySnapshot() {
+  return JSON.stringify(resolveLearnerWatermarkIdentity());
+}
+
+function getServerIdentitySnapshot() {
+  return SERVER_IDENTITY_SNAPSHOT;
+}
 
 export interface DynamicLearnerWatermarkProps {
   /** Which surface is rendering this overlay, so admin toggles can target each surface independently. */
@@ -35,36 +54,40 @@ export function DynamicLearnerWatermark({
   identityOverride,
   assetLabel,
 }: DynamicLearnerWatermarkProps) {
-  const [policy, setPolicy] = useState<MediaDrmPolicy>(overridePolicy || DEFAULT_MEDIA_DRM_POLICY);
+  const [fetchedPolicy, setFetchedPolicy] = useState<MediaDrmPolicy>(DEFAULT_MEDIA_DRM_POLICY);
   const [posIndex, setPosIndex] = useState(0);
   const [clockLabel, setClockLabel] = useState("");
-  const [identity, setIdentity] = useState({ name: "کاربر اندورا", phone: "09••-•••-••••", userId: "END-LEARNER" });
+  const policy = overridePolicy ?? fetchedPolicy;
+
+  const clientIdentitySnapshot = useSyncExternalStore(
+    subscribeToIdentityStorage,
+    getClientIdentitySnapshot,
+    getServerIdentitySnapshot
+  );
+
+  const identity = useMemo(() => {
+    if (identityOverride) {
+      return {
+        name: identityOverride.name || "کاربر اندورا",
+        phone: identityOverride.phone || "0912•••4821",
+        userId: identityOverride.userId || "END-2048",
+      };
+    }
+    return JSON.parse(clientIdentitySnapshot) as { name: string; phone: string; userId: string };
+  }, [identityOverride, clientIdentitySnapshot]);
 
   useEffect(() => {
     if (overridePolicy) {
-      setPolicy(overridePolicy);
       return;
     }
     let mounted = true;
     void fetchPublicMediaDrmPolicy().then((loaded) => {
-      if (mounted) setPolicy(loaded);
+      if (mounted) setFetchedPolicy(loaded);
     });
     return () => {
       mounted = false;
     };
   }, [overridePolicy]);
-
-  useEffect(() => {
-    if (identityOverride) {
-      setIdentity({
-        name: identityOverride.name || "کاربر اندورا",
-        phone: identityOverride.phone || "0912•••4821",
-        userId: identityOverride.userId || "END-2048",
-      });
-      return;
-    }
-    setIdentity(resolveLearnerWatermarkIdentity());
-  }, [identityOverride]);
 
   useEffect(() => {
     const updateClock = () => {

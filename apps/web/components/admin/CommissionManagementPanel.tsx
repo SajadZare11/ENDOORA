@@ -79,17 +79,14 @@ export function CommissionManagementPanel() {
   const [overrideEffectiveTo, setOverrideEffectiveTo] = useState<string>("");
   const [overrideReason, setOverrideReason] = useState("");
 
-  const loadAll = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const [cfgRes, rulesRes, ovRes, waiversRes, logsRes] = await Promise.all([
-        fetchAdminCommissionConfig(),
-        fetchCommissionRules(),
-        fetchTeacherCommissionOverrides(),
-        fetchFirstSessionWaiverReport(waiverFilter),
-        fetchCommissionAuditLogs(),
-      ]);
+  const applyLoadedData = useCallback(
+    (
+      cfgRes: PlatformCommissionConfig,
+      rulesRes: CommissionRule[],
+      ovRes: TeacherCommissionOverrideItem[],
+      waiversRes: FirstSessionWaiverReport,
+      logsRes: CommissionAuditLogItem[]
+    ) => {
       setConfig(cfgRes);
       setDirectRateInput(String(Number(cfgRes.default_commission_rate_percent)));
       setWaiverEnabled(cfgRes.first_session_waiver_enabled);
@@ -103,6 +100,22 @@ export function CommissionManagementPanel() {
       setOverrides(ovRes);
       setWaiversReport(waiversRes);
       setAuditLogs(logsRes);
+    },
+    []
+  );
+
+  const loadAll = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const [cfgRes, rulesRes, ovRes, waiversRes, logsRes] = await Promise.all([
+        fetchAdminCommissionConfig(),
+        fetchCommissionRules(),
+        fetchTeacherCommissionOverrides(),
+        fetchFirstSessionWaiverReport(waiverFilter),
+        fetchCommissionAuditLogs(),
+      ]);
+      applyLoadedData(cfgRes, rulesRes, ovRes, waiversRes, logsRes);
     } catch (err: unknown) {
       setError(
         err instanceof Error
@@ -112,11 +125,37 @@ export function CommissionManagementPanel() {
     } finally {
       setLoading(false);
     }
-  }, [waiverFilter]);
+  }, [waiverFilter, applyLoadedData]);
 
   useEffect(() => {
-    loadAll();
-  }, [loadAll]);
+    let cancelled = false;
+    Promise.all([
+      fetchAdminCommissionConfig(),
+      fetchCommissionRules(),
+      fetchTeacherCommissionOverrides(),
+      fetchFirstSessionWaiverReport(waiverFilter),
+      fetchCommissionAuditLogs(),
+    ])
+      .then(([cfgRes, rulesRes, ovRes, waiversRes, logsRes]) => {
+        if (cancelled) return;
+        setError(null);
+        applyLoadedData(cfgRes, rulesRes, ovRes, waiversRes, logsRes);
+      })
+      .catch((err: unknown) => {
+        if (cancelled) return;
+        setError(
+          err instanceof Error
+            ? err.message
+            : "خطا در دریافت تنظیمات کمیسیون از سرور. مطمئن شوید با حساب ادمین وارد شده‌اید."
+        );
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [waiverFilter, applyLoadedData]);
 
   const handleQuickAdjust = async (delta: number) => {
     setSaving(true);

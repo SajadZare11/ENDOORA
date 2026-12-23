@@ -161,8 +161,27 @@ export function MediaDrmStudioConsole() {
   }, []);
 
   useEffect(() => {
-    void fetchOverview();
-  }, [fetchOverview]);
+    let cancelled = false;
+    endooraApi<{ success: boolean; data: MediaDrmOverview }>("/admin/media-drm/overview/")
+      .then((res) => {
+        if (!cancelled && res?.success && res.data) {
+          setOverview(res.data);
+          setPolicyDraft(res.data.policy);
+          setReferersText((res.data.policy.allowed_referers || []).join(", "));
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          showToast("خطا در بارگذاری اطلاعات استودیو رسانه و DRM.", true);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const handleDryRun = async (preset: MediaPresetSummary) => {
     try {

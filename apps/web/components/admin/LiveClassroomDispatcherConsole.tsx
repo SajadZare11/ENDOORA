@@ -183,8 +183,25 @@ export function LiveClassroomDispatcherConsole() {
   }, []);
 
   useEffect(() => {
-    void fetchOverview();
-  }, [fetchOverview]);
+    let cancelled = false;
+    endooraApi<{ success: boolean; data: DispatcherOverview }>("/admin/live-dispatcher/overview/")
+      .then((res) => {
+        if (!cancelled && res?.success && res.data) {
+          setOverview(res.data);
+        }
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        console.warn("LiveKit Dispatcher overview error:", err);
+        showToast("خطا در اتصال به سرویس دیسپچر کلاس‌های زنده.", true);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const handleSilentJoin = async (room: LiveRoomItem) => {
     try {

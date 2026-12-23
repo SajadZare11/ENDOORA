@@ -24,7 +24,15 @@ class SecretScannerRegressionTests(unittest.TestCase):
 
     def test_placeholder_marker_detection(self) -> None:
         self.assertTrue(is_obvious_placeholder("<ZARINPAL_MERCHANT_ID>"))
+        self.assertTrue(is_obvious_placeholder("${ENDOORA_GLITCHTIP_SECRET_KEY:-fallback}"))
+        self.assertTrue(is_obvious_placeholder("(process.env.ENDOORA_S3_SECRET_KEY"))
         self.assertFalse(is_obvious_placeholder("AbCdEfGhIjKlMnOpQrStUvWxYz123456"))
+
+    def test_env_interpolation_and_runtime_env_lookup_are_not_flagged(self) -> None:
+        compose = 'SECRET_KEY: "${ENDOORA_GLITCHTIP_SECRET_KEY:-${ENDOORA_DJANGO_SECRET_KEY:?Set a Django secret}}"'
+        js = 'const secretKey = (process.env.ENDOORA_S3_SECRET_KEY || process.env.AWS_SECRET_ACCESS_KEY || "").trim();'
+        self.assertEqual(scan_text(compose), [])
+        self.assertEqual(scan_text(js), [])
 
 
 if __name__ == "__main__":
