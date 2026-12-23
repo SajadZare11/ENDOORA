@@ -1,6 +1,6 @@
 /**
  * IELTS Mock Exam Seeding & Data Integrity Verification Engine
- * Validates 3 complete mock exams (Cambridge 17/18 format) with strictly 40 questions for L/R,
+ * Validates the complete practice catalog with strictly 40 questions for L/R,
  * normalizes question structures, tests grading logic, and exports verified JSON fixtures.
  *
  * Execution:
@@ -213,27 +213,12 @@ function runDataIntegrityAudit() {
     issues.push({ examId: "SCORING", moduleSkill: "CORE", message: "Band score conversion table mismatch" });
   }
 
-  // Export JSON Fixture
-  console.log(`\n[3/4] Exporting Verified Production JSON Fixtures:`);
-  const exportPath = path.resolve(process.cwd(), "apps/web/data/ielts/ielts-mock-exams.json");
-  fs.writeFileSync(exportPath, JSON.stringify(ALL_IELTS_EXAMS, null, 2), "utf-8");
-  console.log(`  ✓ Successfully exported ${ALL_IELTS_EXAMS.length} complete exams to:`);
-  console.log(`    ${exportPath}`);
-
-  // Final summary
-  console.log(`\n[4/4] Data Integrity Audit Summary:`);
-  if (issues.length === 0) {
-    console.log("  =======================================================");
-    console.log("  🎉 ALL DATA INTEGRITY CHECKS PASSED WITH ZERO ERRORS!  ");
-    console.log("  3 Full IELTS Exams Seeded & Calibrated:               ");
-    console.log("  - Cambridge IELTS 18 - Academic Test 1 (40 L + 40 R)   ");
-    console.log("  - Cambridge IELTS 17 - Academic Test 1 (40 L + 40 R)   ");
-    console.log("  - Cambridge IELTS 18 - General Test 1 (40 L + 40 R)    ");
-    console.log("  =======================================================\n");
-  } else {
-    console.error(`  ❌ Found ${issues.length} verification issues:`);
-    issues.forEach((iss) => console.error(`    - [${iss.examId}/${iss.moduleSkill}]: ${iss.message}`));
-    process.exit(1);
+  if (issues.length) throw new Error(JSON.stringify(issues));
+  console.log("Validated " + ALL_IELTS_EXAMS.length + " practice sets.");
+  // Never overwrite the source bank with the assembled catalog.
+  const output = process.argv[2];
+  if (output) {
+    fs.writeFileSync(path.resolve(output), JSON.stringify(ALL_IELTS_EXAMS), { flag: "wx" });
   }
 }
 

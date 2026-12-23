@@ -14,7 +14,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 1,
     pathCode: "root",
     passageEn:
-      "Thirty-two thousand meters above the desolate pack-ice of the Svalbard archipelago, where the curvature of the Earth glowed in luminous sapphire beneath a black void studded with cold stars, catastrophic failure struck the suborbital craft *Icarus IX*. Piloted by veteran astronaut Dr. Marcus Thorne and carrying two civilian astrobiologists, the experimental scramjet suffered an uncontained turbine blade disintegration at Mach 4.2. With both primary thrusters severed and the reaction control system bleeding hydrazine, the vessel entered an uncontrollable flat spin, descending at one hundred and eighty meters per second toward the freezing polar vortex. Scrambled from Tromsø Air Station aboard the supersonic suborbital rescue shuttle *Valkyrie*, Pararescue Commander Nathan Mercer and Aeromedical Director Dr. Elena Rostova established visual contact. Through the shattered cockpit canopy of *Icarus IX*, Thorne’s telemetry broadcast critical hypobaric hypoxia, with cockpit oxygen levels plunging below eight percent.",
+      "Thirty-two thousand meters above the desolate pack-ice of the Svalbard archipelago, where the curvature of the Earth glowed in luminous sapphire beneath a black void studded with cold stars, catastrophic failure struck the suborbital craft *Icarus IX*. Piloted by veteran astronaut Dr. Marcus Thorne and carrying two civilian astrobiologists, Dr. Sarah Lin and Dr. Erik Dahl, the experimental scramjet suffered an uncontained turbine blade disintegration at Mach 4.2. With both primary thrusters severed and the reaction control system bleeding hydrazine, the vessel entered an uncontrollable flat spin, descending at one hundred and eighty meters per second toward the freezing polar vortex. Scrambled from Tromsø Air Station aboard the supersonic suborbital rescue shuttle *Valkyrie*, Pararescue Commander Nathan Mercer and Aeromedical Director Dr. Elena Rostova established visual contact. Through the shattered cockpit canopy of *Icarus IX*, Thorne’s telemetry broadcast critical hypobaric hypoxia, with cockpit oxygen levels plunging below eight percent.",
     keywords: [
       { word: "hypobaric", meaningFa: "کم‌فشار، مربوط به فشار بسیار پایین جو در ارتفاعات", phonetic: "/ˌhaɪpəʊˈbærɪk/" },
       { word: "hypoxia", meaningFa: "هیپوکسی، کمبود اکسیژن در بافت‌های بدن و مغز", phonetic: "/haɪˈpɒksiə/" },
@@ -30,8 +30,8 @@ const nodes: NodeDraft[] = [
         "A frozen fuel line that caused premature engine shutdown on runway rollout",
       ],
       correctIndex: 0,
-      hintSnippet: "the experimental scramjet suffered an uncontained turbine blade disintegration at Mach 4.2... entered an uncontrollable flat spin... cockpit oxygen levels plunging below eight percent",
-      clueFa: "خط چهارم و پنجم رو ببین دوست من؛ متلاشی شدن پره‌های توربین در سرعت ۴.۲ ماخ باعث چرخش مارپیچی سقوط آزاد و افت اکسیژن کابین به زیر ۸ درصد شده بود!",
+      hintSnippet: "the experimental scramjet suffered an uncontained turbine blade disintegration at Mach 4.2. With both primary thrusters severed and the reaction control system bleeding hydrazine, the vessel entered an uncontrollable flat spin, descending at one hundred and eighty meters per second toward the freezing polar vortex. Scrambled from Tromsø Air Station aboard the supersonic suborbital rescue shuttle *Valkyrie*, Pararescue Commander Nathan Mercer and Aeromedical Director Dr. Elena Rostova established visual contact. Through the shattered cockpit canopy of *Icarus IX*, Thorne’s telemetry broadcast critical hypobaric hypoxia, with cockpit oxygen levels plunging below eight percent",
+      clueFa: "متلاشی شدن پره‌های توربین در سرعت ۴.۲ ماخ باعث چرخش مارپیچی سقوط آزاد و افت اکسیژن کابین به زیر ۸ درصد شده بود!",
     },
     choiceA: {
       labelEn: "Execute a supersonic matched-velocity dive to deploy *Valkyrie's* carbon-composite magnetic docking harpoons!",
@@ -41,7 +41,7 @@ const nodes: NodeDraft[] = [
     choiceB: {
       labelEn: "Perform a high-altitude HALO space-dive onto the crippled hull to manually seal the cockpit life-support valve!",
       labelFa: "با لباس فضایی سقوط آزاد مستقیماً روی بدنه ایکاروس فرود بیا تا دریچه اکسیژن را دستی ببندی!",
-      descriptionFa: "اقدامی بی‌نهایت جسورانه و تک‌نفره برای نجات سرنشینان در حال خفگی در ارتفاع ۳۰ کیلومتری.",
+      descriptionFa: "اقدامی بی‌نهایت جسورانه و تک‌نفره برای نجات سرنشینان در حال خفگی در ارتفاع ۳۲ کیلومتری.",
     },
   },
 
@@ -50,7 +50,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 2,
     pathCode: "A",
     passageEn:
-      "Elena synchronized the shuttle's fly-by-wire computers to match the sickening 36-RPM flat spin of the tumbling craft. Diving through supersonic turbulence, Nathan fired four pneumatic harpoons tipped with rare-earth neodymium electromagnets. The titanium tethers struck the structural titanium wing spars of *Icarus IX* with a jarring metallic resonance. As the winches engaged, the dynamic strain gauges screamed near their failure thresholds, but the violent rotation was arrested. However, the friction generated by aerodynamic deceleration ignited a cryogenic hydrazine fuel leak along the damaged port nacelle, threatening an imminent fuel-air detonation.",
+      "Elena synchronized the shuttle's fly-by-wire computers to match the sickening 36-RPM flat spin of the tumbling craft. Diving through supersonic turbulence, Nathan fired four pneumatic harpoons tipped with rare-earth neodymium electromagnets. The titanium tethers struck the structural titanium wing spars of *Icarus IX* with a jarring metallic resonance. As the winches engaged, the dynamic strain gauges screamed near their failure thresholds, but the violent rotation was arrested. An emergency oxygen supply came online for all three occupants. However, the friction generated by aerodynamic deceleration ignited a cryogenic hydrazine fuel leak along the damaged port nacelle, threatening an imminent fuel-air detonation.",
     keywords: [
       { word: "arrested", meaningFa: "متوقف شد، مهار گردید و از حرکت بازایستاد", phonetic: "/əˈrestɪd/" },
       { word: "spars", meaningFa: "تیرک‌های اصلی و اسکلت نگهدارنده بال هواپیما", phonetic: "/spɑːz/" },
@@ -67,7 +67,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "friction generated by aerodynamic deceleration ignited a cryogenic hydrazine fuel leak along the damaged port nacelle, threatening an imminent fuel-air detonation",
-      clueFa: "خط آخر رو نگاه کن؛ اصطکاک ترمودینامیکی باعث آتش گرفتن نشت سوخت هیدرازین در موتور چپ شد و خطر انفجار حتمی پدید آمد!",
+      clueFa: "اصطکاک ترمودینامیکی باعث آتش گرفتن نشت سوخت هیدرازین در موتور چپ شد و خطر انفجار حتمی پدید آمد!",
     },
     choiceA: {
       labelEn: "Discharge *Valkyrie's* liquid nitrogen cryogenic suppression cannon to extinguish the hydrazine flame!",
@@ -84,7 +84,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 2,
     pathCode: "B",
     passageEn:
-      "Nathan plummeted from the cargo ramp of *Valkyrie* into the rarefied stratospheric slipstream at minus fifty-eight degrees Celsius. Clad in a pressurized carbon-nanotube atmospheric diving exoskeleton, he utilized miniaturized cold-gas thrusters mounted on his wrists to steer through the roaring vortex. Landing with pinpoint precision upon the fuselage of *Icarus IX*, Nathan clamped his magnetic boots onto the skin of the craft. Through the frosted polycarbonate canopy, he observed Thorne collapsed over the yoke; connecting an umbilical oxygen feed directly into the emergency hull port, Nathan restored pressurized life-support with twelve seconds to spare before irreversible brain death.",
+      "Nathan plummeted from the cargo ramp of *Valkyrie* into the rarefied stratospheric slipstream at minus fifty-eight degrees Celsius. Clad in a pressurized carbon-nanotube atmospheric diving exoskeleton, he utilized miniaturized cold-gas thrusters mounted on his wrists to steer through the roaring vortex. Landing with pinpoint precision upon the fuselage of *Icarus IX*, Nathan clamped his magnetic boots onto the skin of the craft. Elena brought the spin under control from the shuttle. Through the frosted polycarbonate canopy, he observed Thorne collapsed over the yoke; connecting an umbilical oxygen feed directly into the emergency hull port, Nathan restored pressurized life-support with twelve seconds to spare before irreversible brain death.",
     keywords: [
       { word: "slipstream", meaningFa: "بادزن، جریان هوای پرفشار و پرسرعت پشت جسم متحرک در فضا", phonetic: "/ˈslɪpstriːm/" },
       { word: "exoskeleton", meaningFa: "اسکلت بیرونی تقویتی با موتورهای کمکی برای انسان", phonetic: "/ˈeksəʊskelɪtn/" },
@@ -101,7 +101,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "connecting an umbilical oxygen feed directly into the emergency hull port, Nathan restored pressurized life-support with twelve seconds to spare",
-      clueFa: "خط آخر رو بخون؛ با اتصال شیلنگ اکسیژن رابط به پورت اضطراری بدنه، ظرف ۱۲ ثانیه مانع از مرگ مغزی خلبان شد!",
+      clueFa: "با اتصال شیلنگ اکسیژن رابط به پورت اضطراری بدنه، ظرف ۱۲ ثانیه مانع از مرگ مغزی خلبان شد!",
     },
     choiceA: {
       labelEn: "Rig a manual carbon tow-bridle to guide the gliding craft into a high-altitude aerodynamic draft behind *Valkyrie*!",
@@ -136,8 +136,8 @@ const nodes: NodeDraft[] = [
         "The main landing gear had jammed inside the wheel wells",
       ],
       correctIndex: 0,
-      hintSnippet: "my flight surfaces are seized... we are descending into the cloud deck over the Barents Sea at Mach 1.6!",
-      clueFa: "خط آخر رو ببین؛ گزارش داد که سطوح هدایت پرواز قفل شده و با سرعت ۱.۶ ماخ به سوی دریای بارنتز در حال سقوطند!",
+      hintSnippet: "my flight surfaces are seized,' Thorne croaked over the intercom, 'we are descending into the cloud deck over the Barents Sea at Mach 1.6",
+      clueFa: "گزارش داد که سطوح هدایت پرواز قفل شده و با سرعت ۱.۶ ماخ به سوی دریای بارنتز در حال سقوطند!",
     },
     choiceA: {
       labelEn: "Engage *Valkyrie's* dorsal magnetic clamp to lock both fuselages together as a composite biplane glider!",
@@ -171,7 +171,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "civilian astrobiologist Dr. Sarah Lin was suffering from acute tension pneumothorax due to the sudden decompression",
-      clueFa: "خط آخر رو نگاه کن؛ به دلیل افت ناگهانی فشار هوا دچار پنوموتوراکس حاد ریوی (تجمع هوا در قفسه سینه) شده بود!",
+      clueFa: "به دلیل افت ناگهانی فشار هوا دچار پنوموتوراکس حاد ریوی (تجمع هوا در قفسه سینه) شده بود!",
     },
     choiceA: {
       labelEn: "Perform a pressurized robotic needle thoracostomy using *Valkyrie's* remote surgical arm!",
@@ -188,7 +188,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 3,
     pathCode: "BA",
     passageEn:
-      "Secured to the fuselage by his magnetic harness, Nathan completed rigging the carbon tow-bridle. *Valkyrie* slipped directly ahead of *Icarus IX*, its aerodynamic wake shielding the fragile damaged craft from violent atmospheric buffeting. Behind the supersonic wave-rider, the two vessels moved in majestic tandem at Mach 2.5 through the glowing green ribbons of the aurora borealis. Inside the cockpit, Thorne signaled through the canopy: his co-pilot was stable, and the landing coordinates in northern Norway were programmed.",
+      "Secured to the fuselage by his magnetic harness, Nathan completed rigging the carbon tow-bridle. *Valkyrie* slipped directly ahead of *Icarus IX*, its aerodynamic wake shielding the fragile damaged craft from violent atmospheric buffeting. Behind the supersonic wave-rider, the two vessels moved in majestic tandem at Mach 2.5 through the glowing green ribbons of the aurora borealis. Inside the cockpit, Thorne signaled through the canopy: both scientists were stable, and the landing coordinates in northern Norway were programmed.",
     keywords: [
       { word: "buffeting", meaningFa: "تکان‌های شدید آیرودینامیکی ناشی از برخورد تندبادها", phonetic: "/ˈbʌfɪtɪŋ/" },
       { word: "tandem", meaningFa: "پشت‌سرهم، در یک راستا و هماهنگ به صورت زنجیره‌ای", phonetic: "/ˈtændəm/" },
@@ -204,8 +204,8 @@ const nodes: NodeDraft[] = [
         "It fired counter-thrusters that cancelled all wind turbulence",
       ],
       correctIndex: 0,
-      hintSnippet: "Valkyrie slipped directly ahead of Icarus IX, its aerodynamic wake shielding the fragile damaged craft from violent atmospheric buffeting",
-      clueFa: "خط دوم رو ببین؛ درست جلوی آن پرواز کرد تا چتر آیرودینامیکی‌اش مانع از برخورد بادهای خشن به بدنه آسیب‌دیده شود!",
+      hintSnippet: "Valkyrie* slipped directly ahead of *Icarus IX*, its aerodynamic wake shielding the fragile damaged craft from violent atmospheric buffeting",
+      clueFa: "درست جلوی آن پرواز کرد تا چتر آیرودینامیکی‌اش مانع از برخورد بادهای خشن به بدنه آسیب‌دیده شود!",
     },
     choiceA: {
       labelEn: "Guide the tandem formation to a flawless synchronized landing at Evenes Airfield!",
@@ -213,7 +213,7 @@ const nodes: NodeDraft[] = [
       descriptionFa: "نشاندن شاهکار نجات مافوق‌صوت در تاریخ هوانوردی روی باند بتنی.",
     },
     choiceB: {
-      labelEn: "Transfer the injured crew across the pressurized transit sleeve before atmospheric re-entry!",
+      labelEn: "Transfer the injured crew across the pressurized transit sleeve before the final descent!",
       labelFa: "سرنشینان مجروح را از لوله رابط تحت فشار به داخل کابین پزشکی والکری منتقل کن!",
       descriptionFa: "انتقال امن بیماران به بیمارستان پرنده قبل از ورود به لایه‌های پرفشار پایین.",
     },
@@ -222,7 +222,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 3,
     pathCode: "BB",
     passageEn:
-      "The auxiliary supersonic drag chute deployed with a sharp supersonic sonic crack. The massive Kevlar parachute blossomed into the upper stratosphere, decelerating *Icarus IX* from Mach 3.0 to subsonic glide speeds within forty-five seconds. Nathan held tight to the handrails as the G-forces pressed him flat against the titanium hull. Below, the dark waters of the Arctic Ocean opened between ice floes, where the guided missile frigate *HNoMS Otto Sverdrup* was steaming at full flank speed, its searchlights slicing the polar dusk.",
+      "The auxiliary supersonic drag chute deployed with a sharp sonic crack. The massive Kevlar parachute blossomed into the upper stratosphere, decelerating *Icarus IX* from Mach 3.0 to subsonic glide speeds within forty-five seconds. Nathan held tight to the handrails as the G-forces pressed him flat against the titanium hull. Below, the dark waters of the Arctic Ocean opened between ice floes, where the guided missile frigate *HNoMS Otto Sverdrup* was steaming at full flank speed, its searchlights slicing the polar dusk.",
     keywords: [
       { word: "decelerating", meaningFa: "کاستن از سرعت، شتاب منفی دادن به پرنده", phonetic: "/diːˈseləreɪtɪŋ/" },
       { word: "flank", meaningFa: "حداکثر توان موتورهای یک ناو جنگی برای حرکت سریع", phonetic: "/flæŋk/" },
@@ -238,8 +238,8 @@ const nodes: NodeDraft[] = [
         "A commercial fishing trawler caught in the storm",
       ],
       correctIndex: 0,
-      hintSnippet: "where the guided missile frigate HNoMS Otto Sverdrup was steaming at full flank speed",
-      clueFa: "خط آخر رو نگاه کن دوست من؛ ناوچه موشک‌انداز نروژی اتو اسوردروپ با نورافکن‌هایش در میان یخ‌ها به پیش می‌آمد!",
+      hintSnippet: "where the guided missile frigate *HNoMS Otto Sverdrup* was steaming at full flank speed",
+      clueFa: "ناوچه موشک‌انداز نروژی اتو اسوردروپ با نورافکن‌هایش در میان یخ‌ها به پیش می‌آمد!",
     },
     choiceA: {
       labelEn: "Execute an emergency water ditching adjacent to the frigate's searchlight corridor!",
@@ -258,24 +258,24 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "AAA",
     passageEn:
-      "The dorsal magnetic clamps locked with a triumphant hydraulic thud. Merged into a unified composite delta glider, *Valkyrie* and *Icarus IX* became one. Elena assumed full computerized control over both aerodynamic surfaces, navigating through the turbulent tropospheric jet stream. Below them, the snow-covered fjords of Troms county sparkled beneath the polar twilight as the runway approach lights illuminated the gloom.",
+      "The dorsal magnetic clamps locked with a triumphant hydraulic thud. Merged into a unified composite delta glider, *Valkyrie* and *Icarus IX* became one. Elena assumed full computerized control through the rescue shuttle's flight surfaces, navigating through the turbulent tropospheric jet stream. Below them, the snow-covered fjords of Troms county sparkled beneath the polar twilight as the runway approach lights illuminated the gloom.",
     keywords: [
       { word: "composite", meaningFa: "مرکب، تشکیل‌شده از پیوند دو سازه به یک سازه واحد", phonetic: "/ˈkɒmpəzɪt/" },
       { word: "fjords", meaningFa: "آبدره‌ها، خلیج‌های باریک و عمیق صخره‌ای در سواحل نروژ", phonetic: "/fjɔːdz/" },
       { word: "tropospheric", meaningFa: "تروپوسفری، مربوط به پایین‌ترین لایه جو که ابر و باد در آن است", phonetic: "/ˌtrɒpəˈsfɪərɪk/" },
-      { word: "clamped", meaningFa: "قفل‌شده با بست‌های مغناطیسی محکم", phonetic: "/klæmpt/" },
+      { word: "clamps", meaningFa: "گیره‌ها" },
     ],
     question: {
       promptEn: "How did the combined aircraft handle flight control after the dorsal clamps locked?",
       promptFa: "پس از قفل شدن بست‌های پشتی، هدایت پرواز دو هواپیمای متصل چگونه انجام شد؟",
       options: [
-        "Elena assumed full computerized control over both aerodynamic surfaces as a unified glider",
+        "Elena assumed full computerized control through the rescue shuttle's flight surfaces as a unified glider",
         "Both pilots wrestled with manual cables simultaneously",
         "The engines shut down completely to rely solely on parachutes",
       ],
       correctIndex: 0,
-      hintSnippet: "Elena assumed full computerized control over both aerodynamic surfaces, navigating through the turbulent tropospheric jet stream",
-      clueFa: "خط دوم رو ببین؛ النا کنترل کامل رایانه‌ای هر دو سطح آیرودینامیکی را به عنوان یک گلایدر واحد به دست گرفت!",
+      hintSnippet: "Elena assumed full computerized control through the rescue shuttle's flight surfaces, navigating through the turbulent tropospheric jet stream",
+      clueFa: "النا کنترل کامل رایانه‌ای هر دو سطح آیرودینامیکی را به عنوان یک گلایدر واحد به دست گرفت!",
     },
     choiceA: {
       labelEn: "Touch down in a flawless tandem landing on the heated military tarmac at Tromsø!",
@@ -292,7 +292,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "AAB",
     passageEn:
-      "The electromagnetic reboot was a resounding success. Pulsed currents reset the hardened actuator circuits, restoring hydraulic pressure to *Icarus IX's* elevons. Thorne tested the stick; the controls responded instantly with crisp, tactile feedback. Breaking formation to allow independent approaches, both supersonic aircraft descended through the fjord mist toward the waiting emergency services.",
+      "The electromagnetic reboot was a resounding success. Pulsed currents reset the hardened actuator circuits, restoring hydraulic pressure to *Icarus IX's* elevons. Thorne tested the stick; the controls responded instantly with crisp, tactile feedback. Flying in formation after the tethers were released, both supersonic aircraft descended through the fjord mist toward the waiting emergency services.",
     keywords: [
       { word: "elevons", meaningFa: "الوان‌ها (شهپر-بالابرهای ترکیبی در هواپیماهای بال‌مثلثی)", phonetic: "/ˈelɪvɒnz/" },
       { word: "tactile", meaningFa: "لمسی، حسی که از طریق بازخورد لمس دست منتقل می‌شود", phonetic: "/ˈtæktaɪl/" },
@@ -308,8 +308,8 @@ const nodes: NodeDraft[] = [
         "It ejected the flight recorder into the sea",
       ],
       correctIndex: 0,
-      hintSnippet: "restoring hydraulic pressure to Icarus IX's elevons. Thorne tested the stick; the controls responded instantly with crisp, tactile feedback",
-      clueFa: "خط دوم رو ببین؛ فشار هیدرولیک بالابرها بازگشت و سکان‌ها با فرمانی دقیق و چابک به دست خلبان پاسخ دادند!",
+      hintSnippet: "restoring hydraulic pressure to *Icarus IX's* elevons. Thorne tested the stick; the controls responded instantly with crisp, tactile feedback",
+      clueFa: "فشار هیدرولیک بالابرها بازگشت و سکان‌ها با فرمانی دقیق و چابک به دست خلبان پاسخ دادند!",
     },
     choiceA: {
       labelEn: "Escort Thorne in side-by-side military formation down the landing glide slope!",
@@ -342,8 +342,8 @@ const nodes: NodeDraft[] = [
         "She performed manual chest compressions while wearing an EVA glove",
       ],
       correctIndex: 0,
-      hintSnippet: "Guided by real-time ultrasound imaging, the robotic needle punctured the second intercostal space... instantly decompressing the pleural cavity",
-      clueFa: "خط دوم و سوم رو نگاه کن دوست من؛ با هدایت سونوگرافی، سوزن رباتیک پرده ریه را با دقت میلی‌متری سوراخ کرد و هوای فشرده تخلیه شد!",
+      hintSnippet: "Guided by real-time ultrasound imaging, the robotic needle punctured the second intercostal space of Dr. Lin’s chest wall with millimeter accuracy. Trapped air hissed out through the one-way flutter valve, instantly decompressing the pleural cavity",
+      clueFa: "با هدایت سونوگرافی، سوزن رباتیک پرده ریه را با دقت میلی‌متری سوراخ کرد و هوای فشرده تخلیه شد!",
     },
     choiceA: {
       labelEn: "Monitor Lin’s stabilizing vitals while initiating rapid atmospheric descent into Tromsø!",
@@ -377,7 +377,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "The dense maritime air revitalized the crew's respirations, while Elena confirmed that Dr. Lin's pulmonary distress had dramatically subsided",
-      clueFa: "خط دوم رو ببین؛ هوای غلیظ‌تر دریایی تنفس را احیا کرد و تنگی نفس دکتر لین به طرز چشمگیری برطرف شد!",
+      clueFa: "هوای غلیظ‌تر دریایی تنفس را احیا کرد و تنگی نفس دکتر لین به طرز چشمگیری برطرف شد!",
     },
     choiceA: {
       labelEn: "Guide both aircraft down to a gentle touchdown on Runway 24!",
@@ -411,7 +411,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "Emergency foam tenders raced alongside as both craft rolled to a gentle halt outside the main operations bunker",
-      clueFa: "خط آخر رو نگاه کن؛ ماشین‌های آتش‌نشانی ویژه فرودگاه با پاشیدن فوم محافظ در کنارشان شتافتند تا خطر آتش‌سوزی به صفر برسد!",
+      clueFa: "ماشین‌های آتش‌نشانی ویژه فرودگاه با پاشیدن فوم محافظ در کنارشان شتافتند تا خطر آتش‌سوزی به صفر برسد!",
     },
     choiceA: {
       labelEn: "Pop the cockpit canopy to embrace Thorne and the civilian scientists in relief!",
@@ -428,7 +428,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "BAB",
     passageEn:
-      "The pressurized transit sleeve deployed from *Valkyrie's* airlock, latching onto *Icarus IX's* emergency canopy hatch with pneumatic seals. Clad in heated thermal garments, Nathan and Elena personally carried Dr. Lin and her research colleagues through the tunnel into the high-tech medical bay of the rescue shuttle, where intravenous warming fluids and hyperbaric oxygen were administered within seconds.",
+      "The pressurized transit sleeve deployed from *Valkyrie's* airlock, latching onto *Icarus IX's* emergency canopy hatch with pneumatic seals. Clad in heated thermal garments, Nathan and Elena personally carried Thorne, Lin and Dahl through the tunnel into the high-tech medical bay of the rescue shuttle, where intravenous warming fluids and hyperbaric oxygen were administered within seconds.",
     keywords: [
       { word: "latching", meaningFa: "چفت شدن، قفل شدن محکم بست‌های مکانیکی", phonetic: "/ˈlætʃɪŋ/" },
       { word: "hyperbaric", meaningFa: "پرفشار، اتاق یا محفظه اکسیژن تحت فشار درمانی", phonetic: "/ˌhaɪpəˈbærɪk/" },
@@ -445,7 +445,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "where intravenous warming fluids and hyperbaric oxygen were administered within seconds",
-      clueFa: "خط آخر رو ببین؛ سرم‌های گرمابخش وریدی و اکسیژن پرفشار ظرف چند ثانیه به آنان تزریق شد و همه نجات یافتند!",
+      clueFa: "سرم‌های گرمابخش وریدی و اکسیژن پرفشار ظرف چند ثانیه به آنان تزریق شد و همه نجات یافتند!",
     },
     choiceA: {
       labelEn: "Toast mugs of hot, sweet Scandinavian tea with the recovering researchers!",
@@ -462,7 +462,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "BBA",
     passageEn:
-      "Sliding across the freezing surface of the Barents Sea on its Kevlar belly skids, *Icarus IX* threw up a fifty-foot spray of saltwater and slush before coming to rest in the lee of the frigate *Otto Sverdrup*. Within ninety seconds, the warship’s heavy crane hooked the lifting harness, hoisting the craft cleanly out of the arctic waters onto the reinforced flight deck. Naval medics rushed forward with heated thermal stretchers.",
+      "Sliding across the freezing surface of the Barents Sea on its Kevlar belly skids, *Icarus IX* threw up a fifty-foot spray of saltwater and slush before coming to rest in the lee of the frigate *Otto Sverdrup*. Within ninety seconds, the warship’s heavy crane hooked the lifting harness, hoisting the craft cleanly out of the arctic waters onto the reinforced flight deck. Naval medics rushed forward with heated thermal stretchers. Once the flight deck was clear, Elena landed Valkyrie nearby and joined the rescue party.",
     keywords: [
       { word: "slush", meaningFa: "برفاب، مخلوط آب و یخ شناور روی دریا", phonetic: "/slʌʃ/" },
       { word: "hoisting", meaningFa: "بالا کشیدن، لیفت کردن با جرثقیل سنگین دریایی", phonetic: "/ˈhɔɪstɪŋ/" },
@@ -479,7 +479,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "Within ninety seconds, the warship’s heavy crane hooked the lifting harness, hoisting the craft cleanly out of the arctic waters",
-      clueFa: "خط دوم رو ببین؛ ظرف فقط ۹۰ ثانیه با جرثقیل غول‌پیکر از آب بیرون کشیده و روی عرشه پرواز گذاشته شد!",
+      clueFa: "ظرف فقط ۹۰ ثانیه با جرثقیل غول‌پیکر از آب بیرون کشیده و روی عرشه پرواز گذاشته شد!",
     },
     choiceA: {
       labelEn: "Step onto the warship’s flight deck to salutes from two hundred cheering naval sailors!",
@@ -496,7 +496,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "BBB",
     passageEn:
-      "The massive multi-year ice floe proved as solid as granite. The parachute settled over the white expanse, and Nathan deployed inflatable orange thermal igloos around the craft within three minutes. Inside the insulated shelter, heated by catalytic propane warmers, Thorne, Lin, and their colleagues wrapped in down parkas enjoyed steaming rations of reindeer stew, laughing together while waiting for the arrival of the rescue hovercraft.",
+      "The massive multi-year ice floe proved as solid as granite. The parachute settled over the white expanse, and Nathan deployed inflatable orange thermal igloos around the craft within three minutes. Inside the insulated shelter, heated by catalytic propane warmers, Thorne, Lin and Dahl wrapped in down parkas enjoyed steaming rations of reindeer stew, laughing together while waiting for the arrival of the rescue hovercraft.",
     keywords: [
       { word: "igloos", meaningFa: "ایگلوها، پناهگاه‌های گنبدی شکل قطبی", phonetic: "/ˈɪɡluːz/" },
       { word: "catalytic", meaningFa: "کاتالیزوری، بدون شعله مستقیم و ایمن از نظر گاز سمی", phonetic: "/ˌkætəˈlɪtɪk/" },
@@ -513,7 +513,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "wrapped in down parkas enjoyed steaming rations of reindeer stew, laughing together",
-      clueFa: "خط آخر رو نگاه کن دوست من؛ در حالی که لباس‌های گرم پوشیده بودند، خوراک داغ و سنتی رین‌دیر خوردند و با خنده خاطره گفتند!",
+      clueFa: "در حالی که لباس‌های گرم پوشیده بودند، خوراک داغ و سنتی رین‌دیر خوردند و با خنده خاطره گفتند!",
     },
     choiceA: {
       labelEn: "Wave flares toward the twin searchlights of the approaching Arctic hovercraft!",
@@ -549,7 +549,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "presenting Commander Mercer and Dr. Rostova with the St. Olav’s Cross with Swords for conducting the highest-altitude rescue in human aviation history",
-      clueFa: "خط سوم رو ببین؛ بالاترین نشان یعنی 'صلیب سنت اولاف با شمشیرها' را به خاطر انجام مرتفع‌ترین عملیات نجات تاریخ هوانوردی به آنها تقدیم کرد!",
+      clueFa: "بالاترین نشان یعنی 'صلیب سنت اولاف با شمشیرها' را به خاطر انجام مرتفع‌ترین عملیات نجات تاریخ هوانوردی به آنها تقدیم کرد!",
     },
     choiceA: {
       labelEn: "Salute the royal guard and embrace your crew under the cheering banners of Tromsø!",
@@ -583,7 +583,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "The tandem recovery technique was immediately adopted into international space agency safety manuals",
-      clueFa: "خط آخر رو نگاه کن دوست من؛ بلافاصله وارد تمام کتابچه‌های ایمنی و استانداردهای رسمی آژانس‌های فضایی جهان شد!",
+      clueFa: "بلافاصله وارد تمام کتابچه‌های ایمنی و استانداردهای رسمی آژانس‌های فضایی جهان شد!",
     },
     choiceA: {
       labelEn: "Sign the official flight safety amendment at the European Space Agency headquarters!",
@@ -600,12 +600,12 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "AABA",
     passageEn:
-      "Escorted by two F-35 fighters, Thorne touched down with pinpoint grace on Runway 06, while *Valkyrie* circled overhead like a protective eagle. When the engines finally wound down, Thorne knelt on the tarmac and kissed the snow, looking up at *Valkyrie* with tearful gratitude. Mercer signaled from the cockpit: 'Welcome home, Marcus. No one gets left behind.'",
+      "After Valkyrie escorted him down the glide slope and handed over to two F-35 fighters, Thorne touched down with pinpoint grace on Runway 06, while *Valkyrie* circled overhead like a protective eagle. When the engines finally wound down, Thorne knelt on the tarmac and kissed the snow, looking up at *Valkyrie* with tearful gratitude. Mercer signaled from the cockpit: 'Welcome home, Marcus. No one gets left behind.'",
     keywords: [
       { word: "pinpoint", meaningFa: "بسیار دقیق، نقطه‌ای و با نهایت ظرافت", phonetic: "/ˈpɪnpɔɪnt/" },
       { word: "grace", meaningFa: "وقار، نرمی و زیبایی در حرکت", phonetic: "/ɡreɪs/" },
-      { word: "formation", meaningFa: "آرایش پروازی اسکورت", phonetic: "/fɔːˈmeɪʃn/" },
-      { word: "wind down", meaningFa: "خاموش شدن تدریجی دور موتورهای جت", phonetic: "/waɪnd daʊn/" },
+      { word: "escorted", meaningFa: "همراهی و محافظت شد" },
+      { word: "wound down", meaningFa: "به‌تدریج از حرکت ایستادند" },
     ],
     question: {
       promptEn: "What memorable motto did Nathan radio to Marcus Thorne as the engines wound down?",
@@ -617,7 +617,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "Mercer signaled from the cockpit: 'Welcome home, Marcus. No one gets left behind.'",
-      clueFa: "خط آخر رو ببین؛ گفت: 'به خانه خوش آمدی مارکوس. هیچ‌کس در آسمان جا نمی‌ماند!'",
+      clueFa: "گفت: 'به خانه خوش آمدی مارکوس. هیچ‌کس در آسمان جا نمی‌ماند!'",
     },
     choiceA: {
       labelEn: "Step down the ladder to greet Thorne under the flashes of international press cameras!",
@@ -634,7 +634,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "AABB",
     passageEn:
-      "At Tromsø University Hospital, the aeromedical trauma team completed full body scans of all three crew members. Thanks to Elena’s split-second decisions at 30,000 meters, not a single permanent neurologic or respiratory deficit was detected. Dr. Sarah Lin was sitting up in bed, sipping broth and laughing with her family as Elena and Nathan walked in to celebrate.",
+      "Elena alerted the hospital before the two aircraft landed. At Tromsø University Hospital, the aeromedical trauma team completed full body scans of all three crew members. Thanks to Elena’s split-second decisions at 30,000 meters, not a single permanent neurologic or respiratory deficit was detected. Dr. Sarah Lin was sitting up in bed, sipping broth and laughing with her family as Elena and Nathan walked in to celebrate.",
     keywords: [
       { word: "neurologic", meaningFa: "عصبی، مربوط به مغز و رشته‌های عصبی", phonetic: "/ˌnjʊərəˈlɒdʒɪk/" },
       { word: "deficit", meaningFa: "نقص، کمبود یا آسیب ماندگار در بافت‌ها", phonetic: "/ˈdefɪsɪt/" },
@@ -651,7 +651,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "Thanks to Elena’s split-second decisions at 30,000 meters, not a single permanent neurologic or respiratory deficit was detected",
-      clueFa: "خط دوم رو ببین؛ حتی یک آسیب یا نقص ماندگار عصبی یا ریوی در هیچ‌یک از سرنشینان دیده نشد و همه کاملاً سالم بودند!",
+      clueFa: "حتی یک آسیب یا نقص ماندگار عصبی یا ریوی در هیچ‌یک از سرنشینان دیده نشد و همه کاملاً سالم بودند!",
     },
     choiceA: {
       labelEn: "Sign the final hospital discharge papers with a warm, joyful smile!",
@@ -668,7 +668,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "ABAA",
     passageEn:
-      "The peer-reviewed paper documenting Elena's 'Stratospheric Robotic Thoracostomy at Mach 2' was published in The New England Journal of Medicine. The technological breakthrough demonstrated that remote telemedicine could save human lives in the most hostile environments imaginable, from suborbital scramjets to future lunar and Martian colonies.",
+      "Elena monitored Lin until they landed in Tromsø. Months later, the peer-reviewed paper documenting Elena's 'Stratospheric Robotic Thoracostomy at Mach 2' was published in The New England Journal of Medicine. The technological breakthrough demonstrated that remote telemedicine could save human lives in the most hostile environments imaginable, from suborbital scramjets to future lunar and Martian colonies.",
     keywords: [
       { word: "thoracostomy", meaningFa: "توراکوستومی (جراحی سوراخ کردن قفسه سینه برای تخلیه هوا)", phonetic: "/ˌθɔːrəˈkɒstəmi/" },
       { word: "telemedicine", meaningFa: "پزشکی از راه دور با هدایت رباتیک و داده‌های اینترنتی", phonetic: "/ˌtelɪˈmedɪsn/" },
@@ -685,7 +685,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "demonstrated that remote telemedicine could save human lives in the most hostile environments imaginable, from suborbital scramjets to future lunar and Martian colonies",
-      clueFa: "خط آخر رو نگاه کن؛ نجات جان انسان‌ها در سخت‌ترین شرایط کیهانی، از پروازهای مافوق‌صوت گرفته تا پایگاه‌های ماه و مریخ!",
+      clueFa: "نجات جان انسان‌ها در سخت‌ترین شرایط کیهانی، از پروازهای مافوق‌صوت گرفته تا پایگاه‌های ماه و مریخ!",
     },
     choiceA: {
       labelEn: "Inaugurate the Global Aerospace Telemedicine Training Center at Tromsø!",
@@ -702,7 +702,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "ABAB",
     passageEn:
-      "Surrounded by sixty cheering aerospace doctors at the Geneva Medical Symposium, Elena presented the 3D telemetry footage of the emergency valve relief. The medical jury voted unanimously to award her the Hippocrates Astronautical Medal, celebrating a triumph that proved compassion and precision can conquer the cold vacuum of the upper stratosphere.",
+      "After sending the telemetry for review, Elena received an invitation to Geneva. Surrounded by sixty cheering aerospace doctors at the Geneva Medical Symposium, Elena presented the 3D telemetry footage of the emergency valve relief. At the larger awards ceremony that evening, the medical jury voted unanimously to award her the Hippocrates Astronautical Medal, celebrating a triumph that proved compassion and precision can conquer the cold vacuum of the upper stratosphere.",
     keywords: [
       { word: "astronautical", meaningFa: "فضانوردی، وابسته به علوم پروازهای فضایی", phonetic: "/ˌæstrəˈnɔːtɪkl/" },
       { word: "symposium", meaningFa: "همایش تخصصی پزشکان و دانشمندان برجسته", phonetic: "/sɪmˈpəʊziəm/" },
@@ -718,8 +718,8 @@ const nodes: NodeDraft[] = [
         "An honorary certificate from the French Maritime Society",
       ],
       correctIndex: 0,
-      hintSnippet: "The medical jury voted unanimously to award her the Hippocrates Astronautical Medal",
-      clueFa: "خط سوم رو ببین؛ مدال معتبر 'بقراط فضانوردی' را به پاس نجات معجزه‌آسا با دقت علمی دریافت کرد!",
+      hintSnippet: "At the larger awards ceremony that evening, the medical jury voted unanimously to award her the Hippocrates Astronautical Medal",
+      clueFa: "مدال معتبر 'بقراط فضانوردی' را به پاس نجات معجزه‌آسا با دقت علمی دریافت کرد!",
     },
     choiceA: {
       labelEn: "Raise the golden medal high to standing ovations from two thousand world surgeons!",
@@ -736,7 +736,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "ABBA",
     passageEn:
-      "Touchdown on Runway 24 was so gentle that the cabin coffee mugs scarcely rattled. Ground crews in neon parkas swarmed the aircraft with thermal duvets and hot soups, while the flight recorders were safely cataloged. Thorne and his co-pilot stepped down onto the tarmac arm in arm with their rescuers, looking back at *Icarus IX* with awe at the engineering marvel that brought them home.",
+      "Touchdown on Runway 24 was so gentle that the cabin coffee mugs scarcely rattled. Ground crews in neon parkas swarmed the aircraft with thermal duvets and hot soups, while the flight recorders were safely cataloged. Thorne and both scientists stepped down onto the tarmac arm in arm with their rescuers, looking back at *Icarus IX* with awe at the engineering marvel that brought them home.",
     keywords: [
       { word: "duvets", meaningFa: "پتوهای گرم و پر قوی مخصوص سرمای قطب", phonetic: "/ˈduːveɪz/" },
       { word: "rattled", meaningFa: "تکان خورد، لرزید و صدا داد", phonetic: "/ˈrætld/" },
@@ -753,7 +753,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "Touchdown on Runway 24 was so gentle that the cabin coffee mugs scarcely rattled",
-      clueFa: "خط اول رو ببین؛ آن‌قدر نرم بود که حتی فنجان‌های قهوه داخل کابین هم تکان نخوردند!",
+      clueFa: "آن‌قدر نرم بود که حتی فنجان‌های قهوه داخل کابین هم تکان نخوردند!",
     },
     choiceA: {
       labelEn: "Pose with the rescue crew and pilots for the historic front-page international photograph!",
@@ -775,7 +775,7 @@ const nodes: NodeDraft[] = [
       { word: "paramedics", meaningFa: "تکنسین‌های فوریت‌های پزشکی و امدادگران اورژانس", phonetic: "/ˌpærəˈmedɪks/" },
       { word: "woolens", meaningFa: "پوشاک ضخیم پشمی و گرمابخش", phonetic: "/ˈwʊlənz/" },
       { word: "ceiling", meaningFa: "سقف پرواز (در اینجا مجازاً یعنی مرز و محدودیت برای شجاعت)", phonetic: "/ˈsiːlɪŋ/" },
-      { word: "vitality", meaningFa: "سرزندگی، بازگشت نشاط و علائم حیاتی", phonetic: "/vaɪˈtæləti/" },
+      { word: "vitals", meaningFa: "علائم حیاتی" },
     ],
     question: {
       promptEn: "What profound words did Dr. Sarah Lin say to Elena at the hangar entrance?",
@@ -787,7 +787,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "'You did not merely fix my lung at twenty miles high; you taught me that human courage has no ceiling.'",
-      clueFa: "خط آخر رو نگاه کن؛ گفت: 'تو فقط ریه من رو در ارتفاع ۳۰ کیلومتری نجات ندادی؛ به من یاد دادی که شجاعت انسان هیچ سقفی نداره!'",
+      clueFa: "گفت: 'تو فقط ریه من رو در ارتفاع ۳۰ کیلومتری نجات ندادی؛ به من یاد دادی که شجاعت انسان هیچ سقفی نداره!'",
     },
     choiceA: {
       labelEn: "Embrace Dr. Lin with warm tears under the gentle hospital lights!",
@@ -804,12 +804,12 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "BAAA",
     passageEn:
-      "Before a battery of international television cameras at Evenes, Commander Nathan Mercer and astronaut Marcus Thorne raised their joined hands in victory. The mission demonstrated that the newly established United Arctic Pararescue command could reach any suborbital or commercial distress craft within twelve minutes anywhere between Greenland and Franz Josef Land.",
+      "Nathan opened the canopy and embraced all three survivors. Before a battery of international television cameras at Evenes, Commander Nathan Mercer and astronaut Marcus Thorne raised their joined hands in victory. The mission demonstrated that the newly established United Arctic Pararescue command could reach any suborbital or commercial distress craft within twelve minutes anywhere between Greenland and Franz Josef Land.",
     keywords: [
       { word: "battery", meaningFa: "مجموعه متراکم، ردیف فشرده‌ای از دوربین‌های خبرنگاران", phonetic: "/ˈbætəri/" },
       { word: "distress", meaningFa: "وضعیت اضطرار، سانحه مرگبار هوایی یا دریایی", phonetic: "/dɪˈstres/" },
       { word: "demonstrated", meaningFa: "به اثبات رساند، عملاً نشان داد", phonetic: "/ˈdemənstreɪtɪd/" },
-      { word: "jurisdiction", meaningFa: "حوزه استحفاظی و قلمرو عملیاتی امداد", phonetic: "/ˌdʒʊərɪsˈdɪkʃn/" },
+      { word: "command", meaningFa: "فرماندهی" },
     ],
     question: {
       promptEn: "What response capability was proven by the United Arctic Pararescue command?",
@@ -821,7 +821,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "could reach any suborbital or commercial distress craft within twelve minutes anywhere between Greenland and Franz Josef Land",
-      clueFa: "خط سوم رو ببین؛ رسیدن به هر پرنده دچار سانحه ظرف ۱۲ دقیقه در کل پهنه قطب شمال به اثبات رسید!",
+      clueFa: "رسیدن به هر پرنده دچار سانحه ظرف ۱۲ دقیقه در کل پهنه قطب شمال به اثبات رسید!",
     },
     choiceA: {
       labelEn: "Accept the International Aeronautical Federation Gold Trophy on behalf of the team!",
@@ -855,7 +855,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "The Supreme Commander declared the mission 'the single greatest textbook demonstration of precision aeromedical extraction ever executed.'",
-      clueFa: "خط آخر رو ببین؛ آن را 'بزرگ‌ترین و بی‌نقص‌ترین نمونه عملیات امداد هوایی تاریخ' نامید!",
+      clueFa: "آن را 'بزرگ‌ترین و بی‌نقص‌ترین نمونه عملیات امداد هوایی تاریخ' نامید!",
     },
     choiceA: {
       labelEn: "Publish the operational tactics in the international military aerospace doctrine!",
@@ -872,7 +872,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "BABA",
     passageEn:
-      "Inside the warm, wood-paneled lounge of the Tromsø Air Base, Thorne, Lin, Mercer, and Rostova sat around a crackling hearth with steaming mugs of Scandinavian blueberry tea. Laughing over the memory of the flat spin and the frantic parachute deployment, they forged a bond of lifelong camaraderie that transcended nations, borders, and danger.",
+      "Inside the warm, wood-paneled lounge of the Tromsø Air Base, Thorne, Lin, Mercer, and Rostova sat around a crackling hearth with steaming mugs of Scandinavian blueberry tea. Laughing over the memory of the flat spin and the frantic transfer through the sleeve, they forged a bond of lifelong camaraderie that transcended nations, borders, and danger.",
     keywords: [
       { word: "hearth", meaningFa: "شومینه، آتشدان گرم خانوادگی و صمیمی", phonetic: "/hɑːθ/" },
       { word: "camaraderie", meaningFa: "رفاقت، یکدلی و پیوند برادرانه و خواهرانه", phonetic: "/ˌkæməˈrɑːdəri/" },
@@ -889,7 +889,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "sat around a crackling hearth with steaming mugs of Scandinavian blueberry tea",
-      clueFa: "خط دوم رو ببین؛ لیوان‌های چای داغ و معطر تمشک قطبی را دور شعله‌های شومینه میل کردند و از خاطرات گفتند!",
+      clueFa: "لیوان‌های چای داغ و معطر تمشک قطبی را دور شعله‌های شومینه میل کردند و از خاطرات گفتند!",
     },
     choiceA: {
       labelEn: "Clink your ceramic mugs together in a heartfelt toast to life, courage, and friendship!",
@@ -923,7 +923,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "Nathan smiled at Elena: 'Another night, another impossible miracle.'",
-      clueFa: "خط آخر رو نگاه کن دوست من؛ با لبخند به النا گفت: 'یک شب دیگر، و یک معجزه ناممکن دیگر!'",
+      clueFa: "با لبخند به النا گفت: 'یک شب دیگر، و یک معجزه ناممکن دیگر!'",
     },
     choiceA: {
       labelEn: "Watch the glowing green aurora dance above the silent fjords in quiet serenity!",
@@ -957,7 +957,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "presenting Nathan with the ship's honorary naval pennant: 'In forty years at sea, I have never witnessed valor like yours in the sky.'",
-      clueFa: "خط سوم رو ببین؛ پرچم سه گوش افتخار ناو را تقدیم کرد و گفت در ۴۰ سال دریانوردی چنین شجاعتی در آسمان ندیده است!",
+      clueFa: "پرچم سه گوش افتخار ناو را تقدیم کرد و گفت در ۴۰ سال دریانوردی چنین شجاعتی در آسمان ندیده است!",
     },
     choiceA: {
       labelEn: "Dip the naval pennant in salute to the brave crew of the frigate!",
@@ -991,7 +991,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "'Gentlemen, I think that is enough scramjet testing for one lifetime; tomorrow, I buy everyone dinner in Oslo!'",
-      clueFa: "خط آخر رو نگاه کن؛ با خنده گفت: 'دیگه تست موتورهای اسکرام‌جت برای کل عمرم بس بود؛ فردا شام همه در اسلو مهمون منید!'",
+      clueFa: "با خنده گفت: 'دیگه تست موتورهای اسکرام‌جت برای کل عمرم بس بود؛ فردا شام همه در اسلو مهمون منید!'",
     },
     choiceA: {
       labelEn: "Clink mugs of chowder in unanimous laughter with the entire naval wardroom!",
@@ -1025,7 +1025,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "Nathan tossed his emergency flare into the snow, its red light extinguished by the clean, triumphant polar dawn",
-      clueFa: "خط آخر رو ببین؛ مشعل قرمز اضطراری را در برف انداخت؛ خاموش‌شده توسط نور پیروزمندانه سپیده‌دم قطب!",
+      clueFa: "مشعل قرمز اضطراری را در برف انداخت؛ خاموش‌شده توسط نور پیروزمندانه سپیده‌دم قطب!",
     },
     choiceA: {
       labelEn: "Board the warm hovercraft as it glides swiftly across the ice toward Longyearbyen!",
@@ -1042,12 +1042,12 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "BBBB",
     passageEn:
-      "Beneath the emerald curtains of the dancing aurora borealis, the expedition camera clicked, capturing the six survivors and rescuers arm in arm upon the arctic ice floe. Wearing frost-rimed down hoods and wide, exhausted smiles, their image flashed around the globe within minutes—a universal testament that courage, love, and medical mastery will forever outshine the darkest shadows of the freezing sky.",
+      "Elena arrived with the hovercraft crew. Beneath the emerald curtains of the dancing aurora borealis, the expedition camera clicked, capturing the five survivors and rescuers arm in arm upon the arctic ice floe. Wearing frost-rimed down hoods and wide, exhausted smiles, their image flashed around the globe within minutes—a universal testament that courage, love, and medical mastery will forever outshine the darkest shadows of the freezing sky.",
     keywords: [
       { word: "testament", meaningFa: "گواه، سند زنده و مانیفست ماندگار حقیقت", phonetic: "/ˈtestəmənt/" },
       { word: "frost-rimed", meaningFa: "پوشیده از بلورهای یخ و قندیل‌های ریز سرما", phonetic: "/ˈfrɒst raɪmd/" },
       { word: "curtains", meaningFa: "پرده‌های شفق قطبی مواج در آسمان", phonetic: "/ˈkɜːtnz/" },
-      { word: "resilience", meaningFa: "تاب‌آوری، مقاومت و سرسختی شگفت‌انگیز در سختی‌ها", phonetic: "/rɪˈzɪliəns/" },
+      { word: "mastery", meaningFa: "تسلط" },
     ],
     question: {
       promptEn: "What universal truth did the iconic team photograph symbolize for people worldwide?",
@@ -1059,7 +1059,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "a universal testament that courage, love, and medical mastery will forever outshine the darkest shadows of the freezing sky",
-      clueFa: "خط آخر رو نگاه کن دوست من؛ سندی زنده بر اینکه شجاعت، عشق و مهارت پزشکی تا ابد بر تاریک‌ترین سایه‌های آسمان پیروز خواهند شد!",
+      clueFa: "سندی زنده بر اینکه شجاعت، عشق و مهارت پزشکی تا ابد بر تاریک‌ترین سایه‌های آسمان پیروز خواهند شد!",
     },
     choiceA: {
       labelEn: "Embrace Nathan, Elena, and the crew in an unbreakable circle of lifelong friendship!",
@@ -1075,24 +1075,24 @@ const nodes: NodeDraft[] = [
 ];
 
 const endings: EndingDraft[] = [
-  { pathCode: "AAAAA", titleEn: "The St. Olav's Cross with Swords", titleFa: "صلیب سنت اولاف با شمشیرها", badgeCategory: "legendary", badgeIcon: "⚔️", badgeNameFa: "پایان بالاترین مدال شجاعت", climaxEn: "The King of Norway awards Mercer and Rostova the royal cross for conducting the highest-altitude rescue in human history.", climaxFa: "پادشاه نروژ بالاترین نشان نظامی را به مرسر و روستووا برای مرتفع‌ترین عملیات نجات تاریخ هوانوردی اعطا کرد.", xpReward: 300 },
-  { pathCode: "AAAAB", titleEn: "The Royal Goblet of Aquavit", titleFa: "جام زرین سلامتی در کاخ اسلو", badgeCategory: "heroic", badgeIcon: "🥂", badgeNameFa: "پایان جشن پیروزی شاهانه", climaxEn: "Clinking crystal goblets with the King, the rescuers celebrate turning an impossible disaster into national legend.", climaxFa: "با نوشیدن جام زرین در کنار پادشاه، ناجیان تبدیل فاجعه‌ای ناممکن به افسانه‌ای ملی را جشن گرفتند.", xpReward: 290 },
+  { pathCode: "AAAAA", titleEn: "The St. Olav's Cross with Swords", titleFa: "صلیب سنت اولاف با شمشیرها", badgeCategory: "legendary", badgeIcon: "⚔️", badgeNameFa: "پایان بالاترین مدال شجاعت", climaxEn: "Wearing their royal crosses, Mercer and Rostova salute the guard, then embrace their crew on the tarmac.", climaxFa: "مرسر و روستووا با نشان‌های سلطنتی بر سینه، به گارد احترام می‌گذارند و اعضای گروهشان را در آغوش می‌گیرند.", xpReward: 300 },
+  { pathCode: "AAAAB", titleEn: "The Royal Goblet of Aquavit", titleFa: "جام زرین سلامتی در کاخ اسلو", badgeCategory: "heroic", badgeIcon: "🥂", badgeNameFa: "پایان جشن پیروزی شاهانه", climaxEn: "Clinking crystal goblets with Thorne and both scientists, the rescuers celebrate turning an impossible disaster into national legend.", climaxFa: "با نوشیدن جام زرین در کنار تورن و هر دو دانشمند، ناجیان تبدیل فاجعه‌ای ناممکن به افسانه‌ای ملی را جشن گرفتند.", xpReward: 290 },
   { pathCode: "AAABA", titleEn: "The International Aerospace Manual", titleFa: "شیوه‌نامه بین‌المللی نجات فضایی", badgeCategory: "scholar", badgeIcon: "📘", badgeNameFa: "پایان استاندارد جهانی", climaxEn: "The tandem supersonic recovery technique is codified as standard safety protocol across all global space agencies.", climaxFa: "تکنیک نجات مافوق‌صوت پرواز دوبله به استاندارد ایمنی رسمی تمام آژانس‌های فضایی جهان بدل شد.", xpReward: 295 },
   { pathCode: "AAABB", titleEn: "The Runway Bear-Hug", titleFa: "آغوش پرشور روی باند فرودگاه", badgeCategory: "funny", badgeIcon: "🫂", badgeNameFa: "پایان صمیمی و پرخنده", climaxEn: "Flight engineers lift Nathan and Elena on their shoulders, celebrating an impossible engineering triumph with tears and laughter.", climaxFa: "مهندسان پرواز نیتن و النا را روی دوش گرفتند و با اشک و خنده این پیروزی خارق‌العاده مهندسی را جشن گرفتند.", xpReward: 280 },
-  { pathCode: "AABAA", titleEn: "The F-35 Wing-Tip Salute", titleFa: "ادای احترام بال‌به‌بال جنگنده‌ها", badgeCategory: "heroic", badgeIcon: "✈️", badgeNameFa: "پایان افتخار هوانوردی", climaxEn: "Two F-35 fighters dip their wings in salute as Thorne lands safely, hailed by the world as brothers of the sky.", climaxFa: "دو جنگنده اف-۳۵ بال‌هایشان را به نشانه ادای احترام تکان دادند و بازگشت ایمن تورن را ستودند.", xpReward: 295 },
+  { pathCode: "AABAA", titleEn: "The F-35 Wing-Tip Salute", titleFa: "ادای احترام بال‌به‌بال جنگنده‌ها", badgeCategory: "heroic", badgeIcon: "✈️", badgeNameFa: "پایان افتخار هوانوردی", climaxEn: "Nathan climbs down to greet Thorne as press cameras flash and the two fighters dip their wings.", climaxFa: "نیتن زیر نور فلاش دوربین‌ها برای استقبال از تورن پایین آمد و دو جنگنده به نشانهٔ احترام بال‌هایشان را تکان دادند.", xpReward: 295 },
   { pathCode: "AABAB", titleEn: "The Coffee of Comradeship", titleFa: "قهوه داغ در اتاق استراحت خلبانان", badgeCategory: "scholar", badgeIcon: "☕", badgeNameFa: "پایان رفاقت پایدار", climaxEn: "Sipping black coffee in the debrief room, pilot Marcus Thorne whispers: 'I owe you my life, my friends.'", climaxFa: "با نوشیدن قهوه در اتاق استراحت خلبانان، مارکوس تورن زمزمه کرد: 'دوستان من، زندگی‌ام را تا ابد مدیون شمایم.'", xpReward: 285 },
-  { pathCode: "AABBA", titleEn: "The Clean Bill of Health", titleFa: "برگه سلامت کامل در ترومسو", badgeCategory: "scholar", badgeIcon: "📋", badgeNameFa: "پایان پیروزی پزشکی", climaxEn: "Hospital scans confirm zero permanent deficits across the crew, celebrating Elena's flawless high-altitude diagnostics.", climaxFa: "اسکن‌های بیمارستان سلامت کامل تمام سرنشینان را بدون کوچک‌ترین آسیبی تایید کردند و نبوغ النا را ستودند.", xpReward: 295 },
+  { pathCode: "AABBA", titleEn: "The Clean Bill of Health", titleFa: "برگه سلامت کامل در ترومسو", badgeCategory: "scholar", badgeIcon: "📋", badgeNameFa: "پایان پیروزی پزشکی", climaxEn: "Elena smiles as she signs the discharge papers. Hospital scans confirm zero permanent deficits across the crew, celebrating Elena's flawless high-altitude diagnostics.", climaxFa: "اسکن‌های بیمارستان سلامت کامل تمام سرنشینان را بدون کوچک‌ترین آسیبی تایید کردند و نبوغ النا را ستودند.", xpReward: 295 },
   { pathCode: "AABBB", titleEn: "The Embrace of the Lin Family", titleFa: "اشک شوق خانواده لین در بیمارستان", badgeCategory: "heroic", badgeIcon: "❤️", badgeNameFa: "پایان مهر و عاطفه انسانی", climaxEn: "Dr. Sarah Lin's family embraces Nathan and Elena in tears, thanking the rescuers who brought their daughter back from the sky.", climaxFa: "خانواده دکتر سارا لین با اشک شوق دستان ناجیان را فشردند و سپاس گفتند که دخترشان را از آسمان بازگرداندند.", xpReward: 290 },
-  { pathCode: "ABAAA", titleEn: "The New England Journal Breakthrough", titleFa: "شاهکار پزشکی در ژورنال نیوانگلند", badgeCategory: "scholar", badgeIcon: "📰", badgeNameFa: "پایان افتخار علمی جهان", climaxEn: "Elena's paper on Mach 2 remote robotic surgery revolutionizes emergency trauma care for future space exploration.", climaxFa: "مقاله النا درباره جراحی رباتیک در سرعت ۲ ماخ، مراقبت‌های اورژانس سفرهای فضایی آینده را دگرگون ساخت.", xpReward: 300 },
-  { pathCode: "ABAAB", titleEn: "The Tromsø Telemedicine Academy", titleFa: "آکادمی پزشکی از راه دور ترومسو", badgeCategory: "scholar", badgeIcon: "🏛️", badgeNameFa: "پایان آموزشی پیشگام", climaxEn: "The world's first extreme-environment telemedicine center opens in Norway, training surgeons for deep-space missions.", climaxFa: "نخستین مرکز جهانی پزشکی از راه دور در نروژ افتتاح شد تا جراحان پرواز را برای ماموریت‌های اعماق فضا آموزش دهد.", xpReward: 290 },
+  { pathCode: "ABAAA", titleEn: "The Tromsø Telemedicine Academy", titleFa: "آکادمی پزشکی از راه دور ترومسو", badgeCategory: "scholar", badgeIcon: "🏛️", badgeNameFa: "پایان آموزشی پیشگام", climaxEn: "The world's first extreme-environment telemedicine center opens in Norway, training surgeons for deep-space missions.", climaxFa: "نخستین مرکز جهانی پزشکی از راه دور در نروژ افتتاح شد تا جراحان پرواز را برای ماموریت‌های اعماق فضا آموزش دهد.", xpReward: 290 },
+  { pathCode: "ABAAB", titleEn: "The Geneva Address", titleFa: "سخنرانی ژنو", badgeCategory: "explorer", badgeIcon: "🌟", badgeNameFa: "سخنرانی ژنو", climaxEn: "At the World Health Assembly, Elena reconstructs the rescue minute by minute. Delegates linger after her keynote to examine the transcript of the crew’s exchanges.", climaxFa: "النا در مجمع جهانی بهداشت عملیات نجات را دقیقه‌به‌دقیقه بازگو می‌کند. نمایندگان پس از سخنرانی می‌مانند تا متن مکالمات خدمه را بررسی کنند.", xpReward: 290 },
   { pathCode: "ABABA", titleEn: "The Hippocrates Astronautical Gold", titleFa: "مدال طلای بقراط فضانوردی در ژنو", badgeCategory: "legendary", badgeIcon: "🥇", badgeNameFa: "پایان بالاترین نشان پزشکی", climaxEn: "Two thousand international surgeons rise in a five-minute ovation as Elena accepts the highest award in aerospace medicine.", climaxFa: "دو هزار جراح برجسته جهان ایستاده النا را تشویق کردند؛ اعطای بالاترین نشان پزشکی فضانوردی به بانوی نجات.", xpReward: 300 },
   { pathCode: "ABABB", titleEn: "The Lake Geneva Twilight Terrace", titleFa: "آرامش شامگاهی در دریاچه ژنو", badgeCategory: "scholar", badgeIcon: "🌅", badgeNameFa: "پایان متین و باشکوه", climaxEn: "Clinking glasses as swans glide on Lake Geneva, Nathan and Elena celebrate a world made safer by their courage.", climaxFa: "با نوشیدن جام نوشیدنی در کنار قوهای دریاچه ژنو، نیتن و النا دنیایی امن‌تر را که با شجاعتشان خلق شد جشن گرفتند.", xpReward: 285 },
   { pathCode: "ABBAA", titleEn: "The Front-Page Heroic Portrait", titleFa: "تصویر قهرمانان در صفحه اول دنیا", badgeCategory: "heroic", badgeIcon: "📸", badgeNameFa: "پایان شهرت و افتخار جهانی", climaxEn: "The photograph of the united crew in Tromsø leads every major newspaper on Earth, inspiring millions with human valor.", climaxFa: "عکس همرزمان در ترومسو تیتر یک تمام روزنامه‌های معتبر جهان شد و شجاعت انسان را به دل میلیون‌ها نفر تاباند.", xpReward: 290 },
   { pathCode: "ABBAB", titleEn: "The Cinnamon Scent of Survival", titleFa: "عطر دارچین و گرمای آشیانه", badgeCategory: "funny", badgeIcon: "🥐", badgeNameFa: "پایان شیرین و صمیمی", climaxEn: "Biting into warm cinnamon buns beside the snowbound runway, the astronauts laugh and cherish the gift of a simple tomorrow.", climaxFa: "با گاز زدن به شیرینی داغ دارچینی در کنار باند برفی، فضانوردان خندیدند و نعمت یک فردا را در آغوش کشیدند.", xpReward: 280 },
   { pathCode: "ABBBA", titleEn: "The Ceiling of Human Courage", titleFa: "سقفی برای شجاعت انسان نیست", badgeCategory: "legendary", badgeIcon: "🕊️", badgeNameFa: "پایان الهام‌بخش ابدی", climaxEn: "'Human courage has no ceiling.' Dr. Lin's words are carved above the doors of the international rescue flight academy.", climaxFa: "'شجاعت انسان هیچ سقفی ندارد.' این کلام دکتر لین بر سردر آکادمی بین‌المللی پروازهای امدادی جاودانه شد.", xpReward: 295 },
   { pathCode: "ABBBB", titleEn: "The Arctic Midnight Walk", titleFa: "قدم زدن در شب قطبی", badgeCategory: "scholar", badgeIcon: "🌌", badgeNameFa: "پایان آرامش درونی", climaxEn: "Walking beneath the polar stars in Tromsø, two quiet guardians smile into the dark, ready for whatever tomorrow brings.", climaxFa: "با قدم زدن زیر ستارگان قطبی، دو نگهبان آرام به تاریکی لبخند زدند؛ آماده برای هر آنچه فردا به همراه آورد.", xpReward: 285 },
-  { pathCode: "BAAAA", titleEn: "The Twelve-Minute Arctic Net", titleFa: "تور امداد دوازده دقیقه‌ای قطب", badgeCategory: "legendary", badgeIcon: "⏱️", badgeNameFa: "پایان سرعت و نجات کامل", climaxEn: "The United Arctic Pararescue network guarantees immediate suborbital response, making polar skies safe forever.", climaxFa: "شبکه امداد هوایی قطب شمال تضمین امداد ۱۲ دقیقه‌ای را دائمی کرد و آسمان قطب را برای همیشه ایمن ساخت.", xpReward: 300 },
-  { pathCode: "BAAAB", titleEn: "The FIA Gold Trophy of Valor", titleFa: "تندیس طلای فدراسیون هوانوردی", badgeCategory: "heroic", badgeIcon: "🏆", badgeNameFa: "پایان افتخار ورزش‌های هوایی", climaxEn: "The International Aeronautical Federation awards Nathan and Elena its supreme trophy for peerless aviator skill.", climaxFa: "فدراسیون بین‌المللی هوانوردی بالاترین تندیس خود را برای مهارتی بی‌همتا در آسمان به نیتن و النا اهدا کرد.", xpReward: 290 },
+  { pathCode: "BAAAA", titleEn: "The FIA Gold Trophy of Valor", titleFa: "تندیس طلای فدراسیون هوانوردی", badgeCategory: "heroic", badgeIcon: "🏆", badgeNameFa: "پایان افتخار ورزش‌های هوایی", climaxEn: "The International Aeronautical Federation awards Nathan and Elena its supreme trophy for peerless aviator skill.", climaxFa: "فدراسیون بین‌المللی هوانوردی بالاترین تندیس خود را برای مهارتی بی‌همتا در آسمان به نیتن و النا اهدا کرد.", xpReward: 290 },
+  { pathCode: "BAAAB", titleEn: "The Mechanics’ Toast", titleFa: "به افتخار مکانیک‌ها", badgeCategory: "explorer", badgeIcon: "🌟", badgeNameFa: "به افتخار مکانیک‌ها", climaxEn: "Nathan raises his glass of sparkling cider to the mechanics. On the hangar wall, a photograph records the entire night shift beside the aircraft they brought home.", climaxFa: "نیتن لیوان نوشیدنی سیبش را به افتخار مکانیک‌ها بالا می‌برد. روی دیوار آشیانه عکسی همهٔ کارکنان شیفت شب را کنار هواپیمای بازگشته به خانه نشان می‌دهد.", xpReward: 290 },
   { pathCode: "BAABA", titleEn: "The Textbook of Arctic Mastery", titleFa: "کتاب درس فرماندهی ناتو", badgeCategory: "scholar", badgeIcon: "📚", badgeNameFa: "پایان دکترین نظامی نوین", climaxEn: "NATO air commands adopt the supersonic tandem recovery doctrine, teaching generations of pilots how to save lives.", climaxFa: "فرماندهی هوایی ناتو دکترین نوین نجات مافوق‌صوت را تصویب کرد تا به نسل‌های آینده نجات جان‌ها را بیاموزد.", xpReward: 295 },
   { pathCode: "BAABB", titleEn: "The Guestbook of the Sky Titans", titleFa: "دفترچه یادبود غول‌های آسمان", badgeCategory: "scholar", badgeIcon: "✒️", badgeNameFa: "پایان متانت و شکرگزاری", climaxEn: "Nathan signs the headquarters guestbook with words of humble grace, dedicating the victory to team discipline.", climaxFa: "نیتن دفترچه یادبود مقر فرماندهی را با تواضع امضا کرد و این پیروزی بزرگ را به انضباط کل تیم تقدیم نمود.", xpReward: 285 },
   { pathCode: "BABAA", titleEn: "The Blueberry Tea of Comrades", titleFa: "چای تمشک و پیمان برادری", badgeCategory: "funny", badgeIcon: "🫐", badgeNameFa: "پایان پرمهر و صمیمی", climaxEn: "Four lifelong friends clink ceramic mugs beside the fire, knowing that shared danger forged an unbreakable bond.", climaxFa: "چهار دوست باوفا لیوان‌های چای تمشک را کنار آتش به هم زدند؛ با این باور که خطر مشترک برادری ناگسستنی آفرید.", xpReward: 280 },
@@ -1100,10 +1100,12 @@ const endings: EndingDraft[] = [
   { pathCode: "BABBA", titleEn: "The Rooftop Aurora of Tromsø", titleFa: "شفق قطبی بر بام بیمارستان", badgeCategory: "legendary", badgeIcon: "✨", badgeNameFa: "پایان زیبایی مسحورکننده", climaxEn: "Emerald curtains of northern lights illuminate the hospital helipad as two quiet saviors smile at the victory of life.", climaxFa: "پرده‌های زمردین شفق قطبی پد بیمارستان را غرق نور کردند در حالی که دو ناجی به پیروزی حیات لبخند می‌زدند.", xpReward: 295 },
   { pathCode: "BABBB", titleEn: "The Waffles of the Polar Dawn", titleFa: "وافل داغ و تمشک در سپیده‌دم", badgeCategory: "funny", badgeIcon: "🧇", badgeNameFa: "پایان ساده و دلنشین", climaxEn: "Laughing over plates of warm Norwegian waffles, Nathan and Elena taste the sweetness of another day won from the cold.", climaxFa: "با خنده دور بشقاب‌های وافل داغ نروژی، نیتن و النا طعم شیرین روزی دیگر را که از دل سرما ربوده بودند چشیدند.", xpReward: 280 },
   { pathCode: "BBAAA", titleEn: "The Naval Pennant of HNoMS Sverdrup", titleFa: "پرچم افتخار ناوچه اسوردروپ", badgeCategory: "heroic", badgeIcon: "🚩", badgeNameFa: "پایان تجلیل دریایی", climaxEn: "Two hundred sailors cheer as the naval pennant is dipped in honor of the pilots who mastered the stratospheric gale.", climaxFa: "دویست ملوان هلهله کردند وقتی پرچم ناو به افتخار خلبانانی که طوفان استراتوسفر را رام کردند فرود آمد.", xpReward: 295 },
-  { pathCode: "BBAAB", titleEn: "The Chowder of Brotherhood", titleFa: "سوپ داغ ماهی در سالن افسران", badgeCategory: "funny", badgeIcon: "🍲", badgeNameFa: "پایان صمیمی و پرخنده", climaxEn: "Porcelain bowls of chowder clink in the ship's wardroom as Marcus Thorne buys everyone dinner, laughing away the cold.", climaxFa: "کاسه‌های سوپ داغ در سالن ناو به هم خوردند وقتی مارکوس با خنده سرمای وحشتناک را با مهربانی شست و برد.", xpReward: 280 },
-  { pathCode: "BBBAA", titleEn: "The Extinguished Flare of Dawn", titleFa: "خاموشی مشعل در سپیده‌دم پیروزی", badgeCategory: "legendary", badgeIcon: "🌅", badgeNameFa: "پایان پرصلابت و آرام", climaxEn: "The red flare dies in the snow as the golden polar dawn breaks, symbolizing the triumph of human rescue over the arctic deep.", climaxFa: "مشعل قرمز در برف خاموش شد وقتی طلوع زرین قطب دمید؛ نماد پیروزی نجات انسان بر تاریکی اعماق یخ‌ها.", xpReward: 300 },
-  { pathCode: "BBBAB", titleEn: "The Longyearbyen Glacial Glide", titleFa: "سفر بر بالشتک هوا به لانگیربین", badgeCategory: "explorer", badgeIcon: "🚢", badgeNameFa: "پایان هیجان‌انگیز برفی", climaxEn: "The heavy hovercraft glides across pristine ice floes carrying the rescued scientists into the safe arms of the northern town.", climaxFa: "هاورکرافت غول‌پیکر روی یخ‌های بکر به پیش تاخت و دانشمندان نجات‌یافته را به آغوش امن شهر شمالی رساند.", xpReward: 285 },
-  { pathCode: "BBBBA", titleEn: "The Circle of the Arctic Guardians", titleFa: "حلقه همبستگی نگهبانان قطب", badgeCategory: "heroic", badgeIcon: "❄️", badgeNameFa: "پایان برادری جاودانه", climaxEn: "Six survivors embrace under the dancing aurora, an unbreakable human circle that looked into the abyss and walked away together.", climaxFa: "شش بازمانده زیر رقص شفق همدیگر را در آغوش کشیدند؛ حلقه‌ای ناگسستنی از انسان‌هایی که به قعر مغاک نگریستند و با هم بازگشتند.", xpReward: 300 },
+  { pathCode: "BBAAB", titleEn: "Cocoa in the Officers’ Mess", titleFa: "کاکائو در غذاخوری افسران", badgeCategory: "explorer", badgeIcon: "🌟", badgeNameFa: "کاکائو در غذاخوری افسران", climaxEn: "The rescued crew settle around the table with mugs of hot cocoa. As the frigate turns towards port, even the youngest sailor has heard the story twice.", climaxFa: "خدمهٔ نجات‌یافته با لیوان‌های کاکائوی داغ دور میز می‌نشینند. تا ناو به سوی بندر بچرخد، حتی جوان‌ترین ملوان هم ماجرا را دو بار شنیده است.", xpReward: 290 },
+  { pathCode: "BBABA", titleEn: "The Chowder of Brotherhood", titleFa: "سوپ داغ ماهی در سالن افسران", badgeCategory: "funny", badgeIcon: "🍲", badgeNameFa: "پایان صمیمی و پرخنده", climaxEn: "Porcelain bowls of chowder clink in the ship's wardroom as Marcus Thorne promises dinner in Oslo, laughing away the cold.", climaxFa: "کاسه‌های سوپ داغ در سالن ناو به هم خوردند وقتی مارکوس با خنده سرمای وحشتناک را با مهربانی شست و برد.", xpReward: 280 },
+  { pathCode: "BBABB", titleEn: "Dawn on the Frigate", titleFa: "سپیده‌دم روی عرشهٔ ناو", badgeCategory: "legendary", badgeIcon: "🌅", badgeNameFa: "پایان پرصلابت و آرام", climaxEn: "From the frigate's bridge, Nathan and Elena watch the first sunlight spread over the northern sea.", climaxFa: "نیتن و النا از پل فرماندهی ناو، تابش نخستین پرتوهای آفتاب را بر دریای شمال تماشا می‌کنند.", xpReward: 300 },
+  { pathCode: "BBBAA", titleEn: "The Longyearbyen Glacial Glide", titleFa: "سفر بر بالشتک هوا به لانگیربین", badgeCategory: "explorer", badgeIcon: "🚢", badgeNameFa: "پایان هیجان‌انگیز برفی", climaxEn: "The heavy hovercraft glides across pristine ice floes carrying the rescued scientists into the safe arms of the northern town.", climaxFa: "هاورکرافت غول‌پیکر روی یخ‌های بکر به پیش تاخت و دانشمندان نجات‌یافته را به آغوش امن شهر شمالی رساند.", xpReward: 285 },
+  { pathCode: "BBBAB", titleEn: "A Salute to the Horizon", titleFa: "سلام به افق", badgeCategory: "explorer", badgeIcon: "🌟", badgeNameFa: "سلام به افق", climaxEn: "Nathan salutes the white horizon. The wind has already erased the tracks of the rescue party, but every member of the expedition is accounted for.", climaxFa: "نیتن رو به افق سفید سلام نظامی می‌دهد. باد رد گروه نجات را پاک کرده اما همهٔ اعضای گروه سالم بازگشته‌اند.", xpReward: 290 },
+  { pathCode: "BBBBA", titleEn: "The Circle of the Arctic Guardians", titleFa: "حلقه همبستگی نگهبانان قطب", badgeCategory: "heroic", badgeIcon: "❄️", badgeNameFa: "پایان برادری جاودانه", climaxEn: "The five friends embrace under the dancing aurora, an unbreakable human circle that looked into the abyss and walked away together.", climaxFa: "پنج همراه زیر رقص شفق همدیگر را در آغوش کشیدند؛ حلقه‌ای ناگسستنی از انسان‌هایی که به قعر مغاک نگریستند و با هم بازگشتند.", xpReward: 300 },
   { pathCode: "BBBBB", titleEn: "The Starlight over the Polar Sea", titleFa: "ستارگان درخشان بر پهنه دریای قطب", badgeCategory: "legendary", badgeIcon: "⭐", badgeNameFa: "پایان ابدی و آسمانی", climaxEn: "Under boundless polar constellations, Nathan and Elena watch the dawn, knowing that courage will forever light the skies.", climaxFa: "زیر صور فلکی بیکران قطب، نیتن و النا به طلوع نگریستند؛ با این ایمان که شجاعت تا ابد آسمان‌های بشر را روشن نگه خواهد داشت.", xpReward: 300 },
 ];
 
@@ -1117,7 +1119,7 @@ export const story5StratosphericRescue: AdventureStory = buildAdventureStory({
   genreLabelFa: "❄️ هیجان و نجات‌بخشی",
   genreIcon: "❄️",
   synopsisEn:
-    "When an experimental hypersonic scramjet suffers turbine blade disintegration at Mach 4.2 thirty thousand meters above the Arctic circle, Pararescue Commander Nathan Mercer and Aeromedical Director Dr. Elena Rostova conduct an unprecedented supersonic tethered extraction across 32 heroic endings.",
+    "When an experimental hypersonic scramjet suffers turbine blade disintegration at Mach 4.2 thirty-two thousand meters above the Arctic circle, Pararescue Commander Nathan Mercer and Aeromedical Director Dr. Elena Rostova conduct an unprecedented supersonic tethered extraction across 32 heroic endings.",
   synopsisFa:
     "وقتی یک فضاپیمای آزمایشی هایپرسونیک در ارتفاع ۳۲ هزار متری بر فراز قطب شمال دچار متلاشی شدن توربین موتور در سرعت ۴.۲ ماخ و چرخش سقوط آزاد می‌شود، فرمانده نیتن مرسر (متخصص چتربازی استراتوسفر) و دکتر النا روستووا (پزشک ارشد هوافضا) باید با یک شاتل مافوق‌صوت امدادی و کابل‌های مغناطیسی عملیات نجاتی نفس‌گیر را در دمای منفی ۶۰ درجه به اجرا درآورند! ۳۲ پایان پر از هیجان واقعی، تصمیمات میلی‌ثانیه‌ای و نجات قهرمانانه در انتظار شماست!",
   coverImage: "/images/skills/reading/c2-stratospheric-rescue.webp",

@@ -68,7 +68,7 @@ export interface AdventureEnding {
 
 export interface AdventureStory {
   id: string;
-  storyIndex: number; // 1 to 5
+  storyIndex: number; // 1 to 5 or 6, depending on the level
   cefr: CefrLevel;
   titleEn: string;
   titleFa: string;

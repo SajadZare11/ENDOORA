@@ -29,6 +29,7 @@ function IELTSWritingRoom() {
 }
 
 function IELTSWritingRoomContent({ searchParams }: { searchParams: URLSearchParams }) {
+  const [practiceSet, setPracticeSet] = useState<string>();
   const draftIdParam = searchParams.get("draftId");
   const examIdParam = searchParams.get("examId") || searchParams.get("testId");
   const queryString = searchParams.toString();
@@ -67,7 +68,9 @@ function IELTSWritingRoomContent({ searchParams }: { searchParams: URLSearchPara
         if (!first || !second) throw new Error("Incomplete writing prompts");
         setPrompts([first, second]);
         let guestMode = false;
-        const draft = await fetchWritingDraft(draftIdParam || undefined).catch((err) => {
+        const setId = examIdParam ? first.test_id ?? undefined : undefined;
+        setPracticeSet(setId);
+        const draft = await fetchWritingDraft(draftIdParam || undefined, setId).catch((err) => {
           if (err instanceof EndooraApiError) {
             if (!draftIdParam && err.status === 404) return null;
             if (err.status === 401 || err.status === 403) {
@@ -86,10 +89,11 @@ function IELTSWritingRoomContent({ searchParams }: { searchParams: URLSearchPara
           return;
         }
         if (draftIdParam && draft?.status !== "draft") throw new Error("Draft unavailable");
-        const matches = draft && draft.task1_prompt_text.trim() === first.content_text.trim()
+        const matches = draft && (!setId || draft.practice_set === setId) && draft.task1_prompt_text.trim() === first.content_text.trim()
           && draft.task2_prompt_text.trim() === second.content_text.trim();
         if (draftIdParam && examIdParam && !matches) throw new Error("Different exam");
         if (draft && (!examIdParam || matches)) {
+          setPracticeSet(draft.practice_set);
           setPrompts([
             { ...first, title: draft.task1_prompt_title || first.title,
               content_text: draft.task1_prompt_text || first.content_text,
@@ -135,6 +139,7 @@ function IELTSWritingRoomContent({ searchParams }: { searchParams: URLSearchPara
     contentKey: JSON.stringify([task1Text, task2Text]),
     payload: {
       submission_id: submissionId,
+      practice_set: practiceSet,
       task1_prompt_title: prompts[0]?.title, task1_prompt_text: prompts[0]?.content_text,
       task1_text: task1Text, task1_time_seconds: task1Time,
       task2_prompt_title: prompts[1]?.title, task2_prompt_text: prompts[1]?.content_text,
@@ -152,6 +157,11 @@ function IELTSWritingRoomContent({ searchParams }: { searchParams: URLSearchPara
   const isTimerWarning = secondsRemaining < 600 && !isTimerDanger;
 
   const currentPrompt = prompts[activeTask - 1];
+  const letter = prompts[0]?.task_type === "writing_task1_general" || /write a .*letter/i.test(prompts[0]?.content_text ?? "");
+  const chunks = (currentPrompt?.content_text ?? "").split("\n\n");
+  const table = chunks.find(chunk => chunk.startsWith("Country |"));
+  const promptBody = chunks.filter(chunk => chunk !== table).join("\n\n");
+  const rows = table?.split("\n").map(row => row.split(" | "));
   const currentText = activeTask === 1 ? task1Text : task2Text;
   const currentWordCount = countWords(currentText);
   const minWords = activeTask === 1 ? 150 : 250;
@@ -209,10 +219,10 @@ function IELTSWritingRoomContent({ searchParams }: { searchParams: URLSearchPara
         }`}
       >
         {/* Examination Top Bar */}
-        <div className={styles.examHeader} role="region" aria-label="IELTS Academic Writing Simulation">
+        <div className={styles.examHeader} role="region" aria-label="IELTS Writing Practice">
           <div className={styles.examHeaderInner}>
           <div className={styles.candidateInfo}>
-            <h1 className={styles.examTitle}>IELTS Academic Writing Simulation</h1>
+            <h1 className={styles.examTitle}>IELTS Writing Practice</h1>
             <span className={styles.candidateSubtitle}>داوطلب: نسخه شبیه‌ساز کامپیوتری استاندارد (CD-IELTS)</span>
           </div>
 
@@ -222,7 +232,7 @@ function IELTSWritingRoomContent({ searchParams }: { searchParams: URLSearchPara
             aria-label="زمان باقی‌مانده آزمون رایتینگ"
           >
             <span>⏱</span>
-            <span>{timeFormatted}</span>
+            <span>{secondsRemaining ? timeFormatted : "پایان زمان پیشنهادی"}</span>
           </div>
 
           {/* Accessibility & Finish actions */}
@@ -297,7 +307,7 @@ function IELTSWritingRoomContent({ searchParams }: { searchParams: URLSearchPara
             className={`${styles.tabBtn} ${activeTask === 1 ? styles.tabBtnActive : ""}`}
             onClick={() => setActiveTask(1)}
           >
-            <span>Task 1 (گزارش آکادمیک)</span>
+            <span>Task 1 ({letter ? "نامه" : "گزارش آکادمیک"})</span>
             <span className={styles.tabPill}>
               {countWords(task1Text)} / ۱۵۰ کلمه (پیشنهاد: ۲۰ دقیقه)
             </span>
@@ -321,11 +331,20 @@ function IELTSWritingRoomContent({ searchParams }: { searchParams: URLSearchPara
           {/* Left Pane: Prompt & Instructions */}
           <section className={styles.promptPane} aria-label="صورت سوال و دستورالعمل">
             <h2 className={styles.promptTitle}>
-              {activeTask === 1 ? "Writing Task 1 — Report" : "Writing Task 2 — Essay"}
+              {activeTask === 1 ? (letter ? "Writing Task 1 — Letter" : "Writing Task 1 — Report") : "Writing Task 2 — Essay"}
             </h2>
 
             <div className={styles.promptCard} dir="ltr" lang="en">
-              {currentPrompt?.content_text || "صورت سوال در حال بارگذاری است..."}
+              {promptBody}
+              {rows && <div className={styles.dataTable}>
+                <table>
+                  <caption>Practice data · illustrative figures</caption>
+                  <thead><tr>{rows[0].map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
+                  <tbody>{rows.slice(1).map(([name, ...values]) =>
+                    <tr key={name}><th scope="row">{name}</th>{values.map((v, i) => <td key={i}>{v}</td>)}</tr>
+                  )}</tbody>
+                </table>
+              </div>}
             </div>
 
             {activeTask === 1 && currentPrompt?.media_image_url && (
@@ -348,8 +367,8 @@ function IELTSWritingRoomContent({ searchParams }: { searchParams: URLSearchPara
             <div className={styles.requirementsBox}>
               <strong>نکات ضروری اگزمینر:</strong>
               <span>• حداقل کلمات الزامی: {minWords} کلمه</span>
-              <span>• سبک نگارش: کاملاً رسمی و آکادمیک (پرهیز از کلمات عامیانه و اختصارات)</span>
-              {activeTask === 1 ? (
+              {activeTask === 1 && letter ? <span>• لحن نامه را متناسب با مخاطب انتخاب کنید و به همهٔ موارد خواسته‌شده پاسخ دهید.</span> : <span>• سبک نگارش: کاملاً رسمی و آکادمیک (پرهیز از کلمات عامیانه و اختصارات)</span>}
+              {activeTask === 1 && letter ? null : activeTask === 1 ? (
                 <span>• تسک ۱: درج بند Overview و تشریح تفاوت‌ها بدون ابراز نظر شخصی</span>
               ) : (
                 <span>• تسک ۲: تبیین شفاف هر دو دیدگاه همراه با بند نتیجه‌گیری مستقل</span>
@@ -410,7 +429,6 @@ function IELTSWritingRoomContent({ searchParams }: { searchParams: URLSearchPara
                   : "پاسخ تسک ۲ را اینجا بنویسید (حداقل ۲۵۰ کلمه)..."
               }
               spellCheck={false}
-              autoFocus
             />
           </section>
         </main>

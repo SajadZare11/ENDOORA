@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import styles from "./writing-clue.module.css";
 import type { GameLevel } from "../../../data/skills/games/types";
 import {
@@ -9,17 +9,16 @@ import {
 } from "../../../data/skills/games/writing-clue-curriculum";
 import type {
   WritingStageCase,
-  WritingTheme,
 } from "../../../data/skills/games/writing-clue-types";
-import { recordWritingCaseCompletion } from "../../../lib/skills/game-storage";
+import { loadAllSkillsProgress, recordWritingCaseCompletion, writingBountyClaimed } from "../../../lib/skills/game-storage";
 import { soundSynth } from "../../../lib/skills/game-audio";
 import { SkillStageBriefingModal } from "./SkillStageBriefingModal";
+import { reviewInputs, type ReviewAnalysis } from "../../../lib/skills/writing-review";
 import {
   evaluateStudentWriting,
   ERROR_TAXONOMY,
-  LEVEL_REQUIREMENTS,
   getStageRequirements,
-  getStageScenarioPrompt,
+  inspectWriting, writingAnswerMatches, writingStars, WRITING_PASS_SCORE,
   type WritingEvaluationOutput,
 } from "../../../lib/skills/writing-evaluator";
 
@@ -30,76 +29,60 @@ interface Props {
   onOpenLeaderboard?: () => void;
 }
 
-export function WritingClueHunterArena({
-  level,
-  onClose,
-  onNextLevel,
-  onOpenLeaderboard,
-}: Props) {
-  const stageCase: WritingStageCase | undefined = getWritingStageCase(
-    level.cefr,
-    level.levelNumber
+function ReviewPanel({ result }: { result: WritingEvaluationOutput }) {
+  const { review } = result;
+  return (
+    <section className={styles.reviewPanel} dir="rtl" aria-label="ارزیابی معنا و انسجام">
+      <strong>ارتباط با موضوع {review.relevance} از ۱۰۰ · انسجام {review.coherence} از ۱۰۰</strong>
+      {review.covered.length > 0 && <p>بخش‌های شناسایی‌شده در متن — {review.covered.join("، ")}</p>}
+      {review.missing.length > 0 && <p>این بخش‌ها را روشن‌تر توضیح بده — {review.missing.join("، ")}</p>}
+      {review.issues.map(issue => <p key={issue}>{issue}</p>)}
+      {review.comments.map(({hint, excerpt}) => (
+        <div key={hint}>
+          {hint}
+          {excerpt && <blockquote lang="en" dir="ltr">{excerpt}</blockquote>}
+        </div>
+      ))}
+      {review.findings.map(f => (
+        <div key={f.code}>
+          <strong>جملهٔ {f.sentence} · <bdi>{f.code}</bdi></strong>{" "}
+          {f.hint}
+          <blockquote lang="en" dir="ltr">{f.excerpt}</blockquote>
+          {result.draftType === "draft2" && <p>{f.revision}</p>}
+        </div>
+      ))}
+      {review.comparedPairs > 0 && <small>برای یافتن تناقض و تکرار معنی، {review.comparedPairs} جفت جملهٔ مشابه در دو جهت مقایسه شد.</small>}
+      {review.partial && <small>مقایسهٔ تکمیلی جمله‌ها در دسترس نبود. بررسی ارتباط با موضوع انجام شد.</small>}
+      <small>{review.method === "minilm"
+        ? "بررسی خودکار معنایی روی دستگاه انجام شد. تشخیص معنی و تناقض ممکن است خطا داشته باشد."
+        : "مدل معنایی در دسترس نبود. این برآورد فقط بر پایهٔ واژه‌ها و الگوهای جمله است."}</small>
+    </section>
   );
+}
 
-  // Fallback if data is missing
-  const fallbackCase: WritingStageCase = {
-    levelNumber: level.levelNumber,
-    cefr: level.cefr,
-    theme: "word-bot-factory",
-    themeTitleFa: "کارخانه روبات‌های کلمه‌ساز",
-    caseCode: `CASE-${level.cefr}-${level.levelNumber}`,
-    stageTitleEn: level.titleEn,
-    stageTitleFa: level.titleFa,
-    scenarioFa: level.descriptionFa,
-    locationFa: "مرکز کارآگاهی",
-    pillar: "word-order-punctuation",
-    xpReward: level.xpReward || 80,
-    timeLimitSeconds: 70,
-    round1: {
-      id: "fallback-r1",
-      roundTitleFa: "مونتاژ قطعات",
-      promptFa: "جمله را مرتب کنید:",
-      promptEn: "Order the sentence:",
-      hintFa: "نظم طبیعی فاعل و فعل",
-      goldenRuleFa: "نظم جمله در انگلیسی: S + V + O",
-      scrambledChips: [
-        { id: "c1", text: "The" },
-        { id: "c2", text: "clue" },
-        { id: "c3", text: "is" },
-        { id: "c4", text: "here." },
-      ],
-      correctSequence: ["The", "clue", "is", "here."],
-      assembledSentence: "The clue is here.",
-    },
-    round2: {
-      id: "fallback-r2",
-      roundTitleFa: "کلمه ربط",
-      contextFa: "شواهد اولیه بررسی شد:",
-      sentenceA: "We found the map",
-      sentenceB: "we followed the footprints.",
-      targetSlot: "We found the map [___] we followed the footprints.",
-      connectorOptions: [
-        { text: "and", isCorrect: true, explanationFa: "and برای اتصال دو رخداد هم‌راستاست." },
-        { text: "but", isCorrect: false, explanationFa: "تضادی وجود ندارد." },
-      ],
-    },
-    round3: {
-      id: "fallback-r3",
-      roundTitleFa: "تایپ رمز",
-      briefFa: "کلمه نهایی را تایپ کنید:",
-      briefEn: "Type the target word:",
-      templateSentence: "The case is now [___].",
-      targetBlank: "solved",
-      acceptableAnswers: ["solved", "closed"],
-      typingHintFa: "کلمه به معنی حل شده (s-o-l-v-e-d)",
-      explanationFa: "case is solved",
-    },
-  };
+function shuffle<T>(items: T[]) {
+  const shuffled = items.slice();
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  return shuffled;
+}
 
-  const activeCase = stageCase || fallbackCase;
-  const dailyBounty = getWritingDailyBounty();
-  const isDailyBounty =
-    dailyBounty.cefr === level.cefr && dailyBounty.levelNumber === level.levelNumber;
+export function WritingClueHunterArena(props: Props) {
+  const stage = getWritingStageCase(props.level.cefr, props.level.levelNumber);
+  if (!stage) return <button onClick={props.onClose}>پرونده پیدا نشد. بازگشت به نقشه</button>;
+  return <WritingRound key={stage.caseCode} {...props} activeCase={stage} />;
+}
+
+function WritingRound({ level, onClose, onNextLevel, onOpenLeaderboard, activeCase }: Props & { activeCase: WritingStageCase }) {
+  const [isDailyBounty] = useState(() => !writingBountyClaimed()
+    && getWritingDailyBounty(new Date(), loadAllSkillsProgress().writing).caseCode === activeCase.caseCode);
+  const [choices] = useState(() => ({
+    connectors: shuffle(activeCase.round2.connectorOptions),
+    upgrades: shuffle(activeCase.round2.lexicalUpgrade?.upgrades ?? []),
+    quick: shuffle(activeCase.round3.quickChips ?? []),
+  }));
 
   // Phase Workflow: Warm-up -> Main Draft 1 -> Self-Editing Draft 2 -> Final Result
   type ArenaPhase = "warmup" | "main-draft1" | "self-editing-draft2" | "final-result";
@@ -118,13 +101,10 @@ export function WritingClueHunterArena({
   const [score, setScore] = useState<number>(0);
   const [combo, setCombo] = useState<number>(0);
   const [stylePoints, setStylePoints] = useState<number>(0);
-  const [mistakesCount, setMistakesCount] = useState<number>(0);
 
   // Timer
   const [secondsLeft, setSecondsLeft] = useState<number>(activeCase.timeLimitSeconds);
-  const [isTimerPaused, setIsTimerPaused] = useState<boolean>(false);
   const [showBriefing, setShowBriefing] = useState<boolean>(true);
-  const timerRef = useRef<NodeJS.Timeout | null>(null);
   const arenaRef = useRef<HTMLDivElement | null>(null);
 
   // Gentle Magnifier Modal State (ذره‌بین مهربان)
@@ -137,7 +117,7 @@ export function WritingClueHunterArena({
   // Round 1 (Fragment Assembly) State
   const [availableChips, setAvailableChips] = useState<
     Array<{ id: string; text: string; isDistractor?: boolean; distractorReasonFa?: string }>
-  >([]);
+  >(() => shuffle(activeCase.round1.scrambledChips));
   const [placedChips, setPlacedChips] = useState<
     Array<{ id: string; text: string; isDistractor?: boolean; distractorReasonFa?: string }>
   >([]);
@@ -146,168 +126,56 @@ export function WritingClueHunterArena({
   // Round 2 (Connector & Lexical Upgrade) State
   const [selectedConnectorIdx, setSelectedConnectorIdx] = useState<number | null>(null);
   const [connectorFeedback, setConnectorFeedback] = useState<"correct" | "wrong" | null>(null);
-  const [selectedUpgradeIdx, setSelectedUpgradeIdx] = useState<number | null>(null);
 
   // Round 3 (Punchline Typing) State
   const [typedInput, setTypedInput] = useState<string>("");
-  const [typingFeedback, setTypingFeedback] = useState<"correct" | "wrong" | null>(null);
 
-  // Case Solved State
-  const [isCaseSolved, setIsCaseSolved] = useState<boolean>(false);
+  // Result of the latest submission
   const [summaryOutcome, setSummaryOutcome] = useState<{
     finalScore: number;
     accuracyPct: number;
     stars: number;
     xpEarned: number;
-    speedBonus: number;
+    dailyXp: number;
+    masteryXp: number;
   } | null>(null);
 
-  // Target Vocabulary Deck for Live Checklist
-  const targetWordsList = React.useMemo(() => {
-    if (activeCase.targetVocabularyDeck && activeCase.targetVocabularyDeck.length > 0) {
-      return activeCase.targetVocabularyDeck;
-    }
-    const list: Array<{ id: string; wordEn: string; meaningFa: string; cefrLevel: string }> = [];
-    if (activeCase.round3.targetBlank) {
-      list.push({
-        id: "tw-1",
-        wordEn: activeCase.round3.targetBlank,
-        meaningFa: activeCase.round3.explanationFa?.slice(0, 36) || "واژه کلیدی سناریو",
-        cefrLevel: level.cefr,
-      });
-    }
-    if (activeCase.round2.lexicalUpgrade?.upgrades?.[0]?.text) {
-      list.push({
-        id: "tw-2",
-        wordEn: activeCase.round2.lexicalUpgrade.upgrades[0].text,
-        meaningFa: "واژه ارتقایافته",
-        cefrLevel: level.cefr,
-      });
-    }
-    const correctConn = activeCase.round2.connectorOptions?.find((c) => c.isCorrect);
-    if (correctConn) {
-      list.push({
-        id: "tw-3",
-        wordEn: correctConn.text,
-        meaningFa: "کلمه ربط طلایی",
-        cefrLevel: level.cefr,
-      });
-    }
-    return list;
-  }, [activeCase, level.cefr]);
-
-  // Detected simple words that can be upgraded
-  const detectedUpgradeTip = React.useMemo(() => {
-    if (!typedInput) return null;
-    const simpleWordSuggestions: Record<string, string> = {
-      good: "fantastic یا impressive",
-      nice: "friendly یا pleasant",
-      bad: "terrible یا unacceptable",
-      big: "substantial یا prominent",
-      happy: "delighted یا cheerful",
-      sad: "gloomy یا distressed",
-      like: "appreciate یا admire",
-    };
-    const words = typedInput.toLowerCase().split(/\s+/);
-    for (const w of words) {
-      const cleanW = w.replace(/[.,!?;]/g, "");
-      if (simpleWordSuggestions[cleanW]) {
-        return `✨ پیشنهاد ارتقای لغوی کتاب: می‌توانی به جای «${cleanW}» از «${simpleWordSuggestions[cleanW]}» استفاده کنی!`;
-      }
-    }
-    return null;
-  }, [typedInput]);
-
-  // Initialize Round 1 chips
-  useEffect(() => {
-    if (activeCase?.round1) {
-      // Shuffle chips initially for puzzle engagement
-      const chips = [...activeCase.round1.scrambledChips].sort(() => Math.random() - 0.5);
-      setAvailableChips(chips);
-      setPlacedChips([]);
-      setCurrentRound(1);
-      setPhase("warmup");
-      setDraft1Text("");
-      setDraft2Text("");
-      setDraft1Eval(null);
-      setFinalEval(null);
-      setScore(0);
-      setCombo(0);
-      setStylePoints(0);
-      setMistakesCount(0);
-      setSecondsLeft(activeCase.timeLimitSeconds);
-      setIsCaseSolved(false);
-      setSummaryOutcome(null);
-      setShowBriefing(true);
-      setIsTimerPaused(false);
-    }
-  }, [activeCase]);
-
-  // Aggregate Suggested Words from Warm-up for Main Writing Task
-  const suggestedWords = React.useMemo(() => {
-    const s = new Set<string>();
-    activeCase.round1.correctSequence.forEach((w) => {
-      const c = w.replace(/[.,!?;]/g, "").trim();
-      if (c.length > 2 && !["the", "and", "but", "for"].includes(c.toLowerCase())) {
-        s.add(c);
-      }
-    });
-    const conn = activeCase.round2.connectorOptions?.find((c) => c.isCorrect);
-    if (conn) s.add(conn.text.trim());
-    const upg = activeCase.round2.lexicalUpgrade?.upgrades?.find((u) => u.isCorrect);
-    if (upg) s.add(upg.text.trim());
-    if (activeCase.round3.targetBlank) s.add(activeCase.round3.targetBlank.trim());
-    if (activeCase.targetVocabularyDeck) {
-      activeCase.targetVocabularyDeck.forEach((t) => s.add(t.wordEn.trim()));
-    }
-    return Array.from(s);
-  }, [activeCase]);
-
-  // Stage-specific requirements (escalates from stage 1 to 10)
-  const stageReq = React.useMemo(() => {
-    return getStageRequirements(level.cefr, level.levelNumber);
-  }, [level.cefr, level.levelNumber]);
-
-  // Stage-specific scenario prompt
-  const stagePromptFa = React.useMemo(() => {
-    return getStageScenarioPrompt(activeCase, level.cefr, level.levelNumber);
-  }, [activeCase, level.cefr, level.levelNumber]);
-
-  // Start mission handler from briefing
+  const suggestedWords = activeCase.mainWritingTask.suggestedWords;
+  const stageReq = getStageRequirements(level.cefr, level.levelNumber);
+  const stagePromptFa = activeCase.mainWritingTask.scenarioFa;
+  const currentText = phase === "main-draft1" ? draft1Text : draft2Text;
+  const counts = React.useMemo(
+    () => inspectWriting(currentText, suggestedWords, level.cefr, level.levelNumber),
+    [currentText, suggestedWords, level.cefr, level.levelNumber]
+  );
+  const submitted = useRef(false);
+  const [reviewing, setReviewing] = useState(false);
+  const worker = useRef<Worker | null>(null);
+  const pending = useRef<AbortController | null>(null);
+  useEffect(() => () => {
+    pending.current?.abort();
+    worker.current?.terminate();
+  }, []);
+  const warmupStep = useRef<"chips" | "connector" | "upgrade" | "typing" | "done">("chips");
   const handleStartMission = () => {
     setShowBriefing(false);
-    setIsTimerPaused(false);
     soundSynth.playClick();
   };
 
-  // Countdown Timer
+  // Only the warm-up earns a speed bonus. Writing and editing are untimed.
+  const running = phase === "warmup" && !showBriefing && !magnifierInfo && secondsLeft > 0;
   useEffect(() => {
-    if (isCaseSolved || isTimerPaused || showBriefing || secondsLeft <= 0) {
-      if (timerRef.current) clearInterval(timerRef.current);
-      return;
-    }
-
-    timerRef.current = setInterval(() => {
-      setSecondsLeft((prev) => {
-        if (prev <= 1) {
-          if (timerRef.current) clearInterval(timerRef.current);
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-
-    return () => {
-      if (timerRef.current) clearInterval(timerRef.current);
-    };
-  }, [isCaseSolved, isTimerPaused, showBriefing, secondsLeft]);
+    if (!running) return;
+    const timer = setInterval(() => setSecondsLeft(prev => Math.max(0, prev - 1)), 1000);
+    return () => clearInterval(timer);
+  }, [running]);
 
   // Reset scroll position when transitioning between phases
   useEffect(() => {
     if (arenaRef.current) {
       arenaRef.current.scrollTop = 0;
     }
-  }, [phase]);
+  }, [phase, currentRound]);
 
   // Handle clicking an available chip in Round 1
   const handlePickChip = (chip: {
@@ -323,7 +191,6 @@ export function WritingClueHunterArena({
       soundSynth.playWrong();
       setShakeDistractorId(chip.id);
       setCombo(0);
-      setMistakesCount((c) => c + 1);
       setMagnifierInfo({
         isOpen: true,
         title: "تله سرنخ اشتباه!",
@@ -335,18 +202,19 @@ export function WritingClueHunterArena({
 
     // Place chip
     setAvailableChips((prev) => prev.filter((c) => c.id !== chip.id));
-    setPlacedChips((prev) => [...prev, chip]);
+    setPlacedChips(prev => prev.some(c => c.id === chip.id) ? prev : [...prev, chip]);
   };
 
   // Remove a placed chip back to available pool
   const handleReturnChip = (chip: { id: string; text: string }) => {
     soundSynth.playClick();
     setPlacedChips((prev) => prev.filter((c) => c.id !== chip.id));
-    setAvailableChips((prev) => [...prev, chip]);
+    setAvailableChips(prev => prev.some(c => c.id === chip.id) ? prev : [...prev, chip]);
   };
 
   // Check Round 1 Sentence
   const handleVerifyRound1 = () => {
+    if (warmupStep.current !== "chips" || showBriefing || magnifierInfo) return;
     const placedSequence = placedChips.map((c) => c.text);
     const correctSequence = activeCase.round1.correctSequence;
 
@@ -361,14 +229,11 @@ export function WritingClueHunterArena({
       setCombo((c) => c + 1);
       setStylePoints((sp) => sp + 30);
 
-      // Transition smoothly to Round 2
-      setTimeout(() => {
-        setCurrentRound(2);
-      }, 600);
+      warmupStep.current = "connector";
+      setCurrentRound(2);
     } else {
       soundSynth.playWrong();
       setCombo(0);
-      setMistakesCount((c) => c + 1);
       setMagnifierInfo({
         isOpen: true,
         title: "نظم کلمات نیاز به بازبینی دارد",
@@ -379,7 +244,8 @@ export function WritingClueHunterArena({
 
   // Round 2: Select Connector
   const handleSelectConnector = (idx: number) => {
-    const option = activeCase.round2.connectorOptions[idx];
+    if (warmupStep.current !== "connector" || showBriefing || magnifierInfo) return;
+    const option = choices.connectors[idx];
     if (!option) return;
 
     setSelectedConnectorIdx(idx);
@@ -392,20 +258,15 @@ export function WritingClueHunterArena({
       setCombo((c) => c + 1);
       setStylePoints((sp) => sp + 40);
 
-      // If there is a lexical upgrade, wait a moment; otherwise move to Round 3
-      if (!activeCase.round2.lexicalUpgrade) {
-        setTimeout(() => {
-          setCurrentRound(3);
-        }, 900);
-      }
+      warmupStep.current = activeCase.round2.lexicalUpgrade ? "upgrade" : "typing";
+      if (!activeCase.round2.lexicalUpgrade) setCurrentRound(3);
     } else {
       soundSynth.playWrong();
       setConnectorFeedback("wrong");
       setCombo(0);
-      setMistakesCount((c) => c + 1);
       setMagnifierInfo({
         isOpen: true,
-        title: "کلمه ربط اشتباه!",
+        title: "این گزینه را دوباره بررسی کن",
         text: option.explanationFa || "این کلمه ربط تناسب معنایی مناسب با دو بخش جمله ندارد.",
       });
     }
@@ -413,18 +274,17 @@ export function WritingClueHunterArena({
 
   // Round 2: Select Lexical Upgrade
   const handleSelectUpgrade = (idx: number) => {
-    const upgrade = activeCase.round2.lexicalUpgrade?.upgrades[idx];
+    if (warmupStep.current !== "upgrade" || showBriefing || magnifierInfo) return;
+    const upgrade = choices.upgrades[idx];
     if (!upgrade) return;
-
-    setSelectedUpgradeIdx(idx);
 
     if (upgrade.isCorrect) {
       soundSynth.playCombo(combo + 1);
       setStylePoints((sp) => sp + 50);
-      setTimeout(() => {
-        setCurrentRound(3);
-      }, 700);
+      warmupStep.current = "typing";
+      setCurrentRound(3);
     } else {
+      setCombo(0);
       soundSynth.playWrong();
       setMagnifierInfo({
         isOpen: true,
@@ -436,30 +296,22 @@ export function WritingClueHunterArena({
 
   // Round 3: Check Typed Punchline (Completes Warm-up & activates Main Writing Task)
   const handleVerifyRound3 = () => {
-    const cleaned = typedInput.trim().toLowerCase().replace(/[.,!?;]/g, "");
-    const targetCleaned = activeCase.round3.targetBlank.trim().toLowerCase().replace(/[.,!?;]/g, "");
-    const accepted = activeCase.round3.acceptableAnswers.map((a) =>
-      a.trim().toLowerCase().replace(/[.,!?;]/g, "")
-    );
-
-    const isMatch = cleaned === targetCleaned || accepted.includes(cleaned);
+    if (warmupStep.current !== "typing" || showBriefing || magnifierInfo || !typedInput.trim()) return;
+    const isMatch = writingAnswerMatches(typedInput, [
+      activeCase.round3.targetBlank, ...activeCase.round3.acceptableAnswers,
+    ]);
 
     if (isMatch) {
       soundSynth.playCorrect();
-      setTypingFeedback("correct");
       const bonus = 150 + stylePoints;
       setScore((s) => s + bonus);
       setCombo((c) => c + 1);
 
-      // Transition to Main Writing Task
-      setTimeout(() => {
-        setPhase("main-draft1");
-      }, 700);
+      warmupStep.current = "done";
+      setPhase("main-draft1");
     } else {
       soundSynth.playWrong();
-      setTypingFeedback("wrong");
       setCombo(0);
-      setMistakesCount((c) => c + 1);
       setMagnifierInfo({
         isOpen: true,
         title: "نکته تایپ سرنخ",
@@ -468,70 +320,132 @@ export function WritingClueHunterArena({
     }
   };
 
-  // Submit Draft 1 for Coded Feedback (Self-Editing)
-  const handleSubmitDraft1 = () => {
-    if (!draft1Text.trim()) return;
-    const evaluation = evaluateStudentWriting(
-      draft1Text,
-      level.cefr,
-      suggestedWords,
-      "draft1",
-      0,
-      level.levelNumber
-    );
+  async function assess(text: string, draft: "draft1" | "draft2") {
+    if (pending.current) return;
+    const controller = new AbortController();
+    pending.current = controller;
+    setReviewing(true);
+    const inputs = reviewInputs(text, level.cefr, level.levelNumber);
+    const vectors = await new Promise<ReviewAnalysis | undefined>(resolve => {
+      let firstPass: ReviewAnalysis | undefined;
+      const timer = setTimeout(() => finish(), 45000);
+      function finish(data?: ReviewAnalysis) {
+        clearTimeout(timer);
+        controller.signal.removeEventListener("abort", finishOnAbort);
+        if (worker.current) {
+          worker.current.onmessage = worker.current.onerror = null;
+          if (!data) {
+            worker.current.terminate();
+            worker.current = null;
+          }
+        }
+        resolve(data ?? firstPass);
+      }
+      function finishOnAbort() { finish(); }
+      controller.signal.addEventListener("abort", finishOnAbort);
+      try {
+        worker.current ??= new Worker("/workers/writing-review.mjs", { type: "module" });
+        worker.current.onmessage = event => {
+          if (event.data?.pending) firstPass = event.data;
+          else finish(event.data ?? undefined);
+        };
+        worker.current.onerror = () => finish();
+        worker.current.postMessage(inputs);
+      } catch {
+        finish();
+      }
+    });
+    if (controller.signal.aborted) return;
+    pending.current = null;
+    setReviewing(false);
+    const previous = draft === "draft2" && draft1Eval && !draft1Eval.issues.length &&
+      draft1Eval.review.method === (vectors ? "minilm" : "basic") ? draft1Eval.score : 0;
+    return evaluateStudentWriting(text, level.cefr, suggestedWords, draft, previous, level.levelNumber, vectors);
+  }
+
+  const handleSubmitDraft1 = async () => {
+    if (phase !== "main-draft1" || !draft1Text.trim() || showBriefing) return;
+    setDraft1Text(draft1Text.trim());
+    const evaluation = await assess(draft1Text.trim(), "draft1");
+    if (!evaluation) return;
     setDraft1Eval(evaluation);
-    setDraft2Text(draft1Text);
+    setDraft2Text(draft1Text.trim());
     setPhase("self-editing-draft2");
     soundSynth.playClick();
   };
 
   // Submit Draft 2 for Final Scoring and Progression
-  const handleSubmitDraft2 = () => {
-    if (!draft2Text.trim()) return;
-    const evaluation = evaluateStudentWriting(
-      draft2Text,
-      level.cefr,
-      suggestedWords,
-      "draft2",
-      draft1Eval?.score || 0,
-      level.levelNumber
-    );
+  const handleSubmitDraft2 = async () => {
+    if (submitted.current || showBriefing || phase !== "self-editing-draft2" || !draft2Text.trim()) return;
+    submitted.current = true;
+    const evaluation = await assess(draft2Text.trim(), "draft2");
+    if (!evaluation) return;
     setFinalEval(evaluation);
 
-    const speedBonus = Math.max(0, secondsLeft * 3);
-    const totalPoints = score + evaluation.score * 5 + (evaluation.improvementBonusXp || 0) + speedBonus;
-    const stars = evaluation.score >= 85 ? 3 : evaluation.score >= 70 ? 2 : 1;
-
-    // Save to storage
-    const outcome = recordWritingCaseCompletion(level.cefr, level.levelNumber, {
+    const passed = evaluation.isReadyForNextLevel;
+    const speedBonus = secondsLeft * 3;
+    const totalPoints = score + evaluation.score * 5 + speedBonus;
+    const stars = writingStars(evaluation.score);
+    const masteryXp = stars === 3 ? 50 : 0;
+    const bounty = getWritingDailyBounty(new Date(), loadAllSkillsProgress().writing);
+    const outcome = passed ? recordWritingCaseCompletion(level.cefr, level.levelNumber, {
       caseCode: activeCase.caseCode,
       finalScore: totalPoints,
       accuracyPct: evaluation.score,
-      speedBonus,
-      stylePoints: evaluation.improvementBonusXp || 0,
       stars,
-      passed: evaluation.isReadyForNextLevel,
-      baseXp: activeCase.xpReward + (evaluation.improvementBonusXp || 0),
-      isDailyBounty,
-    });
+      passed,
+      baseXp: activeCase.xpReward,
+      improvementXp: evaluation.improvementBonusXp ?? 0,
+      masteryXp,
+      dailyXp: bounty.caseCode === activeCase.caseCode ? bounty.bountyBonusXp : 0,
+    }) : null;
 
     setSummaryOutcome({
       finalScore: totalPoints,
       accuracyPct: evaluation.score,
       stars,
-      xpEarned: outcome.xpEarned || activeCase.xpReward + (evaluation.improvementBonusXp || 0),
-      speedBonus,
+      xpEarned: outcome?.xpEarned ?? 0,
+      dailyXp: outcome?.dailyXp ?? 0,
+      masteryXp,
     });
-
-    soundSynth.playFanfare();
-    setIsCaseSolved(true);
+    if (passed) soundSynth.playFanfare();
+    else soundSynth.playWrong();
     setPhase("final-result");
-    if (arenaRef.current) {
-      arenaRef.current.scrollTop = 0;
-    }
   };
 
-  // Render Draft 1 with Color-Coded Error Tags
+  const counters = (
+    <div className={styles.wordCountBar} aria-live="polite">
+      <span className={counts.wordCount >= stageReq.minWords ? styles.wordCountMet : ""}>
+        کلمهٔ انگلیسی {counts.wordCount} از {stageReq.minWords}
+      </span>
+      <span className={counts.sentenceCount >= stageReq.minSentences ? styles.wordCountMet : ""}>
+        جملهٔ کامل {counts.sentenceCount} از {stageReq.minSentences}
+      </span>
+    </div>
+  );
+  const checklist = (
+    <div className={styles.suggestedBox}>
+      <div className={styles.suggestedHeader}>
+        <span>در جمله‌های کامل دست‌کم {counts.requiredTerms} مورد از این فهرست را به کار ببر.</span>
+        <span>{counts.usedSuggestedWords.length} از {suggestedWords.length}</span>
+      </div>
+      <div className={styles.suggestedChipsRow} dir="ltr" lang="en">
+        {suggestedWords.map(word => {
+          const used = counts.usedSuggestedWords.includes(word);
+          return (
+            <span key={word} className={`${styles.suggestedChip} ${used ? styles.suggestedChipUsed : ""}`}>
+              {used ? "✓" : "○"} {word}
+            </span>
+          );
+        })}
+      </div>
+      <small>حد نصاب قبولی {WRITING_PASS_SCORE} از ۱۰۰ است. جمله‌ها را با نقطه، علامت سؤال یا تعجب انگلیسی تمام کن.</small>
+      <small>ارتباط با موضوع ۳۰ امتیاز و انسجام ۲۵ امتیاز دارد. به همهٔ بخش‌های سؤال پاسخ بده و ارتباط جمله‌ها را روشن کن.</small>
+      {phase === "main-draft1" && <small>متن روی دستگاهت بررسی می‌شود. در نخستین استفاده، بارگیری مدل‌ها و ابزار اجرا ممکن است تا حدود ۸۰ مگابایت اینترنت مصرف کند.</small>}
+      {reviewing && <p role="status">در حال بررسی معنا و انسجام متن… بارگذاری نخست ممکن است کمی طول بکشد.</p>}
+    </div>
+  );
+
   const renderAnnotatedDraft1 = () => {
     if (!draft1Eval || draft1Eval.detectedErrors.length === 0) {
       return <span>{draft1Text}</span>;
@@ -583,7 +497,7 @@ export function WritingClueHunterArena({
       : styles.themeCyberIntel;
 
   return (
-    <div className={styles.modalBackdrop} onClick={(e) => e.target === e.currentTarget && onClose()}>
+    <div className={styles.modalBackdrop}>
       <div ref={arenaRef} className={`${styles.arenaContainer} ${themeClass}`}>
         {/* ================================================================
             STAGE CONTEXT BRIEFING MODAL (1-sentence context + 1-sentence mission)
@@ -598,6 +512,7 @@ export function WritingClueHunterArena({
           titleEn={activeCase.stageTitleEn}
         />
 
+        <div inert={showBriefing || !!magnifierInfo} style={{ display: "contents" }}>
         {/* Top Header Bar */}
         {phase !== "final-result" ? (
           <div className={styles.topBar}>
@@ -610,7 +525,7 @@ export function WritingClueHunterArena({
                   : "🛰️"}
               </span>
               <div>
-                <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
+                <div style={{ display: "flex", gap: "0.5rem", alignItems: "center", flexWrap: "wrap" }}>
                   <span className={styles.caseCode}>{activeCase.caseCode}</span>
                   <span className={styles.themeBadge}>{activeCase.themeTitleFa}</span>
                   {isDailyBounty && (
@@ -635,7 +550,6 @@ export function WritingClueHunterArena({
               <button
                 className={styles.briefingToggleBtn}
                 onClick={() => {
-                  setIsTimerPaused(true);
                   setShowBriefing(true);
                 }}
                 title="مرور سناریو و مأموریت پرونده"
@@ -644,8 +558,8 @@ export function WritingClueHunterArena({
                 📜 سناریو و راهنما
               </button>
 
-              <div className={`${styles.timerBadge} ${secondsLeft <= 15 ? styles.timerLow : ""}`}>
-                ⏳ {secondsLeft}s
+              <div className={`${styles.timerBadge} ${phase === "warmup" && secondsLeft <= 15 ? styles.timerLow : ""}`}>
+                {phase === "warmup" ? `⏳ پاداش سرعت · ${secondsLeft} ثانیه` : `پاداش سرعت +${secondsLeft * 3}`}
               </div>
 
               <div className={styles.scoreBadge}>🏆 {score} PTS</div>
@@ -748,6 +662,7 @@ export function WritingClueHunterArena({
                   {activeCase.stageTitleFa} ({activeCase.stageTitleEn})
                 </div>
                 <div className={styles.scenarioText}>{activeCase.scenarioFa}</div>
+              <small>زمان فقط برای پاداش سرعت است. بعد از سه تمرین کوتاه، بدون محدودیت زمانی می‌نویسی و متن را ویرایش می‌کنی.</small>
                 <div className={styles.locationPin}>📍 {activeCase.locationFa}</div>
               </div>
             </div>
@@ -816,7 +731,7 @@ export function WritingClueHunterArena({
               <button
                 className={styles.submitBtn}
                 onClick={handleVerifyRound1}
-                disabled={placedChips.length === 0}
+                disabled={placedChips.length !== activeCase.round1.correctSequence.length}
               >
                 تایید چینش قطعات ✓
               </button>
@@ -835,23 +750,18 @@ export function WritingClueHunterArena({
 
             <div className={styles.connectorCard}>
               <div className={styles.targetSlotDisplay}>
-                {activeCase.round2.targetSlot.replace("[___]", " ") && (
-                  <>
-                    <span>{activeCase.round2.sentenceA} </span>
-                    <span className={styles.highlightSlot}>
-                      {selectedConnectorIdx !== null
-                        ? activeCase.round2.connectorOptions[selectedConnectorIdx]?.text
-                        : "[ جای خالی کلمه ربط ]"}
-                    </span>
-                    <span> {activeCase.round2.sentenceB}</span>
-                  </>
-                )}
+                {activeCase.round2.targetSlot.split("[___]")[0]}
+                <span className={styles.highlightSlot}>
+                  {selectedConnectorIdx === null ? "___" : choices.connectors[selectedConnectorIdx].text}
+                </span>
+                {activeCase.round2.targetSlot.split("[___]")[1]}
               </div>
 
               <div className={styles.connectorGrid}>
-                {activeCase.round2.connectorOptions.map((opt, idx) => (
+                {choices.connectors.map((opt, idx) => (
                   <button
                     key={`conn-${idx}`}
+                    disabled={connectorFeedback === "correct"}
                     className={`${styles.connectorOptionBtn} ${
                       selectedConnectorIdx === idx && connectorFeedback === "correct"
                         ? styles.connectorSelectedCorrect
@@ -870,10 +780,10 @@ export function WritingClueHunterArena({
               {activeCase.round2.lexicalUpgrade && connectorFeedback === "correct" && (
                 <div className={styles.upgradeBox}>
                   <div className={styles.upgradePrompt}>
-                    ✨ ارتقای استایل کارآگاهی: {activeCase.round2.lexicalUpgrade.promptFa}
+                    ✨ {activeCase.round2.lexicalUpgrade.promptFa}
                   </div>
                   <div className={styles.upgradeOptionGrid}>
-                    {activeCase.round2.lexicalUpgrade.upgrades.map((upg, idx) => (
+                    {choices.upgrades.map((upg, idx) => (
                       <button
                         key={`upg-${idx}`}
                         className={styles.upgradeBtn}
@@ -898,7 +808,7 @@ export function WritingClueHunterArena({
               ✍️ {activeCase.round3.briefFa}
             </div>
 
-            <div className={styles.typingTemplateCard}>
+            <div className={styles.typingTemplateCard} dir="ltr" lang="en">
               {activeCase.round3.templateSentence.replace(
                 "[___]",
                 `[ ${typedInput || " ... "} ]`
@@ -909,11 +819,12 @@ export function WritingClueHunterArena({
               <input
                 type="text"
                 className={styles.typeInput}
+                dir="ltr" lang="en" maxLength={120}
                 placeholder="تایپ کلمه یا عبارت مورد نظر به انگلیسی..."
                 value={typedInput}
                 onChange={(e) => setTypedInput(e.target.value)}
                 onKeyDown={(e) => {
-                  if (e.key === "Enter") {
+                  if (e.key === "Enter" && !e.nativeEvent.isComposing && !e.repeat) {
                     handleVerifyRound3();
                   }
                 }}
@@ -923,7 +834,7 @@ export function WritingClueHunterArena({
               {activeCase.round3.quickChips && activeCase.round3.quickChips.length > 0 && (
                 <div className={styles.typingHelperRow}>
                   <span className={styles.helperLabel}>راهنمای سریع لمسی:</span>
-                  {activeCase.round3.quickChips.map((chip, idx) => (
+                  {choices.quick.map((chip, idx) => (
                     <button
                       key={`qc-${idx}`}
                       type="button"
@@ -937,56 +848,13 @@ export function WritingClueHunterArena({
               )}
             </div>
 
-            {/* Live Target Vocabulary Deck (Checklist) */}
-            <div className={styles.vocabDeckBox}>
-              <div className={styles.vocabDeckHeader}>
-                <span className={styles.vocabDeckTitle}>
-                  📋 چک‌لیست زنده واژگان هدف سطح {level.cefr} (Books & CEFR):
-                </span>
-                <span className={styles.vocabDeckScoreBadge}>
-                  {targetWordsList.filter((item) =>
-                    typedInput.toLowerCase().includes(item.wordEn.toLowerCase())
-                  ).length} / {targetWordsList.length} واژه به کار رفته
-                </span>
-              </div>
-
-              <div className={styles.vocabChipsGrid}>
-                {targetWordsList.map((item) => {
-                  const isChecked = typedInput
-                    .toLowerCase()
-                    .includes(item.wordEn.toLowerCase());
-                  return (
-                    <div
-                      key={item.id}
-                      className={`${styles.vocabDeckChip} ${
-                        isChecked ? styles.vocabDeckChipChecked : ""
-                      }`}
-                      title={item.meaningFa}
-                    >
-                      <span className={styles.vocabCheckmark}>{isChecked ? "✓" : "○"}</span>
-                      <span>{item.wordEn}</span>
-                      <small style={{ opacity: 0.7, fontSize: "0.7rem" }}>
-                        ({item.meaningFa})
-                      </small>
-                    </div>
-                  );
-                })}
-              </div>
-
-              {detectedUpgradeTip && (
-                <div className={styles.upgradePromptToast}>
-                  {detectedUpgradeTip}
-                </div>
-              )}
-            </div>
-
             <div style={{ display: "flex", justifyContent: "flex-end" }}>
               <button
                 className={styles.submitBtn}
                 onClick={handleVerifyRound3}
                 disabled={!typedInput.trim()}
               >
-                تکمیل دست‌گرمی و ورود به تسک اصلی رایتینگ 🚀
+                تکمیل دست‌گرمی و شروع نوشتن
               </button>
             </div>
           </div>
@@ -1002,7 +870,7 @@ export function WritingClueHunterArena({
             <div className={styles.taskHeaderBanner}>
               <div className={styles.taskTopRow}>
                 <span className={styles.taskTitleText}>
-                  📝 تسک اصلی رایتینگ سطح {level.cefr} - پیش‌نویس اول (Draft 1)
+                  📝 تمرین نگارش سطح {level.cefr} - پیش‌نویس اول (Draft 1)
                 </span>
                 <span className={styles.taskGenreBadge}>
                   {stageReq.genreFa}
@@ -1014,87 +882,36 @@ export function WritingClueHunterArena({
               </div>
             </div>
 
-            {/* Suggested Words Box */}
-            <div className={styles.suggestedBox}>
-              <div className={styles.suggestedHeader}>
-                <span>💡 کلمات کلیدی پیشنهادی از بخش دست‌گرمی (Books & CEFR):</span>
-                <span style={{ fontSize: "0.8rem", color: "#10b981", fontWeight: 700 }}>
-                  {suggestedWords.filter((w) => draft1Text.toLowerCase().includes(w.toLowerCase())).length} / {suggestedWords.length} کلمه استفاده شده
-                </span>
-              </div>
-              <div className={styles.suggestedChipsRow}>
-                {suggestedWords.map((word, idx) => {
-                  const isUsed = draft1Text.toLowerCase().includes(word.toLowerCase());
-                  return (
-                    <span
-                      key={`sw-${idx}`}
-                      className={`${styles.suggestedChip} ${isUsed ? styles.suggestedChipUsed : ""}`}
-                    >
-                      {isUsed ? "✓" : "○"} {word}
-                    </span>
-                  );
-                })}
-              </div>
-            </div>
-
+            {checklist}
             {/* Editor Textarea */}
             <div className={styles.writingEditorWrapper}>
               <textarea
                 className={styles.writingTextarea}
+                dir="ltr" lang="en" maxLength={12000}
                 placeholder={`متن انگلیسی خود را اینجا بنویسید (حداقل ${stageReq.minSentences} جمله و ${stageReq.minWords} کلمه)...`}
                 value={draft1Text}
+                readOnly={reviewing}
                 onChange={(e) => setDraft1Text(e.target.value)}
                 autoFocus
               />
-              <div className={styles.wordCountBar}>
-                <span>
-                  تعداد کلمات:{" "}
-                  <strong
-                    className={
-                      (draft1Text.trim() ? draft1Text.trim().split(/\s+/).length : 0) >=
-                      stageReq.minWords
-                        ? styles.wordCountMet
-                        : ""
-                    }
-                  >
-                    {draft1Text.trim() ? draft1Text.trim().split(/\s+/).length : 0}
-                  </strong>{" "}
-                  / حداقل {stageReq.minWords} کلمه
-                </span>
-                <span>
-                  تعداد جملات:{" "}
-                  <strong
-                    className={
-                      (draft1Text.trim()
-                        ? draft1Text.trim().split(/[.!?]+/).filter((s) => s.trim().length > 0).length
-                        : 0) >= stageReq.minSentences
-                        ? styles.wordCountMet
-                        : ""
-                    }
-                  >
-                    {draft1Text.trim()
-                      ? draft1Text.trim().split(/[.!?]+/).filter((s) => s.trim().length > 0).length
-                      : 0}
-                  </strong>{" "}
-                  / حداقل {stageReq.minSentences} جمله
-                </span>
-              </div>
+              {counters}
             </div>
 
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <button
-                type="button"
-                className={styles.briefingToggleBtn}
-                onClick={() => setPhase("warmup")}
-              >
-                ← مرور دست‌گرمی
-              </button>
-
+            <div>
+              <details className={styles.briefingCard}>
+                <summary>مرور پاسخ‌های دست‌گرمی</summary>
+                <p dir="ltr">{activeCase.round1.assembledSentence}</p>
+                <p dir="ltr">{activeCase.round2.targetSlot.replace("[___]", choices.connectors.find(c => c.isCorrect)?.text ?? "")}</p>
+                <p>{choices.connectors.find(c => c.isCorrect)?.explanationFa}</p>
+                <p>{choices.upgrades.find(c => c.isCorrect)?.explanationFa}</p>
+                <p dir="ltr">{activeCase.round3.templateSentence.replace("[___]", activeCase.round3.targetBlank)}</p>
+                <p>{activeCase.round3.explanationFa}</p>
+              </details>
               <button
                 type="button"
                 className={styles.submitBtn}
                 onClick={handleSubmitDraft1}
-                disabled={!draft1Text.trim()}
+                disabled={reviewing || !draft1Text.trim()}
               >
                 ارسال پیش‌نویس ۱ و دریافت کدهای خودویرایشی 🔍
               </button>
@@ -1117,11 +934,14 @@ export function WritingClueHunterArena({
                 </span>
               </div>
               <div className={styles.taskScenarioPrompt}>
-                با توجه به کدهای خطای رنگی در متن بالا، اشتباهات را خودتان پیدا کرده و در کادر ویرایشگر اصلاح نمایید.
-                پاسخ مستقیم ارائه نشده است تا مهارت خودویرایشی و تحلیل شما تقویت شود.
+                {stagePromptFa}
+                <p>پیش‌نویس اول را با کمک کدها بازبینی کن. پس از ثبت نهایی، پیشنهادهای اصلاح را می‌بینی.</p>
+                {counts.issues.map(issue => <p key={issue}>{issue}</p>)}
               </div>
             </div>
+            {checklist}
 
+            <ReviewPanel result={finalEval ?? draft1Eval} />
             <div className={styles.selfEditingLayout}>
               {/* Left Column: Coded Draft 1 Preview + Draft 2 Editor */}
               <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
@@ -1140,44 +960,14 @@ export function WritingClueHunterArena({
                   </label>
                   <textarea
                     className={styles.writingTextarea}
+                    dir="ltr" lang="en" maxLength={12000}
                     value={draft2Text}
+                    readOnly={reviewing}
                     onChange={(e) => setDraft2Text(e.target.value)}
                     placeholder="متن اصلاح‌شده خود را اینجا بنویسید..."
                     autoFocus
                   />
-                  <div className={styles.wordCountBar}>
-                    <span>
-                      کلمات:{" "}
-                      <strong
-                        className={
-                          (draft2Text.trim() ? draft2Text.trim().split(/\s+/).length : 0) >=
-                          stageReq.minWords
-                            ? styles.wordCountMet
-                            : ""
-                        }
-                      >
-                        {draft2Text.trim() ? draft2Text.trim().split(/\s+/).length : 0}
-                      </strong>{" "}
-                      / حداقل {stageReq.minWords} کلمه
-                    </span>
-                    <span>
-                      جملات:{" "}
-                      <strong
-                        className={
-                          (draft2Text.trim()
-                            ? draft2Text.trim().split(/[.!?]+/).filter((s) => s.trim().length > 0).length
-                            : 0) >= stageReq.minSentences
-                            ? styles.wordCountMet
-                            : ""
-                        }
-                      >
-                        {draft2Text.trim()
-                          ? draft2Text.trim().split(/[.!?]+/).filter((s) => s.trim().length > 0).length
-                          : 0}
-                      </strong>{" "}
-                      / حداقل {stageReq.minSentences} جمله
-                    </span>
-                  </div>
+                  {counters}
                 </div>
 
                 <div style={{ display: "flex", justifyContent: "flex-end" }}>
@@ -1185,7 +975,7 @@ export function WritingClueHunterArena({
                     type="button"
                     className={styles.submitBtn}
                     onClick={handleSubmitDraft2}
-                    disabled={!draft2Text.trim()}
+                    disabled={reviewing || !draft2Text.trim()}
                   >
                     ثبت نهایی اصلاحات و محاسبه نمره 🚀
                   </button>
@@ -1221,16 +1011,18 @@ export function WritingClueHunterArena({
           </div>
         )}
 
+        </div>
         {/* ================================================================
             GENTLE MAGNIFIER DRAWER / POPUP (ذره‌بین مهربان)
             ================================================================ */}
         {magnifierInfo?.isOpen && (
-          <div className={styles.magnifierModal}>
+          <div role="alertdialog" aria-modal="true" aria-label={magnifierInfo.title} className={styles.magnifierModal}>
             <div className={styles.magnifierIcon}>🔍</div>
             <div className={styles.magnifierContent}>
               <div className={styles.magnifierTitle}>{magnifierInfo.title}</div>
               <div className={styles.magnifierText}>{magnifierInfo.text}</div>
               <button
+                autoFocus
                 className={styles.magnifierGotItBtn}
                 onClick={() => setMagnifierInfo(null)}
               >
@@ -1243,9 +1035,24 @@ export function WritingClueHunterArena({
         {/* ================================================================
             FINAL CELEBRATION & REVIEW
             ================================================================ */}
-        {phase === "final-result" && summaryOutcome && (
+        {phase === "final-result" && summaryOutcome && finalEval && (
           <div className={styles.caseSolvedOverlay}>
-            <div className={styles.stampBadge}>مرحله با موفقیت به پایان رسید! 🎖️</div>
+            <div className={finalEval.isReadyForNextLevel ? styles.stampBadge : styles.revisionBadge} role="status">
+              {finalEval.isReadyForNextLevel
+                ? level.levelNumber === 10 ? `تمرین‌های سطح ${level.cefr} را به پایان رساندی! 🏆` : "مرحله را با موفقیت پشت سر گذاشتی! 🎖️"
+                : "متن هنوز به بازبینی نیاز دارد"}
+            </div>
+            <ReviewPanel result={finalEval} />
+            {!finalEval.isReadyForNextLevel && (
+              <div className={styles.reviewPanel}>
+                {finalEval.issues.filter(issue => !finalEval.review.issues.includes(issue)).map(issue => <p key={issue}>{issue}</p>)}
+                {!finalEval.issues.length && <p>برای رسیدن به حد نصاب {WRITING_PASS_SCORE}، خطاها را اصلاح کن و از واژه‌های بیشتری از فهرست استفاده کن.</p>}
+                <button className={styles.replayBtn} onClick={() => {
+                  submitted.current = false;
+                  setPhase("self-editing-draft2");
+                }}>بازگشت به ویرایش متن</button>
+              </div>
+            )}
 
             <div className={styles.starsRow}>
               {Array.from({ length: summaryOutcome.stars }).map((_, i) => (
@@ -1267,19 +1074,19 @@ export function WritingClueHunterArena({
                 <span className={styles.summaryScoreVal}>
                   {summaryOutcome.finalScore}
                 </span>
-                <span className={styles.summaryScoreLabel}>مجموع امتیاز مرحله</span>
+                <span className={styles.summaryScoreLabel}>{finalEval.isReadyForNextLevel ? "مجموع امتیاز مرحله" : "امتیاز آزمایشی (ثبت نشده)"}</span>
               </div>
 
               <div className={styles.summaryScoreItem}>
                 <span className={styles.summaryScoreVal}>
                   {summaryOutcome.accuracyPct}%
                 </span>
-                <span className={styles.summaryScoreLabel}>دقت نگارش و لغات</span>
+                <span className={styles.summaryScoreLabel}>نمرهٔ خودکار متن</span>
               </div>
             </div>
 
             {/* Improvement Bonus Banner */}
-            {finalEval && finalEval.improvementBonusXp && finalEval.improvementBonusXp > 0 && (
+            {!!finalEval.improvementBonusXp && (
               <div className={styles.improvementBanner}>
                 <span>
                   🌟 جهش نمره از {draft1Eval?.score} به {finalEval.score}!
@@ -1293,8 +1100,7 @@ export function WritingClueHunterArena({
               <div className={styles.finalSubmittedTextHeader}>
                 <span>📝 متن نهایی نگارش‌شده شما:</span>
                 <span className={styles.finalWordCountBadge}>
-                  {(draft2Text || draft1Text).trim().split(/\s+/).filter(Boolean).length} کلمه •{" "}
-                  {(draft2Text || draft1Text).trim().split(/[.!?]+/).filter((s) => s.trim().length > 0).length} جمله
+                  {finalEval.wordCount} کلمه • {finalEval.sentenceCount} جمله
                 </span>
               </div>
               <div className={styles.finalSubmittedTextContent}>
@@ -1306,7 +1112,7 @@ export function WritingClueHunterArena({
             {finalEval && finalEval.detectedErrors.length > 0 ? (
               <div className={styles.finalCorrectionSection}>
                 <div className={styles.finalCorrectionTitle}>
-                  📌 تصحیح اشکالات نهایی:
+                  📌 پیشنهادهای اصلاح متن
                 </div>
                 <div className={styles.correctionCardsGrid}>
                   {finalEval.detectedErrors.map((err) => (
@@ -1328,30 +1134,22 @@ export function WritingClueHunterArena({
                 </div>
               </div>
             ) : (
-              <div className={styles.perfectTextNotice}>
-                <span>✨ تمام اشکالات برطرف شدند و متن نهایی بدون نقص است!</span>
+              <div className={styles.briefingCard}>
+                <span>در الگوهای دستوری و املایی بررسی‌شده خطایی پیدا نشد.</span>
               </div>
             )}
 
-            {/* Secret Quest Unlock Reward (Unlocked when score or accuracy >= 85%) */}
-            {summaryOutcome.accuracyPct >= 85 && (
+            {summaryOutcome.masteryXp > 0 && (
               <div className={styles.secretQuestBanner}>
-                <div className={styles.secretQuestHeader}>
-                  <span className={styles.secretQuestTitle}>
-                    🗝️ ماموریت ویژه باز شد! (نمره بالای ۸۵٪)
-                  </span>
-                  <span className={styles.secretQuestCode}>
-                    SECRET-QUEST-{level.cefr}
-                  </span>
-                </div>
-                <div className={styles.secretQuestDesc}>
-                  با تسلط بر ساختار و لغات این مرحله، قفل ماموریت ویژه را باز کردید! ۵۰+ XP امتیاز ویژه به شما تعلق گرفت.
-                </div>
+                ⭐ پاداش نمرهٔ ۸۵ و بالاتر +{summaryOutcome.masteryXp} XP
               </div>
+            )}
+            {summaryOutcome.dailyXp > 0 && (
+              <div className={styles.secretQuestBanner}>پاداش پروندهٔ امروز +{summaryOutcome.dailyXp} XP</div>
             )}
 
             <div className={styles.celebrationActionRow}>
-              {level.levelNumber < 10 && onNextLevel && (
+              {finalEval.isReadyForNextLevel && level.levelNumber < 10 && onNextLevel && (
                 <button className={styles.nextLevelBtn} onClick={onNextLevel}>
                   مرحله بعد ←
                 </button>

@@ -1,5 +1,6 @@
 "use client";
 
+import { deferSetup } from "@/lib/defer-setup";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import styles from "./skills-game.module.css";
@@ -8,8 +9,7 @@ import { getSkillLevels, getSkillLevel } from "../../../data/skills/games/game-d
 import {
   getDefaultProgress,
   loadAllSkillsProgress,
-  calculateGrandTotalXp,
-  calculateTotalStars,
+  writingBountyClaimed,
   calculateCefrTotalXp,
   getLevelLeaderboard,
   getLevelDailyHighScore,
@@ -19,12 +19,10 @@ import {
   formatStopwatchTime,
 } from "../../../lib/skills/game-storage";
 import { GameArena } from "./GameArena";
-import { VocabTimeAttackArena } from "./VocabTimeAttackArena";
 import { WordCascadeArena } from "./WordCascadeArena";
-import { ChatPingPongArena } from "./ChatPingPongArena";
 import { SpeedDialogueArena } from "./SpeedDialogueArena";
+import { getGrammarStageData } from "../../../data/skills/games/grammar-aef-curriculum";
 import { GrammarHexArena } from "./GrammarHexArena";
-import { SpeakingEscapeRoomArena } from "./SpeakingEscapeRoomArena";
 import { SherlockSpeakingArena } from "./SherlockSpeakingArena";
 import { ReadingOdysseyArena } from "./ReadingOdysseyArena";
 import { WritingClueHunterArena } from "./WritingClueHunterArena";
@@ -33,8 +31,10 @@ import {
   getWritingDailyBounty,
 } from "../../../data/skills/games/writing-clue-curriculum";
 import { SkillsLeaderboardModal } from "./SkillsLeaderboardModal";
+import { getLevelAdventureStories } from "../../../data/skills/games/adventures";
 import { ReadingAdventureHub } from "./ReadingAdventureHub";
 import { StreetVibeArena } from "./StreetVibeArena";
+import { vocabularyStage } from "../../../data/skills/games/vocabulary-game";
 import { getStreetVibeStage, STREET_VIBE_LOCATIONS } from "../../../data/skills/games/street-vibe-data";
 import { WiretapCipherArena } from "./WiretapCipherArena";
 import { getWiretapStage } from "../../../data/skills/games/wiretap-cipher-curriculum";
@@ -68,7 +68,7 @@ export function DedicatedSkillGameClient({ skill }: Props) {
     setAllProgress(loadAllSkillsProgress());
   };
 
-  useEffect(() => {
+  useEffect(() => deferSetup(() => {
     setIsMounted(true);
     refreshProgress();
     if (typeof window !== "undefined") {
@@ -78,11 +78,12 @@ export function DedicatedSkillGameClient({ skill }: Props) {
         setCefr(paramCefr);
       }
     }
-  }, []);
-
-  const dailyBounty = isMounted && skill === "writing" ? getWritingDailyBounty() : null;
+  }), []);
 
   const currentProgressData = isMounted ? allProgress : getDefaultProgress();
+  const dailyBounty = isMounted && skill === "writing" && !writingBountyClaimed()
+    ? getWritingDailyBounty(new Date(), currentProgressData.writing)
+    : null;
   const progress = currentProgressData[skill]?.[cefr] || {
     unlockedLevel: 1,
     stars: {},
@@ -157,17 +158,19 @@ export function DedicatedSkillGameClient({ skill }: Props) {
             <span style={{ fontSize: "2.5rem" }}>{skillInfo.icon}</span>
             <div>
               <h1 className={styles.arcadeTitle}>
-                نقشه ۱۰ مرحله‌ای {skillInfo.fa} ({cefr})
+                {skill === "reading" ? "داستان‌های تعاملی" : "نقشه ۱۰ مرحله‌ای " + skillInfo.fa} ({cefr})
               </h1>
               <p className={styles.arcadeSubtitle}>
                 {skill === "writing"
-                  ? "در پرونده‌های کارآگاهی شکارچی سرنخ، قطعات جمله را بچین، با کلمات ربط شواهد را گره بزن، سند نهایی را تایپ کن و نامت را روی تابلوی اعلانات شهر ثبت کن!"
+                  ? "پس از سه تمرین کوتاه، متن انگلیسی‌ات را بنویس. با بازخورد دربارهٔ ارتباط با موضوع، انسجام و خطاهای زبانی آن را ویرایش کن. زمان‌سنج فقط برای پاداش سرعت دست‌گرمی است."
                   : skill === "grammar"
-                  ? "مدارهای شش‌ضلعی نحو را با سیم‌کشی جریان سبز و انتخاب اضلاع درست هدایت کن؛ مراقب شوک اتصال کوتاه و تله‌های خطای فارسی باش و سریع‌تر از شبح لیدربرد به گره پایانی برس!"
+                  ? "هر بار یک جمله می‌سازی. پیش از پایان زمان مدار را کامل کن تا مرحلهٔ بعد باز شود. با پاسخ‌های درست پیاپی امتیاز بیشتری می‌گیری."
+                  : skill === "listening"
+                  ? "فرکانس هر پرونده را پیدا کن، به پیام انگلیسی گوش بده و با تشخیص واژه‌ها و تکمیل جمله‌ها، معمای مرحله را حل کن."
                   : skill === "speaking"
                   ? "در پرونده‌های جنایی لندن همراه با کارآگاه وایت و شرلوک هلمز، مظنونین را بازجویی کن، با مکالمه انگلیسی سرنخ‌ها را کشف کن و قبل از اینکه دیر بشه راز توطئه بزرگ موریارتی رو برملا کن!"
                   : skill === "reading"
-                  ? "بپر توی قصه‌های هیجان‌انگیز! 📖 قصه انگلیسی رو با آرامش بخون، معما رو زرنگ‌بازی حدس بزن، با انتخاب درهای جادویی آخر داستان رو بساز و ۱۰ تا راز و پایان خفن رو کشف کن! ✨"
+                  ? "هر داستان پنج بخش و ۳۲ پایان دارد. پاسخ درست مسیر بعدی را باز می‌کند. انتخاب‌هایت پایان را می‌سازند و هر پایان تازه یک‌بار پاداش دارد."
                   : "مراحل ۱۰ گانه را با حداقل حد نصاب قبولی پشت سر بگذار؛ با انتخاب هر کلمه تایل‌ها شافل می‌شوند، زمان فشرده‌تر می‌شود و کلمات جدیدی ارائه می‌گردند!"}
               </p>
             </div>
@@ -218,7 +221,7 @@ export function DedicatedSkillGameClient({ skill }: Props) {
                 onClick={() => setCefr(tier)}
               >
                 <span className={styles.cefrBadgeText}>{tier}</span>
-                <span className={styles.cefrSubLabel}>۱۰ مرحله</span>
+                <span className={styles.cefrSubLabel}>{skill === "reading" ? getLevelAdventureStories(tier).length + " داستان" : "۱۰ مرحله"}</span>
               </button>
             );
           })}
@@ -278,7 +281,7 @@ export function DedicatedSkillGameClient({ skill }: Props) {
                 </span>
               </div>
               <p style={{ margin: "0.3rem 0 0", color: "#94a3b8", fontSize: "0.82rem" }}>
-                {dailyBounty.taglineFa} (+{dailyBounty.bountyBonusXp} XP بونوس مضاعف)
+                {dailyBounty.taglineFa} (+{dailyBounty.bountyBonusXp} XP)
               </p>
             </div>
           </div>
@@ -304,14 +307,14 @@ export function DedicatedSkillGameClient({ skill }: Props) {
               boxShadow: "0 4px 14px rgba(245, 158, 11, 0.3)",
             }}
           >
-            ⚡ بررسی و حل فوری پرونده
+            ⚡ شروع پرونده
           </button>
         </div>
       )}
 
       {skill === "reading" ? (
         <div style={{ marginBlockStart: "2rem" }}>
-          <ReadingAdventureHub cefr={cefr} onRefreshParent={refreshProgress} />
+          <ReadingAdventureHub key={cefr} cefr={cefr} onChangeLevel={setCefr} onRefreshParent={refreshProgress} />
         </div>
       ) : (
         /* 10-Level Roadmap Grid */
@@ -326,15 +329,18 @@ export function DedicatedSkillGameClient({ skill }: Props) {
           {levels.map((lvl) => {
           const isUnlocked = Math.max(1, progress.unlockedLevel || 1) >= lvl.levelNumber;
           const starsEarned = progress.stars[lvl.levelNumber] || 0;
-          const highScoreAccuracy = progress.highScores[lvl.levelNumber];
+          const savedAccuracy = progress.highScores[lvl.levelNumber];
+          const highScoreAccuracy = skill === "vocabulary" && savedAccuracy > 100 ? undefined : savedAccuracy;
           const bestRawPoints = isMounted ? getStageBestPoints(skill, cefr, lvl.levelNumber) : 0;
 
           // Focus label
+          const vocabStage = skill === "vocabulary" ? vocabularyStage(cefr, lvl.levelNumber) : null;
           const isStreetVibeA1 = skill === "vocabulary" && cefr === "A1";
           const streetVibeStage = isStreetVibeA1 ? getStreetVibeStage(lvl.levelNumber) : undefined;
           const streetVibeLocation = streetVibeStage ? STREET_VIBE_LOCATIONS[streetVibeStage.locationId] : undefined;
           const isConversationalC1C2 = skill === "vocabulary" && (cefr === "C1" || cefr === "C2");
           const isGrammar = skill === "grammar";
+          const grammarStage = isGrammar ? getGrammarStageData(cefr, lvl.levelNumber) : null;
           const isSpeaking = skill === "speaking";
           const isReading = (skill as string) === "reading";
           const isWriting = skill === "writing";
@@ -355,21 +361,23 @@ export function DedicatedSkillGameClient({ skill }: Props) {
             ? `${wiretapStage.tapeCode}: ${wiretapStage.caseTitleFa}`
             : streetVibeStage
             ? streetVibeStage.titleFa
-            : lvl.titleFa;
+            : grammarStage?.titleFa ?? vocabStage?.titleFa ?? lvl.titleFa;
           const cardTitleEn = writingCase
             ? writingCase.stageTitleEn
             : wiretapStage
             ? wiretapStage.caseTitleEn
             : streetVibeStage
             ? streetVibeStage.titleEn
-            : lvl.titleEn;
-          const cardDescFa = writingCase
+            : grammarStage?.titleEn ?? vocabStage?.titleEn ?? lvl.titleEn;
+          const cardDescFa = isSpeaking && lvl.levelNumber === 10
+            ? "در اپیزود آخر، نتیجهٔ پرونده را بر اساس تصمیم‌هایت می‌بینی."
+            : writingCase
             ? writingCase.scenarioFa
             : wiretapStage
-            ? wiretapStage.audioScriptFa
+            ? wiretapStage.sherlockBriefingFa
             : streetVibeStage
             ? streetVibeStage.descriptionFa
-            : lvl.descriptionFa;
+            : grammarStage?.descriptionFa ?? vocabStage?.descriptionFa ?? lvl.descriptionFa;
 
           const focusLabel = isWriting
             ? cefr === "A1" || cefr === "A2"
@@ -377,18 +385,8 @@ export function DedicatedSkillGameClient({ skill }: Props) {
               : cefr === "B1" || cefr === "B2"
               ? "🕵️ تخته شواهد کارآگاه نوآر"
               : "🛰️ اتاق سایبری اسناد محرمانه"
-            : isWiretapListening
-            ? cefr === "A1"
-              ? "📻 گشت رادیویی پلیس لندن (موج ۹۰.۰)"
-              : cefr === "A2"
-              ? "🔍 تلگراف کارآموز اسکاتلندیارد (موج ۹۱.۰)"
-              : cefr === "B1"
-              ? "🎧 سرقت موزه بریتانیا (موج ۹۴.۲)"
-              : cefr === "B2"
-              ? "🚂 شبح اورینت اکسپرس (موج ۹۳.۴)"
-              : cefr === "C1"
-              ? "🏛️ اسناد سفارت ژنو (موج ۹۱.۸)"
-              : "🕸️ شبکه سایه‌ای موریارتی (موج ۹۰.۵)"
+            : wiretapStage
+            ? `📻 ${wiretapStage.mysterySeriesTitleFa} • ${wiretapStage.targetFrequencyMHz.toFixed(1)} MHz`
             : isReading
             ? cefr === "A1" || cefr === "A2"
               ? "✨ مدرسه جادوگری (۱۰ داستان • ۱۰ پایان)"
@@ -400,19 +398,21 @@ export function DedicatedSkillGameClient({ skill }: Props) {
               ? "🕵️‍♂️ پرونده نجات لیلی (تحقیقات شبانه لندن)"
               : cefr === "A2"
               ? "🩺 شرلوک و دکتر واتسون (ردگیری موریارتی)"
-              : cefr === "B1" || cefr === "B2"
-              ? "🗣️ حل مسئله و دفاع از نظر"
-              : "⚡ بداهه‌گویی و مناظره زیر فشار"
-            : isGrammar
-            ? cefr === "A1" || cefr === "A2"
-              ? "⚡ معمار پایه نحو (AEF 1-2)"
-              : cefr === "B1" || cefr === "B2"
-              ? "🧩 مهندسی بندها و شرطی‌ها (AEF 3-4)"
-              : "👑 سوپرلیگ وارونگی و ساختار (AEF 5)"
+              : cefr === "B1"
+              ? "🚂 قطار آبی"
+              : cefr === "B2"
+              ? "🔎 شورش دارتمور"
+              : cefr === "C1"
+              ? "🕰️ دفترچهٔ تاج"
+              : "🏔️ پروندهٔ سرخ"
+            : grammarStage
+            ? `⚡ ${grammarStage.circuits.length} مدار برای تمرین`
             : isStreetVibeA1 && streetVibeLocation
-            ? `${streetVibeLocation.icon} ${streetVibeLocation.titleEn} (لوپ ۹۰ ثانیه)`
+            ? `${streetVibeLocation.icon} ${streetVibeLocation.titleEn} (۱۲۰ ثانیه)`
             : isConversationalC1C2
-            ? "🏓 پینگ‌پنگ مکالمه"
+            ? "💬 مکالمهٔ پیوسته"
+            : vocabStage
+            ? vocabStage.themeLabelFa
             : lvl.stageFocus === "dialogues" || lvl.levelNumber >= 8
             ? "💬 مکالمه واقعی"
             : lvl.stageFocus === "chunks" || (lvl.levelNumber >= 5 && lvl.levelNumber <= 7)
@@ -507,7 +507,7 @@ export function DedicatedSkillGameClient({ skill }: Props) {
                           marginBottom: "0.2rem",
                         }}
                       >
-                        ⭐ پرونده طلایی روز (+۲x XP)
+                        ⭐ پروندهٔ طلایی امروز (+{dailyBounty?.bountyBonusXp} XP)
                       </span>
                     )}
                     <h3 style={{ margin: 0, fontSize: "0.95rem", fontWeight: 800 }}>
@@ -612,7 +612,9 @@ export function DedicatedSkillGameClient({ skill }: Props) {
               >
                 {isUnlocked
                   ? starsEarned > 0
-                    ? isWriting
+                    ? isGrammar
+                      ? "🔄 تمرین دوباره"
+                      : isWriting
                       ? "🔄 حل مجدد و ارتقای پرونده"
                       : isWiretapListening
                       ? "🔄 شنود مجدد و ارتقای رکورد"
@@ -621,10 +623,12 @@ export function DedicatedSkillGameClient({ skill }: Props) {
                       : isReading
                       ? "🔄 پیدا کردن بقیه پایان‌ها"
                       : isStreetVibeA1
-                      ? "🔄 مسابقه مجدد ۹۰ ثانیه"
+                      ? "🔄 مسابقه مجدد ۱۲۰ ثانیه"
                       : isConversationalC1C2
                       ? "🔄 رقابت مجدد سرعت و زمان"
                       : "🔄 بازی سرعتی و رکورد"
+                    : isGrammar
+                    ? "⚡ شروع مدار"
                     : isWriting
                     ? "🕵️‍♂️ بررسی پرونده و حل معما"
                     : isWiretapListening
@@ -634,7 +638,7 @@ export function DedicatedSkillGameClient({ skill }: Props) {
                     : isReading
                     ? "🚀 بزن بریم توی قصه!"
                     : isStreetVibeA1
-                    ? "🎮 شروع استریت‌وایب (۹۰ ثانیه)"
+                    ? "🎮 شروع استریت‌وایب (۱۲۰ ثانیه)"
                     : isConversationalC1C2
                     ? "⚡ شروع چالش مکالمه پیوسته"
                     : "▶️ شروع استیج"
@@ -669,6 +673,10 @@ export function DedicatedSkillGameClient({ skill }: Props) {
           onClose={() => {
             setActiveLevel(null);
             refreshProgress();
+          }}
+          onGoToEpisode={(episode) => {
+            const target = getSkillLevel("speaking", activeLevel.cefr, episode);
+            if (target) setActiveLevel(target);
           }}
           onNextLevel={handleNextLevel}
           onOpenLeaderboard={() => {

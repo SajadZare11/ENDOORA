@@ -4,6 +4,7 @@ import { endooraApi } from "@/lib/endoora-api";
 import { Button, Input } from "@endoora/ui";
 
 import { useEffect, useRef, useState } from "react";
+import { getSpeechRecognitionCtor } from "@/lib/speech-recognition";
 import styles from "./voice-recorder.module.css";
 
 interface VoiceRecorderProps {
@@ -76,12 +77,9 @@ export function VoiceRecorder({
     };
   }, [audioUrl]);
 
-  // Setup Web Speech API for real-time STT
+  // Setup domestic faster-whisper STT
   const initSpeechRecognition = () => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const win = typeof window !== "undefined" ? (window as any) : null;
-    if (!win) return null;
-    const SpeechRec = win.SpeechRecognition || win.webkitSpeechRecognition;
+    const SpeechRec = getSpeechRecognitionCtor();
     if (!SpeechRec) return null;
 
     try {
@@ -90,8 +88,7 @@ export function VoiceRecorder({
       recognizer.continuous = true;
       recognizer.interimResults = true;
 
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      recognizer.onresult = (event: any) => {
+      recognizer.onresult = (event) => {
         let textAccumulator = "";
         for (let i = 0; i < event.results.length; i++) {
           textAccumulator += event.results[i][0].transcript + " ";

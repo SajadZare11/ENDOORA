@@ -5,7 +5,6 @@ import {
   A2_LISTENING_LEVELS,
   A2_READING_LEVELS,
   A2_WRITING_LEVELS,
-  A2_SPEAKING_LEVELS,
 } from "./levels-a2.ts";
 import {
   B1_VOCAB_LEVELS,
@@ -13,11 +12,9 @@ import {
   B1_LISTENING_LEVELS,
   B1_READING_LEVELS,
   B1_WRITING_LEVELS,
-  B1_SPEAKING_LEVELS,
 } from "./levels-b1.ts";
 import { getTierLevels } from "./levels-b2-c1-c2.ts";
 import { A1_ENHANCED_VOCAB_LEVELS } from "./vocab-curriculum.ts";
-import { SPEAKING_MISSIONS_BY_TIER } from "./speaking-missions.ts";
 import { getSherlockStage, A1_SHERLOCK_CASE, A2_SHERLOCK_CASE, B1_SHERLOCK_CASE, B2_SHERLOCK_CASE, C1_SHERLOCK_CASE, C2_SHERLOCK_CASE } from "./sherlock-detective-curriculum.ts";
 
 // ==========================================
@@ -2472,31 +2469,6 @@ export const A1_SPEAKING_LEVELS: GameLevel[] = [
 ];
 
 // Helper registry linking skills and CEFR
-function speakingMissionToGameLevel(m: (typeof SPEAKING_MISSIONS_BY_TIER)["A1"][0]): GameLevel {
-  return {
-    levelNumber: m.levelNumber,
-    cefr: m.cefr,
-    skill: "speaking",
-    titleFa: m.titleFa,
-    titleEn: m.titleEn,
-    descriptionFa: m.scenarioFa,
-    xpReward: m.xpReward,
-    timeLimitSeconds: m.timeLimitTotalSeconds,
-    stageFocus: "dialogues",
-    questions: m.turns.map((t) => ({
-      id: `spk-${m.cefr.toLowerCase()}-${m.levelNumber}-${t.turnNumber}`,
-      type: "dialogue-reply",
-      prompt: t.characterSpeaker.text,
-      promptFa: t.characterSpeaker.roleFa,
-      speakerA: t.characterSpeaker,
-      explanationFa: t.idealResponse.explanationFa,
-      targetSentence: t.idealResponse.text,
-      audioText: t.idealResponse.audioText || t.idealResponse.text,
-      options: t.fallbackOptions,
-      correctAnswer: 0,
-    })),
-  };
-}
 
 function sherlockStageToGameLevel(s: (typeof A1_SHERLOCK_CASE)[0]): GameLevel {
   return {
@@ -2577,33 +2549,6 @@ export const SKILLS_GAME_DATA: Record<SkillKey, Record<CefrLevel, GameLevel[]>> 
 };
 
 // Generates starter levels for A2 through C2
-function generatePlaceholderLevels(skill: SkillKey, cefr: CefrLevel, themeFa: string): GameLevel[] {
-  const levels: GameLevel[] = [];
-  for (let i = 1; i <= 10; i++) {
-    levels.push({
-      levelNumber: i,
-      cefr,
-      skill,
-      titleFa: `مرحله ${i}: ${themeFa}`,
-      titleEn: `${cefr} Level ${i}: ${skill.toUpperCase()} Mastery`,
-      descriptionFa: `چالش تخصصی مرحله ${i} از سطح ${cefr} برای تسلط به مهارت ${skill}.`,
-      xpReward: 50 + i * 5,
-      timeLimitSeconds: 50,
-      questions: [
-        {
-          id: `${skill[0]}-${cefr.toLowerCase()}-${i}-1`,
-          type: "vocab-blitz",
-          prompt: `چالش مرحله ${i} سطح ${cefr} (${skill})`,
-          promptFa: `پاسخ صحیح چالش مهارت ${skill} در سطح ${cefr} را برگزینید.`,
-          options: ["گزینه اول (درست)", "گزینه دوم", "گزینه سوم", "گزینه چهارم"],
-          correctAnswer: 0,
-          explanationFa: `نکته آموزشی سطح ${cefr} برای مرحله ${i}.`,
-        },
-      ],
-    });
-  }
-  return levels;
-}
 
 export function getSkillLevels(skill: SkillKey, cefr: CefrLevel): GameLevel[] {
   return SKILLS_GAME_DATA[skill]?.[cefr] || [];

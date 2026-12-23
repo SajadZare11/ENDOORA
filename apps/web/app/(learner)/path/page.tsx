@@ -14,7 +14,7 @@ import {
 import { AdobeConnectLauncherModal } from "../../../components/classroom/AdobeConnectLauncherModal";
 import { VisualSkillTree } from "../../../components/learner/path";
 
-type Locale = "fa" | "en";
+
 
 interface FocusArea {
   skill: string;

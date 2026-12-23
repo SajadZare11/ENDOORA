@@ -628,36 +628,37 @@ class ResolveDisputeInputSerializer(serializers.Serializer):
     refund_percentage = serializers.IntegerField(min_value=0, max_value=100, default=0, required=False)
 
 
-class TeacherOnboardingApplicationSerializer(serializers.ModelSerializer):
+class TeacherScopeUpgradeRequestSerializer(serializers.ModelSerializer):
     status_display = serializers.CharField(source="get_status_display", read_only=True)
     teacher_id = serializers.UUIDField(source="teacher.id", read_only=True)
     teacher_email = serializers.EmailField(source="teacher.email", read_only=True)
     teacher_name = serializers.SerializerMethodField()
+    application_id = serializers.UUIDField(source="application.id", read_only=True)
+    current_approved_levels = serializers.JSONField(source="application.approved_levels", read_only=True)
+    current_approved_age_groups = serializers.JSONField(source="application.approved_age_groups", read_only=True)
     reviewed_by_name = serializers.SerializerMethodField()
-    is_teacher_verified = serializers.BooleanField(source="teacher.is_teacher_verified", read_only=True)
-    marketplace_eligible = serializers.BooleanField(source="teacher.marketplace_eligible", read_only=True)
 
     class Meta:
-        from marketplace.models import TeacherOnboardingApplication
-        model = TeacherOnboardingApplication
+        from marketplace.models import TeacherScopeUpgradeRequest
+        model = TeacherScopeUpgradeRequest
         fields = [
             "id",
+            "application_id",
             "teacher_id",
             "teacher_email",
             "teacher_name",
+            "requested_levels",
+            "requested_age_groups",
+            "current_approved_levels",
+            "current_approved_age_groups",
+            "reason",
             "status",
             "status_display",
-            "national_id_number",
-            "id_document_url",
-            "degree_document_url",
-            "celta_tesol_document_url",
-            "sample_teaching_url",
+            "interview_scheduled_at",
+            "interview_meeting_url",
             "admin_notes",
-            "rejection_reason",
             "reviewed_by_name",
             "reviewed_at",
-            "is_teacher_verified",
-            "marketplace_eligible",
             "created_at",
             "updated_at",
         ]
@@ -673,6 +674,134 @@ class TeacherOnboardingApplicationSerializer(serializers.ModelSerializer):
         return f"{u.first_name} {u.last_name}".strip() or u.email
 
 
+class TeacherOnboardingApplicationSerializer(serializers.ModelSerializer):
+    status_display = serializers.CharField(source="get_status_display", read_only=True)
+    stage_1_status_display = serializers.CharField(source="get_stage_1_status_display", read_only=True)
+    stage_2_status_display = serializers.CharField(source="get_stage_2_status_display", read_only=True)
+    stage_3_status_display = serializers.CharField(source="get_stage_3_status_display", read_only=True)
+    teacher_id = serializers.UUIDField(source="teacher.id", read_only=True)
+    teacher_email = serializers.EmailField(source="teacher.email", read_only=True)
+    teacher_phone = serializers.CharField(source="teacher.phone", read_only=True)
+    teacher_name = serializers.SerializerMethodField()
+    teacher_city = serializers.SerializerMethodField()
+    teacher_experience_years = serializers.SerializerMethodField()
+    teacher_bio = serializers.SerializerMethodField()
+    reviewed_by_name = serializers.SerializerMethodField()
+    is_teacher_verified = serializers.BooleanField(source="teacher.is_teacher_verified", read_only=True)
+    marketplace_eligible = serializers.BooleanField(source="teacher.marketplace_eligible", read_only=True)
+    paid_class_eligible = serializers.BooleanField(source="teacher.paid_class_eligible", read_only=True)
+    has_uploaded_video = serializers.SerializerMethodField()
+    has_uploaded_id_card = serializers.SerializerMethodField()
+    intro_video_media_url = serializers.SerializerMethodField()
+    id_card_media_url = serializers.SerializerMethodField()
+    upgrade_requests = TeacherScopeUpgradeRequestSerializer(many=True, read_only=True)
+
+    class Meta:
+        from marketplace.models import TeacherOnboardingApplication
+        model = TeacherOnboardingApplication
+        fields = [
+            "id",
+            "teacher_id",
+            "teacher_email",
+            "teacher_phone",
+            "teacher_name",
+            "teacher_city",
+            "teacher_experience_years",
+            "teacher_bio",
+            "status",
+            "status_display",
+            "current_stage",
+            "stage_1_status",
+            "stage_1_status_display",
+            "stage_2_status",
+            "stage_2_status_display",
+            "stage_3_status",
+            "stage_3_status_display",
+            "stage_1_feedback",
+            "stage_2_feedback",
+            "stage_3_feedback",
+            "stage_1_submitted_at",
+            "stage_1_reviewed_at",
+            "stage_2_submitted_at",
+            "stage_2_reviewed_at",
+            "stage_3_reviewed_at",
+            "has_uploaded_video",
+            "has_uploaded_id_card",
+            "intro_video_media_url",
+            "id_card_media_url",
+            "video_notes",
+            "national_id_number",
+            "id_document_url",
+            "degree_document_url",
+            "celta_tesol_document_url",
+            "sample_teaching_url",
+            "preferred_interview_slots",
+            "interview_scheduled_at",
+            "interview_meeting_url",
+            "interview_notes",
+            "approved_levels",
+            "approved_age_groups",
+            "assigned_badges",
+            "commission_rate_percent",
+            "reapply_available_at",
+            "admin_notes",
+            "rejection_reason",
+            "review_history",
+            "reviewed_by_name",
+            "reviewed_at",
+            "is_teacher_verified",
+            "marketplace_eligible",
+            "paid_class_eligible",
+            "upgrade_requests",
+            "created_at",
+            "updated_at",
+        ]
+
+    def get_teacher_name(self, obj) -> str:
+        u = obj.teacher
+        return f"{u.first_name} {u.last_name}".strip() or u.email
+
+    def _get_teacher_profile(self, obj):
+        try:
+            return obj.teacher.teacher_profile
+        except Exception:
+            return None
+
+    def get_teacher_city(self, obj) -> str:
+        profile = self._get_teacher_profile(obj)
+        return getattr(profile, "city", "") or ""
+
+    def get_teacher_experience_years(self, obj) -> int | None:
+        profile = self._get_teacher_profile(obj)
+        return getattr(profile, "experience_years", None)
+
+    def get_teacher_bio(self, obj) -> str:
+        profile = self._get_teacher_profile(obj)
+        return getattr(profile, "bio", "") or ""
+
+    def get_reviewed_by_name(self, obj) -> str:
+        if not obj.reviewed_by:
+            return ""
+        u = obj.reviewed_by
+        return f"{u.first_name} {u.last_name}".strip() or u.email
+
+    def get_has_uploaded_video(self, obj) -> bool:
+        return bool(obj.intro_video_file)
+
+    def get_has_uploaded_id_card(self, obj) -> bool:
+        return bool(obj.id_card_file)
+
+    def get_intro_video_media_url(self, obj) -> str:
+        if obj.intro_video_file:
+            return f"/backend/api/marketplace/verification/media/{obj.id}/video/"
+        return ""
+
+    def get_id_card_media_url(self, obj) -> str:
+        if obj.id_card_file:
+            return f"/backend/api/marketplace/verification/media/{obj.id}/id-card/"
+        return ""
+
+
 class SubmitOnboardingInputSerializer(serializers.Serializer):
     national_id_number = serializers.CharField(max_length=20, required=False, allow_blank=True)
     id_document_url = serializers.URLField(required=False, allow_blank=True)
@@ -681,10 +810,99 @@ class SubmitOnboardingInputSerializer(serializers.Serializer):
     sample_teaching_url = serializers.URLField(required=False, allow_blank=True)
 
 
+class SubmitStage1InputSerializer(serializers.Serializer):
+    sample_teaching_url = serializers.URLField(required=False, allow_blank=True, default="")
+    video_notes = serializers.CharField(max_length=2000, required=False, allow_blank=True, default="")
+    degree_document_url = serializers.URLField(required=False, allow_blank=True, default="")
+    celta_tesol_document_url = serializers.URLField(required=False, allow_blank=True, default="")
+
+
+class SubmitStage2InputSerializer(serializers.Serializer):
+    national_id_number = serializers.CharField(max_length=20)
+    id_document_url = serializers.URLField(required=False, allow_blank=True, default="")
+
+
+class SubmitStage3SlotsInputSerializer(serializers.Serializer):
+    preferred_interview_slots = serializers.ListField(
+        child=serializers.CharField(max_length=200),
+        min_length=1,
+        max_length=5,
+    )
+
+
+class SubmitScopeUpgradeInputSerializer(serializers.Serializer):
+    requested_levels = serializers.ListField(
+        child=serializers.CharField(max_length=16),
+        required=False,
+        default=list,
+    )
+    requested_age_groups = serializers.ListField(
+        child=serializers.CharField(max_length=32),
+        required=False,
+        default=list,
+    )
+    reason = serializers.CharField(max_length=2000, required=False, allow_blank=True, default="")
+
+
 class ReviewOnboardingInputSerializer(serializers.Serializer):
     action = serializers.ChoiceField(choices=["approve", "reject", "request_revision"])
     admin_notes = serializers.CharField(required=False, allow_blank=True, default="")
     reason = serializers.CharField(required=False, allow_blank=True, default="")
+
+
+class AdminReviewStage12InputSerializer(serializers.Serializer):
+    decision = serializers.ChoiceField(choices=["approve", "request_revision", "reject"])
+    feedback = serializers.CharField(required=False, allow_blank=True, default="")
+    admin_notes = serializers.CharField(required=False, allow_blank=True, default="")
+    cooldown_days = serializers.IntegerField(min_value=0, max_value=365, required=False, default=30)
+
+
+class AdminScheduleInterviewInputSerializer(serializers.Serializer):
+    interview_scheduled_at = serializers.DateTimeField()
+    interview_meeting_url = serializers.URLField(max_length=500)
+    admin_notes = serializers.CharField(required=False, allow_blank=True, default="")
+
+
+class AdminReviewStage3InputSerializer(serializers.Serializer):
+    decision = serializers.ChoiceField(choices=["approve", "request_revision", "reject"])
+    approved_levels = serializers.ListField(
+        child=serializers.CharField(max_length=16),
+        required=False,
+        default=list,
+    )
+    approved_age_groups = serializers.ListField(
+        child=serializers.CharField(max_length=32),
+        required=False,
+        default=list,
+    )
+    feedback = serializers.CharField(required=False, allow_blank=True, default="")
+    interview_notes = serializers.CharField(required=False, allow_blank=True, default="")
+    admin_notes = serializers.CharField(required=False, allow_blank=True, default="")
+    assigned_badges = serializers.ListField(
+        child=serializers.CharField(max_length=64),
+        required=False,
+    )
+    commission_rate_percent = serializers.IntegerField(min_value=0, max_value=100, required=False)
+    cooldown_days = serializers.IntegerField(min_value=0, max_value=365, required=False, default=30)
+
+
+class AdminUpdatePrivilegesInputSerializer(serializers.Serializer):
+    approved_levels = serializers.ListField(child=serializers.CharField(max_length=16), required=False)
+    approved_age_groups = serializers.ListField(child=serializers.CharField(max_length=32), required=False)
+    assigned_badges = serializers.ListField(child=serializers.CharField(max_length=64), required=False)
+    commission_rate_percent = serializers.IntegerField(min_value=0, max_value=100, required=False)
+    suspend = serializers.BooleanField(required=False)
+    admin_notes = serializers.CharField(required=False, allow_blank=True)
+    reason = serializers.CharField(required=False, allow_blank=True, default="")
+
+
+class AdminReviewScopeUpgradeInputSerializer(serializers.Serializer):
+    decision = serializers.ChoiceField(choices=["schedule", "approve", "reject"])
+    approved_levels = serializers.ListField(child=serializers.CharField(max_length=16), required=False)
+    approved_age_groups = serializers.ListField(child=serializers.CharField(max_length=32), required=False)
+    interview_scheduled_at = serializers.DateTimeField(required=False, allow_null=True)
+    interview_meeting_url = serializers.URLField(max_length=500, required=False, allow_blank=True, default="")
+    admin_notes = serializers.CharField(required=False, allow_blank=True, default="")
 
 
 class PlatformPricingPlanSerializer(serializers.ModelSerializer):
@@ -810,6 +1028,9 @@ class BookingEscrowSerializer(serializers.ModelSerializer):
             "platform_commission_rate",
             "platform_commission_toman",
             "teacher_net_toman",
+            "commission_source",
+            "is_first_session_waiver",
+            "split_payment_metadata",
             "status",
             "status_display",
             "refund_amount_toman",

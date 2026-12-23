@@ -34,8 +34,8 @@ export default function ListeningLibraryPage() {
   const [searchQuery, setSearchQuery] = useState("");
 
   useEffect(() => {
-    const handleProgressChange = (e: any) => {
-      if (e.detail) {
+    const handleProgressChange = (e: Event) => {
+      if (e instanceof CustomEvent && e.detail) {
         setProgress(e.detail);
       } else {
         setProgress(loadListeningProgress());

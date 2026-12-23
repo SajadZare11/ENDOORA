@@ -95,7 +95,10 @@ const gateCopy = {
   fa: {
     loading: ["در حال آماده‌کردن خانه یادگیری…", "مأموریت و برنامه‌های امروز شما در حال بارگیری است."],
     login: ["برای ادامه وارد حساب شو", "خانه یادگیری فقط بعد از ورود امن نمایش داده می‌شود."],
-    denied: ["این بخش برای حساب زبان‌آموز است", "نقش فعلی اجازه دسترسی به این خانه را ندارد."],
+    denied: [
+      "این بخش برای زبان‌آموزان و معلم‌های تأییدشده ۳ مرحله‌ای است",
+      "اگر حساب مدرس دارید، با تکمیل فرآیند تأیید ۳ مرحله‌ای دسترسی شما به بخش یادگیری باز می‌شود.",
+    ],
     offline: ["اتصال اینترنت در دسترس نیست", "بعد از بازگشت اتصال دوباره تلاش کن."],
     error: ["خانه یادگیری بارگیری نشد", "سرویس موقتاً پاسخ نداد. اطلاعات حساب شما تغییری نکرده است."],
     loginAction: "ورود امن",
@@ -182,9 +185,14 @@ function Gate({
           </div>
         ) : null}
         {kind === "denied" ? (
-          <Link className="learner-button learner-button--secondary" href="/">
-            {copy.homeAction}
-          </Link>
+          <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap", justifyContent: "center" }}>
+            <Link className="learner-button learner-button--primary" href="/teacher/verification">
+              {locale === "fa" ? "تکمیل تأیید ۳ مرحله‌ای مدرس" : "Complete 3-Stage Verification"}
+            </Link>
+            <Link className="learner-button learner-button--secondary" href="/">
+              {copy.homeAction}
+            </Link>
+          </div>
         ) : null}
         {kind === "offline" || kind === "error" ? (
           <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap", justifyContent: "center" }}>
@@ -654,9 +662,26 @@ export function LearnerShell({ children }: { children: ReactNode }) {
                 {locale === "fa" ? `سطح ${currentLevel}` : `Tier ${currentLevel}`}
               </span>
               <span className="learner-profile-chip learner-profile-chip--membership">
-                {locale === "fa" ? "عضویت فعال" : "Active Member"}
+                {value.data.is_verified_teacher
+                  ? locale === "fa"
+                    ? "مدرس تأیید ۳ مرحله‌ای ✓"
+                    : "3-Stage Verified Teacher ✓"
+                  : locale === "fa"
+                    ? "عضویت فعال"
+                    : "Active Member"}
               </span>
             </div>
+
+            {value.data.is_verified_teacher ? (
+              <Link
+                href="/teacher"
+                className="learner-profile-card__edit-btn"
+                style={{ marginBottom: "0.5rem" }}
+              >
+                <span>{locale === "fa" ? "بازگشت به پنل مدرس" : "Back to Teacher Panel"}</span>
+                <span aria-hidden="true">{locale === "fa" ? "←" : "→"}</span>
+              </Link>
+            ) : null}
 
             <Link href="/account" className="learner-profile-card__edit-btn">
               <span>{locale === "fa" ? "مشاهده و ویرایش مشخصات" : "View & Edit Profile"}</span>

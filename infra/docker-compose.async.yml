@@ -1,0 +1,122 @@
+# =============================================================================
+# Endoora Phase 2 Async Job Queue Overlay (Celery Worker + Beat on Redis DB 1)
+# =============================================================================
+# Usage:
+#   docker compose -f infra/docker-compose.prod.yml -f infra/docker-compose.async.yml up -d
+# =============================================================================
+
+services:
+  api:
+    environment:
+      ENDOORA_CELERY_EAGER: "${ENDOORA_CELERY_EAGER:-0}"
+      ENDOORA_CELERY_BROKER_URL: "${ENDOORA_CELERY_BROKER_URL:-redis://redis:6379/1}"
+      ENDOORA_CELERY_RESULT_BACKEND: "${ENDOORA_CELERY_RESULT_BACKEND:-redis://redis:6379/1}"
+
+  celery-worker:
+    build:
+      context: ..
+      dockerfile: apps/api/Dockerfile
+    container_name: endoora-prod-celery-worker
+    restart: always
+    command:
+      - celery
+      - -A
+      - endoora_api
+      - worker
+      - --loglevel=info
+      - --concurrency=${ENDOORA_CELERY_CONCURRENCY:-4}
+      - --max-tasks-per-child=500
+      - -Q
+      - default,emails,notifications,exports,security
+    environment:
+      ENDOORA_ENV: production
+      DJANGO_SETTINGS_MODULE: endoora_api.settings.production
+      ENDOORA_DEBUG: "0"
+      ENDOORA_DJANGO_SECRET_KEY: ${ENDOORA_DJANGO_SECRET_KEY:?Set a Django secret}
+      ENDOORA_PUBLIC_ORIGIN: ${ENDOORA_PUBLIC_ORIGIN:-https://endoora.ir}
+      ENDOORA_TIMEZONE: Asia/Tehran
+      ENDOORA_ALLOWED_HOSTS: endoora.ir,www.endoora.ir,api.endoora.ir,api,web,localhost,127.0.0.1
+      ENDOORA_DB_NAME: ${ENDOORA_DB_NAME:-endoora}
+      ENDOORA_DB_USER: ${ENDOORA_DB_USER:-endoora}
+      ENDOORA_DB_PASSWORD: ${ENDOORA_DB_PASSWORD:?Set a database password}
+      ENDOORA_DB_HOST: ${ENDOORA_DB_HOST:-pgbouncer}
+      ENDOORA_DB_PORT: "${ENDOORA_DB_PORT:-5432}"
+      ENDOORA_DB_CONN_MAX_AGE: "0"
+      ENDOORA_DB_DISABLE_SERVER_SIDE_CURSORS: "1"
+      ENDOORA_REDIS_URL: redis://redis:6379/0
+      ENDOORA_CELERY_BROKER_URL: "${ENDOORA_CELERY_BROKER_URL:-redis://redis:6379/1}"
+      ENDOORA_CELERY_RESULT_BACKEND: "${ENDOORA_CELERY_RESULT_BACKEND:-redis://redis:6379/1}"
+      ENDOORA_CELERY_EAGER: "0"
+      ENDOORA_OTP_PROVIDER: ${ENDOORA_OTP_PROVIDER:-kavenegar}
+      ENDOORA_EMAIL_HOST: ${ENDOORA_EMAIL_HOST:-}
+      ENDOORA_EMAIL_PORT: ${ENDOORA_EMAIL_PORT:-587}
+      ENDOORA_EMAIL_HOST_USER: ${ENDOORA_EMAIL_HOST_USER:-}
+      ENDOORA_EMAIL_HOST_PASSWORD: ${ENDOORA_EMAIL_HOST_PASSWORD:-}
+      ENDOORA_EMAIL_USE_TLS: ${ENDOORA_EMAIL_USE_TLS:-1}
+      ENDOORA_DEFAULT_FROM_EMAIL: ${ENDOORA_DEFAULT_FROM_EMAIL:-no-reply@endoora.ir}
+      ENDOORA_CLAMAV_ENABLED: "${ENDOORA_CLAMAV_ENABLED:-0}"
+      ENDOORA_CLAMAV_HOST: "${ENDOORA_CLAMAV_HOST:-clamav}"
+      ENDOORA_CLAMAV_PORT: "${ENDOORA_CLAMAV_PORT:-3310}"
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A endoora_api inspect ping -d celery@$$HOSTNAME --timeout=5"]
+      interval: 30s
+      timeout: 10s
+      start_period: 30s
+      retries: 3
+    depends_on:
+      pgbouncer:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: "${ENDOORA_CELERY_WORKER_CPUS:-1.0}"
+          memory: "${ENDOORA_CELERY_WORKER_MEMORY:-1G}"
+    networks:
+      - endoora-internal
+
+  celery-beat:
+    build:
+      context: ..
+      dockerfile: apps/api/Dockerfile
+    container_name: endoora-prod-celery-beat
+    restart: always
+    command:
+      - celery
+      - -A
+      - endoora_api
+      - beat
+      - --loglevel=info
+      - --schedule
+      - /run/celery-beat/celerybeat-schedule
+    tmpfs:
+      - /run/celery-beat:uid=1001,gid=1001,mode=0700
+    environment:
+      ENDOORA_ENV: production
+      DJANGO_SETTINGS_MODULE: endoora_api.settings.production
+      ENDOORA_DEBUG: "0"
+      ENDOORA_DJANGO_SECRET_KEY: ${ENDOORA_DJANGO_SECRET_KEY:?Set a Django secret}
+      ENDOORA_PUBLIC_ORIGIN: ${ENDOORA_PUBLIC_ORIGIN:-https://endoora.ir}
+      ENDOORA_TIMEZONE: Asia/Tehran
+      ENDOORA_ALLOWED_HOSTS: endoora.ir,www.endoora.ir,api.endoora.ir,api,web,localhost,127.0.0.1
+      ENDOORA_DB_NAME: ${ENDOORA_DB_NAME:-endoora}
+      ENDOORA_DB_USER: ${ENDOORA_DB_USER:-endoora}
+      ENDOORA_DB_PASSWORD: ${ENDOORA_DB_PASSWORD:?Set a database password}
+      ENDOORA_DB_HOST: ${ENDOORA_DB_HOST:-pgbouncer}
+      ENDOORA_DB_PORT: "${ENDOORA_DB_PORT:-5432}"
+      ENDOORA_REDIS_URL: redis://redis:6379/0
+      ENDOORA_CELERY_BROKER_URL: "${ENDOORA_CELERY_BROKER_URL:-redis://redis:6379/1}"
+      ENDOORA_CELERY_RESULT_BACKEND: "${ENDOORA_CELERY_RESULT_BACKEND:-redis://redis:6379/1}"
+      ENDOORA_CELERY_EAGER: "0"
+      ENDOORA_OTP_PROVIDER: ${ENDOORA_OTP_PROVIDER:-kavenegar}
+    depends_on:
+      redis:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: "${ENDOORA_CELERY_BEAT_CPUS:-0.25}"
+          memory: "${ENDOORA_CELERY_BEAT_MEMORY:-256M}"
+    networks:
+      - endoora-internal

@@ -130,8 +130,9 @@ class VoicePipelineTests(TestCase):
         self.assertEqual(rec.corrected_transcript, "I am staying at the hotel")
         self.assertEqual(rec.final_transcript, "I am staying at the hotel")
 
-    def test_tts_synthesis_metadata(self):
-        """TTS endpoint returns audio streaming parameters with accent and speed settings."""
+    @override_settings(ENDOORA_TTS_SERVICE_URL="")
+    def test_tts_synthesis_metadata_without_server_tts(self):
+        """TTS endpoint falls back to client/web-speech metadata when server TTS URL is unset."""
         resp = self.client1.post(
             "/api/voice/tts/",
             {
@@ -146,6 +147,24 @@ class VoicePipelineTests(TestCase):
         self.assertEqual(resp.data["format"], "client/web-speech")
         self.assertNotIn("stream_url", resp.data)
         self.assertTrue(resp.data["client_speech_fallback"])
+
+    @override_settings(ENDOORA_TTS_SERVICE_URL="http://127.0.0.1:8001")
+    def test_tts_synthesis_metadata_with_server_tts(self):
+        """TTS endpoint advertises audio/mp3 when domestic Kokoro TTS microservice is configured."""
+        resp = self.client1.post(
+            "/api/voice/tts/",
+            {
+                "text": "Welcome to London. May I see your landing card?",
+                "accent": "UK",
+                "speed": 0.9,
+            },
+        )
+        self.assertEqual(resp.status_code, status.HTTP_200_OK)
+        self.assertEqual(resp.data["accent"], "UK")
+        self.assertEqual(resp.data["speed"], 0.9)
+        self.assertEqual(resp.data["format"], "audio/mp3")
+        self.assertTrue(resp.data["speech_synthesis_supported"])
+        self.assertFalse(resp.data["client_speech_fallback"])
 
     def test_learner_voice_preferences(self):
         """Learners can read and update voice accent, speed, and retention policies."""

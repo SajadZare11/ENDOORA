@@ -86,6 +86,8 @@ class RecordActivityInputSerializer(serializers.Serializer):
 
 class LearnerHomeSerializer(serializers.Serializer):
     user_id = serializers.UUIDField()
+    viewer_role = serializers.CharField(max_length=24, required=False, default="learner")
+    is_verified_teacher = serializers.BooleanField(required=False, default=False)
     greeting_name = serializers.CharField(max_length=150)
     preferred_locale = serializers.ChoiceField(choices=("fa", "en"))
     dashboard_state = serializers.ChoiceField(

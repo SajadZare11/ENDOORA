@@ -1,8 +1,6 @@
 import type {
-  TeacherDirectoryItem,
   TeacherPublicProfile,
   DayAvailableSlots,
-  TeacherReview,
 } from "./marketplace.ts";
 
 export const FALLBACK_TEACHERS: TeacherPublicProfile[] = [
@@ -509,7 +507,7 @@ export const FALLBACK_TEACHERS: TeacherPublicProfile[] = [
   },
 ];
 
-export function getFallbackSlotsForTeacher(teacherId: string): DayAvailableSlots[] {
+export function getFallbackSlotsForTeacher(_teacherId: string): DayAvailableSlots[] {
   const dayNames = ["شنبه", "یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه"];
   const dates = ["2026-10-25", "2026-10-26", "2026-10-27", "2026-10-28", "2026-10-29"];
   const jalali = ["۰۴ آبان", "۰۵ آبان", "۰۶ آبان", "۰۷ آبان", "۰۸ آبان"];

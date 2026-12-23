@@ -14,7 +14,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 1,
     pathCode: "root",
     passageEn:
-      "On Tuesday afternoon, twelve-year-old Leo visited his Uncle Sam at Silver Screen Studios. Uncle Sam ran the studio cafe and carried twenty boxed lunches for the film crew. Suddenly, a woman with a clipboard ran over to Leo. 'There you are! You are wearing the perfect tweed coat for the young detective scene!' she shouted happily. Before Leo could explain that he was only carrying sandwiches, she pulled him into the bustling film studio.",
+      "On Tuesday afternoon, twelve-year-old Leo visited his Uncle Sam at Silver Screen Studios. Uncle Sam ran the studio cafe and had asked Leo to bring him twenty boxed lunches for the film crew. Suddenly, a woman with a clipboard ran over to Leo. 'There you are! You are wearing the perfect tweed coat for the young detective scene!' she shouted happily. Before Leo could explain that he was only carrying sandwiches, she pulled him into the bustling film studio.",
     keywords: [
       { word: "studios", meaningFa: "استودیوهای فیلم‌برداری", phonetic: "/ˈstjuːdiəʊz/" },
       { word: "clipboard", meaningFa: "تخته‌شاسی یادداشت", phonetic: "/ˈklɪpbɔːd/" },
@@ -27,7 +27,7 @@ const nodes: NodeDraft[] = [
       options: ["She thought he was the young detective actor", "She wanted to buy all the sandwiches", "She was his school teacher"],
       correctIndex: 0,
       hintSnippet: "You are wearing the perfect tweed coat for the young detective scene",
-      clueFa: "خط چهارم رو بخون دوست خوبم! اون خانم فکر کرد لئو بازیگر نوجوان نقش کارآگاهه.",
+      clueFa: "اون خانم فکر کرد لئو بازیگر نوجوان نقش کارآگاهه.",
     },
     choiceA: {
       labelEn: "Put on the brown detective hat and step onto the movie set!",
@@ -46,7 +46,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 2,
     pathCode: "A",
     passageEn:
-      "Leo stepped onto the brightly lit stage. Giant spotlights shone like miniature suns, and three huge cameras pointed at him. Standing across a wooden desk was Jack Sterling, the world-famous action movie star. Jack smiled warmly and whispered, 'Remember your cue, kid: when I drop the silver key, show me your clue!' Director Bennett shouted through a megaphone: 'Quiet on set... and ACTION!'",
+      "Leo put on the brown hat and stepped onto the brightly lit stage. Giant spotlights shone like miniature suns, and three huge cameras pointed at him. Standing across a wooden desk was Jack Sterling, the world-famous action movie star. Jack smiled warmly and whispered, 'Remember your cue, kid: when I drop the silver key, show me your clue!' Director Bennett shouted through a megaphone: 'Quiet on set... and ACTION!'",
     keywords: [
       { word: "spotlights", meaningFa: "پروژکتورهای نورپردازی صحنه", phonetic: "/ˈspɒtlaɪts/" },
       { word: "miniature", meaningFa: "کوچک و مینیاتوری", phonetic: "/ˈmɪnətʃə/" },
@@ -76,7 +76,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 2,
     pathCode: "B",
     passageEn:
-      "Leo smiled politely and said, 'Excuse me, ma'am, but I am actually Leo from the cafe!' The woman laughed cheerfully and replied, 'Oh goodness, you look just like him! Since you are here, could you take these hot meals to Director Bennett in Trailer 4?' Leo walked down the sunny studio alley and noticed Director Bennett looking under every chair with a worried expression.",
+      "Leo smiled politely and said, 'Excuse me, ma'am, but I am actually Leo from the cafe!' Uncle Sam came over and took the boxes. The woman laughed cheerfully and replied, 'Oh goodness, you look just like him! Since you are here, could you take these hot meals to Director Bennett in Trailer 4?' Uncle Sam gave Leo a bag for the director. Leo walked down the sunny studio alley and noticed Director Bennett looking under every chair with a worried expression. A voice called out, 'Has anyone seen the director’s golden sunglasses?'",
     keywords: [
       { word: "politely", meaningFa: "مؤدبانه و بااحترام", phonetic: "/pəˈlaɪtli/" },
       { word: "trailer", meaningFa: "اتاقک متحرک / کاروان اختصاصی", phonetic: "/ˈtreɪlə/" },
@@ -138,7 +138,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 3,
     pathCode: "AB",
     passageEn:
-      "Leo cleared his throat and stepped forward with passion. 'The diamond was not stolen by a thief, Mr. Sterling! It was carried away by the studio mascot, Barnaby the golden retriever!' Jack Sterling's eyes widened in surprise, and Director Bennett jumped out of his chair, grinning. 'Keep rolling! This kid is a natural comedic genius!' the director whispered.",
+      "As the silver key hit the floor, Leo cleared his throat and stepped forward with passion. 'The diamond was not stolen by a thief, Mr. Sterling! It was carried away by the studio mascot, Barnaby the golden retriever!' Jack Sterling's eyes widened in surprise, and Director Bennett jumped out of his chair, grinning. 'Keep rolling! This kid is a natural comedic genius!' the director whispered.",
     keywords: [
       { word: "mascot", meaningFa: "نماد خوش‌شانسی / حیوان خانگی استودیو", phonetic: "/ˈmæskət/" },
       { word: "retriever", meaningFa: "سگ نژاد رتریور", phonetic: "/rɪˈtriːvə/" },
@@ -198,7 +198,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 3,
     pathCode: "BB",
     passageEn:
-      "Leo followed the tiny muddy footprints along the wooden boardwalk. Near the costume barn, he heard soft classical music. Peeking through the double doors, he saw Jack Sterling practicing an elegant dance step while balancing a velvet hat on his head. Beside Jack was a friendly fluffy parrot perched on a coat rack, holding something shiny in its beak!",
+      "Leo followed the tiny muddy footprints along the wooden boardwalk. Near the costume barn, he heard soft classical music. Peeking through the double doors, he saw Jack Sterling practicing an elegant dance step while balancing a velvet hat on his head. The muddy tracks ended at a coat rack. Beside Jack was a friendly fluffy parrot perched on a coat rack, holding something shiny in its beak!",
     keywords: [
       { word: "boardwalk", meaningFa: "مسیر چوبی پیاده‌رو", phonetic: "/ˈbɔːdwɔːk/" },
       { word: "peeking", meaningFa: "سرک کشیدن و زیرچشمی نگاه کردن", phonetic: "/ˈpiːkɪŋ/" },
@@ -230,7 +230,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "AAA",
     passageEn:
-      "Leo handed the receipt to Jack with a confident smile. Jack laughed so heartily that his detective mustache almost peeled off. The director shouted, 'Cut! That was pure magic! Son, what is your name?' Leo proudly answered, 'Leo, sir!' Jack placed a hand on Leo's shoulder: 'Would you like to film the big city chase scene with me this afternoon?'",
+      "Leo handed the receipt to Jack and pointed at the camera with a confident smile. Jack laughed so heartily that his detective mustache almost peeled off. The director shouted, 'Cut! That was pure magic! Son, what is your name?' Leo proudly answered, 'Leo, sir!' Jack placed a hand on Leo's shoulder: 'Would you like to film the big city chase scene with me this afternoon?'",
     keywords: [
       { word: "heartily", meaningFa: "از ته دل و باصدای بلند", phonetic: "/ˈhɑːtɪli/" },
       { word: "mustache", meaningFa: "سبیل گریم", phonetic: "/məˈstɑːʃ/" },
@@ -248,7 +248,7 @@ const nodes: NodeDraft[] = [
     choiceA: {
       labelEn: "Agree excitedly and hop into the vintage red convertible car!",
       labelFa: "با ذوق قبول کن و بپر توی ماشین کروک قرمز کلاسیک فیلم!",
-      descriptionFa: "پایان‌های ۳۱ و ۳۲ در ماشین سینمایی منتظرند.",
+      descriptionFa: "پایان‌های ۱ و ۲ در ماشین سینمایی منتظرند.",
     },
     choiceB: {
       labelEn: "Ask if Uncle Sam can watch from the director's VIP tent!",
@@ -278,7 +278,7 @@ const nodes: NodeDraft[] = [
     choiceA: {
       labelEn: "Sing the funny chorus together into the boom microphone!",
       labelFa: "هم‌صدا با جک بخش ترجیع‌بند خنده‌دار رو توی میکروفون بزرگ بخونید!",
-      descriptionFa: "پایان‌های ۳۳ و ۳۴ در موسیقی زنده هالیوودی.",
+      descriptionFa: "پایان‌های ۵ و ۶ در موسیقی زنده هالیوودی.",
     },
     choiceB: {
       labelEn: "Play a mini drum beat on the wooden desk with two pencils!",
@@ -380,7 +380,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "BAB",
     passageEn:
-      "Leo found Chloe the costume designer threading golden needles. When Leo asked about the jacket, Chloe smiled warmly: 'Mr. Bennett left his sunglasses in his navy velvet blazer! I had put them in this special velvet pouch so they would not get scratched.' She handed the pouch to Leo and gave him a golden star pin for being such a clever helper.",
+      "Leo found Chloe the costume designer threading golden needles. When Leo asked about the jacket, Chloe smiled warmly: 'Mr. Bennett left his sunglasses in his navy velvet blazer! I had put them in this special velvet pouch so they would not get scratched.' She handed the pouch to Leo and gave him a golden star pin for being such a clever helper. The sparkle outside was only a gold button.",
     keywords: [
       { word: "threading", meaningFa: "نخ کردن سوزن", phonetic: "/ˈθredɪŋ/" },
       { word: "blazer", meaningFa: "کت تک اسپرت و شیک", phonetic: "/ˈbleɪzə/" },
@@ -440,7 +440,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "BBB",
     passageEn:
-      "Leo greeted Jack politely: 'Hello Mr. Sterling, look at your feathery friend!' Jack gasped in astonishment: 'That pirate parrot took the director's lucky sunglasses! You solved the studio mystery in five minutes, Leo!' Jack shook Leo's hand warmly and called Director Bennett on the studio walkie-talkie: 'Chief, our mystery is solved by young Leo!'",
+      "Leo greeted Jack politely: 'Hello Mr. Sterling, look at your feathery friend!' Jack gasped in astonishment: 'That pirate parrot took the director's lucky sunglasses! You solved the studio mystery in five minutes, Leo!' Jack took the glasses from the bird. Jack shook Leo's hand warmly and called Director Bennett on the studio walkie-talkie: 'Chief, our mystery is solved by young Leo!'",
     keywords: [
       { word: "astonishment", meaningFa: "حیرت و شگفتی فراوان", phonetic: "/əˈstɒnɪʃmənt/" },
       { word: "feathery", meaningFa: "پردار و پرپوش", phonetic: "/ˈfeðəri/" },
@@ -458,7 +458,7 @@ const nodes: NodeDraft[] = [
     choiceA: {
       labelEn: "Speak directly into the walkie-talkie to give the all-clear code!",
       labelFa: "خودت پشت بیسیم صحبت کن و اعلام وضعیت سفید بده!",
-      descriptionFa: "پایان‌های ۴۷ و ۴۸ در بی‌سیم‌های عوامل صحنه.",
+      descriptionFa: "پایان‌های ۲۹ و ۳۰ در بی‌سیم‌های عوامل صحنه.",
     },
     choiceB: {
       labelEn: "Ask Jack Sterling for an autograph on your sandwich delivery menu!",
@@ -472,7 +472,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "AAAA",
     passageEn:
-      "Leo climbed into the shiny red convertible beside Jack Sterling. Cameras mounted on high crane arms swooped through the air like eagles. 'Hit the gas, Detective!' shouted Jack as safe movie sparks lit up the tunnel. Leo held the steering wheel with confidence, delivering lines with perfect comedic timing.",
+      "Leo climbed into the shiny red convertible beside Jack Sterling. The car stood on a moving platform controlled by the stunt team. Cameras mounted on high crane arms swooped through the air like eagles. 'Hit the gas, Detective!' shouted Jack as safe movie sparks lit up the tunnel. Leo held the steering wheel with confidence, delivering lines with perfect comedic timing.",
     keywords: [
       { word: "convertible", meaningFa: "خودروی روباز / کروک", phonetic: "/kənˈvɜːtəbl/" },
       { word: "crane", meaningFa: "جرثقیل فیلم‌برداری بوم بلند", phonetic: "/kreɪn/" },
@@ -642,13 +642,13 @@ const nodes: NodeDraft[] = [
       clueFa: "جک پرده سبز هیجان‌انگیز جلوه‌های ویژه رو نشونشون داد.",
     },
     choiceA: { labelEn: "Let every kid record a funny flying scene on the green screen!", labelFa: "به تک‌تک بچه‌ها اجازه بده یک صحنه پرواز روی پرده سبز بازی کنند!", descriptionFa: "پایان شماره ۱۵" },
-    choiceB: { labelEn: "Award Leo the Student Hero Medal at Monday morning assembly!", labelFa: "صبح دوشنبه در صف مدرسه مدال افتخار دانش‌آموزی رو به لئو بدهید!", descriptionFa: "پایان شماره ۱۶" },
+    choiceB: { labelEn: "Award Leo the Golden Star Medal at Monday morning assembly!", labelFa: "صبح دوشنبه در صف مدرسه مدال افتخار دانش‌آموزی رو به لئو بدهید!", descriptionFa: "پایان شماره ۱۶" },
   },
   {
     stepNumber: 5,
     pathCode: "BAAA",
     passageEn:
-      "Leo bowed politely and handed the gleaming golden sunglasses to Director Bennett. The director cheered with delight and slid them onto his nose: 'My lucky vision is back! We can now film the final five-hundred-person ballroom dance scene!'",
+      "Leo bowed politely and handed the gleaming golden sunglasses to Director Bennett. The director cheered with delight and slid them onto his nose: 'My lucky vision is back! We can now film the red-carpet finale with five hundred dancers in the ballroom!'",
     keywords: [
       { word: "vision", meaningFa: "دید و دیدگاه هنری", phonetic: "/ˈvɪʒn/" },
       { word: "ballroom", meaningFa: "تالار بزرگ رقص و جشن", phonetic: "/ˈbɔːlruːm/" },
@@ -660,7 +660,7 @@ const nodes: NodeDraft[] = [
       promptFa: "به لطف پیدا شدن عینک، چه صحنه بزرگی فیلم‌برداری شد؟",
       options: ["The five-hundred-person ballroom dance scene", "A scene in an empty elevator", "A rainy street scene"],
       correctIndex: 0,
-      hintSnippet: "film the final five-hundred-person ballroom dance scene",
+      hintSnippet: "film the red-carpet finale with five hundred dancers in the ballroom",
       clueFa: "صحنه رقص باشکوه پانصد نفره در تالار فیلم‌برداری شد.",
     },
     choiceA: { labelEn: "Join the grand ballroom waltz as the honorary guest dancer!", labelFa: "به عنوان مهمان افتخاری در رقص والس باشکوه تالار شرکت کن!", descriptionFa: "پایان شماره ۱۷" },
@@ -670,7 +670,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "BAAB",
     passageEn:
-      "Leo slipped the sunglasses on for three seconds while Jack Sterling knelt beside him, making funny faces. Leo clicked the camera button on Uncle Sam's phone. The photo went viral on the studio's official page with two million likes by dinner time!",
+      "Leo slipped the sunglasses on for five seconds while Jack Sterling knelt beside him, making funny faces. Leo clicked the camera button on Uncle Sam's phone. He handed the glasses back to Bennett. The photo went viral on the studio's official page with two million likes by dinner time!",
     keywords: [
       { word: "viral", meaningFa: "وایرال و به سرعت پربازدید شده", phonetic: "/ˈvaɪrəl/" },
       { word: "likes", meaningFa: "پسندیدن‌ها در شبکه‌های اجتماعی", phonetic: "/laɪks/" },
@@ -714,7 +714,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "BABB",
     passageEn:
-      "Chloe tailored a custom navy jacket with silver buttons and secret hidden pockets for Leo. 'Every world-class detective needs a signature coat!' she declared. When Leo slipped it on, he looked so dashing that Jack Sterling asked who his fashion designer was.",
+      "Leo returned the glasses, then asked Chloe about a jacket. Chloe tailored a custom navy jacket with silver buttons and secret hidden pockets for Leo. 'Every world-class detective needs a signature coat!' she declared. When Leo slipped it on, he looked so dashing that Jack Sterling asked who his fashion designer was.",
     keywords: [
       { word: "tailored", meaningFa: "اندازه دوخت و خیاطی کرد", phonetic: "/ˈteɪləd/" },
       { word: "signature", meaningFa: "امضای شخصی / سبک اختصاصی", phonetic: "/ˈsɪɡnətʃə/" },
@@ -736,7 +736,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "BBAA",
     passageEn:
-      "With Captain Feather the green parrot perched regally on Leo's left shoulder, Leo walked down the red carpet toward Director Bennett. The whole studio crew fell silent, then erupted into laughter and applause. The parrot squawked: 'Movie time! Movie time!'",
+      "With Captain Feather the green parrot perched regally on Leo's left shoulder, Leo walked down the red carpet toward Director Bennett. Leo handed him the glasses. The whole studio crew fell silent, then erupted into laughter and applause. The parrot squawked: 'Movie time! Movie time!'",
     keywords: [
       { word: "regally", meaningFa: "باشکوه و شاهانه", phonetic: "/ˈriːɡəli/" },
       { word: "erupted", meaningFa: "منفجر شد از شادی و همهمه", phonetic: "/ɪˈrʌptɪd/" },
@@ -758,7 +758,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "BBAB",
     passageEn:
-      "Leo spent twenty minutes patiently training the clever parrot. When Director Bennett walked onto the stage, the parrot leaned near the microphone and announced clearly: 'That is a wrap, folks!' The entire studio clapped, and Bennett promoted Leo to Animal Trainer Apprentice.",
+      "After returning the glasses, Leo spent twenty minutes patiently training the clever parrot. When Director Bennett walked onto the stage, the parrot leaned near the microphone and announced clearly: 'Cut and Print!' The entire studio clapped, and Bennett promoted Leo to Animal Trainer Apprentice.",
     keywords: [
       { word: "patiently", meaningFa: "با صبوری و حوصله", phonetic: "/ˈpeɪʃntli/" },
       { word: "training", meaningFa: "آموزش دادن و تربیت کردن", phonetic: "/ˈtreɪnɪŋ/" },
@@ -827,7 +827,7 @@ const endings: EndingDraft[] = [
   { pathCode: "AAAAA", titleEn: "The Hollywood Stunt Champion", titleFa: "قهرمان بدل‌کاری هالیوود", badgeCategory: "legendary", badgeIcon: "🏎️", badgeNameFa: "پایان ستاره رانندگی", climaxEn: "Leo spins the red convertible safely onto the movie marks, earning a standing ovation from the film crew.", climaxFa: "لئو با چرخش استادانه ماشین روی نقطه علامت‌گذاری متوقف شد و همه عوامل صحنه با تحسین براش کف زدند.", xpReward: 200 },
   { pathCode: "AAAAB", titleEn: "Family Cameo in the Blockbuster", titleFa: "نقش کوتاه خانوادگی در فیلم", badgeCategory: "heroic", badgeIcon: "🎬", badgeNameFa: "پایان پیوند خانوادگی", climaxEn: "Uncle Sam waves on camera, making this summer blockbuster a cherished family memory forever.", climaxFa: "دست تکان دادن دایی سام در فیلم پرفروش سال ماندگار شد و به زیباترین خاطره خانوادگی تبدیل گشت.", xpReward: 175 },
   { pathCode: "AAABA", titleEn: "The Pride of the Studio Cafe", titleFa: "افتخار کافه استودیو", badgeCategory: "scholar", badgeIcon: "☕", badgeNameFa: "پایان افتخار محلی", climaxEn: "The cafe becomes a favorite hangout for actors, who all come to taste Detective Leo's famous sandwiches.", climaxFa: "کافه دایی سام پاتوق بازیگران سرشناس شد که همه برای چشیدن ساندویچ‌های کارآگاه لئو صف می‌کشیدند.", xpReward: 165 },
-  { pathCode: "AAABB", titleEn: "The Golden Junior Actor Card", titleFa: "کارت طلایی بازیگر جوان", badgeCategory: "secret", badgeIcon: "💳", badgeNameFa: "پایان ستاره آینده", climaxEn: "Leo's golden card opens the studio gates whenever he wants to visit movie sets on weekends.", climaxFa: "کارت زرین بازیگری به لئو اجازه داد هر آخر هفته آزادانه به پشت صحنه فیلم‌ها سر بزند.", xpReward: 170 },
+  { pathCode: "AAABB", titleEn: "The Golden Junior Actor Card", titleFa: "کارت طلایی بازیگر جوان", badgeCategory: "secret", badgeIcon: "💳", badgeNameFa: "پایان ستاره آینده", climaxEn: "The framed card above the cash register reminds Leo of his first day on set.", climaxFa: "کارت زرین در قاب بالای صندوق، اولین روز بازیگری لئو را به یادش می‌آورد.", xpReward: 170 },
   { pathCode: "AABAA", titleEn: "The Chart-Topping Detective Song", titleFa: "ترانه شماره یک جداول موسیقی", badgeCategory: "legendary", badgeIcon: "🎵", badgeNameFa: "پایان پاپ استار", climaxEn: "The sandwich song hits number one on radio charts, with children singing it in schoolyards everywhere.", climaxFa: "ترانه شاد ساندویچ به رتبه اول رادیو رسید و همه بچه‌ها در حیاط مدرسه‌ها با ذوق آن را هم‌خوانی می‌کردند.", xpReward: 200 },
   { pathCode: "AABAB", titleEn: "Morning Television Stars", titleFa: "ستاره‌های برنامه صبحگاهی", badgeCategory: "funny", badgeIcon: "📺", badgeNameFa: "پایان تلویزیونی", climaxEn: "Leo and Jack make the morning show hosts laugh with their cheerful harmonies and funny detective props.", climaxFa: "لئو و جک در برنامه زنده صبحگاهی دل میلیون‌ها بیننده را با ترانه خنده‌دارشان شاد کردند.", xpReward: 160 },
   { pathCode: "AABBA", titleEn: "The Rhythmic Drum Prodigy", titleFa: "نابغه ریتم و درامز", badgeCategory: "scholar", badgeIcon: "🥁", badgeNameFa: "پایان نوازنده بااستعداد", climaxEn: "The studio music director invites Leo to play percussion on their next big animated adventure movie.", climaxFa: "آهنگساز برجسته فیلم از لئو خواست در انیمیشن بعدی استودیو قطعات ریتمیک طبل بنوازد.", xpReward: 180 },
@@ -868,7 +868,7 @@ export const story6CelebrityEncounter: AdventureStory = buildAdventureStory({
   genreLabelFa: "🌟 بازیگران و سلبریتی‌ها",
   genreIcon: "🌟",
   synopsisEn:
-    "When young Leo delivers lunch to a busy movie set in town, he gets mistaken for a background actor by a famous movie star! Will he shine under the bright studio lights or help solve a missing costume mystery across 32 exciting endings?",
+    "When young Leo delivers lunch to a busy movie set in town, he gets mistaken for a young detective by a member of the film crew! Will he shine under the bright studio lights or help solve the mystery of the director's missing sunglasses across 32 exciting endings?",
   synopsisFa:
     "وقتی لئو برای تحویل ناهار به لوکیشن فیلم‌برداری در شهر می‌ره، دست‌اندرکاران اشتباهی اون رو به عنوان بازیگر نقش مکمل انتخاب می‌کنن و روبه‌روی یک سوپراستار معروف قرار می‌گیره! آیا تو صحنه می‌درخشه یا راز وسایل گم‌شده رو کشف می‌کنه؟ ۳۲ پایان پر از هیجان و خنده منتظرته!",
   coverImage: "/images/skills/reading/a2-celebrity-encounter.webp",

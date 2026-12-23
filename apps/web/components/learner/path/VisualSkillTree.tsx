@@ -1,5 +1,6 @@
 "use client";
 
+import { deferSetup } from "@/lib/defer-setup";
 import React, { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import {
@@ -78,9 +79,9 @@ export const VisualSkillTree: React.FC = () => {
     setActiveTier(highestTier);
   };
 
-  useEffect(() => {
+  useEffect(() => deferSetup(() => {
     refreshProgress();
-  }, []);
+  }), []);
 
   // Compute live completion stats for each tier
   const tierStats = useMemo(() => {
@@ -168,17 +169,6 @@ export const VisualSkillTree: React.FC = () => {
 
   // Collapsible state for units: active unit in progress is open by default
   const [expandedUnits, setExpandedUnits] = useState<Record<string, boolean>>({});
-
-  useEffect(() => {
-    if (activeUnitInTier) {
-      setExpandedUnits((prev) => {
-        if (prev[activeUnitInTier] === undefined) {
-          return { ...prev, [activeUnitInTier]: true };
-        }
-        return prev;
-      });
-    }
-  }, [activeTier, activeUnitInTier]);
 
   const toggleUnitCollapse = (unitId: string) => {
     setExpandedUnits((prev) => {

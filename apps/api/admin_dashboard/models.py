@@ -178,3 +178,109 @@ class SiteMediaAsset(models.Model):
 
     def __str__(self) -> str:
         return f"{self.title} ({self.file_type})"
+
+
+class MediaDrmPolicy(models.Model):
+    """
+    Singleton Anti-Piracy DRM & Dynamic Learner Watermark policy enforced across
+    VideoLessonPlayer, BookReader, ExamWatermark, and /api/videos/stream.
+    """
+    class WatermarkMode(models.TextChoices):
+        FLOATING_JUMP = "floating_jump", "Floating Jump (شناور متغیر)"
+        DIAGONAL_TILED = "diagonal_tiled", "Diagonal Tiled (مورب تمام‌صفحه)"
+        HYBRID = "hybrid", "Hybrid (ترکیبی مورب + شناور)"
+
+    drm_kill_switch = models.BooleanField(default=False)
+    watermark_enabled = models.BooleanField(default=True)
+    watermark_mode = models.CharField(
+        max_length=24,
+        choices=WatermarkMode.choices,
+        default=WatermarkMode.HYBRID,
+    )
+    watermark_fields = models.JSONField(default=list)
+    watermark_opacity = models.FloatField(default=0.18)
+    watermark_jump_interval_sec = models.PositiveIntegerField(default=12)
+    block_context_menu = models.BooleanField(default=True)
+    block_download_controls = models.BooleanField(default=True)
+    block_pip = models.BooleanField(default=True)
+    signed_urls_required = models.BooleanField(default=False)
+    signed_url_ttl_seconds = models.PositiveIntegerField(default=900)
+    allowed_referers = models.JSONField(default=list)
+    apply_to_video_player = models.BooleanField(default=True)
+    apply_to_book_reader = models.BooleanField(default=True)
+    apply_to_exams = models.BooleanField(default=True)
+    updated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="updated_media_drm_policies",
+    )
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Media DRM & Watermark Policy"
+        verbose_name_plural = "Media DRM & Watermark Policies"
+
+    @classmethod
+    def get_instance(cls) -> "MediaDrmPolicy":
+        obj, created = cls.objects.get_or_create(
+            id=1,
+            defaults={
+                "watermark_fields": ["name", "phone", "user_id", "timestamp"],
+                "allowed_referers": ["endoora.ir", "localhost", "127.0.0.1"],
+            },
+        )
+        if not obj.watermark_fields:
+            obj.watermark_fields = ["name", "phone", "user_id", "timestamp"]
+            obj.save(update_fields=["watermark_fields"])
+        if not obj.allowed_referers:
+            obj.allowed_referers = ["endoora.ir", "localhost", "127.0.0.1"]
+            obj.save(update_fields=["allowed_referers"])
+        return obj
+
+
+class MediaSyncJob(models.Model):
+    """
+    Audited execution record for domestic S3 / Object Storage media sync runs
+    (wrapping scripts/sync-media-to-s3.mjs & SigV4 uploads).
+    """
+    class JobStatus(models.TextChoices):
+        QUEUED = "queued", "Queued"
+        RUNNING = "running", "Running"
+        COMPLETED = "completed", "Completed"
+        FAILED = "failed", "Failed"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    preset = models.CharField(max_length=64, db_index=True)
+    source_path = models.CharField(max_length=500)
+    s3_prefix = models.CharField(max_length=255, blank=True, default="")
+    acl = models.CharField(max_length=64, default="public-read")
+    dry_run = models.BooleanField(default=True)
+    status = models.CharField(max_length=24, choices=JobStatus.choices, default=JobStatus.QUEUED, db_index=True)
+    total_files = models.PositiveIntegerField(default=0)
+    processed_files = models.PositiveIntegerField(default=0)
+    failed_files = models.PositiveIntegerField(default=0)
+    total_bytes = models.BigIntegerField(default=0)
+    endpoint_host = models.CharField(max_length=255, blank=True, default="")
+    bucket_name = models.CharField(max_length=128, blank=True, default="")
+    log_lines = models.JSONField(default=list)
+    error_message = models.TextField(blank=True, default="")
+    triggered_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="triggered_media_sync_jobs",
+    )
+    started_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    finished_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-started_at"]
+        verbose_name = "Media S3 Sync Job"
+        verbose_name_plural = "Media S3 Sync Jobs"
+
+    def __str__(self) -> str:
+        mode = "DRY" if self.dry_run else "LIVE"
+        return f"Sync[{mode}] {self.preset} ({self.status})"

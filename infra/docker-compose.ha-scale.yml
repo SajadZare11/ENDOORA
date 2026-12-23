@@ -1,0 +1,288 @@
+# =============================================================================
+# Endoora Phase 3 Multi-Replica & Read-Replica High-Availability Overlay
+# =============================================================================
+# Scales Endoora horizontally with:
+#   - HAProxy 3.1 load balancer across api + api-2 and web + web-2
+#   - PostgreSQL 17 streaming read replica + read-only PgBouncer (`pgbouncer-ro`)
+#   - Automatic Django PrimaryReplicaRouter read offloading + failover to primary
+#
+# Usage:
+#   docker compose -f infra/docker-compose.prod.yml -f infra/docker-compose.ha-scale.yml up -d
+# =============================================================================
+
+services:
+  postgres:
+    command:
+      - postgres
+      - -c
+      - max_connections=250
+      - -c
+      - shared_buffers=1GB
+      - -c
+      - effective_cache_size=3GB
+      - -c
+      - work_mem=8MB
+      - -c
+      - maintenance_work_mem=256MB
+      - -c
+      - random_page_cost=1.1
+      - -c
+      - idle_in_transaction_session_timeout=60000
+      - -c
+      - wal_level=replica
+      - -c
+      - max_wal_senders=10
+      - -c
+      - max_replication_slots=10
+      - -c
+      - hot_standby=on
+    environment:
+      ENDOORA_DB_REPL_USER: "${ENDOORA_DB_REPL_USER:-replicator}"
+      ENDOORA_DB_REPL_PASSWORD: "${ENDOORA_DB_REPL_PASSWORD:-${ENDOORA_DB_PASSWORD:?Set a database password}}"
+    volumes:
+      - ./postgres/init-replication.sh:/docker-entrypoint-initdb.d/10-init-replication.sh:ro
+
+  postgres-replica:
+    image: postgres:17-alpine
+    container_name: endoora-prod-postgres-replica
+    restart: always
+    user: postgres
+    environment:
+      PGPASSWORD: "${ENDOORA_DB_REPL_PASSWORD:-${ENDOORA_DB_PASSWORD:?Set a database password}}"
+      ENDOORA_DB_REPL_USER: "${ENDOORA_DB_REPL_USER:-replicator}"
+      ENDOORA_DB_PRIMARY_HOST: "${ENDOORA_DB_PRIMARY_HOST:-postgres}"
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        if [ ! -s /var/lib/postgresql/data/PG_VERSION ]; then
+          rm -rf /var/lib/postgresql/data/*
+          pg_basebackup -h "$${ENDOORA_DB_PRIMARY_HOST}" -p 5432 -U "$${ENDOORA_DB_REPL_USER}" -D /var/lib/postgresql/data -Fp -Xs -P -R
+          chmod 0700 /var/lib/postgresql/data
+        fi
+        exec postgres -c hot_standby=on -c max_connections=250 -c shared_buffers=1GB
+    volumes:
+      - endoora_prod_pgdata_replica:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U ${ENDOORA_DB_USER:-endoora} -d ${ENDOORA_DB_NAME:-endoora}"]
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 10
+    depends_on:
+      postgres:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: "${ENDOORA_POSTGRES_REPLICA_CPUS:-2.0}"
+          memory: "${ENDOORA_POSTGRES_REPLICA_MEMORY:-2560M}"
+    networks:
+      - endoora-internal
+
+  pgbouncer-ro:
+    image: edoburu/pgbouncer:v1.23.1-p3
+    container_name: endoora-prod-pgbouncer-ro
+    restart: always
+    environment:
+      DB_HOST: postgres-replica
+      DB_PORT: "5432"
+      DB_USER: ${ENDOORA_DB_USER:-endoora}
+      DB_PASSWORD: ${ENDOORA_DB_PASSWORD:?Set a database password}
+      DB_NAME: ${ENDOORA_DB_NAME:-endoora}
+      LISTEN_PORT: "5432"
+      AUTH_TYPE: scram-sha-256
+      POOL_MODE: transaction
+      MAX_CLIENT_CONN: ${ENDOORA_PGBOUNCER_MAX_CLIENT_CONN:-1000}
+      DEFAULT_POOL_SIZE: ${ENDOORA_PGBOUNCER_DEFAULT_POOL_SIZE:-40}
+      MIN_POOL_SIZE: 5
+      RESERVE_POOL_SIZE: 10
+      SERVER_IDLE_TIMEOUT: "60"
+      SERVER_RESET_QUERY: "DISCARD ALL"
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 5432"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    depends_on:
+      postgres-replica:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: "256M"
+    networks:
+      - endoora-internal
+
+  api:
+    environment:
+      ENDOORA_DB_REPLICA_HOST: "${ENDOORA_DB_REPLICA_HOST:-pgbouncer-ro}"
+      ENDOORA_DB_REPLICA_PORT: "${ENDOORA_DB_REPLICA_PORT:-5432}"
+      ENDOORA_DB_REPLICA_STICKY_SECONDS: "${ENDOORA_DB_REPLICA_STICKY_SECONDS:-5}"
+      ENDOORA_DB_REPLICA_COOLDOWN_SECONDS: "${ENDOORA_DB_REPLICA_COOLDOWN_SECONDS:-30}"
+      ENDOORA_TTS_SERVICE_URL: "${ENDOORA_TTS_SERVICE_URL:-http://haproxy:8001}"
+      ENDOORA_STT_SERVICE_URL: "${ENDOORA_STT_SERVICE_URL:-http://haproxy:8001}"
+
+  api-2:
+    build:
+      context: ..
+      dockerfile: apps/api/Dockerfile
+    container_name: endoora-prod-api-2
+    restart: always
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import http.client; conn = http.client.HTTPConnection('127.0.0.1', 8000, timeout=4); conn.request('GET', '/api/health/', headers={'X-Forwarded-Proto': 'https'}); raise SystemExit(conn.getresponse().status != 200)"
+      interval: 15s
+      timeout: 5s
+      start_interval: 2s
+      start_period: 30s
+      retries: 5
+    environment:
+      ENDOORA_ENV: production
+      ENDOORA_PUBLIC_ORIGIN: ${ENDOORA_PUBLIC_ORIGIN:-https://endoora.ir}
+      DJANGO_SETTINGS_MODULE: endoora_api.settings.production
+      ENDOORA_DEBUG: "0"
+      ENDOORA_DJANGO_SECRET_KEY: ${ENDOORA_DJANGO_SECRET_KEY:?Set a Django secret}
+      ENDOORA_TIMEZONE: Asia/Tehran
+      ENDOORA_ALLOWED_HOSTS: endoora.ir,www.endoora.ir,api.endoora.ir,api,api-2,haproxy,web,localhost,127.0.0.1
+      ENDOORA_CORS_ALLOWED_ORIGINS: https://endoora.ir,https://www.endoora.ir
+      ENDOORA_CSRF_TRUSTED_ORIGINS: https://endoora.ir,https://www.endoora.ir
+      ENDOORA_DB_NAME: ${ENDOORA_DB_NAME:-endoora}
+      ENDOORA_DB_USER: ${ENDOORA_DB_USER:-endoora}
+      ENDOORA_DB_PASSWORD: ${ENDOORA_DB_PASSWORD:?Set a database password}
+      ENDOORA_DB_HOST: ${ENDOORA_DB_HOST:-pgbouncer}
+      ENDOORA_DB_PORT: "${ENDOORA_DB_PORT:-5432}"
+      ENDOORA_DB_REPLICA_HOST: "${ENDOORA_DB_REPLICA_HOST:-pgbouncer-ro}"
+      ENDOORA_DB_REPLICA_PORT: "${ENDOORA_DB_REPLICA_PORT:-5432}"
+      ENDOORA_DB_CONN_MAX_AGE: "0"
+      ENDOORA_DB_DISABLE_SERVER_SIDE_CURSORS: "1"
+      ENDOORA_REDIS_URL: redis://redis:6379/0
+      WEB_CONCURRENCY: "${ENDOORA_API_WORKERS:-4}"
+      GUNICORN_THREADS: "${ENDOORA_API_THREADS:-4}"
+      ENDOORA_TRUST_X_REAL_IP: "1"
+      ENDOORA_CSP_REPORT_ONLY: "0"
+      ENDOORA_POW_REQUIRED: "${ENDOORA_POW_REQUIRED:-1}"
+      ENDOORA_OTP_PROVIDER: ${ENDOORA_OTP_PROVIDER:-kavenegar}
+      ENDOORA_TTS_SERVICE_URL: "${ENDOORA_TTS_SERVICE_URL:-http://haproxy:8001}"
+      ENDOORA_STT_SERVICE_URL: "${ENDOORA_STT_SERVICE_URL:-http://haproxy:8001}"
+      ENDOORA_STATIC_ROOT: /app/staticfiles
+      ENDOORA_MEDIA_ROOT: /app/media
+    volumes:
+      - endoora_prod_static:/app/staticfiles
+      - endoora_prod_media:/app/media
+    depends_on:
+      pgbouncer:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: "${ENDOORA_API_CPUS:-2.5}"
+          memory: "${ENDOORA_API_MEMORY:-2560M}"
+    networks:
+      - endoora-internal
+
+  web:
+    environment:
+      ENDOORA_API_INTERNAL_URL: http://haproxy:8000
+      ENDOORA_TTS_SERVICE_URL: "${ENDOORA_TTS_SERVICE_URL:-http://haproxy:8001}"
+      ENDOORA_STT_SERVICE_URL: "${ENDOORA_STT_SERVICE_URL:-http://haproxy:8001}"
+
+  web-2:
+    build:
+      context: ..
+      dockerfile: apps/web/Dockerfile
+      args:
+        NEXT_PUBLIC_MEDIA_CDN_URL: ${NEXT_PUBLIC_MEDIA_CDN_URL:-${ENDOORA_MEDIA_CDN_URL:-}}
+        NEXT_PUBLIC_LIVEKIT_URL: ${NEXT_PUBLIC_LIVEKIT_URL:-${LIVEKIT_URL:-}}
+        NEXT_PUBLIC_SERVER_TTS_ENABLED: ${NEXT_PUBLIC_SERVER_TTS_ENABLED:-1}
+        NEXT_PUBLIC_SERVER_STT_ENABLED: ${NEXT_PUBLIC_SERVER_STT_ENABLED:-1}
+    container_name: endoora-prod-web-2
+    restart: always
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - >-
+          Promise.all(['/api/health', '/api/public/maintenance'].map(async path => {
+            const response = await fetch('http://127.0.0.1:3000' + path,
+              {redirect: 'error', signal: AbortSignal.timeout(4000)});
+            if (!response.ok) throw Error();
+            return response.json();
+          })).then(([web, pause]) => process.exit(web.service === 'endoora-web'
+            && pause.success === true && typeof pause.isEnabled === 'boolean' ? 0 : 1)).catch(() => process.exit(1))
+      interval: 15s
+      timeout: 5s
+      start_interval: 2s
+      start_period: 30s
+      retries: 5
+    environment:
+      NODE_ENV: production
+      NODE_OPTIONS: "${ENDOORA_WEB_NODE_OPTIONS:---max-old-space-size=1536}"
+      ENDOORA_VIDEO_X_ACCEL_ENABLED: "${ENDOORA_VIDEO_X_ACCEL_ENABLED:-1}"
+      ENDOORA_PUBLIC_URL: https://endoora.ir
+      ENDOORA_API_INTERNAL_URL: http://haproxy:8000
+      ENDOORA_TTS_SERVICE_URL: "${ENDOORA_TTS_SERVICE_URL:-http://haproxy:8001}"
+      ENDOORA_STT_SERVICE_URL: "${ENDOORA_STT_SERVICE_URL:-http://haproxy:8001}"
+      NEXT_PUBLIC_SERVER_TTS_ENABLED: ${NEXT_PUBLIC_SERVER_TTS_ENABLED:-1}
+      NEXT_PUBLIC_SERVER_STT_ENABLED: ${NEXT_PUBLIC_SERVER_STT_ENABLED:-1}
+      NEXT_PUBLIC_MEDIA_CDN_URL: ${NEXT_PUBLIC_MEDIA_CDN_URL:-${ENDOORA_MEDIA_CDN_URL:-}}
+      NEXT_PUBLIC_LIVEKIT_URL: ${NEXT_PUBLIC_LIVEKIT_URL:-${LIVEKIT_URL:-}}
+    depends_on:
+      - haproxy
+    deploy:
+      resources:
+        limits:
+          cpus: "${ENDOORA_WEB_CPUS:-1.5}"
+          memory: "${ENDOORA_WEB_MEMORY:-2G}"
+    networks:
+      - endoora-internal
+
+  haproxy:
+    image: haproxy:3.1-alpine
+    container_name: endoora-prod-haproxy
+    restart: always
+    ports:
+      - "127.0.0.1:8404:8404"
+      - "127.0.0.1:8405:8405"
+    environment:
+      ENDOORA_API_NODE1: "${ENDOORA_API_NODE1:-api}"
+      ENDOORA_API_NODE2: "${ENDOORA_API_NODE2:-api-2}"
+      ENDOORA_WEB_NODE1: "${ENDOORA_WEB_NODE1:-web}"
+      ENDOORA_WEB_NODE2: "${ENDOORA_WEB_NODE2:-web-2}"
+      ENDOORA_SPEECH_NODE1: "${ENDOORA_SPEECH_NODE1:-speech}"
+    volumes:
+      - ./haproxy/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+    healthcheck:
+      test: ["CMD-SHELL", "haproxy -c -f /usr/local/etc/haproxy/haproxy.cfg"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    depends_on:
+      api:
+        condition: service_healthy
+      web:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: "${ENDOORA_HAPROXY_CPUS:-1.0}"
+          memory: "${ENDOORA_HAPROXY_MEMORY:-256M}"
+    networks:
+      - endoora-internal
+
+  nginx:
+    volumes:
+      - ./haproxy/nginx-ha-upstreams.conf:/etc/nginx/snippets/upstreams.conf:ro
+    depends_on:
+      haproxy:
+        condition: service_healthy
+
+volumes:
+  endoora_prod_pgdata_replica:

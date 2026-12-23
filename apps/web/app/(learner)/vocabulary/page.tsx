@@ -1,9 +1,11 @@
 "use client";
 
+import { deferSetup } from "@/lib/defer-setup";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useLearnerHome } from "../../../components/learner/LearnerShell";
 import { endooraApi, getErrorMessage } from "../../../lib/endoora-api";
+import { playEnglishSpeech } from "@/lib/speech";
 import { Button, Input } from "@endoora/ui";
 import styles from "./vocabulary.module.css";
 
@@ -135,18 +137,12 @@ export default function VocabularyHubPage() {
     }
   }, [isFa]);
 
-  useEffect(() => {
+  useEffect(() => deferSetup(() => {
     void loadVocabulary();
-  }, [loadVocabulary]);
+  }), [loadVocabulary]);
 
   const handlePlayAudio = (term: string) => {
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(term);
-      utter.lang = "en-US";
-      utter.rate = 0.9;
-      window.speechSynthesis.speak(utter);
-    }
+    playEnglishSpeech(term, { accent: "en-US", rate: 0.92 });
   };
 
   const handleApprove = async (candId: string) => {

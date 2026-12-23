@@ -1,4 +1,7 @@
+from unittest.mock import patch
+
 from django.contrib.auth import get_user_model
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase
 from rest_framework import status
 from rest_framework.test import APIClient
@@ -174,3 +177,152 @@ class PronunciationLabTests(TestCase):
         self.assertIn("feedback", result)
         self.assertIn("Constitution Rule #8", result["warning"])
         self.assertIn("intelligibility_score", result)
+
+
+class AcousticWav2Vec2PhonemeTests(TestCase):
+    def setUp(self):
+        self.client = APIClient()
+        self.user = User.objects.create_user(
+            email="acoustic_learner@example.com",
+            password="testpassword123",
+        )
+        self.service = PronunciationService()
+        self.service.ensure_seed_items()
+
+    def test_viterbi_ctc_align_recovers_exact_frame_spans(self):
+        """Pure-NumPy Viterbi CTC forced alignment recovers exact phoneme frame boundaries."""
+        import numpy as np
+        from pronunciation.services import _load_phoneme_aligner_module
+
+        mod = _load_phoneme_aligner_module()
+        self.assertIsNotNone(mod)
+
+        # 12 frames, 10 tokens, blank_id = 9; target phonemes [1, 2, 3]
+        log_probs = np.full((12, 10), -8.0, dtype=np.float32)
+        log_probs[0:2, 9] = -0.05   # blank
+        log_probs[2:5, 1] = -0.05   # phoneme 1 on frames 2..4
+        log_probs[5:6, 9] = -0.05   # blank
+        log_probs[6:9, 2] = -0.05   # phoneme 2 on frames 6..8
+        log_probs[9:11, 3] = -0.05  # phoneme 3 on frames 9..10
+        log_probs[11, 9] = -0.05    # blank
+
+        spans = mod.viterbi_ctc_align(log_probs, [1, 2, 3], blank_id=9)
+        self.assertEqual(spans, [(2, 4), (6, 8), (9, 10)])
+
+    def test_espeak_phonemizer_produces_persian_l1_target_tokens(self):
+        """Bundled eSpeak-NG phonemizer maps key Persian-L1 minimal pairs to XLS-R TIMIT IPA tokens."""
+        import json
+        from pronunciation.services import _load_phoneme_aligner_module
+
+        mod = _load_phoneme_aligner_module()
+        self.assertIsNotNone(mod)
+
+        vocab = json.loads((mod.WAV2VEC2_CACHE_DIR / "vocab.json").read_text(encoding="utf-8"))
+        words = mod.phonemize_words("very wary thought sport sheep ship", vocab)
+        by_word = {w["word"]: w["phonemes"] for w in words}
+
+        self.assertIn("v", by_word["very"])
+        self.assertIn("w", by_word["wary"])
+        self.assertIn("θ", by_word["thought"])
+        self.assertEqual(by_word["sport"][:2], ["s", "p"])
+        self.assertIn("i", by_word["sheep"])
+        self.assertIn("ɪ", by_word["ship"])
+
+    def test_acoustic_analyze_endpoint_validation(self):
+        """POST /api/pronunciation/acoustic-analyze/ rejects missing audio or missing target text."""
+        r1 = self.client.post("/api/pronunciation/acoustic-analyze/", {"target_text": "very wary"})
+        self.assertEqual(r1.status_code, status.HTTP_400_BAD_REQUEST)
+
+        fake_wav = SimpleUploadedFile("sample.wav", b"RIFF0000WAVE", content_type="audio/wav")
+        r2 = self.client.post("/api/pronunciation/acoustic-analyze/", {"file": fake_wav})
+        self.assertEqual(r2.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_acoustic_analyze_authenticated_persists_and_records_l1_to_genome(self):
+        """Authenticated acoustic evaluation saves attempt and syncs confirmed L1 flags to Mistake Genome."""
+        mock_acoustic = {
+            "engine": "wav2vec2-xlsr-300m-phoneme-onnx",
+            "model_file": "model_q4.onnx",
+            "api_cost_usd": 0.0,
+            "target_text": "very wary",
+            "accent": "en-US",
+            "duration_seconds": 1.6,
+            "processing_ms": 240,
+            "overall_score": 68.5,
+            "ielts_band_estimate": "6.5",
+            "phoneme_count": 8,
+            "observed_ipa": "v ɛ ɹ i v ɛ ɹ i",
+            "weak_phonemes": ["w"],
+            "persian_l1_flags": ["W_SUBSTITUTION_V"],
+            "l1_diagnostics": [
+                {
+                    "flag": "W_SUBSTITUTION_V",
+                    "sound": "/w/ vs /v/",
+                    "title_en": "Labio-velar /w/ sounded closer to /v/",
+                    "title_fa": "تداخل آوایی شناسایی‌شده در صوت: تبدیل /w/ به /v/",
+                    "tip_en": "Round both lips forward tightly for /w/.",
+                    "tip_fa": "لب‌ها را کاملاً گرد کنید.",
+                    "occurrences": [{"word": "wary", "expected": "w", "heard": "v"}],
+                }
+            ],
+            "words": [
+                {"word": "very", "ipa": "/vɛɹi/", "score": 92, "weak_phonemes": [], "phonemes": []},
+                {"word": "wary", "ipa": "/wɛɹi/", "score": 45, "weak_phonemes": ["w"], "phonemes": []},
+            ],
+            "phonemes": [],
+            "feedback_en": "Good communicative clarity (68.5/100).",
+            "feedback_fa": "وضوح تلفظ قابل‌قبول است.",
+        }
+
+        self.client.force_authenticate(user=self.user)
+        fake_audio = SimpleUploadedFile("wary.wav", b"RIFF1234WAVEdata", content_type="audio/wav")
+
+        with patch.object(PronunciationService, "score_audio_pronunciation", return_value=mock_acoustic):
+            resp = self.client.post(
+                "/api/pronunciation/acoustic-analyze/",
+                {"file": fake_audio, "item_id": "min_v_w_1", "record_l1_to_genome": "true"},
+            )
+
+        self.assertEqual(resp.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(resp.data["engine"], "wav2vec2-xlsr-300m-phoneme-onnx")
+        self.assertEqual(resp.data["api_cost_usd"], 0.0)
+        self.assertIn("W_SUBSTITUTION_V", resp.data["persian_l1_flags"])
+        self.assertTrue(resp.data["recorded_to_genome"])
+        self.assertIn("pronunciation.l1_transfer.w_substitution_v", resp.data["patterns_recorded"])
+
+        # Verify DB persistence & Mistake Genome record
+        self.assertTrue(PronunciationAttempt.objects.filter(id=resp.data["attempt_id"], learner=self.user).exists())
+        self.assertTrue(
+            LearnerMistakePattern.objects.filter(
+                learner=self.user,
+                tag="pronunciation.l1_transfer.w_substitution_v",
+                category="pronunciation",
+            ).exists()
+        )
+
+    def test_acoustic_analyze_guest_returns_200_without_db_write(self):
+        """Guest visitor gets full acoustic phoneme report without creating DB records."""
+        mock_acoustic = {
+            "engine": "wav2vec2-xlsr-300m-phoneme-onnx",
+            "api_cost_usd": 0.0,
+            "target_text": "think",
+            "duration_seconds": 0.9,
+            "overall_score": 91.0,
+            "ielts_band_estimate": "8.0",
+            "weak_phonemes": [],
+            "persian_l1_flags": [],
+            "l1_diagnostics": [],
+            "words": [],
+            "phonemes": [],
+            "feedback_en": "Strong acoustic phoneme clarity (91.0/100).",
+            "feedback_fa": "وضوح آوایی بسیار خوب.",
+        }
+        fake_audio = SimpleUploadedFile("think.wav", b"RIFF1234WAVEdata", content_type="audio/wav")
+        with patch.object(PronunciationService, "score_audio_pronunciation", return_value=mock_acoustic):
+            resp = self.client.post(
+                "/api/pronunciation/acoustic-analyze/",
+                {"file": fake_audio, "target_text": "think"},
+            )
+        self.assertEqual(resp.status_code, status.HTTP_200_OK)
+        self.assertIsNone(resp.data["attempt_id"])
+        self.assertEqual(resp.data["overall_score"], 91.0)
+        self.assertEqual(PronunciationAttempt.objects.count(), 0)

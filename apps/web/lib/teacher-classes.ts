@@ -26,6 +26,8 @@ export type TeacherClass = {
   schedule_time_start?: string;
   schedule_time_end?: string;
   schedule_summary?: string;
+  classroom_provider?: "livekit" | "bigbluebutton";
+  bbb_record_enabled?: boolean;
   meeting_url?: string;
   adobe_connect_url?: string;
   adobe_connect_app_url?: string;
@@ -144,6 +146,8 @@ export type CreateClassPayload = {
   schedule_days?: string[];
   schedule_time_start?: string;
   schedule_time_end?: string;
+  classroom_provider?: "livekit" | "bigbluebutton";
+  bbb_record_enabled?: boolean;
   meeting_url?: string;
 };
 
@@ -168,6 +172,8 @@ export type UpdateClassPayload = Partial<{
   schedule_days: string[];
   schedule_time_start: string;
   schedule_time_end: string;
+  classroom_provider: "livekit" | "bigbluebutton";
+  bbb_record_enabled: boolean;
   meeting_url: string;
 }>;
 
@@ -210,6 +216,8 @@ export type LinkedTeacher = {
   schedule_time_start?: string;
   schedule_time_end?: string;
   schedule_summary?: string;
+  classroom_provider?: "livekit" | "bigbluebutton";
+  bbb_record_enabled?: boolean;
   meeting_url?: string;
   adobe_connect_url?: string;
   adobe_connect_app_url?: string;

@@ -62,7 +62,7 @@ export function IELTSCatalog() {
       }
       if (searchQuery.trim() !== "") {
         const q = searchQuery.toLowerCase().trim();
-        const matchesTitle = exam.title.toLowerCase().includes(q);
+        const matchesTitle = exam.title.toLowerCase().includes(q) || exam.id.includes(q) || exam.source.toLowerCase().includes(q);
         const matchesDesc = exam.description?.toLowerCase().includes(q);
         if (!matchesTitle && !matchesDesc) return false;
       }
@@ -93,7 +93,7 @@ export function IELTSCatalog() {
           </div>
           <h1 className={styles.heroTitle}>تمرین شبیه‌ساز آیلتس</h1>
           <p className={styles.subtitle}>
-            برای تمرین یک مهارت از فهرست زیر استفاده کنید. آزمون کامل شامل شنیداری، خواندن، نگارش و گفتار است.
+            مجموعه‌های زیر برای تمرین جداگانهٔ مهارت‌ها هستند. بعضی متن‌ها، موضوع‌ها و ضبط‌ها بین مجموعه‌ها مشترک‌اند. شنیداری با صدای مصنوعی است.
           </p>
           <Link href="/ielts/mock" className={styles.primaryStartExamBtn}>آزمون‌های چهارمهارتی و کارنامه‌ها</Link>
           {/* Quick access tabs */}
@@ -155,7 +155,7 @@ export function IELTSCatalog() {
                 <input
                   type="search"
                   className={styles.searchInput}
-                  placeholder="جستجوی نام آزمون (مثلاً: Cambridge 18, Academic Test 1)..."
+                  placeholder="جستجوی نام یا موضوع تمرین…"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                 />
@@ -214,7 +214,7 @@ export function IELTSCatalog() {
                   }`}
                   onClick={() => setSelectedSource("all")}
                 >
-                  همه کتاب‌ها
+                  همه مجموعه‌ها
                 </button>
                 <button
                   type="button"
@@ -224,7 +224,7 @@ export function IELTSCatalog() {
                   onClick={() => setSelectedSource("cambridge")}
                 >
                   <span>📕</span>
-                  <span>کمبریج ۱۷ و ۱۸</span>
+                  <span>سری ۱۰ تا ۱۸</span>
                 </button>
                 <button
                   type="button"
@@ -234,7 +234,7 @@ export function IELTSCatalog() {
                   onClick={() => setSelectedSource("recent actual")}
                 >
                   <span>⚡</span>
-                  <span>Recent Actual</span>
+                  <span>سری تکمیلی</span>
                 </button>
 
                 {/* Skill Filter */}
@@ -313,7 +313,7 @@ export function IELTSCatalog() {
                     }}
                   >
                     <div className={styles.cardHeaderLeft}>
-                      <span className={styles.cambridgeBadge}>{exam.source.toUpperCase()}</span>
+                      <span className={styles.cambridgeBadge}>{exam.source === "Cambridge" ? "سری " + exam.id.match(/\d+/)?.[0] : "تکمیلی"}</span>
                       <span
                         className={
                           exam.category === "Academic"
@@ -349,7 +349,7 @@ export function IELTSCatalog() {
                   {/* Expanded Accordion Drawer */}
                   {isExpanded && (
                     <div className={styles.drawerContent}>
-                      <p className={styles.drawerDescription}>{exam.description}</p>
+                      <p className={styles.drawerDescription} lang="en" dir="ltr">{exam.description}</p>
 
                       {/* 4-Module Specifications Grid */}
                       <div className={styles.moduleBreakdownGrid}>
@@ -358,7 +358,7 @@ export function IELTSCatalog() {
                           <div>
                             <h3 className={styles.moduleNameTitle}>شنیداری (Listening)</h3>
                             <p className={styles.moduleSpecText}>
-                              {lMod ? "۴۰ سوال • ۴ بخش صوتی • ۳۰ دقیقه" : "در این آزمون موجود نیست"}
+                              {lMod ? "۴۰ سؤال • ۴ ضبط کوتاه • ۳۵ دقیقه فرصت پاسخ" : "در این آزمون موجود نیست"}
                             </p>
                           </div>
                         </div>
@@ -368,7 +368,7 @@ export function IELTSCatalog() {
                           <div>
                             <h3 className={styles.moduleNameTitle}>درک مطلب (Reading)</h3>
                             <p className={styles.moduleSpecText}>
-                              {rMod ? "۴۰ سوال • ۳ متن تحلیلی • ۶۰ دقیقه" : "در این آزمون موجود نیست"}
+                              {rMod ? "۴۰ سؤال • ۳ بخش • ۶۰ دقیقه" : "در این آزمون موجود نیست"}
                             </p>
                           </div>
                         </div>
@@ -378,7 +378,7 @@ export function IELTSCatalog() {
                           <div>
                             <h3 className={styles.moduleNameTitle}>نگارش (Writing)</h3>
                             <p className={styles.moduleSpecText}>
-                              {wMod ? "تسک ۱ و ۲ • ۶۰ دقیقه • تصحیح هوشمند" : "در این آزمون موجود نیست"}
+                              {wMod ? "تسک ۱ و ۲ • ۶۰ دقیقه" : "در این آزمون موجود نیست"}
                             </p>
                           </div>
                         </div>
@@ -400,7 +400,7 @@ export function IELTSCatalog() {
                           <span style={{ fontSize: "0.8rem", fontWeight: 700, color: "#64748b" }}>
                             تمرین تک‌مهارتی:
                           </span>
-                          {rMod && (
+                          {rMod && (selectedSkill === "all" || selectedSkill === "reading") && (
                             <Link
                               href={`/ielts/exam/${exam.id}?skill=reading`}
                               className={styles.skillPracticeBtn}
@@ -408,7 +408,7 @@ export function IELTSCatalog() {
                               📖 فقط ریدینگ
                             </Link>
                           )}
-                          {lMod && (
+                          {lMod && (selectedSkill === "all" || selectedSkill === "listening") && (
                             <Link
                               href={`/ielts/exam/${exam.id}?skill=listening`}
                               className={styles.skillPracticeBtn}
@@ -416,7 +416,7 @@ export function IELTSCatalog() {
                               🎧 فقط لیسنینگ
                             </Link>
                           )}
-                          {wMod && (
+                          {wMod && (selectedSkill === "all" || selectedSkill === "writing") && (
                             <Link
                               href={`/ielts/writing?examId=${exam.id}`}
                               className={styles.skillPracticeBtn}
@@ -424,7 +424,7 @@ export function IELTSCatalog() {
                               ✍️ فقط رایتینگ
                             </Link>
                           )}
-                          {sMod && (
+                          {sMod && (selectedSkill === "all" || selectedSkill === "speaking") && (
                             <Link
                               href={`/ielts/speaking?examId=${exam.id}`}
                               className={styles.skillPracticeBtn}
@@ -465,6 +465,7 @@ export function IELTSCatalog() {
       {/* VIEW MODE 2: MY RESULTS & ANALYTICS MODE */}
       {activeTab === "results" && (
         <section className={styles.resultsTabContainer} aria-label="کارنامه‌های آزمون آزمایشی">
+          <p>کارنامه‌های خواندن و شنیدن در همین مرورگر ذخیره می‌شوند. <Link href="/ielts/history">پیش‌نویس‌های نگارش و گفتار</Link> · <Link href="/ielts/mock">کارنامه‌های آزمون کامل</Link></p>
           {recentAttempts.length > 0 ? (
             <>
               {/* Summary Banner */}
@@ -483,9 +484,9 @@ export function IELTSCatalog() {
 
                 <div className={styles.resultsStatCard}>
                   <div className={styles.resultsStatVal} style={{ color: "#facc15" }}>
-                    رسمی کمبریج
+                    تخمینی
                   </div>
-                  <div className={styles.resultsStatLabel}>معیار تطبیق کارنامه</div>
+                  <div className={styles.resultsStatLabel}>نوع نمره</div>
                 </div>
               </div>
 
@@ -533,7 +534,7 @@ export function IELTSCatalog() {
                 هنوز کارنامه‌ای ثبت نشده است
               </h3>
               <p style={{ maxWidth: 450, margin: "0 auto 1.5rem auto", color: "#64748b", lineHeight: 1.6 }}>
-                با شرکت در اولین آزمون آزمایشی کمبریج، نمره باند، تحلیل نقاط ضعف و کالبدشکافی پاسخ‌های شما
+                با شرکت در اولین تمرین خواندن یا شنیدن، نمره باند، تحلیل نقاط ضعف و کالبدشکافی پاسخ‌های شما
                 در این بخش نمایش داده خواهد شد.
               </p>
               <button

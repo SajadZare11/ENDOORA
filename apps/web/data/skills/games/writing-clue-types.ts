@@ -103,10 +103,7 @@ export interface SecretQuestMeta {
 
 // Main Writing Task (executed after the 3-round warm-up)
 export interface MainWritingTaskMeta {
-  titleFa: string;
   scenarioFa: string;
-  minSentences: number;
-  minWords: number;
   suggestedWords: string[];
   guidingQuestionsFa?: string[];
 }
@@ -133,7 +130,7 @@ export interface WritingStageCase {
   round3: WritingPunchlineRound;
 
   // Main Writing Task after Warm-up
-  mainWritingTask?: MainWritingTaskMeta;
+  mainWritingTask: MainWritingTaskMeta;
 
   // Studio Progression Enhancements (Writing Arena & Secret Quests)
   warmupItems?: PreWritingWarmupItem[];

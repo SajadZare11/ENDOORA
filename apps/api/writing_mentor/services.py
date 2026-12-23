@@ -164,108 +164,54 @@ class WritingMentorService:
 
     @classmethod
     def analyze_writing(cls, learner, draft_id: int) -> WritingAnalysis:
+        from evaluation.engine import evaluate_writing_hybrid
+
         draft = WritingDraft.objects.get(id=draft_id, learner=learner)
         text = draft.text.strip()
         words = text.split() if text else []
         word_count = len(words)
 
-        # Sentence analysis
         sentences = [s.strip() for s in re.split(r"[.!?\n]+", text) if len(s.strip()) > 2]
         sentence_count = max(1, len(sentences))
-        avg_sentence_len = word_count / sentence_count
 
-        # Estimate CEFR & Band Range based on length, complexity, and vocabulary
-        if word_count < 25:
-            cefr_range = "A1 – A2"
-            band_min, band_max = 4.0, 4.5
-        elif word_count < 60:
-            cefr_range = "A2 – B1"
-            band_min, band_max = 4.5, 5.0
-        elif word_count < 120:
-            cefr_range = "B1 – B2"
-            band_min, band_max = 5.0, 5.5
-        elif word_count < 200:
-            cefr_range = "B2 – B2+"
-            band_min, band_max = 5.5, 6.5
-        else:
-            cefr_range = "B2 – C1"
-            band_min, band_max = 6.0, 7.0
+        # Determine target minimum words for prompt
+        min_words = 120 if draft.mode == "general" else 200
+        for p in WRITING_PROMPTS:
+            if p["id"] == draft.prompt_id:
+                min_words = int(p.get("min_words", min_words))
+                break
 
-        # Heuristic error detection and categorized feedback
-        errors: List[Dict[str, Any]] = []
+        hybrid = evaluate_writing_hybrid(
+            text,
+            prompt_text=draft.prompt_text or draft.prompt_title or "",
+            task_type="task1" if "task1" in (draft.prompt_id or "") else "task2",
+            min_words=min_words,
+            use_llm=True,
+        )
 
-        # Common Persian L1 transfer & grammar checks
-        # 1. "discuss about" -> "discuss"
-        if re.search(r"\bdiscuss\s+about\b", text, re.IGNORECASE):
-            errors.append({
-                "id": "err_prep_discuss",
-                "category": "grammar",
-                "mistake_tag": "preposition_unnecessary",
-                "original_snippet": "discuss about",
-                "suggested_fix": "discuss",
-                "explanation_en": "The verb 'discuss' is transitive in English and takes a direct object without the preposition 'about'.",
-                "explanation_fa": "فعل discuss در انگلیسی متعدی است و نیازی به حرف اضافه about ندارد (تداخل زبان مادری فارسی).",
-                "is_style_only": False,
-                "is_accepted": False,
-            })
+        h_scores = hybrid["scores"]
+        overall = float(h_scores.get("band") or 4.5)
+        if not hybrid.get("sufficient"):
+            overall = 4.5
+        band_min = round(max(3.5, overall - 0.5) * 2) / 2
+        band_max = round(min(9.0, max(band_min + 0.5, overall + 0.5)) * 2) / 2
 
-        # 2. "I am agree" -> "I agree"
-        if re.search(r"\b(i\s+am\s+agree|we\s+are\s+agree)\b", text, re.IGNORECASE):
-            errors.append({
-                "id": "err_agree_verb",
-                "category": "grammar",
-                "mistake_tag": "verb_form_confusion",
-                "original_snippet": "am agree",
-                "suggested_fix": "agree",
-                "explanation_en": "'Agree' is a main verb, not an adjective. Say 'I agree' rather than 'I am agree'.",
-                "explanation_fa": "کلمه agree در انگلیسی فعل است نه صفت؛ بنابراین نیازی به فعل to be (am/is/are) ندارد.",
-                "is_style_only": False,
-                "is_accepted": False,
-            })
+        cefr_map = {
+            "A0": "A1 – A2",
+            "A1": "A1 – A2",
+            "A2": "A2 – B1",
+            "B1": "B1 – B2",
+            "B2": "B2 – B2+",
+            "C1": "B2+ – C1",
+            "C2": "C1 – C2",
+        }
+        cefr_range = cefr_map.get(hybrid.get("cefr_level", "B1"), "B1 – B2")
 
-        # 3. "explain me" -> "explain to me"
-        if re.search(r"\bexplain\s+me\b", text, re.IGNORECASE):
-            errors.append({
-                "id": "err_explain_prep",
-                "category": "grammar",
-                "mistake_tag": "preposition_missing",
-                "original_snippet": "explain me",
-                "suggested_fix": "explain to me",
-                "explanation_en": "Use 'explain to someone' rather than 'explain someone'.",
-                "explanation_fa": "بعد از فعل explain هنگام اشاره به شخص، باید از حرف اضافه to استفاده شود.",
-                "is_style_only": False,
-                "is_accepted": False,
-            })
+        errors: List[Dict[str, Any]] = [
+            issue.to_mentor_error() for issue in hybrid.get("issues", [])
+        ]
 
-        # 4. Stylistic: Repeated generic word "good" / "bad"
-        if re.search(r"\b(very\s+good|a\s+good\s+thing)\b", text, re.IGNORECASE):
-            errors.append({
-                "id": "style_lexical_precision",
-                "category": "style",
-                "mistake_tag": "lexical_precision",
-                "original_snippet": "very good",
-                "suggested_fix": "beneficial / advantageous / effective",
-                "explanation_en": "Stylistic enhancement: Replace generic modifiers like 'very good' with precise academic adjectives.",
-                "explanation_fa": "پیشنهاد سبکی: جایگزینی واژگان ساده نظیر very good با صفات آکادمیک دقیق‌تر (beneficial یا effective).",
-                "is_style_only": True,
-                "is_accepted": False,
-            })
-
-        # 5. Collocation: "make a research" -> "conduct / carry out research"
-        if re.search(r"\b(make|makes|made)\s+a?\s*research\b", text, re.IGNORECASE):
-            errors.append({
-                "id": "err_colloc_research",
-                "category": "collocation",
-                "mistake_tag": "collocation_error",
-                "original_snippet": "make research",
-                "suggested_fix": "conduct research / carry out research",
-                "explanation_en": "In academic English, we 'conduct' or 'do' research, not 'make research'.",
-                "explanation_fa": "در انگلیسی ترکیب صحیح conduct research یا carry out research است، نه make research.",
-                "is_style_only": False,
-                "is_accepted": False,
-            })
-
-        # If no specific errors found, provide a positive placeholder or general notice
+        # If no specific errors found, provide a helpful stylistic note
         if not errors and word_count >= 15:
             errors.append({
                 "id": "style_sentence_variety",
@@ -277,19 +223,18 @@ class WritingMentorService:
                 "explanation_fa": "پیشنهاد نگارشی: شروع جملات با عبارات قیدی یا نشانگرهای پیوستگی تنوع ساختاری را افزایش می‌دهد.",
                 "is_style_only": True,
                 "is_accepted": False,
+                "source": "layer1-l1-rules",
             })
 
-        # Strengths & Priorities
-        strengths_fa = (
-            f"متن شما با {word_count} کلمه و {sentence_count} جمله، ساختار اولیه‌ای از ارتباط را پیاده‌سازی کرده است. "
-            f"خوانایی متن مطلوب بوده و پیام کلی به درستی به مخاطب منتقل می‌شود."
+        strengths_fa = hybrid.get("summary_fa") or (
+            f"متن شما با {word_count} کلمه و {sentence_count} جمله ارزیابی شد و ساختار کلی پیام به‌خوبی قابل درک است."
         )
         strengths_en = (
-            f"Your composition ({word_count} words across {sentence_count} sentences) communicates its main point clearly. "
-            f"The core ideas are intelligible and align with the communicative objective."
+            f"Your composition ({word_count} words across {sentence_count} sentences) was evaluated by Endoora's "
+            f"3-layer hybrid engine ({hybrid.get('evaluation_engine', {}).get('engine_tier', 'cpu-neural-fallback')})."
         )
 
-        priorities_fa = [
+        priorities_fa = hybrid.get("advice_fa") or [
             "افزایش تنوع واژگانی با جایگزینی اصطلاحات پرکاربرد روزمره با واژگان دقیق‌تر.",
             "استفاده از جملات مرکب و پیچیده به کمک حروف ربط منطقی (although, furthermore, consequently).",
             "دقت در انتخاب حروف اضافه در افعال متعدی (انتقال زبان مادری فارسی).",
@@ -297,77 +242,85 @@ class WritingMentorService:
         priorities_en = [
             "Enhance vocabulary range by substituting high-frequency words with precise academic collocations.",
             "Introduce compound-complex sentence patterns using logical connectors (e.g. whereas, consequently).",
-            "Refine transitive verb prepositions to eliminate L1 Persian interference patterns.",
+            "Refine transitive verb prepositions and article usage to eliminate L1 Persian interference patterns.",
         ]
 
-        # IELTS 4 Criteria Rubric Breakdown (strictly score ranges, never a single exact score!)
+        def _range_pair(val: float) -> tuple[float, float]:
+            lo = round(max(3.5, val - 0.5) * 2) / 2
+            hi = round(min(9.0, max(lo + 0.5, val + 0.5)) * 2) / 2
+            return lo, hi
+
+        tr_lo, tr_hi = _range_pair(float(h_scores.get("tr") or overall))
+        cc_lo, cc_hi = _range_pair(float(h_scores.get("cc") or overall))
+        lr_lo, lr_hi = _range_pair(float(h_scores.get("lr") or overall))
+        gra_lo, gra_hi = _range_pair(float(h_scores.get("gra") or overall))
+
         ielts_scores = {
             "overall_band_range": f"{band_min:.1f} – {band_max:.1f}",
+            "evaluation_engine": hybrid.get("evaluation_engine", {}),
+            "semantic_metrics": hybrid.get("semantic", {}),
             "task_achievement": {
-                "band_min": band_min,
-                "band_max": band_max,
+                "band_min": tr_lo,
+                "band_max": tr_hi,
                 "feedback_en": (
-                    f"Addresses the prompt with relevant points. Expanding explanations and supporting arguments will enhance completion."
-                    if word_count >= 150 else
-                    f"The response is developing; expanding the word count closer to the target will fully address the task."
+                    "Addresses the prompt with relevant points. Expanding explanations and supporting arguments will enhance completion."
+                    if word_count >= min_words else
+                    "The response is developing; expanding the word count closer to the target will fully address the task."
                 ),
                 "feedback_fa": (
                     "دیدگاه‌های مطرح شده به موضوع مرتبط هستند. افزودن مثال‌های ملموس و بسط ایده‌ها اثرگذاری را دوچندان می‌کند."
-                    if word_count >= 150 else
+                    if word_count >= min_words else
                     "ایده اولیه در حال شکل‌گیری است؛ افزایش طول متن به هدف تسک پاسخ کامل‌تری خواهد داد."
                 ),
             },
             "coherence_cohesion": {
-                "band_min": band_min,
-                "band_max": band_max,
-                "feedback_en": "Paragraphing and logical sequencing are evident; connecting transitions between ideas can be smoother.",
-                "feedback_fa": "پیوستگی جملات مناسب است؛ بهره‌گیری از کلمات ربط متنوع‌تر در شروع پاراگراف‌ها انسجام را ارتقا می‌دهد.",
+                "band_min": cc_lo,
+                "band_max": cc_hi,
+                "feedback_en": "Paragraphing and logical sequencing were checked semantically; connect transitions smoothly between ideas.",
+                "feedback_fa": "پیوستگی معنایی جملات بررسی شد؛ بهره‌گیری از کلمات ربط طبیعی در شروع پاراگراف‌ها انسجام را ارتقا می‌دهد.",
             },
             "lexical_resource": {
-                "band_min": max(3.5, band_min - 0.5),
-                "band_max": band_max,
-                "feedback_en": "Adequate vocabulary for the topic with opportunities to use less common collocations.",
-                "feedback_fa": "دایره لغات متناسب با مفهوم است؛ استفاده از همایندهای دقیق‌تر (collocations) سطح نگارش را متمایز می‌کند.",
+                "band_min": lr_lo,
+                "band_max": lr_hi,
+                "feedback_en": "Vocabulary diversity and academic collocations were evaluated; replace vague modifiers with precise terms.",
+                "feedback_fa": "دایره لغات و واژگان آکادمیک بررسی شد؛ استفاده از همایندهای دقیق‌تر (collocations) سطح نگارش را متمایز می‌کند.",
             },
             "grammatical_accuracy": {
-                "band_min": band_min,
-                "band_max": band_max,
-                "feedback_en": "Good control of basic sentence structures with minor slips in prepositional or verbal forms.",
-                "feedback_fa": "تسلط بر ساختارهای گرامری پایه مطلوب است؛ رفع خطاهای جزئی در حروف اضافه و تطابق فعل و فاعل توصیه می‌شود.",
+                "band_min": gra_lo,
+                "band_max": gra_hi,
+                "feedback_en": "Grammar and clause complexity were analyzed via neural/rule GEC; review highlighted fixes below.",
+                "feedback_fa": "گرامر و تنوع جملات توسط موتور عصبی و قواعد تداخل فارسی بررسی شد؛ نکات زیر را بازبینی کنید.",
             },
         }
 
-        # Graduated reference rewrites (A2, B2, C2)
-        # Traps to avoid: NEVER present as replacement of learner's voice; label as illustrative reference examples!
+        rewritten_core = hybrid.get("rewritten_text") or text
         graduated_rewrites = {
             "disclaimer_en": "Reference Example for Learning — Not a replacement for your voice",
             "disclaimer_fa": "نمونه بازنویسی برای یادگیری — نه جایگزین صدای شما",
             "a2": {
                 "level": "A2 (Clear & Accessible)",
                 "text": (
-                    f"I would like to discuss this topic clearly. {text[:80]}... "
-                    "It is important because it helps people learn and communicate every day."
-                    if text else "I want to share my thoughts on this subject. It is very useful and helpful for our daily life."
-                ),
+                    f"{rewritten_core[:160]}..."
+                    if len(rewritten_core) > 160 else rewritten_core
+                ) or "I want to share my thoughts on this subject. It is very useful and helpful for our daily life.",
                 "pedagogical_focus_en": "Simple compound sentences with clear subject-verb order and everyday vocabulary.",
                 "pedagogical_focus_fa": "جملات ساده و ترکیبی با ترتیب واضح فاعل و فعل و واژگان روان روزمره.",
             },
             "b2": {
-                "level": "B2 (Idiomatic & Academic)",
-                "text": (
-                    f"When examining this issue, it becomes evident that {text[:90]}... "
-                    "Consequently, adopting a balanced approach provides significant pedagogical and practical advantages."
-                    if text else "When examining this perspective, it becomes clear that modern communication requires both theoretical understanding and consistent practical execution."
+                "level": "B2 (Corrected & Academic)",
+                "text": rewritten_core or (
+                    "When examining this perspective, it becomes clear that modern communication requires both theoretical understanding and consistent practical execution."
                 ),
-                "pedagogical_focus_en": "Academic transitions, varied clauses, and accurate collocations.",
-                "pedagogical_focus_fa": "استفاده از عبارات ربط آکادمیک، تنوع جمله‌بندی و همایندهای طبیعی انگلیسی.",
+                "pedagogical_focus_en": "Grammatically corrected version with natural academic transitions and collocations.",
+                "pedagogical_focus_fa": "نسخه اصلاح‌شده از نظر گرامر با عبارات ربط آکادمیک و همایندهای طبیعی انگلیسی.",
             },
             "c2": {
                 "level": "C2 (Nuanced & Sophisticated)",
                 "text": (
-                    f"A nuanced appraisal of this matter reveals that {text[:100]}... "
+                    f"A nuanced appraisal of this matter reveals that {rewritten_core[:140]} "
                     "Underscoring this perspective is the imperative to synthesize critical inquiry with refined discourse."
-                    if text else "A nuanced appraisal of this discourse reveals that mastering linguistic expression demands an intricate synthesis of precision, rhetorical resonance, and structural fluency."
+                    if rewritten_core else
+                    "A nuanced appraisal of this discourse reveals that mastering linguistic expression demands an intricate synthesis of precision, rhetorical resonance, and structural fluency."
                 ),
                 "pedagogical_focus_en": "Sophisticated lexical choice, subtle modal qualification, and stylistic resonance.",
                 "pedagogical_focus_fa": "به‌کارگیری واژگان پیشرفته، تدقیق معنایی و انسجام استدلالی در سطح بالاترین استاندارد زبان.",

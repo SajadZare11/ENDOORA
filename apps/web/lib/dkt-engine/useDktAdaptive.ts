@@ -1,5 +1,6 @@
 "use client";
 
+import { deferSetup } from "@/lib/defer-setup";
 import { useState, useEffect, useCallback } from "react";
 import type { CefrLevel, GrammarCircuitRound } from "../../data/skills/games/types.ts";
 import { DktEngine } from "./dkt-engine.ts";
@@ -15,9 +16,9 @@ export function useDktAdaptive() {
     setPredictions(res);
   }, [engine]);
 
-  useEffect(() => {
+  useEffect(() => deferSetup(() => {
     refreshPredictions();
-  }, [refreshPredictions]);
+  }), [refreshPredictions]);
 
   const recordInteraction = useCallback(
     ({

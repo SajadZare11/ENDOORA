@@ -1,4 +1,5 @@
 "use client";
+import { deferSetup } from "@/lib/defer-setup";
 import Link from "next/link";
 
 import React, { useState, useEffect, useCallback } from "react";
@@ -80,10 +81,10 @@ function PreviewHub() {
     }
   }, []);
 
-  useEffect(() => {
+  useEffect(() => deferSetup(() => {
     fetchRefunds();
     fetchRiskAlerts();
-  }, [fetchRefunds, fetchRiskAlerts]);
+  }), [fetchRefunds, fetchRiskAlerts]);
 
   // Open Refund Modal for a transaction
   const handleOpenRefundModal = (tx: EligibleTransaction) => {

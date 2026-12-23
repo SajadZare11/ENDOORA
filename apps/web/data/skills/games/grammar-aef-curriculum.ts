@@ -1,4 +1,4 @@
-import type { CefrLevel, GrammarStageData, GrammarCircuitRound } from "./types.ts";
+import type { CefrLevel, GrammarStageData } from "./types.ts";
 
 /**
  * American English File (Starter to Level 5, 3rd Edition)
@@ -23,7 +23,8 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
           targetConcept: "Subject-Verb Agreement (She / is)",
           aefReference: "AEF Starter 1A",
           startingPrompt: "She",
-          translationFa: "او یک پزشک ماهر در این بیمارستان است.",
+          translationFa: "او پزشک است.",
+          branchTranslationFa: "او پزشک ماهری است که در این بیمارستان کار می‌کند.",
           branchingExplanationFa: "مسیر انشعابی با افزودن صفت و بند قیدی، ضریب ۲ برابری کامبو فعال می‌کند.",
           nodes: [
             {
@@ -44,7 +45,7 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
               stepIndex: 1,
               label: "She is",
               options: [
-                { id: "e1-1", text: "a doctor", isCorrect: true, nextNodeId: "n_goal_standard" },
+                { id: "e1-1", text: "a doctor.", isCorrect: true, nextNodeId: "n_goal_standard" },
                 { id: "e1-2", text: "a skilled doctor who works", isCorrect: true, isBranchingClause: true, comboBoost: 2, nextNodeId: "n2_branch" },
                 { id: "e1-3", text: "doctor", isCorrect: false, isTrap: true, trapExplanationFa: "در فارسی اسامی مشاغل آرتیکل نمی‌خواهند (او دکتر است)، اما در انگلیسی برای شغل مفرد حتماً باید a/an استفاده شود." },
                 { id: "e1-4", text: "an doctor", isCorrect: false },
@@ -76,7 +77,8 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
           targetConcept: "Plural Pronouns & aren't",
           aefReference: "AEF Starter 1B",
           startingPrompt: "They",
-          translationFa: "آن‌ها امروز صبح در کلاس دیر نرسیده‌اند.",
+          translationFa: "آن‌ها برای کلاس دیر نکرده‌اند.",
+          branchTranslationFa: "آن‌ها به‌موقع به کلاس رسیده‌اند و آمادهٔ یادگیری‌اند.",
           nodes: [
             {
               id: "n0",
@@ -97,7 +99,7 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
               label: "They aren't",
               options: [
                 { id: "e1-1", text: "late for class.", isCorrect: true, nextNodeId: "n_goal" },
-                { id: "e1-2", text: "late to class and ready to learn.", isCorrect: true, isBranchingClause: true, comboBoost: 1.8, nextNodeId: "n_goal" },
+                { id: "e1-2", text: "late for class and are ready to learn.", isCorrect: true, isBranchingClause: true, comboBoost: 1.8, nextNodeId: "n_goal" },
                 { id: "e1-3", text: "delayed from class.", isCorrect: false, isTrap: true, trapExplanationFa: "در انگلیسی صفت late با حرف اضافه for به کار می‌رود نه from." },
                 { id: "e1-4", text: "lates in class.", isCorrect: false },
                 { id: "e1-5", text: "more late.", isCorrect: false },
@@ -112,9 +114,9 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
     2: {
       levelNumber: 2,
       cefr: "A1",
-      titleFa: "افعال کمکی do و does در سوالات",
-      titleEn: "Do & Does Question Matrix",
-      descriptionFa: "انتخاب صحیح فعل کمکی و تطابق آن با فاعل در سوالات زمان حال ساده.",
+      titleFa: "حال ساده با do و does",
+      titleEn: "Present Simple: Statements and Questions",
+      descriptionFa: "جای فعل اصلی و فعل کمکی را در جمله‌های خبری، منفی و پرسشی حال ساده پیدا کن.",
       aefUnit: "AEF Starter Unit 4A & AEF 1 Unit 2A",
       circuits: [
         {
@@ -124,7 +126,8 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
           targetConcept: "Does + Subject + Base Verb",
           aefReference: "AEF 1 Unit 2A",
           startingPrompt: "Does",
-          translationFa: "آیا برادر شما در یک شرکت بین‌المللی کار می‌کند؟",
+          translationFa: "آیا برادرت در اداره کار می‌کند؟",
+          branchTranslationFa: "آیا برادرت در یک شرکت فناوری بین‌المللی کار می‌کند؟",
           nodes: [
             {
               id: "n0",
@@ -185,7 +188,8 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
           targetConcept: "Adverb before main verb",
           aefReference: "AEF 1 Unit 4C",
           startingPrompt: "He",
-          translationFa: "او همیشه قبل از ساعت هفت صبح صبحانه می‌خورد.",
+          translationFa: "او همیشه در خانه صبحانه می‌خورد.",
+          branchTranslationFa: "او همیشه پیش از بیرون رفتن صبحانهٔ سالمی می‌خورد.",
           nodes: [
             {
               id: "n0",
@@ -233,7 +237,8 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
           targetConcept: "Can + Bare Infinitive",
           aefReference: "AEF 1 Unit 5A",
           startingPrompt: "My sister",
-          translationFa: "خواهر من می‌تواند به سه زبان زنده دنیا صحبت کند.",
+          translationFa: "خواهرم می‌تواند به سه زبان روان صحبت کند.",
+          branchTranslationFa: "خواهرم می‌تواند به‌راحتی به سه زبان خارجی متفاوت صحبت کند.",
           nodes: [
             {
               id: "n0",
@@ -281,7 +286,8 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
           targetConcept: "At for time, on for days, in for months",
           aefReference: "AEF 1 Unit 3B",
           startingPrompt: "The concert starts",
-          translationFa: "کنسرت در ساعت هشت و نیم در روز جمعه آغاز می‌شود.",
+          translationFa: "کنسرت جمعه ساعت هشت و نیم شب شروع می‌شود.",
+          branchTranslationFa: "کنسرت جمعه ساعت هشت و نیم شب در تالار بزرگ شروع می‌شود.",
           nodes: [
             {
               id: "n0",
@@ -329,7 +335,8 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
           targetConcept: "There is / There are agreement",
           aefReference: "AEF 1 Unit 8B",
           startingPrompt: "There",
-          translationFa: "چندین کتاب جالب روی میز وجود دارد.",
+          translationFa: "چند کتاب جالب روی میز است.",
+          branchTranslationFa: "چند کتاب تاریخی جذاب منتظرند کسی آن‌ها را بخواند.",
           nodes: [
             {
               id: "n0",
@@ -377,7 +384,8 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
           targetConcept: "Subject agreement with Was / Were",
           aefReference: "AEF 1 Unit 7A",
           startingPrompt: "Where",
-          translationFa: "شما دیشب ساعت ده کجا بودید؟",
+          translationFa: "دیشب ساعت ده کجا بودی؟",
+          branchTranslationFa: "دیشب وقتی تماس گرفتم کجا بودی؟",
           nodes: [
             {
               id: "n0",
@@ -398,7 +406,7 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
               label: "Where were you",
               options: [
                 { id: "e0-1", text: "last night at ten?", isCorrect: true, nextNodeId: "n_goal" },
-                { id: "e0-2", text: "yesterday night when I called?", isCorrect: true, isBranchingClause: true, comboBoost: 2.1, nextNodeId: "n_goal" },
+                { id: "e0-2", text: "last night when I called?", isCorrect: true, isBranchingClause: true, comboBoost: 2.1, nextNodeId: "n_goal" },
                 { id: "e0-3", text: "the yesterday night?", isCorrect: false, isTrap: true, trapExplanationFa: "برای دیشب عبارت استاندارد last night است و اصطلاح the yesterday night اشتباه است." },
                 { id: "e0-4", text: "at the last night?", isCorrect: false },
                 { id: "e0-5", text: "in last night?", isCorrect: false },
@@ -413,9 +421,9 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
     8: {
       levelNumber: 8,
       cefr: "A1",
-      titleFa: "افعال باقاعده گذشته و پسوند ed-",
-      titleEn: "Past Simple Regular Verbs",
-      descriptionFa: "سیم‌کشی افعال باقاعده در گذشته مثبت و منفی با didn't.",
+      titleFa: "گذشتهٔ ساده با افعال باقاعده و did",
+      titleEn: "Past Simple and Did",
+      descriptionFa: "در گذشتهٔ ساده، پس از did یا didn’t شکل سادهٔ فعل را بیاور.",
       aefUnit: "AEF 1 Unit 7B Grammar Bank",
       circuits: [
         {
@@ -425,7 +433,8 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
           targetConcept: "didn't + bare infinitive",
           aefReference: "AEF 1 Unit 7B",
           startingPrompt: "We",
-          translationFa: "ما دیروز به خاطر باران شدید فوتبال بازی نکردیم.",
+          translationFa: "دیروز فوتبال بازی نکردیم.",
+          branchTranslationFa: "دیروز به دلیل باران شدید فوتبال بازی نکردیم.",
           nodes: [
             {
               id: "n0",
@@ -473,7 +482,8 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
           targetConcept: "am/is/are + going to + base verb",
           aefReference: "AEF 1 Unit 11A",
           startingPrompt: "I am",
-          translationFa: "من قصد دارم آخر این هفته به دیدن مادربزرگم بروم.",
+          translationFa: "آخر هفته به دیدن مادربزرگم می‌روم.",
+          branchTranslationFa: "قرار است به دیدن مادربزرگم بروم که در روستا زندگی می‌کند.",
           nodes: [
             {
               id: "n0",
@@ -521,7 +531,8 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
           targetConcept: "am/is/are + verb-ing + prepositional phrase",
           aefReference: "AEF 1 Unit 5C",
           startingPrompt: "Look! The children",
-          translationFa: "نگاه کن! بچه‌ها دارند با خوشحالی در حیاط خلوت بازی می‌کنند.",
+          translationFa: "نگاه کن! بچه‌ها در باغ بازی می‌کنند.",
+          branchTranslationFa: "نگاه کن! بچه‌ها زیر آفتاب گرم با خوشحالی با هم بازی می‌کنند.",
           nodes: [
             {
               id: "n0",
@@ -572,7 +583,8 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
           targetConcept: "While + Past Continuous, Past Simple",
           aefReference: "AEF 2 Unit 2B",
           startingPrompt: "While I was driving home,",
-          translationFa: "زمانی که داشتم به سمت خانه رانندگی می‌کردم، ناگهان باران شدیدی شروع به باریدن کرد.",
+          translationFa: "داشتم به خانه برمی‌گشتم که ناگهان باران شدیدی گرفت.",
+          branchTranslationFa: "داشتم به سمت خانه رانندگی می‌کردم که ناگهان باران سیل‌آسا گرفت.",
           nodes: [
             {
               id: "n0",
@@ -593,7 +605,7 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
               label: "While I was driving home, it suddenly started",
               options: [
                 { id: "e1-1", text: "to rain heavily.", isCorrect: true, nextNodeId: "n_goal" },
-                { id: "e1-2", text: "to pour down with thunderstorm winds.", isCorrect: true, isBranchingClause: true, comboBoost: 2.2, nextNodeId: "n_goal" },
+                { id: "e1-2", text: "to pour.", isCorrect: true, isBranchingClause: true, comboBoost: 2.2, nextNodeId: "n_goal" },
                 { id: "e1-3", text: "heavy raining.", isCorrect: false, isTrap: true, trapExplanationFa: "بعد از start یا infinitive (to rain) می‌آید یا gerund (raining) و قید heavily به کار می‌رود نه صفت heavy." },
                 { id: "e1-4", text: "for rain heavily.", isCorrect: false },
                 { id: "e1-5", text: "raining heavy.", isCorrect: false },
@@ -620,7 +632,8 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
           targetConcept: "Who / That for persons",
           aefReference: "AEF 2 Unit 2C",
           startingPrompt: "That is the teacher",
-          translationFa: "آن همان معلمی است که سال گذشته به ما زبان انگلیسی درس داد.",
+          translationFa: "او همان معلمی است که سال پیش به ما انگلیسی درس داد.",
+          branchTranslationFa: "او همان معلمی است که با اشتیاق به ما مهارت‌های ارتباطی پیشرفته آموخت.",
           nodes: [
             {
               id: "n0",
@@ -668,7 +681,8 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
           targetConcept: "Have you ever + past participle",
           aefReference: "AEF 2 Unit 4A",
           startingPrompt: "Have you ever",
-          translationFa: "آیا تا به حال در طول عمرت سوار بالن هوای گرم شده‌ای؟",
+          translationFa: "تا به حال با بالن هوای گرم پرواز کرده‌ای؟",
+          branchTranslationFa: "تا به حال صبح با بالن هوای گرم در آسمان پرواز کرده‌ای؟",
           nodes: [
             {
               id: "n0",
@@ -716,7 +730,8 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
           targetConcept: "not as + adjective + as",
           aefReference: "AEF 2 Unit 5A",
           startingPrompt: "Travelling by train is",
-          translationFa: "سفر با قطار به اندازه سفر با هواپیما گران‌قیمت نیست.",
+          translationFa: "سفر با قطار به گرانی سفر هوایی نیست.",
+          branchTranslationFa: "سفر با قطار به گرانی پرواز تجاری بین شهرها نیست.",
           nodes: [
             {
               id: "n0",
@@ -764,7 +779,8 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
           targetConcept: "don't have to vs mustn't",
           aefReference: "AEF 2 Unit 7A",
           startingPrompt: "Tomorrow is Sunday, so you",
-          translationFa: "فردا یکشنبه است، بنابراین نیازی نیست صبح زود بیدار شوی.",
+          translationFa: "فردا یکشنبه است، پس لازم نیست صبح زود بیدار شوی.",
+          branchTranslationFa: "فردا یکشنبه است، پس لازم نیست سحر برای رسیدن به قطار بیدار شوی.",
           nodes: [
             {
               id: "n0",
@@ -785,7 +801,7 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
               label: "Tomorrow is Sunday, so you don't have to wake up",
               options: [
                 { id: "e1-1", text: "early in the morning.", isCorrect: true, nextNodeId: "n_goal" },
-                { id: "e1-2", text: "early at dawn to catch the commute.", isCorrect: true, isBranchingClause: true, comboBoost: 2.2, nextNodeId: "n_goal" },
+                { id: "e1-2", text: "at dawn to catch the train.", isCorrect: true, isBranchingClause: true, comboBoost: 2.2, nextNodeId: "n_goal" },
                 { id: "e1-3", text: "at early morning.", isCorrect: false, isTrap: true, trapExplanationFa: "عبارت صحیح in the morning است و صفت early قبل از آن می‌نشیند: early in the morning." },
                 { id: "e1-4", text: "on early morning.", isCorrect: false },
                 { id: "e1-5", text: "for morning early.", isCorrect: false },
@@ -812,7 +828,8 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
           targetConcept: "If + Present Simple, will + Base Verb",
           aefReference: "AEF 2 Unit 8B",
           startingPrompt: "If it rains tomorrow,",
-          translationFa: "اگر فردا باران ببارد، ما برنامه پیکنیک را لغو خواهیم کرد.",
+          translationFa: "اگر فردا باران ببارد، پیک‌نیکمان را لغو می‌کنیم.",
+          branchTranslationFa: "اگر فردا باران ببارد، دورهمی را لغو می‌کنیم و در خانه می‌مانیم.",
           nodes: [
             {
               id: "n0",
@@ -860,7 +877,8 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
           targetConcept: "decide to do / enjoy doing",
           aefReference: "AEF 2 Unit 7B",
           startingPrompt: "She decided",
-          translationFa: "او تصمیم گرفت برای پیشرفت شغلی خود در یک دوره آموزشی شرکت کند.",
+          translationFa: "او تصمیم گرفت در یک دورهٔ آنلاین زبان ثبت‌نام کند.",
+          branchTranslationFa: "او تصمیم گرفت برای پیشرفت شغلی در یک دورهٔ فشرده ثبت‌نام کند.",
           nodes: [
             {
               id: "n0",
@@ -908,7 +926,8 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
           targetConcept: "was/were + past participle",
           aefReference: "AEF 2 Unit 11B",
           startingPrompt: "This ancient castle",
-          translationFa: "این قلعه باستانی در قرن چهاردهم میلادی ساخته شد.",
+          translationFa: "این قلعهٔ باستانی در قرن چهاردهم ساخته شد.",
+          branchTranslationFa: "سنگ‌کاران محلی این قلعهٔ باستانی را در قرن چهاردهم ساختند.",
           nodes: [
             {
               id: "n0",
@@ -956,7 +975,8 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
           targetConcept: "used to + base verb",
           aefReference: "AEF 2 Unit 10A",
           startingPrompt: "When I was a student, I",
-          translationFa: "وقتی دانشجو بودم، عادت داشتم هر روز با دوچرخه به دانشگاه بروم.",
+          translationFa: "وقتی دانشجو بودم با دوچرخه به دانشگاه می‌رفتم.",
+          branchTranslationFa: "وقتی دانشجو بودم هر روز صبح در هر هوایی دوچرخه‌سواری می‌کردم.",
           nodes: [
             {
               id: "n0",
@@ -1004,7 +1024,8 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
           targetConcept: "First conditional + modal certainty",
           aefReference: "AEF 2 Review & Check",
           startingPrompt: "Unless you leave now,",
-          translationFa: "مگر اینکه همین الان راه بیفتی، وگرنه به پروازت نخواهی رسید.",
+          translationFa: "اگر همین حالا نروی، از پروازت جا می‌مانی.",
+          branchTranslationFa: "اگر همین حالا نروی، از پرواز بعدی‌ات به فرودگاه هیتروی لندن جا می‌مانی.",
           nodes: [
             {
               id: "n0",
@@ -1055,7 +1076,8 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
           targetConcept: "If + Past Simple, would + base verb",
           aefReference: "AEF 3 Unit 4B",
           startingPrompt: "If I won the lottery,",
-          translationFa: "اگر در لاتاری برنده می‌شدم، دور دنیا سفر می‌کردم.",
+          translationFa: "اگر در قرعه‌کشی برنده می‌شدم، دور دنیا سفر می‌کردم.",
+          branchTranslationFa: "اگر در قرعه‌کشی برنده می‌شدم، در قاره‌های گوناگون سفر و فرهنگ مناطق دورافتاده را کشف می‌کردم.",
           nodes: [
             {
               id: "n0",
@@ -1103,7 +1125,8 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
           targetConcept: "have been + ing with since/for",
           aefReference: "AEF 3 Unit 2B",
           startingPrompt: "She is exhausted because she",
-          translationFa: "او بسیار خسته است زیرا از صبح زود مشغول نقاشی کردن اتاق بوده است.",
+          translationFa: "او از پا افتاده چون تمام صبح خانه را رنگ می‌کرده است.",
+          branchTranslationFa: "او از پا افتاده چون بدون استراحت دیوارهای اتاق نشیمن را رنگ می‌کرده است.",
           nodes: [
             {
               id: "n0",
@@ -1145,13 +1168,14 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
       aefUnit: "AEF 3 Unit 4A Grammar Bank",
       circuits: [
         {
-          id: "a2-03-c1",
+          id: "b1-03-c1",
           titleFa: "مدار ۱: استنتاج منفی قطعی با Can't",
           titleEn: "Negative Deduction Wire",
           targetConcept: "can't be vs mustn't be",
           aefReference: "AEF 3 Unit 4A",
           startingPrompt: "He just left ten minutes ago, so he",
-          translationFa: "او همین ده دقیقه پیش رفت، بنابراین غیرممکن است الان در پاریس باشد.",
+          translationFa: "او ده دقیقه پیش رفت، پس نمی‌تواند همین حالا در پاریس باشد.",
+          branchTranslationFa: "با توجه به فاصلهٔ شهرها، کسی که ده دقیقه پیش رفته نمی‌تواند همین حالا در پاریس باشد.",
           nodes: [
             {
               id: "n0",
@@ -1199,7 +1223,8 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
           targetConcept: "is/are being + past participle",
           aefReference: "AEF 3 Unit 6A",
           startingPrompt: "The old bridge is dangerous because it",
-          translationFa: "پل قدیمی خطرناک است زیرا هم‌اکنون در حال بازسازی توسط مهندسان است.",
+          translationFa: "پل قدیمی خطرناک است چون مهندسان شهر مشغول تعمیر آن هستند.",
+          branchTranslationFa: "پل قدیمی خطرناک است چون متخصصان در حال تعمیر پل و تقویت پی آن هستند.",
           nodes: [
             {
               id: "n0",
@@ -1247,7 +1272,8 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
           targetConcept: "Tense shift in reported statements",
           aefReference: "AEF 3 Unit 8B",
           startingPrompt: "Sarah told me that she",
-          translationFa: "سارا به من گفت که قبلاً تمام وظایفش را تحویل داده است.",
+          translationFa: "سارا گفت گزارش فصلی‌اش را قبلاً تمام کرده بود.",
+          branchTranslationFa: "سارا گفت همهٔ کارهای پژوهشی محول‌شده را پیش از مهلت مقرر تمام کرده بود.",
           nodes: [
             {
               id: "n0",
@@ -1295,7 +1321,8 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
           targetConcept: "Separable phrasal verbs with object pronouns",
           aefReference: "AEF 3 Unit 9B",
           startingPrompt: "The music is too loud; please",
-          translationFa: "صدا بیش از حد بلند است؛ لطفاً فوراً کمش کن.",
+          translationFa: "صدای موسیقی خیلی بلند است. لطفاً همین حالا آن را کم کن.",
+          branchTranslationFa: "صدای موسیقی خیلی بلند است. لطفاً آن را کم کن تا روی درس تمرکز کنیم.",
           nodes: [
             {
               id: "n0",
@@ -1331,9 +1358,9 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
     7: {
       levelNumber: 7,
       cefr: "B1",
-      titleFa: "حروف ربط بیان تضاد و دلیل (Although, In spite of, Because of)",
-      titleEn: "Linkers of Contrast & Purpose",
-      descriptionFa: "تطابق حروف ربط بنددار (Although + clause) در برابر حروف ربط با اسم (In spite of + noun/ing).",
+      titleFa: "پیونددهنده‌های تضاد، علت و هدف",
+      titleEn: "Contrast, Cause and Purpose",
+      descriptionFa: "از روی معنی جمله و ساختار بعد از جای خالی، پیونددهندهٔ مناسب را انتخاب کن.",
       aefUnit: "AEF 3 Unit 1B Grammar Bank",
       circuits: [
         {
@@ -1343,7 +1370,8 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
           targetConcept: "in spite of + noun/gerund vs although + clause",
           aefReference: "AEF 3 Unit 1B",
           startingPrompt: "In spite of",
-          translationFa: "علیرغم ترافیک سنگین، ما سر وقت به ایستگاه قطار رسیدیم.",
+          translationFa: "با وجود ترافیک سنگین صبح به‌موقع رسیدیم.",
+          branchTranslationFa: "با وجود ترافیک سنگین صبح به قطار سریع‌السیرمان رسیدیم.",
           nodes: [
             {
               id: "n0",
@@ -1391,7 +1419,8 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
           targetConcept: "By the time + Past Simple, Past Perfect",
           aefReference: "AEF 3 Unit 7B",
           startingPrompt: "By the time the police arrived,",
-          translationFa: "تا زمانی که پلیس از راه رسید، سارقان قبلاً فرار کرده بودند.",
+          translationFa: "وقتی پلیس رسید، سارقان از در پشتی فرار کرده بودند.",
+          branchTranslationFa: "وقتی پلیس رسید، سارقان بی‌آنکه رد قابل‌شناسایی بگذارند فرار کرده بودند.",
           nodes: [
             {
               id: "n0",
@@ -1439,7 +1468,8 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
           targetConcept: "hear/see + object + base verb / -ing",
           aefReference: "AEF 3 Unit 5B",
           startingPrompt: "I suddenly heard someone",
-          translationFa: "ناگهان شنیدم که کسی داشت نیمه‌شب در می‌زد.",
+          translationFa: "ناگهان نیمه‌شب صدای کسی را شنیدم که در خانه را می‌زد.",
+          branchTranslationFa: "در سکوت کامل خانه ناگهان شنیدم کسی با عجله در می‌زند.",
           nodes: [
             {
               id: "n0",
@@ -1487,7 +1517,8 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
           targetConcept: "Second conditional with modal consequence",
           aefReference: "AEF 3 Review & Check",
           startingPrompt: "If we had enough resources,",
-          translationFa: "اگر منابع کافی در اختیار داشتیم، می‌توانستیم این پروژه نوآورانه را ظرف یک هفته تکمیل کنیم.",
+          translationFa: "اگر منابع کافی داشتیم، این پروژه را ظرف یک هفته تمام می‌کردیم.",
+          branchTranslationFa: "اگر منابع کافی داشتیم، این طرح نوآورانه را بدون اتکا به بودجهٔ بیرونی تمام می‌کردیم.",
           nodes: [
             {
               id: "n0",
@@ -1538,7 +1569,8 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
           targetConcept: "If + had p.p., would have + p.p.",
           aefReference: "AEF 4 Unit 5A",
           startingPrompt: "If they had arrived earlier, we",
-          translationFa: "اگر آن‌ها زودتر رسیده بودند، ما نمایش را به طور کامل دیده بودیم.",
+          translationFa: "اگر زودتر رسیده بودند، می‌توانستیم تمام اجرا را ببینیم.",
+          branchTranslationFa: "اگر زودتر رسیده بودند، مراسم افتتاحیهٔ دیدنی را از ردیف اول می‌دیدیم.",
           nodes: [
             {
               id: "n0",
@@ -1586,7 +1618,8 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
           targetConcept: "wish + past perfect for past regrets",
           aefReference: "AEF 4 Unit 5B",
           startingPrompt: "I really wish I",
-          translationFa: "واقعاً آرزو می‌کردم که آن روز به نصیحت صمیمانه او گوش فرا داده بودم.",
+          translationFa: "کاش به توصیهٔ صادقانهٔ او گوش داده بودم.",
+          branchTranslationFa: "کاش پیش از امضای قرارداد به توصیهٔ خردمندانهٔ او گوش داده بودم.",
           nodes: [
             {
               id: "n0",
@@ -1634,7 +1667,8 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
           targetConcept: "must have + past participle",
           aefReference: "AEF 4 Unit 4A",
           startingPrompt: "The streets are soaking wet; it",
-          translationFa: "خیابان‌ها کاملاً خیس هستند؛ حتماً دیشب باران شدیدی باریده است.",
+          translationFa: "خیابان‌ها کاملاً خیس‌اند. حتماً شب باران شدیدی باریده است.",
+          branchTranslationFa: "خیابان‌ها کاملاً خیس‌اند. حتماً وقتی همه خواب بودیم باران سیل‌آسا باریده است.",
           nodes: [
             {
               id: "n0",
@@ -1682,7 +1716,8 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
           targetConcept: "Subject + is said/believed + to do",
           aefReference: "AEF 4 Unit 7A",
           startingPrompt: "The billionaire entrepreneur is reported",
-          translationFa: "گزارش شده است که این کارآفرین میلیاردر شرکت جدیدی را در توکیو تأسیس کرده است.",
+          translationFa: "بنا بر گزارش‌ها، کارآفرین میلیاردر یک شرکت تابعهٔ فناوری در توکیو تأسیس کرده است.",
+          branchTranslationFa: "گزارش شده که کارآفرین میلیاردر دفتر مرکزی نوآورانه‌ای برای انرژی سبز در توکیو راه‌اندازی کرده است.",
           nodes: [
             {
               id: "n0",
@@ -1730,7 +1765,8 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
           targetConcept: "which / who in non-defining clauses (that is forbidden)",
           aefReference: "AEF 4 Unit 6A",
           startingPrompt: "His latest novel, which",
-          translationFa: "جدیدترین رمان او که ماه گذشته منتشر شد، توجه منتقدان را جلب کرد.",
+          translationFa: "تازه‌ترین رمانش که ماه پیش منتشر شد، تحسین گستردهٔ منتقدان را برانگیخت.",
+          branchTranslationFa: "تازه‌ترین رمانش که ماه پیش منتشر شد، فوراً در صدر فهرست‌های پرفروش جهان قرار گرفت.",
           nodes: [
             {
               id: "n0",
@@ -1778,7 +1814,8 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
           targetConcept: "so that + subject + could/would",
           aefReference: "AEF 4 Unit 8A",
           startingPrompt: "He spoke in a low whisper so that",
-          translationFa: "او با صدایی بسیار آهسته نجوا کرد تا هیچ‌کس در اتاق گفتگوی او را نشنود.",
+          translationFa: "او آهسته نجوا کرد تا کسی گفت‌وگوی خصوصی‌اش را نشنود.",
+          branchTranslationFa: "او آهسته نجوا کرد تا کسی جزئیات حساس راهبردی مورد بحث را نشنود.",
           nodes: [
             {
               id: "n0",
@@ -1826,7 +1863,8 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
           targetConcept: "would rather + someone + past simple",
           aefReference: "AEF 4 Unit 9A",
           startingPrompt: "I would rather you",
-          translationFa: "ترجیح می‌دهم همین الان حقیقت را به من بگویی تا اینکه آن را پنهان کنی.",
+          translationFa: "ترجیح می‌دهم حقیقت را به من بگویی تا اینکه آن را پنهان کنی.",
+          branchTranslationFa: "ترجیح می‌دهم به‌جای تحریف واقعیت، حقیقت را به من بگویی.",
           nodes: [
             {
               id: "n0",
@@ -1862,9 +1900,9 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
     8: {
       levelNumber: 8,
       cefr: "B2",
-      titleFa: "افعال دوکلمه‌ای سه‌بخشی پیشرفته (Phrasal-Prepositional Verbs)",
+      titleFa: "افعال عبارتی سه‌بخشی",
       titleEn: "Three-part Phrasal Verbs",
-      descriptionFa: "سیم‌کشی اصطلاحات چندبخشی مانند run out of, look forward to, come up with.",
+      descriptionFa: "حروف اضافه و ترتیب اجزای فعل عبارتی را با توجه به معنی جمله انتخاب کن.",
       aefUnit: "AEF 4 Unit 10A Grammar Bank",
       circuits: [
         {
@@ -1874,7 +1912,8 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
           targetConcept: "look forward to + verb-ing",
           aefReference: "AEF 4 Unit 10A",
           startingPrompt: "We are eagerly looking forward to",
-          translationFa: "ما مشتاقانه چشم‌انتظار همکاری مجدد با تیم حرفه‌ای شما هستیم.",
+          translationFa: "مشتاقانه منتظر همکاری با تیم برجستهٔ شما هستیم.",
+          branchTranslationFa: "مشتاقانه منتظر همکاری با متخصصان توانمندتان در طرح پیش رو هستیم.",
           nodes: [
             {
               id: "n0",
@@ -1910,9 +1949,9 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
     9: {
       levelNumber: 9,
       cefr: "B2",
-      titleFa: "ساختار شرطی‌های ترکیبی (Mixed Conditionals: Past to Present)",
-      titleEn: "Mixed Conditionals (Type 3 + 2)",
-      descriptionFa: "پیوند شرط گذشته با نتیجه کنونی (If had done, would be now).",
+      titleFa: "جمله‌های شرطی ترکیبی",
+      titleEn: "Mixed Conditionals",
+      descriptionFa: "زمان شرط و زمان نتیجه را جداگانه تشخیص بده و شکل فعل هر بخش را انتخاب کن.",
       aefUnit: "AEF 4 Unit 5A & AEF 5 Unit 6B",
       circuits: [
         {
@@ -1922,7 +1961,8 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
           targetConcept: "If + had p.p., would + base verb (now)",
           aefReference: "AEF 4 Unit 5A",
           startingPrompt: "If you had taken my advice earlier,",
-          translationFa: "اگر قبلاً به توصیه من گوش کرده بودی، الان در این شرایط دشوار گرفتار نبودی.",
+          translationFa: "اگر قبلاً به توصیه‌ام عمل کرده بودی، الان در این موقعیت دشوار نبودی.",
+          branchTranslationFa: "اگر قبلاً به توصیه‌ام عمل کرده بودی، امروز با چنین مشکلات مالی شدیدی روبه‌رو نبودی.",
           nodes: [
             {
               id: "n0",
@@ -1970,7 +2010,8 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
           targetConcept: "Integrated B2 syntax mastery",
           aefReference: "AEF 4 Review & Check",
           startingPrompt: "Had we known about the scheduled delays,",
-          translationFa: "اگر از تاخیرهای برنامه‌ریزی‌شده مطلع بودیم، قطار سریع‌السیر دیگری را انتخاب کرده بودیم.",
+          translationFa: "اگر از تأخیرهای برنامه‌ریزی‌شده باخبر بودیم، مسیر دیگری انتخاب می‌کردیم.",
+          branchTranslationFa: "اگر از تأخیرهای برنامه‌ریزی‌شده باخبر بودیم، برای دور زدن ازدحام قطار سریع‌السیر مستقیم می‌گرفتیم.",
           nodes: [
             {
               id: "n0",
@@ -2021,7 +2062,8 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
           targetConcept: "Rarely + auxiliary + subject + verb",
           aefReference: "AEF 5 Unit 4B",
           startingPrompt: "Rarely",
-          translationFa: "به ندرت ما چنین استعداد خیره‌کننده‌ای را در یک هنرمند جوان دیده‌ایم.",
+          translationFa: "به‌ندرت شاهد چنین استعداد شگفت‌انگیزی بوده‌ایم.",
+          branchTranslationFa: "به‌ندرت چنین مهارت خیره‌کننده‌ای در هنرمندی به این جوانی دیده‌ایم.",
           nodes: [
             {
               id: "n0",
@@ -2069,7 +2111,8 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
           targetConcept: "What-clause + is/was + complement",
           aefReference: "AEF 5 Unit 9B",
           startingPrompt: "What struck me most about the speech was",
-          translationFa: "آنچه بیش از همه در این سخنرانی مرا شگفت‌زده کرد، صمیمیت بی‌دریغ سخنران بود.",
+          translationFa: "آنچه در سخنرانی بیش از همه توجهم را جلب کرد صداقت محض سخنران بود.",
+          branchTranslationFa: "آنچه در سخنرانی بیش از همه توجهم را جلب کرد آرامش چشمگیر سخنران هنگام پرداختن به موضوع جنجالی بود.",
           nodes: [
             {
               id: "n0",
@@ -2092,9 +2135,9 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
     3: {
       levelNumber: 3,
       cefr: "C1",
-      titleFa: "بندهای وجه وصفی کامل (Participle Clauses: Having done)",
-      titleEn: "Participle Clauses & Time Precedence",
-      descriptionFa: "سیم‌کشی جملات خلاصه‌شده آکادمیک با Having + شکل سوم فعل.",
+      titleFa: "عبارت‌های وصفی کوتاه‌شده",
+      titleEn: "Participle Clauses",
+      descriptionFa: "به فاعل مشترک، معلوم یا مجهول بودن و ترتیب زمانی دو عمل دقت کن.",
       aefUnit: "AEF 5 Unit 6A Grammar Bank",
       circuits: [
         {
@@ -2104,7 +2147,8 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
           targetConcept: "Having + p.p. replacing past time clause",
           aefReference: "AEF 5 Unit 6A",
           startingPrompt: "Having meticulously analyzed the financial data,",
-          translationFa: "پس از آنکه داده‌های مالی را با دقت بررسی کرد، هیئت مدیره پیشنهاد ادغام را تصویب کرد.",
+          translationFa: "هیئت‌مدیره پس از تحلیل دقیق داده‌های مالی، ادغام چندمیلیونی را تصویب کرد.",
+          branchTranslationFa: "هیئت‌مدیره پس از تحلیل دقیق داده‌های مالی، خرید مهم شرکت را به اتفاق آرا تصویب کرد.",
           nodes: [
             {
               id: "n0",
@@ -2124,7 +2168,7 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
               stepIndex: 1,
               label: "Having meticulously analyzed the financial data, the board approved",
               options: [
-                { id: "e1-1", text: "the multi-million merger.", isCorrect: true, nextNodeId: "n_goal" },
+                { id: "e1-1", text: "the multimillion-dollar merger.", isCorrect: true, nextNodeId: "n_goal" },
                 { id: "e1-2", text: "the landmark acquisition with unanimous backing.", isCorrect: true, isBranchingClause: true, comboBoost: 2.5, nextNodeId: "n_goal" },
                 { id: "e1-3", text: "to the merger.", isCorrect: false, isTrap: true, trapExplanationFa: "فعل approve متعدی است و نیاز به حرف اضافه to ندارد (approve something)." },
                 { id: "e1-4", text: "from the merger.", isCorrect: false },
@@ -2152,7 +2196,8 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
           targetConcept: "Should + subject + base verb replacing If you should",
           aefReference: "AEF 5 Unit 6B",
           startingPrompt: "Should you experience any technical difficulties,",
-          translationFa: "در صورت مواجهه با هرگونه مشکل فنی، لطفاً بی‌درنگ با تیم پشتیبانی ما تماس بگیرید.",
+          translationFa: "در صورت بروز مشکل فنی، بدون تردید با پشتیبانی ما تماس بگیرید.",
+          branchTranslationFa: "در صورت بروز مشکل فنی با خطوط پشتیبانی شبانه‌روزی ما تماس بگیرید.",
           nodes: [
             {
               id: "n0",
@@ -2200,7 +2245,8 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
           targetConcept: "As far as + noun + is concerned",
           aefReference: "AEF 5 Unit 3B",
           startingPrompt: "As far as the ecological impact",
-          translationFa: "تا آنجا که به پیامدهای زیست‌محیطی مربوط می‌شود، این طرح پایدارترین راه‌حل ممکن است.",
+          translationFa: "از لحاظ اثر زیست‌محیطی، این پیشنهاد بی‌رقیب است.",
+          branchTranslationFa: "از لحاظ اثر زیست‌محیطی، این طرح پایدارترین راه عملی پیش روست.",
           nodes: [
             {
               id: "n0",
@@ -2221,7 +2267,7 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
               label: "As far as the ecological impact is concerned,",
               options: [
                 { id: "e1-1", text: "this proposal is second to none.", isCorrect: true, nextNodeId: "n_goal" },
-                { id: "e1-2", text: "this initiative represents the most sustainable viable path forward.", isCorrect: true, isBranchingClause: true, comboBoost: 2.5, nextNodeId: "n_goal" },
+                { id: "e1-2", text: "this initiative represents the most sustainable way forward.", isCorrect: true, isBranchingClause: true, comboBoost: 2.5, nextNodeId: "n_goal" },
                 { id: "e1-3", text: "this proposal is second than none.", isCorrect: false },
                 { id: "e1-4", text: "second to nothing.", isCorrect: false },
                 { id: "e1-5", text: "the proposal has no second.", isCorrect: false },
@@ -2236,9 +2282,9 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
     6: {
       levelNumber: 6,
       cefr: "C1",
-      titleFa: "وارونگی با Not only ... but also در آغاز جمله",
-      titleEn: "Fronted Correlative Inversion",
-      descriptionFa: "وارونه‌سازی بند اول در ساختار Not only did he... but he also...",
+      titleFa: "وارونگی با Not only و عبارت‌های محدودکننده",
+      titleEn: "Fronted Expressions and Inversion",
+      descriptionFa: "وقتی عبارت منفی یا محدودکننده اول جمله می‌آید، جای فاعل و فعل کمکی را بررسی کن.",
       aefUnit: "AEF 5 Unit 4B Grammar Bank",
       circuits: [
         {
@@ -2248,7 +2294,8 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
           targetConcept: "Not only + auxiliary + subject + verb",
           aefReference: "AEF 5 Unit 4B",
           startingPrompt: "Not only",
-          translationFa: "او نه تنها از موعد تعیین‌شده فراتر رفت، بلکه استانداردهای کیفیت را نیز ارتقا داد.",
+          translationFa: "او هم کار را در مهلت تعیین‌شده تمام کرد و هم فراتر از همهٔ انتظارها عمل کرد.",
+          branchTranslationFa: "او هم کار را در مهلت تعیین‌شده تمام کرد و هم معیارهای عملکرد را در کل بخش بالا برد.",
           nodes: [
             {
               id: "n0",
@@ -2296,7 +2343,8 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
           targetConcept: "do so replacing repeated verb phrase",
           aefReference: "AEF 5 Unit 9A",
           startingPrompt: "He had planned to resign from the committee, but",
-          translationFa: "او قصد داشت از کمیته استعفا دهد، اما در نهایت تصمیم گرفت این کار را نکند.",
+          translationFa: "او قصد استعفا از کمیته را داشت اما پس از مشورت با همتایانش منصرف شد.",
+          branchTranslationFa: "او قصد استعفا از کمیته را داشت اما با دلگرمی صمیمانهٔ همکاران منصرف شد.",
           nodes: [
             {
               id: "n0",
@@ -2332,9 +2380,9 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
     8: {
       levelNumber: 8,
       cefr: "C1",
-      titleFa: "وارونگی پس از عبارات قیدی زمان (No sooner ... than)",
-      titleEn: "Limiting Time Inversions",
-      descriptionFa: "سیم‌کشی عبارات No sooner had... than و Hardly had... when.",
+      titleFa: "توالی سریع دو اتفاق در گذشته",
+      titleEn: "No sooner, Hardly and Scarcely",
+      descriptionFa: "پس از No sooner از than و پس از Hardly یا Scarcely از when استفاده کن. در بخش اول had پیش از فاعل می‌آید.",
       aefUnit: "AEF 5 Unit 4B & Unit 6B",
       circuits: [
         {
@@ -2344,7 +2392,8 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
           targetConcept: "No sooner had + subject + p.p. ... than",
           aefReference: "AEF 5 Unit 4B",
           startingPrompt: "No sooner had the plane landed",
-          translationFa: "به محض اینکه هواپیما فرود آمد، مسافران شروع به روشن کردن تلفن‌های همراه خود کردند.",
+          translationFa: "به‌محض فرود هواپیما مسافران تلفن‌های همراهشان را روشن کردند.",
+          branchTranslationFa: "به‌محض فرود هواپیما مسافران گوشی‌هایشان را روشن کردند تا خانواده‌های منتظر را باخبر کنند.",
           nodes: [
             {
               id: "n0",
@@ -2380,9 +2429,9 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
     9: {
       levelNumber: 9,
       cefr: "C1",
-      titleFa: "ساختارهای باطل‌سازی شرط با But for و Were it not for",
-      titleEn: "Counterfactual Conditions with But for",
-      descriptionFa: "سیم‌کشی فرضیات منفی بدون if با استفاده از But for + noun phrase.",
+      titleFa: "شرط خلاف واقع و پیامد آن",
+      titleEn: "Counterfactuals and Mixed Conditionals",
+      descriptionFa: "فرضی خلاف واقع را با But for یا یک بند شرطی بیان کن و زمان پیامد آن را در نظر بگیر.",
       aefUnit: "AEF 5 Unit 6B Grammar Bank",
       circuits: [
         {
@@ -2392,7 +2441,8 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
           targetConcept: "But for + noun phrase, subject would have done",
           aefReference: "AEF 5 Unit 6B",
           startingPrompt: "But for your timely intervention,",
-          translationFa: "اگر مداخله به موقع شما نبود، این شرکت با ورشکستگی مالی کامل روبرو شده بود.",
+          translationFa: "اگر به‌موقع مداخله نمی‌کردید، شرکت ورشکسته می‌شد.",
+          branchTranslationFa: "اگر به‌موقع مداخله نمی‌کردید، شرکت در رکود جهانی زیر بار بدهی‌های فزاینده از پا درمی‌آمد.",
           nodes: [
             {
               id: "n0",
@@ -2412,7 +2462,7 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
               stepIndex: 1,
               label: "But for your timely intervention, the firm would have collapsed",
               options: [
-                { id: "e1-1", text: "into severe bankruptcy.", isCorrect: true, nextNodeId: "n_goal" },
+                { id: "e1-1", text: "into bankruptcy.", isCorrect: true, nextNodeId: "n_goal" },
                 { id: "e1-2", text: "under mounting liabilities during the global recession.", isCorrect: true, isBranchingClause: true, comboBoost: 2.6, nextNodeId: "n_goal" },
                 { id: "e1-3", text: "to severe bankruptcy.", isCorrect: false },
                 { id: "e1-4", text: "at severe bankruptcy.", isCorrect: false },
@@ -2428,9 +2478,9 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
     10: {
       levelNumber: 10,
       cefr: "C1",
-      titleFa: "آزمون مستر C1: تسلط مطلق بر وارونگی، شکافتن جمله و وجه وصفی",
-      titleEn: "C1 Grand Circuit Master",
-      descriptionFa: "سیم‌کشی پیچیده‌ترین شبکه‌های گرامر پیشرفته C1 در یک مسابقه ثانیه‌ای فشرده.",
+      titleFa: "مرور پیشرفتهٔ ساختارهای مجهول، سببی و وارونگی",
+      titleEn: "Advanced Grammar Review",
+      descriptionFa: "در مدار پایانی سطح، نقش فاعل و زمان فعل را در ساختارهای پیشرفته تشخیص بده.",
       aefUnit: "AEF 5 Review & Check Final",
       circuits: [
         {
@@ -2440,7 +2490,8 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
           targetConcept: "Fronted negative prepositional phrase with inversion",
           aefReference: "AEF 5 Review & Check",
           startingPrompt: "Under no circumstances",
-          translationFa: "تحت هیچ شرایطی کارکنان نباید اطلاعات محرمانه مشتریان را با اشخاص ثالث به اشتراک بگذارند.",
+          translationFa: "کارکنان تحت هیچ شرایطی نباید اطلاعات محرمانهٔ مشتریان را افشا کنند.",
+          branchTranslationFa: "کارکنان تحت هیچ شرایطی نباید کلیدهای رمزگذاری اختصاصی را به افراد غیرمجاز بدهند.",
           nodes: [
             {
               id: "n0",
@@ -2479,9 +2530,9 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
     1: {
       levelNumber: 1,
       cefr: "C2",
-      titleFa: "وجه التزامی در عبارات دستوری رسمی (The Subjunctive Mood)",
+      titleFa: "وجه التزامی رسمی در درخواست و پیشنهاد",
       titleEn: "The Mandative Subjunctive",
-      descriptionFa: "سیم‌کشی شکل ساده فعل (Bare Verb) بدون s سوم شخص پس از افعال مطالبه مانند recommend, insist, demand.",
+      descriptionFa: "در انگلیسی رسمی آمریکایی، برای بیان درخواست یا ضرورت پس از that شکل پایهٔ فعل را حتی برای سوم شخص مفرد انتخاب کن.",
       aefUnit: "AEF 5 Master Grammar Bank",
       circuits: [
         {
@@ -2491,7 +2542,8 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
           targetConcept: "insist that + subject + base verb",
           aefReference: "AEF 5 Master Section",
           startingPrompt: "The prosecutor insisted that the defendant",
-          translationFa: "دادستان اصرار ورزید که متهم در طول برگزاری دادگاه در بازداشت باقی بماند.",
+          translationFa: "دادستان اصرار داشت متهم در طول محاکمه در بازداشت بماند.",
+          branchTranslationFa: "دادستان اصرار داشت متهم تا بررسی کارشناسی مدارک مورد اختلاف در بازداشت بماند.",
           nodes: [
             {
               id: "n0",
@@ -2527,9 +2579,9 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
     2: {
       levelNumber: 2,
       cefr: "C2",
-      titleFa: "وارونگی با Not until و Only when در ابتدای جمله",
-      titleEn: "Temporal Limiting Inversions",
-      descriptionFa: "سیم‌کشی وارونگی در بند اصلی زمانی که Not until بند پیرو را آغاز می‌کند.",
+      titleFa: "وارونگی با قیدهای منفی و محدودکننده",
+      titleEn: "Negative and Restrictive Inversion",
+      descriptionFa: "پس از عبارت منفی یا محدودکننده در آغاز جمله، جای فعل کمکی و فاعل در بند اصلی را بررسی کن.",
       aefUnit: "AEF 5 Master Grammar Bank",
       circuits: [
         {
@@ -2539,7 +2591,8 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
           targetConcept: "Not until + subordinate clause + auxiliary + subject + verb",
           aefReference: "AEF 5 Master Section",
           startingPrompt: "Not until the audit was fully concluded",
-          translationFa: "تنها زمانی که حسابرسی کاملاً به پایان رسید، سهامداران به عمق کسری بودجه پی بردند.",
+          translationFa: "سهامداران تنها پس از پایان حسابرسی به میزان کسری پی بردند.",
+          branchTranslationFa: "سهامداران تنها پس از پایان حسابرسی به ابعاد فاجعه‌بار بدهی‌های پنهان پی بردند.",
           nodes: [
             {
               id: "n0",
@@ -2575,9 +2628,9 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
     3: {
       levelNumber: 3,
       cefr: "C2",
-      titleFa: "جملات مستقل مطلق و ساختارهای بدون ربط (Absolute Clauses)",
-      titleEn: "Absolute Clauses & Participial Non-finites",
-      descriptionFa: "سیم‌کشی بندهای فاقد فعل متصرف با فاعل مجزا (Weather permitting, All things considered).",
+      titleFa: "عبارت مطلق با فاعل مستقل",
+      titleEn: "Absolute Clauses",
+      descriptionFa: "در عبارت آغازین، پایان یک عمل را با having been و شکل سوم فعل نشان بده. بعد از ویرگول جملهٔ اصلی می‌آید.",
       aefUnit: "AEF 5 Master Grammar Bank",
       circuits: [
         {
@@ -2587,7 +2640,8 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
           targetConcept: "Subject + participle independent construction",
           aefReference: "AEF 5 Master Section",
           startingPrompt: "All things considered, the committee",
-          translationFa: "با در نظر گرفتن همه جوانب، کمیته به اتفاق آرا پیشنهاد را تصویب کرد.",
+          translationFa: "کمیته پس از سنجیدن همهٔ جوانب به اتفاق آرا اصلاحیهٔ قانونی پیشنهادی را پذیرفت.",
+          branchTranslationFa: "کمیته پس از سنجیدن همهٔ جوانب به اتفاق آرا بازنگری شیوه‌نامهٔ اجرایی کشورهای عضو را پذیرفت.",
           nodes: [
             {
               id: "n0",
@@ -2635,7 +2689,8 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
           targetConcept: "Prepositional phrase of place + intransitive verb + noun subject",
           aefReference: "AEF 5 Master Section",
           startingPrompt: "At the summit of the snow-capped peak",
-          translationFa: "در قله کوه پوشیده از برف، صومعه‌ای باستانی از قرن‌ها پیش پابرجا ایستاده بود.",
+          translationFa: "بر فراز قلهٔ برفی، نیایشگاهی باستانی از توفان‌های چندین قرن در امان مانده بود.",
+          branchTranslationFa: "بر فراز قلهٔ برفی، نیایشگاهی باستانی با چشم‌اندازی وسیع از طبیعت بکر قرار داشت.",
           nodes: [
             {
               id: "n0",
@@ -2671,9 +2726,9 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
     5: {
       levelNumber: 5,
       cefr: "C2",
-      titleFa: "وجه التزامی فرمایشی و عبارات ناممکن (Be that as it may / Come what may)",
-      titleEn: "Formulaic Subjunctive Expressions",
-      descriptionFa: "سیم‌کشی عبارات کلیشه‌ای وجه التزامی رسمی در زبان پیشرفته و استدلال‌های حقوقی.",
+      titleFa: "عبارت‌های ثابت با وجه التزامی",
+      titleEn: "Fixed Subjunctive Expressions",
+      descriptionFa: "ترکیب‌هایی مثل Come what may و Be that as it may را با توجه به ادامهٔ جمله کامل کن.",
       aefUnit: "AEF 5 Master Grammar Bank",
       circuits: [
         {
@@ -2683,7 +2738,8 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
           targetConcept: "Be that as it may + concession clause",
           aefReference: "AEF 5 Master Section",
           startingPrompt: "Be that as it may,",
-          translationFa: "هر چه که باشد، ما نمی‌توانیم اصول اخلاقی بنیادین خود را زیر پا بگذاریم.",
+          translationFa: "با این همه نمی‌توانیم تنها برای راضی کردن منتقدان پرصدا از اصولمان بگذریم.",
+          branchTranslationFa: "با این همه نمی‌توانیم به بهانهٔ مصلحت کوتاه‌مدت سیاسی از اصولمان بگذریم.",
           nodes: [
             {
               id: "n0",
@@ -2731,7 +2787,8 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
           targetConcept: "All (that) + clause + was/is",
           aefReference: "AEF 5 Unit 9B",
           startingPrompt: "All that remains to be determined is",
-          translationFa: "تنها چیزی که باقی مانده مشخص شود، زمان دقیق اجرایی شدن این مصوبه است.",
+          translationFa: "فقط زمان‌بندی دقیق اجرا باقی مانده است که باید مشخص شود.",
+          branchTranslationFa: "تنها تاریخ قانونی لازم‌الاجرا شدن معاهدهٔ بین‌المللی باید مشخص شود.",
           nodes: [
             {
               id: "n0",
@@ -2766,7 +2823,8 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
           targetConcept: "Complex noun phrase replacing verb clauses",
           aefReference: "AEF 5 Master Academic",
           startingPrompt: "Their outright rejection of the draft agreement resulted in",
-          translationFa: "رد قاطعانه پیش‌نویس توافق از سوی آن‌ها، به تعلیق فوری تمامی مذاکرات دیپلماتیک انجامید.",
+          translationFa: "رد صریح پیش‌نویس توافق از سوی آن‌ها باعث تعلیق فوری مذاکرات دیپلماتیک شد.",
+          branchTranslationFa: "رد صریح پیش‌نویس توافق از سوی آن‌ها به شکست برگشت‌ناپذیر مذاکرات دوجانبه انجامید.",
           nodes: [
             {
               id: "n0",
@@ -2789,9 +2847,9 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
     8: {
       levelNumber: 8,
       cefr: "C2",
-      titleFa: "فاصله وجهی و بیان غیرواقعیت (Modal Remoteness & Irrealis)",
-      titleEn: "Modal Remoteness with 'It is high time'",
-      descriptionFa: "سیم‌کشی ساختار گذشته التزامی پس از It is high time / It is about time.",
+      titleFa: "گذشته برای بیان آرزو، ترجیح و موقعیت غیرواقعی",
+      titleEn: "Modal Remoteness and Preferences",
+      descriptionFa: "زمان ظاهری فعل را با زمان مورد نظر گوینده در ساختارهایی مانند I wish و It is high time مقایسه کن.",
       aefUnit: "AEF 5 Master Section",
       circuits: [
         {
@@ -2801,7 +2859,8 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
           targetConcept: "It is high time + subject + past subjunctive",
           aefReference: "AEF 5 Master Section",
           startingPrompt: "It is high time policymakers",
-          translationFa: "وقت آن رسیده است که سیاست‌گذاران بحران فزاینده آب و هوا را با قاطعیت حل کنند.",
+          translationFa: "وقت آن رسیده که سیاست‌گذاران با عزم واقعی به بحران رو به گسترش بپردازند.",
+          branchTranslationFa: "وقت آن رسیده که سیاست‌گذاران پیش از عبور از آستانه‌های زیست‌محیطی برگشت‌ناپذیر به این بحران بپردازند.",
           nodes: [
             {
               id: "n0",
@@ -2837,9 +2896,9 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
     9: {
       levelNumber: 9,
       cefr: "C2",
-      titleFa: "وارونگی شرطی سه‌گانه با شرط منفی (Were we not to / Had they not)",
-      titleEn: "Negative Inverted Conditionals",
-      descriptionFa: "سیم‌کشی وارونگی شرطی منفی بدون اختصار (Had we not known - هرگز Hadn't we known نمی‌شود).",
+      titleFa: "شرطی وارونه در حالت مثبت و منفی",
+      titleEn: "Inverted Conditionals",
+      descriptionFa: "در شرط بدون if به جایگاه فاعل پس از had، were یا should و محل not توجه کن.",
       aefUnit: "AEF 5 Master Section",
       circuits: [
         {
@@ -2849,7 +2908,8 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
           targetConcept: "Had + subject + not + p.p. (never Hadn't + subject)",
           aefReference: "AEF 5 Master Section",
           startingPrompt: "Had the rescue team not reacted so swiftly,",
-          translationFa: "اگر تیم نجات با این سرعت واکنش نشان نداده بود، کوهنوردان در بوران شدید دوام نمی‌آوردند.",
+          translationFa: "اگر تیم نجات به این سرعت واکنش نشان نداده بود، کوهنوردان از کولاک شدید جان سالم به در نمی‌بردند.",
+          branchTranslationFa: "اگر تیم نجات به این سرعت واکنش نشان نداده بود، کوهنوردان شب را در سرمای شدید زیر صفر دوام نمی‌آوردند.",
           nodes: [
             {
               id: "n0",
@@ -2885,9 +2945,9 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
     10: {
       levelNumber: 10,
       cefr: "C2",
-      titleFa: "شاهکار نهایی گرامر: سوپرمدار پیوسته وارونگی و وجه التزامی",
-      titleEn: "The Master Syntax Circuit Grand Climax",
-      descriptionFa: "پیوند چندلایه وارونگی نحوی، وجه التزامی رسمی و بند شرط ترکیبی در اوج استادی زبان انگلیسی.",
+      titleFa: "مرور نهایی وارونگی، تضاد و مجهول گزارشی",
+      titleEn: "Advanced Syntax Review",
+      descriptionFa: "در مدارهای پایانی بر اساس متن، ترتیب اجزای بند تأکیدی، عبارت تضاد یا ساختار مجهول را مشخص کن.",
       aefUnit: "AEF 5 Final Grand Master Unit",
       circuits: [
         {
@@ -2897,7 +2957,8 @@ export const GRAMMAR_AEF_CURRICULUM: Record<CefrLevel, Record<number, GrammarSta
           targetConcept: "Compound Inversion + Mandative Subjunctive Synthesis",
           aefReference: "AEF 5 Master Grand Climax",
           startingPrompt: "Not only is it imperative that every diplomat",
-          translationFa: "نه تنها واجب است که هر دیپلمات پایبند پروتکل باقی بماند، بلکه به ندرت فرصتی چنین حیاتی برای صلح دست می‌دهد.",
+          translationFa: "نه‌تنها رعایت دقیق تشریفات بر هر دیپلماتی واجب است، بلکه به‌ندرت چنین فرصت مهمی برای صلح پایدار پیش آمده است.",
+          branchTranslationFa: "نه‌تنها رعایت دقیق تشریفات بر هر دیپلماتی واجب است، بلکه اکنون فرصتی مهم برای صلح پیش آمده است.",
           nodes: [
             {
               id: "n0",

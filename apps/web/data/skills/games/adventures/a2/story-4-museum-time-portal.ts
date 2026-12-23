@@ -14,7 +14,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 1,
     pathCode: "root",
     passageEn:
-      "Lucas and his brass robot dog Sparky were exploring the Science and Innovation Museum on a quiet Friday afternoon. Sparky had shiny copper paws, blue LED eyes, and an antenna that twitched whenever he detected electricity. While examining a giant 19th-century steam engine in the basement hall, Sparky suddenly barked: Beep-woof! Sparky's nose touched a brass lever hidden behind a velvet curtain. Suddenly, gears whirred, and a glowing circular time portal materialized in the air!",
+      "Lucas and his brass robot dog Sparky were exploring the Science and Innovation Museum on a quiet Friday afternoon. Sparky had shiny copper paws, blue LED eyes, and an antenna that twitched whenever he detected electricity. While examining a giant 19th-century steam engine in the basement hall, Sparky suddenly barked: Beep-woof! Sparky's nose touched a brass lever hidden behind a velvet curtain. Suddenly, gears whirred, and a glowing circular time portal materialized in the air! Two doors appeared inside the circle, each with a date and a place. A button on Sparky's collar lit up. It said 'Return to 2026'.",
     keywords: [
       { word: "antenna", meaningFa: "آنتن کوچک گیرنده", phonetic: "/ænˈtenə/" },
       { word: "lever", meaningFa: "اهرم برنجی فلزی", phonetic: "/ˈliːvər/" },
@@ -27,7 +27,7 @@ const nodes: NodeDraft[] = [
       options: ["A hidden brass lever", "An old shoe", "A plastic clock"],
       correctIndex: 0,
       hintSnippet: "Sparky's nose touched a brass lever hidden behind a velvet curtain",
-      clueFa: "خط پنجم رو ببین دوست من! دماغش به یک اهرم برنجی مخفی خورد.",
+      clueFa: "دماغش به یک اهرم برنجی مخفی خورد.",
     },
     choiceA: {
       labelEn: "Step into the golden portal leading to Ancient Alexandria!",
@@ -46,7 +46,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 2,
     pathCode: "A",
     passageEn:
-      "Whoosh! The golden light swept Lucas and Sparky through a warm vortex. When they opened their eyes, warm Mediterranean sunshine warmed their faces. White marble pillars and palm trees framed a sparkling harbor filled with wooden trireme ships. A kind woman wearing Greek robes and holding papyrus scrolls ran toward them: 'Welcome, travelers! I am Hypatia, chief scholar of the Great Library!'",
+      "Whoosh! The golden light swept Lucas and Sparky through a warm vortex. When they opened their eyes, Mediterranean sunshine warmed their faces. A sign read 'Alexandria: an imaginary past'. White marble pillars and palm trees framed a sparkling harbor filled with wooden trireme ships. A kind woman wearing Greek robes and holding papyrus scrolls ran toward them: 'Welcome, travelers! I am Hypatia, chief scholar of the Great Library!'",
     keywords: [
       { word: "vortex", meaningFa: "گرداب نوری زمان", phonetic: "/ˈvɔːteks/" },
       { word: "marble", meaningFa: "سنگ مرمر سفید", phonetic: "/ˈmɑːbl/" },
@@ -58,7 +58,7 @@ const nodes: NodeDraft[] = [
       options: ["Hypatia, chief scholar", "A roman soldier", "A pirate captain"],
       correctIndex: 0,
       hintSnippet: "I am Hypatia, chief scholar of the Great Library",
-      clueFa: "خط آخر رو نگاه کن! هیپاتیا، دانشمند برجسته کتابخانه کهن بود.",
+      clueFa: "هیپاتیا، دانشمند برجسته کتابخانه کهن بود.",
     },
     choiceA: {
       labelEn: "Help Hypatia solve the lost astronomical water-clock puzzle!",
@@ -87,7 +87,7 @@ const nodes: NodeDraft[] = [
       options: ["Giant vertical gardens", "Solar billboards", "Thick black smoke"],
       correctIndex: 0,
       hintSnippet: "Giant vertical gardens covered every floating glass skyscraper",
-      clueFa: "خط سوم رو ببین! باغ‌های عمودی سرسبز آسمان‌خراش‌ها رو پوشونده بود.",
+      clueFa: "باغ‌های عمودی سرسبز آسمان‌خراش‌ها رو پوشونده بود.",
     },
     choiceA: {
       labelEn: "Board the solar sky-car to Professor Helen's gravity lab!",
@@ -118,7 +118,7 @@ const nodes: NodeDraft[] = [
       options: ["Silt and sand", "A piece of bread", "A gold coin"],
       correctIndex: 0,
       hintSnippet: "because silt clogged its narrow nozzle",
-      clueFa: "خط دوم رو بخون! لای و گل‌ولای باریک مجرا رو گرفته بود.",
+      clueFa: "لای و گل‌ولای باریک مجرا رو گرفته بود.",
     },
     choiceA: {
       labelEn: "Receive an honorary papyrus scroll of ancient mathematical secrets!",
@@ -147,7 +147,7 @@ const nodes: NodeDraft[] = [
       options: ["Electrical current", "Cold water", "Loud music"],
       correctIndex: 0,
       hintSnippet: "converted sunlight into electrical current",
-      clueFa: "خط اول رو ببین! به جریان الکتریسیته و برق تبدیل می‌کرد.",
+      clueFa: "به جریان الکتریسیته و برق تبدیل می‌کرد.",
     },
     choiceA: {
       labelEn: "Help scholars build an ancient prototype solar mirror!",
@@ -176,7 +176,7 @@ const nodes: NodeDraft[] = [
       options: ["Edible vitamin stars", "Ice cubes", "Sugar rocks"],
       correctIndex: 0,
       hintSnippet: "sparkled with edible vitamin stars",
-      clueFa: "خط دوم رو بخون! ستاره‌های خوراکی ویتامینی می‌درخشید.",
+      clueFa: "ستاره‌های خوراکی ویتامینی می‌درخشید.",
     },
     choiceA: {
       labelEn: "Connect Sparky's frequency chip to the city shield console!",
@@ -205,7 +205,7 @@ const nodes: NodeDraft[] = [
       options: ["A 360-degree aerial spin", "A backflip into water", "A sudden stop"],
       correctIndex: 0,
       hintSnippet: "performed a perfect 360-degree aerial spin",
-      clueFa: "خط آخر رو ببین! چرخش کامل ۳۶۰ درجه در هوا انجام دادن.",
+      clueFa: "چرخش کامل ۳۶۰ درجه در هوا انجام دادن.",
     },
     choiceA: {
       labelEn: "Enter the Neo-City Youth Hoverboard Championship!",
@@ -236,7 +236,7 @@ const nodes: NodeDraft[] = [
       options: ["A reed pen in indigo ink", "A pencil", "A modern marker"],
       correctIndex: 0,
       hintSnippet: "dipped her reed pen in indigo ink",
-      clueFa: "خط اول رو بخون! قلم نی با جوهر نیلی لاجوردی.",
+      clueFa: "قلم نی با جوهر نیلی لاجوردی.",
     },
     choiceA: {
       labelEn: "Preserve the golden scroll inside the museum vault back in 2026!",
@@ -244,8 +244,8 @@ const nodes: NodeDraft[] = [
       descriptionFa: "یک سند باستانی واقعی با دستخط هیپاتیا.",
     },
     choiceB: {
-      labelEn: "Learn ancient Greek astronomy greetings from Hypatia!",
-      labelFa: "کلمات سلام و احوالپرسی ستاره‌شناسی یونانی رو یاد بگیر!",
+      labelEn: "Learn two Greek words from Hypatia!",
+      labelFa: "دو واژهٔ یونانی رو یاد بگیر!",
       descriptionFa: "یادگیری زبان دانشمندان کهن بسیار جذابه.",
     },
   },
@@ -253,7 +253,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "AAB",
     passageEn:
-      "With Sparky's precise gear calculations, the water-clock now ticked with perfect mathematical rhythm. A bronze bell chimed softly every hour on the hour. Alexandria's farmers cheered because the clock accurately predicted irrigation cycles for the fertile Nile delta.",
+      "With Sparky's precise gear calculations, the water-clock now ticked with perfect mathematical rhythm. A small dial showed the four seasons. A bronze bell chimed softly every hour on the hour. Alexandria's farmers cheered because the clock accurately predicted irrigation cycles for the fertile Nile delta.",
     keywords: [
       { word: "irrigation", meaningFa: "آبیاری مزارع کشاورزی", phonetic: "/ˌɪrɪˈɡeɪʃn/" },
       { word: "fertile", meaningFa: "حاصلخیز و پربار", phonetic: "/ˈfɜːtaɪl/" },
@@ -265,7 +265,7 @@ const nodes: NodeDraft[] = [
       options: ["Alexandria's farmers", "Roman soldiers", "Ship captains"],
       correctIndex: 0,
       hintSnippet: "Alexandria's farmers cheered",
-      clueFa: "خط آخر رو ببین! کشاورزان اسکندریه هورا کشیدند.",
+      clueFa: "کشاورزان اسکندریه هورا کشیدند.",
     },
     choiceA: {
       labelEn: "Attend a joyous Nile harvest banquet in your honor!",
@@ -282,7 +282,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "ABA",
     passageEn:
-      "Using polished silver plates and Sparky's crystal lens, the scholars built Alexandria's first solar reflector lamp. That night, the Great Library's reading hall glowed with warm, flameless sunlight, allowing fifty scholars to read without smoky oil lamps.",
+      "Using polished silver plates and Sparky's crystal lens, the scholars built Alexandria's first solar reflector lamp. They stored the energy in Sparky's spare battery. That night, the Great Library's reading hall glowed with warm, flameless sunlight, allowing fifty scholars to read without smoky oil lamps.",
     keywords: [
       { word: "reflector", meaningFa: "بازتاباننده نور", phonetic: "/rɪˈflektər/" },
       { word: "flameless", meaningFa: "بدون دود و شعله / پاک", phonetic: "/ˈfleɪmləs/" },
@@ -294,7 +294,7 @@ const nodes: NodeDraft[] = [
       options: ["Warm, flameless sunlight", "Smoky wood fire", "Candlelight"],
       correctIndex: 0,
       hintSnippet: "glowed with warm, flameless sunlight",
-      clueFa: "خط دوم رو بخون! با نور ملایم خورشید ذخیره‌شده بدون دود.",
+      clueFa: "با نور ملایم خورشید ذخیره‌شده بدون دود.",
     },
     choiceA: {
       labelEn: "Name the clean lighting invention 'The Sparky Lamp'!",
@@ -323,7 +323,7 @@ const nodes: NodeDraft[] = [
       options: ["100% capacity", "Ten percent", "Fifty percent"],
       correctIndex: 0,
       hintSnippet: "climbed to 100% capacity",
-      clueFa: "خط اول رو ببین! به ظرفیت کامل ۱۰۰ درصد رسید.",
+      clueFa: "به ظرفیت کامل ۱۰۰ درصد رسید.",
     },
     choiceA: {
       labelEn: "Step back through the portal to the 2026 science museum!",
@@ -352,7 +352,7 @@ const nodes: NodeDraft[] = [
       options: ["Shimmering teal", "Dark brown", "Pitch black"],
       correctIndex: 0,
       hintSnippet: "A shimmering teal energy shield enveloped the entire floating city",
-      clueFa: "خط اول رو بخون! فیروزه‌ای درخشان بود.",
+      clueFa: "فیروزه‌ای درخشان بود.",
     },
     choiceA: {
       labelEn: "Receive the Honorary Golden Key to Neo-City 2150!",
@@ -369,7 +369,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "BAB",
     passageEn:
-      "In the zero-gravity quantum greenhouse, giant floating watermelons and glowing cherry tomatoes drifted in mid-air. Sparky floated upside down, playfully barking as a zero-gravity strawberry floated into his mouth. Lucas picked a sweet glowing pear that tasted like honey and mint.",
+      "Helen copied the chip's signal to protect the city while they visited the garden. In the zero-gravity quantum greenhouse, giant floating watermelons and glowing cherry tomatoes drifted in mid-air. Sparky floated upside down, playfully barking as a zero-gravity strawberry floated into his mouth. Lucas picked a sweet glowing pear that tasted like honey and mint.",
     keywords: [
       { word: "drifted", meaningFa: "آهسته و معلق در هوا حرکت می‌کردند", phonetic: "/ˈdrɪftɪd/" },
       { word: "upside down", meaningFa: "وارونه در هوا", phonetic: "/ˌʌpsaɪd ˈdaʊn/" },
@@ -381,7 +381,7 @@ const nodes: NodeDraft[] = [
       options: ["A sweet glowing pear", "A sour lemon", "A salty potato"],
       correctIndex: 0,
       hintSnippet: "a sweet glowing pear that tasted like honey and mint",
-      clueFa: "خط آخر رو نگاه کن! یک گلابی شیرین نورانی بود.",
+      clueFa: "یک گلابی شیرین نورانی بود.",
     },
     choiceA: {
       labelEn: "Bring seeds of the zero-gravity glowing pear back to 2026!",
@@ -410,7 +410,7 @@ const nodes: NodeDraft[] = [
       options: ["Fifty thousand spectators", "Ten people", "Nobody"],
       correctIndex: 0,
       hintSnippet: "fifty thousand digital spectators cheering",
-      clueFa: "خط دوم رو ببین! پنجاه هزار تماشاگر بودند.",
+      clueFa: "پنجاه هزار تماشاگر بودند.",
     },
     choiceA: {
       labelEn: "Lift the Grand Holographic Hoverboard Trophy!",
@@ -427,7 +427,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "BBB",
     passageEn:
-      "Professor Helen handed Lucas a sleek titanium case containing the Nano-Hoverboard. 'It collapses to the size of a chocolate bar,' she whispered with a smile, 'and runs on kinetic footsteps. A reward for saving our energy grid.'",
+      "Professor Helen handed Lucas a sleek titanium case containing the Nano-Hoverboard. 'It collapses to the size of a chocolate bar,' she whispered with a smile, 'and runs on kinetic footsteps. A reward for that perfect spin!'",
     keywords: [
       { word: "collapses", meaningFa: "جمع می‌شود و تا می‌خورد", phonetic: "/kəˈlæpsɪz/" },
       { word: "kinetic", meaningFa: "حرکتی و مکانیکی پاک", phonetic: "/kɪˈnetɪk/" },
@@ -439,7 +439,7 @@ const nodes: NodeDraft[] = [
       options: ["The size of a chocolate bar", "A big truck", "A football field"],
       correctIndex: 0,
       hintSnippet: "collapses to the size of a chocolate bar",
-      clueFa: "خط اول رو بخون! اندازه یک شکلات تخته‌ای کوچک می‌شه.",
+      clueFa: "اندازه یک شکلات تخته‌ای کوچک می‌شه.",
     },
     choiceA: {
       labelEn: "Fly the nano-hoverboard right through the return time portal!",
@@ -483,7 +483,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "AAAB",
     passageEn:
-      "Lucas taught his classmates the ancient Greek words for 'Friendship' (Philia) and 'Knowledge' (Episteme). The classroom painted an inspirational mural blending ancient pillars with futuristic stars.",
+      "Hypatia taught Lucas two words before he pressed the return button. Back home, Lucas taught his classmates the ancient Greek words for 'Friendship' (Philia) and 'Knowledge' (Episteme). The classroom painted an inspirational mural blending ancient pillars with futuristic stars.",
     keywords: [{ word: "mural", meaningFa: "نقاشی دیواری بزرگ", phonetic: "/ˈmjʊərəl/" }],
     question: {
       promptEn: "What ancient Greek word did Lucas teach for friendship?",
@@ -533,7 +533,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "AABB",
     passageEn:
-      "The miniature bronze water-clock rests on Lucas's bedroom desk. Every hour, a tiny brass owl inside the clock flaps its wings, a joyful reminder of his Egyptian time adventure.",
+      "The scholars helped Lucas build a model to take home. The miniature bronze water-clock rests on Lucas's bedroom desk. Every hour, a tiny brass owl inside the clock flaps its wings, a joyful reminder of his Egyptian time adventure.",
     keywords: [{ word: "reminder", meaningFa: "یادآور خاطره شیرین", phonetic: "/rɪˈmaɪndər/" }],
     question: {
       promptEn: "What bird inside the clock flaps its wings every hour?",
@@ -558,7 +558,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "ABAA",
     passageEn:
-      "Historians at the museum were astonished to find a historical Greek scroll describing 'The Sparky Solar Lamp'. Sparky barked proudly as the museum director saluted him with a golden treat.",
+      "Lucas named the lamp after Sparky and pressed the return button. Historians at the museum were astonished to find a historical Greek scroll describing 'The Sparky Solar Lamp'. Sparky barked proudly as the museum director saluted him with a golden treat.",
     keywords: [{ word: "astonished", meaningFa: "شگفت‌زده و مات و مبهوت", phonetic: "/əˈstɒnɪʃt/" }],
     question: {
       promptEn: "What invention was described in the Greek scroll?",
@@ -583,7 +583,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "ABAB",
     passageEn:
-      "The papyrus circuit diagram preserved in the museum proved that green solar concepts were dreamed of millennia ago. Lucas's science paper on the artifact earned a national youth scholarship.",
+      "Lucas drew the circuit before they returned to 2026. The papyrus circuit diagram preserved in the museum showed how modern concepts had changed history. Lucas's science paper on the artifact earned a national youth scholarship.",
     keywords: [{ word: "concepts", meaningFa: "مفاهیم و ایده‌های علمی", phonetic: "/ˈkɒnsepts/" }],
     question: {
       promptEn: "What did Lucas earn for his science paper on the artifact?",
@@ -733,7 +733,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "BABB",
     passageEn:
-      "Lucas won the city gymnastics championship with his zero-gravity inspired floor routine. His leaps were so light and effortless that spectators joked he still had anti-gravity boots on.",
+      "The robot gardeners taught Lucas to turn in the air. Back home, after months of practice, Lucas won the city gymnastics championship with his zero-gravity inspired floor routine. His leaps were so light and effortless that spectators joked he still had anti-gravity boots on.",
     keywords: [{ word: "effortless", meaningFa: "روان، بی‌نقص و بدون زحمت", phonetic: "/ˈefətləs/" }],
     question: {
       promptEn: "What championship did Lucas win?",
@@ -783,7 +783,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "BBAB",
     passageEn:
-      "Young students in Neo-City 2150 wear replica jerseys bearing 'Lucas & Sparky 2026'. The story of the boy and dog who traversed time inspires youth across two centuries to believe in courage.",
+      "Lucas signed the fans' shirts in glowing ink before returning home. Young students in Neo-City 2150 wear replica jerseys bearing 'Lucas & Sparky 2026'. The story of the boy and dog who traversed time inspires youth across two centuries to believe in courage.",
     keywords: [{ word: "traversed", meaningFa: "پیمودند و گذر کردند", phonetic: "/trəˈvɜːst/" }],
     question: {
       promptEn: "What do young students in 2150 wear in their honor?",
@@ -833,7 +833,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "BBBB",
     passageEn:
-      "With a soft bark, Sparky commands the nano-hoverboard: 'Beep-halt!' The board lands smoothly at Lucas's doorstep. Smiling at the stars, Lucas knows that the future is something we invent with kindness every day.",
+      "Lucas set up voice control before their trip back to 2026. With a soft bark, Sparky commands the nano-hoverboard: 'Beep-halt!' The board lands smoothly at Lucas's doorstep. Smiling at the stars, Lucas knows that the future is something we invent with kindness every day.",
     keywords: [{ word: "doorstep", meaningFa: "پله جلوی در خانه", phonetic: "/ˈdɔːstep/" }],
     question: {
       promptEn: "What command did Sparky give to stop the hoverboard?",
@@ -864,7 +864,7 @@ const endings: EndingDraft[] = [
   { pathCode: "AAABB", titleEn: "The Greek Vocabulary Comic", titleFa: "کمیک کلمات یونانی باستان", badgeCategory: "funny", badgeIcon: "🎨", badgeNameFa: "پایان هنری و شاد", climaxEn: "The comic book turns learning ancient languages into the most popular hobby in school.", climaxFa: "کتاب مصور یادگیری زبان‌های کهن را به محبوب‌ترین تفریح مدرسه تبدیل کرد.", xpReward: 165 },
   { pathCode: "AABAA", titleEn: "The Living Pomegranate Tree", titleFa: "درخت انار یادبود نیل", badgeCategory: "heroic", badgeIcon: "🌳", badgeNameFa: "پایان سرسبز", climaxEn: "The pomegranate tree yields sweet red fruit every autumn, a symbol of timeless harmony.", climaxFa: "درخت انار هر پاییز میوه‌های شیرین داد، نمادی زنده از پیوند با تاریخ کهن نیل.", xpReward: 185 },
   { pathCode: "AABAB", titleEn: "The Harp of Antiquity", titleFa: "نغمه‌های چنگ باستان", badgeCategory: "explorer", badgeIcon: "🪕", badgeNameFa: "پایان موسیقیایی", climaxEn: "Lucas plays ancient melodies that soothe listeners and bring peaceful dreams.", climaxFa: "لوکاس نغمه‌های باستانی نواخت که آرامش را به دل تمام شنوندگان هدیه داد.", xpReward: 170 },
-  { pathCode: "AABBA", titleEn: "The Water-Clock Blue Ribbon", titleFa: "روبان آبی ساعت آبی", badgeCategory: "legendary", badgeIcon: "💧", badgeNameFa: "پایان افتخار علمی", climaxEn: "The precision water-clock wins first prize at the national engineering fair.", climaxFa: "ساعت آبی دقیق برنده رتبه اول نمایشگاه مهندسی کشور شد.", xpReward: 195 },
+  { pathCode: "AABBA", titleEn: "The Water-Clock Blue Ribbon", titleFa: "روبان آبی ساعت آبی", badgeCategory: "legendary", badgeIcon: "💧", badgeNameFa: "پایان افتخار علمی", climaxEn: "The precision water-clock wins first prize at the regional science fair.", climaxFa: "ساعت آبی دقیق برنده رتبه اول نمایشگاه علوم منطقه شد.", xpReward: 195 },
   { pathCode: "AABBB", titleEn: "The Secret Keeper of Time", titleFa: "پاسدار راز نهان زمان", badgeCategory: "secret", badgeIcon: "🕰️", badgeNameFa: "پایان رازآلود", climaxEn: "Lucas keeps the secret of the basement lever safe, guarding time with wisdom.", climaxFa: "لوکاس راز اهرم ماشین زمان را حفظ کرد و با خرد از مرزهای تاریخ پاسداری نمود.", xpReward: 175 },
   { pathCode: "ABAAA", titleEn: "The Bronze Statue of Sparky", titleFa: "تندیس برنجی سگ رباتیک", badgeCategory: "legendary", badgeIcon: "🐕", badgeNameFa: "پایان پرافتخار", climaxEn: "Sparky's statue greets visitors with a wagging brass tail, inspiring young roboticists.", climaxFa: "تندیس برنجی اسپارکی با دمی متحرک الهام‌بخش مهندسان خردسال رباتیک شد.", xpReward: 200 },
   { pathCode: "ABAAB", titleEn: "The Campers' Solar Light", titleFa: "چراغ خورشیدی کوهنوردان", badgeCategory: "heroic", badgeIcon: "💡", badgeNameFa: "پایان کاربردی", climaxEn: "Lucas's invented camp lamp illuminates mountain tents cleanly without batteries.", climaxFa: "چراغ خورشیدی اختراع لوکاس چادرهای کوهنوردان را بدون باتری روشن کرد.", xpReward: 180 },
@@ -888,7 +888,7 @@ const endings: EndingDraft[] = [
   { pathCode: "BBABB", titleEn: "The Futuristic Costume Carnival", titleFa: "کارناوال لباس‌های شهر آینده", badgeCategory: "funny", badgeIcon: "🎭", badgeNameFa: "پایان شاد و مفرح", climaxEn: "The whole school dresses in shiny silver suits, celebrating the wonders of time.", climaxFa: "تمام مدرسه با لباس‌های نقره‌ای درخشان جشن گرفتند و به آینده خوش‌آمد گفتند.", xpReward: 165 },
   { pathCode: "BBBAA", titleEn: "The Eco-Hoverboard Commuter", titleFa: "سوارکار پاک خیابان‌های شهر", badgeCategory: "heroic", badgeIcon: "🛹", badgeNameFa: "پایان پیشگامانه", climaxEn: "Lucas glides to school silently on his nano-board, inspiring a zero-carbon lifestyle.", climaxFa: "لوکاس با اسکیت‌برد بی‌صدا به مدرسه رفت و مروج سبک زندگی پاک بدون کربن شد.", xpReward: 190 },
   { pathCode: "BBBAB", titleEn: "The Hoverboard Safety Pioneer", titleFa: "پیشگام ایمنی پرواز نوین", badgeCategory: "scholar", badgeIcon: "🛡️", badgeNameFa: "پایان سلامت و امنیت", climaxEn: "Lucas's invented safety gear protects thousands of young sports adventurers.", climaxFa: "تجهیزات ایمنی هوشمند لوکاس جان هزاران نوجوان ورزشکار را محافظت کرد.", xpReward: 180 },
-  { pathCode: "BBBBA", titleEn: "The Loyal Robopup's Reward", titleFa: "پاداش وفاداری هاپوی رباتیک", badgeCategory: "heroic", badgeIcon: "🦴", badgeNameFa: "پایان وفاداری و محبت", climaxEn: "Sparky curls up happily on his charging mat, purring with satisfaction and love.", climaxFa: "اسپارکی روی پد شارژش با آرامش خوابید و با خروپفی شاد از محبت سیراب شد.", xpReward: 185 },
+  { pathCode: "BBBBA", titleEn: "The Loyal Robopup's Reward", titleFa: "پاداش وفاداری هاپوی رباتیک", badgeCategory: "heroic", badgeIcon: "🦴", badgeNameFa: "پایان وفاداری و محبت", climaxEn: "After a bowl of robot treats and a polish for his paws, Sparky curls up happily on his charging mat, purring with satisfaction and love.", climaxFa: "اسپارکی روی پد شارژش با آرامش خوابید و با خروپفی شاد از محبت سیراب شد.", xpReward: 185 },
   { pathCode: "BBBBB", titleEn: "The Master of Infinite Horizons", titleFa: "استاد افق‌های بی‌کران زمان", badgeCategory: "legendary", badgeIcon: "🌟", badgeNameFa: "پایان نهایی افسانه‌ای", climaxEn: "Surrounded by ancient wisdom and futuristic dreams, Lucas knows that true innovation is shaped by a compassionate heart.", climaxFa: "در تلاقی خرد کهن و رؤیاهای آینده، لوکاس دریافت که بزرگ‌ترین اختراع بشر قلبی سرشار از مهر و فداکاری است.", xpReward: 200 },
 ];
 

@@ -601,3 +601,23 @@
   font-weight: 700;
   text-decoration: underline;
 }
+
+.dataTable { overflow-x: auto; margin-top: 1rem; }
+.dataTable table { border-collapse: collapse; width: 100%; font-size: .9rem; font-variant-numeric: tabular-nums; }
+.dataTable caption { text-align: left; padding-bottom: .5rem; }
+.dataTable td, .dataTable th { padding: .5rem; border: 1px solid #94a3b8; text-align: center; white-space: nowrap; }
+.dataTable th { background: #e0f2fe; color: #0c4a6e; }
+
+.workspace > *, .promptCard, .tabBtn { min-width: 0; }
+.tabBtn, .headerActions { flex-wrap: wrap; }
+@media (max-width: 48rem) {
+  .examHeader { position: static; }
+  .examBody, .examHeaderInner { width: calc(100% - 2rem); }
+  .tabBtn { justify-content: center; flex-basis: 100%; }
+  .disclaimerBar { flex-wrap: wrap; }
+}
+
+@media (max-width: 32rem) {
+  .dataTable table { font-size: .79rem; }
+  .dataTable td, .dataTable th { padding: .3rem .15rem; white-space: normal; }
+}

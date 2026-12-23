@@ -48,11 +48,17 @@ class TeacherClassService:
         schedule_days: Optional[List[str]] = None,
         schedule_time_start: str = "18:00",
         schedule_time_end: str = "19:30",
+        classroom_provider: str = "livekit",
+        bbb_record_enabled: bool = True,
         meeting_url: str = "",
     ) -> TeacherClass:
-        # Check teacher verification or role
-        if getattr(teacher, "role", "") != "teacher" and not getattr(teacher, "is_teacher_verified", False):
-            raise PermissionDenied("Only verified teachers can create managed classes.")
+        # Enforce 3-stage teacher verification + approved CEFR level & age group scope
+        from marketplace.verification import validate_teacher_class_scope
+        validate_teacher_class_scope(teacher, level=level, age_group=age_group)
+
+        provider_clean = (classroom_provider or "livekit").strip().lower()
+        if provider_clean not in ("livekit", "bigbluebutton"):
+            provider_clean = "livekit"
 
         return TeacherClass.objects.create(
             teacher=teacher,
@@ -74,6 +80,8 @@ class TeacherClassService:
             schedule_days=schedule_days if schedule_days is not None else ["شنبه", "دوشنبه"],
             schedule_time_start=(schedule_time_start or "18:00").strip(),
             schedule_time_end=(schedule_time_end or "19:30").strip(),
+            classroom_provider=provider_clean,
+            bbb_record_enabled=bool(bbb_record_enabled),
             meeting_url=(meeting_url or "").strip(),
             status=ClassStatus.ACTIVE,
         )
@@ -81,6 +89,13 @@ class TeacherClassService:
     @staticmethod
     def update_class(teacher, class_id: str, **kwargs) -> TeacherClass:
         teacher_class = TeacherClass.objects.get(id=class_id, teacher=teacher)
+        if "level" in kwargs or "age_group" in kwargs:
+            from marketplace.verification import validate_teacher_class_scope
+            validate_teacher_class_scope(
+                teacher,
+                level=kwargs.get("level") if kwargs.get("level") is not None else None,
+                age_group=kwargs.get("age_group") if kwargs.get("age_group") is not None else None,
+            )
         allowed_fields = {
             "title",
             "description",
@@ -102,6 +117,8 @@ class TeacherClassService:
             "schedule_days",
             "schedule_time_start",
             "schedule_time_end",
+            "classroom_provider",
+            "bbb_record_enabled",
             "meeting_url",
         }
         update_fields = []
@@ -578,6 +595,8 @@ class TeacherClassService:
                 "schedule_time_start": tc.schedule_time_start,
                 "schedule_time_end": tc.schedule_time_end,
                 "schedule_summary": sched_summary,
+                "classroom_provider": tc.classroom_provider,
+                "bbb_record_enabled": tc.bbb_record_enabled,
                 "meeting_url": tc.effective_meeting_url,
                 "adobe_connect_url": tc.effective_meeting_url,
                 "adobe_connect_app_url": tc.effective_adobe_connect_app_url,

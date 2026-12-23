@@ -2,17 +2,14 @@
 
 import { Button, Input, Table } from "@endoora/ui";
 import React, { useEffect, useState } from "react";
+import { CommissionManagementPanel } from "@/components/admin/CommissionManagementPanel";
 import styles from "./finance.module.css";
 import {
   fetchAdminReconciliationReport,
   fetchAdminPayoutQueue,
   processAdminPayoutAction,
-  fetchCommissionRules,
-  createCommissionRule,
-  updateCommissionRule,
   ReconciliationReport,
   LedgerPayoutRequestItem,
-  CommissionRule,
   AdminPayoutActionPayload,
   formatTehranDateOnly,
 } from "../../../lib/marketplace";
@@ -26,7 +23,6 @@ export default function AdminFinancePage() {
   // Data states
   const [reconciliation, setReconciliation] = useState<ReconciliationReport | null>(null);
   const [payouts, setPayouts] = useState<LedgerPayoutRequestItem[]>([]);
-  const [commissionRules, setCommissionRules] = useState<CommissionRule[]>([]);
   const [payoutFilter, setPayoutFilter] = useState<string>("all");
 
   // Payout Action Modal state
@@ -43,30 +39,16 @@ export default function AdminFinancePage() {
   // View Audit Trail Modal
   const [auditPayout, setAuditPayout] = useState<LedgerPayoutRequestItem | null>(null);
 
-  // Commission Rule Modal state
-  const [showRuleModal, setShowRuleModal] = useState(false);
-  const [editingRule, setEditingRule] = useState<CommissionRule | null>(null);
-  const [ruleName, setRuleName] = useState("");
-  const [ruleProductType, setRuleProductType] = useState("session_1on1");
-  const [ruleRate, setRuleRate] = useState<number>(15);
-  const [ruleFixedFee, setRuleFixedFee] = useState<number>(0);
-  const [rulePriority, setRulePriority] = useState<number>(1);
-  const [ruleDescription, setRuleDescription] = useState("");
-  const [submittingRule, setSubmittingRule] = useState(false);
-  const [ruleModalError, setRuleModalError] = useState<string | null>(null);
-
   const loadAllData = async () => {
     setLoading(true);
     setError(null);
     try {
-      const [reconRes, payoutsRes, rulesRes] = await Promise.all([
+      const [reconRes, payoutsRes] = await Promise.all([
         fetchAdminReconciliationReport(),
         fetchAdminPayoutQueue({ status: payoutFilter !== "all" ? payoutFilter : undefined }),
-        fetchCommissionRules(),
       ]);
       setReconciliation(reconRes);
       setPayouts(payoutsRes);
-      setCommissionRules(rulesRes);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "خطا در دریافت اطلاعات مالی پلتفرم.");
     } finally {
@@ -79,13 +61,11 @@ export default function AdminFinancePage() {
     Promise.all([
       fetchAdminReconciliationReport(),
       fetchAdminPayoutQueue({ status: payoutFilter !== "all" ? payoutFilter : undefined }),
-      fetchCommissionRules(),
     ])
-      .then(([reconRes, payoutsRes, rulesRes]) => {
+      .then(([reconRes, payoutsRes]) => {
         if (!ignore) {
           setReconciliation(reconRes);
           setPayouts(payoutsRes);
-          setCommissionRules(rulesRes);
           setLoading(false);
         }
       })
@@ -143,61 +123,6 @@ export default function AdminFinancePage() {
       setActionModalError(err instanceof Error ? err.message : "خطا در پردازش عملیات تسویه.");
     } finally {
       setSubmittingAction(false);
-    }
-  };
-
-  const openNewRuleModal = () => {
-    setEditingRule(null);
-    setRuleName("");
-    setRuleProductType("session_1on1");
-    setRuleRate(15);
-    setRuleFixedFee(0);
-    setRulePriority(1);
-    setRuleDescription("");
-    setRuleModalError(null);
-    setShowRuleModal(true);
-  };
-
-  const openEditRuleModal = (rule: CommissionRule) => {
-    setEditingRule(rule);
-    setRuleName(rule.name);
-    setRuleProductType(rule.product_type);
-    setRuleRate(Number(rule.rate_percentage));
-    setRuleFixedFee(rule.fixed_fee_toman);
-    setRulePriority(rule.priority);
-    setRuleDescription(rule.description || "");
-    setRuleModalError(null);
-    setShowRuleModal(true);
-  };
-
-  const handleRuleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setRuleModalError(null);
-    setSubmittingRule(true);
-    try {
-      const payload = {
-        name: ruleName.trim(),
-        product_type: ruleProductType,
-        rate_percentage: ruleRate,
-        fixed_fee_toman: ruleFixedFee,
-        priority: rulePriority,
-        description: ruleDescription.trim(),
-        is_active: true,
-      };
-
-      if (editingRule) {
-        await updateCommissionRule(editingRule.id, payload);
-        setSuccessMsg("تعرفه کارمزد با موفقیت به‌روزرسانی شد.");
-      } else {
-        await createCommissionRule(payload);
-        setSuccessMsg("تعرفه کارمزد جدید با موفقیت ایجاد شد.");
-      }
-      setShowRuleModal(false);
-      await loadAllData();
-    } catch (err: unknown) {
-      setRuleModalError(err instanceof Error ? err.message : "خطا در ذخیره قانون کارمزد.");
-    } finally {
-      setSubmittingRule(false);
     }
   };
 
@@ -472,72 +397,8 @@ export default function AdminFinancePage() {
         </section>
       )}
 
-      {/* TAB 3: Commission Rules */}
-      {activeTab === "commission" && (
-        <section className={styles.sectionCard}>
-          <div className={styles.sectionHeader}>
-            <div>
-              <h2 className={styles.sectionTitle}>قوانین و تعرفه‌های پویای کارمزد ایندورا</h2>
-              <p className={styles.sectionSubtitle}>
-                تعیین نرخ کارمزد به تفکیک محصولات آموزشی، تاریخ شروع و اولویت اعمال در بازارگاه
-              </p>
-            </div>
-            <Button type="button" variant="primary" className={styles.payoutButton}
-              onClick={openNewRuleModal}
-            >
-              افزودن تعرفه جدید
-            </Button>
-          </div>
-
-          <div className={styles.tableResponsive}>
-            <Table className={styles.table}>
-              <thead>
-                <tr>
-                  <th>نام تعرفه</th>
-                  <th>نوع محصول مشمول</th>
-                  <th>درصد کارمزد پلتفرم</th>
-                  <th>کارمزد ثابت (تومان)</th>
-                  <th>اولویت اعمال</th>
-                  <th>تاریخ اجرا</th>
-                  <th>وضعیت</th>
-                  <th>عملیات</th>
-                </tr>
-              </thead>
-              <tbody>
-                {commissionRules.map((r) => (
-                  <tr key={r.id}>
-                    <td>
-                      <strong>{r.name}</strong>
-                      <div className={styles.subText}>{r.description || "بدون توضیحات"}</div>
-                    </td>
-                    <td>{r.product_type_display}</td>
-                    <td className={styles.numCell}>{r.rate_percentage}٪</td>
-                    <td className={styles.numCell}>
-                      {r.fixed_fee_toman > 0 ? `${r.fixed_fee_toman.toLocaleString("fa-IR")} تومان` : "ندارد"}
-                    </td>
-                    <td>{r.priority}</td>
-                    <td className={styles.dateCell}>
-                      از {formatTehranDateOnly(r.effective_from)}
-                    </td>
-                    <td>
-                      <span className={r.is_active ? styles.verifiedBadge : styles.unverifiedBadge}>
-                        {r.is_active ? "فعال" : "غیرفعال"}
-                      </span>
-                    </td>
-                    <td>
-                      <Button type="button" variant="secondary" size="sm" className={styles.btnEdit}
-                        onClick={() => openEditRuleModal(r)}
-                      >
-                        ویرایش
-                      </Button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </Table>
-          </div>
-        </section>
-      )}
+      {/* TAB 3: Dynamic Commission Control Center */}
+      {activeTab === "commission" && <CommissionManagementPanel />}
 
       {/* TAB 4: Refunds & Dispute Allocations Policy */}
       {activeTab === "refunds" && (
@@ -686,93 +547,6 @@ export default function AdminFinancePage() {
         </div>
       )}
 
-      {/* Commission Rule Add/Edit Modal */}
-      {showRuleModal && (
-        <div className={styles.modalOverlay}>
-          <div className={styles.modal}>
-            <div className={styles.modalHeader}>
-              <h3 className={styles.modalTitle}>
-                {editingRule ? "ویرایش تعرفه کارمزد" : "تعریف تعرفه کارمزد جدید"}
-              </h3>
-              <Button type="button" variant="tertiary" size="sm" className={styles.modalClose}
-                onClick={() => setShowRuleModal(false)}
-              >
-                ✕
-              </Button>
-            </div>
-
-            <form onSubmit={handleRuleSubmit} className={styles.modalForm}>
-              {ruleModalError && (
-                <div className={styles.modalError}>{ruleModalError}</div>
-              )}
-
-              <div className={styles.formGroup}>
-                <label className={styles.formLabel}>عنوان تعرفه</label>
-                <Input type="text" value={ruleName} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setRuleName(e.target.value)} placeholder="مثال: کارمزد جلسات ماک آیلتس" className={styles.formInput} required />
-              </div>
-
-              <div className={styles.formRow}>
-                <div className={styles.formGroup}>
-                  <label className={styles.formLabel}>نوع محصول</label>
-                  <select
-                    value={ruleProductType}
-                    onChange={(e) => setRuleProductType(e.target.value)}
-                    className={styles.formInput}
-                  >
-                    <option value="session_1on1">جلسه خصوصی ۱ به ۱</option>
-                    <option value="group_class">کلاس گروهی</option>
-                    <option value="trial_session">جلسه آزمایشی / ارزیابی</option>
-                    <option value="ielts_mock">شبیه‌ساز و ماک آیلتس</option>
-                    <option value="course_package">بسته آموزشی / دوره</option>
-                    <option value="general">عمومی مارکت‌پلیس</option>
-                  </select>
-                </div>
-
-                <div className={styles.formGroup}>
-                  <label className={styles.formLabel}>درصد کارمزد پلتفرم (٪)</label>
-                  <Input type="number" min={0} max={100} step={0.5} value={ruleRate} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setRuleRate(Number(e.target.value))} className={styles.formInput} required />
-                </div>
-              </div>
-
-              <div className={styles.formRow}>
-                <div className={styles.formGroup}>
-                  <label className={styles.formLabel}>کارمزد ثابت (تومان)</label>
-                  <Input type="number" min={0} step={1000} value={ruleFixedFee} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setRuleFixedFee(Number(e.target.value))} className={styles.formInput} />
-                </div>
-
-                <div className={styles.formGroup}>
-                  <label className={styles.formLabel}>اولویت اعمال (عدد بزرگتر)</label>
-                  <Input type="number" min={1} max={100} value={rulePriority} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setRulePriority(Number(e.target.value))} className={styles.formInput} required />
-                </div>
-              </div>
-
-              <div className={styles.formGroup}>
-                <label className={styles.formLabel}>توضیحات و مصوبه مالی</label>
-                <textarea
-                  rows={2}
-                  value={ruleDescription}
-                  onChange={(e) => setRuleDescription(e.target.value)}
-                  placeholder="ملاحظات..."
-                  className={styles.formInput}
-                />
-              </div>
-
-              <div className={styles.modalActions}>
-                <Button type="button" variant="secondary" className={styles.buttonCancel}
-                  onClick={() => setShowRuleModal(false)}
-                >
-                  انصراف
-                </Button>
-                <Button type="submit" variant="primary" className={styles.buttonSubmit}
-                  disabled={submittingRule}
-                >
-                  {submittingRule ? "در حال ذخیره..." : "ذخیره تعرفه کارمزد"}
-                </Button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
     </main>
   );
 }

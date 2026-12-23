@@ -107,7 +107,7 @@ export async function verifyAdminSession(req: NextRequest): Promise<AdminAuthRes
         last_name: userData.last_name,
       },
     };
-  } catch (err: unknown) {
+  } catch {
     return {
       authorized: false,
       status: 503,

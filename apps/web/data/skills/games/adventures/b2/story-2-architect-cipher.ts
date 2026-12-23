@@ -14,7 +14,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 1,
     pathCode: "root",
     passageEn:
-      "Elena had been overseeing the delicate structural conservation of Palazzo Morosini, a fifteenth-century Venetian manor situated along the Grand Canal. While peeling away layers of water-damaged nineteenth-century plaster in the palazzo's subterranean wine cellar, she detected an anomaly in the masonry: a circular limestone seal engraved with the Latin phrase *'Aqua Regnat Sub Terra'*. Behind the loose stones lay a cylindrical copper vault containing a vellum architectural blueprint, depicting an unmapped network of vaulted hydraulic canals running deep beneath the city's foundations.",
+      "Elena had been overseeing the delicate structural conservation of Palazzo Morosini, a fifteenth-century Venetian manor situated along the Grand Canal. Her colleague Marco was recording the work. While peeling away layers of water-damaged nineteenth-century plaster in the palazzo's subterranean wine cellar, she detected an anomaly in the masonry: a circular limestone seal engraved with the Latin phrase *'Aqua Regnat Sub Terra'*. Behind the loose stones lay a cylindrical copper vault containing a vellum architectural blueprint, depicting an unmapped network of vaulted hydraulic canals running deep beneath the city's foundations.",
     keywords: [
       { word: "conservation", meaningFa: "حفاظت و مرمت آثار تاریخی", phonetic: "/ˌkɒnsəˈveɪʃn/" },
       { word: "subterranean", meaningFa: "زیرزمینی و مدفون در دل زمین", phonetic: "/ˌsʌbtəˈreɪniən/" },
@@ -31,7 +31,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "depicting an unmapped network of vaulted hydraulic canals running deep beneath the city's foundations",
-      clueFa: "خط آخر رو نگاه کن دوست من؛ شبکه نقشه‌برداری‌نشده‌ای از کانال‌های طاق‌دار زیربنایی شهر ونیز.",
+      clueFa: "شبکه نقشه‌برداری‌نشده‌ای از کانال‌های طاق‌دار زیربنایی شهر ونیز.",
     },
     choiceA: {
       labelEn: "Decipher the geometric Latin compass symbols drawn in the margins!",
@@ -67,7 +67,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "unveiling a spiral marble staircase descending directly into the water-level catacombs",
-      clueFa: "خط آخر رو ببین عزیزم؛ یک پلکان مارپیچ مرمرین به سمت راهروهای زیرزمینی آشکار شد.",
+      clueFa: "یک پلکان مارپیچ مرمرین به سمت راهروهای زیرزمینی آشکار شد.",
     },
     choiceA: {
       labelEn: "Descend into the illuminated catacombs equipped with headlamps and waterproof gear!",
@@ -101,7 +101,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "to preserve the city's freshwater reserves in the event of an offshore naval siege",
-      clueFa: "خط آخر رو نگاه کن؛ برای حفظ ذخایر آب شیرین شهر در صورت محاصره نظامی.",
+      clueFa: "برای حفظ ذخایر آب شیرین شهر در صورت محاصره نظامی.",
     },
     choiceA: {
       labelEn: "Locate the primary intake sluice gate along the Rio San Polo canal!",
@@ -137,7 +137,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "vaulted Istrian stone arches overhead. The masonry was in immaculate condition, unaffected by five centuries",
-      clueFa: "خط اول رو ببین دوست من؛ سنگ مرغوب ایستریا که قرن‌ها در برابر آب شور مقاوم مانده بود.",
+      clueFa: "سنگ مرغوب ایستریا که قرن‌ها در برابر آب شور مقاوم مانده بود.",
     },
     choiceA: {
       labelEn: "Turn the bronze sluice wheel to test the historic flood-control mechanism!",
@@ -170,7 +170,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "filter rainwater through layers of charcoal and quartz sand",
-      clueFa: "خط آخر رو نگاه کن؛ با لایه‌های زغال طبیعی و ماسه کوارتز بلورین تصفیه می‌کردند.",
+      clueFa: "با لایه‌های زغال طبیعی و ماسه کوارتز بلورین تصفیه می‌کردند.",
     },
     choiceA: {
       labelEn: "Restore the historic filtration chamber to provide sustainable clean water!",
@@ -187,7 +187,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 3,
     pathCode: "BA",
     passageEn:
-      "At low tide along Rio San Polo, Elena located a carved stone lion mask whose mouth served as an overflow drain. When she inserted a customized brass key into the hidden keyway behind the lion's ear, the bronze sluice gate lowered soundlessly on greased counterweights, exposing an ancient dry maintenance tunnel extending beneath the Rialto bridge.",
+      "Using a full-size drawing in the journal, Marco had a locksmith make a key. At low tide along Rio San Polo, Elena located a carved stone lion mask whose mouth served as an overflow drain. When she inserted a customized brass key into the hidden keyway behind the lion's ear, the bronze sluice gate lowered soundlessly on greased counterweights, exposing an ancient dry maintenance tunnel extending beneath the Rialto bridge.",
     keywords: [
       { word: "customized", meaningFa: "شخصی‌سازی‌شده و طراحی‌شده بر اساس الگو", phonetic: "/ˈkʌstəmaɪzd/" },
       { word: "counterweights", meaningFa: "وزنه‌های متعادل‌کننده گرانشی", phonetic: "/ˈkaʊntəweɪts/" },
@@ -203,7 +203,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "exposing an ancient dry maintenance tunnel extending beneath the Rialto bridge",
-      clueFa: "خط آخر رو بخون عزیزم؛ به زیر پل تاریخی و مشهور ریالتو می‌رسید.",
+      clueFa: "به زیر پل تاریخی و مشهور ریالتو می‌رسید.",
     },
     choiceA: {
       labelEn: "Trek along the Rialto maintenance tunnel to inspect the bridge foundations!",
@@ -236,7 +236,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "utilizing their colossal brick foundations as natural pressure dampeners against rising Adriatic storm surges",
-      clueFa: "خط آخر رو ببین؛ به عنوان تعدیل‌کننده‌های طبیعی فشار در برابر مدهای طوفانی آدریاتیک.",
+      clueFa: "به عنوان تعدیل‌کننده‌های طبیعی فشار در برابر مدهای طوفانی آدریاتیک.",
     },
     choiceA: {
       labelEn: "Propose integrating the historic pressure dampeners into Venice's modern flood defenses!",
@@ -271,7 +271,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "diverting rushing canal water away from vulnerable building foundations with clockwork precision",
-      clueFa: "خط آخر رو نگاه کن؛ مسیر آب پرخروش رو از پی‌های آسیب‌پذیر ساختمان‌ها منحرف کردند.",
+      clueFa: "مسیر آب پرخروش رو از پی‌های آسیب‌پذیر ساختمان‌ها منحرف کردند.",
     },
     choiceA: {
       labelEn: "Demonstrate the operational mechanism live to city engineering authorities!",
@@ -304,7 +304,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "guard the waters beneath, and the city shall endure forever",
-      clueFa: "خط دوم رو ببین؛ نوشته بود: پاسدار آب‌های زیرین باشید تا شهر تا ابد استوار بماند.",
+      clueFa: "نوشته بود: پاسدار آب‌های زیرین باشید تا شهر تا ابد استوار بماند.",
     },
     choiceA: {
       labelEn: "Preserve the keystone as the centerpiece of a new underground heritage museum!",
@@ -321,7 +321,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "ABA",
     passageEn:
-      "Recommissioning the charcoal and quartz filtration beds, laboratory assays confirmed that water drawn from the cisterns was pure, crisp, and completely free of modern industrial microplastics. The medieval filtration design outperformed contemporary municipal water filters.",
+      "After Elena restored the charcoal and quartz filtration beds, laboratory assays confirmed that water drawn from the cisterns was pure, crisp, and completely free of modern industrial microplastics. The medieval filtration design outperformed contemporary municipal water filters.",
     keywords: [
       { word: "filtration", meaningFa: "تصفیه و پالایش مایعات", phonetic: "/fɪlˈtreɪʃn/" },
       { word: "assays", meaningFa: "آزمایش‌ها و تجزیه و تحلیل‌های دقیق آزمایشگاهی", phonetic: "/ˈæseɪz/" },
@@ -337,7 +337,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "completely free of modern industrial microplastics",
-      clueFa: "خط دوم رو بخون؛ ذرات میکروپلاستیک‌های صنعتی مدرن در آب وجود نداشت.",
+      clueFa: "ذرات میکروپلاستیک‌های صنعتی مدرن در آب وجود نداشت.",
     },
     choiceA: {
       labelEn: "Equip local public fountains with restored historic quartz water lines!",
@@ -354,7 +354,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "ABB",
     passageEn:
-      "Inspector Vane and the Ministry of Cultural Patrimony arrived with police security boats. Standing in the octagonal marble chamber, the inspector declared the site a UNESCO World Heritage Sanctuary of Extraordinary Universal Value, placing it under immediate international protection.",
+      "Inspector Vane and the Ministry of Cultural Patrimony arrived with police security boats. Standing in the octagonal marble chamber, the inspector applied to have the site recognized by UNESCO. The ministry protected the chamber. Years later, UNESCO declared the site a UNESCO World Heritage Sanctuary of Extraordinary Universal Value.",
     keywords: [
       { word: "patrimony", meaningFa: "میراث ملی و فرهنگی کهن", phonetic: "/ˈpætrɪməni/" },
       { word: "sanctuary", meaningFa: "منطقه امن و حفاظت‌شده ویژه", phonetic: "/ˈsæŋktʃuəri/" },
@@ -370,7 +370,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "declared the site a UNESCO World Heritage Sanctuary of Extraordinary Universal Value",
-      clueFa: "خط آخر رو ببین؛ اثر میراث جهانی یونسکو با ارزش جهانی استثنایی.",
+      clueFa: "اثر میراث جهانی یونسکو با ارزش جهانی استثنایی.",
     },
     choiceA: {
       labelEn: "Lead the grand opening delegation at the UNESCO proclamation ceremony!",
@@ -403,7 +403,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "proved the historic bridge could safely support human foot traffic for another five hundred years",
-      clueFa: "خط آخر رو نگاه کن؛ تا پانصد سال دیگر با امنیت کامل پابرجاست.",
+      clueFa: "تا پانصد سال دیگر با امنیت کامل پابرجاست.",
     },
     choiceA: {
       labelEn: "Publish the ultrasonic Rialto structural survey in Architectural Digest!",
@@ -420,7 +420,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "BAB",
     passageEn:
-      "Chemical analysis revealed that water trapped in the deep aqueduct carried zero salinity and contained trace limestone bicarbonates identical to alpine glacial springs. This proved that Fra Giocondo had secretly tapped an underground subterranean artesian river flowing directly from the Dolomite Alps.",
+      "Chemical analysis revealed that water trapped in the deep aqueduct carried zero salinity and contained trace limestone bicarbonates identical to alpine glacial springs. The intake map in the journal confirmed that Fra Giocondo had secretly tapped an underground artesian river flowing directly from the Dolomite Alps.",
     keywords: [
       { word: "salinity", meaningFa: "میزان شوری و نمک آب", phonetic: "/səˈlɪnəti/" },
       { word: "artesian", meaningFa: "آرتزین و چاه‌های جهنده طبیعی با فشار زمین", phonetic: "/ɑːˈtiːziən/" },
@@ -436,7 +436,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "flowing directly from the Dolomite Alps",
-      clueFa: "خط آخر رو ببین؛ مستقیماً از یخچال‌های رشته‌کوه‌های آلپ دالومیت سرچشمه می‌گرفت.",
+      clueFa: "مستقیماً از یخچال‌های رشته‌کوه‌های آلپ دالومیت سرچشمه می‌گرفت.",
     },
     choiceA: {
       labelEn: "Map the alpine artesian flow to establish a strategic municipal freshwater reservoir!",
@@ -469,7 +469,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "could dissipate high tide kinetic energy by forty percent",
-      clueFa: "خط دوم رو بخون؛ چهل درصد انرژی امواج مد را کاهش می‌داد.",
+      clueFa: "چهل درصد انرژی امواج مد را کاهش می‌داد.",
     },
     choiceA: {
       labelEn: "Supervise the pilot reactivation of the Campanile dampening sluices!",
@@ -502,7 +502,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "awarded them the prestigious Palladio Gold Medal for historic structural revelation",
-      clueFa: "خط آخر رو ببین؛ مدال طلای پالادیو برای کشف شگفت‌انگیز سازه‌ای.",
+      clueFa: "مدال طلای پالادیو برای کشف شگفت‌انگیز سازه‌ای.",
     },
     choiceA: {
       labelEn: "Found the Institute for Historic Coastal Resilience in Palazzo Morosini!",
@@ -546,7 +546,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "AAAB",
     passageEn:
-      "Elena's published structural treatise became the definitive international textbook on historic masonry, winning the European Union Prize for Cultural Heritage Research.",
+      "Elena's published structural treatise became the definitive international textbook on Renaissance hydraulics, winning the European Union Prize for Cultural Heritage Research.",
     keywords: [{ word: "treatise", meaningFa: "رساله علمی و پژوهشی تخصصی جامع", phonetic: "/ˈtriːtɪs/" }],
     question: {
       promptEn: "What major award did Elena's structural engineering treatise win?",
@@ -621,7 +621,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "ABAA",
     passageEn:
-      "Restored public fountains across Venice gushed with pure, crystal-clear alpine water. Locals filled their glass bottles daily, celebrating a historic triumph over plastic waste.",
+      "Restored public fountains across Venice gushed with pure, crystal-clear filtered rainwater. Locals filled their glass bottles daily, celebrating a historic triumph over plastic waste.",
     keywords: [{ word: "gushed", meaningFa: "جوشید و جاری شد با قدرت", phonetic: "/ɡʌʃt/" }],
     question: {
       promptEn: "What triumph did locals celebrate while filling their glass bottles at the fountains?",
@@ -671,7 +671,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "ABBA",
     passageEn:
-      "Representatives from one hundred nations witnessed the UNESCO plaque unveiled on the facade of Palazzo Morosini, cementing its legacy as a sanctuary of human genius.",
+      "At the opening ceremony, representatives from one hundred nations witnessed the UNESCO plaque unveiled on the facade of Palazzo Morosini, cementing its legacy as a sanctuary of human genius.",
     keywords: [{ word: "facade", meaningFa: "نمای اصلی بیرونی ساختمان", phonetic: "/fəˈsɑːd/" }],
     question: {
       promptEn: "On what building's facade was the UNESCO plaque unveiled?",
@@ -746,14 +746,14 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "BAAB",
     passageEn:
-      "The newly unveiled bronze plaque beside the Rialto Bridge honored the medieval carpenters whose nameless labor anchored the city upon sea mud for over five centuries.",
+      "The newly unveiled bronze plaque beside the Rialto Bridge honored the Renaissance carpenters whose nameless labor anchored the city upon sea mud for over five centuries.",
     keywords: [{ word: "carpenters", meaningFa: "نجاران و چوب‌تراشان هنرمند کهن", phonetic: "/ˈkɑːpəntəz/" }],
     question: {
       promptEn: "Who did the bronze plaque beside the Rialto Bridge honor?",
       promptFa: "لوح برنزی کنار پل ریالتو از چه کسانی تجلیل کرد؟",
-      options: ["The medieval carpenters whose nameless labor anchored the city", "Modern tax collectors", "Car drivers"],
+      options: ["The Renaissance carpenters whose nameless labor anchored the city", "Modern tax collectors", "Car drivers"],
       correctIndex: 0,
-      hintSnippet: "honored the medieval carpenters whose nameless labor anchored the city upon sea mud",
+      hintSnippet: "honored the Renaissance carpenters whose nameless labor anchored the city upon sea mud",
       clueFa: "نجاران قرون وسطی که کار بی‌نام‌ونشان آنها شهر را روی گل‌ولای دریا استوار کرد.",
     },
     choiceA: {
@@ -927,14 +927,14 @@ const nodes: NodeDraft[] = [
 const endings: EndingDraft[] = [
   { pathCode: "AAAAA", titleEn: "Toast of the Grand Sluice", titleFa: "سلامتی در کنار آبراهه کهن", badgeCategory: "legendary", badgeIcon: "🥂", badgeNameFa: "پایان باشکوه مهندسی", climaxEn: "Raising glasses of Bellini, the engineers celebrate a Renaissance mechanism that saved modern Venice.", climaxFa: "با نوشیدن بلینی در اسکله، مهندسان نجات شهر را به دست سازوکار ۵۰۰ ساله رنسانس جشن گرفتند.", xpReward: 260 },
   { pathCode: "AAAAB", titleEn: "Digital Guardians of Stone", titleFa: "پاسداران دیجیتال سنگ‌ها", badgeCategory: "scholar", badgeIcon: "📡", badgeNameFa: "پایان تلفیق مدرن و کهن", climaxEn: "Modern telemetry sensors harmonize with ancient bronze gears, creating a perpetual shield for the city.", climaxFa: "حسگرهای مدرن با چرخ‌دنده‌های باستانی برنزی پیوند خوردند تا سپری دائمی برای شهر بسازند.", xpReward: 245 },
-  { pathCode: "AAABA", titleEn: "Vivaldi in the Catacombs", titleFa: "ویوالدی در دل دخمه‌ها", badgeCategory: "legendary", badgeIcon: "🎻", badgeNameFa: "پایان هنری و رویایی", climaxEn: "The soaring notes of the Four Seasons echo across subterranean waters, moving visitors to tears of wonder.", climaxFa: "نوای سحرانگیز چهار فصل ویوالدی بر فراز آب‌های زیرزمینی طنین انداخت و همه را مبهوت کرد.", xpReward: 265 },
-  { pathCode: "AAABB", titleEn: "The Vellum Archive", titleFa: "طومار جاویدان در آرشیو", badgeCategory: "scholar", badgeIcon: "📜", badgeNameFa: "پایان ماندگار اسناد کهن", climaxEn: "Fra Giocondo's blueprint rests in a climate-controlled vault, studied by scholars from sixty nations.", climaxFa: "نقشه پوستی فرا جیوکوندو در محفظه ویژه آرشیو قرار گرفت و توسط پژوهشگران ۶۰ کشور مطالعه شد.", xpReward: 250 },
-  { pathCode: "AABAA", titleEn: "The Oxford Address", titleFa: "خطابه در دانشگاه آکسفورد", badgeCategory: "scholar", badgeIcon: "🎓", badgeNameFa: "پایان دانشگاهی ممتاز", climaxEn: "Elena receives an honorary doctorate at Oxford, acclaimed as the foremost structural conservator of her era.", climaxFa: "النا دکترای افتخاری دانشگاه آکسفورد را دریافت کرد و به عنوان برترین معمار مرمت دوران نامیده شد.", xpReward: 260 },
-  { pathCode: "AABAB", titleEn: "The Restorers' Fellowship", titleFa: "بورسیه استادان جوان مرمت", badgeCategory: "heroic", badgeIcon: "🏛️", badgeNameFa: "پایان آموزشی و الهام‌بخش", climaxEn: "The new fellowship trains fifty brilliant young conservators who safeguard historic cities across Europe.", climaxFa: "بورسیه تأسیس‌شده پنجاه معمار جوان را آموزش داد تا پاسدار شهرهای کهن اروپا باشند.", xpReward: 240 },
+  { pathCode: "AAABA", titleEn: "The Oxford Address", titleFa: "خطابه در دانشگاه آکسفورد", badgeCategory: "scholar", badgeIcon: "🎓", badgeNameFa: "پایان دانشگاهی ممتاز", climaxEn: "Elena receives an honorary doctorate at Oxford, acclaimed as the foremost structural conservator of her era.", climaxFa: "النا دکترای افتخاری دانشگاه آکسفورد را دریافت کرد و به عنوان برترین معمار مرمت دوران نامیده شد.", xpReward: 260 },
+  { pathCode: "AAABB", titleEn: "The Restorers' Fellowship", titleFa: "بورسیه استادان جوان مرمت", badgeCategory: "heroic", badgeIcon: "🏛️", badgeNameFa: "پایان آموزشی و الهام‌بخش", climaxEn: "The new fellowship trains fifty brilliant young conservators who safeguard historic cities across Europe.", climaxFa: "بورسیه تأسیس‌شده پنجاه معمار جوان را آموزش داد تا پاسدار شهرهای کهن اروپا باشند.", xpReward: 240 },
+  { pathCode: "AABAA", titleEn: "Vivaldi in the Catacombs", titleFa: "ویوالدی در دل دخمه‌ها", badgeCategory: "legendary", badgeIcon: "🎻", badgeNameFa: "پایان هنری و رویایی", climaxEn: "The soaring notes of the Four Seasons echo across subterranean waters, moving visitors to tears of wonder.", climaxFa: "نوای سحرانگیز چهار فصل ویوالدی بر فراز آب‌های زیرزمینی طنین انداخت و همه را مبهوت کرد.", xpReward: 265 },
+  { pathCode: "AABAB", titleEn: "The Vellum Archive", titleFa: "طومار جاویدان در آرشیو", badgeCategory: "scholar", badgeIcon: "📜", badgeNameFa: "پایان ماندگار اسناد کهن", climaxEn: "Fra Giocondo's blueprint rests in a climate-controlled vault, studied by scholars from sixty nations.", climaxFa: "نقشه پوستی فرا جیوکوندو در محفظه ویژه آرشیو قرار گرفت و توسط پژوهشگران ۶۰ کشور مطالعه شد.", xpReward: 250 },
   { pathCode: "AABBA", titleEn: "The Twenty Palazzi", titleFa: "مرمت بیست عمارت تاریخی", badgeCategory: "legendary", badgeIcon: "🏰", badgeNameFa: "پایان نجات میراث", climaxEn: "Twenty decaying palazzi along the Grand Canal are revived using non-destructive historic techniques.", climaxFa: "بیست کاخ رو به فرسایش در امتداد گراند کانال با روش‌های غیرمخرب باستانی حیاتی دوباره یافتند.", xpReward: 265 },
   { pathCode: "AABBB", titleEn: "Monuments of the Masters", titleFa: "تندیس استادان رنسانس", badgeCategory: "scholar", badgeIcon: "🗿", badgeNameFa: "پایان باشکوه یادبود", climaxEn: "A bronze monument to Renaissance hydraulic visionaries stands tall at the entrance to the lagoon.", climaxFa: "تندیس برنزی یادبود مهندسان هیدرولیک رنسانس در ورودی مرداب ونیز برافراشته شد.", xpReward: 245 },
   { pathCode: "ABAAA", titleEn: "Venice: The Plastic-Free Gem", titleFa: "ونیز: نگین پاک از پلاستیک", badgeCategory: "legendary", badgeIcon: "🌿", badgeNameFa: "پایان زیست‌محیطی برتر", climaxEn: "Venice becomes a zero-plastic global beacon as residents and tourists drink pure quartz-filtered water.", climaxFa: "ونیز با آب زلال تصفیه‌شده با کوارتز به الگوی جهانی حذف کامل پلاستیک تبدیل شد.", xpReward: 260 },
-  { pathCode: "ABAAB", titleEn: "The Piazza San Marco Toast", titleFa: "سلامتی در میدان سن‌مارکو", badgeCategory: "heroic", badgeIcon: "🥂", badgeNameFa: "پایان مردمی و صمیمانه", climaxEn: "City elders and travelers clink glasses in the shadow of the basilica, celebrating pure mountain waters.", climaxFa: "بزرگان شهر و گردشگران در سایه کلیسای باستانی به افتخار آب زلال کوهستان جام‌ها را به هم زدند.", xpReward: 240 },
+  { pathCode: "ABAAB", titleEn: "The Piazza San Marco Toast", titleFa: "سلامتی در میدان سن‌مارکو", badgeCategory: "heroic", badgeIcon: "🥂", badgeNameFa: "پایان مردمی و صمیمانه", climaxEn: "City elders and travelers clink glasses in the shadow of the basilica, celebrating pure water from the rain-fed cisterns.", climaxFa: "بزرگان شهر و گردشگران در سایه کلیسای باستانی به افتخار آب زلال مخازن باران جام‌ها را به هم زدند.", xpReward: 240 },
   { pathCode: "ABABA", titleEn: "The Geneva Humanitarian Laureate", titleFa: "نشان افتخار بشردوستانه ژنو", badgeCategory: "legendary", badgeIcon: "🏅", badgeNameFa: "پایان بشردوستانه جهانی", climaxEn: "The United Nations recognizes the royalty-free sand filtration design for saving millions across drought zones.", climaxFa: "سازمان ملل از واگذاری رایگان طرح تصفیه شنی که جان میلیون‌ها انسان تشنه را نجات داد تجلیل کرد.", xpReward: 270 },
   { pathCode: "ABABB", titleEn: "Wells of the Serengeti", titleFa: "آب‌انبارهای سرنگتی", badgeCategory: "explorer", badgeIcon: "💧", badgeNameFa: "پایان خدمت به جهان", climaxEn: "One hundred modular sand cisterns supply clean drinking water to remote villages across East Africa.", climaxFa: "صد آب‌انبار شنی دست‌ساز در روستاهای دورافتاده شرق آفریقا آب آشامیدنی گوارا تأمین کردند.", xpReward: 250 },
   { pathCode: "ABBAA", titleEn: "The Regatta of Triumph", titleFa: "رژه باشکوه گوندولاها", badgeCategory: "legendary", badgeIcon: "🚣", badgeNameFa: "پایان کارناوال باشکوه", climaxEn: "A hundred decorated historical gondolas parade down the Grand Canal to celebrate the UNESCO status.", climaxFa: "صد قایق گوندولای سنتی تزیین‌شده در گراند کانال ثبت اثر جهانی یونسکو را جشن گرفتند.", xpReward: 260 },
@@ -950,7 +950,7 @@ const endings: EndingDraft[] = [
   { pathCode: "BABBA", titleEn: "The Grand Academic Tour", titleFa: "تور علمی دانشگاه‌های جهان", badgeCategory: "scholar", badgeIcon: "🎓", badgeNameFa: "پایان علمی و معتبر", climaxEn: "Elena lectures at Harvard, Cambridge, and the Sorbonne on the secret hydrogeology of the Renaissance.", climaxFa: "النا در هاروارد، کمبریج و سوربن درباره آب‌زمین‌شناسی پنهان عصر رنسانس سخنرانی کرد.", xpReward: 260 },
   { pathCode: "BABBB", titleEn: "The Waters Beneath Venice", titleFa: "کتاب آب‌های زیرین ونیز", badgeCategory: "scholar", badgeIcon: "📚", badgeNameFa: "پایان پرطرفدار و آموزنده", climaxEn: "Their popular science book spends twenty weeks atop national non-fiction bestseller lists.", climaxFa: "کتاب علمی آنها بیست هفته پیاپی در صدر فهرست پرفروش‌ترین کتاب‌های غیرداستانی کشور ماند.", xpReward: 250 },
   { pathCode: "BBAAA", titleEn: "Dancing on Dry Stones", titleFa: "شادی روی سنگ‌های خشک سن‌مارکو", badgeCategory: "legendary", badgeIcon: "💃", badgeNameFa: "پایان احساسی و تاریخی", climaxEn: "Venetians dance across the dry flagstones of Piazza San Marco during the highest tides in memory.", climaxFa: "مردم ونیز در بالاترین مدهای تاریخ روی سنگ‌فرش‌های کاملاً خشک میدان سن‌مارکو جشن گرفتند.", xpReward: 270 },
-  { pathCode: "BBAAB", titleEn: "Bells of the Campanile", titleFa: "ناقوس‌های پیروزی برج سن‌مارکو", badgeCategory: "heroic", badgeIcon: "🔔", badgeNameFa: "پایان باشکوه و طنین‌انداز", climaxEn: "The five colossal bells ring in thunderous joy, their vibrations dampening the surging waters below.", climaxFa: "پنج ناقوس غول‌پیکر با شادمانی نواخته شدند و طنین آنها امواج خروشان آب را مهار کرد.", xpReward: 260 },
+  { pathCode: "BBAAB", titleEn: "Bells of the Campanile", titleFa: "ناقوس‌های پیروزی برج سن‌مارکو", badgeCategory: "heroic", badgeIcon: "🔔", badgeNameFa: "پایان باشکوه و طنین‌انداز", climaxEn: "The five colossal bells ring in thunderous joy, as the reopened sluices control the surge below.", climaxFa: "پنج ناقوس غول‌پیکر با شادمانی نواخته شدند و دریچه‌های بازسازی‌شده امواج خروشان آب را مهار کردند.", xpReward: 260 },
   { pathCode: "BBABA", titleEn: "The Coastal Resilience Program", titleFa: "برنامه بین‌المللی تاب‌آوری سواحل", badgeCategory: "scholar", badgeIcon: "🌍", badgeNameFa: "پایان آموزشی بین‌المللی", climaxEn: "Engineers from thirty sinking coastal cities study Venice's historic dampeners to protect their own shores.", climaxFa: "مهندسان سی شهر ساحلی جهان سیستم‌های ونیز را مطالعه کردند تا سواحل خود را نجات دهند.", xpReward: 255 },
   { pathCode: "BBABB", titleEn: "Advisors to the Climate Council", titleFa: "مشاوران شورای اقلیمی جهان", badgeCategory: "legendary", badgeIcon: "🛡️", badgeNameFa: "پایان عالی‌رتبه دیپلماتیک", climaxEn: "Elena and Marco address world leaders at COP, proving ancient wisdom holds the answers to modern crises.", climaxFa: "النا و مارکو در نشست اقلیمی ثابت کردند حکمت باستان پاسخگوی بزرگترین بحران‌های امروز است.", xpReward: 270 },
   { pathCode: "BBBAA", titleEn: "The Institute Ribbon", titleFa: "روبان افتتاح آموزشکده جهانی", badgeCategory: "heroic", badgeIcon: "✂️", badgeNameFa: "پایان بنیان‌گذاری ماندگار", climaxEn: "Cutting the ribbon to Palazzo Morosini's new institute, Elena and Marco dedicate their lives to heritage.", climaxFa: "با قیچی کردن روبان آموزشکده عمارت موروسینی، النا و مارکو زندگی خود را وقف میراث زمین کردند.", xpReward: 260 },

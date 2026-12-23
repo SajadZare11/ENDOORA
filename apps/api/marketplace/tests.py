@@ -1083,12 +1083,13 @@ class MarketplaceDay42Tests(APITestCase):
         booking.refresh_from_db()
         self.assertTrue(booking.is_paid)
 
-        # Escrow is created in held status
+        # Escrow is created in held status (0% on first session between this teacher-learner pair)
         escrow = BookingEscrow.objects.get(booking=booking)
         self.assertEqual(escrow.status, EscrowStatus.HELD)
         self.assertEqual(escrow.total_amount_toman, 200000)
-        self.assertEqual(escrow.platform_commission_toman, 30000) # 15%
-        self.assertEqual(escrow.teacher_net_toman, 170000) # 85%
+        self.assertTrue(escrow.is_first_session_waiver)
+        self.assertEqual(escrow.platform_commission_toman, 0)  # 0% first-session waiver
+        self.assertEqual(escrow.teacher_net_toman, 200000)  # 100% first-session net
 
         # User billing invoices
         inv_res = self.client.get("/api/marketplace/billing/invoices/")
@@ -1172,9 +1173,27 @@ class MarketplaceDay42Tests(APITestCase):
         escrow.refresh_from_db()
         self.assertEqual(escrow.status, EscrowStatus.RELEASED_TO_TEACHER)
 
-        # Teacher wallet credited with 85,000 Toman
+        # Teacher wallet credited with 100,000 Toman (0% first-session waiver)
         self.teacher.wallet.refresh_from_db()
-        self.assertEqual(self.teacher.wallet.balance_toman, 85000)
+        self.assertEqual(self.teacher.wallet.balance_toman, 100000)
+
+        # Second session with same pair uses 5% default commission (95,000 net)
+        booking2 = create_session_booking(
+            learner=self.learner,
+            teacher=self.teacher,
+            target_skill="speaking",
+            rate_toman=Decimal("100000"),
+            scheduled_start=start + timedelta(hours=3),
+        )
+        booking2.is_paid = True
+        booking2.save()
+        escrow2 = create_booking_escrow(booking2)
+        self.assertFalse(escrow2.is_first_session_waiver)
+        self.assertEqual(escrow2.platform_commission_toman, 5000)
+        self.assertEqual(escrow2.teacher_net_toman, 95000)
+        complete_session_booking(user=self.teacher, booking_id=str(booking2.id), session_notes="جلسه دوم")
+        self.teacher.wallet.refresh_from_db()
+        self.assertEqual(self.teacher.wallet.balance_toman, 195000)
 
     def test_escrow_refund_on_cancellation(self):
         from marketplace.services import create_booking_escrow, cancel_session_booking

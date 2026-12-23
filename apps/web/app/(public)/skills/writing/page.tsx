@@ -1,5 +1,6 @@
 "use client";
 
+import { deferSetup } from "@/lib/defer-setup";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { PublicShell } from "@/components/marketing/PublicShell";
@@ -71,7 +72,7 @@ export default function WritingProgramHubPage() {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [importStatusFa, setImportStatusFa] = useState<string | null>(null);
 
-  useEffect(() => {
+  useEffect(() => deferSetup(() => {
     const loaded = loadWritingProgress();
     setStore(loaded);
     if (loaded.lastActiveLevel) {
@@ -89,7 +90,7 @@ export default function WritingProgramHubPage() {
     };
     window.addEventListener(WRITING_PROGRESS_EVENT, onUpdate);
     return () => window.removeEventListener(WRITING_PROGRESS_EVENT, onUpdate);
-  }, []);
+  }), []);
 
   const overall = useMemo(() => getOverallWritingStats(store), [store]);
   const activeLevelMeta = useMemo(

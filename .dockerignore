@@ -28,6 +28,7 @@ apps/web/public/audio/placement/*
 !apps/web/public/audio/practice/
 apps/web/public/audio/practice/*
 !apps/web/public/audio/practice/repair-v1.mp3
+!apps/web/public/audio/practice/ielts-v1-[0-3]-[0-2].mp3
 # Reference audio linked by pronunciation exercises.
 !apps/web/public/audio/reference/
 apps/web/public/audio/reference/*
@@ -47,8 +48,14 @@ apps/web/public/audio/reference/*
 # Listening tracks linked by the lesson catalogue.
 !apps/web/public/audio/skills/
 apps/web/public/audio/skills/*
+# Publish speaking exercises only when the build verifies the exact catalogue.
+!apps/web/public/audio/skills/speaking/
+apps/web/public/audio/skills/speaking/*
+!apps/web/public/audio/skills/speaking/manifest.json
+!apps/web/public/audio/skills/speaking/*.mp3
 !apps/web/public/audio/skills/listening/
 apps/web/public/audio/skills/listening/*
+!apps/web/public/audio/skills/listening/[abc][12]-[01][0-9].mp3
 !apps/web/public/audio/skills/listening/a1-daily-001.mp3
 !apps/web/public/audio/skills/listening/a1-daily-002.mp3
 !apps/web/public/audio/skills/listening/a1-travel-003.mp3
@@ -69,3 +76,4 @@ apps/web/public/audio/skills/listening/*
 !apps/web/public/audio/skills/listening/c2-society-002.mp3
 apps/web/public/book-data/
 apps/web/public/models/
+!apps/web/public/models/writing/

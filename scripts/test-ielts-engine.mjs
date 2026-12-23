@@ -1,3 +1,5 @@
+import assert from "node:assert/strict";
+import { statSync } from "node:fs";
 import { gradeExamModule, normalizeAnswer, isAnswerCorrect, calculateIeltsBandScore, mapBandToCEFR } from "../apps/web/lib/ielts-grading.ts";
 import { ALL_IELTS_EXAMS, getIeltsExamById } from "../apps/web/data/ielts/index.ts";
 
@@ -10,26 +12,72 @@ if (exams.length < 30) {
 }
 console.log(`✓ ${exams.length} Mock exams verified in catalog (Goal: 30-50 tests)`);
 
-// 2. Verify Every Reading & Listening Module has strictly 40 questions
+const tracks = new Set();
+const sequences = new Set();
+const ids = new Set();
 for (const exam of exams) {
+  assert.equal(getIeltsExamById(exam.id), exam);
+  assert(!ids.has(exam.id));
+  ids.add(exam.id);
+  const [listening, reading, writing, speaking] = exam.modules;
+  assert.deepEqual(exam.modules.map(m => m.skill), ["listening", "reading", "writing", "speaking"]);
+  assert.deepEqual(exam.modules.map(m => m.sections.length), [4, 3, 2, 3]);
+  assert.equal(exam.total_duration_minutes, exam.modules.reduce((total, m) => total + m.duration_minutes, 0));
   for (const mod of exam.modules) {
-    if (mod.skill === "listening" || mod.skill === "reading") {
-      const qCount = mod.sections.reduce((acc, s) => acc + s.questions.length, 0);
-      if (qCount !== 40) {
-        throw new Error(`Exam ${exam.id} skill ${mod.skill} has ${qCount} questions, expected 40`);
-      }
-      // verify sequential numbering 1..40
-      const qNums = mod.sections.flatMap(s => s.questions.map(q => q.question_number));
-      qNums.sort((a, b) => a - b);
-      for (let i = 0; i < 40; i++) {
-        if (qNums[i] !== i + 1) {
-          throw new Error(`Exam ${exam.id} skill ${mod.skill} missing question number ${i + 1}`);
-        }
-      }
+    assert.equal(mod.exam_id, exam.id);
+    for (const [i, section] of mod.sections.entries()) {
+      assert.equal(section.section_number, i + 1);
+      assert.equal(section.module_id, mod.id);
+      assert(section.passage_content.trim());
+      for (const q of section.questions) assert.equal(q.section_id, section.id, q.id);
     }
   }
+  for (const mod of [listening, reading]) {
+    const questions = mod.sections.flatMap(s => s.questions);
+    assert.deepEqual(questions.map(q => q.question_number), Array.from({length: 40}, (_, i) => i + 1));
+    const answers = {};
+    for (const section of mod.sections) {
+      for (const q of section.questions) {
+        const [key] = q.accepted_answers;
+        assert(key && q.prompt && q.explanation, q.id);
+        answers[q.question_number] = key;
+        if (q.question_type === "fill_in_the_blank") {
+          assert(q.prompt.includes("[blank_" + q.question_number + "]"), q.id);
+          const source = section.transcript || section.passage_content;
+          assert(q.accepted_answers.some(k => source.toLowerCase().includes(k.toLowerCase())), q.id);
+        } else if (["matching_headings", "multiple_choice"].includes(q.question_type)) {
+          const choices = q.options.map(o => typeof o === "string" ? o.split(")")[0] : o.id);
+          assert(choices.includes(key), q.id);
+          assert.equal(new Set(choices).size, choices.length);
+        }
+        assert(!q.prompt.includes("regarding Question"), q.id);
+      }
+    }
+    assert.equal(gradeExamModule(mod, answers, exam.category).summary.raw_score, 40);
+    assert.equal(gradeExamModule(mod, {}, exam.category).summary.raw_score, 0);
+  }
+  for (const part of listening.sections) {
+    assert.equal(part.questions.length, 10);
+    assert(part.transcript && !/@\d/.test(part.transcript));
+    assert(statSync(new URL("../apps/web/public" + part.audio_url, import.meta.url)).size > 100000);
+    tracks.add(part.audio_url);
+  }
+  sequences.add(listening.sections.map(s => s.audio_url).join(","));
+  const [one, two] = writing.sections.map(s => s.passage_content);
+  assert(!/<[^>]*>/.test(one + two));
+  assert(exam.category === "General" ? /letter/i.test(one) : /Country \||→/.test(one), exam.id);
+  assert(one.includes("150") && two.includes("250"), exam.id);
+  const [first, cue, last] = speaking.sections.map(s => s.passage_content);
+  assert(first.includes("?") && last.includes("?") && cue.startsWith("Describe"), exam.id);
+  assert.equal(cue.split("\n- ").length, 5);
+  assert(!/<[^>]*>/.test(first + cue + last));
 }
-console.log(`✓ Strictly 40 sequential questions verified for all Reading and Listening modules`);
+assert.equal(sequences.size, exams.length);
+for (const skill of ["reading", "writing", "speaking"]) {
+  const versions = exams.map(e => e.modules.find(m => m.skill === skill).sections.map(s => s.passage_content).join("|"));
+  assert.equal(new Set(versions).size, exams.length, skill + " duplicate complete sets");
+}
+console.log("✓ All four skills, question links, keys, empty submissions and " + tracks.size + " audio files verified");
 
 // 3. Verify Normalization & Answer Matching
 const norm1 = normalizeAnswer("  The Central Library.  ");
@@ -59,7 +107,7 @@ for (const tc of testCases) {
     throw new Error(`Band conversion failed for ${tc.skill} (${tc.category}) raw ${tc.raw}: got ${band}, expected ${tc.expected}`);
   }
 }
-console.log(`✓ Official IELTS raw-to-band conversion curves verified (Academic vs General distinction)`);
+console.log(`✓ Practice raw-to-band conversion curves verified (Academic vs General distinction)`);
 
 // 5. Test Full Module Auto-Grading
 const exam1 = exams[0];

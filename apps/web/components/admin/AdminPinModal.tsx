@@ -1,5 +1,6 @@
 "use client";
 
+import { deferSetup } from "@/lib/defer-setup";
 import React, { useState, useRef, useEffect } from "react";
 import { endooraWithCsrf } from "@/lib/endoora-api";
 import styles from "./admin-pin-modal.module.css";
@@ -24,15 +25,16 @@ export function AdminPinModal({
   const [isVerifying, setIsVerifying] = useState<boolean>(false);
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
-  useEffect(() => {
+  useEffect(() => deferSetup(() => {
     if (isOpen) {
       setDigits(["", "", "", "", "", ""]);
       setError(null);
-      setTimeout(() => {
+      const focusTimer = setTimeout(() => {
         inputRefs.current[0]?.focus();
       }, 100);
+      return () => clearTimeout(focusTimer);
     }
-  }, [isOpen]);
+  }), [isOpen]);
 
   if (!isOpen) return null;
 

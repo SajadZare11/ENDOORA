@@ -3,8 +3,6 @@ import path from "path";
 export * from "./platform-analytics-content.ts";
 import {
   type AnalyticsTimeframe,
-  type FunnelStageData,
-  type AcquisitionChannelMetric,
   type AbandonedCartItem,
   type CohortMonthData,
   type AtRiskLearner,

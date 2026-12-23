@@ -2046,7 +2046,7 @@ const ENDING_TEMPLATES: Record<
       titleFaTpl: (t) => `جادوگر بزرگ و باهوش «${t}»`,
       descEnTpl: (t) =>
         `By precisely adhering to every ancient runic instruction, you unlocked the supreme golden secret of ${t}, earning the Headmaster's greatest award and eternal renown across the academy!`,
-      descFaTpl: (t) =>
+      descFaTpl: () =>
         `هورااا! مثل یک جادوگر دانا همه معماها رو حل کردی و بزرگ‌ترین راز قصه رو پیدا کردی! همه دارن برات دست می‌زنن و مدیر مدرسه بهت مدال طلا داد! 👏✨`,
       xpBonus: 100,
     },
@@ -2056,9 +2056,9 @@ const ENDING_TEMPLATES: Record<
       badgeLabelFa: "مدال نقره‌ای: محافظ شجاع",
       titleEnTpl: (t) => `Heroic Protector of ${t}`,
       titleFaTpl: (t) => `قهرمان شجاع و نجات‌بخش «${t}»`,
-      descEnTpl: (t) =>
+      descEnTpl: () =>
         `Your fast thinking and brave decisive spell shielded your fellow students from danger, making you the celebrated hero of the academy courtyard!`,
-      descFaTpl: (t) =>
+      descFaTpl: () =>
         `خیلی شجاع بودی! سریع یه ورد قشنگ خوندی و دوست‌هات رو از خطر دور کردی. تو یک قهرمان واقعی هستی! 🦸‍♂️`,
       xpBonus: 75,
     },
@@ -2068,9 +2068,9 @@ const ENDING_TEMPLATES: Record<
       badgeLabelFa: "راز مخفی: اتاق زیرزمین",
       titleEnTpl: (t) => `The Whispering Vault of ${t}`,
       titleFaTpl: (t) => `پیدا کردن درِ پنهان «${t}»`,
-      descEnTpl: (t) =>
+      descEnTpl: () =>
         `Behind a dusty bookshelf, your keen observation spotted a hidden stone lever, uncovering an ancient chamber unvisited for three centuries!`,
-      descFaTpl: (t) =>
+      descFaTpl: () =>
         `واای چه چشم‌های تیزبینی داری! یه کلید کوچولو پیدا کردی و درِ یک اتاق مخفی رو باز کردی که سال‌ها کسی ندیده بودش! 🗝️`,
       xpBonus: 85,
     },
@@ -2080,9 +2080,9 @@ const ENDING_TEMPLATES: Record<
       badgeLabelFa: "پایان خنده‌دار: قلقلک و پرهای بنفش",
       titleEnTpl: (t) => `The Purple Feather Mishap in ${t}`,
       titleFaTpl: (t) => `خرابکاری بامزه و پرنده در «${t}»`,
-      descEnTpl: (t) =>
+      descEnTpl: () =>
         `You mixed up two harmless ingredients; a cloud of pink smoke burst out, giving everyone in the room giant floppy bunny ears and non-stop giggles!`,
-      descFaTpl: (t) =>
+      descFaTpl: () =>
         `وای چه خنده‌دار شد! اشتباهی دو تا رنگ رو قاطی کردی و یک عالم حباب صورتی ترکید و روی سر همه گوش خرگوشی دراومد! همه از خنده غش کردن! 🐰🎈`,
       xpBonus: 50,
     },
@@ -2092,9 +2092,9 @@ const ENDING_TEMPLATES: Record<
       badgeLabelFa: "حواست باشه: شیطونی و جارو زدن",
       titleEnTpl: (t) => `Detention Duty at ${t}`,
       titleFaTpl: (t) => `تمیزکاری و جارو کشیدن در «${t}»`,
-      descEnTpl: (t) =>
+      descEnTpl: () =>
         `Ignoring the bold warning placard caused the cauldron to overflow into the hall, earning you an evening of cleaning brass scales under the professor's strict eye.`,
-      descFaTpl: (t) =>
+      descFaTpl: () =>
         `ای وای! چون تابلوی خطر رو نخوندی، دیگ سر رفت و زمین خیس شد! حالا باید با جارو تمیزش کنی! اشکالی نداره، دفعه بعد حواست رو بیشتر جمع کن! 🧹`,
       xpBonus: 40,
     },
@@ -2104,9 +2104,9 @@ const ENDING_TEMPLATES: Record<
       badgeLabelFa: "پایان دوستی: یک دوست جدید",
       titleEnTpl: (t) => `The Goblin Treaty of ${t}`,
       titleFaTpl: (t) => `دست دوستی با موجودات «${t}»`,
-      descEnTpl: (t) =>
+      descEnTpl: () =>
         `Instead of drawing your wand, you read their ancient greeting aloud, turning potential rivalry into a fruitful friendship with the castle vault keepers.`,
-      descFaTpl: (t) =>
+      descFaTpl: () =>
         `به جای اینکه بترسی یا دعوا کنی، با لبخند سلام کردی و دست دوستی دادی! حالا یه دوست مهربون و بامزه داری! 💖`,
       xpBonus: 70,
     },
@@ -2116,9 +2116,9 @@ const ENDING_TEMPLATES: Record<
       badgeLabelFa: "گردشگر کوچولو: راه‌های تازه",
       titleEnTpl: (t) => `Cartographer of ${t}`,
       titleFaTpl: (t) => `کشف پله‌های جادویی در «${t}»`,
-      descEnTpl: (t) =>
+      descEnTpl: () =>
         `Following the cryptic compass notes, you mapped five forgotten staircases and added brand new secret corridors to the official student map.`,
-      descFaTpl: (t) =>
+      descFaTpl: () =>
         `پای پیاده راه افتادی و پنج تا راه‌پله چوبی قشنگ پیدا کردی و روی نقشه کشیدیشون! آفرین به پاهای زرنگت! 🗺️`,
       xpBonus: 65,
     },
@@ -2128,9 +2128,9 @@ const ENDING_TEMPLATES: Record<
       badgeLabelFa: "دویدن سرعتی: مثل باد بدو!",
       titleEnTpl: (t) => `The Midnight Rooftop Escape from ${t}`,
       titleFaTpl: (t) => `پریدن از پنجره قلعه در «${t}»`,
-      descEnTpl: (t) =>
+      descEnTpl: () =>
         `With footsteps echoing near, you deduced the lock's weak point from the manual and vanished into the foggy night without leaving a trace.`,
-      descFaTpl: (t) =>
+      descFaTpl: () =>
         `هورا! خیلی زبل بودی! تا صدایی شنیدی، سریع مثل باد از پنجره پریدی روی چمن‌های نرم و در رفتی! 💨`,
       xpBonus: 60,
     },
@@ -2140,9 +2140,9 @@ const ENDING_TEMPLATES: Record<
       badgeLabelFa: "کتاب‌خوان باهوش: جایزه قلم طلایی",
       titleEnTpl: (t) => `Master Scribe of ${t}`,
       titleFaTpl: (t) => `خواندن کتاب سخت و قدیمی «${t}»`,
-      descEnTpl: (t) =>
+      descEnTpl: () =>
         `Your thorough translation of the aged manuscript clarified a hundred-year-old spelling debate, earning you a golden quill from the librarian.`,
-      descFaTpl: (t) =>
+      descFaTpl: () =>
         `ماشالله به هوشت! با دقت نشستی و معمای سخت کتاب رو خوندی و حل کردی، خانم کتابدار هم یه قلم طلایی بهت جایزه داد! 🪶⭐`,
       xpBonus: 75,
     },
@@ -2152,9 +2152,9 @@ const ENDING_TEMPLATES: Record<
       badgeLabelFa: "ساعت شنی جادویی: برگشتن زمان!",
       titleEnTpl: (t) => `The Hourglass Loop of ${t}`,
       titleFaTpl: (t) => `ساعت شنی معکوس در «${t}»`,
-      descEnTpl: (t) =>
+      descEnTpl: () =>
         `A curious phrase turned back the room's clock by exactly five minutes; you found yourself reading the very first line of the book all over again!`,
-      descFaTpl: (t) =>
+      descFaTpl: () =>
         `وای باورنکردنیه! یک کلمه جادویی گفتی و ساعت ۵ دقیقه رفت عقب! دیدی دوباره نشستی سر جای اولت و داری همون خط اول قصه رو می‌خونی! ⏳🪄`,
       xpBonus: 80,
     },
@@ -2166,9 +2166,9 @@ const ENDING_TEMPLATES: Record<
       badgeLabelFa: "مدال طلایی: نجات کل آزمایشگاه",
       titleEnTpl: (t) => `Master Cypher Override: ${t}`,
       titleFaTpl: (t) => `فرمانده باهوش و قهرمان «${t}»`,
-      descEnTpl: (t) =>
+      descEnTpl: () =>
         `You decrypted the master root password, neutralized the facility core meltdown, and spearheaded the greatest underground breakout in black-ops history!`,
-      descFaTpl: (t) =>
+      descFaTpl: () =>
         `آفرین به تو نابغه! با کد رمزی که زدی، همه آژیرها رو خاموش کردی و همه دانشمندان رو نجات دادی! همه بهت افتخار می‌کنن! 🏆🚀`,
       xpBonus: 100,
     },
@@ -2178,9 +2178,9 @@ const ENDING_TEMPLATES: Record<
       badgeLabelFa: "مدال نقره‌ای: قهرمان مهربون",
       titleEnTpl: (t) => `Guardian of Sector ${t}`,
       titleFaTpl: (t) => `محافظ قوی و شجاع «${t}»`,
-      descEnTpl: (t) =>
+      descEnTpl: () =>
         `Holding the manual blast door open under heavy siren alerts, you secured the safe extraction of all quarantined research personnel!`,
-      descFaTpl: (t) =>
+      descFaTpl: () =>
         `درِ سنگین رو با دست‌هات نگه داشتی تا همه دوست‌هات بتونن راحت فرار کنن! همه نجات پیدا کردن و کلی ازت تشکر کردن! 💖`,
       xpBonus: 80,
     },
@@ -2190,9 +2190,9 @@ const ENDING_TEMPLATES: Record<
       badgeLabelFa: "راز مخفی: کشف کامپیوتر پنهان",
       titleEnTpl: (t) => `The Redacted Partition of ${t}`,
       titleFaTpl: (t) => `پیدا کردن فایل مخفی «${t}»`,
-      descEnTpl: (t) =>
+      descEnTpl: () =>
         `By identifying an anomaly in the cooling telemetry, you uncovered a hidden server containing the organization's classified black-budget archives!`,
-      descFaTpl: (t) =>
+      descFaTpl: () =>
         `پشت یه تابلوی دیواری، یه کامپیوتر مخفی با چراغ‌های چشمک‌زن پیدا کردی و رازش رو فهمیدی! 💻✨`,
       xpBonus: 85,
     },
@@ -2202,9 +2202,9 @@ const ENDING_TEMPLATES: Record<
       badgeLabelFa: "پایان خنده‌دار: رقص جاروبرقی‌ها",
       titleEnTpl: (t) => `The Cleaning Drone Mutiny in ${t}`,
       titleFaTpl: (t) => `شورش بانمک ربات‌های کوچولو در «${t}»`,
-      descEnTpl: (t) =>
+      descEnTpl: () =>
         `A typo in the security terminal reprogrammed every robotic vacuum to patrol in disco circles, trapping the guard dogs in soapy bubbles!`,
-      descFaTpl: (t) =>
+      descFaTpl: () =>
         `دکمه رو اشتباه زدی و همه ربات‌های تمیزکاری شروع کردن به چرخیدن و رقصیدن و زمین پر از کف صابون لیز شد! 🧼💃`,
       xpBonus: 50,
     },
@@ -2214,9 +2214,9 @@ const ENDING_TEMPLATES: Record<
       badgeLabelFa: "حواست باشه: پشت در بسته موندن",
       titleEnTpl: (t) => `Quarantine Containment at ${t}`,
       titleFaTpl: (t) => `گیر افتادن در اتاق شست‌وشو در «${t}»`,
-      descEnTpl: (t) =>
+      descEnTpl: () =>
         `Overlooking the yellow biohazard protocol triggered an automatic lockdown, sealing you in the decontamination airlock until morning shifts arrive.`,
-      descFaTpl: (t) =>
+      descFaTpl: () =>
         `زنگ هشدار صدا داد و درها بسته شدن! باید یکم منتظر بمونی تا در باز بشه. دفعه بعد متن رو با دقت‌تر بخون! 🚨`,
       xpBonus: 40,
     },
@@ -2226,9 +2226,9 @@ const ENDING_TEMPLATES: Record<
       badgeLabelFa: "پایان دوستی: رفاقت با ربات مهربون",
       titleEnTpl: (t) => `The AI Sentience Truce in ${t}`,
       titleFaTpl: (t) => `دوست شدن با کامپیوتر باهوش در «${t}»`,
-      descEnTpl: (t) =>
+      descEnTpl: () =>
         `Analyzing the synthetic voice's logic logs, you persuaded the central AI that cooperation offered a statistically superior outcome to mutual destruction.`,
-      descFaTpl: (t) =>
+      descFaTpl: () =>
         `با صدای آروم و مهربون با ربات حرف زدی و اونم خوشحال شد و باهات دوست شد و راه خروج رو بهت نشون داد! 🤖❤️`,
       xpBonus: 75,
     },
@@ -2238,9 +2238,9 @@ const ENDING_TEMPLATES: Record<
       badgeLabelFa: "گردشگر کوچولو: تونل مخفی زیرزمینی",
       titleEnTpl: (t) => `The Geothermal Tunnel Explorer of ${t}`,
       titleFaTpl: (t) => `کشف راه مخفی زیر «${t}»`,
-      descEnTpl: (t) =>
+      descEnTpl: () =>
         `You traced an unmapped utility conduit down into volcanic basalt caverns, finding an unmonitored subterranean passage straight to the outside river.`,
-      descFaTpl: (t) =>
+      descFaTpl: () =>
         `دنبال سیم‌های رنگی رفتی و یک راه قشنگ مخفی پیدا کردی که مستقیم می‌رسید به باغچه بیرون! 🌿`,
       xpBonus: 70,
     },
@@ -2250,9 +2250,9 @@ const ENDING_TEMPLATES: Record<
       badgeLabelFa: "دویدن سرعتی: فرار از کانال هوا",
       titleEnTpl: (t) => `Ventilation Shaft Escape from ${t}`,
       titleFaTpl: (t) => `فرار زرنگانه از لوله هوای «${t}»`,
-      descEnTpl: (t) =>
+      descEnTpl: () =>
         `Deducing the drone patrol's blind spot from the shift schedule, you slipped through the main turbine exhaust just seconds before full lockdown.`,
-      descFaTpl: (t) =>
+      descFaTpl: () =>
         `چهار دست و پا از توی لوله هوا رفتی و قبل از اینکه کسی بفهمه، جیم شدی و رسیدی به محوطه بیرون! 🏃‍♂️`,
       xpBonus: 65,
     },
@@ -2262,9 +2262,9 @@ const ENDING_TEMPLATES: Record<
       badgeLabelFa: "کتاب‌خوان باهوش: کارآگاه حقیقت",
       titleEnTpl: (t) => `Whistleblower Archive of ${t}`,
       titleFaTpl: (t) => `فهمیدن راز برگه آزمایش در «${t}»`,
-      descEnTpl: (t) =>
+      descEnTpl: () =>
         `Carefully cataloging experimental transcripts, you compiled an airtight dossier that would permanently expose the unlawful experiments to international courts.`,
-      descFaTpl: (t) =>
+      descFaTpl: () =>
         `همه دفترچه‌ها رو با دقت خوندی و حقیقت رو به همه گفتی تا دیگه کسی کار اشتباهی نکنه! 🔍`,
       xpBonus: 80,
     },
@@ -2274,9 +2274,9 @@ const ENDING_TEMPLATES: Record<
       badgeLabelFa: "ماشین زمان: دیدن خودت از آینده!",
       titleEnTpl: (t) => `Quantum Flux Disruption at ${t}`,
       titleFaTpl: (t) => `دو تا از تو در «${t}»!`,
-      descEnTpl: (t) =>
+      descEnTpl: () =>
         `A resonance spike across the collider collapsed localized probability states; you walked out the front gate while watching your own double enter the terminal.`,
-      descFaTpl: (t) =>
+      descFaTpl: () =>
         `یک دفعه انگار جادو شد! وقتی داشتی از در خارج می‌شدی، خودت رو دیدی که داری از اون طرف میای تو و به خودت دست تکون دادی! 😲👋`,
       xpBonus: 85,
     },
@@ -2288,9 +2288,9 @@ const ENDING_TEMPLATES: Record<
       badgeLabelFa: "مدال طلایی: ستاره درخشان کهکشان",
       titleEnTpl: (t) => `Architect of Galactic Accord: ${t}`,
       titleFaTpl: (t) => `کاپیتان مهربون و صلح‌طلب «${t}»`,
-      descEnTpl: (t) =>
+      descEnTpl: () =>
         `Your sublime grasp of interspecies rhetoric and diplomatic subtext brokered the historic treaty of the century, averting an interstellar war of annihilation!`,
-      descFaTpl: (t) =>
+      descFaTpl: () =>
         `هورااا! با حرف‌های قشنگ و مهربونت بین همه فضایی‌ها صلح برقرار کردی و بهترین کاپیتان ستاره‌ها شدی! 🌟🛸`,
       xpBonus: 100,
     },
@@ -2300,9 +2300,9 @@ const ENDING_TEMPLATES: Record<
       badgeLabelFa: "مدال نقره‌ای: سپر نجات ستاره‌ها",
       titleEnTpl: (t) => `The Fleet Commander's Shield at ${t}`,
       titleFaTpl: (t) => `سپر محافظ ناوگان در «${t}»`,
-      descEnTpl: (t) =>
+      descEnTpl: () =>
         `Deciphering the adversary’s covert telemetry cadence, you repositioned the defensive cruiser grid to intercept a plasma salvo without firing a single weapon!`,
-      descFaTpl: (t) =>
+      descFaTpl: () =>
         `سریع سپرهای سفینه رو روشن کردی و نذاشتی هیچ شهاب‌سنگی به سفینه‌ها بخوره! دمت گرم! 🛡️`,
       xpBonus: 80,
     },
@@ -2312,9 +2312,9 @@ const ENDING_TEMPLATES: Record<
       badgeLabelFa: "راز مخفی: پیام فضایی باستان",
       titleEnTpl: (t) => `The Progenitor Beacon Relic in ${t}`,
       titleFaTpl: (t) => `شنیدن پیام مخفی ستاره‌ها در «${t}»`,
-      descEnTpl: (t) =>
+      descEnTpl: () =>
         `Beneath dense diplomatic jargon, you discerned an underlying harmonic prime sequence, revealing the star-coordinates of the legendary primordial mothership.`,
-      descFaTpl: (t) =>
+      descFaTpl: () =>
         `یک پیام بیسیم خیلی قدیمی و رازآلود رو رمزگشایی کردی که آدرس یه سیاره قشنگ رو نشون میداد! 🪐`,
       xpBonus: 90,
     },
@@ -2324,9 +2324,9 @@ const ENDING_TEMPLATES: Record<
       badgeLabelFa: "پایان خنده‌دار: مچ‌اندازی با فضایی‌ها",
       titleEnTpl: (t) => `The Alien Banquet Etiquette Fiasco in ${t}`,
       titleFaTpl: (t) => `شوخی بامزه با موجود فضایی در «${t}»`,
-      descEnTpl: (t) =>
+      descEnTpl: () =>
         `A mistranslation of a formal greeting led you to politely challenge the supreme alien ambassador to a thumb-wrestling duel, which he enthusiastically accepted!`,
-      descFaTpl: (t) =>
+      descFaTpl: () =>
         `سفیر فضایی‌ها به جای سخنرانی رسمی، باهات مچ‌اندازی بازی کرد و همه باهم غش‌غش خندیدن! 👽🤝`,
       xpBonus: 50,
     },
@@ -2336,9 +2336,9 @@ const ENDING_TEMPLATES: Record<
       badgeLabelFa: "حواست باشه: کوچه بن‌بست فضایی",
       titleEnTpl: (t) => `The Demilitarized Zone Sanction: ${t}`,
       titleFaTpl: (t) => `رفتن به مسیر اشتباهی در «${t}»`,
-      descEnTpl: (t) =>
+      descEnTpl: () =>
         `Failing to heed the nuanced subtext of Article 9 led your shuttle to breach the sensor corridor, triggering an uncomfortable summons before the high tribunal.`,
-      descFaTpl: (t) =>
+      descFaTpl: () =>
         `سفینه‌ات رفت توی یک خط پر از سنگ‌های سرگردان! شانس آوردی طوریت نشد! دفعه بعد نقشه رو بهتر نگاه کن! 🛸⚠️`,
       xpBonus: 40,
     },
@@ -2348,9 +2348,9 @@ const ENDING_TEMPLATES: Record<
       badgeLabelFa: "پایان دوستی: مهمانی چای در فضا",
       titleEnTpl: (t) => `The Neutral Corridor Compromise in ${t}`,
       titleFaTpl: (t) => `صلح و صفا در سفینه «${t}»`,
-      descEnTpl: (t) =>
+      descEnTpl: () =>
         `By formulating a shared telemetry verification registry, you turned bitter planetary rivals into mutual custodians of the trade route.`,
-      descFaTpl: (t) =>
+      descFaTpl: () =>
         `همه باهم نشستن و کلوچه و آبمیوه خوردن و دوست شدن! هیچ‌کس دیگه دعوا نکرد! 🍪🥤`,
       xpBonus: 75,
     },
@@ -2360,9 +2360,9 @@ const ENDING_TEMPLATES: Record<
       badgeLabelFa: "گردشگر کوچولو: کاوشگر سیاره‌ها",
       titleEnTpl: (t) => `Pioneer of Uncharted Wormholes in ${t}`,
       titleFaTpl: (t) => `پیدا کردن راه ستاره‌ها در «${t}»`,
-      descEnTpl: (t) =>
+      descEnTpl: () =>
         `You synthesized historical pulsar timings to calibrate a jump vector through an unstable rift, charting a pristine virgin galaxy for the Federation.`,
-      descFaTpl: (t) =>
+      descFaTpl: () =>
         `یک راه میانبر فضایی پیدا کردی که خیلی سریع سفینه‌ها رو می‌رسونه به ایستگاه بعدی! 🌌`,
       xpBonus: 75,
     },
@@ -2372,9 +2372,9 @@ const ENDING_TEMPLATES: Record<
       badgeLabelFa: "دویدن سرعتی: پرواز با کپسول نجات",
       titleEnTpl: (t) => `Asteroid Belt Drift Escape in ${t}`,
       titleFaTpl: (t) => `فرار فضایی سریع با کپسول «${t}»`,
-      descEnTpl: (t) =>
+      descEnTpl: () =>
         `Cutting primary drives to zero and riding orbital gravitational currents, your ship slipped past the blockade unnoticed into open warp space.`,
-      descFaTpl: (t) =>
+      descFaTpl: () =>
         `پریدی توی کپسول نجات کوچولو و شلیک شدی به سمت ایستگاه امن! ووششش! 🚀💨`,
       xpBonus: 65,
     },
@@ -2384,9 +2384,9 @@ const ENDING_TEMPLATES: Record<
       badgeLabelFa: "کتاب‌خوان باهوش: دانشمند ستاره‌ها",
       titleEnTpl: (t) => `Exolinguistic Master of ${t}`,
       titleFaTpl: (t) => `یادداشت کلمات مهم در «${t}»`,
-      descEnTpl: (t) =>
+      descEnTpl: () =>
         `Your definitive treatise on non-linear temporal syntax united three disparate philosophical traditions, becoming mandatory reading at Starfleet Academy.`,
-      descFaTpl: (t) =>
+      descFaTpl: () =>
         `همه قانون‌های کهکشان رو خوندی و یک کتابچه راهنمای قشنگ نوشتی تا بقیه هم یاد بگیرن! 📖`,
       xpBonus: 85,
     },
@@ -2396,9 +2396,9 @@ const ENDING_TEMPLATES: Record<
       badgeLabelFa: "حلقه زمانی: پیام از آینده دور",
       titleEnTpl: (t) => `The Trans-Dimensional Nexus in ${t}`,
       titleFaTpl: (t) => `شکست پیوستار فضا-زمان در «${t}»`,
-      descEnTpl: (t) =>
+      descEnTpl: () =>
         `The quantum beacon collapsed causal boundaries; as your ship anchored, you received a message signed by your future self warning you to smile.`,
-      descFaTpl: (t) =>
+      descFaTpl: () =>
         `یک نامه از آینده به دستت رسید که روش نوشته بود: «لبخند بزن، تو برنده شدی!» و امضای خودت روش بود! ✨💌`,
       xpBonus: 90,
     },
@@ -2415,7 +2415,7 @@ function generateA1StoryPassage(
   stageTitleFa: string,
   storyIndex: number,
   storyNameEn: string,
-  storyNameFa: string
+  _storyNameFa: string
 ): { passage: string; speedGate: OdysseySpeedGate; choices: OdysseyChoice[] } {
   switch (stageLevelNumber) {
     case 1: {
@@ -2903,7 +2903,7 @@ function generateA2StoryPassage(
   stageTitleFa: string,
   storyIndex: number,
   storyNameEn: string,
-  storyNameFa: string
+  _storyNameFa: string
 ): { passage: string; speedGate: OdysseySpeedGate; choices: OdysseyChoice[] } {
   switch (stageLevelNumber) {
     case 1: {
@@ -3468,7 +3468,7 @@ function generateB1StoryPassage(
   stageTitleFa: string,
   storyIndex: number,
   storyNameEn: string,
-  storyNameFa: string
+  _storyNameFa: string
 ): { passage: string; speedGate: OdysseySpeedGate; choices: OdysseyChoice[] } {
   switch (stageLevelNumber) {
     case 1: {
@@ -4012,7 +4012,7 @@ function generateB2StoryPassage(
   stageTitleFa: string,
   storyIndex: number,
   storyNameEn: string,
-  storyNameFa: string
+  _storyNameFa: string
 ): { passage: string; speedGate: OdysseySpeedGate; choices: OdysseyChoice[] } {
   const b2Topics = [
     {
@@ -4201,7 +4201,7 @@ function generateC1StoryPassage(
   stageTitleFa: string,
   storyIndex: number,
   storyNameEn: string,
-  storyNameFa: string
+  _storyNameFa: string
 ): { passage: string; speedGate: OdysseySpeedGate; choices: OdysseyChoice[] } {
   const c1Topics = [
     // Stage 1: The Orion Concordat Council (شورای معاهده صلح صورت فلکی جبار)
@@ -4400,7 +4400,7 @@ function generateC2StoryPassage(
   stageTitleFa: string,
   storyIndex: number,
   storyNameEn: string,
-  storyNameFa: string
+  _storyNameFa: string
 ): { passage: string; speedGate: OdysseySpeedGate; choices: OdysseyChoice[] } {
   const c2Topics = [
     // Stage 1: The Paradox of the Temporal Gate (پارادوکس فلسفی دروازه زمانی تاکیونی)

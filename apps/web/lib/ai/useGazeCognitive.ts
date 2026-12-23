@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { GazeCognitiveEngine } from "./gaze-cognitive-engine.ts";
 import { ensureTwinLearnerScope } from './learner-twin-store.ts';
 import type { GazeCognitiveTelemetry } from "./gaze-cognitive-types.ts";

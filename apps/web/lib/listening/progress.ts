@@ -18,7 +18,7 @@ export const LISTENING_PROGRESS_EVENT = "endoora:listening:progress-change";
 
 export function createDefaultListeningProgress(): ListeningProgressRecord {
   const levels: CEFRLevel[] = ["A1", "A2", "B1", "B2", "C1", "C2"];
-  const byLevel: ListeningProgressRecord["byLevel"] = {} as any;
+  const byLevel: ListeningProgressRecord["byLevel"] = {} as ListeningProgressRecord["byLevel"];
 
   levels.forEach((lvl) => {
     const available = ALL_LISTENING_LESSONS.filter((l) => l.level === lvl).length;
@@ -29,7 +29,7 @@ export function createDefaultListeningProgress(): ListeningProgressRecord {
     };
   });
 
-  const skillMastery: ListeningProgressRecord["skillMastery"] = {} as any;
+  const skillMastery: ListeningProgressRecord["skillMastery"] = {} as ListeningProgressRecord["skillMastery"];
   const allSkills: ListeningSkillTag[] = [
     "gist",
     "specific_information",
@@ -114,7 +114,7 @@ export function recordLessonAttempt(
   scorePercent: number,
   listeningTimeDeltaSeconds: number,
   completedStages: number[],
-  exerciseAnswers: Record<string, any>,
+  exerciseAnswers: NonNullable<ListeningLessonAttempt["exerciseAnswers"]>,
   difficultQuestions: string[]
 ): ListeningProgressRecord {
   const current = loadListeningProgress();
@@ -211,7 +211,7 @@ export function determineNextRecommendedLesson(progress: ListeningProgressRecord
   );
 
   if (weakSkillEntry) {
-    const [weakTag] = weakSkillEntry as [ListeningSkillTag, any];
+    const [weakTag] = weakSkillEntry as [ListeningSkillTag, unknown];
     const matchingUnfinished = ALL_LISTENING_LESSONS.find(
       (l) => l.skillTags.includes(weakTag) && !progress.lessonAttempts[l.id]?.isCompleted
     );
@@ -243,7 +243,7 @@ export function getPersonalizedRecommendations(
     .sort((a, b) => a[1].accuracyPercent - b[1].accuracyPercent);
 
   if (weakSkills.length > 0) {
-    const [weakTag] = weakSkills[0] as [ListeningSkillTag, any];
+    const [weakTag] = weakSkills[0] as [ListeningSkillTag, unknown];
     const targetLesson = ALL_LISTENING_LESSONS.find(
       (l) => l.skillTags.includes(weakTag) && !progress.lessonAttempts[l.id]?.isCompleted
     );

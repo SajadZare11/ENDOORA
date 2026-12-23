@@ -26,7 +26,7 @@ export const LeitnerActiveRecallArena: React.FC<LeitnerActiveRecallArenaProps> =
   onComplete,
   onExit,
 }) => {
-  const [cards, setCards] = useState<Array<{ card: CEFRCardState; word: CEFRWord }>>(dueItems);
+  const [cards] = useState<Array<{ card: CEFRCardState; word: CEFRWord }>>(dueItems);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
   const [promotedCount, setPromotedCount] = useState(0);
@@ -34,11 +34,10 @@ export const LeitnerActiveRecallArena: React.FC<LeitnerActiveRecallArenaProps> =
   const [isFinished, setIsFinished] = useState(false);
   const [accent, setAccent] = useState<"en-US" | "en-GB">("en-US");
   const [lastLatencyMs, setLastLatencyMs] = useState<number | null>(null);
-  const cardMountTimeRef = React.useRef<number>(Date.now());
+  const cardMountTimeRef = React.useRef<number>(0);
 
   useEffect(() => {
     cardMountTimeRef.current = performance.now();
-    setLastLatencyMs(null);
   }, [currentIndex]);
 
   const currentItem = cards[currentIndex];
@@ -69,6 +68,17 @@ export const LeitnerActiveRecallArena: React.FC<LeitnerActiveRecallArenaProps> =
     }
   }, [currentItem, handlePronounce]);
 
+  const advanceCard = useCallback(() => {
+    setLastLatencyMs(null);
+    setIsFlipped(false);
+    stopEnglishSpeech();
+    if (currentIndex + 1 < cards.length) {
+      setCurrentIndex((i) => i + 1);
+    } else {
+      setIsFinished(true);
+    }
+  }, [currentIndex, cards.length]);
+
   const handleSuccess = useCallback(() => {
     if (!currentItem) return;
     const latency = lastLatencyMs ?? Math.max(200, Math.round(performance.now() - cardMountTimeRef.current));
@@ -76,7 +86,7 @@ export const LeitnerActiveRecallArena: React.FC<LeitnerActiveRecallArenaProps> =
     recordLeitnerActiveRecallResult(currentItem.word.id, level, latency, true);
     setPromotedCount((c) => c + 1);
     advanceCard();
-  }, [currentItem, level, lastLatencyMs]);
+  }, [currentItem, level, lastLatencyMs, advanceCard]);
 
   const handleFailure = useCallback(() => {
     if (!currentItem) return;
@@ -85,17 +95,9 @@ export const LeitnerActiveRecallArena: React.FC<LeitnerActiveRecallArenaProps> =
     recordLeitnerActiveRecallResult(currentItem.word.id, level, latency, false);
     setDemotedCount((c) => c + 1);
     advanceCard();
-  }, [currentItem, level, lastLatencyMs]);
+  }, [currentItem, level, lastLatencyMs, advanceCard]);
 
-  const advanceCard = () => {
-    setIsFlipped(false);
-    stopEnglishSpeech();
-    if (currentIndex + 1 < cards.length) {
-      setCurrentIndex((i) => i + 1);
-    } else {
-      setIsFinished(true);
-    }
-  };
+
 
   // Keyboard controls: Space to flip, 1 or Left arrow for demote, 2 or Right arrow for promote
   useEffect(() => {

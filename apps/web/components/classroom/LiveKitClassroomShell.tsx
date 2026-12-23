@@ -25,6 +25,7 @@ import { SessionRecapModal, type AttendanceRow, type AiRecapData } from './Sessi
 interface LiveKitClassroomShellProps {
   sessionId: string;
   initialRole?: 'teacher' | 'student';
+  supervisorMode?: 'silent' | 'takeover' | null;
   classTitle?: string;
   teacherName?: string;
 }
@@ -36,6 +37,8 @@ interface RoomCredentials {
   identity: string;
   display_name?: string;
   is_teacher: boolean;
+  mode?: 'silent' | 'takeover';
+  hidden?: boolean;
 }
 
 type ClassroomSignalPayload =
@@ -66,6 +69,7 @@ export function LiveKitClassroomShell(props: LiveKitClassroomShellProps) {
 function RoomConnection({
   sessionId,
   classTitle,
+  supervisorMode = null,
   retry,
 }: LiveKitClassroomShellProps & { retry: () => void }) {
   const router = useRouter();
@@ -73,34 +77,69 @@ function RoomConnection({
   const [connecting, setConnecting] = useState<boolean>(true);
   const [errorMessage, setErrorMessage] = useState<string>('');
   const [disconnectedNotice, setDisconnectedNotice] = useState<string>('');
+  const [activeSupervisorMode, setActiveSupervisorMode] = useState<'silent' | 'takeover' | null>(supervisorMode);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    const { signal } = controller;
-    async function connect() {
+  const connectWithMode = useCallback(
+    async (modeOverride: 'silent' | 'takeover' | null, pin?: string, signal?: AbortSignal) => {
+      setConnecting(true);
+      setErrorMessage('');
       try {
-        const room = await endooraApi<RoomCredentials>('/live-classes/token/', {
-          method: 'POST',
-          json: { session_id: sessionId },
-          signal,
-        });
-        if (!signal.aborted) setCredentials(room);
+        if (modeOverride) {
+          const res = await endooraApi<{ success: boolean; data: RoomCredentials }>(
+            `/admin/live-dispatcher/rooms/${encodeURIComponent(sessionId)}/supervisor-token/`,
+            {
+              method: 'POST',
+              json: {
+                mode: modeOverride,
+                ...(pin ? { pin } : {}),
+                reason: modeOverride === 'takeover' ? 'In-room supervisor escalation' : 'Silent supervisor observation',
+              },
+              signal,
+            }
+          );
+          if (!signal?.aborted) {
+            setCredentials(res.data);
+            setActiveSupervisorMode(modeOverride);
+          }
+        } else {
+          const room = await endooraApi<RoomCredentials>('/live-classes/token/', {
+            method: 'POST',
+            json: { session_id: sessionId },
+            signal,
+          });
+          if (!signal?.aborted) setCredentials(room);
+        }
       } catch (error) {
-        if (signal.aborted) return;
+        if (signal?.aborted) return;
         if (error instanceof EndooraApiError && [401, 403, 404].includes(error.status)) {
-          setErrorMessage('برای ورود، با حساب عضو همین کلاس وارد شوید.');
+          setErrorMessage(
+            modeOverride
+              ? 'دسترسی ناظر ارشد یا پین امنیتی معتبر برای ورود نظارتی الزامی است.'
+              : 'برای ورود، با حساب عضو همین کلاس وارد شوید.'
+          );
         } else if (error instanceof EndooraApiError && error.status === 503) {
           setErrorMessage('سرویس کلاس زنده در سرور پیکربندی نشده است.');
         } else {
           setErrorMessage('ارتباط با سرویس کلاس برقرار نشد. لطفاً دوباره تلاش کنید.');
         }
       } finally {
-        if (!signal.aborted) setConnecting(false);
+        if (!signal?.aborted) setConnecting(false);
       }
-    }
-    void connect();
+    },
+    [sessionId]
+  );
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void connectWithMode(supervisorMode, undefined, controller.signal);
     return () => controller.abort();
-  }, [sessionId]);
+  }, [connectWithMode, supervisorMode]);
+
+  const handleEscalateToTakeover = async () => {
+    const pin = window.prompt('برای تبدیل حالت ناظر نامرئی به مداخله مستقیم (صدا و تصویر)، پین امنیتی مدیر ارشد را وارد کنید:');
+    if (!pin) return;
+    await connectWithMode('takeover', pin);
+  };
 
   if (connecting) {
     return (
@@ -203,6 +242,69 @@ function RoomConnection({
       }}
     >
       <RoomAudioRenderer />
+      {activeSupervisorMode && (
+        <div
+          dir="rtl"
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            zIndex: 9999,
+            background: activeSupervisorMode === 'silent' ? '#1e1b4b' : '#7f1d1d',
+            color: '#f8fafc',
+            borderBottom: activeSupervisorMode === 'silent' ? '2px solid #6366f1' : '2px solid #ef4444',
+            padding: '8px 16px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '12px',
+            fontSize: '0.84rem',
+            fontWeight: 700,
+          }}
+        >
+          <span>
+            {activeSupervisorMode === 'silent'
+              ? '👁️ حالت ناظر نامرئی (Silent Observer — فقط شنود، مخفی از مدرس و زبان‌آموزان، بدون ثبت در حضوروغیاب)'
+              : '🎙️ حالت مداخله مستقیم ناظر ارشد (Active Takeover — قابل مشاهده با دسترسی صدا و تصویر)'}
+          </span>
+          <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+            {activeSupervisorMode === 'silent' && (
+              <button
+                type="button"
+                onClick={handleEscalateToTakeover}
+                style={{
+                  background: '#ef4444',
+                  color: '#ffffff',
+                  border: 'none',
+                  borderRadius: '6px',
+                  padding: '4px 12px',
+                  fontSize: '0.78rem',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                }}
+              >
+                🎙️ تبدیل به مداخله مستقیم (نیازمند PIN)
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => router.push('/admin')}
+              style={{
+                background: 'rgba(255,255,255,0.14)',
+                color: '#ffffff',
+                border: '1px solid rgba(255,255,255,0.28)',
+                borderRadius: '6px',
+                padding: '4px 10px',
+                fontSize: '0.78rem',
+                cursor: 'pointer',
+              }}
+            >
+              خروج به پنل ادمین
+            </button>
+          </div>
+        </div>
+      )}
       <LiveKitStudioInner
         sessionId={sessionId}
         credentials={credentials}

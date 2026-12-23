@@ -1305,3 +1305,202 @@
   border-color: rgba(52, 211, 153, 0.35);
   color: #a7f3d0;
 }
+
+/* Built-in Free 3-Layer Hybrid Speaking Evaluator (Step 5) */
+.aiEvalCard {
+  background: linear-gradient(135deg, #f8fafc 0%, #ecfdf5 100%);
+  border: 1.5px solid #a7f3d0;
+  border-radius: 16px;
+  padding: 1.15rem 1.25rem;
+  margin-block-end: 1.35rem;
+}
+
+.aiEvalHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-block-end: 0.9rem;
+}
+
+.aiEvalTitle {
+  font-size: 1rem;
+  font-weight: 850;
+  color: #064e3b;
+  margin: 0 0 0.2rem 0;
+}
+
+.aiEvalSub {
+  font-size: 0.82rem;
+  color: var(--color-muted, #475569);
+  margin: 0;
+}
+
+.aiEvalActions {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+  margin-block-start: 0.75rem;
+}
+
+.aiEvalError {
+  color: #dc2626;
+  font-size: 0.85rem;
+  font-weight: 700;
+  margin: 0.65rem 0 0 0;
+}
+
+.aiEvalResultBox {
+  margin-block-start: 1rem;
+  padding-block-start: 1rem;
+  border-block-start: 1px dashed #6ee7b7;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.aiScoreSummaryRow {
+  display: flex;
+  align-items: stretch;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.aiScorePillPrimary,
+.aiScorePill {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.55rem 0.9rem;
+  border-radius: 12px;
+  font-size: 0.76rem;
+}
+
+.aiScorePillPrimary {
+  background: #047857;
+  color: #ffffff;
+}
+
+.aiScorePillPrimary strong {
+  font-size: 1.05rem;
+}
+
+.aiScorePill {
+  background: var(--color-surface, #ffffff);
+  border: 1px solid var(--color-border, #cbd5e1);
+  color: var(--color-text, #0f172a);
+}
+
+.aiScorePill strong {
+  font-size: 0.98rem;
+  color: #047857;
+}
+
+.aiRubricMiniGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  direction: ltr;
+}
+
+.aiRubricMiniGrid span {
+  font-size: 0.78rem;
+  font-weight: 750;
+  padding: 0.25rem 0.65rem;
+  border-radius: 9999px;
+  background: var(--color-surface, #ffffff);
+  border: 1px solid #a7f3d0;
+  color: #065f46;
+}
+
+.aiSummaryFa {
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.7;
+  margin: 0;
+  color: var(--color-text, #0f172a);
+}
+
+.aiSectionBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.aiSectionHeading {
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: #064e3b;
+}
+
+.aiIssueList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.aiIssueItem {
+  background: var(--color-surface, #ffffff);
+  border: 1px solid var(--color-border, #e2e8f0);
+  border-radius: 10px;
+  padding: 0.65rem 0.85rem;
+}
+
+.aiIssueDiff {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  font-size: 0.86rem;
+  font-weight: 750;
+  margin-block-end: 0.25rem;
+}
+
+.aiDiffWrong {
+  color: #b91c1c;
+}
+
+.aiDiffRight {
+  color: #047857;
+}
+
+.aiIssueExplain {
+  font-size: 0.82rem;
+  color: var(--color-muted, #475569);
+  line-height: 1.6;
+}
+
+.aiRewriteBox {
+  background: var(--color-surface, #ffffff);
+  border: 1px solid #a7f3d0;
+  border-radius: 10px;
+  padding: 0.75rem 0.9rem;
+  font-size: 0.9rem;
+  line-height: 1.65;
+  color: var(--color-text, #0f172a);
+}
+
+:global(.dark) .aiEvalCard,
+:global([data-theme="dark"]) .aiEvalCard {
+  background: rgba(6, 78, 59, 0.22);
+  border-color: rgba(52, 211, 153, 0.35);
+}
+
+:global(.dark) .aiEvalTitle,
+:global([data-theme="dark"]) .aiEvalTitle,
+:global(.dark) .aiSectionHeading,
+:global([data-theme="dark"]) .aiSectionHeading {
+  color: #a7f3d0;
+}
+
+:global(.dark) .aiRubricMiniGrid span,
+:global([data-theme="dark"]) .aiRubricMiniGrid span {
+  background: rgba(15, 23, 42, 0.65);
+  border-color: rgba(52, 211, 153, 0.35);
+  color: #d1fae5;
+}

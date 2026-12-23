@@ -1,5 +1,6 @@
 "use client";
 
+import { deferSetup } from "@/lib/defer-setup";
 import { errorMessage } from "../../lib/error-message.ts";
 import React, { useState, useEffect, useCallback } from "react";
 import { AdminPreviewUnavailableBanner } from "./AdminPreviewUnavailableBanner";
@@ -64,9 +65,9 @@ export function PlatformAnalyticsConsole() {
     }
   }, []);
 
-  useEffect(() => {
+  useEffect(() => deferSetup(() => {
     loadData(activeTimeframe);
-  }, [activeTimeframe, loadData]);
+  }), [activeTimeframe, loadData]);
 
   const handleTimeframeChange = (tf: AnalyticsTimeframe) => {
     setActiveTimeframe(tf);
@@ -140,7 +141,7 @@ export function PlatformAnalyticsConsole() {
       link.click();
       document.body.removeChild(link);
       showToast("فایل خروجی اکسل/CSV با موفقیت ذخیره گردید.", "success");
-    } catch (err: unknown) {
+    } catch {
       showToast("خطا در ایجاد فایل گزارش CSV", "error");
     }
   };

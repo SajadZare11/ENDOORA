@@ -7,7 +7,6 @@ import type {
   CdmDiagnosticResult,
   CdmExamDiagnosticSummary,
   CdmItem,
-  CdmItemType,
   CdmPayload,
   CdmRootDeficit,
   CdmStoredState,
@@ -294,12 +293,7 @@ export class NeuralCdmEngine {
       }
     }
 
-    const {
-      effectiveProficiency,
-      masteryProbability,
-      predictedCorrectProbability,
-      minRequiredMastery,
-    } = this.evaluateItemMastery(item, masteryMap);
+    const { effectiveProficiency, masteryProbability, minRequiredMastery } = this.evaluateItemMastery(item, masteryMap);
 
     // Canonical Bayesian Posterior Slip Probability:
     // P(Slip | Y = 0) = [s_j * P(M=1)] / [s_j * P(M=1) + (1 - g_j) * P(M=0)]

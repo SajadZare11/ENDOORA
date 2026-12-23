@@ -1,4 +1,3 @@
-import { CourseEditorItem, LessonEditorItem, ModuleEditorItem, QuizItem } from "./courses-cms";
 
 export interface LearnerLessonProgressRecord {
   lessonId: string;
@@ -658,7 +657,6 @@ export function generateAiQuizForLesson(params: {
   cefrLevel?: string;
 }): AiGeneratedQuizQuestion[] {
   const topic = params.topic || "English Skills";
-  const body = (params.lessonBody || "") + " " + (params.transcript || "");
 
   // Heuristic rule-based pedagogical generation with contextual intelligence
   const questions: AiGeneratedQuizQuestion[] = [

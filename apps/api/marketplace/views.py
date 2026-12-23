@@ -789,22 +789,20 @@ def admin_dispute_resolve_view(request, dispute_id):
 @api_view(["GET", "POST"])
 @permission_classes([IsAuthenticated])
 def teacher_onboarding_application_view(request):
-    """Teacher checks application status or submits credentials for marketplace onboarding."""
+    """Teacher checks 3-stage application status or submits legacy onboarding credentials."""
     from accounts.models import User
     if request.user.role != User.Role.TEACHER:
         return Response({"detail": "فقط اساتید مجاز به ثبت درخواست احراز هویت هستند."}, status=status.HTTP_403_FORBIDDEN)
 
-    from marketplace.services import (
-        get_or_create_teacher_onboarding_application,
-        submit_teacher_onboarding_application,
-    )
+    from marketplace.verification_services import get_or_create_teacher_verification_application
+    from marketplace.services import submit_teacher_onboarding_application
     from marketplace.serializers import (
         TeacherOnboardingApplicationSerializer,
         SubmitOnboardingInputSerializer,
     )
 
     if request.method == "GET":
-        app = get_or_create_teacher_onboarding_application(request.user)
+        app = get_or_create_teacher_verification_application(request.user)
         return Response(TeacherOnboardingApplicationSerializer(app).data, status=status.HTTP_200_OK)
 
     elif request.method == "POST":
@@ -819,29 +817,208 @@ def teacher_onboarding_application_view(request):
         }, status=status.HTTP_200_OK)
 
 
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def teacher_verification_stage_1_view(request):
+    """Stage 1: Teacher uploads English intro/demo video (+ optional credentials)."""
+    from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
+    from accounts.models import User
+    if request.user.role != User.Role.TEACHER:
+        return Response({"detail": "فقط اساتید مجاز به ارسال مرحله اول هستند."}, status=status.HTTP_403_FORBIDDEN)
+
+    from marketplace.serializers import SubmitStage1InputSerializer, TeacherOnboardingApplicationSerializer
+    from marketplace.verification_services import submit_stage_1_video
+
+    ser = SubmitStage1InputSerializer(data=request.data)
+    if not ser.is_valid():
+        return Response(ser.errors, status=status.HTTP_400_BAD_REQUEST)
+
+    video_file = request.FILES.get("video_file") or request.FILES.get("intro_video_file")
+    app = submit_stage_1_video(
+        request.user,
+        video_file=video_file,
+        sample_teaching_url=ser.validated_data.get("sample_teaching_url", ""),
+        video_notes=ser.validated_data.get("video_notes", ""),
+        degree_document_url=ser.validated_data.get("degree_document_url", ""),
+        celta_tesol_document_url=ser.validated_data.get("celta_tesol_document_url", ""),
+    )
+    return Response({
+        "message": "ویدیوی انگلیسی مرحله اول با موفقیت ثبت شد و در صف بررسی مدیر قرار گرفت.",
+        "application": TeacherOnboardingApplicationSerializer(app).data,
+    }, status=status.HTTP_200_OK)
+
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def teacher_verification_stage_2_view(request):
+    """Stage 2: Teacher submits National ID and private ID card photo (unlocked after Stage 1 approval)."""
+    from accounts.models import User
+    if request.user.role != User.Role.TEACHER:
+        return Response({"detail": "فقط اساتید مجاز به ارسال مرحله دوم هستند."}, status=status.HTTP_403_FORBIDDEN)
+
+    from marketplace.serializers import SubmitStage2InputSerializer, TeacherOnboardingApplicationSerializer
+    from marketplace.verification_services import submit_stage_2_identity
+
+    ser = SubmitStage2InputSerializer(data=request.data)
+    if not ser.is_valid():
+        return Response(ser.errors, status=status.HTTP_400_BAD_REQUEST)
+
+    id_card_file = request.FILES.get("id_card_file") or request.FILES.get("id_file")
+    app = submit_stage_2_identity(
+        request.user,
+        national_id_number=ser.validated_data["national_id_number"],
+        id_card_file=id_card_file,
+        id_document_url=ser.validated_data.get("id_document_url", ""),
+    )
+    return Response({
+        "message": "اطلاعات و تصویر کارت ملی مرحله دوم به‌صورت امن ثبت شد و در صف بررسی قرار گرفت.",
+        "application": TeacherOnboardingApplicationSerializer(app).data,
+    }, status=status.HTTP_200_OK)
+
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def teacher_verification_stage_3_slots_view(request):
+    """Stage 3: Teacher submits preferred online interview time slots (unlocked after Stage 2 approval)."""
+    from accounts.models import User
+    if request.user.role != User.Role.TEACHER:
+        return Response({"detail": "فقط اساتید مجاز به ارسال زمان‌های مصاحبه هستند."}, status=status.HTTP_403_FORBIDDEN)
+
+    from marketplace.serializers import SubmitStage3SlotsInputSerializer, TeacherOnboardingApplicationSerializer
+    from marketplace.verification_services import submit_stage_3_preferred_slots
+
+    ser = SubmitStage3SlotsInputSerializer(data=request.data)
+    if not ser.is_valid():
+        return Response(ser.errors, status=status.HTTP_400_BAD_REQUEST)
+
+    app = submit_stage_3_preferred_slots(
+        request.user,
+        preferred_slots=ser.validated_data["preferred_interview_slots"],
+    )
+    return Response({
+        "message": "زمان‌های پیشنهادی شما برای مصاحبه آنلاین ثبت شد. پس از تنظیم لینک جلسه توسط مدیر، در همین صفحه نمایش داده می‌شود.",
+        "application": TeacherOnboardingApplicationSerializer(app).data,
+    }, status=status.HTTP_200_OK)
+
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def teacher_scope_upgrade_request_view(request):
+    """Verified teacher requests additional CEFR levels or age groups."""
+    from accounts.models import User
+    if request.user.role != User.Role.TEACHER:
+        return Response({"detail": "فقط اساتید مجاز به ثبت درخواست ارتقای مجوز هستند."}, status=status.HTTP_403_FORBIDDEN)
+
+    from marketplace.serializers import (
+        SubmitScopeUpgradeInputSerializer,
+        TeacherOnboardingApplicationSerializer,
+        TeacherScopeUpgradeRequestSerializer,
+    )
+    from marketplace.verification_services import (
+        get_or_create_teacher_verification_application,
+        submit_scope_upgrade_request,
+    )
+
+    ser = SubmitScopeUpgradeInputSerializer(data=request.data)
+    if not ser.is_valid():
+        return Response(ser.errors, status=status.HTTP_400_BAD_REQUEST)
+
+    req_obj = submit_scope_upgrade_request(
+        request.user,
+        requested_levels=ser.validated_data.get("requested_levels", []),
+        requested_age_groups=ser.validated_data.get("requested_age_groups", []),
+        reason=ser.validated_data.get("reason", ""),
+    )
+    app = get_or_create_teacher_verification_application(request.user)
+    return Response({
+        "message": "درخواست ارتقای سطح / رده سنی شما با موفقیت ثبت شد.",
+        "upgrade_request": TeacherScopeUpgradeRequestSerializer(req_obj).data,
+        "application": TeacherOnboardingApplicationSerializer(app).data,
+    }, status=status.HTTP_201_CREATED)
+
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def verification_private_media_view(request, application_id, media_kind):
+    """Serves private teacher verification files (video or national ID card) strictly to owner or admin."""
+    import mimetypes
+    from django.http import FileResponse
+    from marketplace.models import TeacherOnboardingApplication
+
+    try:
+        app = TeacherOnboardingApplication.objects.select_related("teacher").get(id=application_id)
+    except TeacherOnboardingApplication.DoesNotExist:
+        return Response({"detail": "پرونده یافت نشد."}, status=status.HTTP_404_NOT_FOUND)
+
+    is_admin = bool(
+        request.user.is_staff
+        or request.user.is_superuser
+        or getattr(request.user, "role", "") == "administrator"
+    )
+    is_owner = app.teacher_id == request.user.id
+    if not (is_admin or is_owner):
+        return Response({"detail": "شما اجازه دسترسی به این فایل محرمانه را ندارید."}, status=status.HTTP_403_FORBIDDEN)
+
+    file_field = None
+    if media_kind == "video":
+        file_field = app.intro_video_file
+    elif media_kind == "id-card":
+        file_field = app.id_card_file
+    else:
+        return Response({"detail": "نوع فایل نامعتبر است."}, status=status.HTTP_400_BAD_REQUEST)
+
+    if not file_field or not file_field.name:
+        return Response({"detail": "فایلی برای این بخش بارگذاری نشده است."}, status=status.HTTP_404_NOT_FOUND)
+
+    try:
+        file_handle = file_field.open("rb")
+    except Exception:
+        return Response({"detail": "فایل مورد نظر در فضای ذخیره‌سازی یافت نشد."}, status=status.HTTP_404_NOT_FOUND)
+
+    content_type, _ = mimetypes.guess_type(file_field.name)
+    if not content_type:
+        content_type = "video/mp4" if media_kind == "video" else "application/octet-stream"
+
+    resp = FileResponse(file_handle, content_type=content_type)
+    resp["Cache-Control"] = "private, no-store"
+    resp["X-Content-Type-Options"] = "nosniff"
+    return resp
+
+
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
 def admin_teacher_applications_list_view(request):
-    """Admin reviews the queue of teacher onboarding applications."""
-    if not (request.user.is_staff or getattr(request.user, "role", "") == "administrator"):
+    """Admin reviews the 3-stage queue of teacher onboarding applications."""
+    if not (request.user.is_staff or request.user.is_superuser or getattr(request.user, "role", "") == "administrator"):
         return Response({"detail": "دسترسی فقط برای مدیران مجاز است."}, status=status.HTTP_403_FORBIDDEN)
 
-    from marketplace.services import list_teacher_onboarding_applications
-    from marketplace.serializers import TeacherOnboardingApplicationSerializer
+    from marketplace.verification_services import list_admin_verification_applications
+    from marketplace.serializers import (
+        TeacherOnboardingApplicationSerializer,
+        TeacherScopeUpgradeRequestSerializer,
+    )
 
-    status_filter = request.query_params.get("status")
-    apps = list_teacher_onboarding_applications(status=status_filter)
+    queue_filter = request.query_params.get("queue") or request.query_params.get("status")
+    search_query = request.query_params.get("q") or request.query_params.get("search")
+    apps, stats, upgrades = list_admin_verification_applications(
+        request.user,
+        queue_filter=queue_filter,
+        search=search_query,
+    )
     return Response({
+        "success": True,
         "applications": TeacherOnboardingApplicationSerializer(apps, many=True).data,
         "count": len(apps),
+        "stats": stats,
+        "upgrade_requests": TeacherScopeUpgradeRequestSerializer(upgrades, many=True).data,
     }, status=status.HTTP_200_OK)
 
 
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])
 def admin_teacher_application_review_view(request, application_id):
-    """Admin approves, rejects, or requests revisions for a teacher's onboarding application."""
-    if not (request.user.is_staff or getattr(request.user, "role", "") == "administrator"):
+    """Legacy/unified admin review endpoint."""
+    if not (request.user.is_staff or request.user.is_superuser or getattr(request.user, "role", "") == "administrator"):
         return Response({"detail": "دسترسی فقط برای مدیران مجاز است."}, status=status.HTTP_403_FORBIDDEN)
 
     from marketplace.services import review_teacher_onboarding_application
@@ -859,8 +1036,203 @@ def admin_teacher_application_review_view(request, application_id):
         reason=ser.validated_data.get("reason", ""),
     )
     return Response({
+        "success": True,
         "message": f"وضعیت پرونده متقاضی به '{app.get_status_display()}' تغییر یافت.",
         "application": TeacherOnboardingApplicationSerializer(app).data,
+    }, status=status.HTTP_200_OK)
+
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def admin_teacher_review_stage_1_view(request, application_id):
+    """Admin approves, requests revision, or rejects Stage 1 (English video)."""
+    if not (request.user.is_staff or request.user.is_superuser or getattr(request.user, "role", "") == "administrator"):
+        return Response({"detail": "دسترسی فقط برای مدیران مجاز است."}, status=status.HTTP_403_FORBIDDEN)
+
+    from marketplace.serializers import AdminReviewStage12InputSerializer, TeacherOnboardingApplicationSerializer
+    from marketplace.verification_services import get_admin_verification_queue_stats, review_stage_1
+
+    ser = AdminReviewStage12InputSerializer(data=request.data)
+    if not ser.is_valid():
+        return Response(ser.errors, status=status.HTTP_400_BAD_REQUEST)
+
+    app = review_stage_1(
+        request.user,
+        str(application_id),
+        decision=ser.validated_data["decision"],
+        feedback=ser.validated_data.get("feedback", ""),
+        admin_notes=ser.validated_data.get("admin_notes", ""),
+        cooldown_days=ser.validated_data.get("cooldown_days", 30),
+    )
+    return Response({
+        "success": True,
+        "message": "نتیجه بررسی مرحله اول (ویدیوی انگلیسی) با موفقیت ثبت شد.",
+        "application": TeacherOnboardingApplicationSerializer(app).data,
+        "stats": get_admin_verification_queue_stats(),
+    }, status=status.HTTP_200_OK)
+
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def admin_teacher_review_stage_2_view(request, application_id):
+    """Admin approves, requests revision, or rejects Stage 2 (National ID)."""
+    if not (request.user.is_staff or request.user.is_superuser or getattr(request.user, "role", "") == "administrator"):
+        return Response({"detail": "دسترسی فقط برای مدیران مجاز است."}, status=status.HTTP_403_FORBIDDEN)
+
+    from marketplace.serializers import AdminReviewStage12InputSerializer, TeacherOnboardingApplicationSerializer
+    from marketplace.verification_services import get_admin_verification_queue_stats, review_stage_2
+
+    ser = AdminReviewStage12InputSerializer(data=request.data)
+    if not ser.is_valid():
+        return Response(ser.errors, status=status.HTTP_400_BAD_REQUEST)
+
+    app = review_stage_2(
+        request.user,
+        str(application_id),
+        decision=ser.validated_data["decision"],
+        feedback=ser.validated_data.get("feedback", ""),
+        admin_notes=ser.validated_data.get("admin_notes", ""),
+        cooldown_days=ser.validated_data.get("cooldown_days", 30),
+    )
+    return Response({
+        "success": True,
+        "message": "نتیجه بررسی مرحله دوم (احراز هویت کارت ملی) با موفقیت ثبت شد.",
+        "application": TeacherOnboardingApplicationSerializer(app).data,
+        "stats": get_admin_verification_queue_stats(),
+    }, status=status.HTTP_200_OK)
+
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def admin_teacher_schedule_interview_view(request, application_id):
+    """Admin schedules Stage 3 online interview date/time and meeting link."""
+    if not (request.user.is_staff or request.user.is_superuser or getattr(request.user, "role", "") == "administrator"):
+        return Response({"detail": "دسترسی فقط برای مدیران مجاز است."}, status=status.HTTP_403_FORBIDDEN)
+
+    from marketplace.serializers import AdminScheduleInterviewInputSerializer, TeacherOnboardingApplicationSerializer
+    from marketplace.verification_services import get_admin_verification_queue_stats, schedule_stage_3_interview
+
+    ser = AdminScheduleInterviewInputSerializer(data=request.data)
+    if not ser.is_valid():
+        return Response(ser.errors, status=status.HTTP_400_BAD_REQUEST)
+
+    app = schedule_stage_3_interview(
+        request.user,
+        str(application_id),
+        scheduled_at=ser.validated_data["interview_scheduled_at"],
+        meeting_url=ser.validated_data["interview_meeting_url"],
+        admin_notes=ser.validated_data.get("admin_notes", ""),
+    )
+    return Response({
+        "success": True,
+        "message": "زمان و لینک مصاحبه آنلاین با موفقیت ثبت و برای مدرس نمایش داده شد.",
+        "application": TeacherOnboardingApplicationSerializer(app).data,
+        "stats": get_admin_verification_queue_stats(),
+    }, status=status.HTTP_200_OK)
+
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def admin_teacher_review_stage_3_view(request, application_id):
+    """Admin finalizes Stage 3 online interview and assigns approved CEFR levels & age groups."""
+    if not (request.user.is_staff or request.user.is_superuser or getattr(request.user, "role", "") == "administrator"):
+        return Response({"detail": "دسترسی فقط برای مدیران مجاز است."}, status=status.HTTP_403_FORBIDDEN)
+
+    from marketplace.serializers import AdminReviewStage3InputSerializer, TeacherOnboardingApplicationSerializer
+    from marketplace.verification_services import get_admin_verification_queue_stats, review_stage_3
+
+    ser = AdminReviewStage3InputSerializer(data=request.data)
+    if not ser.is_valid():
+        return Response(ser.errors, status=status.HTTP_400_BAD_REQUEST)
+
+    app = review_stage_3(
+        request.user,
+        str(application_id),
+        decision=ser.validated_data["decision"],
+        approved_levels=ser.validated_data.get("approved_levels", []),
+        approved_age_groups=ser.validated_data.get("approved_age_groups", []),
+        feedback=ser.validated_data.get("feedback", ""),
+        interview_notes=ser.validated_data.get("interview_notes", ""),
+        admin_notes=ser.validated_data.get("admin_notes", ""),
+        assigned_badges=ser.validated_data.get("assigned_badges"),
+        commission_rate_percent=ser.validated_data.get("commission_rate_percent"),
+        cooldown_days=ser.validated_data.get("cooldown_days", 30),
+    )
+    return Response({
+        "success": True,
+        "message": "تصمیم نهایی مرحله سوم (مصاحبه آنلاین و سطح‌بندی) با موفقیت ثبت شد.",
+        "application": TeacherOnboardingApplicationSerializer(app).data,
+        "stats": get_admin_verification_queue_stats(),
+    }, status=status.HTTP_200_OK)
+
+
+@api_view(["POST", "PATCH"])
+@permission_classes([IsAuthenticated])
+def admin_teacher_update_privileges_view(request, application_id):
+    """Admin updates approved levels/age groups/badges/commission or suspends/reinstates teacher."""
+    if not (request.user.is_staff or request.user.is_superuser or getattr(request.user, "role", "") == "administrator"):
+        return Response({"detail": "دسترسی فقط برای مدیران مجاز است."}, status=status.HTTP_403_FORBIDDEN)
+
+    from marketplace.serializers import AdminUpdatePrivilegesInputSerializer, TeacherOnboardingApplicationSerializer
+    from marketplace.verification_services import get_admin_verification_queue_stats, update_teacher_privileges
+
+    ser = AdminUpdatePrivilegesInputSerializer(data=request.data)
+    if not ser.is_valid():
+        return Response(ser.errors, status=status.HTTP_400_BAD_REQUEST)
+
+    app = update_teacher_privileges(
+        request.user,
+        str(application_id),
+        approved_levels=ser.validated_data.get("approved_levels"),
+        approved_age_groups=ser.validated_data.get("approved_age_groups"),
+        assigned_badges=ser.validated_data.get("assigned_badges"),
+        commission_rate_percent=ser.validated_data.get("commission_rate_percent"),
+        suspend=ser.validated_data.get("suspend"),
+        admin_notes=ser.validated_data.get("admin_notes"),
+        reason=ser.validated_data.get("reason", ""),
+    )
+    return Response({
+        "success": True,
+        "message": "مجوزهای تدریس و وضعیت مدرس با موفقیت به‌روزرسانی شد.",
+        "application": TeacherOnboardingApplicationSerializer(app).data,
+        "stats": get_admin_verification_queue_stats(),
+    }, status=status.HTTP_200_OK)
+
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def admin_teacher_review_upgrade_view(request, upgrade_id):
+    """Admin schedules, approves, or rejects a teacher's scope upgrade request."""
+    if not (request.user.is_staff or request.user.is_superuser or getattr(request.user, "role", "") == "administrator"):
+        return Response({"detail": "دسترسی فقط برای مدیران مجاز است."}, status=status.HTTP_403_FORBIDDEN)
+
+    from marketplace.serializers import (
+        AdminReviewScopeUpgradeInputSerializer,
+        TeacherOnboardingApplicationSerializer,
+        TeacherScopeUpgradeRequestSerializer,
+    )
+    from marketplace.verification_services import get_admin_verification_queue_stats, review_scope_upgrade_request
+
+    ser = AdminReviewScopeUpgradeInputSerializer(data=request.data)
+    if not ser.is_valid():
+        return Response(ser.errors, status=status.HTTP_400_BAD_REQUEST)
+
+    req_obj = review_scope_upgrade_request(
+        request.user,
+        str(upgrade_id),
+        decision=ser.validated_data["decision"],
+        approved_levels=ser.validated_data.get("approved_levels"),
+        approved_age_groups=ser.validated_data.get("approved_age_groups"),
+        interview_scheduled_at=ser.validated_data.get("interview_scheduled_at"),
+        interview_meeting_url=ser.validated_data.get("interview_meeting_url", ""),
+        admin_notes=ser.validated_data.get("admin_notes", ""),
+    )
+    return Response({
+        "success": True,
+        "message": "وضعیت درخواست ارتقای مجوز با موفقیت به‌روزرسانی شد.",
+        "upgrade_request": TeacherScopeUpgradeRequestSerializer(req_obj).data,
+        "application": TeacherOnboardingApplicationSerializer(req_obj.application).data,
+        "stats": get_admin_verification_queue_stats(),
     }, status=status.HTTP_200_OK)
 
 

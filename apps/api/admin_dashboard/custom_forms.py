@@ -18,6 +18,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from audit.models import AuditEvent
+from security.malware import UploadSecurityError, scan_uploaded_file
 from .custom_form_schema import AutomationSettings, FormDefinition
 from .models import CustomForm, CustomFormAttachment, CustomFormSubmission
 from .permissions import IsOperationsAdmin
@@ -126,8 +127,13 @@ def clean_submission(fields, answers, files):
             group = files.getlist("attachment_" + key)
             if group:
                 upload = group[0]
-                if len(group) != 1 or not 0 < upload.size <= field.get("maxFileSizeMb", 10) * 1024 * 1024:
+                max_bytes = field.get("maxFileSizeMb", 10) * 1024 * 1024
+                if len(group) != 1 or not 0 < upload.size <= max_bytes:
                     raise ValueError(invalid)
+                try:
+                    scan_uploaded_file(upload, max_bytes=max_bytes)
+                except UploadSecurityError as exc:
+                    raise ValueError(exc.message_fa) from exc
                 uploads[key] = upload
                 cleaned[key] = upload.name
                 continue

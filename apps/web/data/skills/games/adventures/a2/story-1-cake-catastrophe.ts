@@ -27,7 +27,7 @@ const nodes: NodeDraft[] = [
       options: ["Because it was Mom's birthday", "Because school was closed", "Because they were bored"],
       correctIndex: 0,
       hintSnippet: "Today is Mom's birthday! Let us bake a huge surprise chocolate cake",
-      clueFa: "خط سوم رو ببین دوست خوبم! امروز تولد مامان بود و می‌خواستن سورپرایزش کنن.",
+      clueFa: "امروز تولد مامان بود و می‌خواستن سورپرایزش کنن.",
     },
     choiceA: {
       labelEn: "Follow the sticky chocolate recipe carefully!",
@@ -46,7 +46,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 2,
     pathCode: "A",
     passageEn:
-      "Emma measured two cups of white flour while Oliver tried to open the baking cocoa. Suddenly, the cocoa box slipped from his hands! A giant brown dust cloud exploded into the air: Poof! Oliver sneezed loudly, and flour flew across the table like a winter snowstorm. Both kids looked at each other and burst into laughter because they looked like two walking snowmen.",
+      "Emma read the recipe under the marks. She mixed butter, sugar and eggs. Emma measured two cups of white flour while Oliver tried to open the baking cocoa. Suddenly, the cocoa box slipped from his hands! A giant brown dust cloud exploded into the air: Poof! Oliver sneezed loudly, and flour flew across the table like a winter snowstorm. Both kids looked at each other and burst into laughter because they looked like two walking snowmen.",
     keywords: [
       { word: "measured", meaningFa: "اندازه گرفت / پیمانه زد", phonetic: "/ˈmeʒəd/" },
       { word: "slipped", meaningFa: "سر خورد و افتاد", phonetic: "/slɪpt/" },
@@ -59,7 +59,7 @@ const nodes: NodeDraft[] = [
       options: ["A giant dust cloud exploded", "A glass broke loudly", "Water spilled on the floor"],
       correctIndex: 0,
       hintSnippet: "A giant brown dust cloud exploded into the air",
-      clueFa: "خط سوم رو بخون عزیزم! گرد کاکائو مثل یک ابر قهوه‌ای تو هوا پخش شد.",
+      clueFa: "گرد کاکائو مثل یک ابر قهوه‌ای تو هوا پخش شد.",
     },
     choiceA: {
       labelEn: "Clean up the flour storm before continuing the batter!",
@@ -88,7 +88,7 @@ const nodes: NodeDraft[] = [
       options: ["Mom's pink floral apron", "A yellow raincoat", "A leather jacket"],
       correctIndex: 0,
       hintSnippet: "wearing Mom's pink floral apron over his overalls",
-      clueFa: "خط آخر رو نگاه کن! پیش‌بند صورتی گل‌گلی مامان رو بسته بود.",
+      clueFa: "پیش‌بند صورتی گل‌گلی مامان رو بسته بود.",
     },
     choiceA: {
       labelEn: "Let Dad crack six fresh eggs with his fast trick!",
@@ -107,7 +107,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 3,
     pathCode: "AA",
     passageEn:
-      "Oliver grabbed the vacuum cleaner, but he accidentally pushed the reverse button. Whoosh! The vacuum blew the flour high onto the ceiling fan! When Emma switched on the fan by mistake, white flour rained gently over the whole room. Oliver laughed so hard that his tummy hurt. 'Emma, we made an indoor ski resort!' he shouted.",
+      "Oliver grabbed the vacuum cleaner, but he accidentally pushed the reverse button. Whoosh! The vacuum blew the flour high onto the ceiling fan! When Emma switched on the fan by mistake, white flour rained gently over the whole room. Oliver laughed so hard that his tummy hurt. 'Emma, we made an indoor ski resort!' he shouted. Luckily, their bowl of dough was safe under a clean cloth.",
     keywords: [
       { word: "vacuum cleaner", meaningFa: "جاروبرقی", phonetic: "/ˈvækjuːm kliːnər/" },
       { word: "ceiling fan", meaningFa: "پنکه سقفی", phonetic: "/ˈsiːlɪŋ fæn/" },
@@ -119,7 +119,7 @@ const nodes: NodeDraft[] = [
       options: ["Flour rained gently over the room", "The light went out", "The window shattered"],
       correctIndex: 0,
       hintSnippet: "white flour rained gently over the whole room",
-      clueFa: "خط سوم رو ببین مهربونم! آردها مثل بارون سفید از سقف ریختن پایین.",
+      clueFa: "آردها مثل بارون سفید از سقف ریختن پایین.",
     },
     choiceA: {
       labelEn: "Use paper towels to wipe the kitchen sparkling clean!",
@@ -136,7 +136,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 3,
     pathCode: "AB",
     passageEn:
-      "Emma poured whole milk into the bowl while Oliver added golden honey. The batter became smooth, dark, and shiny like melted chocolate. Oliver tasted a spoonful and licked his lips. 'This tastes better than ice cream!' he cheered. But the batter was growing so thick that Emma's wooden spoon stood straight up by itself.",
+      "Emma poured whole milk into the bowl while Oliver added golden honey. The batter became smooth, dark, and shiny like melted chocolate. Oliver lifted a spoonful to smell it. 'This smells better than ice cream!' he cheered. But the batter was growing so thick that Emma's wooden spoon stood straight up by itself.",
     keywords: [
       { word: "batter", meaningFa: "مایه کیک / خمیر روان", phonetic: "/ˈbætər/" },
       { word: "spoonful", meaningFa: "یک قاشق پر", phonetic: "/ˈspuːnfʊl/" },
@@ -148,7 +148,7 @@ const nodes: NodeDraft[] = [
       options: ["Emma's wooden spoon", "A metal fork", "A birthday candle"],
       correctIndex: 0,
       hintSnippet: "Emma's wooden spoon stood straight up by itself",
-      clueFa: "خط آخر رو نگاه کن! قاشق چوبی اِما خودش صاف ایستاد.",
+      clueFa: "قاشق چوبی اِما خودش صاف ایستاد.",
     },
     choiceA: {
       labelEn: "Pour the thick batter into a giant star-shaped pan!",
@@ -177,7 +177,7 @@ const nodes: NodeDraft[] = [
       options: ["Right on Oliver's nose", "On Dad's shoe", "In the garbage"],
       correctIndex: 0,
       hintSnippet: "a yellow yolk landed right on Oliver's nose",
-      clueFa: "خط دوم رو ببین! زرده صاف نشست روی نوک دماغ اولیور.",
+      clueFa: "زرده صاف نشست روی نوک دماغ اولیور.",
     },
     choiceA: {
       labelEn: "Mix the remaining five eggs carefully with a whisk!",
@@ -194,7 +194,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 3,
     pathCode: "BB",
     passageEn:
-      "Emma opened the fridge and found a basket of bright red strawberries and sweet blueberries. Oliver wanted to decorate the cake like a colorful garden. Dad stirred melted butter into the chocolate mixture. The kitchen smelled like the sweetest bakery in Paris.",
+      "Emma opened the fridge and found a basket of bright red strawberries and sweet blueberries. Oliver wanted to decorate the cake like a colorful garden. Dad stirred melted butter into the chocolate mixture. The kitchen smelled like the sweetest bakery in Paris. Dad baked the cake and left it to cool while they washed the fruit.",
     keywords: [
       { word: "basket", meaningFa: "سبد میوه", phonetic: "/ˈbɑːskɪt/" },
       { word: "blueberries", meaningFa: "بلوبری‌های شیرین", phonetic: "/ˈbluːbəriz/" },
@@ -206,7 +206,7 @@ const nodes: NodeDraft[] = [
       options: ["Strawberries and blueberries", "Green apples", "Lemons and carrots"],
       correctIndex: 0,
       hintSnippet: "a basket of bright red strawberries and sweet blueberries",
-      clueFa: "خط اول رو بخون! توت‌فرنگی‌های قرمز و بلوبری‌های شیرین بود.",
+      clueFa: "توت‌فرنگی‌های قرمز و بلوبری‌های شیرین بود.",
     },
     choiceA: {
       labelEn: "Slice the berries into heart shapes for Mom!",
@@ -225,7 +225,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "AAA",
     passageEn:
-      "Working together, Emma and Oliver scrubbed the counter until every surface shone like glass. They washed the bowls with warm soapy water and dried the spoons. Just as the kitchen was spotless, they heard a car engine in the driveway. Mom was home earlier than expected!",
+      "Dad helped them finish the cake and put it in the oven. Working together, Emma and Oliver scrubbed the counter until every surface shone like glass. They washed the bowls with warm soapy water and dried the spoons. Dad took the cake out to cool. Just as the kitchen was spotless, they heard a car engine in the driveway. Mom was home earlier than expected!",
     keywords: [
       { word: "scrubbed", meaningFa: "سابیدند و تمیز کردند", phonetic: "/skrʌbd/" },
       { word: "spotless", meaningFa: "کاملاً پاکیزه و بدون لک", phonetic: "/ˈspɒtləs/" },
@@ -237,7 +237,7 @@ const nodes: NodeDraft[] = [
       options: ["A car engine in the driveway", "A barking dog", "Loud thunder"],
       correctIndex: 0,
       hintSnippet: "they heard a car engine in the driveway",
-      clueFa: "خط آخر رو ببین دوست من! صدای ماشین مامان دم در اومد.",
+      clueFa: "صدای ماشین مامان دم در اومد.",
     },
     choiceA: {
       labelEn: "Hide behind the sofa and shout 'Happy Birthday'!",
@@ -266,7 +266,7 @@ const nodes: NodeDraft[] = [
       options: ["Twelve round cookies", "Two cookies", "Fifty cookies"],
       correctIndex: 0,
       hintSnippet: "twelve round cookies on a baking sheet",
-      clueFa: "خط اول رو بخون! دوازده کلوچه گرد درست کردن.",
+      clueFa: "دوازده کلوچه گرد درست کردن.",
     },
     choiceA: {
       labelEn: "Stack the cookies into a festive birthday tower!",
@@ -295,7 +295,7 @@ const nodes: NodeDraft[] = [
       options: ["Shiny cherries", "Small stones", "Plastic flags"],
       correctIndex: 0,
       hintSnippet: "Oliver decorated the five star points with shiny cherries",
-      clueFa: "خط سوم رو ببین! گیلاس‌های براق قرمز گذاشت.",
+      clueFa: "گیلاس‌های براق قرمز گذاشت.",
     },
     choiceA: {
       labelEn: "Light colorful birthday candles on the star cake!",
@@ -312,7 +312,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "ABB",
     passageEn:
-      "Mr. Watson knocked on the kitchen door carrying a bottle of pure Madagascar vanilla and a plate of warm scones. 'I smelled chocolate from across the street!' Mr. Watson chuckled. He showed Emma how one drop of vanilla makes cocoa taste twice as rich.",
+      "Emma called Mr. Watson to ask for vanilla. Mr. Watson knocked on the kitchen door carrying a bottle of pure Madagascar vanilla and a plate of warm scones. 'I smelled chocolate from across the street!' Mr. Watson chuckled. He showed Emma how one drop of vanilla makes cocoa taste twice as rich. Dad helped them bake the cake and set aside enough batter for one cupcake.",
     keywords: [
       { word: "scones", meaningFa: "نان‌شیرینی‌های سنتی انگلیسی", phonetic: "/skɒnz/" },
       { word: "chuckled", meaningFa: "زیر لب خندید / قاه‌قاه آرام", phonetic: "/ˈtʃʌkld/" },
@@ -324,7 +324,7 @@ const nodes: NodeDraft[] = [
       options: ["Vanilla and warm scones", "A cold pizza", "A bag of flour"],
       correctIndex: 0,
       hintSnippet: "a bottle of pure Madagascar vanilla and a plate of warm scones",
-      clueFa: "خط اول رو بخون! عصاره وانیل و شیرینی‌های گرم آورد.",
+      clueFa: "عصاره وانیل و شیرینی‌های گرم آورد.",
     },
     choiceA: {
       labelEn: "Invite Mr. Watson to join Mom's surprise party!",
@@ -353,7 +353,7 @@ const nodes: NodeDraft[] = [
       options: ["A small sieve", "A coffee cup", "A plastic straw"],
       correctIndex: 0,
       hintSnippet: "poured cocoa powder through a small sieve",
-      clueFa: "خط دوم رو ببین! از یک الک کوچک رد کرد تا گلوله نشه.",
+      clueFa: "از یک الک کوچک رد کرد تا گلوله نشه.",
     },
     choiceA: {
       labelEn: "Bake the cake in three round layers for a tall tower!",
@@ -370,7 +370,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "BAB",
     passageEn:
-      "Dad set the digital oven timer to chime with Beethoven's happy melody. As the oven warmed, the cake began to rise like a mini volcano. Emma, Oliver, and Dad sat on the kitchen floor watching through the glass door, cheering every time it rose another centimeter.",
+      "Dad set the digital oven timer to chime with Beethoven's happy melody. While the oven warmed, they mixed the eggs, flour, sugar and cocoa. Dad put the pan inside. Soon, the cake began to rise like a mini volcano. Emma, Oliver, and Dad sat on the kitchen floor watching through the glass door, cheering every time it rose another centimeter.",
     keywords: [
       { word: "digital", meaningFa: "دیجیتالی و هوشمند", phonetic: "/ˈdɪdʒɪtl/" },
       { word: "volcano", meaningFa: "کوه آتشفشان", phonetic: "/vɒlˈkeɪnəʊ/" },
@@ -382,7 +382,7 @@ const nodes: NodeDraft[] = [
       options: ["Beethoven's happy melody", "A rock song", "A simple beep"],
       correctIndex: 0,
       hintSnippet: "chime with Beethoven's happy melody",
-      clueFa: "خط اول رو بخون! آهنگ شاد بتهوون بود.",
+      clueFa: "آهنگ شاد بتهوون بود.",
     },
     choiceA: {
       labelEn: "Sing a funny baking song while waiting for the timer!",
@@ -411,7 +411,7 @@ const nodes: NodeDraft[] = [
       options: ["Twenty strawberry hearts", "Two hearts", "Fifty hearts"],
       correctIndex: 0,
       hintSnippet: "arranged twenty little strawberry hearts",
-      clueFa: "خط دوم رو ببین! بیست تا قلب توت‌فرنگی چید.",
+      clueFa: "بیست تا قلب توت‌فرنگی چید.",
     },
     choiceA: {
       labelEn: "Sprinkle mint leaves between the strawberry hearts!",
@@ -440,7 +440,7 @@ const nodes: NodeDraft[] = [
       options: ["Pastel pink", "Dark brown", "Bright yellow"],
       correctIndex: 0,
       hintSnippet: "fluffy pastel pink frosting formed",
-      clueFa: "خط اول رو بخون! صورتی ملایم و پاستلی شد.",
+      clueFa: "صورتی ملایم و پاستلی شد.",
     },
     choiceA: {
       labelEn: "Pipe decorative rosettes along the top edge!",
@@ -584,7 +584,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "ABAB",
     passageEn:
-      "The golden letters 'Best Mom Ever' sparkled under the dining room chandelier. Mom felt tears in her eyes as she hugged Emma and Oliver: 'No bakery in the world could make a cake sweeter than this!'",
+      "Oliver put one golden candle beside the message. The golden letters 'Best Mom Ever' sparkled under the dining room chandelier. Mom felt tears in her eyes as she hugged Emma and Oliver: 'No bakery in the world could make a cake sweeter than this!'",
     keywords: [{ word: "chandelier", meaningFa: "لوستر درخشان سقف", phonetic: "/ˌʃændəˈlɪər/" }],
     question: {
       promptEn: "What words were written in golden icing?",
@@ -625,7 +625,7 @@ const nodes: NodeDraft[] = [
       descriptionFa: "پایان شماره ۱۳",
     },
     choiceB: {
-      labelEn: "Give Mr. Watson the remaining vanilla cake to take home!",
+      labelEn: "Give Mr. Watson the remaining chocolate cake to take home!",
       labelFa: "باقیمانده کیک رو برای آقای واتسون بسته‌بندی کنید!",
       descriptionFa: "پایان شماره ۱۴",
     },
@@ -834,7 +834,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "BBBB",
     passageEn:
-      "The rainbow sugar pearls sparkled like gems on the pastel frosting. As the family tasted the first bites, Oliver grinned with chocolate on his chin. Mom smiled: 'This cake catastrophe turned into the greatest birthday memory of my life.'",
+      "The rainbow sugar pearls sparkled like gems on the pastel frosting. As the family tasted the first bites, Oliver grinned with chocolate on his chin. Mom smiled: 'That messy recipe turned into the greatest birthday memory of my life.'",
     keywords: [{ word: "gems", meaningFa: "نگین‌ها و جواهرات درخشان", phonetic: "/dʒemz/" }],
     question: {
       promptEn: "Where did Oliver have chocolate on his face?",
@@ -861,7 +861,7 @@ const nodes: NodeDraft[] = [
 const endings: EndingDraft[] = [
   { pathCode: "AAAAA", titleEn: "The Sweet Birthday Toast", titleFa: "جشن تولد پر از خنده", badgeCategory: "legendary", badgeIcon: "🎂", badgeNameFa: "پایان شیرین و صمیمی", climaxEn: "Mom raises her fork, smiling through tears of joy as the whole family sings in cheerful harmony.", climaxFa: "مامان با لبخندی سرشار از اشک شوق چنگالش را بالا برد و تمام خانواده با شادی سرود تولد خواندند.", xpReward: 200 },
   { pathCode: "AAAAB", titleEn: "The Mountain of Presents", titleFa: "کوه کادوهای رنگارنگ", badgeCategory: "heroic", badgeIcon: "🎁", badgeNameFa: "پایان غافلگیرکننده", climaxEn: "Mom unwraps handmade gifts and hugs her children, declaring this her happiest birthday ever.", climaxFa: "مامان هدیه‌های دست‌ساز بچه‌ها را باز کرد و آن روز را شادترین روز زندگی‌اش نامید.", xpReward: 165 },
-  { pathCode: "AAABA", titleEn: "The Framed Kitchen Masterpiece", titleFa: "قاب خنده‌دار آشپزخانه", badgeCategory: "funny", badgeIcon: "🖼️", badgeNameFa: "پایان طنز و خاطره‌انگیز", climaxEn: "Oliver's flour-faced drawing hangs permanently in the kitchen, making visitors giggle for years.", climaxFa: "نقاشی خنده‌دار صورت‌های آردی برای سال‌ها روی دیوار آشپزخانه ماند و خنده به لب همه آورد.", xpReward: 155 },
+  { pathCode: "AAABA", titleEn: "The Framed Birthday Drawing", titleFa: "قاب خنده‌دار اتاق نشیمن", badgeCategory: "funny", badgeIcon: "🖼️", badgeNameFa: "پایان طنز و خاطره‌انگیز", climaxEn: "Oliver's flour-faced drawing hangs permanently in the living room, making visitors giggle for years.", climaxFa: "نقاشی خنده‌دار صورت‌های آردی برای سال‌ها روی دیوار اتاق نشیمن ماند و خنده به لب همه آورد.", xpReward: 155 },
   { pathCode: "AAABB", titleEn: "The Rhyme of the Flour Storm", titleFa: "شعر طوفان آرد سفید", badgeCategory: "scholar", badgeIcon: "📜", badgeNameFa: "پایان شاعرانه و شاد", climaxEn: "Emma recites her silly rhyming poem, and Dad taps his feet to the hilarious rhythm.", climaxFa: "اِما شعر خنده‌دار طوفان آرد را خواند و بابا با ریتم شعر دست زد و همه خندیدند.", xpReward: 170 },
   { pathCode: "AABAA", titleEn: "The Milk & Cookie Cheers", titleFa: "سلامتی با شیر و کلوچه", badgeCategory: "funny", badgeIcon: "🥛", badgeNameFa: "پایان کودکانه و شیرین", climaxEn: "Four cold glasses of milk clink together in a toast to warm cookies and endless love.", climaxFa: "چهار لیوان شیر خنک به افتخار کلوچه‌های داغ به هم خوردند و خنده فضا را پر کرد.", xpReward: 160 },
   { pathCode: "AABAB", titleEn: "Grandma's Cookie Tin", titleFa: "قوطی شیرینی مادربزرگ", badgeCategory: "scholar", badgeIcon: "👵", badgeNameFa: "پایان مهربانی خانوادگی", climaxEn: "Grandma calls on the phone, delighted by the fresh cookies delivered to her doorstep.", climaxFa: "مادربزرگ مری پشت تلفن با ذوق تشکر کرد و طعم کلوچه‌ها را بهشتی خواند.", xpReward: 175 },
@@ -879,7 +879,7 @@ const endings: EndingDraft[] = [
   { pathCode: "BAAAB", titleEn: "The Giant Cake Selfie", titleFa: "سلفی غول‌پیکر کیک خانوادگی", badgeCategory: "funny", badgeIcon: "📸", badgeNameFa: "پایان خنده‌دار", climaxEn: "The family selfie captures four chocolate-smeared noses and twenty smiling teeth.", climaxFa: "عکس سلفی خانوادگی با چهار دماغ شکلاتی و خنده‌های از ته دل در تاریخ ماندگار شد.", xpReward: 160 },
   { pathCode: "BAABA", titleEn: "The Monday School Surprise", titleFa: "سورپرایز دوشنبه مدرسه", badgeCategory: "heroic", badgeIcon: "🎒", badgeNameFa: "پایان محبوبیت", climaxEn: "Emma's classmates cheer as she opens a box of twenty-four delicious cupcakes at lunch.", climaxFa: "همکلاسی‌های اِما در ساعت ناهار با دیدن جعبه کاپ‌کیک‌ها هورا کشیدند و جشن گرفتند.", xpReward: 185 },
   { pathCode: "BAABB", titleEn: "The Family Face Cupcakes", titleFa: "کاپ‌کیک‌های چهره‌های خندان", badgeCategory: "funny", badgeIcon: "🧁", badgeNameFa: "پایان هنرمندانه و طنز", climaxEn: "Everyone giggles guessing which cupcake represents Dad with frosting glasses and ears.", climaxFa: "همه با خنده حدس می‌زدند کدام کاپ‌کیک با عینک خامه‌ای شبیه باباست.", xpReward: 165 },
-  { pathCode: "BABAA", titleEn: "The Viral Flour Boogie", titleFa: "رقص طوفان آردی در اینترنت", badgeCategory: "funny", badgeIcon: "💃", badgeNameFa: "پایان شاد و پرشور", climaxEn: "The family dance video brings smiles to cousins across the globe with over a thousand likes.", climaxFa: "ویدئوی رقص خنده‌دار خانواده با چهره‌های آردی دل تمام فامیل را در دنیا شاد کرد.", xpReward: 170 },
+  { pathCode: "BABAA", titleEn: "The Family Dance Challenge", titleFa: "چالش رقص خانوادگی", badgeCategory: "funny", badgeIcon: "💃", badgeNameFa: "پایان شاد و پرشور", climaxEn: "The family dance video makes the grandparents laugh so much that they send back a dance of their own.", climaxFa: "ویدئوی رقص خنده‌دار خانواده پدربزرگ و مادربزرگ را چنان خنداند که آن‌ها هم فیلم رقص خودشان را فرستادند.", xpReward: 170 },
   { pathCode: "BABAB", titleEn: "The School Talent Champions", titleFa: "قهرمانان جشن استعدادهای مدرسه", badgeCategory: "legendary", badgeIcon: "🌟", badgeNameFa: "پایان درخشان", climaxEn: "Emma and Oliver perform their baking dance on stage to thunderous standing ovations.", climaxFa: "اِما و اولیور رقص شاد آشپزی‌شان را روی صحنه اجرا کردند و تشویق پرشور گرفتند.", xpReward: 195 },
   { pathCode: "BABBA", titleEn: "The Pressed Daisy Keepsake", titleFa: "گلبرگ خشکیده یادگاری", badgeCategory: "scholar", badgeIcon: "🌼", badgeNameFa: "پایان لطیف و زیبا", climaxEn: "The yellow daisy petal remains inside Mom's diary, preserving the scent of birthday joy.", climaxFa: "گلبرگ داوودی زرد در دفتر خاطرات مامان خشک شد و بوی خوش آن روز را زنده نگه داشت.", xpReward: 175 },
   { pathCode: "BABBB", titleEn: "Sparkling Apple Juice Toast", titleFa: "جام بلورین آب‌سیب", badgeCategory: "heroic", badgeIcon: "🥂", badgeNameFa: "پایان باوقار", climaxEn: "Bubbles dance in crystal glasses as Dad declares Mom the queen of their cozy universe.", climaxFa: "حباب‌های آب‌سیب در لیوان‌ها درخشیدند و بابا مامان را ملکه دنیای خانه‌شان خواند.", xpReward: 180 },

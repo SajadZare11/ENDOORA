@@ -24,12 +24,18 @@ jobs:
       - run: npm ci
         env:
           ONNXRUNTIME_NODE_INSTALL_CUDA: skip
-      - run: npm run ${{ matrix.command }}
+      - if: matrix.command == 'lint'
+        run: npm run lint --workspace @endoora/web -- --max-warnings 0
+      - if: matrix.command != 'lint'
+        run: npm run ${{ matrix.command }}
       - name: Exercise preview pricing, video progression and six vocabulary starter levels
         if: matrix.command == 'check:public'
         run: |
+          node --experimental-strip-types scripts/test-defer-setup.mjs
+          node --experimental-strip-types scripts/test-sherlock-story.mjs
           node --experimental-strip-types scripts/check-culture-catalog.mjs
           node --experimental-strip-types scripts/test-audio-manifests.mjs
+          node --experimental-strip-types scripts/check-speaking-audio.mjs --filtered
           node --experimental-strip-types scripts/check-marketing-growth.mjs
           node --experimental-strip-types scripts/test-aef-progression.mjs
           node --experimental-strip-types scripts/test-real-life-progression.mjs
@@ -112,6 +118,38 @@ jobs:
         run: python -m unittest scripts.test_candidate_package scripts.test_rollback_assets scripts.test_release_images
       - run: python scripts/scan_secrets.py
 
+  security-hardening:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: Run Phase 1, Phase 2, Phase 3, SEC-003, and National Network audits
+        run: |
+          node --experimental-strip-types scripts/test-phase1-security.mjs
+          node --experimental-strip-types scripts/test-phase2-security.mjs
+          node --experimental-strip-types scripts/test-phase3-scale.mjs
+          node scripts/load-test-runner.mjs --self-test
+          node scripts/resilience-drills.mjs --self-test
+          node scripts/run-security-audit.mjs
+          node scripts/check-national-network-readiness.mjs
+      - uses: actions/setup-python@v7
+        with:
+          python-version-file: apps/api/.python-version
+      - name: Run Bandit Python SAST scan (high/medium confidence)
+        run: |
+          python -m pip install bandit==1.8.3
+          bandit -r apps/api apps/speech -ll -ii --exclude "apps/api/.venv,apps/api/*/migrations,apps/api/**/tests*.py,apps/api/**/test_*.py"
+      - name: Run Trivy filesystem vulnerability & secret scan
+        uses: aquasecurity/trivy-action@0.30.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+
   release-smoke:
     runs-on: ubuntu-24.04
     env:
@@ -132,7 +170,7 @@ jobs:
         with:
           python-version-file: apps/api/.python-version
       - name: Verify pinned application images and web readiness settings
-        run: python -m unittest scripts.test_release_compose scripts.test_launch_traffic scripts.test_launch_site scripts.test_private_preview
+        run: python -m unittest scripts.test_release_compose scripts.test_launch_traffic scripts.test_launch_site scripts.test_private_preview scripts.test_private_staging
       - name: Verify forms after a private restart
         run: |
           python -m pip install playwright==1.65.1

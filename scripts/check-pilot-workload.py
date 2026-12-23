@@ -106,13 +106,13 @@ def check_rollback(rollback, pages, attempts, stamps, origin):
         }, headers={"Origin": origin, "X-CSRFToken": attempts[0]["token"]})
         assert case.status == 201, case.status
         ticket = tickets + case.json()["id"] + "/"
-        print("PASS previous API read both submissions and saved a support case")
+        print("PASS rollback stack read both submissions and saved a support case")
     check_web(pages[0], origin, checks, "candidate")
     assert stamps == verify(pages, attempts, 5, final=True)
     assert pages[0].request.get(origin + "/api/public/maintenance").json()["isEnabled"] is True
     assert pages[0].request.get(ticket).json()["title"] == "Recovery check"
     assert pages[1].request.get(ticket).status in (403, 404)
-    print("PASS candidate API retained the support case, ownership and both original receipts")
+    print("PASS candidate stack retained the support case, ownership and both original receipts")
 
 
 def batch(pages, attempts, step):

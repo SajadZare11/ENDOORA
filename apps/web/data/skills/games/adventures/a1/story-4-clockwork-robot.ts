@@ -27,7 +27,7 @@ const nodes: NodeDraft[] = [
       options: ["Bright blue", "Dark green", "Deep red"],
       correctIndex: 0,
       hintSnippet: "His eyes glow bright blue: beep-boop!",
-      clueFa: "خط چهارم را بخوان دوست من! چشم‌هایش آبی درخشان است.",
+      clueFa: "چشم‌هایش آبی درخشان است.",
     },
     choiceA: {
       labelEn: "Help Bolt climb down the wooden shelf!",
@@ -58,7 +58,7 @@ const nodes: NodeDraft[] = [
       options: ["Brown", "Pink", "Black"],
       correctIndex: 0,
       hintSnippet: "Barnaby is brown and very fluffy.",
-      clueFa: "خط دوم را بخوان! خرس عروسکی قهوه‌ای است.",
+      clueFa: "خرس عروسکی قهوه‌ای است.",
     },
     choiceA: {
       labelEn: "Tap the shiny toy drum with Bolt!",
@@ -87,7 +87,7 @@ const nodes: NodeDraft[] = [
       options: ["The little wooden propeller", "A big red wheel", "A round clock"],
       correctIndex: 0,
       hintSnippet: "The little wooden propeller spins",
-      clueFa: "خط دوم را ببین دوست من! پروانه کوچک چوبی می‌چرخد.",
+      clueFa: "پروانه کوچک چوبی می‌چرخد.",
     },
     choiceA: {
       labelEn: "Guide the plane to the window sill!",
@@ -118,7 +118,7 @@ const nodes: NodeDraft[] = [
       options: ["A music box on the counter", "A loud television", "A noisy bell"],
       correctIndex: 0,
       hintSnippet: "A music box on the counter begins to play a sweet song.",
-      clueFa: "خط دوم را بخوان! جعبه موسیقی روی پیشخوان شروع به نواختن می‌کند.",
+      clueFa: "جعبه موسیقی روی پیشخوان شروع به نواختن می‌کند.",
     },
     choiceA: {
       labelEn: "Dance around the carpet with Max and Bolt!",
@@ -135,7 +135,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 3,
     pathCode: "AB",
     passageEn:
-      "Max and Bolt stack the wooden blocks together. They stack one, two, three, four red and blue blocks! The tower is very tall. Bolt places a bright yellow star block on top. 'Beep-hurrah!' chirps Bolt.",
+      "Max and Bolt stack the wooden blocks together. They stack one, two, three, four red and blue blocks! The tower is very tall. Bolt places a bright yellow star block on top. 'Beep-hurrah!' chirps Bolt. Bolt starts a second tower beside it.",
     keywords: [
       { word: "stack", meaningFa: "روی هم چیدن", phonetic: "/stæk/" },
       { word: "tower", meaningFa: "برج بلند", phonetic: "/ˈtaʊər/" },
@@ -147,7 +147,7 @@ const nodes: NodeDraft[] = [
       options: ["Bright yellow", "Dark purple", "Deep gray"],
       correctIndex: 0,
       hintSnippet: "Bolt places a bright yellow star block on top.",
-      clueFa: "خط سوم را ببین! یک مکعب ستاره‌ای زرد درخشان است.",
+      clueFa: "یک مکعب ستاره‌ای زرد درخشان است.",
     },
     choiceA: {
       labelEn: "Add a wooden bridge between the towers!",
@@ -176,7 +176,7 @@ const nodes: NodeDraft[] = [
       options: ["The big silver moon", "A flying kite", "A red bicycle"],
       correctIndex: 0,
       hintSnippet: "They spot the big silver moon.",
-      clueFa: "خط سوم را نگاه کن! ماه نقره‌ای بزرگ را می‌بینند.",
+      clueFa: "ماه نقره‌ای بزرگ را می‌بینند.",
     },
     choiceA: {
       labelEn: "Draw the moon and stars on white paper!",
@@ -205,7 +205,7 @@ const nodes: NodeDraft[] = [
       options: ["The sailing ship", "A swimming frog", "A red wagon"],
       correctIndex: 0,
       hintSnippet: "Bolt points his finger at the ship constellation.",
-      clueFa: "خط سوم را بخوان دوست من! به صورت فلکی کشتی بادبانی اشاره می‌کند.",
+      clueFa: "به صورت فلکی کشتی بادبانی اشاره می‌کند.",
     },
     choiceA: {
       labelEn: "Trace the star lines with a glowing crayon!",
@@ -236,7 +236,7 @@ const nodes: NodeDraft[] = [
       options: ["Warm milk and honey cookies", "Cold soup", "Sour lemons"],
       correctIndex: 0,
       hintSnippet: "warm milk and honey cookies",
-      clueFa: "خط آخر را ببین! شیر گرم و کلوچه‌های عسلی می‌آورد.",
+      clueFa: "شیر گرم و کلوچه‌های عسلی می‌آورد.",
     },
     choiceA: {
       labelEn: "Share a honey cookie with Mr. White!",
@@ -265,7 +265,7 @@ const nodes: NodeDraft[] = [
       options: ["Stand straight and salute", "Fall on the floor", "Run outside"],
       correctIndex: 0,
       hintSnippet: "stand straight and salute",
-      clueFa: "خط سوم را بخوان! صاف می‌ایستند و ادای احترام می‌کنند.",
+      clueFa: "صاف می‌ایستند و ادای احترام می‌کنند.",
     },
     choiceA: {
       labelEn: "Lead the toy soldiers in a playful march!",
@@ -294,7 +294,7 @@ const nodes: NodeDraft[] = [
       options: ["Green", "Yellow", "Purple"],
       correctIndex: 0,
       hintSnippet: "A tiny green toy car drives across the bridge",
-      clueFa: "خط دوم را ببین دوست من! یک ماشین سبز کوچک است.",
+      clueFa: "یک ماشین سبز کوچک است.",
     },
     choiceA: {
       labelEn: "Build a whole toy city on the carpet!",
@@ -323,7 +323,7 @@ const nodes: NodeDraft[] = [
       options: ["Bolt smiling beside the star block", "An empty shelf", "A rainy street"],
       correctIndex: 0,
       hintSnippet: "showing Bolt smiling beside the yellow star block",
-      clueFa: "خط آخر را بخوان! بولت را در حال لبخند کنار ستاره زرد نشان می‌دهد.",
+      clueFa: "بولت را در حال لبخند کنار ستاره زرد نشان می‌دهد.",
     },
     choiceA: {
       labelEn: "Pin the photo on the shop window board!",
@@ -352,7 +352,7 @@ const nodes: NodeDraft[] = [
       options: ["Five yellow stars", "One star", "Fifty stars"],
       correctIndex: 0,
       hintSnippet: "five yellow stars on white paper",
-      clueFa: "خط اول را ببین! پنج ستاره زرد نقاشی می‌کند.",
+      clueFa: "پنج ستاره زرد نقاشی می‌کند.",
     },
     choiceA: {
       labelEn: "Hang the starry picture near the window!",
@@ -381,7 +381,7 @@ const nodes: NodeDraft[] = [
       options: ["A firefly", "A big bird", "A wet fish"],
       correctIndex: 0,
       hintSnippet: "a firefly taps gently on the glass",
-      clueFa: "خط دوم را بخوان! یک کرم شب‌تاب روی شیشه ضربه می‌زند.",
+      clueFa: "یک کرم شب‌تاب روی شیشه ضربه می‌زند.",
     },
     choiceA: {
       labelEn: "Draw a friendly firefly in your art book!",
@@ -409,8 +409,8 @@ const nodes: NodeDraft[] = [
       promptFa: "مکس با صدای بلند چه کلمه‌ای را می‌خواند؟",
       options: ["'SHIP'", "'CAT'", "'SUN'"],
       correctIndex: 0,
-      hintSnippet: "Max reads the letters aloud: 'S-H-I-P!'",
-      clueFa: "خط آخر را ببین دوست من! کلمه SHIP (کشتی) را می‌خواند.",
+      hintSnippet: "Max reads the letters aloud: 'S-H-I-P",
+      clueFa: "کلمه SHIP (کشتی) را می‌خواند.",
     },
     choiceA: {
       labelEn: "Fold a paper boat and place it on the map!",
@@ -439,7 +439,7 @@ const nodes: NodeDraft[] = [
       options: ["A shiny brass compass", "An old hammer", "A tennis ball"],
       correctIndex: 0,
       hintSnippet: "a shiny brass compass on his desk",
-      clueFa: "خط دوم را بخوان! یک قطب‌نمای برنجی براق است.",
+      clueFa: "یک قطب‌نمای برنجی براق است.",
     },
     choiceA: {
       labelEn: "Hold the compass and find the North Star!",
@@ -483,7 +483,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "AAAB",
     passageEn:
-      "Bolt bows gracefully like a tiny prince. Max and Mr. White clap. Outside, the church clock chimes one. The night is peace and quiet.",
+      "Bolt bows gracefully like a tiny prince. Max and Mr. White clap. Outside, the church clock chimes one. The night is peaceful and quiet.",
     keywords: [{ word: "gracefully", meaningFa: "با ادب و زیبایی", phonetic: "/ˈɡreɪsfəli/" }],
     question: {
       promptEn: "What clock chimes outside?",
@@ -583,7 +583,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "ABAB",
     passageEn:
-      "The green car rests inside the block garage. Bolt closes the little wooden garage gate: click! The tiny city is peaceful.",
+      "The green car rests inside the block garage. Bolt closes the little wooden garage gate: click! A tiny candle lantern lights the street.",
     keywords: [{ word: "gate", meaningFa: "دروازه پارکینگ", phonetic: "/ɡeɪt/" }],
     question: {
       promptEn: "What does Bolt close?",
@@ -783,19 +783,19 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "BBAB",
     passageEn:
-      "Max points out the Big Dipper and the Little Bear constellations. Bolt memorizes each one with a quiet series of beeps.",
+      "Max learns five names. He points out the Great Bear and the Little Bear constellations. Bolt memorizes each one with a quiet series of beeps.",
     keywords: [{ word: "memorizes", meaningFa: "به حافظه می‌سپارد", phonetic: "/ˈmeməraɪzɪz/" }],
     question: {
-      promptEn: "What constellations does Max point out?",
+      promptEn: "Which two constellations does Max point out?",
       promptFa: "مکس به کدام صورت‌های فلکی اشاره می‌کند؟",
-      options: ["The Big Dipper and Little Bear", "The Dog and Cat", "The Fish and Bird"],
+      options: ["The Great Bear and Little Bear", "The Dog and Cat", "The Fish and Bird"],
       correctIndex: 0,
-      hintSnippet: "the Big Dipper and the Little Bear",
+      hintSnippet: "the Great Bear and the Little Bear",
       clueFa: "به خرس بزرگ و خرس کوچک اشاره می‌کند.",
     },
     choiceA: {
-      labelEn: "Write the English star names in your notebook!",
-      labelFa: "اسم‌های انگلیسی ستاره‌ها را در دفترت بنویس!",
+      labelEn: "Write the new English words in your notebook!",
+      labelFa: "واژه‌های تازهٔ انگلیسی را در دفترت بنویس!",
       descriptionFa: "پایان شماره ۲۷",
     },
     choiceB: {
@@ -808,15 +808,15 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "BBBA",
     passageEn:
-      "The brass compass needle points straight to the North Star. Mr. White shows Max how navigators find their way home in the dark.",
+      "The compass needle points north. Max looks up in that direction. Mr. White shows him the North Star. Mr. White shows Max how navigators find their way home in the dark. He gives Max the compass.",
     keywords: [{ word: "needle", meaningFa: "عقربه قطب‌نما", phonetic: "/ˈniːdl/" }],
     question: {
-      promptEn: "What does the compass needle point straight to?",
-      promptFa: "عقربه قطب‌نما مستقیم به چه سمتی اشاره می‌کند؟",
+      promptEn: "Which star does Mr. White show Max?",
+      promptFa: "آقای وایت کدام ستاره را به مکس نشان می‌دهد؟",
       options: ["The North Star", "The ground", "The lamp"],
       correctIndex: 0,
-      hintSnippet: "straight to the North Star",
-      clueFa: "مستقیم به سمت ستاره قطبی اشاره می‌کند.",
+      hintSnippet: "Mr. White shows him the North Star",
+      clueFa: "آقای وایت ستارهٔ قطبی را نشانش می‌دهد.",
     },
     choiceA: {
       labelEn: "Keep the pocket compass safely in your pocket!",
@@ -862,7 +862,7 @@ const endings: EndingDraft[] = [
   { pathCode: "AAAAB", titleEn: "Bolt's Cozy Soft Bed", titleFa: "تخت نرم و گرم بولت", badgeCategory: "heroic", badgeIcon: "🛏️", badgeNameFa: "پایان آرامش", climaxEn: "Bolt rests warmly in his soft box, dreaming of happy melodies.", climaxFa: "بولت در جعبه نرمش خوابید و خواب آهنگ‌های شاد را دید.", xpReward: 165 },
   { pathCode: "AAABA", titleEn: "The Counter Star", titleFa: "ستاره روی پیشخوان", badgeCategory: "funny", badgeIcon: "⭐", badgeNameFa: "پایان پرافتخار", climaxEn: "Bolt sits proudly on the counter, greeting morning shoppers with beeps.", climaxFa: "بولت روی پیشخوان نشست و صبح‌ها با بیپ‌بیپ به مشتریان سلام می‌گوید.", xpReward: 155 },
   { pathCode: "AAABB", titleEn: "Quiet Night at the Toy Shop", titleFa: "شب آرام در مغازه اسباب‌بازی", badgeCategory: "scholar", badgeIcon: "🌙", badgeNameFa: "پایان رویایی", climaxEn: "Soft starlight fills the shop as all the toys sleep peacefully.", climaxFa: "نور ملایم ستاره‌ها مغازه را پر کرد و تمام اسباب‌بازی‌ها آرام خوابیدند.", xpReward: 170 },
-  { pathCode: "AABAA", titleEn: "The Toy Soldier Parade", titleFa: "رژه سربازهای چوبی", badgeCategory: "legendary", badgeIcon: "💂", badgeNameFa: "پایان باشکوه", climaxEn: "The parade of toy soldiers becomes a joyful morning memory.", climaxFa: "رژه سربازهای چوبی به خاطره‌ای شاد و به‌یادماندنی تبدیل شد.", xpReward: 200 },
+  { pathCode: "AABAA", titleEn: "The Toy Soldier Parade", titleFa: "رژه سربازهای چوبی", badgeCategory: "legendary", badgeIcon: "💂", badgeNameFa: "پایان باشکوه", climaxEn: "Max salutes the toy soldiers as they march past him in the moonlight.", climaxFa: "مکس به سربازهای چوبی که زیر نور ماه از جلویش رژه می‌رفتند، سلام نظامی داد.", xpReward: 200 },
   { pathCode: "AABAB", titleEn: "The Neatly Packed Box", titleFa: "جعبه مرتب سربازها", badgeCategory: "scholar", badgeIcon: "📦", badgeNameFa: "پایان باانضباط", climaxEn: "All the soldiers rest neatly in their wooden case ready for playtime.", climaxFa: "تمام سربازها در جعبه چوبی‌شان مرتب چیده شدند تا فردا بازی کنند.", xpReward: 180 },
   { pathCode: "AABBA", titleEn: "Barnaby's Bedtime Story", titleFa: "قصه شب خرس بارنابی", badgeCategory: "secret", badgeIcon: "🧸", badgeNameFa: "پایان مهربانی", climaxEn: "Barnaby the bear hugs Max's hand as the sweet fairy tale ends.", climaxFa: "خرس بارنابی دست مکس را در دست گرفت و قصه شیرین به پایان رسید.", xpReward: 185 },
   { pathCode: "AABBB", titleEn: "The Soft Knitted Blanket", titleFa: "پتوی بافتنی نرم", badgeCategory: "scholar", badgeIcon: "🧶", badgeNameFa: "پایان گرم و نرم", climaxEn: "Bolt stays cozy under the warm blanket all through the starry night.", climaxFa: "بولت زیر پتوی بافتنی گرم در تمام طول شب ستاره‌ای راحت خوابید.", xpReward: 175 },
@@ -873,14 +873,14 @@ const endings: EndingDraft[] = [
   { pathCode: "ABBAA", titleEn: "Saturday Building Club", titleFa: "باشگاه برج‌سازی شنبه‌ها", badgeCategory: "scholar", badgeIcon: "🧱", badgeNameFa: "پایان اجتماعی", climaxEn: "Ten neighborhood children arrive with blocks to build together.", climaxFa: "ده کودک از محله با مکعب‌هایشان آمدند تا دور هم برج بسازند.", xpReward: 190 },
   { pathCode: "ABBAB", titleEn: "The Best Window Trophy", titleFa: "جام بهترین ویترین شهر", badgeCategory: "legendary", badgeIcon: "🏆", badgeNameFa: "پایان برنده طلایی", climaxEn: "The town mayor awards Mr. White the golden cup for best window display.", climaxFa: "شهردار جام طلایی زیباترین ویترین شهر را به آقای وایت اهدا کرد.", xpReward: 200 },
   { pathCode: "ABBBA", titleEn: "Mother's Proud Smile", titleFa: "لبخند پر از افتخار مادر", badgeCategory: "heroic", badgeIcon: "❤️", badgeNameFa: "پایان خانوادگی", climaxEn: "Mother pins the photo on the fridge with a giant hug for Max.", climaxFa: "مادر عکس را به یخچال زد و مکس را محکم در آغوش کشید.", xpReward: 185 },
-  { pathCode: "ABBBB", titleEn: "The Framed Desk Treasure", titleFa: "یادگاری روی میز تحریر", badgeCategory: "funny", badgeIcon: "🖼️", badgeNameFa: "پایان ماندگار", climaxEn: "The picture of Bolt inspires Max whenever he does his school homework.", climaxFa: "عکس بولت هر بار که مکس تکالیفش را می‌نویسد به او انگیزه می‌دهد.", xpReward: 160 },
+  { pathCode: "ABBBB", titleEn: "The Framed Desk Treasure", titleFa: "یادگاری روی میز تحریر", badgeCategory: "funny", badgeIcon: "🖼️", badgeNameFa: "پایان ماندگار", climaxEn: "Max's mother frames the picture for his desk. The picture of Bolt inspires Max whenever he does his school homework.", climaxFa: "عکس بولت هر بار که مکس تکالیفش را می‌نویسد به او انگیزه می‌دهد.", xpReward: 160 },
   { pathCode: "BAAAA", titleEn: "The Starry Art Gallery", titleFa: "نمایشگاه نقاشی ستاره‌ها", badgeCategory: "legendary", badgeIcon: "🎨", badgeNameFa: "پایان هنری", climaxEn: "Shoppers admire the painting of moon and stars drawn with love.", climaxFa: "مشتریان نقاشی ماه و ستاره‌ها را با ذوق و تحسین تماشا کردند.", xpReward: 200 },
   { pathCode: "BAAAB", titleEn: "Young Builders Art Club", titleFa: "باشگاه نقاشان اسباب‌بازی", badgeCategory: "heroic", badgeIcon: "🖌️", badgeNameFa: "پایان خلاقانه", climaxEn: "Kids gather every Friday to paint their favorite toys and animals.", climaxFa: "بچه‌ها هر جمعه جمع می‌شوند تا نقاشی اسباب‌بازی‌هایشان را بکشند.", xpReward: 190 },
   { pathCode: "BAABA", titleEn: "The Golden Cardboard Frame", titleFa: "قاب طلایی مقوایی", badgeCategory: "heroic", badgeIcon: "🖼️", badgeNameFa: "پایان تزیینی", climaxEn: "The painting shines brightly in its shiny golden border on the wall.", climaxFa: "نقاشی با حاشیه طلایی‌اش مثل یک اثر هنری زیبا روی دیوار می‌درخشد.", xpReward: 180 },
   { pathCode: "BAABB", titleEn: "Best Friends Forever Postcards", titleFa: "کارت‌پستال‌های بهترین دوستان", badgeCategory: "explorer", badgeIcon: "💌", badgeNameFa: "پایان صمیمی", climaxEn: "Max and Bolt's postcard reminds everyone that friendship is sweet.", climaxFa: "کارت‌پستال مکس و بولت یادآور شیرینی دوستی و مهربانی شد.", xpReward: 175 },
   { pathCode: "BABAA", titleEn: "Garden Flower Protectors", titleFa: "محافظان گل‌های باغچه", badgeCategory: "legendary", badgeIcon: "🌼", badgeNameFa: "پایان طبیعت‌دوست", climaxEn: "Honeybees and butterflies visit the blooming flowers all summer.", climaxFa: "زنبورها و پروانه‌ها تمام تابستان به دیدن گل‌های باغچه آمدند.", xpReward: 200 },
   { pathCode: "BABAB", titleEn: "The Backyard Bug House", titleFa: "هتل کوچک حشرات حیاط", badgeCategory: "scholar", badgeIcon: "🐞", badgeNameFa: "پایان علمی", climaxEn: "Tiny ladybugs find a safe warm home in the wooden bug hotel.", climaxFa: "کفشدوزک‌های کوچک خانه‌ای امن در هتل چوبی حیاط پیدا کردند.", xpReward: 185 },
-  { pathCode: "BABBA", titleEn: "Sweet Jasmine Dreams", titleFa: "خواب آرام با عطر یاس", badgeCategory: "heroic", badgeIcon: "🌸", badgeNameFa: "پایان معطر", climaxEn: "The sweet scent of flowers brings gentle sleep to the whole house.", climaxFa: "بوی خوش گل‌های یاس خوابی آرام و شیرین به تمام خانه بخشید.", xpReward: 190 },
+  { pathCode: "BABBA", titleEn: "Sweet Jasmine Dreams", titleFa: "خواب آرام با عطر یاس", badgeCategory: "heroic", badgeIcon: "🌸", badgeNameFa: "پایان معطر", climaxEn: "Max closes the window. 'Goodnight, Bolt,' he whispers in the quiet shop.", climaxFa: "مکس پنجره را بست و در سکوت مغازه آهسته گفت «شب بخیر، بولت».", xpReward: 190 },
   { pathCode: "BABBB", titleEn: "A Blossom on Bolt's Shelf", titleFa: "یک شاخه گل روی قفسه بولت", badgeCategory: "scholar", badgeIcon: "🌿", badgeNameFa: "پایان زیبا", climaxEn: "A white jasmine flower rests beside Bolt, filling the shelf with scent.", climaxFa: "یک گل سفید یاس کنار بولت قرار گرفت و قفسه را معطر کرد.", xpReward: 180 },
   { pathCode: "BBAAA", titleEn: "The Basin Sailing Adventure", titleFa: "دریانوردی قایق کاغذی", badgeCategory: "legendary", badgeIcon: "⛵", badgeNameFa: "پایان شادمانه", climaxEn: "The paper boat sails on water without tipping over even once.", climaxFa: "قایق کاغذی بدون حتی یک بار واژگون شدن روی آب شناور ماند.", xpReward: 200 },
   { pathCode: "BBAAB", titleEn: "Paper Boat Origami Masters", titleFa: "استادان اوریگامی قایق", badgeCategory: "heroic", badgeIcon: "📄", badgeNameFa: "پایان آموزنده", climaxEn: "Classmates learn to fold colorful boats from green and blue paper.", climaxFa: "همکلاسی‌ها یاد گرفتند چطور با کاغذهای رنگی قایق‌های قشنگ بسازند.", xpReward: 185 },

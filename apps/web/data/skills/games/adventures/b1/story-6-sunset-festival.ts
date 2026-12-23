@@ -14,7 +14,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 1,
     pathCode: "root",
     passageEn:
-      "Golden twilight settled over Harbor Bay as five thousand excited music fans filled the open-air festival lawn. Maya, nineteen-year-old lead singer and guitarist of The Neon Tide, tightened the strap on her vintage seafoam-green electric guitar. 'We have dreamed of headlining the Sunset Music Festival all summer,' she told Noah, the energetic drummer who was tapping his rhythm sticks against an equipment case. Suddenly, the stage monitors buzzed with a sharp crackle, and the entire main amplifier rack went completely dead.",
+      "Golden twilight settled over Harbor Bay as five thousand excited music fans filled the open-air festival lawn. Maya, nineteen-year-old lead singer and guitarist of The Neon Tide, tightened the strap on her vintage seafoam-green electric guitar. 'We have dreamed of headlining the Sunset Music Festival all summer,' she told Noah, the energetic drummer who was tapping his rhythm sticks against an equipment case. Sam, their keyboard player, waved from the wings. Suddenly, the stage monitors buzzed with a sharp crackle, and the entire main amplifier rack went completely dead.",
     keywords: [
       { word: "headlining", meaningFa: "اجرای اصلی فستیوال را داشتن", phonetic: "/ˈhedlaɪnɪŋ/" },
       { word: "vintage", meaningFa: "کلاسیک و باارزش و قدیمی", phonetic: "/ˈvɪntɪdʒ/" },
@@ -76,7 +76,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 2,
     pathCode: "B",
     passageEn:
-      "Maya grabbed a hollow-body acoustic guitar while Noah picked up a wooden cajon drum box. Together, they walked right up to the stage apron where thousands of fans were starting to murmur in confusion. Maya tapped her microphone stand, took a deep breath, and smiled warmly: 'Harbor Bay! The electricity took a nap, but our music does not need a plug!' The crowd erupted into deafening cheers at her boldness.",
+      "Maya grabbed a hollow-body acoustic guitar while Noah picked up a wooden cajon drum box. Together, they walked right up to the stage apron where thousands of fans were starting to murmur in confusion. Sam started a battery-powered recorder for the band. Maya tapped her microphone stand, took a deep breath, and smiled warmly: 'Harbor Bay! The electricity took a nap, but our music does not need a plug!' The crowd erupted into deafening cheers at her boldness.",
     keywords: [
       { word: "hollow-body", meaningFa: "گیتار با کاسه چوبی توخالی آکوستیک", phonetic: "/ˈhɒləʊ ˈbɒdi/" },
       { word: "cajon", meaningFa: "ساز کوبه‌ای کاخن چوبی", phonetic: "/kəˈhɒn/" },
@@ -108,7 +108,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 3,
     pathCode: "AA",
     passageEn:
-      "Sam and Maya aligned the thick copper terminals on the auxiliary generator. As Sam tightened the final ground clamp with his wrench, the diesel motor roared to life with a satisfying hum. Backstage monitor lights turned from red to vibrant emerald green. 'We have full voltage!' Marco cheered over his headset. 'Tell Maya to hit the stage with full overdrive!'",
+      "Sam and Maya aligned the thick copper terminals on the auxiliary generator. As Sam tightened the final ground clamp with his wrench, the diesel motor roared to life with a satisfying hum. Backstage monitor lights turned from red to vibrant emerald green. 'We have full voltage!' Marco cheered over his headset. 'Maya, hit the stage with full overdrive!'",
     keywords: [
       { word: "terminals", meaningFa: "پایانه‌ها و سرپیچ‌های اتصال الکتریکی", phonetic: "/ˈtɜːmɪnlz/" },
       { word: "auxiliary", meaningFa: "کمکی و پشتیبان", phonetic: "/ɔːɡˈzɪliəri/" },
@@ -138,7 +138,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 3,
     pathCode: "AB",
     passageEn:
-      "Maya and Marco unlocked the vintage storage flight case. Inside rested a 1968 custom valve amplifier with chrome knobs and tweed cloth. As Maya plugged her electric guitar into the warm tube circuit, the guitar sang with an organic, velvety tone that modern digital amps could never replicate. The sound was warm, intimate, and profoundly soulful.",
+      "Maya and Marco unlocked the vintage storage flight case. Inside rested a 1968 custom valve amplifier with chrome knobs and tweed cloth. Marco connected it to a separate battery supply. As Maya plugged her electric guitar into the warm tube circuit, the guitar sang with an organic, velvety tone that modern digital amps could never replicate. The sound was warm, intimate, and profoundly soulful.",
     keywords: [
       { word: "flight case", meaningFa: "جعبه محافظ چرخ‌دار تجهیزات پرواز", phonetic: "/ˈflaɪt keɪs/" },
       { word: "knobs", meaningFa: "پیچ‌های تنظیم صدا و تن", phonetic: "/nɒbz/" },
@@ -245,8 +245,8 @@ const nodes: NodeDraft[] = [
       hintSnippet: "Drone cameras captured the breathtaking spectacle from two hundred meters above",
       clueFa: "دوربین‌های پهپاد از فراز ۲۰۰ متری این منظره باابهت را فیلم‌برداری کردند.",
     },
-    choiceA: { labelEn: "Finish with a synchronized drum-and-guitar power leap!", labelFa: "با یک پرش هماهنگ گیتار و درامز روی صحنه آهنگ رو تموم کن!", descriptionFa: "پایان‌های ۳۱ و ۳۲" },
-    choiceB: { labelEn: "Announce the release of your debut vinyl album tonight!", labelFa: "انتشار اولین آلبوم گرامافون گروه رو همین امشب اعلام کن!", descriptionFa: "پایان‌های ۳۳ و ۳۴" },
+    choiceA: { labelEn: "Finish with a synchronized drum-and-guitar power leap!", labelFa: "با یک پرش هماهنگ گیتار و درامز روی صحنه آهنگ رو تموم کن!", descriptionFa: "پایان‌های ۱ و ۲" },
+    choiceB: { labelEn: "Announce the release of your debut vinyl album tonight!", labelFa: "انتشار اولین آلبوم گرامافون گروه رو همین امشب اعلام کن!", descriptionFa: "پایان‌های ۳ و ۴" },
   },
   {
     stepNumber: 4,
@@ -267,8 +267,8 @@ const nodes: NodeDraft[] = [
       hintSnippet: "Sam switched on an analog synthesizer, playing funky retro basslines",
       clueFa: "سَم سینث‌سایزر آنالوگ رو روشن کرد و بیس‌های ریتمیک نواخت.",
     },
-    choiceA: { labelEn: "Teach the crowd a fun two-step festival dance move!", labelFa: "یک رقص هماهنگ دوضرب ساده به هواداران یاد بده!", descriptionFa: "پایان‌های ۳۵ و ۳۶" },
-    choiceB: { labelEn: "Record the crowd's stomping feet as a live sample for the next single!", labelFa: "صدای هماهنگ پای تماشاگران رو برای آهنگ بعدی ضبط کن!", descriptionFa: "پایان‌های ۳۷ و ۳۸" },
+    choiceA: { labelEn: "Teach the crowd a fun two-step festival dance move!", labelFa: "یک رقص هماهنگ دوضرب ساده به هواداران یاد بده!", descriptionFa: "پایان‌های ۵ و ۶" },
+    choiceB: { labelEn: "Record the crowd's stomping feet as a live sample for the next single!", labelFa: "صدای هماهنگ پای تماشاگران رو برای آهنگ بعدی ضبط کن!", descriptionFa: "پایان‌های ۷ و ۸" },
   },
   {
     stepNumber: 4,
@@ -289,14 +289,14 @@ const nodes: NodeDraft[] = [
       hintSnippet: "sustaining a breathtaking note for twelve seconds",
       clueFa: "مایا نت گیتار را دوازده ثانیه کامل در هوا معلق نگه داشت.",
     },
-    choiceA: { labelEn: "Dedicate the blues solo to classic rock legends who inspired you!", labelFa: "تکنوازی بلوز رو به اسطوره‌های راک که الهام‌بخشت بودن تقدیم کن!", descriptionFa: "پایان‌های ۳۹ و ۴۰" },
-    choiceB: { labelEn: "Invite your guitar mentor from town onto the stage!", labelFa: "استاد قدیمی گیتارت در شهر رو به روی استیج دعوت کن!", descriptionFa: "پایان‌های ۴۱ و ۴۲" },
+    choiceA: { labelEn: "Dedicate the blues solo to classic rock legends who inspired you!", labelFa: "تکنوازی بلوز رو به اسطوره‌های راک که الهام‌بخشت بودن تقدیم کن!", descriptionFa: "پایان‌های ۹ و ۱۰" },
+    choiceB: { labelEn: "Invite your guitar mentor from town onto the stage!", labelFa: "استاد قدیمی گیتارت در شهر رو به روی استیج دعوت کن!", descriptionFa: "پایان‌های ۱۱ و ۱۲" },
   },
   {
     stepNumber: 4,
     pathCode: "ABB",
     passageEn:
-      "The combination of vintage guitar overdrive and Noah's swing groove created an irresistible indie-jazz swing. Music producers standing near the VIP marquee hurried to take notes. 'That sound has timeless character,' one major record label executive whispered to Elena.",
+      "The combination of vintage guitar overdrive and Noah's swing groove created an irresistible indie-jazz swing. Music producers standing near the VIP marquee hurried to take notes. 'That sound has timeless character,' one major record label executive whispered to Elena, the festival director.",
     keywords: [
       { word: "groove", meaningFa: "ریتم و ضرب روان و دلنشین", phonetic: "/ɡruːv/" },
       { word: "timeless", meaningFa: "جاودانه و فارغ از زمان", phonetic: "/ˈtaɪmləs/" },
@@ -308,11 +308,11 @@ const nodes: NodeDraft[] = [
       promptFa: "مدیر ارشد کمپانی موسیقی چه چیزی از صدای گروه را تحسین کرد؟",
       options: ["Its timeless character", "Its loud volume", "The shiny instruments"],
       correctIndex: 0,
-      hintSnippet: "That sound has timeless character, one major record label executive whispered",
+      hintSnippet: "That sound has timeless character,' one major record label executive whispered",
       clueFa: "او گفت این صدا دارای شخصیتی اصیل و جاودانه است.",
     },
-    choiceA: { labelEn: "Negotiate a creative contract that guarantees artistic freedom!", labelFa: "یک قرارداد اختصاصی با تضمین آزادی کامل هنری ببندید!", descriptionFa: "پایان‌های ۴۳ و ۴۴" },
-    choiceB: { labelEn: "Release the entire live concert recording as a charity album!", labelFa: "کل ضبط زنده کنسرت رو به عنوان آلبوم خیریه منتشر کنید!", descriptionFa: "پایان‌های ۴۵ و ۴۶" },
+    choiceA: { labelEn: "Negotiate a creative contract that guarantees artistic freedom!", labelFa: "یک قرارداد اختصاصی با تضمین آزادی کامل هنری ببندید!", descriptionFa: "پایان‌های ۱۳ و ۱۴" },
+    choiceB: { labelEn: "Release the entire live concert recording as a charity album!", labelFa: "کل ضبط زنده کنسرت رو به عنوان آلبوم خیریه منتشر کنید!", descriptionFa: "پایان‌های ۱۵ و ۱۶" },
   },
   {
     stepNumber: 4,
@@ -333,14 +333,14 @@ const nodes: NodeDraft[] = [
       hintSnippet: "Maya divided the crowd into three sections: left, center, and right",
       clueFa: "مایا تماشاگران را به سه بخش چپ، وسط و راست تقسیم کرد.",
     },
-    choiceA: { labelEn: "Hold the final chord until total silence falls over the bay!", labelFa: "آکورد پایانی رو تا سکوت کامل خلیج نگه دار!", descriptionFa: "پایان‌های ۴۷ و ۴۸" },
-    choiceB: { labelEn: "Start a massive peaceful singalong of an ancient folk anthem!", labelFa: "یک سرود کهن محلی رو با تمام جمعیت هم‌صدا بخونید!", descriptionFa: "پایان‌های ۴۹ و ۵۰" },
+    choiceA: { labelEn: "Hold the final chord until total silence falls over the bay!", labelFa: "آکورد پایانی رو تا سکوت کامل خلیج نگه دار!", descriptionFa: "پایان‌های ۱۷ و ۱۸" },
+    choiceB: { labelEn: "Start a massive peaceful singalong of an ancient folk anthem!", labelFa: "یک سرود کهن محلی رو با تمام جمعیت هم‌صدا بخونید!", descriptionFa: "پایان‌های ۱۹ و ۲۰" },
   },
   {
     stepNumber: 4,
     pathCode: "BAB",
     passageEn:
-      "Maya knelt at the front barrier, holding the microphone toward two young sisters wearing matching band T-shirts. Their voices rang clear and pure into the quiet night, singing the lyrics word for word. Tears welled up in fans' eyes at the touching moment of musical connection.",
+      "Maya knelt at the front barrier, holding the recorder's microphone toward two young sisters wearing matching band T-shirts. Their voices rang clear and pure into the quiet night, singing the lyrics word for word. Tears welled up in fans' eyes at the touching moment of musical connection.",
     keywords: [
       { word: "barrier", meaningFa: "نرده حائل استیج", phonetic: "/ˈbæriə/" },
       { word: "lyrics", meaningFa: "کلمات و متن ترانه", phonetic: "/ˈlɪrɪks/" },
@@ -352,11 +352,11 @@ const nodes: NodeDraft[] = [
       promptFa: "مایا میکروفون را با چه کسانی در ردیف جلو شریک شد؟",
       options: ["Two young sisters wearing matching band T-shirts", "A festival security guard", "A photographer"],
       correctIndex: 0,
-      hintSnippet: "holding the microphone toward two young sisters wearing matching band T-shirts",
+      hintSnippet: "holding the recorder's microphone toward two young sisters wearing matching band T-shirts",
       clueFa: "مایا میکروفون رو جلوی دو خواهر با تیشرت‌های ست گروه گرفت.",
     },
-    choiceA: { labelEn: "Hand your favorite guitar pick to the young sisters as a gift!", labelFa: "مضراب خوش‌شانسی گیتارت رو به عنوان یادگاری به دو خواهر هدیه بده!", descriptionFa: "پایان‌های ۵۱ و ۵۲" },
-    choiceB: { labelEn: "Invite them backstage after the show for juice and photos!", labelFa: "بعد از کنسرت اون‌ها رو برای عکس و نوشیدنی به پشت صحنه دعوت کن!", descriptionFa: "پایان‌های ۵۳ و ۵۴" },
+    choiceA: { labelEn: "Hand your favorite guitar pick to the young sisters as a gift!", labelFa: "مضراب خوش‌شانسی گیتارت رو به عنوان یادگاری به دو خواهر هدیه بده!", descriptionFa: "پایان‌های ۲۱ و ۲۲" },
+    choiceB: { labelEn: "Invite them backstage after the show for juice and photos!", labelFa: "بعد از کنسرت اون‌ها رو برای عکس و نوشیدنی به پشت صحنه دعوت کن!", descriptionFa: "پایان‌های ۲۳ و ۲۴" },
   },
   {
     stepNumber: 4,
@@ -377,14 +377,14 @@ const nodes: NodeDraft[] = [
       hintSnippet: "in our twenty-year history",
       clueFa: "النا گفت در تاریخ بیست ساله فستیوال چنین قطعه‌ای اجرا نشده بود.",
     },
-    choiceA: { labelEn: "Record a studio version of the guitar-cello duet next Monday!", labelFa: "دوشنبه آینده نسخه استودیویی دونوازی گیتار-ویولنسل رو ضبط کنید!", descriptionFa: "پایان‌های ۵۵ و ۵۶" },
-    choiceB: { labelEn: "Perform the piece at the National Symphony Hall next month!", labelFa: "این قطعه رو ماه آینده در تالار سمفونی ملی اجرا کنید!", descriptionFa: "پایان‌های ۵۷ و ۵۸" },
+    choiceA: { labelEn: "Record a studio version of the guitar-cello duet next Monday!", labelFa: "دوشنبه آینده نسخه استودیویی دونوازی گیتار-ویولنسل رو ضبط کنید!", descriptionFa: "پایان‌های ۲۵ و ۲۶" },
+    choiceB: { labelEn: "Perform the piece at the National Symphony Hall next month!", labelFa: "این قطعه رو ماه آینده در تالار سمفونی ملی اجرا کنید!", descriptionFa: "پایان‌های ۲۷ و ۲۸" },
   },
   {
     stepNumber: 4,
     pathCode: "BBB",
     passageEn:
-      "During the passionate crescendo, Tara smiled at Maya and nodded her head in full agreement. The music built up to a triumphant peak, and when the final note faded into the ocean breeze, the entire park rose in a five-minute standing ovation. Elena handed Maya a golden microphone trophy.",
+      "Maya leaned over and asked Tara to join the band on tour. During the passionate crescendo, Tara smiled at Maya and nodded her head in full agreement. The music built up to a triumphant peak, and when the final note faded into the ocean breeze, the entire park rose in a five-minute standing ovation. Elena handed Maya a golden microphone trophy.",
     keywords: [
       { word: "crescendo", meaningFa: "کرشندو / اوج‌گیری تدریجی صدای موسیقی", phonetic: "/krəˈʃendəʊ/" },
       { word: "triumphant", meaningFa: "پیروزمندانه و شکوهمند", phonetic: "/traɪˈʌmfənt/" },
@@ -399,8 +399,8 @@ const nodes: NodeDraft[] = [
       hintSnippet: "Elena handed Maya a golden microphone trophy",
       clueFa: "النا تندیس میکروفون طلایی فستیوال رو به مایا اهدا کرد.",
     },
-    choiceA: { labelEn: "Headline the International World Music Festival in Paris!", labelFa: "سرگروه فستیوال بین‌المللی موسیقی پاریس در سال آینده بشید!", descriptionFa: "پایان‌های ۵۹ و ۶۰" },
-    choiceB: { labelEn: "Establish a free music school for underprivileged kids in the bay!", labelFa: "یک آموزشگاه رایگان موسیقی برای کودکان کم‌بضاعت ساحل تأسیس کنید!", descriptionFa: "پایان‌های ۶۱ و ۶۲" },
+    choiceA: { labelEn: "Headline the International World Music Festival in Paris!", labelFa: "سرگروه فستیوال بین‌المللی موسیقی پاریس در سال آینده بشید!", descriptionFa: "پایان‌های ۲۹ و ۳۰" },
+    choiceB: { labelEn: "Establish a free music school for underprivileged kids in the bay!", labelFa: "یک آموزشگاه رایگان موسیقی برای کودکان کم‌بضاعت ساحل تأسیس کنید!", descriptionFa: "پایان‌های ۳۱ و ۳۲" },
   },
 
   // STEP 5 (16 NODES: AAAA through BBBB)
@@ -430,7 +430,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "AAAB",
     passageEn:
-      "Maya stepped to the center microphone: 'Tonight, our debut album Seafoam Dreams is officially out on limited-edition vinyl!' The festival merchandise booth was swarmed within minutes, selling every single copy before midnight.",
+      "Maya stepped to the center microphone: 'Tonight, our debut album Seafoam Dreams is officially out on limited-edition vinyl!' The festival merchandise booth was swarmed within minutes, selling every copy except the one Maya had saved before midnight.",
     keywords: [
       { word: "vinyl", meaningFa: "صفحه گرامافون وینیلی باکیفیت", phonetic: "/ˈvaɪnl/" },
       { word: "merchandise", meaningFa: "غرفه فروش اقلام رسمی گروه", phonetic: "/ˈmɜːtʃəndaɪs/" },
@@ -544,7 +544,7 @@ const nodes: NodeDraft[] = [
     keywords: [
       { word: "artwork", meaningFa: "طراحی جلد و هویت بصری آلبوم", phonetic: "/ˈɑːtwɜːk/" },
       { word: "firmly", meaningFa: "با قاطعیت و استواری", phonetic: "/ˈfɜːmli/" },
-      { word: "guarantees", meaningFa: "تضمین‌ها و گارانتی‌ها", phonetic: "/ˌɡærənˈtiːz/" },
+      { word: "control", meaningFa: "اختیار" },
       { word: "songwriting", meaningFa: "ترانه‌سرایی و آهنگسازی", phonetic: "/ˈsɒŋraɪtɪŋ/" },
     ],
     question: {
@@ -555,7 +555,7 @@ const nodes: NodeDraft[] = [
       hintSnippet: "gave the band 100% control over their songwriting, album artwork, and tour locations",
       clueFa: "آزادی ۱۰۰ درصدی در آهنگسازی، طراحی جلد و برگزاری تورها.",
     },
-    choiceA: { labelEn: "Celebrate with midnight pancakes at the harbor diner!", labelFa: "پیروزی رو با پنکیک‌های نیمه‌شب در غذاخوری ساحل جشن بگیرید!", descriptionFa: "پایان شماره ۱۳" },
+    choiceA: { labelEn: "Celebrate with late-night pancakes at the harbor diner!", labelFa: "پیروزی رو با پنکیک‌های نیمه‌شب در غذاخوری ساحل جشن بگیرید!", descriptionFa: "پایان شماره ۱۳" },
     choiceB: { labelEn: "Announce your worldwide indie tour starting in Tokyo!", labelFa: "شروع تور جهانی مستقل گروه از توکیو را اعلام کنید!", descriptionFa: "پایان شماره ۱۴" },
   },
   {
@@ -761,12 +761,12 @@ const nodes: NodeDraft[] = [
 // 32 UNIQUE ENDINGS
 const endings: EndingDraft[] = [
   { pathCode: "AAAAA", titleEn: "The Golden Sunset Rock Climax", titleFa: "اوج طلایی راک غروب", badgeCategory: "legendary", badgeIcon: "🎸", badgeNameFa: "پایان پرقدرت و تاریخی", climaxEn: "Maya lifts her vintage guitar high as gold sparks rain down, sealing the greatest festival headline in history.", climaxFa: "مایا گیتار کلاسیکش را بالا برد و در باران جرقه‌های طلایی، پرشکوه‌ترین اجرای تاریخ فستیوال را جاودانه کرد.", xpReward: 200 },
-  { pathCode: "AAAAB", titleEn: "Gifts of the Ocean Stage", titleFa: "یادگاری‌های صحنه اقیانوس", badgeCategory: "heroic", badgeIcon: "🥁", badgeNameFa: "پایان خاطره‌انگیز هواداران", climaxEn: "Noah's drumsticks land into the hands of ecstatic teenage fans, inspiring them to form their own band.", climaxFa: "چوب‌های درامز نوآ میان دستان پرشور دو نوجوان فرود آمد و جرقه تشکیل گروه جدید را در قلبشان روشن کرد.", xpReward: 175 },
+  { pathCode: "AAAAB", titleEn: "Gifts of the Ocean Stage", titleFa: "یادگاری‌های صحنه اقیانوس", badgeCategory: "heroic", badgeIcon: "🥁", badgeNameFa: "پایان خاطره‌انگیز هواداران", climaxEn: "Maya's sweatband and Noah's drumsticks land in the hands of ecstatic teenage fans, inspiring them to form their own band.", climaxFa: "چوب‌های درامز نوآ میان دستان پرشور دو نوجوان فرود آمد و جرقه تشکیل گروه جدید را در قلبشان روشن کرد.", xpReward: 175 },
   { pathCode: "AAABA", titleEn: "The Midnight Signing Marathon", titleFa: "ماراتن امضای شبانه آلبوم", badgeCategory: "scholar", badgeIcon: "✍️", badgeNameFa: "پایان صمیمیت با مخاطب", climaxEn: "The band signs records until 2 AM under moonlight, exchanging heartfelt stories with every music lover.", climaxFa: "اعضای گروه تا پاسی از شب زیر نور ماه با صبر آلبوم‌ها را امضا کردند و به تک‌تک داستان‌های هواداران گوش دادند.", xpReward: 180 },
   { pathCode: "AAABB", titleEn: "Vinyl Number One in the Garage", titleFa: "گرامافون شماره یک در گاراژ", badgeCategory: "secret", badgeIcon: "💿", badgeNameFa: "پایان یادگاری اصیل", climaxEn: "Copy number one of Seafoam Dreams hangs proudly in the garage where the band's journey first started.", climaxFa: "نسخه شماره یک آلبوم در گاراژ قدیمی نصب شد، جایی که تمام رویاهای گروه از آنجا آغاز شده بود.", xpReward: 170 },
   { pathCode: "AABAA", titleEn: "The Viral Festival Dance Wave", titleFa: "موج وایرال رقص ساحلی", badgeCategory: "funny", badgeIcon: "🕺", badgeNameFa: "پایان پرشور و رقصنده", climaxEn: "The synchronized seaside dance becomes a global internet phenomenon with twenty million views.", climaxFa: "رقص هماهنگ ساحلی پنج هزار نفر با بیست میلیون بازدید به داغ‌ترین ویدئوی موسیقی اینترنت تبدیل شد.", xpReward: 185 },
   { pathCode: "AABAB", titleEn: "Security Guards on the Stage Bow", titleFa: "تعظیم گروهی همراه با انتظامات", badgeCategory: "legendary", badgeIcon: "🌟", badgeNameFa: "پایان اتحاد و برابری", climaxEn: "Security guards, stagehands, and musicians bow together, proving that harmony belongs to everyone.", climaxFa: "نگهبانان مهربان، عوامل صحنه و نوازندگان دست در دست هم تعظیم کردند و زیبایی هنر را به نمایش گذاشتند.", xpReward: 195 },
-  { pathCode: "AABBA", titleEn: "Heartbeat of Harbor Bay", titleFa: "ضربان پایدار خلیج هاربر", badgeCategory: "legendary", badgeIcon: "🎧", badgeNameFa: "پایان پرانرژی استودیویی", climaxEn: "The crowd's thunderous stomp powers the band's new single straight to the top of national radio charts.", climaxFa: "کوبش پای هواداران ریتم اصلی تک‌آهنگ شد و ترانه را به صدر جدول رادیویی کشور رساند.", xpReward: 200 },
+  { pathCode: "AABBA", titleEn: "Heartbeat of Harbor Bay", titleFa: "ضربان پایدار خلیج هاربر", badgeCategory: "legendary", badgeIcon: "🎧", badgeNameFa: "پایان پرانرژی استودیویی", climaxEn: "The crowd's thunderous stomp powers 'Heartbeat of Harbor Bay' straight to the top of national radio charts.", climaxFa: "کوبش پای هواداران ریتم اصلی تک‌آهنگ شد و ترانه را به صدر جدول رادیویی کشور رساند.", xpReward: 200 },
   { pathCode: "AABBB", titleEn: "Five Thousand Co-Writers", titleFa: "پنج هزار ترانه‌سرای افتخاری", badgeCategory: "scholar", badgeIcon: "📜", badgeNameFa: "پایان افتخار تماشاگران", climaxEn: "The album booklet lists 'The People of Harbor Bay' as co-producers, creating a timeless historic keepsake.", climaxFa: "در دفترچه آلبوم نام تمام تماشاگران به عنوان تهیه‌کنندگان معنوی ثبت شد و اثری تاریخی به یادگار ماند.", xpReward: 175 },
   { pathCode: "ABAAA", titleEn: "The Museum of Rock Royalty", titleFa: "گیتار زرین در موزه راک", badgeCategory: "legendary", badgeIcon: "🏛️", badgeNameFa: "پایان جاودانگی هنری", climaxEn: "Maya's seafoam guitar is enshrined in the National Rock Museum, recognized as the sound of a new decade.", climaxFa: "گیتار کلاسیک مایا به عنوان صدای نسل نو به موزه ملی موسیقی اهدا شد و در ویترینی طلایی قرار گرفت.", xpReward: 200 },
   { pathCode: "ABAAB", titleEn: "Standing Ovation of the Legends", titleFa: "تشویق استادان کهنه‌کار", badgeCategory: "heroic", badgeIcon: "👏", badgeNameFa: "پایان تحسین بزرگان", climaxEn: "Rock icons of the seventies salute Maya's mastery, welcoming The Neon Tide to the pinnacle of music.", climaxFa: "اسطوره‌های راک دهه هفتاد به احترام تکنوازی مایا کلاه از سر برداشتند و هنر بی‌پایانش را ستودند.", xpReward: 190 },
@@ -788,7 +788,7 @@ const endings: EndingDraft[] = [
   { pathCode: "BBAAB", titleEn: "The Global Collaboration Trophy", titleFa: "تندیس همکاری طلایی سال", badgeCategory: "legendary", badgeIcon: "🏆", badgeNameFa: "پایان افتخار مشترک", climaxEn: "Maya and Tara receive the Best Collaboration Trophy, smiling arm in arm on the world stage.", climaxFa: "مایا و تارا دست در دست یکدیگر تندیس برترین دونوازی سال را در برابر نگاه جهانیان بالا بردند.", xpReward: 200 },
   { pathCode: "BBABA", titleEn: "Live from the Golden Symphony Hall", titleFa: "پخش زنده از تالار سمفونی ملی", badgeCategory: "legendary", badgeIcon: "🎻", badgeNameFa: "پایان شکوهمند ارکسترال", climaxEn: "Ten million viewers watch the rock-classical fusion live, bridging classical rigor and raw rock energy.", climaxFa: "ده میلیون بیننده پیوند بی‌نظیر شور راک و شکوه ارکستر سمفونیک را در پخش زنده جهانی تماشا کردند.", xpReward: 200 },
   { pathCode: "BBABB", titleEn: "Score of the Next Millennium", titleFa: "پارتیتور موسیقی برای نسل نو", badgeCategory: "scholar", badgeIcon: "🎼", badgeNameFa: "پایان ماندگاری آموزشی", climaxEn: "High school orchestras from Tokyo to Berlin perform Tara and Maya's evocative suite with devotion.", climaxFa: "ارکسترهای مدارس از توکیو تا برلین قطعه مشترک تارا و مایا را با اشتیاق تمام تمرین و اجرا کردند.", xpReward: 185 },
-  { pathCode: "BBBAA", titleEn: "Eiffel Tower Headline Triumph", titleFa: "پیروزی بزرگ در پای برج ایفل", badgeCategory: "legendary", badgeIcon: "🗼", badgeNameFa: "پایان اوج افتخار جهانی", climaxEn: "Seventy thousand Paris festivalgoers chant the band's name, cementing their status as international icons.", climaxFa: "هفتاد هزار تماشاگر پاریسی با فریاد نام گروه، آنان را نماد جاودانه موسیقی نوین خواندند.", xpReward: 200 },
+  { pathCode: "BBBAA", titleEn: "Eiffel Tower Headline Triumph", titleFa: "پیروزی بزرگ در پای برج ایفل", badgeCategory: "legendary", badgeIcon: "🗼", badgeNameFa: "پایان اوج افتخار جهانی", climaxEn: "As the Paris crowd chants their name, the band announces a stadium tour across Europe and Asia.", climaxFa: "در میان تشویق تماشاگران پاریسی، گروه خبر تور اجرا در ورزشگاه‌های اروپا و آسیا را اعلام کرد.", xpReward: 200 },
   { pathCode: "BBBAB", titleEn: "The Global Anthem of Harmony", titleFa: "سرود جهانی همبستگی و امید", badgeCategory: "heroic", badgeIcon: "🌍", badgeNameFa: "پایان صلح و دوستی بین‌المللی", climaxEn: "The anthem composed in Paris is performed at the International Youth Summit, promoting world peace.", climaxFa: "سرود خلق‌شده در پاریس در اجلاس جوانان جهان به نشانه صلح و دوستی ملل به اجرا درآمد.", xpReward: 195 },
   { pathCode: "BBBBA", titleEn: "The Harbor Sound Academy Gala", titleFa: "جشن بزرگ آکادمی خلیج هاربر", badgeCategory: "heroic", badgeIcon: "🏫", badgeNameFa: "پایان آینده‌ساز و الهام‌بخش", climaxEn: "Over two hundred kids perform their first festival concert, their eyes shining with artistic confidence.", climaxFa: "بیش از دویست کودک در نخستین کنسرت زندگی‌شان با چشمانی پر از امید و اعتمادبه‌نفس نواختند.", xpReward: 190 },
   { pathCode: "BBBBB", titleEn: "Symphony of the Coastal Community", titleFa: "سمفونی بزرگ مردم ساحل", badgeCategory: "legendary", badgeIcon: "👑", badgeNameFa: "پایان نهایی افسانه‌ای", climaxEn: "Maya, Noah, Sam, Tara, and their students take the final bow together under warm festival lights, proving that music is the universal language of love and courage.", climaxFa: "مایا، نوآ، سَم، تارا و هنرجویان کوچکشان دست در دست هم زیر نورهای فستیوال تعظیم کردند؛ اثباتی جاودانه که موسیقی زبان مشترک عشق، شجاعت و زندگی است.", xpReward: 200 },

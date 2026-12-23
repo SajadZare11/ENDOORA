@@ -10,7 +10,8 @@
 
 "use client";
 
-import { useState, useEffect, useCallback, useSyncExternalStore } from "react";
+import { deferSetup } from "@/lib/defer-setup";
+import { useState, useEffect, useCallback } from "react";
 import type { Tamrin20ProgressRecord, Tamrin20Skill } from "@endoora/contracts";
 import {
   createDefaultProgressRecord,
@@ -220,7 +221,7 @@ export function useTamrin20Progress(): {
 } {
   const [progress, setProgress] = useState<Tamrin20ProgressRecord>(createDefaultProgressRecord());
 
-  useEffect(() => {
+  useEffect(() => deferSetup(() => {
     // Initial load on mount
     setProgress(loadTamrin20Progress());
 
@@ -248,7 +249,7 @@ export function useTamrin20Progress(): {
       window.removeEventListener(PROGRESS_EVENT_NAME, handleCustomChange);
       window.removeEventListener("storage", handleStorageChange);
     };
-  }, []);
+  }), []);
 
   const handleRecordAttempt = useCallback(
     (attempt: {

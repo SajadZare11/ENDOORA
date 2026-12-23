@@ -1,40 +1,30 @@
-"""
-Django IELTS Exam Seeder
-Ingests verified JSON fixtures from apps/web/data/ielts/ielts-mock-exams.json
-into the Django SQLite database using standard Django ORM models.
-"""
-
+"""Import the same practice sets as the web catalog for independent review."""
 import json
 import os
-import sys
-from decimal import Decimal
+import re
+import subprocess
+from html import unescape
+from itertools import groupby
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "endoora_api.settings.development")
 
 import django
 django.setup()
 
-from django.utils import timezone
+from django.db import transaction
 from accounts.models import User
 from ielts.models import (
     IELTSTest,
     IELTSTestType,
     IELTSTestStatus,
     IELTSSection,
-    IELTSSectionType,
     IELTSPassageTask,
     IELTSQuestionGroup,
     IELTSQuestion,
     IELTSQuestionType,
     MANDATORY_IELTS_DISCLAIMER,
-)
-
-FIXTURES_PATH = os.path.join(
-    os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-    "web",
-    "data",
-    "ielts",
-    "ielts-mock-exams.json",
 )
 
 QUESTION_TYPE_MAP = {
@@ -49,107 +39,70 @@ QUESTION_TYPE_MAP = {
 }
 
 
-def seed_django_ielts():
-    print("=======================================================")
-    print("      DJANGO IELTS SEEDING & SYNC PIPELINE             ")
-    print("=======================================================")
+def plain_text(text):
+    blocks = re.sub(r"<(?:br\s*/?|/p|/h[1-6]|/li)>", "\n", text, flags=re.I)
+    return unescape(re.sub(r"<[^>]*>", "", blocks)).strip()
 
-    if not os.path.exists(FIXTURES_PATH):
-        print(f"Error: Fixture file not found at {FIXTURES_PATH}")
-        sys.exit(1)
 
-    with open(FIXTURES_PATH, "r", encoding="utf-8") as f:
-        exams_data = json.load(f)
-
-    print(f"Loaded {len(exams_data)} exams from JSON fixture.")
-
-    author = User.objects.filter(role=User.Role.ADMINISTRATOR).first()
-    if not author:
-        author = User.objects.first()
-
-    for exam_item in exams_data:
-        category_str = (
-            IELTSTestType.ACADEMIC
-            if exam_item["category"] == "Academic"
-            else IELTSTestType.GENERAL_TRAINING
+@transaction.atomic
+def import_set(item, author):
+    # Do not replace editorial changes, active attempts or previously released versions.
+    if IELTSTest.objects.filter(title_en=item["title"]).exists():
+        return False
+    test = IELTSTest.objects.create(
+        title_en=item["title"], title_fa=f"تمرین {item['title']}",
+        test_type=IELTSTestType.ACADEMIC if item["category"] == "Academic" else IELTSTestType.GENERAL_TRAINING,
+        status=IELTSTestStatus.DRAFT, author=author,
+        copyright_source=f"Endoora practice set {item['id']} – source and audio review pending",
+        disclaimer_label=MANDATORY_IELTS_DISCLAIMER, total_duration_minutes=item["total_duration_minutes"],
+    )
+    for order, module in enumerate(item["modules"], 1):
+        skill = module["skill"]
+        parts = module["sections"]
+        section = IELTSSection.objects.create(
+            test=test, section_type=skill, order=order, duration_minutes=module["duration_minutes"],
+            audio_media_url=module.get("audio_url") or "",
+            audio_script="\n\n".join(p["transcript"] for p in parts) if skill == "listening" else "",
+            instructions_en="Play each synthetic recording separately." if skill == "listening" else "",
         )
-
-        test_obj, _ = IELTSTest.objects.update_or_create(
-            title_en=exam_item["title"],
-            defaults={
-                "title_fa": f"آزمون شبیه‌ساز {exam_item['title']}",
-                "test_type": category_str,
-                "version": 1,
-                "status": IELTSTestStatus.PUBLISHED,
-                "author": author,
-                "reviewed_at": timezone.now(),
-                "copyright_source": f"Endoora Simulation Engine - {exam_item['source']} Mock Standards",
-                "disclaimer_label": MANDATORY_IELTS_DISCLAIMER,
-                "total_duration_minutes": exam_item.get("total_duration_minutes", 165),
-                "difficulty_level": "Standard",
-            },
-        )
-        print(f"\n[+] Seeded Test: {test_obj.title_en} (ID: {test_obj.id})")
-
-        for mod_order, mod_item in enumerate(exam_item.get("modules", []), start=1):
-            skill_map = {
-                "listening": IELTSSectionType.LISTENING,
-                "reading": IELTSSectionType.READING,
-                "writing": IELTSSectionType.WRITING,
-                "speaking": IELTSSectionType.SPEAKING,
-            }
-            sec_type = skill_map.get(mod_item["skill"], IELTSSectionType.READING)
-
-            sec_obj, _ = IELTSSection.objects.update_or_create(
-                test=test_obj,
-                section_type=sec_type,
-                defaults={
-                    "order": mod_order,
-                    "duration_minutes": mod_item.get("duration_minutes", 60),
-                    "audio_media_url": mod_item.get("audio_url", ""),
-                    "instructions_en": f"Official IELTS {sec_type.title()} examination instructions.",
-                },
+        for part in parts:
+            number = part["section_number"]
+            task = IELTSPassageTask.objects.create(
+                section=section, order=number, title=part["passage_title"],
+                content_text=plain_text(part["passage_content"]),
+                word_count=(150 if number == 1 else 250) if skill == "writing" else 0,
+                metadata={"audio_url": part["audio_url"]} if skill == "listening" else {},
             )
-            print(f"  -> Section: {sec_type} ({len(mod_item.get('sections', []))} parts)")
-
-            for s_idx, sec_part in enumerate(mod_item.get("sections", []), start=1):
-                task_obj, _ = IELTSPassageTask.objects.update_or_create(
-                    section=sec_obj,
-                    order=s_idx,
-                    defaults={
-                        "title": sec_part.get("passage_title", f"Part {s_idx}"),
-                        "content_text": sec_part.get("passage_content", ""),
-                    },
+            if skill in ("writing", "speaking"):
+                continue
+            groups = groupby(part["questions"], key=lambda q: q["question_type"])
+            for index, (kind, questions) in enumerate(groups, 1):
+                group = IELTSQuestionGroup.objects.create(
+                    passage_task=task, order=index, question_type=QUESTION_TYPE_MAP[kind],
+                    instructions=part.get("instructions") or "Answer all questions.",
                 )
+                options = {"true_false_not_given": ["True", "False", "Not Given"],
+                           "yes_no_not_given": ["Yes", "No", "Not Given"]}.get(kind)
+                IELTSQuestion.objects.bulk_create([
+                    IELTSQuestion(group=group, question_number=q["question_number"],
+                                  prompt_text=re.sub(r"\[blank_\d+\]", "____", q["prompt"]),
+                                  options=options or q.get("options", []), correct_answers=q["accepted_answers"],
+                                  explanation=q["explanation"], max_score=1)
+                    for q in questions
+                ])
+    return True
 
-                q_list = sec_part.get("questions", [])
-                if q_list:
-                    group_obj, _ = IELTSQuestionGroup.objects.update_or_create(
-                        passage_task=task_obj,
-                        order=1,
-                        defaults={
-                            "question_type": QUESTION_TYPE_MAP.get(
-                                q_list[0].get("question_type"),
-                                IELTSQuestionType.MULTIPLE_CHOICE_SINGLE,
-                            ),
-                            "instructions": sec_part.get("instructions", "Answer all questions."),
-                        },
-                    )
 
-                    for q in q_list:
-                        IELTSQuestion.objects.update_or_create(
-                            group=group_obj,
-                            question_number=q["question_number"],
-                            defaults={
-                                "prompt_text": q["prompt"],
-                                "options": q.get("options", []),
-                                "correct_answers": q.get("accepted_answers", []),
-                                "explanation": q.get("explanation", ""),
-                                "max_score": Decimal("1.00"),
-                            },
-                        )
-
-    print("\n[OK] Django IELTS database seeding completed successfully!")
+def seed_django_ielts():
+    root = Path(__file__).resolve().parents[2]
+    with TemporaryDirectory() as folder:
+        export = Path(folder) / "sets.json"
+        subprocess.run(["node", "--experimental-strip-types", "scripts/seed-ielts.ts", str(export)],
+                       cwd=root, check=True)
+        items = json.loads(export.read_text(encoding="utf-8"))
+    author = User.objects.filter(is_staff=True).first()
+    created = sum(import_set(item, author) for item in items)
+    print(f"Imported {created} drafts for review. Skipped {len(items) - created} existing sets.")
 
 
 if __name__ == "__main__":

@@ -41,6 +41,7 @@ export interface IeltsSection {
   section_number: number; // 1-4 for Listening/Reading, 1-2 for Writing, 1-3 for Speaking
   passage_title: string;
   passage_content: string; // Rich text / HTML
+  audio_url?: string;
   transcript?: string; // Optional transcript for post-exam review
   questions: IeltsQuestion[];
   instructions?: string;
@@ -224,4 +225,3 @@ export interface ClinicProgressRecord {
   lastAttemptedAt: string;
   userAnswers: Record<string, number>; // questionId -> selectedIndex
 }
-

@@ -16,7 +16,7 @@ const nodes: NodeDraft[] = [
     passageEn:
       "Deep beneath the subterranean basalt vaults of the Saint Mercurius Monastery in Old Cairo, where air had hung motionless for nine centuries, Dr. Julian Mercer and Dr. Soraya Khorsandi scrutinized an extraordinary codex. Bound in cracked lambskin, the manuscript appeared to be an ascetic tenth-century liturgical prayer book. Yet, beneath Julian’s multispectral ultraviolet illuminator, the scraped undertext emerged like ghosts rising from lime-washed vellum: pristine Greek uncials penned in the fourth century, hailing from the Great Library of Alexandria itself. Soraya’s magnifying lens paused over an intricate geometric diagram depicting Archimedean concentric spheres and an astronomical mechanism thought lost during the burning of the Serapeum. As her stylus gently traced an erased marginal cipher, a faint click reverberated within the hollow stone pedestal beneath the reading desk, revealing a concealed bronze aperture inlaid with lapis lazuli.",
     keywords: [
-      { word: "palimpsest", meaningFa: "پوست‌نوشت بازیافتی که متون قبلی‌اش تراشیده و دوباره رویش نوشته شده", phonetic: "/ˈpælɪmpsest/" },
+      { word: "scrutinized", meaningFa: "با دقت بررسی کردند" },
       { word: "uncials", meaningFa: "حروف درشت و گرد باستانی در دست‌نوشته‌های یونانی و لاتین", phonetic: "/ˈʌnʃiəlz/" },
       { word: "aperture", meaningFa: "روزنه، شکاف یا دریچه ظریف مکانیکی", phonetic: "/ˈæpətʃʊə(r)/" },
       { word: "ascetic", meaningFa: "زاهدانه، بی‌پیرایه و پرهیزگارانه", phonetic: "/əˈsetɪk/" },
@@ -31,7 +31,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "pristine Greek uncials penned in the fourth century, hailing from the Great Library of Alexandria itself",
-      clueFa: "خط چهارم و پنجم رو ببین دوست من؛ زیر نور فرابنفش دست‌خط یونانی قرن چهارم با دیاگرام‌های گم‌شده ارشمیدس از کتابخانه اسکندریه نمایان شد!",
+      clueFa: "زیر نور فرابنفش دست‌خط یونانی قرن چهارم با دیاگرام‌های گم‌شده ارشمیدس از کتابخانه اسکندریه نمایان شد!",
     },
     choiceA: {
       labelEn: "Align the astronomical cipher coordinates directly with the bronze lapis aperture!",
@@ -67,7 +67,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "an intact mechanical calculating engine descended directly from the Antikythera lineage, capable of computing lunar eclipses and planetary retrogrades",
-      clueFa: "خط پنجم و ششم رو بخون؛ یک گوی مکانیکی برنجی از نسل سازوکار آنتیکیترا بود که خسوف‌ها و حرکات سیارات را تا سه هزار سال محاسبه می‌کرد!",
+      clueFa: "یک گوی مکانیکی برنجی از نسل سازوکار آنتیکیترا بود که خسوف‌ها و حرکات سیارات را تا سه هزار سال محاسبه می‌کرد!",
     },
     choiceA: {
       labelEn: "Gently wind the primary differential gear using Soraya's precision brass torque key!",
@@ -101,7 +101,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "the codex was not smuggled alone, but was one of three sister volumes hidden by the philosopher Hypatia's disciples",
-      clueFa: "خط چهارم و پنجم رو ببین؛ فهمید این کتاب یکی از سه جلد مخفی‌شده توسط شاگردان هیپاتیاست که مکان مخفی آب‌انبار کتابخانه هندسه رو لو میده!",
+      clueFa: "فهمید این کتاب یکی از سه جلد مخفی‌شده توسط شاگردان هیپاتیاست که مکان مخفی آب‌انبار کتابخانه هندسه رو لو میده!",
     },
     choiceA: {
       labelEn: "Descend into the flooded monastic cistern with waterproof ultraviolet lanterns!",
@@ -120,7 +120,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 3,
     pathCode: "AA",
     passageEn:
-      "As the differential gear engaged with a melodious chiming of bronze teeth, twenty-eight concentric rings began to whirl in silent, counterbalanced harmony. Holographic beams of light, refracted through miniature quartz lenses embedded in the celestial sphere, projected a stellar cartography onto the vaulted ceiling of the crypt. The projection delineated the northern night sky as it appeared over Alexandria in 300 BC, with one pulsing crimson star marking an uncharted coordinates grid along the Nile Delta.",
+      "As the differential gear engaged with a melodious chiming of bronze teeth, twenty-eight concentric rings began to whirl in silent, counterbalanced harmony. Holographic beams of light, refracted through miniature quartz lenses embedded in the celestial sphere, projected a stellar cartography onto the vaulted ceiling of the crypt. The projection delineated the northern night sky as it appeared over Alexandria in 300 BC, with one pulsing crimson star marking an uncharted coordinate grid along the Nile Delta.",
     keywords: [
       { word: "refracted", meaningFa: "شکسته شد (شکست نور در منشور یا عدسی)", phonetic: "/rɪˈfræktɪd/" },
       { word: "delineated", meaningFa: "ترسیم کرد، با خطوط دقیق به تصویر کشید", phonetic: "/dɪˈlɪnieɪtɪd/" },
@@ -136,8 +136,8 @@ const nodes: NodeDraft[] = [
         "It sounded an alarm bell that alerted the local antiquities police",
       ],
       correctIndex: 0,
-      hintSnippet: "projected a stellar cartography onto the vaulted ceiling of the crypt... marking an uncharted coordinates grid along the Nile Delta",
-      clueFa: "خط دوم و سوم رو ببین؛ نور از میان عدسی‌های کوارتز آسمان شب ۳۰۰ سال قبل از میلاد را روی سقف انداخت و نقطه‌ای قرمز در دلتای نیل درخشید!",
+      hintSnippet: "projected a stellar cartography onto the vaulted ceiling of the crypt. The projection delineated the northern night sky as it appeared over Alexandria in 300 BC, with one pulsing crimson star marking an uncharted coordinate grid along the Nile Delta",
+      clueFa: "نور از میان عدسی‌های کوارتز آسمان شب ۳۰۰ سال قبل از میلاد را روی سقف انداخت و نقطه‌ای قرمز در دلتای نیل درخشید!",
     },
     choiceA: {
       labelEn: "Calibrate the delta coordinates against modern satellite thermal imaging data!",
@@ -154,7 +154,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 3,
     pathCode: "AB",
     passageEn:
-      "The X-ray fluorescence scan produced a crystalline spectral readout on Soraya's tablet. The bronze gears were forged from an extraordinary alloy of copper, tin, and trace meteoritic iridium—a metallurgic signature unique to the royal workshops of Ptolemaic Egypt. Furthermore, microscopic inscriptions engraved along the inner gear teeth revealed a step-by-step proof of the heliocentric solar system, predating Copernicus and Aristarchus of Samos by centuries.",
+      "The X-ray fluorescence scan produced a crystalline spectral readout on Soraya's tablet. The bronze gears were forged from an extraordinary alloy of copper, tin, and trace meteoritic iridium—a metallurgic signature unique to the royal workshops of Ptolemaic Egypt. Furthermore, microscopic inscriptions engraved along the inner gear teeth revealed a step-by-step proof of the heliocentric solar system, echoing the ideas of Aristarchus of Samos and predating Copernicus by centuries.",
     keywords: [
       { word: "iridium", meaningFa: "ایریدیوم (فلز بسیار متراکم، گرانبها و شهاب‌سنگی)", phonetic: "/ɪˈrɪdiəm/" },
       { word: "heliocentric", meaningFa: "خورشیدمرکزی، نظریه گردش زمین به دور خورشید", phonetic: "/ˌhiːliəʊˈsentrɪk/" },
@@ -171,7 +171,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "microscopic inscriptions engraved along the inner gear teeth revealed a step-by-step proof of the heliocentric solar system",
-      clueFa: "خط چهارم و پنجم رو بخون؛ اثبات ریاضیاتی گردش زمین به دور خورشید قرن‌ها قبل از کوپرنیک حک شده بود!",
+      clueFa: "اثبات ریاضیاتی گردش زمین به دور خورشید قرن‌ها قبل از کوپرنیک حک شده بود!",
     },
     choiceA: {
       labelEn: "Transmit the peer-reviewed spectral findings to the International Astronomical Union!",
@@ -205,7 +205,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "stamped with the personal signet of Hypatia: an astrolabe encircled by seven stars",
-      clueFa: "خط سوم و چهارم رو ببین دوست من؛ مهر شخصی بانو هیپاتیا بود: یک اسطرلاب احاطه‌شده توسط هفت ستاره درخشان!",
+      clueFa: "مهر شخصی بانو هیپاتیا بود: یک اسطرلاب احاطه‌شده توسط هفت ستاره درخشان!",
     },
     choiceA: {
       labelEn: "Unfurl the first scroll in the onsite hyperbaric conservation tent!",
@@ -222,7 +222,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 3,
     pathCode: "BB",
     passageEn:
-      "At exactly 12:04 PM, the desert sun crested the clerestory aperture. The shadow of the Coptic cross drifted across the mosaic floor, its tip coming to rest precisely upon an octagonal porphyry tile adorned with an engraved compass rose. Pressing the eight corner tesserae in mathematical sequence—1, 1, 2, 3, 5, 8, the Fibonacci sequence understood by ancient Hellenistic geometers—the stone floor hissed and sank four feet, revealing a flight of limestone steps leading into an intact Roman hypostyle archive.",
+      "At exactly 12:04 PM, the desert sun crested the clerestory aperture. The shadow of the Coptic cross drifted across the mosaic floor, its tip coming to rest precisely upon an octagonal porphyry tile adorned with an engraved compass rose. Julian numbered the eight corners. He pressed the corner tesserae in the sequence 1, 1, 2, 3, 5, 8, following the Fibonacci pattern in the margin. The stone floor hissed and sank four feet, revealing a flight of limestone steps leading into an intact Roman hypostyle archive.",
     keywords: [
       { word: "porphyry", meaningFa: "سنگ سماق (سنگ آذرین سرخ‌رنگ سلطنتی و بسیار سخت)", phonetic: "/ˈpɔːfəri/" },
       { word: "clerestory", meaningFa: "ردیف پنجره‌های بالایی در زیر طاق کلیساها و بناهای کهن", phonetic: "/ˈklɪəstɔːri/" },
@@ -238,8 +238,8 @@ const nodes: NodeDraft[] = [
         "The golden ratio calculated to twenty decimal places",
       ],
       correctIndex: 0,
-      hintSnippet: "Pressing the eight corner tesserae in mathematical sequence—1, 1, 2, 3, 5, 8",
-      clueFa: "خط چهارم رو نگاه کن؛ با فشردن کاشی‌ها طبق دنباله فیبوناچی (۱، ۱، ۲، ۳، ۵، ۸) کف سنگی پایین رفت و پله‌ها نمایان شدند!",
+      hintSnippet: "Julian numbered the eight corners. He pressed the corner tesserae in the sequence 1, 1, 2, 3, 5, 8",
+      clueFa: "با فشردن کاشی‌ها طبق دنباله فیبوناچی (۱، ۱، ۲، ۳، ۵، ۸) کف سنگی پایین رفت و پله‌ها نمایان شدند!",
     },
     choiceA: {
       labelEn: "Illuminate the hypostyle hall with cool LED floodlights to inspect the scroll niches!",
@@ -258,7 +258,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "AAA",
     passageEn:
-      "Satellite synthetic aperture radar corroborated the celestial coordinates: buried beneath thirty meters of alluvial silt near the Rosetta branch of the Nile lay the polygonal foundation of the Mouseion's coastal observatory. Julian and Soraya obtained emergency permits from the Supreme Council of Antiquities, deploying ground-penetrating radar that revealed marble arcades intact beneath the dunes.",
+      "Thermal images suggested a buried structure. Satellite synthetic aperture radar corroborated the celestial coordinates: buried beneath thirty meters of alluvial silt near the Rosetta branch of the Nile lay the polygonal foundation of the Mouseion's coastal observatory. Julian and Soraya obtained emergency permits from the Supreme Council of Antiquities, deploying ground-penetrating radar that revealed marble arcades intact beneath the dunes.",
     keywords: [
       { word: "alluvial", meaningFa: "رسوبی، ناشی از گل و لای ته‌نشین‌شده رودخانه", phonetic: "/əˈluːviəl/" },
       { word: "synthetic", meaningFa: "ترکیبی، ساخته‌شده با فناوری پیشرفته راداری", phonetic: "/sɪnˈθetɪk/" },
@@ -275,7 +275,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "ground-penetrating radar that revealed marble arcades intact beneath the dunes",
-      clueFa: "خط آخر رو ببین؛ رادار نفوذ در خاک، طاق‌های مرمرین دست‌نخورده رصدخانه ساحلی موزیون اسکندریه را زیر شن‌ها نشان داد!",
+      clueFa: "رادار نفوذ در خاک، طاق‌های مرمرین دست‌نخورده رصدخانه ساحلی موزیون اسکندریه را زیر شن‌ها نشان داد!",
     },
     choiceA: {
       labelEn: "Commence an international archaeological excavation under UNESCO auspices!",
@@ -309,7 +309,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "The revelation disproved the dogma that precision gear mechanics originated in the European Renaissance",
-      clueFa: "خط سوم رو نگاه کن دوست من؛ این باور غلط که چرخ‌دنده‌های دقیق از عصر رنسانس شروع شدند باطل شد و اسکندریه خاستگاه مهندسی شناخته شد!",
+      clueFa: "این باور غلط که چرخ‌دنده‌های دقیق از عصر رنسانس شروع شدند باطل شد و اسکندریه خاستگاه مهندسی شناخته شد!",
     },
     choiceA: {
       labelEn: "Build a functioning titanium replica for the Science Museum in London!",
@@ -343,7 +343,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "Dr. Soraya Khorsandi received the prestigious Kepler Medal, addressing thousands of scholars",
-      clueFa: "خط سوم رو ببین؛ مدال معتبر کپلر را به خاطر اثبات تاریخ نجوم و خورشیدمرکزی در برابر هزاران دانشمند دریافت کرد!",
+      clueFa: "مدال معتبر کپلر را به خاطر اثبات تاریخ نجوم و خورشیدمرکزی در برابر هزاران دانشمند دریافت کرد!",
     },
     choiceA: {
       labelEn: "Establish an endowment for Middle Eastern women in astrophysics and archaeology!",
@@ -376,8 +376,8 @@ const nodes: NodeDraft[] = [
         "In the private collection of an anonymous tech investor",
       ],
       correctIndex: 0,
-      hintSnippet: "transported under armed escort to the Grand Egyptian Museum in Giza... became the museum's crowning marvel",
-      clueFa: "خط اول و دوم رو نگاه کن؛ با اسکورت به موزه بزرگ مصر در جیزه منتقل شد و در سرسرای اصلی با شبیه‌سازهای هولوگرام قرار گرفت!",
+      hintSnippet: "transported under armed escort to the Grand Egyptian Museum in Giza. Positioned in the central atrium bathed in natural sunlight, the artifact became the museum's crowning marvel",
+      clueFa: "با اسکورت به موزه بزرگ مصر در جیزه منتقل شد و در سرسرای اصلی با شبیه‌سازهای هولوگرام قرار گرفت!",
     },
     choiceA: {
       labelEn: "Deliver the inaugural keynote speech to three thousand visiting international dignitaries!",
@@ -411,7 +411,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "the lost treatise 'On Floating Bodies and Mechanical Optics' written in Archimedes' own distinctive Doric Greek",
-      clueFa: "خط دوم رو ببین؛ رساله گم‌شده ارشمیدس درباره اجسام شناور و اپتیک مکانیکی بود که دست‌نوشته‌های حاشیه آن متعلق به خود بانو هیپاتیا بود!",
+      clueFa: "رساله گم‌شده ارشمیدس درباره اجسام شناور و اپتیک مکانیکی بود که دست‌نوشته‌های حاشیه آن متعلق به خود بانو هیپاتیا بود!",
     },
     choiceA: {
       labelEn: "Digitize the complete Archimedean manuscript in open-access ultra-high-definition!",
@@ -445,7 +445,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "The discovery expanded the known corpus of classical science by forty percent overnight",
-      clueFa: "خط آخر رو نگاه کن دوست من؛ کل مجموعه متون علمی شناخته‌شده دنیای باستان را یک‌شبه ۴۰ درصد افزایش داد!",
+      clueFa: "کل مجموعه متون علمی شناخته‌شده دنیای باستان را یک‌شبه ۴۰ درصد افزایش داد!",
     },
     choiceA: {
       labelEn: "Publish the Virtual Alexandrian Library online for global researchers!",
@@ -479,7 +479,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "stacked inside were scrolls wrapped in oiled linen, untouched by humidity or vermin for sixteen centuries",
-      clueFa: "خط آخر رو بخون؛ در کتان روغنی پیچیده شده بودند و چوب سدر معطر اجازه نفوذ رطوبت و موریانه را نداده بود!",
+      clueFa: "در کتان روغنی پیچیده شده بودند و چوب سدر معطر اجازه نفوذ رطوبت و موریانه را نداده بود!",
     },
     choiceA: {
       labelEn: "Install climate-controlled microclimate monitoring across the hypostyle chamber!",
@@ -496,7 +496,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "BBB",
     passageEn:
-      "Gas sensors confirmed that the vault's atmosphere was stable nitrogen-argon with negligible oxygen, which had prevented biological decay. Soraya and Julian carefully extracted the central bronze catalog chest, inscribed with the Greek dedication: 'To the Seekers of Truth, that reason may survive the dark.' Standing amidst the silent columns, they realized they had rescued the greatest intellectual heritage of human civilization.",
+      "Gas sensors confirmed that the vault's atmosphere was stable nitrogen-argon with negligible oxygen, which had prevented biological decay. Once the conservation team cleared the hall for entry, Soraya and Julian carefully extracted the central bronze catalog chest, inscribed with the Greek dedication: 'To the Seekers of Truth, that reason may survive the dark.' Standing amidst the silent columns, they realized they had rescued the greatest intellectual heritage of human civilization.",
     keywords: [
       { word: "negligible", meaningFa: "ناچیز، بسیار کم و قابل چشم‌پوشی", phonetic: "/ˈneɡlɪdʒəbl/" },
       { word: "dedication", meaningFa: "اهدا، وقف‌نامه و تقدیم‌نامه کتیبه‌ای", phonetic: "/ˌdedɪˈkeɪʃn/" },
@@ -513,7 +513,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "inscribed with the Greek dedication: 'To the Seekers of Truth, that reason may survive the dark.'",
-      clueFa: "خط سوم رو ببین؛ حک کرده بودند: 'تقدیم به جویندگان حقیقت، تا مشعل خرد و دانایی در تاریکی‌ها زنده بماند!'",
+      clueFa: "حک کرده بودند: 'تقدیم به جویندگان حقیقت، تا مشعل خرد و دانایی در تاریکی‌ها زنده بماند!'",
     },
     choiceA: {
       labelEn: "Broadcast the opening of the catalog live to scientific academies across five continents!",
@@ -549,7 +549,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "an amphitheater where Eratosthenes once computed the circumference of the globe",
-      clueFa: "خط سوم رو نگاه کن؛ همان آمفی‌تئاتری بود که اراتوستن با زاویه سایه‌ها محیط کره زمین را محاسبه کرده بود!",
+      clueFa: "همان آمفی‌تئاتری بود که اراتوستن با زاویه سایه‌ها محیط کره زمین را محاسبه کرده بود!",
     },
     choiceA: {
       labelEn: "Inaugurate the International Research Center of Hellenistic Astronomy!",
@@ -566,7 +566,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "AAAB",
     passageEn:
-      "The robotic micro-borehole entered the subterranean chamber without displacing a single grain of ancient sand. The 4K probe beamed panoramic imagery of gilded papyrus urns, astrolabes, and a life-sized bronze statue of Hypatia seated at a drafting table. The global archaeological community watched the live stream in breathless awe.",
+      "The robotic micro-borehole entered the subterranean chamber through a gap in the masonry without displacing any artifacts. The 4K probe beamed panoramic imagery of gilded papyrus urns, astrolabes, and a life-sized bronze statue of Hypatia seated at a drafting table. The global archaeological community watched the live stream in breathless awe.",
     keywords: [
       { word: "panoramic", meaningFa: "پانوراما، چشم‌انداز ۳۶۰ درجه و گسترده", phonetic: "/ˌpænəˈræmɪk/" },
       { word: "urns", meaningFa: "کوزه‌ها و خمره‌های باستانی نگهداری اسناد", phonetic: "/ɜːnz/" },
@@ -583,7 +583,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "a life-sized bronze statue of Hypatia seated at a drafting table",
-      clueFa: "خط دوم و سوم رو ببین؛ تندیس برنجی و در اندازه واقعی بانو هیپاتیا که پشت میز طراحی نشسته بود!",
+      clueFa: "تندیس برنجی و در اندازه واقعی بانو هیپاتیا که پشت میز طراحی نشسته بود!",
     },
     choiceA: {
       labelEn: "Declare the chamber an inviolable international cultural sanctuary!",
@@ -617,7 +617,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "Julian demonstrated the mechanism predicting an eclipse down to the exact second",
-      clueFa: "خط دوم رو ببین؛ پیش‌بینی زمان دقیق وقوع کسوف تا ثانیه آخر با چرخ‌دنده‌های مکانیکی تالار را مبهوت کرد!",
+      clueFa: "پیش‌بینی زمان دقیق وقوع کسوف تا ثانیه آخر با چرخ‌دنده‌های مکانیکی تالار را مبهوت کرد!",
     },
     choiceA: {
       labelEn: "Tour the working model across university campuses in twenty-four countries!",
@@ -651,7 +651,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "integrated the Archimedean gear differential ratios into the navigational telemetry of a deep-space comet rendezvous probe",
-      clueFa: "خط اول و دوم رو نگاه کن؛ در سیستم ناوبری فضاپیمای کاوشگر دنباله‌دار در اعماق فضا به کار رفت!",
+      clueFa: "در سیستم ناوبری فضاپیمای کاوشگر دنباله‌دار در اعماق فضا به کار رفت!",
     },
     choiceA: {
       labelEn: "Broadcast the historic probe comet rendezvous live from mission control!",
@@ -685,7 +685,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "presented doctoral fellowships to sixty brilliant young women in physics, astrobiology, and archaeology",
-      clueFa: "خط سوم رو ببین؛ اهدای بورسیه تحصیلی دکترا به ۶۰ دختر نخبه در فیزیک، اخترزیست‌شناسی و باستان‌شناسی بود.",
+      clueFa: "اهدای بورسیه تحصیلی دکترا به ۶۰ دختر نخبه در فیزیک، اخترزیست‌شناسی و باستان‌شناسی بود.",
     },
     choiceA: {
       labelEn: "Embrace the sixty doctoral scholars on the auditorium stage with joyful tears!",
@@ -719,7 +719,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "We did not merely recover parchment; we recovered our collective faith in human curiosity",
-      clueFa: "خط آخر رو نگاه کن دوست من؛ گفت ما فقط پوست‌نوشته پیدا نکردیم، بلکه ایمان مشترکمان به کنجکاوی و خرد بشر را دوباره بازیافتیم!",
+      clueFa: "گفت ما فقط پوست‌نوشته پیدا نکردیم، بلکه ایمان مشترکمان به کنجکاوی و خرد بشر را دوباره بازیافتیم!",
     },
     choiceA: {
       labelEn: "Lead the assembly in a heartfelt standing ovation echoing across the harbor!",
@@ -736,7 +736,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "ABBA",
     passageEn:
-      "Inside the sunlit atrium of the Grand Egyptian Museum, three thousand diplomats, royalty, and scientists witnessed the ceremonial activation of the armillary calculating engine. As the 72 bronze wheels turned with rhythmic precision, the mechanical sphere aligned with the planets in real time. The President of Egypt presented Julian and Soraya with the Grand Cordon of the Nile.",
+      "After Julian and Soraya delivered their opening address, the audience turned to a digital replica. Inside the sunlit atrium of the Grand Egyptian Museum, three thousand diplomats, royalty, and scientists witnessed the ceremonial activation of the virtual armillary engine. As the 72 bronze wheels turned with rhythmic precision, the mechanical sphere aligned with the planets in real time. The President of Egypt presented Julian and Soraya with the Grand Cordon of the Nile.",
     keywords: [
       { word: "atrium", meaningFa: "سرسرای مرکزی با سقف بلند و نورگیر شیشه‌ای", phonetic: "/ˈeɪtriəm/" },
       { word: "cordon", meaningFa: "حمایل و نشان افتخار عالی دولتی", phonetic: "/ˈkɔːdn/" },
@@ -753,7 +753,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "The President of Egypt presented Julian and Soraya with the Grand Cordon of the Nile",
-      clueFa: "خط آخر رو ببین؛ بالاترین نشان افتخار کشور यानी 'حمایل بزرگ نیل' را به پاس نجات این گنجینه بی‌همتا به آنها اهدا کرد!",
+      clueFa: "بالاترین نشان افتخار کشور यानी 'حمایل بزرگ نیل' را به پاس نجات این گنجینه بی‌همتا به آنها اهدا کرد!",
     },
     choiceA: {
       labelEn: "Bow respectfully to the assembled international delegation with humble grace!",
@@ -787,7 +787,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "the same blood and curiosity that designed these stars flows through you today",
-      clueFa: "خط آخر رو نگاه کن دوست من؛ بهش گفت: 'هیچ‌وقت یادت نره، همون خون و همون حس کنجکاوی که این افلاک رو خلق کرد، امروز در رگ‌های تو جاریه!'",
+      clueFa: "بهش گفت: 'هیچ‌وقت یادت نره، همون خون و همون حس کنجکاوی که این افلاک رو خلق کرد، امروز در رگ‌های تو جاریه!'",
     },
     choiceA: {
       labelEn: "Hand Amina a small miniature brass model of the astronomical gear!",
@@ -804,7 +804,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "BAAA",
     passageEn:
-      "The open-access digital release of Archimedes' 'On Floating Bodies' overwhelmed academic servers worldwide. Within twelve hours, three million readers downloaded the high-resolution folios. Mathematicians, engineers, and philosophers celebrated the definitive proof that classical science had conceptualized calculus and hydrodynamics millennia ahead of its time.",
+      "The open-access digital release of Archimedes' 'On Floating Bodies and Mechanical Optics' overwhelmed academic servers worldwide. Within twelve hours, three million readers downloaded the high-resolution folios. Mathematicians, engineers, and philosophers celebrated the definitive proof that classical science had conceptualized calculus and hydrodynamics millennia ahead of its time.",
     keywords: [
       { word: "open-access", meaningFa: "دسترسی آزاد و رایگان برای عموم بدون اشتراک پولی", phonetic: "/ˌəʊpən ˈækses/" },
       { word: "hydrodynamics", meaningFa: "هیدرودینامیک، دینامیک شاره‌ها و حرکت مایعات", phonetic: "/ˌhaɪdrəʊdaɪˈnæmɪks/" },
@@ -821,7 +821,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "Within twelve hours, three million readers downloaded the high-resolution folios",
-      clueFa: "خط دوم رو ببین؛ سه میلیون نفر در کمتر از ۱۲ ساعت این برگه‌های باکیفیت را دانلود کردند!",
+      clueFa: "سه میلیون نفر در کمتر از ۱۲ ساعت این برگه‌های باکیفیت را دانلود کردند!",
     },
     choiceA: {
       labelEn: "Celebrate the viral triumph with the digital archival team in Alexandria!",
@@ -855,7 +855,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "awarded the Nobel Prize in Literature’s special citation for historical restitution",
-      clueFa: "خط دوم رو ببین دوست من؛ نشان تقدیر ویژه نوبل ادبیات را به پاس احیای تاریخ دریافت کرد و وارد متون درسی دانشگاه‌های جهان شد!",
+      clueFa: "نشان تقدیر ویژه نوبل ادبیات را به پاس احیای تاریخ دریافت کرد و وارد متون درسی دانشگاه‌های جهان شد!",
     },
     choiceA: {
       labelEn: "Deliver the Nobel acceptance address in Stockholm honoring forgotten scholars!",
@@ -889,7 +889,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "Over ten million users accessed the portal during its first weekend",
-      clueFa: "خط سوم رو نگاه کن؛ بیش از ۱۰ میلیون نفر از سراسر جهان وارد سایت شدند و به رونویسی قضایای فراموش‌شده پرداختند!",
+      clueFa: "بیش از ۱۰ میلیون نفر از سراسر جهان وارد سایت شدند و به رونویسی قضایای فراموش‌شده پرداختند!",
     },
     choiceA: {
       labelEn: "Watch live user traffic map illuminate cities and villages across every continent!",
@@ -923,7 +923,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "Outside, the Mediterranean waves broke gently against the corniche, as if applauding the return of its lost crown",
-      clueFa: "خط آخر رو بخون؛ موج‌های آرام دریای مدیترانه به ساحل می‌خوردند گویی برای بازگشت نگین گم‌شده‌شان دست می‌زدند!",
+      clueFa: "موج‌های آرام دریای مدیترانه به ساحل می‌خوردند گویی برای بازگشت نگین گم‌شده‌شان دست می‌زدند!",
     },
     choiceA: {
       labelEn: "Deliver the keynote address declaring the rebirth of scientific humanism!",
@@ -957,7 +957,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "bathed in non-actinic amber lighting, the cedarwood cabinets of Aristarchus and Hypatia welcomed researchers",
-      clueFa: "خط دوم رو ببین؛ نور کهربایی بی‌ضرر و محافظی نصب شد تا الیاف حساس و باستانی کاغذ تخریب نشوند.",
+      clueFa: "نور کهربایی بی‌ضرر و محافظی نصب شد تا الیاف حساس و باستانی کاغذ تخریب نشوند.",
     },
     choiceA: {
       labelEn: "Escort the first team of visiting paleographers into the amber sanctuary!",
@@ -974,7 +974,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "BBAB",
     passageEn:
-      "Dr. Julian Mercer completed the definitive 500-page critical edition of Aristarchus’s 'On the Sizes and Distances of the Sun and Moon'. The manuscript proved that the ancient astronomer had calculated the distance to the moon within one percent of modern laser measurements, fundamentally altering the timeline of human scientific achievement.",
+      "After cataloguing all fifty folios, Dr. Julian Mercer completed the definitive 500-page critical edition of Aristarchus’s 'On the Sizes and Distances of the Sun and Moon'. The manuscript proved that the ancient astronomer had calculated the distance to the moon within one percent of modern laser measurements, fundamentally altering the timeline of human scientific achievement.",
     keywords: [
       { word: "definitive", meaningFa: "مرجع، بی‌نقص و سند نهایی علمی", phonetic: "/dɪˈfɪnətɪv/" },
       { word: "critical edition", meaningFa: "تصحیح انتقادی نسخه خطی با مقابله نسخه‌ها", phonetic: "/ˈkrɪtɪkl ɪˈdɪʃn/" },
@@ -991,7 +991,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "calculated the distance to the moon within one percent of modern laser measurements",
-      clueFa: "خط سوم رو نگاه کن دوست من؛ فاصله ماه تا زمین را با دقتی معادل یک درصد اندازه‌گیری‌های لیزری امروز به دست آورده بود!",
+      clueFa: "فاصله ماه تا زمین را با دقتی معادل یک درصد اندازه‌گیری‌های لیزری امروز به دست آورده بود!",
     },
     choiceA: {
       labelEn: "Present the critical edition to the Royal Astronomical Society in London!",
@@ -1025,7 +1025,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "the master index of all seven hundred thousand scrolls once housed in the Great Library of Alexandria",
-      clueFa: "خط دوم رو ببین؛ فهرست جامع تمام ۷۰۰ هزار طومار کتابخانه بزرگ اسکندریه با سیستم کتابداری کالیماخوس بود!",
+      clueFa: "فهرست جامع تمام ۷۰۰ هزار طومار کتابخانه بزرگ اسکندریه با سیستم کتابداری کالیماخوس بود!",
     },
     choiceA: {
       labelEn: "Read aloud the titles of five lost tragedies of Euripides to the emotional global audience!",
@@ -1042,7 +1042,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "BBBB",
     passageEn:
-      "Holding a newly penned parchment with indelible archival ink, Julian and Soraya inscribed their gratitude: 'We found what you hid. We remembered what you loved. The light still shines.' Slipping the cylinder into a dedicated niche alongside Hypatia's dedication, they exited into the Cairo dusk, knowing that while libraries may burn and empires fall, the human spirit of discovery remains eternal.",
+      "Holding a newly penned parchment with indelible archival ink, Julian and Soraya inscribed their gratitude: 'We found what you hid. We remembered what you loved. The light still shines.' They rolled the parchment into a fresh cylinder. Slipping the cylinder into a dedicated niche alongside Hypatia's dedication, they exited into the Cairo dusk, knowing that while libraries may burn and empires fall, the human spirit of discovery remains eternal.",
     keywords: [
       { word: "indelible", meaningFa: "پاک‌نشدنی، ماندگار و محوناشدنی", phonetic: "/ɪnˈdeləbl/" },
       { word: "archival", meaningFa: "بایگانی‌شده، با ماندگاری قرن‌ها در آرشیو", phonetic: "/ɑːˈkaɪvl/" },
@@ -1059,7 +1059,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "'We found what you hid. We remembered what you loved. The light still shines.'",
-      clueFa: "خط دوم رو نگاه کن؛ نوشتند: 'ما آنچه پنهان کرده بودید را یافتیم. آنچه عاشقش بودید را به خاطر سپردیم. نور حقیقت هنوز می‌درخشد!'",
+      clueFa: "نوشتند: 'ما آنچه پنهان کرده بودید را یافتیم. آنچه عاشقش بودید را به خاطر سپردیم. نور حقیقت هنوز می‌درخشد!'",
     },
     choiceA: {
       labelEn: "Step out into the warm starlit desert night in profound, timeless serenity!",
@@ -1083,27 +1083,29 @@ const endings: EndingDraft[] = [
   { pathCode: "AABAB", titleEn: "The Open Blueprint of Alexandria", titleFa: "نقشه باز برای همه مدارس جهان", badgeCategory: "scholar", badgeIcon: "📐", badgeNameFa: "پایان دانش همگانی", climaxEn: "Schoolchildren worldwide 3D-print and assemble their own calculating gears, proving that true genius belongs to all humanity.", climaxFa: "دانش‌آموزان در سراسر جهان با پرینت سه‌بعدی چرخ‌دنده‌ها، اثبات کردند که نبوغ واقعی متعلق به تمام بشریت است.", xpReward: 280 },
   { pathCode: "AABBA", titleEn: "The Celestial Comet Rendezvous", titleFa: "ملاقات مداری در دل کیهان", badgeCategory: "legendary", badgeIcon: "☄️", badgeNameFa: "پایان پیوند با فضا", climaxEn: "Deep in space, the probe's ancient Archimedean telemetry completes a flawless rendezvous with a distant interstellar comet.", climaxFa: "در اعماق کیهان، ناوبری برآمده از ریاضیات ارشمیدس فضاپیما را بدون کوچک‌ترین خطایی به دنباله‌دار دوردست رساند.", xpReward: 295 },
   { pathCode: "AABBB", titleEn: "The Star of Hypatia", titleFa: "ستاره جاودان هیپاتیا در افلاک", badgeCategory: "legendary", badgeIcon: "⭐", badgeNameFa: "پایان آسمانی ماندگار", climaxEn: "The comet crater 'Hypatia' shines against the cosmic void, carrying the name of Alexandria's daughter into deep eternity.", climaxFa: "دهانه 'هیپاتیا' بر فراز دنباله‌دار در پهنه تاریک کیهان درخشید و نام دختر خردمند اسکندریه را به ابدیت پیوند زد.", xpReward: 290 },
-  { pathCode: "ABAAA", titleEn: "The Sixty Daughters of Science", titleFa: "شصت ستاره فروزان دانش", badgeCategory: "heroic", badgeIcon: "✨", badgeNameFa: "پایان افتخار زنان نخبه", climaxEn: "Sixty brilliant doctoral scholars receive their diplomas, vowing to expand the frontiers of physics and human understanding.", climaxFa: "شصت پژوهشگر نخبه زن مدارک دکتری خود را دریافت کردند و سوگند یاد کردند که مرزهای فیزیک و آگاهی را گسترش دهند.", xpReward: 285 },
+  { pathCode: "ABAAA", titleEn: "The Sixty Daughters of Science", titleFa: "شصت ستاره فروزان دانش", badgeCategory: "heroic", badgeIcon: "✨", badgeNameFa: "پایان افتخار زنان نخبه", climaxEn: "Soraya embraces the sixty new fellows, vowing to expand the frontiers of physics and human understanding.", climaxFa: "شصت پژوهشگر نخبه زن مدارک دکتری خود را دریافت کردند و سوگند یاد کردند که مرزهای فیزیک و آگاهی را گسترش دهند.", xpReward: 285 },
   { pathCode: "ABAAB", titleEn: "The Anthology of Enlightenment", titleFa: "جُنگ زرین روشنگری نوین", badgeCategory: "scholar", badgeIcon: "📖", badgeNameFa: "پایان دانشگاهی درخشان", climaxEn: "The published papers of the endowment scholars lead global breakthroughs in cosmology and materials engineering.", climaxFa: "مجموعه مقالات این پژوهشگران جوان به کشفیات بزرگی در کیهان‌شناسی و مهندسی مواد در جهان انجامید.", xpReward: 280 },
   { pathCode: "ABABA", titleEn: "The Echo of Alexandria's Harbor", titleFa: "طنین پرشکوه بندر اسکندریه", badgeCategory: "heroic", badgeIcon: "🌊", badgeNameFa: "پایان غرورآفرین ملی", climaxEn: "Standing ovations in Alexandria's Roman theater celebrate the triumphant return of scientific reason to the Mediterranean.", climaxFa: "تشویق‌های ایستاده در تماشاخانه رومی اسکندریه بازگشت پیروزمندانه خرد علمی به مدیترانه را جشن گرفت.", xpReward: 285 },
   { pathCode: "ABABB", titleEn: "The Mediterranean Olive Pact", titleFa: "پیمان صلح زیتون در مدیترانه", badgeCategory: "legendary", badgeIcon: "🕊️", badgeNameFa: "پایان دیپلماتیک و صلح", climaxEn: "Flags of three ancient civilizations wave in unison, united by the shared recovery of classical wisdom and peace.", climaxFa: "پرچم‌های سه تمدن باستانی در کنار هم به اهتزاز درآمدند؛ یکی‌شده در بازیابی خرد، فرهنگ و صلح مشترک.", xpReward: 290 },
   { pathCode: "ABBAA", titleEn: "The Grand Cordon of the Nile", titleFa: "نشان عالی نیل بر سینه کاشفان", badgeCategory: "legendary", badgeIcon: "🏅", badgeNameFa: "پایان عالی‌ترین نشان ملی", climaxEn: "Julian and Soraya wear the Grand Cordon of the Nile, hailed as national heroes who brought Egypt's ancient light back to life.", climaxFa: "جولین و ثریا نشان عالی نیل را بر سینه زدند؛ قهرمانانی ملی که نور دانش باستان مصر را دوباره روشن ساختند.", xpReward: 290 },
   { pathCode: "ABBAB", titleEn: "The Children of Alexandria", titleFa: "فرزندان خورشید در جیزه", badgeCategory: "funny", badgeIcon: "🧒", badgeNameFa: "پایان شیرین و الهام‌بخش", climaxEn: "Thousands of laughing children touch the museum glass, marveling that the genius of antiquity belongs to their own future.", climaxFa: "هزاران کودک خندان شیشه‌های موزه را لمس کردند و بالیدند که نبوغ نیاکانشان آینده‌ای روشن برای خودشان می‌سازد.", xpReward: 275 },
-  { pathCode: "ABBBA", titleEn: "The Clockwork Compass of Amina", titleFa: "قطب‌نمای زرین امینه", badgeCategory: "scholar", badgeIcon: "🧭", badgeNameFa: "پایان بارقه‌های امید", climaxEn: "Ten-year-old Amina clutches her miniature brass gear, inspired to become Egypt's first woman astrophysicist.", climaxFa: "امینه ده‌ساله چرخ‌دنده برنجی کوچک را به سینه فشرد؛ با این رویا که روزی نخستین بانوی اخترفیزیکدان مصر شود.", xpReward: 285 },
+  { pathCode: "ABBBA", titleEn: "The Clockwork Compass of Amina", titleFa: "قطب‌نمای زرین امینه", badgeCategory: "scholar", badgeIcon: "🧭", badgeNameFa: "پایان بارقه‌های امید", climaxEn: "Ten-year-old Amina clutches her miniature brass gear, inspired to become an astrophysicist.", climaxFa: "امینه ده‌ساله چرخ‌دنده برنجی کوچک را به سینه فشرد؛ با این رویا که روزی نخستین بانوی اخترفیزیکدان مصر شود.", xpReward: 285 },
   { pathCode: "ABBBB", titleEn: "The Dome of Eternal Wonder", titleFa: "گنبد شگفتی‌های جاودان", badgeCategory: "legendary", badgeIcon: "🌌", badgeNameFa: "پایان شکوهمند و باوقار", climaxEn: "Under the glass dome of Giza, the armillary sphere turns forever in sunlight, an eternal monument to human ingenuity.", climaxFa: "زیر گنبد شیشه‌ای موزه جیزه، گوی فلکی در نور آفتاب می‌چرخد؛ یادبودی جاودانه از هوش بی‌انتهای انسان.", xpReward: 295 },
   { pathCode: "BAAAA", titleEn: "The Feast of Open Knowledge", titleFa: "جشنواره جهانی دانش آزاد", badgeCategory: "heroic", badgeIcon: "💻", badgeNameFa: "پایان دسترسی همگانی", climaxEn: "Three million downloads turn Archimedes' lost hydrodynamics into the most celebrated open-source triumph in modern history.", climaxFa: "سه میلیون دانلود، رساله گمشده هیدرودینامیک ارشمیدس را به بزرگ‌ترین پیروزی تاریخ دانش آزاد و رایگان بدل کرد.", xpReward: 285 },
   { pathCode: "BAAAB", titleEn: "The Toast to the Ancient Scribes", titleFa: "سلامتی به کاتبان باستان", badgeCategory: "scholar", badgeIcon: "🍵", badgeNameFa: "پایان آرام و صمیمی", climaxEn: "Sipping hot mint tea under the Cairo stars, Julian and Soraya raise their cups in quiet reverence to Hypatia's courage.", climaxFa: "با نوشیدن چای نعنا زیر آسمان قاهره، جولین و ثریا فنجان‌هایشان را به نشانه احترام عمیق به شجاعت هیپاتیا بالا بردند.", xpReward: 280 },
   { pathCode: "BAABA", titleEn: "The Stockholm Nobel Laurels", titleFa: "برگ زرین نوبل در استکهلم", badgeCategory: "scholar", badgeIcon: "👑", badgeNameFa: "پایان پرافتخار جهانی", climaxEn: "The Nobel citation in Stockholm honors the restitution of classical mathematics, restoring truth to the global historical canon.", climaxFa: "تقدیرنامه نوبل در استکهلم احیای ریاضیات باستان را ستود و حقیقت را به متون مرجع تاریخ جهان بازگرداند.", xpReward: 295 },
   { pathCode: "BAABB", titleEn: "The Library of Developing Nations", titleFa: "گنجینه کتابخانه‌های جهان", badgeCategory: "explorer", badgeIcon: "📚", badgeNameFa: "پایان عدالت آموزشی", climaxEn: "Facsimile editions arrive at libraries across sixty developing nations, ensuring that ancient brilliance inspires every corner of Earth.", climaxFa: "نسخه‌های نفیس به کتابخانه‌های ۶۰ کشور در حال توسعه رسید تا نور دانایی باستان گوشه‌گوشه زمین را فراگیرد.", xpReward: 285 },
   { pathCode: "BABAA", titleEn: "The Map of Ten Million Minds", titleFa: "نقشه ده میلیون جوینده دانش", badgeCategory: "heroic", badgeIcon: "🌐", badgeNameFa: "پایان پیوند دل‌های جهان", climaxEn: "Ten million active researchers illuminate the global portal, transcribing lost theorems in a breathtaking display of unity.", climaxFa: "ده میلیون پژوهشگر پرتال جهانی را غرق نور کردند و قضایای کهن را در تجلی باشکوهی از یکدلی بشریت بازخوانی نمودند.", xpReward: 290 },
-  { pathCode: "BABAB", titleEn: "The Nairobi Transcription Laurels", titleFa: "نشان زرین محقق جوان نایروبی", badgeCategory: "scholar", badgeIcon: "🇰🇪", badgeNameFa: "پایان الهام‌بخش جوانان", climaxEn: "A talented young mathematics student in Nairobi decodes a lost theorem of Herophilus, celebrated worldwide as an equal peer.", climaxFa: "دانشجوی بااستعداد ریاضی در نایروبی قضیه گم‌شده هروفیلوس را رمزگشایی کرد و در سراسر جهان به عنوان دانشمندی نخبه ستایش شد.", xpReward: 280 },
+  { pathCode: "BABAB", titleEn: "The Nairobi Transcription Laurels", titleFa: "نشان زرین محقق جوان نایروبی", badgeCategory: "scholar", badgeIcon: "🇰🇪", badgeNameFa: "پایان الهام‌بخش جوانان", climaxEn: "A student in Nairobi wins the transcription prize for restoring a missing line in a proof by Eratosthenes.", climaxFa: "دانشجویی در نایروبی با بازسازی سطری از اثبات اراتوستن، جایزهٔ رونویسی را گرفت.", xpReward: 280 },
   { pathCode: "BABBA", titleEn: "The Keynote of the Reborn Light", titleFa: "خطابه رنسانس دوباره علم", badgeCategory: "legendary", badgeIcon: "🎙️", badgeNameFa: "پایان حماسی و الهام‌بخش", climaxEn: "Julian and Soraya proclaim the rebirth of scientific humanism before four thousand cheering delegates in Alexandria.", climaxFa: "جولین و ثریا تولد دوباره اومانیسم علمی را در حضور چهار هزار نماینده مشتاق در اسکندریه با شکوه تمام اعلام کردند.", xpReward: 295 },
   { pathCode: "BABBB", titleEn: "The Mediterranean Starlight Walk", titleFa: "قدم زدن در ساحل مهتابی", badgeCategory: "scholar", badgeIcon: "🌙", badgeNameFa: "پایان شاعرانه و دلنشین", climaxEn: "Walking along the quiet Mediterranean corniche, two lifelong scholars listen to the waves whispering secrets of ancient light.", climaxFa: "با قدم زدن در امتداد ساحل آرام مدیترانه، دو دانشمند به نجوای امواج گوش سپردند که از رازهای نور کهن سخن می‌گفتند.", xpReward: 285 },
   { pathCode: "BBAAA", titleEn: "The Amber Hall of Codicology", titleFa: "تالار کهربایی نسخه‌شناسی", badgeCategory: "scholar", badgeIcon: "🏛️", badgeNameFa: "پایان پژوهش پایدار", climaxEn: "The world's leading paleographers convene within the amber vault, deciphering forgotten manuscripts with reverent awe.", climaxFa: "بزرگ‌ترین نسخه‌شناسان جهان در تالار کهربایی گرد آمدند تا با احترامی عمیق دست‌نوشته‌های بازیافته را رمزگشایی کنند.", xpReward: 285 },
   { pathCode: "BBAAB", titleEn: "The Guardians of the Alexandrian Vault", titleFa: "نگهبانان گنجینه جاویدان اسکندریه", badgeCategory: "legendary", badgeIcon: "🗝️", badgeNameFa: "پایان حراست از میراث بشر", climaxEn: "Julian and Soraya sign the golden ledger as permanent guardians of the greatest archive ever entrusted to humankind.", climaxFa: "جولین و ثریا دفترچه زرین را به عنوان نگهبانان دائمی بزرگ‌ترین آرشیو به امانت گذاشته‌شده برای بشر امضا کردند.", xpReward: 290 },
-  { pathCode: "BBBAA", titleEn: "The Cambridge Altar of Geometry", titleFa: "محراب هندسه در کمبریج", badgeCategory: "scholar", badgeIcon: "📐", badgeNameFa: "پایان افتخار دانشگاهی", climaxEn: "Aristarchus's critical edition rests alongside Newton's Principia, bridging two thousand years of mathematical brilliance.", climaxFa: "نسخه نفیس آریستارخوس در کنار اصول ریاضی نیوتن آرام گرفت و پلی میان دو هزار سال نبوغ ریاضی بشر زد.", xpReward: 290 },
-  { pathCode: "BBBAB", titleEn: "The Laser of Aristarchus", titleFa: "لیزر آریستارخوس بر تارک افلاک", badgeCategory: "legendary", badgeIcon: "🔭", badgeNameFa: "پایان دقت خارق‌العاده", climaxEn: "Modern satellite observatories name their precision lunar telemetry grid in honor of the ancient Alexandrian astronomer.", climaxFa: "رصدخانه‌های ماهواره‌ای مدرن شبکه فاصله‌سنجی لیزری ماه را به افتخار ستاره‌شناس نابغه اسکندریه نام‌گذاری کردند.", xpReward: 295 },
-  { pathCode: "BBBBA", titleEn: "The Tears of the Lost Tragedies", titleFa: "اشک شوق برای شاهکارهای گمشده", badgeCategory: "heroic", badgeIcon: "🎭", badgeNameFa: "پایان احیای ادبیات جهان", climaxEn: "Eighty million listeners weep with joy as the recovered verses of Sophocles and Euripides are read aloud for the first time in millennia.", climaxFa: "هشتاد میلیون بیننده اشک شوق ریختند وقتی ابیات گم‌شده سوفوکل و اوریپید پس از هزاران سال دوباره خوانده شد.", xpReward: 290 },
+  { pathCode: "BBABA", titleEn: "A Lecture in London", titleFa: "سخنرانی در لندن", badgeCategory: "explorer", badgeIcon: "🌟", badgeNameFa: "سخنرانی در لندن", climaxEn: "At the Royal Astronomical Society, Soraya projects a page from the critical edition. An audience accustomed to satellite images leans forward to decipher a handwritten diagram.", climaxFa: "ثریا در انجمن سلطنتی نجوم صفحه‌ای از نسخهٔ تصحیح‌شده را نمایش می‌دهد. حاضران که به تصاویر ماهواره‌ای عادت دارند برای خواندن نموداری دست‌نویس جلو می‌آیند.", xpReward: 290 },
+  { pathCode: "BBABB", titleEn: "The Cambridge Altar of Geometry", titleFa: "محراب هندسه در کمبریج", badgeCategory: "scholar", badgeIcon: "📐", badgeNameFa: "پایان افتخار دانشگاهی", climaxEn: "Aristarchus's critical edition rests alongside Newton's Principia, bridging two thousand years of mathematical brilliance.", climaxFa: "نسخه نفیس آریستارخوس در کنار اصول ریاضی نیوتن آرام گرفت و پلی میان دو هزار سال نبوغ ریاضی بشر زد.", xpReward: 290 },
+  { pathCode: "BBBAA", titleEn: "The Tears of the Lost Tragedies", titleFa: "اشک شوق برای شاهکارهای گمشده", badgeCategory: "heroic", badgeIcon: "🎭", badgeNameFa: "پایان احیای ادبیات جهان", climaxEn: "Eighty million listeners weep with joy as the titles of five lost tragedies by Euripides are read aloud for the first time in millennia.", climaxFa: "هشتاد میلیون بیننده اشک شوق ریختند وقتی نام پنج تراژدی گمشدهٔ اوریپید پس از هزاران سال دوباره خوانده شد.", xpReward: 290 },
+  { pathCode: "BBBAB", titleEn: "The Sister Vaults", titleFa: "گنجینه‌های همزاد", badgeCategory: "explorer", badgeIcon: "🌟", badgeNameFa: "گنجینه‌های همزاد", climaxEn: "The International Retrieval Initiative circulates a catalogue of the seals. Within weeks, a conservator recognizes an identical impression in a neglected collection.", climaxFa: "گروه بین‌المللی بازیابی فهرست مُهرها را منتشر می‌کند. چند هفته بعد مرمتگری نقش مُهری یکسان را در مجموعه‌ای فراموش‌شده می‌شناسد.", xpReward: 290 },
+  { pathCode: "BBBBA", titleEn: "Under the Desert Stars", titleFa: "زیر ستارگان صحرا", badgeCategory: "explorer", badgeIcon: "🌟", badgeNameFa: "زیر ستارگان صحرا", climaxEn: "Outside the vault, Julian and Soraya let their eyes adjust to the darkness. Overhead, the constellations trace the very figures they spent months reconstructing.", climaxFa: "بیرون خزانه، جولیان و ثریا صبر می‌کنند تا چشمشان به تاریکی عادت کند. صورت‌های فلکی بالای سرشان همان شکل‌هایی را ترسیم می‌کنند که ماه‌ها برای بازسازی‌شان وقت گذاشتند.", xpReward: 290 },
   { pathCode: "BBBBB", titleEn: "The Eternal Light of the Nile", titleFa: "نور جاودانه نیل در دل تاریکی", badgeCategory: "legendary", badgeIcon: "🕯️", badgeNameFa: "پایان آسمانی و جاودانه", climaxEn: "Beneath the starry Cairo sky, Julian and Soraya leave their message of gratitude, knowing that truth will forever outshine the dark.", climaxFa: "زیر آسمان پرستاره قاهره، جولین و ثریا پیام سپاس خود را به یادگار گذاشتند؛ با این ایمان که حقیقت تا ابد تاریکی را مغلوب خواهد کرد.", xpReward: 300 },
 ];
 

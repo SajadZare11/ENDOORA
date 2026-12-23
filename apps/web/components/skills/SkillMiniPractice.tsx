@@ -103,13 +103,13 @@ export function SkillMiniPractice({
     }
   }, []);
 
-  const handleSelectOption = (questionId: string, optionIndex: number, correctAnswer: number) => {
+  const handleSelectOption = (questionId: string, optionIndex: number, correctAnswer: number, answeredAt: number) => {
     // If already answered, do nothing
     if (selectedAnswers[questionId] !== undefined) return;
 
     // 1. Measure millisecond-precision response latency via performance.now()
-    const startMs = questionStartTimes.current[questionId] ?? performance.now();
-    const latencyMs = Math.max(120, Math.min(120000, Math.round(performance.now() - startMs)));
+    const startMs = questionStartTimes.current[questionId] ?? answeredAt;
+    const latencyMs = Math.max(120, Math.min(120000, Math.round(answeredAt - startMs)));
     const isCorrect = optionIndex === correctAnswer;
 
     setSelectedAnswers((prev) => ({
@@ -373,7 +373,7 @@ export function SkillMiniPractice({
                       key={optIdx}
                       type="button"
                       className={optionClass}
-                      onClick={() => handleSelectOption(q.id, optIdx, q.correctAnswer)}
+                      onClick={(event) => handleSelectOption(q.id, optIdx, q.correctAnswer, event.timeStamp)}
                       disabled={isAnswered}
                       aria-checked={isThisSelected}
                       role="radio"

@@ -88,6 +88,10 @@ class User(AbstractUser):
             "paid_class_eligible": bool(
                 self.is_teacher_verified and self.paid_class_eligible
             ),
+            "learning_access": bool(
+                self.role == self.Role.LEARNER
+                or (self.role == self.Role.TEACHER and self.is_teacher_verified)
+            ),
             "is_premium": bool(self.is_premium),
         }
 

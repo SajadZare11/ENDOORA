@@ -33,6 +33,7 @@ class TeacherCapabilitySerializer(serializers.Serializer):
     teacher_verified = serializers.BooleanField()
     marketplace_eligible = serializers.BooleanField()
     paid_class_eligible = serializers.BooleanField()
+    learning_access = serializers.BooleanField(required=False, default=False)
 
 
 class CountSummarySerializer(serializers.Serializer):
@@ -72,6 +73,13 @@ class TeacherDashboardSerializer(serializers.Serializer):
     greeting_name = serializers.CharField(max_length=150)
     preferred_locale = serializers.ChoiceField(choices=("fa", "en"))
     verification_status = serializers.ChoiceField(choices=("verified", "unverified"))
+    verification_stage = serializers.IntegerField(min_value=1, max_value=4, required=False, default=1)
+    approved_levels = serializers.ListField(
+        child=serializers.CharField(max_length=8), required=False, default=list
+    )
+    approved_age_groups = serializers.ListField(
+        child=serializers.CharField(max_length=16), required=False, default=list
+    )
     profile_completeness_percent = serializers.IntegerField(min_value=0, max_value=100)
     capabilities = TeacherCapabilitySerializer()
     primary_action = TeacherPrimaryActionSerializer()
@@ -142,6 +150,8 @@ class TeacherClassSerializer(serializers.ModelSerializer):
             "schedule_time_start",
             "schedule_time_end",
             "schedule_summary",
+            "classroom_provider",
+            "bbb_record_enabled",
             "meeting_url",
             "adobe_connect_url",
             "adobe_connect_app_url",
@@ -272,6 +282,8 @@ class CreateClassInputSerializer(serializers.Serializer):
     schedule_days = serializers.ListField(child=serializers.CharField(), required=False, default=list)
     schedule_time_start = serializers.CharField(required=False, default="18:00")
     schedule_time_end = serializers.CharField(required=False, default="19:30")
+    classroom_provider = serializers.ChoiceField(choices=("livekit", "bigbluebutton"), required=False, default="livekit")
+    bbb_record_enabled = serializers.BooleanField(required=False, default=True)
     meeting_url = serializers.CharField(required=False, default="", allow_blank=True)
 
 
@@ -296,6 +308,8 @@ class UpdateClassInputSerializer(serializers.Serializer):
     schedule_days = serializers.ListField(child=serializers.CharField(), required=False)
     schedule_time_start = serializers.CharField(required=False)
     schedule_time_end = serializers.CharField(required=False)
+    classroom_provider = serializers.ChoiceField(choices=("livekit", "bigbluebutton"), required=False)
+    bbb_record_enabled = serializers.BooleanField(required=False)
     meeting_url = serializers.CharField(required=False, allow_blank=True)
 
 

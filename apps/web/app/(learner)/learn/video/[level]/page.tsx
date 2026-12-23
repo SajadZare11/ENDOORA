@@ -1,5 +1,6 @@
 "use client";
 
+import { deferSetup } from "@/lib/defer-setup";
 import React, { useState, useEffect, use } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -63,21 +64,21 @@ export default function LevelVideoCatalogPage({ params }: PageProps) {
   const speakoutLessons: RealLifeVideoLesson[] = getRealLifeLessonsByLevel(rawLevel);
   const aefLessons: AEFVideoLesson[] = getAEFLessonsByLevel(rawLevel);
 
-  useEffect(() => {
+  useEffect(() => deferSetup(() => {
     try {
       const saved = localStorage.getItem("endoora_free_video_access");
       if (saved !== null) {
         setFreeAccessMode(saved === "true");
       }
-    } catch (e) {}
-  }, []);
+    } catch {}
+  }), []);
 
   const handleToggleFreeAccess = () => {
     const nextVal = !freeAccessMode;
     setFreeAccessMode(nextVal);
     try {
       localStorage.setItem("endoora_free_video_access", String(nextVal));
-    } catch (e) {}
+    } catch {}
   };
 
   useEffect(() => {
@@ -91,7 +92,7 @@ export default function LevelVideoCatalogPage({ params }: PageProps) {
     const setSummarySafe = () => {
       try {
         setAefSummary(getAEFLevelSummary(rawLevel));
-      } catch (e) {
+      } catch {
         // Fallback
       }
     };
@@ -112,7 +113,6 @@ export default function LevelVideoCatalogPage({ params }: PageProps) {
   const totalLessonsCount = activeLessons.length || (selectedTrack === "speakout" ? 16 : 18);
   const completedCount = activeSummary?.completedCount ?? 0;
   const percentCompleted = activeSummary?.percentCompleted ?? 0;
-  const avgWatch = activeSummary?.averageWatchPercentage ?? 0;
   const avgMastery = activeSummary?.averageMasteryScore ?? 0;
 
   return (
@@ -475,8 +475,8 @@ export default function LevelVideoCatalogPage({ params }: PageProps) {
       <div className={styles.videoGrid}>
         {activeLessons.map((lesson) => {
           const isUnlocked = freeAccessMode || (selectedTrack === "speakout"
-            ? isRealLifeLessonUnlocked(rawLevel, lesson.episodeNumber, activeProgress as any)
-            : isAEFLessonUnlocked(rawLevel, lesson.episodeNumber, activeProgress as any));
+            ? isRealLifeLessonUnlocked(rawLevel, lesson.episodeNumber, speakoutProgress)
+            : isAEFLessonUnlocked(rawLevel, lesson.episodeNumber, aefProgress));
 
           const prog = activeProgress[lesson.id.toLowerCase()];
           const isCompleted = prog?.isCompleted ?? false;

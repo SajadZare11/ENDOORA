@@ -1,5 +1,6 @@
 "use client";
 
+import { deferSetup } from "@/lib/defer-setup";
 import React, { useEffect, useState } from "react";
 import styles from "./admin-undo-toast.module.css";
 
@@ -20,7 +21,7 @@ export function AdminUndoToast({
 }: AdminUndoToastProps) {
   const [progress, setProgress] = useState<number>(100);
 
-  useEffect(() => {
+  useEffect(() => deferSetup(() => {
     if (!isVisible) {
       setProgress(100);
       return;
@@ -41,7 +42,7 @@ export function AdminUndoToast({
     }, interval);
 
     return () => clearInterval(timer);
-  }, [isVisible, durationMs, onClose]);
+  }), [isVisible, durationMs, onClose]);
 
   if (!isVisible) return null;
 

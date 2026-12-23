@@ -1,5 +1,6 @@
 "use client";
 
+import { deferSetup } from "@/lib/defer-setup";
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
@@ -71,7 +72,7 @@ export function WritingPracticeStudio({ session }: { session: WritingSession }) 
   const [evalSavedToast, setEvalSavedToast] = useState(false);
 
   // Hydrate progress store
-  useEffect(() => {
+  useEffect(() => deferSetup(() => {
     setStore(loadWritingProgress());
     const onUpdate = (e: Event) => {
       const custom = e as CustomEvent<WritingProgressStore>;
@@ -79,13 +80,13 @@ export function WritingPracticeStudio({ session }: { session: WritingSession }) 
     };
     window.addEventListener(WRITING_PROGRESS_EVENT, onUpdate);
     return () => window.removeEventListener(WRITING_PROGRESS_EVENT, onUpdate);
-  }, []);
+  }), []);
 
   // Reset step timer when changing steps
-  useEffect(() => {
+  useEffect(() => deferSetup(() => {
     setTimerRunning(false);
     setSecondsLeft(WRITING_STEPS[activeStepIndex].durationMinutes * 60);
-  }, [activeStepIndex]);
+  }), [activeStepIndex]);
 
   // Timer tick
   useEffect(() => {

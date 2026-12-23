@@ -14,7 +14,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 1,
     pathCode: "root",
     passageEn:
-      "Deep within the climate-controlled vaults of Oxford's Bodleian Library, Dr. Clara Vance adjusted her binocular stereomicroscope over a fourteenth-century illuminated gospel. For centuries, scholars had assumed the gilded vellum folio contained merely orthodox liturgical antiphons. However, while calibrating a multispectral ultraviolet scan, Clara detected faint micro-inscriptions etched into the gold leaf surrounding the miniature of Saint Jerome. Scarcely had she adjusted the focal prism when the Latin characters resolved into an intricate mathematical cryptogram attributed to Roger Bacon, the legendary Franciscan polymath. Beside her, chief archival conservator Julian Croft leaned over the monitor, his voice trembling: 'Had this manuscript not been selected for binding conservation today, this cipher would have remained buried in the archives for another six hundred years.'",
+      "Deep within the climate-controlled vaults of Oxford's Bodleian Library, Dr. Clara Vance adjusted her binocular stereomicroscope over a fourteenth-century illuminated gospel. For centuries, scholars had assumed the gilded vellum folio contained merely orthodox liturgical antiphons. However, while calibrating a multispectral ultraviolet scan, Clara detected faint micro-inscriptions etched into the gold leaf surrounding the miniature of Saint Jerome. Scarcely had she adjusted the focal prism when the Latin characters resolved into an intricate mathematical cryptogram attributed to Roger Bacon, the legendary Franciscan polymath. A later scribe had apparently copied the friar's notes into the margins. Beside her, chief archival conservator Julian Croft leaned over the monitor, his voice trembling: 'Had this manuscript not been selected for binding conservation today, this cipher would have remained buried in the archives for another six hundred years.'",
     keywords: [
       { word: "stereomicroscope", meaningFa: "میکروسکوپ برجسته‌بین دوچشمی برای دیدن عمق", phonetic: "/ˌsteriəʊˈmaɪkrəskəʊp/" },
       { word: "vellum", meaningFa: "پوست مرغوب دست‌ساز برای نگارش کتاب‌های باستانی", phonetic: "/ˈveləm/" },
@@ -31,7 +31,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "while calibrating a multispectral ultraviolet scan, Clara detected faint micro-inscriptions etched into the gold leaf",
-      clueFa: "خط سوم رو ببین دوست من؛ اسکن نوری چندطیفی فرابنفش همراه با تنظیم دقیق میکروسکوپ برجسته‌بین باعث آشکار شدنش شد.",
+      clueFa: "اسکن نوری چندطیفی فرابنفش همراه با تنظیم دقیق میکروسکوپ برجسته‌بین باعث آشکار شدنش شد.",
     },
     choiceA: {
       labelEn: "Cross-reference the mathematical Latin cryptogram with Roger Bacon's cipher wheel in the restricted vault!",
@@ -67,7 +67,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "Saint Jude's was an abandoned priory located five miles outside the city, scheduled for demolition by commercial property developers in forty-eight hours",
-      clueFa: "خط آخر رو نگاه کن؛ شرکت‌های ساختمانی قرار بود صومعه تاریخی رو ظرف ۴۸ ساعت آینده با لودر تخریب کنند.",
+      clueFa: "شرکت‌های ساختمانی قرار بود صومعه تاریخی رو ظرف ۴۸ ساعت آینده با لودر تخریب کنند.",
     },
     choiceA: {
       labelEn: "Secure an emergency archaeological preservation injunction from the High Court at daybreak!",
@@ -84,7 +84,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 2,
     pathCode: "B",
     passageEn:
-      "The X-ray fluorescence spectrometer completed its sweep, generating an astonishing elemental breakdown. Not only did the pigment contain pure Cornish gold, but it was alloyed with pulverized lapis lazuli and traces of pitchblende—an exceptionally rare radioactive mineral known only to advanced medieval alchemists. Father Thomas, the visiting monastic archivist from Gloucestershire, gasped as the molecular signature appeared: 'This pigment was compounded at the secret scriptorium of Friar William in 1342. Legend says William engineered a stone chamber that could only be opened when touched by the light of a solar eclipse!'",
+      "The X-ray fluorescence spectrometer completed its sweep, generating an astonishing elemental breakdown. Not only did the pigment contain pure Cornish gold, but it was alloyed with pulverized lapis lazuli and traces of pitchblende—an exceptionally rare radioactive mineral known only to advanced medieval alchemists. Father Thomas, the visiting monastic archivist from Gloucestershire, gasped as the molecular signature appeared: 'This pigment was compounded at the secret scriptorium of Friar William in 1342. Legend says William engineered a stone chamber that could only be opened when touched by the light of a solar eclipse!' William's seal identified Saint Jude's Priory. His sketch showed an amber beam striking the quartz altar there and named Bacon as the source of the design.",
     keywords: [
       { word: "spectrometer", meaningFa: "طیف‌سنج دقیق عنصری و شیمیایی", phonetic: "/spekˈtrɒmɪtər/" },
       { word: "pulverized", meaningFa: "پودرشده و آسیاب‌شده به ذرات بسیار ریز", phonetic: "/ˈpʌlvəraɪzd/" },
@@ -101,7 +101,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "it was alloyed with pulverized lapis lazuli and traces of pitchblende—an exceptionally rare radioactive mineral",
-      clueFa: "خط دوم رو ببین رفیق؛ ردپای سنگ معدنی رادیواکتیو پیچ‌بلند همراه با پودر سنگ لاجورد اعلا.",
+      clueFa: "ردپای سنگ معدنی رادیواکتیو پیچ‌بلند همراه با پودر سنگ لاجورد اعلا.",
     },
     choiceA: {
       labelEn: "Consult the Bodleian's 14th-century astronomical almanac to calculate the exact historical eclipse coordinates!",
@@ -120,9 +120,9 @@ const nodes: NodeDraft[] = [
     stepNumber: 3,
     pathCode: "AA",
     passageEn:
-      "By six in the morning, Clara stood before the High Court judge, presenting the decoded Bacon manuscripts alongside high-resolution spectral imagery. Mesmerized by the academic rigor and historical gravity of the petition, Her Ladyship signed a six-month emergency preservation decree. Armed with the court order, Clara, Julian, and a squad of heritage wardens arrived at Saint Jude’s just as bulldozers were warming their diesel engines. The site foreman grudgingly killed the motors, stepping aside as Clara approached the ivy-strangled stone wellhead in the priory courtyard.",
+      "By six in the morning, Clara stood before the High Court judge, presenting the decoded Bacon manuscripts alongside high-resolution spectral imagery. Mesmerized by the academic rigor and historical gravity of the petition, Her Ladyship signed a six-month emergency preservation decree. Armed with the court order, Clara, Julian, the priory archivist Father Thomas, and a squad of heritage wardens arrived at Saint Jude’s just as bulldozers were warming their diesel engines. The site foreman grudgingly killed the motors, stepping aside as Clara approached the ivy-strangled stone wellhead in the priory courtyard.",
     keywords: [
-      { word: "injunction", meaningFa: "دستور یا حکم قضایی بازدارنده", phonetic: "/ɪnˈdʒʌŋkʃn/" },
+      { word: "decree", meaningFa: "حکم رسمی" },
       { word: "wardens", meaningFa: "نگهبانان و بازرسان رسمی میراث فرهنگی", phonetic: "/ˈwɔːrdnz/" },
       { word: "grudgingly", meaningFa: "با بی‌میلی، از سر ناچاری و اکراه", phonetic: "/ˈɡrʌdʒɪŋli/" },
       { word: "wellhead", meaningFa: "دهانه سنگی و طوقه باستانی چاه", phonetic: "/ˈwelhed/" },
@@ -136,8 +136,8 @@ const nodes: NodeDraft[] = [
         "A protest by local university students holding banners",
       ],
       correctIndex: 0,
-      hintSnippet: "Her Ladyship signed a six-month emergency preservation decree. Armed with the court order, Clara, Julian, and a squad of heritage wardens arrived",
-      clueFa: "خط دوم رو ببین؛ حکم قضایی شش‌ماهه حفاظت اضطراری میراث ملی که قاضی دادگاه عالی صادر کرد.",
+      hintSnippet: "Her Ladyship signed a six-month emergency preservation decree. Armed with the court order, Clara, Julian, the priory archivist Father Thomas, and a squad of heritage wardens arrived",
+      clueFa: "حکم قضایی شش‌ماهه حفاظت اضطراری میراث ملی که قاضی دادگاه عالی صادر کرد.",
     },
     choiceA: {
       labelEn: "Rig a technical tripod pulley and rappel directly down the thirty-meter dry well shaft!",
@@ -154,7 +154,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 3,
     pathCode: "AB",
     passageEn:
-      "Under the cover of a dense midnight fog, Clara and Julian slipped through the priory's rusty iron gates. Armed with headlamps and portable climbing harnesses, they located the cloister wellhead hidden beneath dense briars. Descending via caving ladders, they reached a subterranean masonry landing at twenty meters depth. In the curved limestone wall, Julian spotted an ornate bronze keyway shaped like an eight-pointed Franciscan star. Above it, a Latin inscription warned: 'Let only the pure of intellect turn the spindle, lest the waters of the Cherwell inundate this crypt.'",
+      "Under the cover of a dense midnight fog, Clara and Julian slipped through the priory's rusty iron gates. Armed with headlamps and portable climbing harnesses, they located the cloister wellhead hidden beneath dense briars. Descending via caving ladders, they reached a subterranean masonry landing at twenty meters depth. In the curved limestone wall, Julian spotted an ornate bronze keyway shaped like an eight-pointed Franciscan star. Julian recognized the shape of the bronze key concealed in the hub of Bacon's wheel. A mark on the rim indicated a turn of forty-two degrees. Above it, a Latin inscription warned: 'Let only the pure of intellect turn the spindle, lest the waters of the Cherwell inundate this crypt.'",
     keywords: [
       { word: "briars", meaningFa: "بوته‌های خاردار متراکم و وحشی", phonetic: "/ˈbraɪərz/" },
       { word: "keyway", meaningFa: "شکاف جا کلیدی قفل‌های مکانیکی", phonetic: "/ˈkiːweɪ/" },
@@ -171,7 +171,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "lest the waters of the Cherwell inundate this crypt",
-      clueFa: "خط آخر رو نگاه کن دوست من؛ هشدار داده بود آب رودخانه چِروِل تمام سرداب را به زیر سیلاب غرق خواهد کرد.",
+      clueFa: "هشدار داده بود آب رودخانه چِروِل تمام سرداب را به زیر سیلاب غرق خواهد کرد.",
     },
     choiceA: {
       labelEn: "Insert Bacon's bronze cipher key, turning it counter-clockwise by exactly forty-two degrees!",
@@ -179,7 +179,7 @@ const nodes: NodeDraft[] = [
       descriptionFa: "زاویه‌ای که طبق محاسبات نجومی halo سنت جروم محاسبه شده است.",
     },
     choiceB: {
-      labelEn: "Temporarily disengage the hydraulic water sluice gate using pneumatic jacks before turning the key!",
+      labelEn: "Temporarily disengage the hydraulic water sluice gate using hydraulic jacks before turning the key!",
       labelFa: "دریچه سیل‌گیر هیدرولیکی آب را با جک‌های پنوماتیک مهار کن و سپس کلید را بچرخان!",
       descriptionFa: "پیشگیری کامل از خطر سیلاب با مهندسی ایمن.",
     },
@@ -188,7 +188,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 3,
     pathCode: "BA",
     passageEn:
-      "Working by candlelight in the Bodleian's Map Room, Father Thomas located the 1342 monastic solar chart. It revealed that during the annular solar eclipse of June 8, 1342, the sun's rays aligned precisely through the rose window of the priory's south transept at three-fifteen in the afternoon. Correlating this with modern geodesic data, Clara realized the beam had been engineered to strike a parabolic quartz reflector embedded inside the crypt altar, focusing a concentrated beam of amber light directly onto a hidden bimetallic latch.",
+      "Working by candlelight in the Bodleian's Map Room, Father Thomas located the 1342 monastic solar chart. It revealed that during the annular solar eclipse of June 8, 1342, the sun's rays aligned precisely through the rose window of the priory's south transept at three-fifteen in the afternoon. Correlating this with modern geodesic data, Clara realized the beam had been engineered to strike a parabolic quartz reflector embedded inside the crypt altar, focusing a concentrated beam of amber light directly onto a hidden bimetallic latch. With the archivist's permission, the team took the chart to the priory.",
     keywords: [
       { word: "transept", meaningFa: "بال یا بازوی متقاطع کلیسا در معماری گوتیک", phonetic: "/ˈtrænsept/" },
       { word: "geodesic", meaningFa: "ژئودزیک (مربوط به هندسه و انحنای زمین)", phonetic: "/ˌdʒiːəʊˈdesɪk/" },
@@ -205,7 +205,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "engineered to strike a parabolic quartz reflector embedded inside the crypt altar, focusing a concentrated beam of amber light directly onto a hidden bimetallic latch",
-      clueFa: "خطوط سوم و چهارم رو ببین؛ یک بازتابنده کوارتز سهموی که نور کهربایی را روی یک ضامن دوفلزی حساس به گرما متمرکز می‌کرد.",
+      clueFa: "یک بازتابنده کوارتز سهموی که نور کهربایی را روی یک ضامن دوفلزی حساس به گرما متمرکز می‌کرد.",
     },
     choiceA: {
       labelEn: "Wait for the afternoon sun and use precision mirrors to recreate the exact 1342 angle of incidence!",
@@ -239,7 +239,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "a deep, harmonic hum resonated through the stone floor. Slowly, with the graceful precision of ancient water clocks, a two-ton granite sarcophagus slid aside, revealing a spiral staircase",
-      clueFa: "خط آخر رو نگاه کن رفیق؛ طنینی هارمونیک در زمین پیچید و سنگ قبر دو تنی به نرمی کنار رفت و پلکان مارپیچ مخفی پدیدار شد.",
+      clueFa: "طنینی هارمونیک در زمین پیچید و سنگ قبر دو تنی به نرمی کنار رفت و پلکان مارپیچ مخفی پدیدار شد.",
     },
     choiceA: {
       labelEn: "Descend the spiral staircase equipped with positive-pressure air respirators and conservation kits!",
@@ -258,7 +258,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "AAA",
     passageEn:
-      "Lowering down the well shaft in technical harnesses, Clara and Julian stepped into an immaculate fourteenth-century vaulted library chamber. On a carved oak lectern stood a silver chest sealed with the wax insignia of King Edward III. Beside it lay Roger Bacon's lost treatise: 'Opus Majus Pars Octava'—the suppressed eighth volume detailing experimental lens manufacturing and proto-telescopes three centuries before Galileo. Clara’s breath hitched: this discovery would rewrite the history of Western scientific methodology.",
+      "After descending the well shaft in technical harnesses, Clara and Julian stepped into an immaculate fourteenth-century vaulted library chamber. On a carved oak lectern stood a silver chest sealed with the wax insignia of King Edward III. Beside it lay Roger Bacon's lost treatise: 'Opus Majus Pars Octava'—the suppressed eighth volume detailing experimental lens manufacturing and proto-telescopes three centuries before Galileo. Clara’s breath hitched: this discovery would rewrite the history of Western scientific methodology. A triangular prism set into the lectern magnified the tiny lettering on the manuscript.",
     keywords: [
       { word: "lectern", meaningFa: "پایه‌کتاب، رحل چوبی مخصوص مطالعه کتاب‌های بزرگ", phonetic: "/ˈlektərn/" },
       { word: "treatise", meaningFa: "رساله پژوهشی و کتاب علمی مفصل", phonetic: "/ˈtriːtɪs/" },
@@ -275,7 +275,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "Roger Bacon's lost treatise: 'Opus Majus Pars Octava'—the suppressed eighth volume detailing experimental lens manufacturing and proto-telescopes three centuries before Galileo",
-      clueFa: "خط دوم رو ببین؛ جلد هشتم گمشده کتاب شاهکار راجر بیکن درباره ساخت عدسی‌ها و تلسکوپ‌های سه قرن قبل از گالیله!",
+      clueFa: "جلد هشتم گمشده کتاب شاهکار راجر بیکن درباره ساخت عدسی‌ها و تلسکوپ‌های سه قرن قبل از گالیله!",
     },
     choiceA: {
       labelEn: "Transmit encrypted digital scans to Oxford University Press for immediate academic publication!",
@@ -309,7 +309,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "an intact mechanical planetary orrery powered by a subterranean thermal siphon—still ticking quietly after six centuries",
-      clueFa: "خط آخر رو نگاه کن؛ یک افلاک‌نمای مکانیکی منظومه شمسی که با انرژی حرارتی زمین هنوز بی‌صدا می‌چرخید.",
+      clueFa: "یک افلاک‌نمای مکانیکی منظومه شمسی که با انرژی حرارتی زمین هنوز بی‌صدا می‌چرخید.",
     },
     choiceA: {
       labelEn: "Invite international horologists and astronomers to study the medieval planetary orrery!",
@@ -317,7 +317,7 @@ const nodes: NodeDraft[] = [
       descriptionFa: "کشف رازهای مهندسی مکانیک پیشرفته در قرون وسطی.",
     },
     choiceB: {
-      labelEn: "Establish an underground subterranean museum directly inside the preserved priory vaults!",
+      labelEn: "Establish an underground museum directly inside the preserved priory vaults!",
       labelFa: "یک موزه زیرزمینی دائمی دقیقاً در دل دالان‌های بازسازی‌شده صومعه برپا کن!",
       descriptionFa: "تجربه‌ای زنده و بی‌واسطه از قدم زدن در تاریخ قرن چهاردهم.",
     },
@@ -343,7 +343,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "revealing an alchemical laboratory lined with emerald glassware, copper distillation alembics, and notebooks written in Bacon’s unmistakable cursive cipher",
-      clueFa: "خط آخر رو بخون؛ ظروف شیشه‌ای زمردین، انبیق‌های تقطیر مسی و دفترچه‌های دست‌نویس با خط رمزی راجر بیکن.",
+      clueFa: "ظروف شیشه‌ای زمردین، انبیق‌های تقطیر مسی و دفترچه‌های دست‌نویس با خط رمزی راجر بیکن.",
     },
     choiceA: {
       labelEn: "Decipher Bacon's handwritten notebooks on botanical pharmacology and herbal cures!",
@@ -377,7 +377,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "inscribed with the coordinates of thirty-two stars known only to Persian astronomers of the Maragheh Observatory",
-      clueFa: "خط آخر متن رو ببین دوست من؛ مختصات ۳۲ ستاره که منحصراً در رصدخانه مراغه توسط دانشمندان ایرانی رصد شده بود.",
+      clueFa: "مختصات ۳۲ ستاره که منحصراً در رصدخانه مراغه توسط دانشمندان ایرانی رصد شده بود.",
     },
     choiceA: {
       labelEn: "Publish an international monograph on medieval Anglo-Persian scientific exchanges!",
@@ -410,8 +410,8 @@ const nodes: NodeDraft[] = [
         "A feather quill and a flask of holy water",
       ],
       correctIndex: 0,
-      hintSnippet: "containing Bacon's personal optical reading spectacles and his handwritten manifesto: 'On the Experimental Verification of Nature'",
-      clueFa: "خط آخر رو نگاه کن؛ عینک مطالعه اپتیکال شخصی بیکن همراه با مانیفست دست‌نویس او درباره آزمون تجربی طبیعت.",
+      hintSnippet: "containing Bacon's personal optical reading spectacles and his handwritten manifesto: 'On the Experimental Verification of Nature",
+      clueFa: "عینک مطالعه اپتیکال شخصی بیکن همراه با مانیفست دست‌نویس او درباره آزمون تجربی طبیعت.",
     },
     choiceA: {
       labelEn: "Endow the Roger Bacon Chair in Experimental Physics at Oxford University!",
@@ -445,7 +445,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "walls were covered in intricate gilded astrological diagrams",
-      clueFa: "خط دوم رو ببین دوست من؛ دیاگرام‌ها و نقشه‌های فلکی زراندود فوق‌العاده دقیق بر سراسر دیوارهای سنگی.",
+      clueFa: "دیاگرام‌ها و نقشه‌های فلکی زراندود فوق‌العاده دقیق بر سراسر دیوارهای سنگی.",
     },
     choiceA: {
       labelEn: "Restore the golden astrological frescoes using reversible micro-laser cleaning!",
@@ -462,7 +462,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "BBA",
     passageEn:
-      "Equipped with positive-pressure respirators, Clara and Julian descended into the oxygen-sealed scriptorium. The air was dry, scented with beeswax and sandalwood. On oak drafting tables rested drafting compasses, unrolled parchment maps of the Atlantic ocean drawn two centuries before Columbus, and Bacon's prototype compound microscope. Clara touched Julian's arm in awe: 'History recorded that Bacon was imprisoned for his unorthodox science, but here he built a private sanctuary where knowledge could survive untouched.'",
+      "Equipped with positive-pressure respirators, Clara and Julian descended into the oxygen-sealed scriptorium. The air was dry, scented with beeswax and sandalwood. On oak drafting tables rested drafting compasses, unrolled parchment maps of the Atlantic Ocean drawn nearly two centuries before Columbus, and Bacon's prototype compound microscope. Clara touched Julian's arm in awe: 'History recorded that Bacon was imprisoned for his unorthodox science, but here he built a private sanctuary where knowledge could survive untouched.'",
     keywords: [
       { word: "respirators", meaningFa: "دستگاه‌های تنفسی اکسیژن و محافظ ریه", phonetic: "/ˈrespəreɪtərz/" },
       { word: "unorthodox", meaningFa: "غیرمتعارف، بدعت‌گذار و خارج از چارچوب سنتی", phonetic: "/ʌnˈɔːrθədɒks/" },
@@ -473,13 +473,13 @@ const nodes: NodeDraft[] = [
       promptEn: "What pre-Columbian navigational artifacts were discovered on the drafting tables?",
       promptFa: "چه اسناد ناوبری شگفت‌انگیزی پیش از کلمب روی میزهای طراحی پیدا شد؟",
       options: [
-        "Unrolled parchment maps of the Atlantic Ocean drawn two centuries before Columbus",
+        "Unrolled parchment maps of the Atlantic Ocean drawn nearly two centuries before Columbus",
         "A golden compass belonging to Viking explorers",
         "A nautical chart of the Indian Ocean reefs",
       ],
       correctIndex: 0,
-      hintSnippet: "unrolled parchment maps of the Atlantic ocean drawn two centuries before Columbus, and Bacon's prototype compound microscope",
-      clueFa: "خط دوم رو بخون؛ نقشه‌های پوستی بازشده از اقیانوس اطلس که دو قرن قبل از کریستف کلمب ترسیم شده بودند!",
+      hintSnippet: "unrolled parchment maps of the Atlantic Ocean drawn nearly two centuries before Columbus, and Bacon's prototype compound microscope",
+      clueFa: "نقشه‌های پوستی بازشده از اقیانوس اطلس که دو قرن قبل از کریستف کلمب ترسیم شده بودند!",
     },
     choiceA: {
       labelEn: "Present the Atlantic maps at the International Cartographic Congress in Lisbon!",
@@ -496,7 +496,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "BBB",
     passageEn:
-      "The inert nitrogen infusion successfully stabilized the underground atmosphere, preventing atmospheric degradation of delicate organic artifacts. Working in temperature-monitored clean-room suits, Clara cataloged forty-eight leather-bound folios containing lost translations of ancient Greek and Arabic mathematics. Father Thomas and Julian carefully packed the folios into hermetic climate cases. Julian smiled through his visor: 'Clara, we have rescued not merely parchment, but the very bridge between the ancient and modern worlds.'",
+      "The inert nitrogen infusion successfully stabilized the underground atmosphere, preventing atmospheric degradation of delicate organic artifacts. After the chamber was ventilated and cleared for entry, the team began work. Wearing temperature-monitored clean-room suits, Clara cataloged forty-eight leather-bound folios containing lost translations of ancient Greek and Arabic mathematics. Father Thomas and Julian carefully packed the folios into hermetic climate cases. Julian smiled through his visor: 'Clara, we have rescued not merely parchment, but the very bridge between the ancient and modern worlds.'",
     keywords: [
       { word: "degradation", meaningFa: "فرسایش، تجزیه و زوال تدریجی ناشی از هوا", phonetic: "/ˌdeɡrəˈdeɪʃn/" },
       { word: "hermetic", meaningFa: "هوابندی‌شده، کاملاً نفوذناپذیر در برابر گاز و رطوبت", phonetic: "/hɜːrˈmetɪk/" },
@@ -513,7 +513,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "cataloged forty-eight leather-bound folios containing lost translations of ancient Greek and Arabic mathematics",
-      clueFa: "خط دوم رو ببین رفیق؛ ترجمه‌های گمشده از متون ریاضی یونان باستان و دانشمندان جهان اسلام.",
+      clueFa: "ترجمه‌های گمشده از متون ریاضی یونان باستان و دانشمندان جهان اسلام.",
     },
     choiceA: {
       labelEn: "Digitize and open-source all forty-eight folios in high resolution for global researchers!",
@@ -548,8 +548,8 @@ const nodes: NodeDraft[] = [
         "The City of London Civic Cup",
       ],
       correctIndex: 0,
-      hintSnippet: "Clara received the prestigious Bodley Medal, remarking: 'When we listen to the quiet whispers of the archives'",
-      clueFa: "خط سوم رو ببین؛ مدال معتبر و پرافتخار بادلین (Bodley Medal) از سوی دانشگاه آکسفورد.",
+      hintSnippet: "Clara received the prestigious Bodley Medal, remarking: 'When we listen to the quiet whispers of the archives",
+      clueFa: "مدال معتبر و پرافتخار بادلین (Bodley Medal) از سوی دانشگاه آکسفورد.",
     },
     choiceA: {
       labelEn: "Deliver the keynote address at the World Science History Congress in Cambridge!",
@@ -566,12 +566,12 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "AAAB",
     passageEn:
-      "The airtight argon vitrine housing the silver chest and Bacon's manuscript became the crowning attraction of the Bodleian Great Hall. Under protective low-lux fiber-optic lighting, two million visitors a year filed past the gold-leaf cipher of Saint Jerome. A young student, gazing at the illuminated folio, turned to her teacher with shining eyes, inspired to study ancient languages. Clara, watching from the gallery balcony, smiled quietly: the cipher had fulfilled its ultimate destiny—to awaken the flame of curiosity in young souls.",
+      "The airtight argon vitrine housing the silver chest and Bacon's manuscript alongside the original gospel became the crowning attraction of the Bodleian Great Hall. Under protective low-lux fiber-optic lighting, two million visitors a year filed past the gold-leaf cipher of Saint Jerome. A young student, gazing at the illuminated folio, turned to her teacher with shining eyes, inspired to study ancient languages. Clara, watching from the gallery balcony, smiled quietly: the cipher had fulfilled its ultimate destiny—to awaken the flame of curiosity in young souls.",
     keywords: [
       { word: "vitrine", meaningFa: "ویترین شیشه‌ای ضدگلوله و ایزوله موزه", phonetic: "/vɪˈtriːn/" },
       { word: "low-lux", meaningFa: "نور ملایم با لوکس پایین برای جلوگیری از رنگ‌پریدگی کاغذ", phonetic: "/ləʊ lʌks/" },
       { word: "destiny", meaningFa: "سرنوشت، هدف غایی و رسالت نهایی", phonetic: "/ˈdestəni/" },
-      { word: "awakened", meaningFa: "بیدار کرد، مشتعل ساخت", phonetic: "/əˈweɪkənd/" },
+      { word: "inspired", meaningFa: "الهام گرفت" },
     ],
     question: {
       promptEn: "What was the cipher's ultimate destiny according to Clara as she watched museum visitors?",
@@ -617,7 +617,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "confirmed that medieval Franciscan scholars had achieved mechanical computing capabilities centuries ahead of their era",
-      clueFa: "خط آخر رو ببین؛ دانشمندان قرون وسطی قرن‌ها پیش از عصر مدرن به توانایی رایانش مکانیکی دست یافته بودند.",
+      clueFa: "دانشمندان قرون وسطی قرن‌ها پیش از عصر مدرن به توانایی رایانش مکانیکی دست یافته بودند.",
     },
     choiceA: {
       labelEn: "Present the historical orrery at the Royal Observatory in Greenwich under world spotlight!",
@@ -651,7 +651,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "The commercial developers who had once sought to demolish the site were now its proudest corporate benefactors, sponsoring free admission",
-      clueFa: "خط آخر رو نگاه کن دوست من؛ همون شرکت‌هایی که می‌خواستند خرابش کنند، حامی مالی اصلی شدند و ورود مدارس را رایگان کردند.",
+      clueFa: "همون شرکت‌هایی که می‌خواستند خرابش کنند، حامی مالی اصلی شدند و ورود مدارس را رایگان کردند.",
     },
     choiceA: {
       labelEn: "Host the European Heritage Awards ceremony inside the restored medieval cloister!",
@@ -684,8 +684,8 @@ const nodes: NodeDraft[] = [
         "They created a synthetic red dye for clothing",
       ],
       correctIndex: 0,
-      hintSnippet: "seventeen herbal compounds capable of inhibiting bacterial biofilm growth... effective against modern antibiotic-resistant pathogens",
-      clueFa: "خطوط دوم و سوم رو ببین؛ ۱۷ ترکیب گیاهی که مانع رشد لایه‌های باکتریایی مقاوم به آنتی‌بیوتیک می‌شدند.",
+      hintSnippet: "seventeen herbal compounds capable of inhibiting bacterial biofilm growth—a discovery that sparked immediate clinical trials at Oxford’s Department of Pharmacology. The historical formulas, preserved for seven centuries in amber glass, proved effective against modern antibiotic-resistant pathogens",
+      clueFa: "۱۷ ترکیب گیاهی که مانع رشد لایه‌های باکتریایی مقاوم به آنتی‌بیوتیک می‌شدند.",
     },
     choiceA: {
       labelEn: "Establish the Oxford Institute for Ancient Pharmacopoeia and Drug Discovery!",
@@ -719,7 +719,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "A televised documentary titled 'The Secret Flasks of Roger Bacon' captivated ten million viewers",
-      clueFa: "خط آخر رو نگاه کن؛ ده میلیون بیننده مشتاق مستند شگفت‌انگیز جام‌های سر به مهر را تماشا کردند.",
+      clueFa: "ده میلیون بیننده مشتاق مستند شگفت‌انگیز جام‌های سر به مهر را تماشا کردند.",
     },
     choiceA: {
       labelEn: "Host an exclusive evening reception for museum curators and scientists in London!",
@@ -753,7 +753,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "Nasir al-Din al-Tusi's mathematical treatises had traveled along Silk Road diplomatic routes to inspire Roger Bacon's optics and cartography",
-      clueFa: "خط دوم رو بخون دوست من؛ رساله‌های ریاضی خواجه نصیرالدین طوسی از مسیر جاده ابریشم به دست راجر بیکن رسیده بود و الهام‌بخش او شد.",
+      clueFa: "رساله‌های ریاضی خواجه نصیرالدین طوسی از مسیر جاده ابریشم به دست راجر بیکن رسیده بود و الهام‌بخش او شد.",
     },
     choiceA: {
       labelEn: "Launch the annual Tusi-Bacon International Scientific Symposium alternating between Oxford and Tehran!",
@@ -787,7 +787,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "calibrated to calculate planetary occultations with ninety-nine percent accuracy, were recognized as one of the three most important observational instruments",
-      clueFa: "خط دوم رو ببین؛ محاسبه اختفای سیارات با دقت ۹۹ درصد که در نوع خود در جهان قرون وسطی شاهکار بود.",
+      clueFa: "محاسبه اختفای سیارات با دقت ۹۹ درصد که در نوع خود در جهان قرون وسطی شاهکار بود.",
     },
     choiceA: {
       labelEn: "Celebrate this historic induction with a champagne banquet in the Royal Society library!",
@@ -821,7 +821,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "the university laboratory focused on cutting-edge metamaterials and advanced optical cloaking",
-      clueFa: "خط دوم رو نگاه کن؛ فرامواد پیشرفته و نامرئی‌سازی اپتیکال بر پایه اصول کوانتومی.",
+      clueFa: "فرامواد پیشرفته و نامرئی‌سازی اپتیکال بر پایه اصول کوانتومی.",
     },
     choiceA: {
       labelEn: "Award the first Roger Bacon Fellowship to a brilliant young quantum optics researcher!",
@@ -855,7 +855,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "sixty million pages were accessed by teachers, students, and independent scholars worldwide",
-      clueFa: "خط اول رو ببین دوست من؛ شصت میلیون صفحه توسط معلمان، دانش‌آموزان و محققان مستقل در سراسر جهان ورق خورد.",
+      clueFa: "شصت میلیون صفحه توسط معلمان، دانش‌آموزان و محققان مستقل در سراسر جهان ورق خورد.",
     },
     choiceA: {
       labelEn: "Win the UNESCO World Summit Award for Digital Preservation of Cultural Heritage!",
@@ -889,7 +889,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "declared the Saint Jude's vault to be the finest surviving cycle of English Gothic wall paintings",
-      clueFa: "خط سوم رو ببین؛ اعلام کردند زیباترین و سالم‌ترین مجموعه نقاشی‌های دیواری گوتیک انگلیسی در تاریخ است.",
+      clueFa: "اعلام کردند زیباترین و سالم‌ترین مجموعه نقاشی‌های دیواری گوتیک انگلیسی در تاریخ است.",
     },
     choiceA: {
       labelEn: "Host the European Conservation Summit inside the illuminated astrological vault!",
@@ -923,7 +923,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "The six-part documentary series 'The Alchemist's Shadow' won three BAFTA television awards",
-      clueFa: "خط اول رو نگاه کن دوست من؛ برنده ۳ جایزه معتبر بفتا شد و به ۴۰ میلیون مخاطب در جهان رسید.",
+      clueFa: "برنده ۳ جایزه معتبر بفتا شد و به ۴۰ میلیون مخاطب در جهان رسید.",
     },
     choiceA: {
       labelEn: "Celebrate on the BAFTA red carpet with the film crew and university archivist team!",
@@ -940,7 +940,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "BBAA",
     passageEn:
-      "At the International Cartographic Congress in Lisbon, Clara and Julian stood on stage as the unrolled 14th-century Atlantic maps were displayed beneath protective polarization filters. The maps clearly depicted the coastlines of Newfoundland, Greenland, and the Caribbean Gulf Stream two full centuries before 1492. As three thousand geographers rose in a thundering standing ovation, the President of the Congress declared: 'Today, the maritime history of the world is rewritten by the bravery of two English scholars.'",
+      "At the International Cartographic Congress in Lisbon, Clara and Julian stood on stage as the unrolled 14th-century Atlantic maps were displayed beneath protective polarization filters. The maps clearly depicted the coastlines of Newfoundland, Greenland, and the Caribbean Gulf Stream nearly two centuries before 1492. As three thousand geographers rose in a thundering standing ovation, the President of the Congress declared: 'Today, the maritime history of the world is rewritten by the bravery of two English scholars.'",
     keywords: [
       { word: "polarization", meaningFa: "قطبش نوری (فیلترهای محافظت در برابر بازتاب و اشعه)", phonetic: "/ˌpəʊləraɪˈzeɪʃn/" },
       { word: "depicted", meaningFa: "تصویر کرده بود، به تصویر کشیده بود", phonetic: "/dɪˈpɪktɪd/" },
@@ -948,16 +948,16 @@ const nodes: NodeDraft[] = [
       { word: "ovation", meaningFa: "تشویق پرشور و ادای احترام ایستاده", phonetic: "/əʊˈveɪʃn/" },
     ],
     question: {
-      promptEn: "What pre-Columbian coastlines were clearly depicted on the fourteenth-century Atlantic maps?",
+      promptEn: "What geographical features were clearly depicted on the fourteenth-century Atlantic maps?",
       promptFa: "چه خطوط ساحلی پیش از کلمب بر روی نقشه‌های اقیانوس اطلس قرن چهاردهم ترسیم شده بود؟",
       options: [
-        "Newfoundland, Greenland, and the Caribbean Gulf Stream two centuries before 1492",
+        "Newfoundland, Greenland, and the Caribbean Gulf Stream nearly two centuries before 1492",
         "The complete perimeter of Antarctica without ice",
         "Underwater mountain ridges of the Indian Ocean",
       ],
       correctIndex: 0,
-      hintSnippet: "maps clearly depicted the coastlines of Newfoundland, Greenland, and the Caribbean Gulf Stream two full centuries before 1492",
-      clueFa: "خط دوم رو ببین؛ سواحل نیوفاندلند، گرینلند و جریان گلف استریم دریای کارائیب دویست سال قبل از سال ۱۴۹۲!",
+      hintSnippet: "maps clearly depicted the coastlines of Newfoundland, Greenland, and the Caribbean Gulf Stream nearly two centuries before 1492",
+      clueFa: "سواحل نیوفاندلند، گرینلند و جریان گلف استریم دریای کارائیب دویست سال قبل از سال ۱۴۹۲!",
     },
     choiceA: {
       labelEn: "Publish the landmark atlas 'The Pre-Columbian Atlantic' in a museum-grade edition!",
@@ -991,7 +991,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "Clara was appointed the Founding Director, with Julian serving as Master Conservator",
-      clueFa: "خط دوم رو بخون دوست من؛ به عنوان رئیس موسس (Founding Director) پژوهشکده منصوب شد.",
+      clueFa: "به عنوان رئیس موسس (Founding Director) پژوهشکده منصوب شد.",
     },
     choiceA: {
       labelEn: "Inaugurate the institute's new glass-and-stone research library in central Oxford!",
@@ -1025,7 +1025,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "proved that the foundations of modern calculus and optics were forged through intercultural dialog along ancient trade routes",
-      clueFa: "خط سوم رو ببین؛ پایه‌های حسابان و اپتیک نوین از طریق گفتگوی میان‌فرهنگی در مسیرهای تجاری کهن شکل گرفته بود.",
+      clueFa: "پایه‌های حسابان و اپتیک نوین از طریق گفتگوی میان‌فرهنگی در مسیرهای تجاری کهن شکل گرفته بود.",
     },
     choiceA: {
       labelEn: "Accept the Golden Quill of World Historical Unity at the UNESCO headquarters in Paris!",
@@ -1075,7 +1075,7 @@ const nodes: NodeDraft[] = [
 ];
 
 const endings: EndingDraft[] = [
-  { pathCode: "AAAAA", titleEn: "The Sheldonian Laurels", titleFa: "مدال افتخار شلدونیان", badgeCategory: "scholar", badgeIcon: "🏅", badgeNameFa: "پایان عالی دانشگاهی", climaxEn: "Clara receives the Bodley Medal amidst thunderous applause, celebrated worldwide as the savior of Roger Bacon's lost legacy.", climaxFa: "کلارا مدال معتبر بادلین را در تشویق ایستاده دانشگاهیان دریافت کرد؛ زنی که میراث گمشده راجر بیکن را به تاریخ بازگرداند.", xpReward: 275 },
+  { pathCode: "AAAAA", titleEn: "The Cambridge Keynote", titleFa: "سخنرانی اصلی در کمبریج", badgeCategory: "scholar", badgeIcon: "🏅", badgeNameFa: "پایان عالی دانشگاهی", climaxEn: "At the Cambridge congress, Clara opens her keynote by showing how the prism revealed Bacon's words.", climaxFa: "کلارا سخنرانی اصلی کنگرهٔ کمبریج را با نمایش چگونگی خواندن نوشته‌های بیکن به کمک منشور آغاز کرد.", xpReward: 275 },
   { pathCode: "AAAAB", titleEn: "The Bodleian Evening Toast", titleFa: "جام سپاس در صحن بادلین", badgeCategory: "legendary", badgeIcon: "🥂", badgeNameFa: "پایان صمیمی و پرغرور", climaxEn: "Sipping vintage port under library arches, Clara and Julian celebrate the quiet triumph of scholarship over centuries of obscurity.", climaxFa: "با نوشیدن چای کهن در ایوان کتابخانه، کلارا و جولیان پیروزی آرام علم بر تاریکی قرون را با لبخند جشن گرفتند.", xpReward: 265 },
   { pathCode: "AAABA", titleEn: "The Junior Cryptographer Foundation", titleFa: "بنیاد کاوشگران نوجوان", badgeCategory: "scholar", badgeIcon: "📜", badgeNameFa: "پایان الهام‌بخش آموزشی", climaxEn: "The Bodleian Junior Fellowship mentors two thousand young students annually, training the next generation of historical sleuths.", climaxFa: "بورسیه نوجوانان بادلین هر سال دو هزار دانش‌آموز را در رمزگشایی و کشف اسناد تاریخی آموزش می‌دهد.", xpReward: 270 },
   { pathCode: "AAABB", titleEn: "The National School Chronicle", titleFa: "کتابخانه پرشور مدارس", badgeCategory: "heroic", badgeIcon: "📖", badgeNameFa: "پایان پرتیراژ ملی", climaxEn: "Ten thousand school libraries display the illustrated discovery chronicle, inspiring a nationwide surge in youth historical interest.", climaxFa: "ده هزار کتابخانه در سراسر کشور کتاب داستان این کشف را دریافت کردند و شوق مطالعه تاریخ را در دل نوجوانان افروختند.", xpReward: 260 },
@@ -1083,15 +1083,15 @@ const endings: EndingDraft[] = [
   { pathCode: "AABAB", titleEn: "The Ancient Kinetic Laboratory", titleFa: "آزمایشگاه مکانیزم‌های باستانی", badgeCategory: "scholar", badgeIcon: "⚙️", badgeNameFa: "پایان پژوهشی و صنعتی", climaxEn: "The new Oxford laboratory reverse-engineers medieval mechanisms, inspiring revolutionary sustainable mechanical technologies.", climaxFa: "آزمایشگاه جدید آکسفورد با مهندسی معکوس ابزارهای کهن، فناوری‌های مکانیکی پایدار و پاک نوینی را خلق کرد.", xpReward: 270 },
   { pathCode: "AABBA", titleEn: "The European Heritage Crown", titleFa: "تاج افتخار میراث اروپا", badgeCategory: "heroic", badgeIcon: "🏰", badgeNameFa: "پایان تاریخی و دیپلماتیک", climaxEn: "European ministers award the Priory Vaults the Grand Conservation Laurel, praising the miraculous rescue of ancient architecture.", climaxFa: "وزیران فرهنگ اروپا مدال عالی حفاظت را به صومعه اعطا کردند و نجات معجزه‌آسای معماری تاریخی را ستودند.", xpReward: 270 },
   { pathCode: "AABBB", titleEn: "The Ribbon of Resurrection", titleFa: "روبان حیات دوباره صومعه", badgeCategory: "legendary", badgeIcon: "✂️", badgeNameFa: "پایان ماندگار مردمی", climaxEn: "Clara, Julian, and Father Thomas cut the museum ribbon before thousands of cheering citizens, opening the underground vault forever.", climaxFa: "کلارا، جولیان و پدر توماس در برابر هزاران شهروند روبان را قیچی کردند؛ گشودن همیشگی درهای تاریخ به روی مردم.", xpReward: 265 },
-  { pathCode: "ABAAA", titleEn: "The Antibiotic Pharmacopoeia", titleFa: "فارماکوپه نجات‌بخش باستانی", badgeCategory: "scholar", badgeIcon: "🌿", badgeNameFa: "پایان تحول دارویی", climaxEn: "Bacon's revived herbal compounds enter clinical production, providing life-saving natural treatments for drug-resistant infections.", climaxFa: "فرمول‌های دارویی بیکن به تولید صنعتی رسید و درمانی طبیعی برای نجات بیماران مبتلا به عفونت‌های مقاوم فراهم آورد.", xpReward: 275 },
-  { pathCode: "ABAAB", titleEn: "The Lancet Triumph", titleFa: "برگ زرین نشریه لنست", badgeCategory: "scholar", badgeIcon: "📑", badgeNameFa: "پایان علمی و پزشکی", climaxEn: "The landmark paper on 14th-century natural therapeutics redefines historical medicine, winning international scientific citations.", climaxFa: "مقاله ماندگار درباره درمان‌های طبیعی قرن چهاردهم در نشریه لنست، نگاه جامعه پزشکی به تاریخ طب را دگرگون ساخت.", xpReward: 270 },
+  { pathCode: "ABAAA", titleEn: "The Oxford Institute", titleFa: "مؤسسهٔ پژوهش‌های تاریخی آکسفورد", badgeCategory: "scholar", badgeIcon: "🌿", badgeNameFa: "پایان تحول دارویی", climaxEn: "The new Oxford institute brings historians and scientists together to study the evidence behind the old remedies.", climaxFa: "مؤسسهٔ جدید آکسفورد تاریخ‌دانان و پژوهشگران را برای بررسی شواهد مربوط به داروهای قدیمی گرد هم می‌آورد.", xpReward: 275 },
+  { pathCode: "ABAAB", titleEn: "The Lancet Triumph", titleFa: "برگ زرین نشریه لنست", badgeCategory: "scholar", badgeIcon: "📑", badgeNameFa: "پایان علمی و پزشکی", climaxEn: "The landmark paper on 13th-century natural therapeutics redefines historical medicine, winning international scientific citations.", climaxFa: "مقاله ماندگار درباره درمان‌های طبیعی قرن سیزدهم در نشریه لنست، نگاه جامعه پزشکی به تاریخ طب را دگرگون ساخت.", xpReward: 270 },
   { pathCode: "ABABA", titleEn: "The Alchemist's London Gala", titleFa: "شب شیشه‌آلات کیمیا در لندن", badgeCategory: "legendary", badgeIcon: "🧪", badgeNameFa: "پایان درخشان موزه‌ای", climaxEn: "The British Museum exhibition attracts global dignitaries, establishing 13th-century laboratory glassware as peerless human art.", climaxFa: "نمایشگاه موزه بریتانیا با حضور رهبران فرهنگی جهان، ظروف آزمایشگاهی قرن سیزدهم را به عنوان شاهکار هنر بشر تثبیت کرد.", xpReward: 265 },
   { pathCode: "ABABB", titleEn: "The Glass Conservation Chair", titleFa: "بورسیه حفاظت شیشه‌های باستان", badgeCategory: "scholar", badgeIcon: "🎓", badgeNameFa: "پایان ماندگار آموزشی", climaxEn: "Julian's endowed master's program trains fifty conservators annually, ensuring fragile historical glass survives for millennia.", climaxFa: "برنامه کارشناسی ارشد جولیان سالانه پنجاه مرمت‌کار نخبه تربیت می‌کند تا آثار شیشه‌ای تا هزاران سال سالم بمانند.", xpReward: 260 },
   { pathCode: "ABBAA", titleEn: "The Tusi-Bacon Symposium", titleFa: "کنگره جهانی طوسی و بیکن", badgeCategory: "legendary", badgeIcon: "🤝", badgeNameFa: "پایان وحدت تمدن‌ها", climaxEn: "The perpetual Oxford-Tehran symposium celebrates intercultural medieval scientific genius, forging bonds of peace through wisdom.", climaxFa: "همایش همیشگی آکسفورد و تهران پیوند علمی متقابل شرق و غرب را گرامی داشت و از دل حکمت کهن، صلح آفرید.", xpReward: 275 },
   { pathCode: "ABBAB", titleEn: "The Facade of the Astrolabe", titleFa: "نقش اسطرلاب بر عمارت علم", badgeCategory: "scholar", badgeIcon: "🏛️", badgeNameFa: "پایان نمادین و تاریخی", climaxEn: "The bronze astrolabe memorial graces the Museum of History of Science, reminding future scholars of ancient Persian astronomy.", climaxFa: "تندیس برنجی اسطرلاب بر سردر موزه تاریخ علم نشست تا یادآور جاودان سهم بزرگ منجمان ایرانی در تکامل دانش بشری باشد.", xpReward: 270 },
   { pathCode: "ABBBA", titleEn: "The Royal Astrolabe Toast", titleFa: "سلامتی به اسطرلاب پادشاهی", badgeCategory: "heroic", badgeIcon: "🌌", badgeNameFa: "پایان اشرافی اخترشناسی", climaxEn: "Under starry Piccadilly skies, international astronomers celebrate the induction of the world's most accurate medieval instrument.", climaxFa: "زیر آسمان پرستاره لندن، ستاره‌شناسان جهان ورود دقیق‌ترین اسطرلاب قرون وسطایی به تالار افتخارات را جشن گرفتند.", xpReward: 270 },
   { pathCode: "ABBBB", titleEn: "The Virtual Astrolabe Horizon", titleFa: "افق مجازی اسطرلاب جهانی", badgeCategory: "scholar", badgeIcon: "💻", badgeNameFa: "پایان فناوری و آموزش", climaxEn: "Ten million virtual rotations of the digital astrolabe inspire classrooms globally, connecting students to the ancient night sky.", climaxFa: "ده میلیون بار چرخش آنلاین اسطرلاب مجازی در کلاس‌های درس سراسر جهان، دانش‌آموزان را با زیبایی کهکشان پیوند داد.", xpReward: 265 },
-  { pathCode: "BAAAA", titleEn: "The Quantum Metamaterial Frontier", titleFa: "مرزهای اپتیک و فرامواد کوانتوم", badgeCategory: "scholar", badgeIcon: "🔬", badgeNameFa: "پایان پیشگامی فیزیک", climaxEn: "The Roger Bacon laboratory pioneers light-bending quantum cloaking, fulfilling a seven-century-old vision of optical mastery.", climaxFa: "آزمایشگاه نوین راجر بیکن فرامواد انحراف‌دهنده نور را ساخت و رویای هفتصد ساله تسلط بر اپتیک را محقق نمود.", xpReward: 275 },
+  { pathCode: "BAAAA", titleEn: "The Quantum Metamaterial Frontier", titleFa: "مرزهای اپتیک و فرامواد کوانتوم", badgeCategory: "scholar", badgeIcon: "🔬", badgeNameFa: "پایان پیشگامی فیزیک", climaxEn: "The first fellow at the Roger Bacon laboratory pioneers light-bending quantum cloaking, fulfilling a seven-century-old vision of optical mastery.", climaxFa: "آزمایشگاه نوین راجر بیکن فرامواد انحراف‌دهنده نور را ساخت و رویای هفتصد ساله تسلط بر اپتیک را محقق نمود.", xpReward: 275 },
   { pathCode: "BAAAB", titleEn: "The Sheldonian Medieval Procession", titleFa: "رژه باشکوه شلدونیان در سنگفرش‌ها", badgeCategory: "legendary", badgeIcon: "🎓", badgeNameFa: "پایان پرشکوه دانشگاهی", climaxEn: "Robed scholars march through Oxford to bagpipes and fanfares, honoring the eternal covenant between courage and knowledge.", climaxFa: "اساتید با رداهای سنتی در میان نوای سازها در آکسفورد رژه رفتند؛ تجلیل از پیوند ناگسستنی شجاعت و خرد.", xpReward: 265 },
   { pathCode: "BAABA", titleEn: "The UNESCO Summit Trophy", titleFa: "تندیس زرین یونسکو برای فرهنگ", badgeCategory: "heroic", badgeIcon: "🏆", badgeNameFa: "پایان جهانی یونسکو", climaxEn: "The United Nations honors the Scriptorium Project for revolutionizing free public access to humanity's rarest cultural archives.", climaxFa: "سازمان ملل از پروژه اتاقک خطی برای انقلابی در دسترسی رایگان مردم جهان به کهن‌ترین اسناد بشری تقدیر کرد.", xpReward: 275 },
   { pathCode: "BAABB", titleEn: "The Library Teacup Concord", titleFa: "آرامش فنجان چای در بادلین", badgeCategory: "funny", badgeIcon: "🫖", badgeNameFa: "پایان صمیمی و آرام", climaxEn: "Sitting quietly among ancient bookshelves, Clara and Julian clink porcelain cups, content that their quest changed the world.", climaxFa: "در آرامش میان قفسه‌های کتابخانه، کلارا و جولیان فنجان‌های چای را به هم زدند؛ با قلبی آرام که تلاششان جهان را تغییر داد.", xpReward: 255 },
@@ -1101,10 +1101,12 @@ const endings: EndingDraft[] = [
   { pathCode: "BABBB", titleEn: "The Historian's Legacy Fund", titleFa: "صندوق حمایت از کاوشگران فردا", badgeCategory: "scholar", badgeIcon: "🌱", badgeNameFa: "پایان خیریه و آینده‌ساز", climaxEn: "Documentary royalties fund three hundred doctoral research grants, sending young scholars to uncover forgotten archives.", climaxFa: "عواید مستند، سیصد گرنت پژوهشی دکتری تامین کرد تا نسل جوان به کشف گنجینه‌های فراموش‌شده تاریخ بپردازند.", xpReward: 265 },
   { pathCode: "BBAAA", titleEn: "The Pre-Columbian Lisbon Accord", titleFa: "پیمان بازنگری تاریخ در لیسبون", badgeCategory: "legendary", badgeIcon: "🗺️", badgeNameFa: "پایان دگرگون‌ساز تاریخ", climaxEn: "The Lisbon Congress formally adopts the 14th-century Atlantic maps into textbooks, fundamentally reshaping world maritime history.", climaxFa: "کنگره لیسبون نقشه‌های قرن چهاردهمی اقیانوس اطلس را رسماً در کتاب‌های درسی گنجاند و تاریخ ناوبری را بازنویسی کرد.", xpReward: 275 },
   { pathCode: "BBAAB", titleEn: "The Caravel of Bacon's Sea", titleFa: "سفر با کاراول در اقیانوس اطلس", badgeCategory: "explorer", badgeIcon: "⛵", badgeNameFa: "پایان حماسی دریانوردی", climaxEn: "Clara and Julian sail into St. John's harbor aboard a wooden caravel, proving the absolute navigational precision of Bacon's charts.", climaxFa: "کلارا و جولیان با کشتی بادبانی تاریخی در بندر سنت جانز لنگر انداختند و دقت بی‌نقص نقشه‌های بیکن را در عمل اثبات کردند.", xpReward: 275 },
-  { pathCode: "BBBAA", titleEn: "The Cartography Institute Hearth", titleFa: "عمارت نوین پژوهشکده کارتوگرافی", badgeCategory: "scholar", badgeIcon: "🏛️", badgeNameFa: "پایان زیرساختی ملی", climaxEn: "The Oxford Institute's gleaming new home welcomes researchers from eighty nations, charting the forgotten networks of the past.", climaxFa: "عمارت جدید پژوهشکده آکسفورد میزبان دانشمندان از هشتاد کشور شد تا شبکه‌های پیوند کهن تمدن‌ها را بازترسیم کنند.", xpReward: 270 },
-  { pathCode: "BBBAB", titleEn: "The Ten-Year Horizon Pact", titleFa: "پیمان افق‌های ده ساله اکتشاف", badgeCategory: "explorer", badgeIcon: "🧭", badgeNameFa: "پایان ماجراجویانه بی‌پایان", climaxEn: "Father Thomas, Clara, and Julian clink glasses under ancient cloisters, ready to unearth thirty more forgotten monastic vaults.", climaxFa: "پدر توماس، کلارا و جولیان در آرامش صومعه جام‌ها را به هم زدند؛ آماده برای گشودن سی خزانه ناشناخته دیگر در جهان.", xpReward: 265 },
-  { pathCode: "BBBBA", titleEn: "The UNESCO Golden Quill", titleFa: "قلم طلایی یونسکو برای همبستگی", badgeCategory: "legendary", badgeIcon: "🪶", badgeNameFa: "پایان یگانگی بشریت", climaxEn: "In Paris, Clara Vance receives the Golden Quill for demonstrating that modern civilization was built by the shared hands of all nations.", climaxFa: "در پاریس، کلارا ونس قلم طلایی را دریافت کرد؛ برای اثبات اینکه تمدن امروز با دست‌های پیوسته همه ملت‌ها ساخته شده است.", xpReward: 275 },
-  { pathCode: "BBBBB", titleEn: "The Radcliffe Camera Lantern Night", titleFa: "شب فانوس‌های رادکلیف آکسفورد", badgeCategory: "legendary", badgeIcon: "🏮", badgeNameFa: "پایان رویایی و ابدی", climaxEn: "Under glowing lanterns by the Radcliffe Camera, five thousand citizens cheer as Clara holds high the Scriptorium Cipher in triumph.", climaxFa: "زیر نور فانوس‌های رادکلیف آکسفورد، پنج هزار نفر هورا کشیدند وقتی کلارا کتیبه صومعه را در اوج پیروزی بالا برد.", xpReward: 275 },
+  { pathCode: "BBABA", titleEn: "The Cartography Institute Hearth", titleFa: "عمارت نوین پژوهشکده کارتوگرافی", badgeCategory: "scholar", badgeIcon: "🏛️", badgeNameFa: "پایان زیرساختی ملی", climaxEn: "The Oxford Institute's gleaming new home welcomes researchers from eighty nations, charting the forgotten networks of the past.", climaxFa: "عمارت جدید پژوهشکده آکسفورد میزبان دانشمندان از هشتاد کشور شد تا شبکه‌های پیوند کهن تمدن‌ها را بازترسیم کنند.", xpReward: 270 },
+  { pathCode: "BBABB", titleEn: "The Ten-Year Horizon Pact", titleFa: "پیمان افق‌های ده ساله اکتشاف", badgeCategory: "explorer", badgeIcon: "🧭", badgeNameFa: "پایان ماجراجویانه بی‌پایان", climaxEn: "Father Thomas, Clara, and Julian clink glasses under ancient cloisters, ready to unearth thirty more forgotten monastic vaults.", climaxFa: "پدر توماس، کلارا و جولیان در آرامش صومعه جام‌ها را به هم زدند؛ آماده برای گشودن سی خزانه ناشناخته دیگر در جهان.", xpReward: 265 },
+  { pathCode: "BBBAA", titleEn: "The UNESCO Golden Quill", titleFa: "قلم طلایی یونسکو برای همبستگی", badgeCategory: "legendary", badgeIcon: "🪶", badgeNameFa: "پایان یگانگی بشریت", climaxEn: "In Paris, Clara Vance receives the Golden Quill for demonstrating that modern civilization was built by the shared hands of all nations.", climaxFa: "در پاریس، کلارا ونس قلم طلایی را دریافت کرد؛ برای اثبات اینکه تمدن امروز با دست‌های پیوسته همه ملت‌ها ساخته شده است.", xpReward: 275 },
+  { pathCode: "BBBAB", titleEn: "Oxford in the Mist", titleFa: "آکسفورد در مه", badgeCategory: "explorer", badgeIcon: "🌟", badgeNameFa: "آکسفورد در مه", climaxEn: "As Clara and Julian stroll through the mist, the college bells begin to ring. At last they can discuss the manuscript without having to defend its authenticity.", climaxFa: "کلارا و جولیان در مه قدم می‌زنند و زنگ‌های کالج به صدا درمی‌آیند. سرانجام می‌توانند دربارهٔ نسخهٔ خطی حرف بزنند بی‌آنکه مجبور باشند اصالتش را ثابت کنند.", xpReward: 270 },
+  { pathCode: "BBBBA", titleEn: "The Radcliffe Camera Lantern Night", titleFa: "شب فانوس‌های رادکلیف آکسفورد", badgeCategory: "legendary", badgeIcon: "🏮", badgeNameFa: "پایان رویایی و ابدی", climaxEn: "Under glowing lanterns by the Radcliffe Camera, five thousand citizens cheer as Clara holds high the Scriptorium Cipher in triumph.", climaxFa: "زیر نور فانوس‌های رادکلیف آکسفورد، پنج هزار نفر هورا کشیدند وقتی کلارا کتیبه صومعه را در اوج پیروزی بالا برد.", xpReward: 275 },
+  { pathCode: "BBBBB", titleEn: "The Second Volume", titleFa: "جلد دوم", badgeCategory: "explorer", badgeIcon: "🌟", badgeNameFa: "جلد دوم", climaxEn: "Back in the scriptorium, Julian unfolds a fragment overlooked in the exhibition. Clara draws up the first catalogue entry for their second volume.", climaxFa: "جولیان در اتاق نسخه‌نویسی تکه‌ای را باز می‌کند که در نمایشگاه از نظر دور مانده بود. کلارا نخستین مدخل فهرست جلد دوم را می‌نویسد.", xpReward: 270 },
 ];
 
 export const story2AntiquarianCipher: AdventureStory = buildAdventureStory({

@@ -38,7 +38,7 @@ export interface SqlQueryExecutionResult {
   executionTimeMs: number;
   affectedRows: number;
   columns: string[];
-  rows: any[];
+  rows: Record<string, unknown>[];
   error?: string;
 }
 
@@ -64,7 +64,7 @@ export interface ServerIncidentRecord {
   userId?: string;
   userEmail?: string;
   userAgent: string;
-  requestPayload?: any;
+  requestPayload?: unknown;
   stackTrace: string[];
   retryable: boolean;
   resolvedAt?: string;
@@ -212,8 +212,8 @@ export const INITIAL_INCIDENTS: ServerIncidentRecord[] = [
   },
   {
     id: "inc-002",
-    errorName: "GeminiQuotaExceededRateLimit",
-    errorMessage: "محدودیت نرخ توکن در دقیقه (TPM) در مدل هوش مصنوعی برای تولید سوال هوشمند آزمونک",
+    errorName: "LocalLlmInferenceQueueTimeout",
+    errorMessage: "محدودیت صف همزمانی مدل هوش مصنوعی بومی برای تولید سوال هوشمند آزمونک",
     severity: "warning",
     status: "investigating",
     occurredCount: 14,
@@ -221,15 +221,15 @@ export const INITIAL_INCIDENTS: ServerIncidentRecord[] = [
     lastSeenAt: "۱۴۰۳/۰۸/۲۰ ۱۲:۱۵",
     requestUrl: "/api/admin/academics/ai-quiz",
     requestMethod: "POST",
-    statusCode: 429,
+    statusCode: 503,
     clientIp: "192.168.1.1",
     userId: "usr_05",
     userEmail: "admin@endoora.ir",
     userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/130.0",
     requestPayload: { topic: "IELTS Speaking Part 2 Cue Card", count: 5 },
     stackTrace: [
-      "GoogleGenerativeAIError: [429 Too Many Requests] Resource has been exhausted (e.g. check quota).",
-      "    at generateQuiz (lib/gemini.ts:89:12)",
+      "LocalLLMTimeoutError: [503 Service Busy] Self-hosted inference queue saturated; falling back to curated bank.",
+      "    at generateQuiz (lib/local-llm.ts:89:12)",
       "    at POST (app/api/admin/academics/ai-quiz/route.ts:24:30)",
     ],
     retryable: true,

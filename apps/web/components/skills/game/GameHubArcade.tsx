@@ -1,10 +1,11 @@
 "use client";
 
+import { deferSetup } from "@/lib/defer-setup";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import styles from "./skills-game.module.css";
 import { CefrLevel, SkillKey, GameLevel } from "../../../data/skills/games/types";
-import { getSkillLevels, getSkillLevel } from "../../../data/skills/games/game-data";
+import { getSkillLevel } from "../../../data/skills/games/game-data";
 import {
   getDefaultProgress,
   loadAllSkillsProgress,
@@ -14,16 +15,17 @@ import {
   getBestSkillRankForCefr,
 } from "../../../lib/skills/game-storage";
 import { GameArena } from "./GameArena";
-import { VocabTimeAttackArena } from "./VocabTimeAttackArena";
+import { StreetVibeArena } from "./StreetVibeArena";
 import { WordCascadeArena } from "./WordCascadeArena";
 import { SpeedDialogueArena } from "./SpeedDialogueArena";
 import { GrammarHexArena } from "./GrammarHexArena";
-import { SpeakingEscapeRoomArena } from "./SpeakingEscapeRoomArena";
 import { SherlockSpeakingArena } from "./SherlockSpeakingArena";
 import { ReadingOdysseyArena } from "./ReadingOdysseyArena";
 import { WritingClueHunterArena } from "./WritingClueHunterArena";
 import { WiretapCipherArena } from "./WiretapCipherArena";
 import { SkillsLeaderboardModal } from "./SkillsLeaderboardModal";
+import { getLevelAdventureStories } from "../../../data/skills/games/adventures";
+import { getAdventureProgress } from "../../../lib/skills/reading-adventure-storage";
 import { ReadingAdventureHub } from "./ReadingAdventureHub";
 
 interface SkillCardMeta {
@@ -41,8 +43,8 @@ const SKILL_METAS: SkillCardMeta[] = [
     icon: "📚",
     titleFa: "واژگان و کلمات",
     titleEn: "Vocabulary",
-    gameName: "Word Cascade (آبشار کلمات ۱۰ مرحله‌ای)",
-    descFa: "چالش ۱۰ مرحله‌ای تطابق کلمات با جابجایی و شافل تایل‌ها در هر انتخاب، رنگ‌آمیزی متمایز و سختی تصاعدی زمان برای تمام سطوح A1 تا C2.",
+    gameName: "تمرین واژگان در موقعیت‌های واقعی",
+    descFa: "در A1 در شهر گفت‌وگو کن، از A2 تا B2 معنی و هم‌معنی واژه‌ها را پیدا کن و در C1 و C2 مکالمه‌ها را با اصطلاح مناسب ادامه بده.",
   },
   {
     key: "grammar",
@@ -50,7 +52,7 @@ const SKILL_METAS: SkillCardMeta[] = [
     titleFa: "گرامر و ساختار",
     titleEn: "Grammar",
     gameName: "Hex Wire Routing (سیم‌کشی شش‌ضلعی نحو)",
-    descFa: "مسیریابی یال‌محور روی شبکه ۱۲ شش‌ضلعی با جریان سبز الکتریکی، تله‌های خطای فارسی (L1 Traps) و مسابقه سیم‌کشی همزمان بر اساس American English File.",
+    descFa: "از روی سرنخ فارسی و ساختار جمله، عبارت بعدی را انتخاب کن. اگر پیش از پایان زمان جمله را کامل کنی، به مرحلهٔ بعد می‌رسی.",
   },
   {
     key: "listening",
@@ -58,23 +60,23 @@ const SKILL_METAS: SkillCardMeta[] = [
     titleFa: "شنیداری و صوت",
     titleEn: "Listening",
     gameName: "استودیوی شنیداری رادیویی (Radio Wave Studio)",
-    descFa: "تنظیم موج رادیو، شنیدن مکالمات روزمره انگلیسی، شکار کلمات کلیدی، تکمیل جاهای خالی و آزمون درک مطلب در محیطی روشن و دوستانه.",
+    descFa: "تنظیم موج رادیو، شنیدن پیام‌های پرونده‌های کارآگاهی به انگلیسی، شکار کلمات کلیدی، تکمیل جاهای خالی و آزمون درک مطلب در محیطی روشن و دوستانه.",
   },
   {
     key: "reading",
     icon: "📖",
     titleFa: "خواندن و درک مطلب",
     titleEn: "Reading",
-    gameName: "Reading Odyssey (ماجراهای سرنوشت‌ساز)",
-    descFa: "ماجراجویی داستانی تعاملی با ۱۰ پایان شگفت‌انگیز در هر داستان، آزمون درک مطلب سرعتی و رقابت در تالار افتخارات.",
+    gameName: "ماجراهای خواندنی",
+    descFa: "با پاسخ به پنج سؤال و انتخاب مسیر داستان، یکی از ۳۲ پایان را کشف کن. دو داستان متفاوت برای عبور از هر سطح کافی است.",
   },
   {
     key: "writing",
     icon: "✍️",
     titleFa: "نگارش و رایتینگ",
     titleEn: "Writing",
-    gameName: "استودیوی نویسندگان برتر (Writing Arena & Secret Quests)",
-    descFa: "ماموریت‌های واقعی از A1 تا C2، دست‌گرمی با ۳ جمله طلایی، شکار کلمات کلیدی کتاب در چک‌لیست زنده و باز کردن پرونده‌های مخفی با نمره بالای ۸۵!",
+    gameName: "استودیوی نگارش (Writing Arena)",
+    descFa: "با جمله‌سازی، انتخاب پیونددهنده و تکمیل عبارت شروع کن. بعد متن خودت را بنویس، کدهای خطا را بررسی کن و برای نمرهٔ ۸۵ به بالا ۵۰ XP اضافه بگیر.",
   },
   {
     key: "speaking",
@@ -101,8 +103,8 @@ export function GameHubArcade() {
   const [isReadingShowcaseOpen, setIsReadingShowcaseOpen] = useState(false);
   const [isLeaderboardOpen, setIsLeaderboardOpen] = useState(false);
   const [leaderboardSkill, setLeaderboardSkill] = useState<SkillKey>("grammar");
-  const [totalXp, setTotalXp] = useState(0);
-  const [totalStars, setTotalStars] = useState(0);
+  const [, setTotalXp] = useState(0);
+  const [, setTotalStars] = useState(0);
   const [isMounted, setIsMounted] = useState(false);
   const [skillsProgress, setSkillsProgress] = useState(getDefaultProgress());
 
@@ -114,10 +116,10 @@ export function GameHubArcade() {
     setTotalStars(calculateTotalStars(p));
   };
 
-  useEffect(() => {
+  useEffect(() => deferSetup(() => {
     setIsMounted(true);
     refreshProgress();
-  }, []);
+  }), []);
 
   const handleStartGame = (skill: SkillKey) => {
     if (skill === "reading") {
@@ -163,7 +165,7 @@ export function GameHubArcade() {
             <div>
               <h2 className={styles.arcadeTitle}>باشگاه بازی‌های تعاملی مهارت‌ها</h2>
               <p className={styles.arcadeSubtitle}>
-                یادگیری مهارت‌های زبان در قالب بازی‌های کم‌حجم و سریع با نردبان ۱۰ مرحله‌ای هر سطح CEFR
+                یادگیری مهارت‌های زبان در قالب بازی‌های کم‌حجم و سریع در شش سطح از A1 تا C2
               </p>
             </div>
           </div>
@@ -284,6 +286,8 @@ export function GameHubArcade() {
             totalXp: 0,
           };
 
+          const stories = meta.key === "reading" ? getLevelAdventureStories(selectedCefr) : null;
+          const completed = stories && isMounted ? getAdventureProgress(selectedCefr).completedStoryIds : [];
           const currentLevel = Math.min(10, Math.max(1, progress.unlockedLevel));
           const starsCount = Object.values(progress.stars).reduce((a, b) => a + b, 0);
 
@@ -307,16 +311,16 @@ export function GameHubArcade() {
                 <div>
                   <div className={styles.progressInfo}>
                     <span>
-                      مرحله {currentLevel} از ۱۰ • {selectedCefr}
+                      {stories ? <>{stories.filter(story => completed.includes(story.id)).length} از {stories.length} داستان</> : <>مرحله {currentLevel} از ۱۰</>} • {selectedCefr}
                     </span>
                     <span>⭐ {starsCount} ستاره</span>
                   </div>
 
                   <div className={styles.levelPathTrack}>
-                    {Array.from({ length: 10 }).map((_, idx) => {
+                    {Array.from({ length: stories?.length ?? 10 }).map((_, idx) => {
                       const lvlNum = idx + 1;
-                      const isCompleted = (progress.stars[lvlNum] || 0) > 0;
-                      const isCurrent = progress.unlockedLevel === lvlNum;
+                      const isCompleted = stories ? completed.includes(stories[idx].id) : (progress.stars[lvlNum] || 0) > 0;
+                      const isCurrent = stories ? !isCompleted : progress.unlockedLevel === lvlNum;
 
                       return (
                         <div
@@ -324,7 +328,7 @@ export function GameHubArcade() {
                           className={`${styles.pathNode} ${isCompleted ? styles.completed : ""} ${
                             isCurrent ? styles.current : ""
                           }`}
-                          title={`مرحله ${lvlNum}: ${isCompleted ? "انجام شده" : isCurrent ? "مرحله جاری" : "قفل"}`}
+                          title={stories ? stories[idx].titleFa : `مرحله ${lvlNum}: ${isCompleted ? "انجام شده" : isCurrent ? "مرحله جاری" : "قفل"}`}
                         />
                       );
                     })}
@@ -338,10 +342,10 @@ export function GameHubArcade() {
                   onClick={() => handleStartGame(meta.key)}
                   type="button"
                 >
-                  🎮 شروع مرحله {currentLevel}
+                  {stories ? "📖 انتخاب داستان" : <>🎮 شروع مرحله {currentLevel}</>}
                 </button>
                 <Link
-                  href={`/skills/${meta.key}/game`}
+                  href={meta.key === "reading" ? "/skills/reading/game?cefr=" + selectedCefr : `/skills/${meta.key}/game`}
                   className={styles.tabBtn}
                   style={{
                     display: "flex",
@@ -392,6 +396,22 @@ export function GameHubArcade() {
             refreshProgress();
           }}
         />
+      ) : activeLevel && activeLevel.skill === "vocabulary" && activeLevel.cefr === "A1" ? (
+        <StreetVibeArena
+          key={`streetvibe-${activeLevel.cefr}-${activeLevel.levelNumber}`}
+          level={activeLevel}
+          onClose={() => {
+            setActiveLevel(null);
+            refreshProgress();
+          }}
+          onNextLevel={handleNextLevel}
+          onOpenLeaderboard={() => {
+            setActiveLevel(null);
+            setLeaderboardSkill("vocabulary");
+            setIsLeaderboardOpen(true);
+            refreshProgress();
+          }}
+        />
       ) : activeLevel && activeLevel.skill === "vocabulary" ? (
         <WordCascadeArena
           key={`vocab-${activeLevel.cefr}-${activeLevel.levelNumber}`}
@@ -415,6 +435,10 @@ export function GameHubArcade() {
           onClose={() => {
             setActiveLevel(null);
             refreshProgress();
+          }}
+          onGoToEpisode={(episode) => {
+            const target = getSkillLevel("speaking", activeLevel.cefr, episode);
+            if (target) setActiveLevel(target);
           }}
           onNextLevel={handleNextLevel}
           onOpenLeaderboard={() => {
@@ -549,6 +573,8 @@ export function GameHubArcade() {
               </button>
             </div>
             <ReadingAdventureHub
+              key={selectedCefr}
+              onChangeLevel={setSelectedCefr}
               cefr={selectedCefr}
               onRefreshParent={refreshProgress}
             />

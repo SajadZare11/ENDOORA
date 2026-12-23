@@ -178,14 +178,7 @@ export default function WritingMentorPage() {
   }, [selectedPrompt]);
 
   // Engine 1: Multi-Scale Distilled BERT Semantics Evaluator Hook
-  const {
-    status: bertStatus,
-    progress: bertProgress,
-    result: bertResult,
-    error: bertError,
-    evaluateEssay: evaluateWithBert,
-    reset: resetBert,
-  } = useBertEvaluator({ autoInit: false });
+  const { result: bertResult, evaluateEssay: evaluateWithBert } = useBertEvaluator({ autoInit: false });
 
   const [writingTabMode, setWritingTabMode] = useState<"mentor" | "bert_evaluator">("mentor");
 

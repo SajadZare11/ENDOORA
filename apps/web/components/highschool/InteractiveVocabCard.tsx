@@ -341,7 +341,7 @@ export const InteractiveVocabCard: React.FC<InteractiveVocabCardProps> = ({
   onSuccess,
   onMistake
 }) => {
-  const [selectedOption, setSelectedOption] = useState<number | null>(null);
+  const [, setSelectedOption] = useState<number | null>(null);
   const [isAnswered, setIsAnswered] = useState(false);
   const [disabledOptions, setDisabledOptions] = useState<number[]>([]);
   const [shakingOption, setShakingOption] = useState<number | null>(null);

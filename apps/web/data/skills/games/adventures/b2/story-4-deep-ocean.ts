@@ -14,7 +14,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 1,
     pathCode: "root",
     passageEn:
-      "Dr. Adrian Cole and AI systems director Dr. Meera Ray were stationed at 'Hadal Station', an experimental underwater biosphere dome anchored five miles beneath the surface of the Mariana Trench. While monitoring hydrothermal volcanic vents through the reinforced titanium observation dome, their deep-frequency hydrophones picked up an unprecedented rhythmic acoustic resonance. Synchronized with the sound, an entire canyon of colossal abyssal coral began pulsing with coordinated waves of electric violet and turquoise bioluminescence.",
+      "Captain Thorne and Dr. Adrian Cole, together with AI systems director Dr. Meera Ray, were stationed at 'Hadal Station', an experimental underwater biosphere dome anchored five miles beneath the surface of the Mariana Trench. While monitoring hydrothermal volcanic vents through the reinforced titanium observation dome, their deep-frequency hydrophones picked up an unprecedented rhythmic acoustic resonance. Synchronized with the sound, an entire canyon of colossal abyssal coral began pulsing with coordinated waves of electric violet and turquoise bioluminescence.",
     keywords: [
       { word: "abyssal", meaningFa: "مربوط به اعماق تاریک و ژرف اقیانوس", phonetic: "/əˈbɪsl/" },
       { word: "hydrophones", meaningFa: "میکروفون‌های گیرنده امواج صوتی زیر آب", phonetic: "/ˈhaɪdrəfəʊnz/" },
@@ -31,7 +31,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "Synchronized with the sound, an entire canyon of colossal abyssal coral began pulsing with coordinated waves of electric violet and turquoise bioluminescence",
-      clueFa: "خط آخر رو نگاه کن دوست من؛ کل دره صخره‌های مرجانی اعماق با امواج هماهنگ نور زیست‌تاب بنفش و فیروزه‌ای شروع به درخشش کردند.",
+      clueFa: "کل دره صخره‌های مرجانی اعماق با امواج هماهنگ نور زیست‌تاب بنفش و فیروزه‌ای شروع به درخشش کردند.",
     },
     choiceA: {
       labelEn: "Deploy deep-sea submersible *Nautilus Two* to collect live coral neural tissue samples!",
@@ -50,7 +50,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 2,
     pathCode: "A",
     passageEn:
-      "Piloting the heavy titanium submersible into the pitch-black abyss, Captain Thorne activated the external halogen floodlights. The deep canyon revealed colossal, tree-like crystal coral spires towering ninety feet above the seafloor. As Adrian extended the robotic claw, the coral did not retract; instead, thousands of delicate bioluminescent tendrils reached out, gently wrapping around the metallic sample pod while projecting harmonic rings of sapphire light across the submersible's viewport.",
+      "Piloting the heavy titanium submersible into the pitch-black abyss, Captain Thorne activated the external halogen floodlights. The deep canyon revealed colossal, tree-like crystal coral spires towering ninety feet above the seafloor. As Adrian extended the robotic claw, the coral did not retract; instead, thousands of delicate bioluminescent tendrils reached out, gently wrapping around the metallic sample pod while projecting harmonic rings of sapphire light across the submersible's viewport. One small tendril came loose and settled inside the pod.",
     keywords: [
       { word: "submersible", meaningFa: "زیردریایی ویژه کاوش در اعماق ژرف", phonetic: "/səbˈmɜːsəbl/" },
       { word: "tendrils", meaningFa: "شاخک‌ها و رشته‌های باریک و حساس زنده", phonetic: "/ˈtendrəlz/" },
@@ -67,7 +67,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "thousands of delicate bioluminescent tendrils reached out, gently wrapping around the metallic sample pod while projecting harmonic rings of sapphire light",
-      clueFa: "خط آخر رو بخون؛ شاخک‌ها با ظرافت دور محفظه پیچیدند و حلقه‌هایی از نور یاقوت کبود تاباندند.",
+      clueFa: "شاخک‌ها با ظرافت دور محفظه پیچیدند و حلقه‌هایی از نور یاقوت کبود تاباندند.",
     },
     choiceA: {
       labelEn: "Synthesize an optical response using the submersible's multi-spectrum strobe lamps!",
@@ -84,24 +84,24 @@ const nodes: NodeDraft[] = [
     stepNumber: 2,
     pathCode: "B",
     passageEn:
-      "Dr. Meera Ray's quantum neural network processed the audio-optical stream at forty teraflops. The spectral spectrogram resolved into an undeniable Fibonacci sequence encoded in mathematical ratios of prime numbers. Meera leaned forward, her voice trembling with scientific awe: 'Adrian, this isn't an instinctual biological defense mechanism; this entire oceanic trench is an interconnected planetary neural network.'",
+      "Dr. Meera Ray's quantum neural network processed the audio-optical stream at forty teraflops. The spectrogram showed two patterns. The flashes followed a Fibonacci sequence. The sounds came in groups of two, three, five, seven and eleven, the first five prime numbers. Meera leaned forward, her voice trembling with scientific awe: 'Adrian, this isn't an instinctual biological defense mechanism; this entire oceanic trench is an interconnected planetary neural network.'",
     keywords: [
       { word: "spectrogram", meaningFa: "طیف‌نگار تجزیه فرکانس‌های صوتی و نوری", phonetic: "/ˈspektrəɡræm/" },
       { word: "Fibonacci", meaningFa: "دنباله ریاضی مشهور فیبوناچی موجود در نظم طبیعت", phonetic: "/ˌfɪbəˈnɑːtʃi/" },
-      { word: "prime", meaningFa: "اعداد اول ریاضیاتی که بر هیچ عددی بخش‌پذیر نیستند", phonetic: "/praɪm/" },
+      { word: "prime", meaningFa: "اول، مانند عددی بزرگ‌تر از یک که فقط بر یک و خودش بخش‌پذیر است", phonetic: "/praɪm/" },
       { word: "interconnected", meaningFa: "شبکه‌ای به‌هم‌پیوسته و یکپارچه", phonetic: "/ˌɪntəkəˈnektɪd/" },
     ],
     question: {
       promptEn: "What mathematical pattern was encoded in the coral's bioluminescent signals?",
       promptFa: "چه الگوی ریاضیاتی در پالس‌های نوری زیست‌تاب مرجان‌ها کدگذاری شده بود؟",
       options: [
-        "A Fibonacci sequence encoded in prime number ratios",
+        "A Fibonacci sequence",
         "Random chaotic noise with no pattern",
         "Simple Morse code spelling human words",
       ],
       correctIndex: 0,
-      hintSnippet: "resolved into an undeniable Fibonacci sequence encoded in mathematical ratios of prime numbers",
-      clueFa: "خط دوم رو ببین عزیزم؛ دنباله بی‌نقص فیبوناچی در قالب نسبت‌های اعداد اول.",
+      hintSnippet: "The flashes followed a Fibonacci sequence.",
+      clueFa: "الگوی نورها فیبوناچی است. اعداد اول به صداها مربوط‌اند.",
     },
     choiceA: {
       labelEn: "Transmit the next sequence of prime numbers through the station's sonar transducers!",
@@ -136,7 +136,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "illuminated five miles of the deep trench like a glowing subterranean metropolis",
-      clueFa: "خط ماقبل آخر رو بخون؛ مثل یک کلان‌شهر درخشان و زنده در اعماق زمین.",
+      clueFa: "مثل یک کلان‌شهر درخشان و زنده در اعماق زمین.",
     },
     choiceA: {
       labelEn: "Cruise slowly along the canyon floor to record the full light symphony!",
@@ -153,7 +153,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 3,
     pathCode: "AB",
     passageEn:
-      "Inside the pressurized marine laboratory, the living tendril rested in a nutrient-rich hyperbaric chamber. Under electron cryo-microscopy, Adrian observed that the cells contained microscopic superconducting crystal filaments capable of quantum computing at near-absolute-zero temperatures. Dr. Thorne whistled softly: 'This organism doesn't just store energy; it computes planetary climate cycles.'",
+      "Inside the pressurized marine laboratory, the living tendril rested in a nutrient-rich hyperbaric chamber. Under electron cryo-microscopy, Adrian observed that the cells contained microscopic superconducting crystal filaments capable of quantum computing at near-absolute-zero temperatures. Captain Thorne whistled softly: 'This organism doesn't just store energy; it computes planetary climate cycles.'",
     keywords: [
       { word: "hyperbaric", meaningFa: "تحت فشار فوق‌العاده بالا مشابه اعماق اقیانوس", phonetic: "/ˌhaɪpəˈbærɪk/" },
       { word: "superconducting", meaningFa: "ابررسانای الکتریکی بدون هیچ‌گونه اتلاف انرژی", phonetic: "/ˌsuːpəkənˈdʌktɪŋ/" },
@@ -169,7 +169,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "contained microscopic superconducting crystal filaments capable of quantum computing",
-      clueFa: "خط دوم رو ببین دوست من؛ رشته‌های بلورین ابررسانای میکروسکوپی با توان پردازش کوانتومی.",
+      clueFa: "رشته‌های بلورین ابررسانای میکروسکوپی با توان پردازش کوانتومی.",
     },
     choiceA: {
       labelEn: "Sequence the quantum genome to develop clean biological supercomputers!",
@@ -202,7 +202,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "followed by a holographic projection of the solar system formed by billions of glowing bioluminescent plankton",
-      clueFa: "خط آخر رو نگاه کن؛ تصویر سه‌بعدی خیره‌کننده‌ای از کل منظومه شمسی ساختند.",
+      clueFa: "تصویر سه‌بعدی خیره‌کننده‌ای از کل منظومه شمسی ساختند.",
     },
     choiceA: {
       labelEn: "Record the plankton celestial projection with multi-angle scientific cameras!",
@@ -235,7 +235,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "revealed that the neural reef extended for over twelve hundred miles along the Pacific Ring of Fire",
-      clueFa: "خط اول رو بخون؛ بیش از ۱۲۰۰ مایل در دل اقیانوس آرام امتداد داشت.",
+      clueFa: "بیش از ۱۲۰۰ مایل در دل اقیانوس آرام امتداد داشت.",
     },
     choiceA: {
       labelEn: "Present the discovery to the United Nations Oceans Climate Summit!",
@@ -270,7 +270,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "seemed to acknowledge their presence, guiding the vessel through a breathtaking archway of crystal light",
-      clueFa: "خط آخر رو نگاه کن؛ حضور زیردریایی رو پذیرفتند و اون رو از طاق نورانی عبور دادند.",
+      clueFa: "حضور زیردریایی رو پذیرفتند و اون رو از طاق نورانی عبور دادند.",
     },
     choiceA: {
       labelEn: "Broadcast the live deep-sea footage worldwide on the Global Science Grid!",
@@ -303,7 +303,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "utilizing volcanic heat from the Earth's core to fuel bioluminescence across thousands of square miles without generating carbon emissions",
-      clueFa: "خط آخر رو بخون عزیزم؛ گرمای آتشفشانی هسته زمین بدون کوچکترین آلودگی کربنی.",
+      clueFa: "گرمای آتشفشانی هسته زمین بدون کوچکترین آلودگی کربنی.",
     },
     choiceA: {
       labelEn: "Design ocean-floor geothermal generators modeled on the coral's clean heat sink!",
@@ -336,7 +336,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "consuming barely one watt of power and generating zero thermal heat",
-      clueFa: "خط ماقبل آخر رو ببین؛ فقط یک وات برق مصرف کرد و هیچ گرمایی تولید نکرد.",
+      clueFa: "فقط یک وات برق مصرف کرد و هیچ گرمایی تولید نکرد.",
     },
     choiceA: {
       labelEn: "Open-source the bio-microchip architecture to advance global environmental science!",
@@ -369,7 +369,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "a radiant burst of gold and violet light surged through the entire canyon",
-      clueFa: "خط دوم رو بخون؛ فورانی درخشان از نور طلایی و بنفش در تمام دره پیچید.",
+      clueFa: "فورانی درخشان از نور طلایی و بنفش در تمام دره پیچید.",
     },
     choiceA: {
       labelEn: "Pledge an international oath of non-interference with the abyssal neural network!",
@@ -386,7 +386,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "BAA",
     passageEn:
-      "The cameras recorded the swirling plankton projection with unprecedented clarity. The holographic map depicted not only the planets of our solar system, but also seven detailed ocean worlds across Jupiter and Saturn's moons—Europa, Enceladus, and Titan—marking them as fellow living aquatic biospheres.",
+      "The cameras recorded the swirling plankton projection with unprecedented clarity. The holographic map depicted not only the planets of our solar system, but also seven detailed ocean worlds across Jupiter and Saturn's moons, including Europa, Enceladus, and Titan, marking them as fellow living aquatic biospheres.",
     keywords: [
       { word: "unprecedented", meaningFa: "بی‌سابقه، شگفت‌انگیز و منحصربه‌فرد", phonetic: "/ʌnˈpresɪdentɪd/" },
       { word: "aquatic", meaningFa: "آبی و متکی به اقیانوس‌ها", phonetic: "/əˈkwætɪk/" },
@@ -401,8 +401,8 @@ const nodes: NodeDraft[] = [
         "The burning surface of the sun",
       ],
       correctIndex: 0,
-      hintSnippet: "seven detailed ocean worlds across Jupiter and Saturn's moons—Europa, Enceladus, and Titan—marking them as fellow living aquatic biospheres",
-      clueFa: "خط آخر رو ببین؛ قمرهای اقیانوس‌دار مشتری و زحل: اروپا، انسلادوس و تیتان.",
+      hintSnippet: "seven detailed ocean worlds across Jupiter and Saturn's moons, including Europa, Enceladus, and Titan, marking them as fellow living aquatic biospheres",
+      clueFa: "قمرهای اقیانوس‌دار مشتری و زحل: اروپا، انسلادوس و تیتان.",
     },
     choiceA: {
       labelEn: "Transmit the deep-sea celestial coordinates to NASA and the European Space Agency!",
@@ -435,7 +435,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "echoing human heartbeat rhythms. Two forms of terrestrial consciousness—one of land, one of the abyss—had established mutual understanding",
-      clueFa: "خط آخر رو نگاه کن؛ ریتم تپش قلب انسان را با هارمونی‌های لاجوردی بازتاب داد.",
+      clueFa: "ریتم تپش قلب انسان را با هارمونی‌های لاجوردی بازتاب داد.",
     },
     choiceA: {
       labelEn: "Draft the 'Earth Charter of Interspecies Consciousness' for world leaders!",
@@ -452,7 +452,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "BBA",
     passageEn:
-      "Addressing the United Nations General Assembly via live satellite link from Hadal Station, Adrian and Meera presented the 1,200-mile neural reef map. The delegates rose in unanimous standing ovation, passing the historic Treaty of the Deep Trench to outlaw all seafloor seabed mining across international waters.",
+      "Addressing the United Nations Oceans Climate Summit via live satellite link from Hadal Station, Adrian and Meera presented the 1,200-mile neural reef map. The delegates rose in unanimous standing ovation, passing the historic Treaty of the Deep Trench to outlaw all seabed mining across international waters.",
     keywords: [
       { word: "unanimous", meaningFa: "متفق‌القول و با رأی قاطع صد در صدی", phonetic: "/juːˈnænɪməs/" },
       { word: "seabed", meaningFa: "بستر عمیق کف دریاها و اقیانوس‌ها", phonetic: "/ˈsiːbed/" },
@@ -462,13 +462,13 @@ const nodes: NodeDraft[] = [
       promptEn: "What did the Treaty of the Deep Trench outlaw across international waters?",
       promptFa: "معاهده دره ژرف چه فعالیتی را در آب‌های بین‌المللی ممنوع کرد؟",
       options: [
-        "All seafloor seabed mining",
+        "All seabed mining",
         "Scientific research submarines",
         "Swimming in surface waters",
       ],
       correctIndex: 0,
-      hintSnippet: "passing the historic Treaty of the Deep Trench to outlaw all seafloor seabed mining across international waters",
-      clueFa: "خط آخر رو بخون؛ استخراج صنعتی از معادن بستر اقیانوس‌ها را ممنوع کرد.",
+      hintSnippet: "passing the historic Treaty of the Deep Trench to outlaw all seabed mining across international waters",
+      clueFa: "استخراج صنعتی از معادن بستر اقیانوس‌ها را ممنوع کرد.",
     },
     choiceA: {
       labelEn: "Establish the International Deep-Sea Ranger Patrol to protect the trench!",
@@ -501,7 +501,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "five permanent underwater biosphere stations spanning the Pacific, Atlantic, and Indian Oceans",
-      clueFa: "خط اول رو ببین؛ اقیانوس آرام، اطلس و هند را در بر گرفتند.",
+      clueFa: "اقیانوس آرام، اطلس و هند را در بر گرفتند.",
     },
     choiceA: {
       labelEn: "Supervise the launch of Hadal Station Two in the South Atlantic Abyss!",
@@ -545,15 +545,15 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "AAAB",
     passageEn:
-      "The optical communication link operated without interruption for thirty days, proving that deep-sea bioluminescent code could transmit weather forecasts and climate warnings to the surface.",
+      "The optical communication link operated without interruption for thirty days, proving that deep-sea bioluminescent code could transmit weather forecasts and warnings of underwater earthquakes to the surface.",
     keywords: [{ word: "interruption", meaningFa: "وقفه، قطعی و اختلال در ارتباط", phonetic: "/ˌɪntəˈrʌpʃn/" }],
     question: {
       promptEn: "What vital information could the deep-sea bioluminescent code transmit to the surface?",
       promptFa: "کد نوری اعماق چه اطلاعات حیاتی‌ای را به سطح زمین مخابره می‌کرد؟",
-      options: ["Weather forecasts and climate warnings", "Junk advertisements", "Cooking recipes"],
+      options: ["Weather forecasts and warnings of underwater earthquakes", "Junk advertisements", "Cooking recipes"],
       correctIndex: 0,
-      hintSnippet: "could transmit weather forecasts and climate warnings to the surface",
-      clueFa: "پیش‌بینی آب‌وهوا و هشدارهای زودهنگام طوفان‌ها و تغییرات اقلیمی.",
+      hintSnippet: "could transmit weather forecasts and warnings of underwater earthquakes to the surface",
+      clueFa: "پیش‌بینی آب‌وهوا و هشدار زمین‌لرزه‌های زیر آب.",
     },
     choiceA: {
       labelEn: "Integrate trench climate data into the Global Early Tsunami Warning System!",
@@ -752,7 +752,7 @@ const nodes: NodeDraft[] = [
       promptFa: "کاوشگر فضایی حامل بلورهای نوری چه نام گرفت؟",
       options: ["Abyssal Pioneer", "Dark Star", "Iron Bird"],
       correctIndex: 0,
-      hintSnippet: "deep-space probe Abyssal Pioneer carried living synthetic crystal nodes",
+      hintSnippet: "deep-space probe *Abyssal Pioneer* carried living synthetic crystal nodes",
       clueFa: "کاوشگر «پیشگام اعماق (Abyssal Pioneer)» نام گرفت.",
     },
     choiceA: {
@@ -802,7 +802,7 @@ const nodes: NodeDraft[] = [
       promptFa: "کدام ارکستر نامدار جهان با پالس‌های نوری اعماق هم‌نوازی زنده اجرا کرد؟",
       options: ["The London Philharmonic", "A local school band", "A street drum circle"],
       correctIndex: 0,
-      hintSnippet: "The London Philharmonic harmonized live with bioluminescent light pulses from five miles beneath the sea",
+      hintSnippet: "the London Philharmonic harmonized live with bioluminescent light pulses from five miles beneath the sea",
       clueFa: "ارکستر فیلارمونیک لندن با پالس‌های اعماق اقیانوس هم‌نوازی کرد.",
     },
     choiceA: {
@@ -899,7 +899,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "BBBB",
     passageEn:
-      "Standing inside the panoramic glass dome beneath five miles of dark water, Adrian and Meera watched glowing ribbons of electric violet coral light pulse like the heartbeat of an awake planet.",
+      "Young fellows from five continents joined the scientists for a night of observation. Standing inside the panoramic glass dome beneath five miles of dark water, Adrian and Meera watched glowing ribbons of electric violet coral light pulse like the heartbeat of an awake planet.",
     keywords: [{ word: "awake", meaningFa: "بیدار، هوشیار و آگاه", phonetic: "/əˈweɪk/" }],
     question: {
       promptEn: "What did the glowing ribbons of electric violet coral light pulse like?",
@@ -934,7 +934,7 @@ const endings: EndingDraft[] = [
   { pathCode: "AAABB", titleEn: "Dialogues with the Deep", titleFa: "گفتگو با اعماق زمین", badgeCategory: "scholar", badgeIcon: "📚", badgeNameFa: "پایان علمی و فلسفی", climaxEn: "The published research paper bridges marine biology and astrobiology, altering scientific history forever.", climaxFa: "مقاله علمی منتشرشده پیوندی تاریخی میان زیست‌شناسی دریا و اخترزیست‌شناسی ایجاد کرد.", xpReward: 260 },
   { pathCode: "AABAA", titleEn: "The Clean Heat Breakthrough", titleFa: "انرژی زمین‌گرمایی پاک", badgeCategory: "legendary", badgeIcon: "⚡", badgeNameFa: "پایان فناوری نوین سبز", climaxEn: "Fifteen coastal megacities replace fossil fuel plants with clean geothermal energy inspired by the deep trench.", climaxFa: "پانزده کلان‌شهر ساحلی نیروگاه‌های فسیلی را با انرژی زمین‌گرمایی پاک برگرفته از اعماق جایگزین کردند.", xpReward: 280 },
   { pathCode: "AABAB", titleEn: "Islands of Green Power", titleFa: "جزایر انرژی پاک", badgeCategory: "explorer", badgeIcon: "🏝️", badgeNameFa: "پایان زیست‌محیطی جزایر", climaxEn: "Vulnerable Pacific island nations achieve total energy independence through deep-sea geothermal units.", climaxFa: "کشورهای جزیره‌ای آسیب‌پذیر اقیانوس آرام با ژنراتورهای اعماق به استقلال کامل انرژی پاک رسیدند.", xpReward: 265 },
-  { pathCode: "AABBA", titleEn: "The Inviolable Sanctuary", titleFa: "پناهگاه مقدس و تخطی‌ناپذیر", badgeCategory: "legendary", badgeIcon: "🛡️", badgeNameFa: "پایان دیپلماتیک ماندگار", climaxEn: "Thirty-two nations unite to legally protect the master spire, establishing the world's first sacred ocean reserve.", climaxFa: "سی و دو کشور جهان برای حفاظت قانونی از صخره مادر متحد شدند و نخستین ذخیره‌گاه مقدس دریا را ساختند.", xpReward: 275 },
+  { pathCode: "AABBA", titleEn: "The Inviolable Sanctuary", titleFa: "پناهگاه مقدس و تخطی‌ناپذیر", badgeCategory: "legendary", badgeIcon: "🛡️", badgeNameFa: "پایان دیپلماتیک ماندگار", climaxEn: "Automated buoys alert the thirty-two nations whenever a vessel crosses the sanctuary boundary.", climaxFa: "هر بار کشتی‌ای از مرز پناهگاه می‌گذرد، شناورهای خودکار به سی‌ودو کشور هشدار می‌دهند.", xpReward: 275 },
   { pathCode: "AABBB", titleEn: "The Hadal Conference", titleFa: "همایش بین‌المللی هادل", badgeCategory: "scholar", badgeIcon: "🏛️", badgeNameFa: "پایان همایش اعماق", climaxEn: "Marine scientists from seventy nations convene inside the underwater dome to plan the future of planetary conservation.", climaxFa: "دانشمندان هفتاد کشور درون گنبد زیر آب گرد آمدند تا آینده حفاظت از سیاره زمین را طرح‌ریزی کنند.", xpReward: 260 },
   { pathCode: "ABAAA", titleEn: "The Turing Award for Bio-Chips", titleFa: "جایزه تورینگ برای تراشه‌های زیستی", badgeCategory: "legendary", badgeIcon: "🏆", badgeNameFa: "پایان فتح قله‌های کامپیوتر", climaxEn: "The zero-carbon bio-microchip revolutionizes global computing, winning the highest honor in computer science.", climaxFa: "ریزتراشه‌های بدون کربن زیستی پردازش داده‌ها را متحول ساختند و برنده معتبرترین جایزه کامپیوتر شدند.", xpReward: 285 },
   { pathCode: "ABAAB", titleEn: "Planetary Healing Simulations", titleFa: "شبیه‌سازی احیای زمین", badgeCategory: "scholar", badgeIcon: "💻", badgeNameFa: "پایان نجات اقلیم زمین", climaxEn: "Supercomputers running on coral bio-chips accurately model global reforestation and ocean cleanup pathways.", climaxFa: "ابرکامپیوترهای زیستی نقشه‌های دقیق احیای جنگل‌ها و پاکسازی اقیانوس‌های جهان را طراحی کردند.", xpReward: 270 },
@@ -948,8 +948,8 @@ const endings: EndingDraft[] = [
   { pathCode: "BAAAB", titleEn: "Launch to Jupiter's Moons", titleFa: "پرواز به سوی قمرهای مشتری", badgeCategory: "heroic", badgeIcon: "🌌", badgeNameFa: "پایان فضایی پرهیجان", climaxEn: "Watching the rocket ignite into the Florida sky, the scientists celebrate a message bridging Earth and space.", climaxFa: "با تماشای صعود موشک به آسمان، دانشمندان پیامی را جشن گرفتند که اعماق زمین را به فضا وصل کرد.", xpReward: 270 },
   { pathCode: "BAABA", titleEn: "Telemetry of Abyssal Pioneer", titleFa: "مخابرات کاوشگر پیشگام اعماق", badgeCategory: "scholar", badgeIcon: "🛰️", badgeNameFa: "پایان رصد اعماق کیهان", climaxEn: "Deep-space antennas track Abyssal Pioneer as it flashes prime number light codes across interplanetary space.", climaxFa: "آنتن‌های اعماق فضا کاوشگر را که پالس‌های اعداد اول را به کهکشان می‌تاباند با افتخار ردیابی کردند.", xpReward: 265 },
   { pathCode: "BAABB", titleEn: "The Abyssal Pioneer Storybook", titleFa: "کتاب مصور پیشگام اعماق", badgeCategory: "scholar", badgeIcon: "📖", badgeNameFa: "پایان الهام‌بخش کودکان", climaxEn: "Five million young readers learn how deep-sea coral technology powers humanity's greatest voyages to the stars.", climaxFa: "پنج میلیون کودک آموختند چگونه دانش مرجان‌های اعماق، سفر انسان به ستارگان را ممکن ساخت.", xpReward: 250 },
-  { pathCode: "BABA", titleEn: "Nobel Peace Prize of Oslo", titleFa: "جایزه صلح نوبل در اسلو", badgeCategory: "legendary", badgeIcon: "🏅", badgeNameFa: "پایان والامرتبه صلح", climaxEn: "Adrian and Meera accept the Nobel Peace Prize for uniting humanity in recognition of Earth's living soul.", climaxFa: "آدریان و میرا جایزه صلح نوبل را برای پیوند آگاهی انسان با روح زنده سیاره زمین بر سینه زدند.", xpReward: 285 },
-  { pathCode: "BABB", titleEn: "The Interspecies Law Standard", titleFa: "قانون بین‌المللی حقوق حیات", badgeCategory: "scholar", badgeIcon: "⚖️", badgeNameFa: "پایان حقوقی مترقی", climaxEn: "Law schools across sixty countries mandate curriculum on planetary rights and the defense of oceanic life.", climaxFa: "دانشکده‌های حقوق شصت کشور تدریس دفاع قانونی از حقوق زیستی اقیانوس‌ها را اجباری کردند.", xpReward: 265 },
+  { pathCode: "BABAA", titleEn: "Nobel Peace Prize of Oslo", titleFa: "جایزه صلح نوبل در اسلو", badgeCategory: "legendary", badgeIcon: "🏅", badgeNameFa: "پایان والامرتبه صلح", climaxEn: "Adrian and Meera accept the Nobel Peace Prize for uniting humanity in recognition of Earth's living soul.", climaxFa: "آدریان و میرا جایزه صلح نوبل را برای پیوند آگاهی انسان با روح زنده سیاره زمین بر سینه زدند.", xpReward: 285 },
+  { pathCode: "BABAB", titleEn: "The Interspecies Law Standard", titleFa: "قانون بین‌المللی حقوق حیات", badgeCategory: "scholar", badgeIcon: "⚖️", badgeNameFa: "پایان حقوقی مترقی", climaxEn: "Law schools across sixty countries mandate curriculum on planetary rights and the defense of oceanic life.", climaxFa: "دانشکده‌های حقوق شصت کشور تدریس دفاع قانونی از حقوق زیستی اقیانوس‌ها را اجباری کردند.", xpReward: 265 },
   { pathCode: "BABBA", titleEn: "Song of the Trench Vinyl", titleFa: "آلبوم گرامافون نغمه دره ژرف", badgeCategory: "legendary", badgeIcon: "🎵", badgeNameFa: "پایان موسیقی جاودان", climaxEn: "The historic charity record raises thirty million dollars to fund ocean sanctuaries worldwide.", climaxFa: "صفحه گرامافون خیریه سی میلیون دلار برای ساخت پناهگاه‌های امن دریایی در جهان جمع‌آوری کرد.", xpReward: 270 },
   { pathCode: "BABBB", titleEn: "The Annual Symphony of Oceans", titleFa: "جشنواره سالانه سمفونی اقیانوس", badgeCategory: "heroic", badgeIcon: "🎻", badgeNameFa: "پایان کارناوال موسیقی", climaxEn: "Coastal cities dim exterior lights to listen to live deep-trench acoustic harmonies every summer equinox.", climaxFa: "شهرهای ساحلی چراغ‌ها را خاموش کردند تا در شب تابستان به موسیقی زنده اعماق اقیانوس گوش دهند.", xpReward: 260 },
   { pathCode: "BBAAA", titleEn: "Helm of the Ocean Guardian", titleFa: "فرماندهی شناور نگهبان اقیانوس", badgeCategory: "heroic", badgeIcon: "🚢", badgeNameFa: "پایان شجاعانه پاسداری", climaxEn: "Patrolling the high seas aboard the solar trimaran, rangers ensure the Mariana Trench remains untouched forever.", climaxFa: "محیط‌بانان بر فراز امواج پاسداری دادند تا دره ماریانا تا ابد دست‌نخورده و مقدس باقی بماند.", xpReward: 275 },

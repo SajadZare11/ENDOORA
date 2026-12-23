@@ -60,6 +60,39 @@ class FullMockTests(TestCase):
         self.url = f"{self.base}{result.data['id']}/"
         return result.data
 
+    def test_drafts_do_not_cross_sets_or_accounts(self):
+        for kind, field in (("writing", "task1_text"), ("speaking", "part1_transcript")):
+            url = f"/api/ielts/{kind}/draft/"
+            self.client.force_authenticate(self.owner)
+            for key in ("first", "second"):
+                result = self.client.post(url, {"practice_set": key, field: key}, format="json")
+                self.assertEqual(result.status_code, 200)
+            first = self.client.get(url, {"practice_set": "first"})
+            self.assertEqual(first.data[field], "first")
+            self.assertEqual(self.client.get(url).data[field], "second")
+            self.assertEqual(self.client.get(url, {"practice_set": "third"}).status_code, 404)
+            mismatch = {"submission_id": first.data["id"], "practice_set": "second", field: "changed"}
+            self.assertEqual(self.client.post(url, mismatch, format="json").status_code, 409)
+            self.client.force_authenticate(self.other)
+            self.assertEqual(self.client.get(url, {"practice_set": "first"}).status_code, 404)
+
+    def test_general_prompts_and_incomplete_pairs(self):
+        IELTSTest.objects.filter(pk=self.test.pk).update(test_type="general_training")
+        url = "/api/ielts/writing/prompts/"
+        self.assertEqual([p["task_type"] for p in self.client.get(url).data],
+                         ["writing_task1_general", "writing_task2_essay"])
+        IELTSPassageTask.objects.filter(section__test=self.test, section__section_type="writing",
+                                        order=2).update(content_text="")
+        self.assertEqual(self.client.get(url).data[0]["id"], "default-task1")
+
+    def test_audio_per_part_without_script_leak(self):
+        IELTSPassageTask.objects.filter(section__test=self.test, section__section_type="listening").update(
+            metadata={"audio_url": "/audio/practice/ielts-v1-0-0.mp3"})
+        current = self.start()["current"]
+        self.assertEqual(current["audio"], "")
+        self.assertEqual(current["tasks"][0]["audio"], "/audio/practice/ielts-v1-0-0.mp3")
+        self.assertNotIn("Test recording", str(current))
+
     def test_maintenance_preserves_current_mock_and_rejects_new_start(self):
         from core.maintenance import set_maintenance
 

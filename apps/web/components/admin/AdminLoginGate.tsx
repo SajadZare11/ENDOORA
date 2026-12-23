@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { fetchAndSolvePow } from "@/lib/pow";
 import styles from "./admin-login-gate.module.css";
 
 export function AdminLoginGate({ onLoginSuccess }: { onLoginSuccess: () => void }) {
@@ -24,6 +25,9 @@ export function AdminLoginGate({ onLoginSuccess }: { onLoginSuccess: () => void 
       const csrfData = await csrfRes.json().catch(() => ({}));
       const csrfToken = csrfData.csrf_token || "";
 
+      // Solve silent self-hosted Proof-of-Work challenge when enabled
+      const powToken = await fetchAndSolvePow("/api/security/pow-challenge/");
+
       // Submit credentials to authoritative login endpoint
       const res = await fetch("/api/auth/login/", {
         method: "POST",
@@ -32,6 +36,7 @@ export function AdminLoginGate({ onLoginSuccess }: { onLoginSuccess: () => void 
           "Content-Type": "application/json",
           Accept: "application/json",
           "X-CSRFToken": csrfToken,
+          ...(powToken ? { "X-Endoora-PoW": powToken } : {}),
         },
         body: JSON.stringify({ email: email.trim().toLowerCase(), password }),
       });

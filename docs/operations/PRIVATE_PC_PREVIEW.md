@@ -2,6 +2,8 @@
 
 This is a private practice copy. It works while this computer is awake and Docker Desktop is running. It does not provide a website for people on other devices. Use invented examples only. Keep real learner details, payment information and private teaching files out of this copy.
 
+For the separate site on port 9443, see [private staging](PRIVATE_STAGING.md). It uses its own generated settings, database, uploads and backup repository. The original preview stays on port 8443.
+
 ## Open or stop the website
 
 1. Start Docker Desktop and wait for it to be ready.
@@ -33,12 +35,19 @@ python scripts/private_preview.py up
 python scripts/private_preview.py open
 ```
 
+For browser checks on a running preview, use Python Playwright with Chromium. Both scripts limit browser requests to the private preview. The first checks the two homepage languages, all six game pages and the grammar countdown. The second checks the speaking pages, audio files and playback.
+
+```powershell
+python scripts/check-game-preview.py
+python scripts/check-speaking-preview.py
+```
+
 The check command inspects a running preview. The routes command also checks the public page list using Node. The stop command removes only this project's containers and networks and keeps the volumes. The up command reuses the saved images, applies outstanding migrations and starts the services. The open command starts a stopped copy if needed and checks it before opening the browser.
 
 On a **new** PC with no preview state, install the project's Python, Docker Desktop with a local Linux engine version 28 or newer, Compose, OpenSSL and Chrome or Edge. Use Node for route checks. Prepare the required local images first. This example uses the local December builds. Other computers need their own corresponding builds and image names.
 
 ```powershell
-python scripts/private_preview.py up --api-image endoora-p10m-api --web-image endoora-p10m-web
+python scripts/private_preview.py up --api-image endoora-p10q-api --web-image endoora-p10v-web
 ```
 
 The other local images are `postgres:17-alpine`, `redis:8-alpine` and `nginx:1.27-alpine`. Initialization locks all five local image IDs. It never pulls a replacement. Changes to the application source do not update a running preview. Rebuild and qualify an actual candidate separately. The gateway reads the repository’s Nginx files when it starts.
@@ -51,6 +60,14 @@ Older notes that predate account separation have no reliable owner. They stay un
 
 To check the course with the preview running, use Python with Playwright and its Chromium browser installed. Run `python scripts/check-culture-preview.py` from the Endoora folder for all 84 lesson pages, persistence and privacy checks. Run `python scripts/check-culture-preview.py --practice` for the seven steps of the 21 added lessons. This uses a fresh browser session with public registration closed. See the [course and performance report](../launch/phase-10-performance-and-culture-2026-12-19.md) for the lesson list and repeatable commands.
 
+## Check speaking audio
+
+Use `node --experimental-strip-types scripts/check-speaking-audio.mjs --filtered` from the Endoora folder for the source catalogue and `python scripts/check-speaking-preview.py` for the running private website. The preview check reads the speaking pages and requests a short range from the middle of each track. It also checks playback and pause in Chromium with both accents. Keep a minute between consecutive guest browsing tests to stay within the shared anonymous request limit.
+
+## Create and verify a checkpoint before a local update
+
+Run `python scripts/private_preview.py checkpoint` with the closed preview running. It checks the existing worker and scheduled archive, asks the worker for a new encrypted database backup and restores that exact snapshot in an isolated database. It stops if the new archive fails. It leaves the live data in place and keeps the new snapshot in the local repository. The checkpoint covers PostgreSQL only. Retain separate copies of uploaded files and exported browser notes.
+
 ## Check that the latest backup restores
 
 With the preview running, use `python scripts/private_preview.py restore-check` from the Endoora folder. This checks the saved preview first. It streams the latest scheduled database archive to a separate, temporary PostgreSQL container on this PC. That container has no network connection and no access to the saved preview volumes. It verifies the checksum before restoring, then compares the public table names and migration history against the current preview. Docker removes the temporary container when the command exits. The temporary filesystem has a 1 GiB limit for the archive and database together.
@@ -60,6 +77,16 @@ A mismatch may mean the backup predates a migration. Keep the saved database and
 ## Test a class without touching your preview
 
 The [December class rehearsal](../launch/phase-10-local-2026-12-19.md) uses sixteen synthetic learners in a separate disposable environment. It never accepts a website address. The test respects the ten-per-minute signup limit by admitting eight learners at a time. Expect pauses during registration and after the application restart. The saved preview stays closed throughout.
+
+## Rehearse a web-only rollback
+
+For the [21 December private release](../launch/phase-10-private-cutover-2026-12-21.md), the API stayed the same. Run this command only with the named local images available. It creates a separate test site with invented learners. It never switches the saved preview.
+
+```powershell
+python -u scripts/check-pilot-workload.py --api-image endoora-p10q-api --web-image endoora-p10v-web --previous-web-image endoora-p10t-web
+```
+
+For a release that also changes the API, add `--previous-api-image` with the actual previous API image. Omit it when only the web image changed.
 
 ## Before opening to anyone else
 

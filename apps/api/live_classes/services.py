@@ -241,6 +241,8 @@ def get_learner_class_status(user: Any) -> dict[str, Any]:
             "book_title": cohort.book.book_title if cohort.book else "",
             "class_format": cohort.class_format,
             "class_format_display": cohort.get_class_format_display(),
+            "classroom_provider": cohort.classroom_provider,
+            "bbb_record_enabled": cohort.bbb_record_enabled,
             "meeting_url": cohort.meeting_url,
             "schedule_summary": cohort.schedule_summary,
             "next_session_at": cohort.next_session_at.isoformat() if cohort.next_session_at else None,
@@ -427,10 +429,16 @@ def claim_and_create_cohort(
     meeting_url: str = "",
     schedule_summary: str = "",
     next_session_at: Any = None,
+    classroom_provider: str = "livekit",
+    bbb_record_enabled: bool = True,
 ) -> LiveClassCohort:
     """
     Teacher claims 1 to 4 student requests and instantiates an active LiveClassCohort.
     """
+    from marketplace.verification import is_teacher_three_stage_verified, validate_teacher_class_scope
+    if not is_teacher_three_stage_verified(teacher):
+        raise ValueError("فقط معلم‌های دارای تأیید ۳ مرحله‌ای مجاز به تشکیل کلاس آنلاین هستند.")
+
     if len(request_ids) < 1 or len(request_ids) > 4:
         raise ValueError("تعداد زبان‌آموزان در کلاس آنلاین باید بین ۱ تا ۴ نفر باشد.")
 
@@ -445,8 +453,17 @@ def claim_and_create_cohort(
         raise ValueError("برخی از درخواست‌های انتخاب‌شده قبلاً توسط مدرس دیگری پذیرفته شده‌اند یا معتبر نیستند.")
 
     book = requests[0].target_book
+    if book and getattr(book, "cefr_level", None):
+        try:
+            validate_teacher_class_scope(teacher, level=book.cefr_level)
+        except Exception as exc:
+            raise ValueError(str(exc)) from exc
     is_solo = len(requests) == 1 and requests[0].preferred_format == ClassFormat.SOLO
     class_format = ClassFormat.SOLO if is_solo else ClassFormat.GROUP
+
+    provider_clean = (classroom_provider or "livekit").strip().lower()
+    if provider_clean not in ("livekit", "bigbluebutton"):
+        provider_clean = "livekit"
 
     cohort = LiveClassCohort.objects.create(
         teacher=teacher,
@@ -454,6 +471,8 @@ def claim_and_create_cohort(
         title=title or (f"کلاس اختصاصی {book.book_title}" if book else "کلاس آنلاین زبان"),
         class_format=class_format,
         max_capacity=4 if class_format == ClassFormat.GROUP else 1,
+        classroom_provider=provider_clean,
+        bbb_record_enabled=bool(bbb_record_enabled),
         meeting_url=meeting_url,
         schedule_summary=schedule_summary,
         next_session_at=next_session_at,
@@ -865,7 +884,7 @@ def save_whiteboard_export(
 
 
 # ==============================================================================
-# Smart Educational Recap (Gemini AI)
+# Smart Educational Recap (Self-Hosted Local LLM)
 # ==============================================================================
 
 def generate_session_ai_recap(
@@ -877,7 +896,7 @@ def generate_session_ai_recap(
     class_session: Any = None,
 ) -> SessionAiRecap:
     """
-    Invokes Gemini AI via the AI Gateway to produce a structured recap of the session:
+    Invokes the zero-cost self-hosted Local LLM via the AI Gateway to produce a structured recap:
     - Topics Covered
     - Golden Formulas & Key Takeaways
     - Common Pitfalls identified in quizzes
@@ -917,10 +936,13 @@ def generate_session_ai_recap(
 
     parsed_json = None
     try:
-        from ai_gateway.client import OpenRouterClient
-        client = OpenRouterClient()
+        from ai_gateway.client import LocalLLMClient
+        from ai_gateway.model_router import ModelRouter
+
+        client = LocalLLMClient()
+        local_model = ModelRouter.get_models_for_task("exercise_generation")[0]
         response = client.chat_completion(
-            model="google/gemini-2.5-flash",
+            model=local_model,
             system_prompt=system_prompt,
             user_prompt=user_prompt,
             temperature=0.3,
@@ -934,7 +956,7 @@ def generate_session_ai_recap(
             content = content.split("```")[1].split("```")[0].strip()
         parsed_json = json.loads(content)
     except Exception as exc:
-        logger.warning(f"AI Gateway Gemini call failed or unconfigured, using rule-based educational generator: {exc}")
+        logger.warning(f"Local LLM recap call failed or offline, using rule-based educational generator: {exc}")
         # Robust fallback using session data
         parsed_json = {
             "topics_covered": [t.strip() for t in (topics_covered_raw or "مباحث کلیدی جلسه تدریس").split(",") if t.strip()],

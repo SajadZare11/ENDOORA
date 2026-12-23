@@ -814,26 +814,118 @@ export type TeacherOnboardingStatus =
   | "in_review"
   | "approved"
   | "rejected"
-  | "revision_requested";
+  | "revision_requested"
+  | "suspended";
+
+export type VerificationStageStatus =
+  | "locked"
+  | "not_started"
+  | "submitted"
+  | "revision_requested"
+  | "approved"
+  | "rejected";
+
+export type CefrLevelCode = "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
+export type AgeGroupCode = "kids" | "teens" | "adults";
+
+export interface VerificationReviewHistoryItem {
+  id: string;
+  timestamp: string;
+  actor: string;
+  actor_role?: string;
+  action: string;
+  stage: number;
+  notes?: string;
+}
+
+export interface TeacherScopeUpgradeRequest {
+  id: string;
+  application_id: string;
+  teacher_id: string;
+  teacher_email: string;
+  teacher_name: string;
+  requested_levels: CefrLevelCode[];
+  requested_age_groups: AgeGroupCode[];
+  current_approved_levels: CefrLevelCode[];
+  current_approved_age_groups: AgeGroupCode[];
+  reason: string;
+  status: "pending" | "scheduled" | "approved" | "rejected";
+  status_display: string;
+  interview_scheduled_at?: string | null;
+  interview_meeting_url?: string;
+  admin_notes?: string;
+  reviewed_by_name?: string;
+  reviewed_at?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface TeacherVerificationQueueStats {
+  total: number;
+  stage_1_pending: number;
+  stage_2_pending: number;
+  stage_3_pending: number;
+  approved: number;
+  revision_requested: number;
+  rejected: number;
+  suspended: number;
+  upgrade_pending: number;
+}
 
 export interface TeacherOnboardingApplication {
   id: string;
   teacher_id: string;
   teacher_email: string;
+  teacher_phone?: string | null;
   teacher_name: string;
+  teacher_city?: string;
+  teacher_experience_years?: number | null;
+  teacher_bio?: string;
   status: TeacherOnboardingStatus;
   status_display: string;
+  current_stage: number;
+  stage_1_status: VerificationStageStatus;
+  stage_1_status_display?: string;
+  stage_2_status: VerificationStageStatus;
+  stage_2_status_display?: string;
+  stage_3_status: VerificationStageStatus;
+  stage_3_status_display?: string;
+  stage_1_feedback?: string;
+  stage_2_feedback?: string;
+  stage_3_feedback?: string;
+  stage_1_submitted_at?: string | null;
+  stage_1_reviewed_at?: string | null;
+  stage_2_submitted_at?: string | null;
+  stage_2_reviewed_at?: string | null;
+  stage_3_reviewed_at?: string | null;
+  has_uploaded_video?: boolean;
+  has_uploaded_id_card?: boolean;
+  intro_video_media_url?: string;
+  id_card_media_url?: string;
+  video_notes?: string;
   national_id_number: string;
   id_document_url: string;
   degree_document_url: string;
   celta_tesol_document_url: string;
   sample_teaching_url: string;
+  preferred_interview_slots?: string[];
+  interview_scheduled_at?: string | null;
+  interview_meeting_url?: string;
+  interview_notes?: string;
+  approved_levels?: CefrLevelCode[];
+  approved_age_groups?: AgeGroupCode[];
+  assigned_badges?: string[];
+  commission_rate_percent?: number;
+  reapply_available_at?: string | null;
   admin_notes?: string;
   rejection_reason?: string;
+  review_history?: VerificationReviewHistoryItem[];
   reviewed_by_name?: string;
   reviewed_at?: string | null;
   is_teacher_verified: boolean;
   marketplace_eligible: boolean;
+  paid_class_eligible?: boolean;
+  upgrade_requests?: TeacherScopeUpgradeRequest[];
   created_at: string;
   updated_at: string;
 }
@@ -928,6 +1020,79 @@ export async function submitTeacherOnboardingApplication(payload: {
       json: payload,
     }
   );
+}
+
+export async function submitTeacherVerificationStage1(payload: {
+  videoFile?: File | null;
+  sample_teaching_url?: string;
+  video_notes?: string;
+  degree_document_url?: string;
+  celta_tesol_document_url?: string;
+}): Promise<{ message: string; application: TeacherOnboardingApplication }> {
+  const formData = new FormData();
+  if (payload.videoFile) formData.append("video_file", payload.videoFile);
+  if (payload.sample_teaching_url) formData.append("sample_teaching_url", payload.sample_teaching_url);
+  if (payload.video_notes !== undefined) formData.append("video_notes", payload.video_notes);
+  if (payload.degree_document_url) formData.append("degree_document_url", payload.degree_document_url);
+  if (payload.celta_tesol_document_url) formData.append("celta_tesol_document_url", payload.celta_tesol_document_url);
+
+  return await endooraApi<{ message: string; application: TeacherOnboardingApplication }>(
+    "/api/marketplace/teacher/verification/stage-1/",
+    {
+      method: "POST",
+      body: formData,
+    }
+  );
+}
+
+export async function submitTeacherVerificationStage2(payload: {
+  national_id_number: string;
+  idCardFile?: File | null;
+  id_document_url?: string;
+}): Promise<{ message: string; application: TeacherOnboardingApplication }> {
+  const formData = new FormData();
+  formData.append("national_id_number", payload.national_id_number);
+  if (payload.idCardFile) formData.append("id_card_file", payload.idCardFile);
+  if (payload.id_document_url) formData.append("id_document_url", payload.id_document_url);
+
+  return await endooraApi<{ message: string; application: TeacherOnboardingApplication }>(
+    "/api/marketplace/teacher/verification/stage-2/",
+    {
+      method: "POST",
+      body: formData,
+    }
+  );
+}
+
+export async function submitTeacherVerificationStage3Slots(
+  preferred_interview_slots: string[]
+): Promise<{ message: string; application: TeacherOnboardingApplication }> {
+  return await endooraApi<{ message: string; application: TeacherOnboardingApplication }>(
+    "/api/marketplace/teacher/verification/stage-3/slots/",
+    {
+      method: "POST",
+      json: { preferred_interview_slots },
+    }
+  );
+}
+
+export async function submitTeacherScopeUpgradeRequest(payload: {
+  requested_levels: CefrLevelCode[];
+  requested_age_groups: AgeGroupCode[];
+  reason: string;
+}): Promise<{
+  message: string;
+  upgrade_request: TeacherScopeUpgradeRequest;
+  application: TeacherOnboardingApplication;
+}> {
+  return await endooraApi<{
+    message: string;
+    upgrade_request: TeacherScopeUpgradeRequest;
+    application: TeacherOnboardingApplication;
+  }>("/api/marketplace/teacher/verification/upgrade-request/", {
+    method: "POST",
+    json: payload,
+  });
 }
 
 export async function fetchAdminTeacherApplications(params?: {
@@ -1517,6 +1682,210 @@ export async function deleteCommissionRule(
     {
       method: "DELETE",
     }
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Dynamic Commission Engine, Anti-Abuse First-Session Waiver & Teacher Preview
+// ---------------------------------------------------------------------------
+
+export interface PlatformCommissionConfig {
+  default_commission_rate_percent: string | number;
+  first_session_waiver_enabled: boolean;
+  max_teacher_cancel_waiver_releases: number;
+  dispute_window_hours: number;
+  minimum_payout_toman: string | number;
+  split_payment_enabled: boolean;
+  split_payment_provider: "zarinpal" | "zibal" | "vandar" | "manual_paya";
+  split_payment_provider_display?: string;
+  updated_by_name?: string;
+  updated_at?: string;
+}
+
+export interface TeacherCommissionOverrideItem {
+  id: string;
+  teacher: string;
+  teacher_name: string;
+  teacher_email: string;
+  rate_percentage: string | number;
+  fixed_fee_toman: number;
+  effective_from: string;
+  effective_to: string | null;
+  is_active: boolean;
+  reason: string;
+  created_by_name?: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface FirstSessionWaiverItem {
+  id: string;
+  teacher: string;
+  teacher_name: string;
+  teacher_email: string;
+  learner: string;
+  learner_name: string;
+  learner_email: string;
+  booking_id: string | null;
+  status: "active" | "consumed" | "released_by_teacher_cancel";
+  status_display: string;
+  waived_commission_toman: number;
+  notes: string;
+  consumed_at: string | null;
+  released_at: string | null;
+  created_at: string;
+}
+
+export interface FirstSessionWaiverReport {
+  summary: {
+    total_count: number;
+    active_count: number;
+    consumed_count: number;
+    released_count: number;
+    total_waived_toman: number;
+    flagged_pairs_count: number;
+  };
+  items: FirstSessionWaiverItem[];
+}
+
+export interface CommissionAuditLogItem {
+  id: string;
+  actor_name: string;
+  target_type: "platform_config" | "commission_rule" | "teacher_override";
+  target_type_display: string;
+  target_id: string;
+  action: "created" | "updated" | "quick_adjusted" | "toggled" | "deleted";
+  action_display: string;
+  previous_value: Record<string, unknown>;
+  new_value: Record<string, unknown>;
+  reason: string;
+  created_at: string;
+}
+
+export interface AdminTeacherLookupItem {
+  id: string;
+  name: string;
+  email: string;
+}
+
+export interface TeacherCommissionPreview {
+  gross_toman: number;
+  rate_percentage: number;
+  standard_rate_percentage: number;
+  fixed_fee_toman: number;
+  commission_toman: number;
+  teacher_net_toman: number;
+  commission_source: string;
+  commission_source_label: string;
+  is_first_session_waiver: boolean;
+  waived_commission_toman: number;
+  first_session_waiver_enabled: boolean;
+  dispute_window_hours: number;
+  split_payment_metadata: {
+    split_enabled: boolean;
+    provider: string;
+    teacher_shaba_verified: boolean;
+    teacher_shaba_masked: string;
+    teacher_bank_name: string;
+    gross_amount_toman: number;
+    platform_commission_toman: number;
+    teacher_net_toman: number;
+    ready_for_auto_split: boolean;
+  };
+}
+
+export async function fetchAdminCommissionConfig(): Promise<PlatformCommissionConfig> {
+  return await endooraApi<PlatformCommissionConfig>("/api/ledger/admin/config/");
+}
+
+export async function updateAdminCommissionConfig(
+  payload: Partial<PlatformCommissionConfig> & { reason?: string }
+): Promise<PlatformCommissionConfig> {
+  return await endooraApi<PlatformCommissionConfig>("/api/ledger/admin/config/", {
+    method: "PATCH",
+    json: payload,
+  });
+}
+
+export async function quickAdjustCommissionRate(payload: {
+  delta?: number;
+  rate_percentage?: number;
+  reason?: string;
+}): Promise<PlatformCommissionConfig> {
+  return await endooraApi<PlatformCommissionConfig>("/api/ledger/admin/config/quick-adjust/", {
+    method: "POST",
+    json: payload,
+  });
+}
+
+export async function fetchTeacherCommissionOverrides(): Promise<TeacherCommissionOverrideItem[]> {
+  return await endooraApi<TeacherCommissionOverrideItem[]>("/api/ledger/admin/teacher-overrides/");
+}
+
+export async function createTeacherCommissionOverride(payload: {
+  teacher: string;
+  rate_percentage: number;
+  fixed_fee_toman?: number;
+  effective_from?: string;
+  effective_to?: string | null;
+  is_active?: boolean;
+  reason?: string;
+}): Promise<TeacherCommissionOverrideItem> {
+  return await endooraApi<TeacherCommissionOverrideItem>("/api/ledger/admin/teacher-overrides/", {
+    method: "POST",
+    json: payload,
+  });
+}
+
+export async function updateTeacherCommissionOverride(
+  id: string,
+  payload: Partial<TeacherCommissionOverrideItem>
+): Promise<TeacherCommissionOverrideItem> {
+  return await endooraApi<TeacherCommissionOverrideItem>(
+    `/api/ledger/admin/teacher-overrides/${id}/`,
+    {
+      method: "PATCH",
+      json: payload,
+    }
+  );
+}
+
+export async function deleteTeacherCommissionOverride(id: string): Promise<void> {
+  await endooraApi<void>(`/api/ledger/admin/teacher-overrides/${id}/`, {
+    method: "DELETE",
+  });
+}
+
+export async function fetchCommissionAuditLogs(): Promise<CommissionAuditLogItem[]> {
+  return await endooraApi<CommissionAuditLogItem[]>("/api/ledger/admin/audit-logs/");
+}
+
+export async function fetchFirstSessionWaiverReport(
+  status?: string
+): Promise<FirstSessionWaiverReport> {
+  const qs = status && status !== "all" ? `?status=${encodeURIComponent(status)}` : "";
+  return await endooraApi<FirstSessionWaiverReport>(`/api/ledger/admin/waivers/${qs}`);
+}
+
+export async function searchAdminTeachers(q = ""): Promise<AdminTeacherLookupItem[]> {
+  const qs = q.trim() ? `?q=${encodeURIComponent(q.trim())}` : "";
+  return await endooraApi<AdminTeacherLookupItem[]>(`/api/ledger/admin/teachers-lookup/${qs}`);
+}
+
+export async function fetchTeacherCommissionPreview(params: {
+  gross_toman?: number;
+  product_type?: string;
+  learner_id?: string;
+  request_id?: string;
+}): Promise<TeacherCommissionPreview> {
+  const query = new URLSearchParams();
+  if (params.gross_toman !== undefined) query.set("gross_toman", String(params.gross_toman));
+  if (params.product_type) query.set("product_type", params.product_type);
+  if (params.learner_id) query.set("learner_id", params.learner_id);
+  if (params.request_id) query.set("request_id", params.request_id);
+  const qs = query.toString();
+  return await endooraApi<TeacherCommissionPreview>(
+    `/api/ledger/teacher/commission-preview/${qs ? `?${qs}` : ""}`
   );
 }
 

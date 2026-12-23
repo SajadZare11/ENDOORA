@@ -1,6 +1,7 @@
 "use client";
 
 
+import { deferSetup } from "@/lib/defer-setup";
 import { Button, Input } from "@endoora/ui";
 import { useState, useEffect, type FormEvent } from "react";
 import { endooraApi } from "@/lib/endoora-api";
@@ -41,7 +42,7 @@ export default function SearchPage() {
   const [lookupLoading, setLookupLoading] = useState(false);
   const [copiedCode, setCopiedCode] = useState(false);
 
-  useEffect(() => {
+  useEffect(() => deferSetup(() => {
     const clean = activeQuery.trim();
     const match = clean.match(/\b\d{7}\b/);
     const codeToLookup = match ? match[0] : (clean.length === 7 && /^\d+$/.test(clean) ? clean : null);
@@ -69,9 +70,10 @@ export default function SearchPage() {
         cancelled = true;
       };
     } else {
+      setLookupLoading(false);
       setLookedUpClass(null);
     }
-  }, [activeQuery]);
+  }), [activeQuery]);
 
   const handleSearchSubmit = (e: FormEvent) => {
     e.preventDefault();

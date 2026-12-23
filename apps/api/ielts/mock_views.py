@@ -31,10 +31,11 @@ def section_data(section):
                     "instructions": group.instructions, "options": question.options or group.heading_options,
                     "multiple": group.question_type == "multiple_choice_multiple",
                 })
-        passages.append({"id": str(task.pk), "title": task.title, "text": task.content_text,
+        part_audio = task.metadata.get("audio_url", "") if isinstance(task.metadata, dict) else ""
+        passages.append({"audio": part_audio if section.section_type == "listening" else "", "id": str(task.pk), "title": task.title, "text": task.content_text,
                          "image": task.media_image_url, "questions": items, "part": task.order})
     return {"skill": section.section_type, "instructions": section.instructions_en, "tasks": passages,
-            "audio": section.audio_media_url if section.section_type == "listening" else ""}
+            "audio": section.audio_media_url if section.section_type == "listening" and not (passages and all(p["audio"] for p in passages)) else ""}
 
 
 def receipt(mock, sections):
@@ -177,10 +178,15 @@ class Recording(APIView):
 
     @transaction.atomic
     def post(self, request, **kwargs):
+        from security.malware import UploadSecurityError, scan_uploaded_file
+
         upload = request.FILES.get("audio")
         if not upload or not 128 <= upload.size <= 12 * 1024 * 1024:
             raise ValidationError("Provide an audio clip up to 12 MiB.")
-        data = upload.read()
+        try:
+            data = scan_uploaded_file(upload, max_bytes=12 * 1024 * 1024)
+        except UploadSecurityError as exc:
+            raise ValidationError(exc.message_en) from exc
         mime = upload.content_type.split(";")[0].lower()
         signatures = {"audio/webm": data.startswith(b"\x1aE\xdf\xa3") and b"webm" in data[:128],
                       "audio/ogg": data.startswith(b"OggS"), "audio/mp4": data[4:8] == b"ftyp",

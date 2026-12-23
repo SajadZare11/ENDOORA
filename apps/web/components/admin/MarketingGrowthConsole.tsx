@@ -1,5 +1,6 @@
 "use client";
 
+import { deferSetup } from "@/lib/defer-setup";
 import React, { useState, useEffect, useMemo } from "react";
 import styles from "./marketing-growth.module.css";
 import {
@@ -23,7 +24,7 @@ type ActiveDesk = "coupons" | "referral" | "campaign";
 
 export default function MarketingGrowthConsole() {
   const [activeDesk, setActiveDesk] = useState<ActiveDesk>("coupons");
-  const [loading, setLoading] = useState(false);
+  const [, setLoading] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   // Core data states
@@ -86,9 +87,9 @@ export default function MarketingGrowthConsole() {
     }
   };
 
-  useEffect(() => {
+  useEffect(() => deferSetup(() => {
     refreshData();
-  }, []);
+  }), []);
 
   // Filtered coupons
   const filteredCoupons = useMemo(() => {

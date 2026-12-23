@@ -1,11 +1,15 @@
 from decimal import Decimal
 from rest_framework import serializers
 from ledger.models import (
+    CommissionAuditLog,
     CommissionProductType,
     CommissionRule,
+    FirstSessionCommissionWaiver,
     LedgerEntryType,
     PayoutAuditAction,
     PayoutAuditLog,
+    PlatformCommissionConfig,
+    TeacherCommissionOverride,
     TeacherPayableLedgerEntry,
     TeacherTaxIdentity,
 )
@@ -171,3 +175,128 @@ class AdminPayoutActionInputSerializer(serializers.Serializer):
     transfer_date = serializers.DateField(required=False, allow_null=True, default=None)
     notes = serializers.CharField(required=False, allow_blank=True, default="")
     rejection_reason = serializers.CharField(required=False, allow_blank=True, default="")
+
+
+class PlatformCommissionConfigSerializer(serializers.ModelSerializer):
+    updated_by_name = serializers.SerializerMethodField()
+    split_payment_provider_display = serializers.CharField(
+        source="get_split_payment_provider_display", read_only=True
+    )
+
+    class Meta:
+        model = PlatformCommissionConfig
+        fields = [
+            "default_commission_rate_percent",
+            "first_session_waiver_enabled",
+            "max_teacher_cancel_waiver_releases",
+            "dispute_window_hours",
+            "minimum_payout_toman",
+            "split_payment_enabled",
+            "split_payment_provider",
+            "split_payment_provider_display",
+            "updated_by_name",
+            "updated_at",
+        ]
+        read_only_fields = ["updated_by_name", "updated_at", "split_payment_provider_display"]
+
+    def get_updated_by_name(self, obj) -> str:
+        if not obj.updated_by:
+            return "سیستم"
+        return obj.updated_by.get_full_name() or obj.updated_by.email
+
+
+class TeacherCommissionOverrideSerializer(serializers.ModelSerializer):
+    teacher_name = serializers.SerializerMethodField()
+    teacher_email = serializers.EmailField(source="teacher.email", read_only=True)
+    created_by_name = serializers.SerializerMethodField()
+
+    class Meta:
+        model = TeacherCommissionOverride
+        fields = [
+            "id",
+            "teacher",
+            "teacher_name",
+            "teacher_email",
+            "rate_percentage",
+            "fixed_fee_toman",
+            "effective_from",
+            "effective_to",
+            "is_active",
+            "reason",
+            "created_by_name",
+            "created_at",
+            "updated_at",
+        ]
+        read_only_fields = ["id", "teacher_name", "teacher_email", "created_by_name", "created_at", "updated_at"]
+
+    def get_teacher_name(self, obj) -> str:
+        return obj.teacher.get_full_name() or obj.teacher.email
+
+    def get_created_by_name(self, obj) -> str:
+        if not obj.created_by:
+            return "سیستم"
+        return obj.created_by.get_full_name() or obj.created_by.email
+
+
+class FirstSessionCommissionWaiverSerializer(serializers.ModelSerializer):
+    teacher_name = serializers.SerializerMethodField()
+    teacher_email = serializers.EmailField(source="teacher.email", read_only=True)
+    learner_name = serializers.SerializerMethodField()
+    learner_email = serializers.EmailField(source="learner.email", read_only=True)
+    status_display = serializers.CharField(source="get_status_display", read_only=True)
+    booking_id = serializers.UUIDField(source="booking.id", read_only=True, allow_null=True)
+
+    class Meta:
+        model = FirstSessionCommissionWaiver
+        fields = [
+            "id",
+            "teacher",
+            "teacher_name",
+            "teacher_email",
+            "learner",
+            "learner_name",
+            "learner_email",
+            "booking_id",
+            "status",
+            "status_display",
+            "waived_commission_toman",
+            "notes",
+            "consumed_at",
+            "released_at",
+            "created_at",
+        ]
+        read_only_fields = fields
+
+    def get_teacher_name(self, obj) -> str:
+        return obj.teacher.get_full_name() or obj.teacher.email
+
+    def get_learner_name(self, obj) -> str:
+        return obj.learner.get_full_name() or obj.learner.email
+
+
+class CommissionAuditLogSerializer(serializers.ModelSerializer):
+    actor_name = serializers.SerializerMethodField()
+    target_type_display = serializers.CharField(source="get_target_type_display", read_only=True)
+    action_display = serializers.CharField(source="get_action_display", read_only=True)
+
+    class Meta:
+        model = CommissionAuditLog
+        fields = [
+            "id",
+            "actor_name",
+            "target_type",
+            "target_type_display",
+            "target_id",
+            "action",
+            "action_display",
+            "previous_value",
+            "new_value",
+            "reason",
+            "created_at",
+        ]
+        read_only_fields = fields
+
+    def get_actor_name(self, obj) -> str:
+        if not obj.actor:
+            return "سیستم"
+        return obj.actor.get_full_name() or obj.actor.email

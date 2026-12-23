@@ -6,8 +6,11 @@ import logging
 import time
 import uuid
 from typing import Callable
+from django.conf import settings
 from django.http import HttpRequest, HttpResponse
 from django.utils import timezone
+
+from .metrics import dec_in_flight, inc_in_flight, record_http_request
 
 logger = logging.getLogger("observability.structured")
 
@@ -33,20 +36,27 @@ class CorrelationTraceMiddleware:
         request.trace_id = trace_id
         request.correlation_id = correlation_id
 
-        # 2. Timing
+        # 2. Timing & Prometheus metrics
         start_time = time.perf_counter()
+        inc_in_flight()
+        try:
+            response = self.get_response(request)
+        finally:
+            dec_in_flight()
 
-        response = self.get_response(request)
-
-        duration_ms = round((time.perf_counter() - start_time) * 1000, 2)
+        duration_seconds = time.perf_counter() - start_time
+        duration_ms = round(duration_seconds * 1000, 2)
+        record_http_request(request.method, request.path, response.status_code, duration_seconds)
 
         # 3. Headers propagation
         response["X-Trace-ID"] = trace_id
         response["X-Correlation-ID"] = correlation_id
 
         # 4. Resolve client IP and user context
-        forwarded = request.META.get("HTTP_X_FORWARDED_FOR")
-        client_ip = forwarded.split(",")[0].strip() if forwarded else request.META.get("REMOTE_ADDR", "")
+        if getattr(settings, "ENDOORA_TRUST_X_REAL_IP", False):
+            client_ip = (request.META.get("HTTP_X_REAL_IP") or request.META.get("REMOTE_ADDR", "")).strip()
+        else:
+            client_ip = request.META.get("REMOTE_ADDR", "")
         user_id = str(request.user.id) if getattr(request, "user", None) and request.user.is_authenticated else None
 
         # Determine level

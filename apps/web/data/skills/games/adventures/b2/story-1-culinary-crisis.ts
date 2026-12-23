@@ -14,7 +14,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 1,
     pathCode: "root",
     passageEn:
-      "Chef Julian had invested his life savings into opening 'L'Aura', an ambitious contemporary bistro in the city center. Tonight was opening night, and every table was booked three weeks in advance. However, at seven-fifteen, disaster struck the open kitchen: Julian discovered that his new apprentice had accidentally swapped the imported Persian saffron with dried hibiscus powder, turning his signature savory roast sauce into an alarming, fluorescent magenta reduction. Across the dining room, Monsieur Laurent, the city's most feared culinary critic, had just been seated at table nine.",
+      "Chef Julian had invested his life savings into opening 'L'Aura', an ambitious contemporary bistro in the city center. Tonight was opening night, and every table was booked three weeks in advance. However, at seven-fifteen, disaster struck the open kitchen: Julian discovered that his new apprentice, Leo, had accidentally swapped the imported Persian saffron with dried hibiscus powder, turning his signature roast duck sauce into an alarming, fluorescent magenta reduction. Across the dining room, Monsieur Laurent, the city's most feared culinary critic, had just been seated at table nine.",
     keywords: [
       { word: "contemporary", meaningFa: "معاصر، مدرن و امروزی", phonetic: "/kənˈtemprəri/" },
       { word: "apprentice", meaningFa: "کارآموز تازه‌کار در آشپزخانه", phonetic: "/əˈprentɪs/" },
@@ -30,8 +30,8 @@ const nodes: NodeDraft[] = [
         "The kitchen stove overheated and burned the sugar",
       ],
       correctIndex: 0,
-      hintSnippet: "had accidentally swapped the imported Persian saffron with dried hibiscus powder, turning his signature savory roast sauce into an alarming, fluorescent magenta reduction",
-      clueFa: "خط ماقبل آخر رو بخون دوست من؛ کارآموز زعفران اصیل رو اشتباهاً با پودر چای ترش (هیبیسکوس) عوض کرده بود.",
+      hintSnippet: "had accidentally swapped the imported Persian saffron with dried hibiscus powder, turning his signature roast duck sauce into an alarming, fluorescent magenta reduction",
+      clueFa: "کارآموز زعفران اصیل رو اشتباهاً با پودر چای ترش (هیبیسکوس) عوض کرده بود.",
     },
     choiceA: {
       labelEn: "Embrace the bold color and present it as an avant-garde fusion masterpiece!",
@@ -66,8 +66,8 @@ const nodes: NodeDraft[] = [
         "As an ordinary tomato ketchup",
       ],
       correctIndex: 0,
-      hintSnippet: "announced the dish with flourish: 'Tonight, Chef Julian debuts an exclusive botanical reduction inspired by Parisian modern art'",
-      clueFa: "خط سوم رو ببین عزیزم؛ با اعتمادبه‌نفس اون رو یک نوآوری گیاهی الهام‌گرفته از هنر پاریس نامید.",
+      hintSnippet: "announced the dish with flourish: 'Tonight, Chef Julian debuts an exclusive botanical reduction inspired by Parisian modern art",
+      clueFa: "با اعتمادبه‌نفس اون رو یک نوآوری گیاهی الهام‌گرفته از هنر پاریس نامید.",
     },
     choiceA: {
       labelEn: "Pair the dish with an aromatic sparkling elderflower white wine!",
@@ -84,7 +84,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 2,
     pathCode: "B",
     passageEn:
-      "Julian tasted the reduction with a silver spoon, tasting sharp tartness from the dried petals. Thinking rapidly on his feet, he stirred in three tablespoons of aged mountain lavender honey and crushed Madagascar peppercorns. The mixture transformed into an intoxicating, glossy sweet-and-sour glaze with subtle floral notes. Sous-Chef Marco gasped with admiration as Julian glazed the roasted duck breast to golden perfection.",
+      "Julian tasted the reduction with a silver spoon, noting the sharp acidity from the dried petals. Thinking rapidly on his feet, he stirred in three tablespoons of aged mountain lavender honey and crushed Madagascar peppercorns. The mixture transformed into an intoxicating, glossy sweet-and-sour glaze with subtle floral notes. Sous-Chef Marco gasped with admiration as Julian glazed the roasted duck breast with a glossy magenta finish.",
     keywords: [
       { word: "reduction", meaningFa: "سس غلیظ‌شده روی حرارت آرام", phonetic: "/rɪˈdʌkʃn/" },
       { word: "intoxicating", meaningFa: "مست‌کننده و بسیار دلپذیر و اشتهاآور", phonetic: "/ɪnˈtɒksɪkeɪtɪŋ/" },
@@ -101,7 +101,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "stirred in three tablespoons of aged mountain lavender honey and crushed Madagascar peppercorns",
-      clueFa: "خط دوم رو نگاه کن؛ عسل کوهی اسطوخودوس و فلفل سیاه معطر ماداگاسکار اضافه کرد.",
+      clueFa: "عسل کوهی اسطوخودوس و فلفل سیاه معطر ماداگاسکار اضافه کرد.",
     },
     choiceA: {
       labelEn: "Serve the glazed duck alongside caramelized wild figs and rosemary potatoes!",
@@ -136,7 +136,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "nodded twice in silent reverence, and scribbled an enthusiastic note on his black moleskine pad",
-      clueFa: "خط آخر رو ببین؛ دو بار سرش رو با احترام تکان داد و یادداشتی مشتاقانه نوشت.",
+      clueFa: "دو بار سرش رو با احترام تکان داد و یادداشتی مشتاقانه نوشت.",
     },
     choiceA: {
       labelEn: "Send out Julian's signature cardamom-infused chocolate soufflé for dessert!",
@@ -153,7 +153,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 3,
     pathCode: "AB",
     passageEn:
-      "Claire approached the table with silver tweezers, delicately resting three shimmering flakes of 24-karat gold leaf over the magenta glaze alongside fresh violet petals. Diners at neighboring tables gasped softly and pulled out their smartphones to record the visual spectacle. Monsieur Laurent took his fork, smiled faintly at the theatrical presentation, and tasted the first bite.",
+      "Claire approached the table with silver tweezers, delicately resting three shimmering flakes of 24-karat gold leaf over the magenta glaze alongside fresh violet petals. Diners at neighboring tables gasped softly and pulled out their smartphones to record the visual spectacle. Monsieur Laurent took his fork, smiled faintly at the theatrical presentation, and tasted the first bite. He nodded in approval and raised his fork to Julian.",
     keywords: [
       { word: "tweezers", meaningFa: "پنس ظریف تزیین غذا در آشپزی مدرن", phonetic: "/ˈtwiːzəz/" },
       { word: "spectacle", meaningFa: "صحنه دیدنی و شگفت‌انگیز بصری", phonetic: "/ˈspektəkl/" },
@@ -169,7 +169,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "gasped softly and pulled out their smartphones to record the visual spectacle",
-      clueFa: "خط سوم رو بخون دوست من؛ گوشی‌هاشون رو درآوردن تا از این صحنه باشکوه فیلم بگیرن.",
+      clueFa: "گوشی‌هاشون رو درآوردن تا از این صحنه باشکوه فیلم بگیرن.",
     },
     choiceA: {
       labelEn: "Encourage the room to applaud the artistry of modern culinary innovation!",
@@ -186,7 +186,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 3,
     pathCode: "BA",
     passageEn:
-      "The combination of savory roast duck, sticky caramelized wild figs, and the floral pepper reduction proved to be a sensational triumph. Monsieur Laurent cut a second slice before finishing his first, an unprecedented occurrence for a man known for taking mere solitary mouthfuls. Whispers spread across the dining room that L'Aura had delivered a culinary revelation.",
+      "The combination of savory roast duck, rosemary potatoes, sticky caramelized wild figs, and the floral pepper reduction proved to be a sensational triumph. Monsieur Laurent cut a second slice before finishing his first, an unprecedented occurrence for a man known for taking mere solitary mouthfuls. Whispers spread across the dining room that L'Aura had delivered a culinary revelation.",
     keywords: [
       { word: "sensational", meaningFa: "تکان‌دهنده، فوق‌العاده و چشمگیر", phonetic: "/senˈseɪʃənl/" },
       { word: "unprecedented", meaningFa: "بی‌سابقه در تاریخ", phonetic: "/ʌnˈpresɪdentɪd/" },
@@ -202,7 +202,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "cut a second slice before finishing his first, an unprecedented occurrence",
-      clueFa: "خط دوم رو ببین؛ قبل از تموم کردن لقمه اول، تکه دوم رو برید که نشانه شیفتگی‌اش بود.",
+      clueFa: "قبل از تموم کردن لقمه اول، تکه دوم رو برید که نشانه شیفتگی‌اش بود.",
     },
     choiceA: {
       labelEn: "Feature the dish on the permanent menu as 'The Serendipity Duck'!",
@@ -235,7 +235,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "leaving the porcelain spotless",
-      clueFa: "خط ماقبل آخر رو بخون؛ بشقاب چینی انقدر تمیز شد که ذره‌ای سس باقی نماند.",
+      clueFa: "بشقاب چینی انقدر تمیز شد که ذره‌ای سس باقی نماند.",
     },
     choiceA: {
       labelEn: "Send a glass of vintage Sauternes dessert wine to celebrate the clean plate!",
@@ -270,7 +270,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "dusted in fine powdered sugar that smelled of warm cinnamon and orange zest",
-      clueFa: "خط اول رو بخون؛ بوی دارچین گرم و پوست رنده‌شده پرتقال تازه.",
+      clueFa: "بوی دارچین گرم و پوست رنده‌شده پرتقال تازه.",
     },
     choiceA: {
       labelEn: "Pour a drizzle of warm espresso cream directly into the soufflé center!",
@@ -303,7 +303,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "The formidable critic extended his hand with a broad, genuine smile: 'Young man, you possess the rarest culinary gift: true artistic audacity.'",
-      clueFa: "خط آخر رو نگاه کن؛ گفت تو شجاعت و جسارت واقعی یک هنرمند رو داری.",
+      clueFa: "گفت تو شجاعت و جسارت واقعی یک هنرمند رو داری.",
     },
     choiceA: {
       labelEn: "Invite Monsieur Laurent to sign the restaurant's first guestbook page!",
@@ -336,7 +336,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "diners had tagged L'Aura on international foodie channels, with photos of the gold-garnished magenta duck racking up thousands of likes",
-      clueFa: "خط آخر رو ببین؛ عکس‌های اردک با ورق طلا هزاران لایک در دقایق اول گرفت.",
+      clueFa: "عکس‌های اردک با ورق طلا هزاران لایک در دقایق اول گرفت.",
     },
     choiceA: {
       labelEn: "Announce a weekly 'Chef's Experimental Table' for avant-garde food lovers!",
@@ -369,7 +369,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "haven't witnessed such intelligent culinary wit in fifteen years of restaurant reviewing",
-      clueFa: "خط آخر رو نگاه کن؛ پانزده سال بود که نقدهای سخت‌گیرانه می‌نوشت.",
+      clueFa: "پانزده سال بود که نقدهای سخت‌گیرانه می‌نوشت.",
     },
     choiceA: {
       labelEn: "Gift the silver spice box to Laurent as a permanent token of mutual respect!",
@@ -386,7 +386,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "BAA",
     passageEn:
-      "By morning, Monsieur Laurent's review was published on the front page of the Culture & Cuisine gazette with a glowing five-star rating: *'L'Aura: Where Serendipity Becomes Pure Culinary Sorcery'*. The telephone at the reservation desk began ringing non-stop, with callers seeking bookings through New Year's Eve.",
+      "Julian added 'The Serendipity Duck' to the permanent menu. By morning, Monsieur Laurent's review was published on the front page of the Culture & Cuisine gazette with a glowing five-star rating: *'L'Aura: Where Serendipity Becomes Pure Culinary Sorcery'*. The telephone at the reservation desk began ringing non-stop, with callers seeking bookings through New Year's Eve.",
     keywords: [
       { word: "gazette", meaningFa: "روزنامه و نشریه رسمی معتبر", phonetic: "/ɡəˈzet/" },
       { word: "serendipity", meaningFa: "بخت خوش و اتفاق فرخنده‌ای که بدون نقشه رخ می‌دهد", phonetic: "/ˌserənˈdɪpəti/" },
@@ -402,7 +402,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "published on the front page of the Culture & Cuisine gazette with a glowing five-star rating",
-      clueFa: "خط اول رو ببین دوست من؛ پنج ستاره درخشان و کامل به رستوران داد.",
+      clueFa: "پنج ستاره درخشان و کامل به رستوران داد.",
     },
     choiceA: {
       labelEn: "Frame the five-star newspaper review beside the brass kitchen pass!",
@@ -435,7 +435,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "You have orchestrated a flawless symphony from the opening overture to the final chord",
-      clueFa: "خط آخر رو نگاه کن؛ به یک سمفونی بی‌نقص از مقدمه تا آکورد پایانی.",
+      clueFa: "به یک سمفونی بی‌نقص از مقدمه تا آکورد پایانی.",
     },
     choiceA: {
       labelEn: "Invite Laurent to be patron of honor at the Annual Autumn Gastronomy Summit!",
@@ -468,7 +468,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "offering honeyed apricot notes that brought the evening to an opulent close",
-      clueFa: "خط اول رو بخون عزیزم؛ طعم عسلی زردآلو با شکوه فراوان.",
+      clueFa: "طعم عسلی زردآلو با شکوه فراوان.",
     },
     choiceA: {
       labelEn: "Lead the dining room in a final toast to great food and serendipitous courage!",
@@ -501,7 +501,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "saluting the unsung heroes whose humble craft turned a meal into poetry",
-      clueFa: "خط آخر رو نگاه کن؛ قهرمانان گمنامی که هنر دستشان غذا را به شعر تبدیل کرد.",
+      clueFa: "قهرمانان گمنامی که هنر دستشان غذا را به شعر تبدیل کرد.",
     },
     choiceA: {
       labelEn: "Establish an annual 'Artisan Baker Award' funded by the restaurant's profits!",
@@ -545,7 +545,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "AAAB",
     passageEn:
-      "Laurent leaned back and smiled warmly: 'Young man, you didn't just meet my standards; you reminded me why I fell in love with dining four decades ago.'",
+      "Julian came over to ask whether the meal had met the critic's standards. Laurent leaned back and smiled warmly: 'Young man, you didn't just meet my standards; you reminded me why I fell in love with dining four decades ago.'",
     keywords: [{ word: "decades", meaningFa: "دهه‌ها در گذر زمان", phonetic: "/ˈdekeɪdz/" }],
     question: {
       promptEn: "How long ago did Laurent fall in love with dining?",
@@ -595,7 +595,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "AABB",
     passageEn:
-      "Glasses clinked with bubbly champagne as Julian hugged Claire, Marco, and the front staff. They had taken a potential nightmare and turned it into culinary gold.",
+      "Glasses clinked with bubbly champagne as Julian hugged Claire, his sous-chef Marco, and the front staff. They had taken a potential nightmare and turned it into culinary gold.",
     keywords: [{ word: "bubbly", meaningFa: "کف‌آلود و جوشان و پر از حباب", phonetic: "/ˈbʌbli/" }],
     question: {
       promptEn: "What had the team turned a potential nightmare into?",
@@ -645,7 +645,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "ABAB",
     passageEn:
-      "Every guest clinked their glasses in joyous unison, raising their drinks to Chef Julian. The atmosphere was charged with warmth, goodwill, and unforgettable hospitality.",
+      "Claire poured sparkling cider. The guests clinked their glasses in joyous unison, raising their drinks to Chef Julian. The atmosphere was charged with warmth, goodwill, and unforgettable hospitality.",
     keywords: [{ word: "hospitality", meaningFa: "مهمان‌نوازی و پذیرایی گرم", phonetic: "/ˌhɒspɪˈtæləti/" }],
     question: {
       promptEn: "What was the dining room atmosphere charged with?",
@@ -720,7 +720,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "BAAA",
     passageEn:
-      "Framed in antique brass on the dining room wall, the five-star review became a local legend, drawing culinary tourists and establishing L'Aura as the city's crowning jewel.",
+      "Framed in antique brass beside the kitchen pass, the five-star review became a local legend, drawing culinary tourists and establishing L'Aura as the city's crowning jewel.",
     keywords: [{ word: "crowning", meaningFa: "شاهکار، تاج افتخار و برترین دستاورد", phonetic: "/ˈkraʊnɪŋ/" }],
     question: {
       promptEn: "What did L'Aura become established as after the framed five-star review?",
@@ -795,7 +795,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "BABB",
     passageEn:
-      "At three in the morning, the kitchen team sat around the main dining table, sharing crusty bread, laughter, and warm tea. The bond forged tonight would weather any future storm.",
+      "At midnight, the kitchen team sat around the main dining table, sharing crusty bread, laughter, and warm tea. The bond forged tonight would weather any future storm.",
     keywords: [{ word: "forged", meaningFa: "شکل‌گرفته و آبدیده مثل فولاد", phonetic: "/fɔːdʒd/" }],
     question: {
       promptEn: "What would the bond forged tonight weather in the future?",
@@ -895,7 +895,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "BBBB",
     passageEn:
-      "Standing arm-in-arm in the quiet early hours as the first delivery trucks arrived, Julian and Claire knew that tonight wasn't just survival; it was the start of an empire.",
+      "The team shared a feast and a long group hug after service. Standing arm-in-arm in the quiet early hours as the first delivery trucks arrived, Julian and Claire knew that tonight wasn't just survival; it was the start of an empire.",
     keywords: [{ word: "survival", meaningFa: "بقا و نجات از گرداب مشکلات", phonetic: "/səˈvaɪvl/" }],
     question: {
       promptEn: "What did tonight represent for Julian and Claire?",
@@ -921,7 +921,7 @@ const nodes: NodeDraft[] = [
 // 32 UNIQUE ENDINGS
 const endings: EndingDraft[] = [
   { pathCode: "AAAAA", titleEn: "The Golden Whisk", titleFa: "همزن زرین افتخار", badgeCategory: "legendary", badgeIcon: "🏆", badgeNameFa: "پایان قهرمانانه و اسطوره‌ای", climaxEn: "Nominated for the Golden Whisk, Julian's hibiscus reduction becomes the defining culinary sensation of the decade.", climaxFa: "با نامزدی در جایزه همزن طلایی، سس نوآورانه ژولین به پرسر و صداترین شاهکار خوراک‌شناسی دهه تبدیل شد.", xpReward: 260 },
-  { pathCode: "AAAAB", titleEn: "Serendipity Soufflé", titleFa: "سوفله بخت خوش", badgeCategory: "scholar", badgeIcon: "🍫", badgeNameFa: "پایان لذیذ و دلپذیر", climaxEn: "The cardamom hibiscus chocolate soufflé is named the city's most requested dessert for five straight years.", climaxFa: "سوفله شکلات با طعم هل و گل سرخ برای پنج سال پیاپی محبوب‌ترین دسر شهر لقب گرفت.", xpReward: 240 },
+  { pathCode: "AAAAB", titleEn: "Serendipity Soufflé", titleFa: "سوفله بخت خوش", badgeCategory: "scholar", badgeIcon: "🍫", badgeNameFa: "پایان لذیذ و دلپذیر", climaxEn: "Julian names the dessert 'Opening Night'. His cardamom soufflé with espresso cream is named the city's most requested dessert for five straight years.", climaxFa: "سوفلهٔ شکلات با هل و خامهٔ اسپرسو به نام «شب افتتاحیه» برای پنج سال پیاپی محبوب‌ترین دسر شهر لقب گرفت.", xpReward: 240 },
   { pathCode: "AAABA", titleEn: "The Critic's Golden Quote", titleFa: "جمله طلایی منتقد", badgeCategory: "legendary", badgeIcon: "📜", badgeNameFa: "پایان تاریخی و افتخارآفرین", climaxEn: "Framed at the entrance, Laurent's handwritten tribute brings international travelers to L'Aura's tables daily.", climaxFa: "یادداشت دست‌نویس لوران در ورودی رستوران هر روز مسافران بین‌المللی را به این سالن غذاخوری کشاند.", xpReward: 250 },
   { pathCode: "AAABB", titleEn: "The Young Chefs' Patron", titleFa: "حامی سرآشپزان جوان", badgeCategory: "scholar", badgeIcon: "👨‍🍳", badgeNameFa: "پایان اخلاقی و آموزشی", climaxEn: "Their charity gala raises half a million dollars to fund scholarships for talented young cooks across the globe.", climaxFa: "جشن خیریه آنها نیم میلیون دلار برای بورسیه جوانان مستعد در سراسر دنیا جمع‌آوری کرد.", xpReward: 235 },
   { pathCode: "AABAA", titleEn: "Heart of Reinvention", titleFa: "قلب بازآفرینی هنر", badgeCategory: "legendary", badgeIcon: "💎", badgeNameFa: "پایان ابدی و ماندگار", climaxEn: "The guestbook with Laurent's five-star inscription becomes a historic relic visited by culinary pilgrims.", climaxFa: "دفترچه یادبود پنج‌ستاره به سندی تاریخی تبدیل شد که سرآشپزان مشهور برای الهام گرفتن به دیدارش آمدند.", xpReward: 260 },
@@ -932,11 +932,11 @@ const endings: EndingDraft[] = [
   { pathCode: "ABAAB", titleEn: "The Botanical Bestseller", titleFa: "کتاب پرفروش آشپزی گیاهی", badgeCategory: "scholar", badgeIcon: "📚", badgeNameFa: "پایان موفقیت ادبی", climaxEn: "Julian's debut cookbook sells two million copies, translated into fourteen languages across the world.", climaxFa: "کتاب اول ژولین دو میلیون نسخه فروخت و به چهارده زبان دنیا ترجمه شد.", xpReward: 255 },
   { pathCode: "ABABA", titleEn: "The Saturday Night Tradition", titleFa: "سنت همیشگی شنبه‌شب‌ها", badgeCategory: "scholar", badgeIcon: "✨", badgeNameFa: "پایان گرم و مهمان‌نواز", climaxEn: "The weekly chef's toast becomes an iconic city tradition, filling the dining room with warmth every week.", climaxFa: "سلامتی هفتگی سرآشپز به یکی از سنت‌های جذاب شهر تبدیل شد و هر شنبه سالن را پر از شور کرد.", xpReward: 230 },
   { pathCode: "ABABB", titleEn: "The Panoramic Memory", titleFa: "عکس پانورامای جاودان", badgeCategory: "heroic", badgeIcon: "📸", badgeNameFa: "پایان تصویری باشکوه", climaxEn: "The framed opening night photo hangs proudly in the foyer, reminding every guest that magic is real.", climaxFa: "عکس دسته‌جمعی شب افتتاحیه در لابی نصب شد تا به همه یادآوری کند معجزه در دستان انسان است.", xpReward: 235 },
-  { pathCode: "ABBAA", titleEn: "The Critic's Token", titleFa: "یادگار ارزشمند منتقد", badgeCategory: "legendary", badgeIcon: "🥈", badgeNameFa: "پایان محترمانه و اصیل", climaxEn: "Laurent carries the silver spice box on four continents, writing praised columns on L'Aura's timeless panache.", climaxFa: "لوران جعبه ادویه نقره‌ای را در چهار قاره همراه داشت و مقالات ستایش‌آمیزی درباره اصالت لورا نوشت.", xpReward: 250 },
+  { pathCode: "ABBAA", titleEn: "The Critic's Token", titleFa: "یادگار ارزشمند منتقد", badgeCategory: "legendary", badgeIcon: "🥈", badgeNameFa: "پایان محترمانه و اصیل", climaxEn: "Tucking Julian's handwritten letter inside, Laurent carries the silver spice box on four continents, writing praised columns on L'Aura's timeless panache.", climaxFa: "لوران جعبه ادویه نقره‌ای را در چهار قاره همراه داشت و مقالات ستایش‌آمیزی درباره اصالت لورا نوشت.", xpReward: 250 },
   { pathCode: "ABBAB", titleEn: "The Tasting Menu of Legends", titleFa: "منوی چشایی اساطیر", badgeCategory: "scholar", badgeIcon: "🍽️", badgeNameFa: "پایان لوکس و منحصربه‌فرد", climaxEn: "The twelve-course Laurent Tasting Menu earns three stars and reservations booked a year in advance.", climaxFa: "منوی چشایی اختصاصی دوازده‌بخشی لوران سه ستاره گرفت و تا یک سال بعد کاملاً رزرو شد.", xpReward: 260 },
   { pathCode: "ABBBA", titleEn: "The Silk Road Symposium", titleFa: "همایش بزرگ جاده ابریشم", badgeCategory: "scholar", badgeIcon: "🌍", badgeNameFa: "پایان فرهنگی و بین‌المللی", climaxEn: "Fifty world-class chefs gather at L'Aura to study the culinary alchemy of ancient spice routes.", climaxFa: "پنجاه سرآشپز تراز اول جهان در لورا گرد هم آمدند تا کیمیاگری ادویه‌های کهن را بررسی کنند.", xpReward: 250 },
   { pathCode: "ABBBB", titleEn: "The Direct Trade Saffron Bridge", titleFa: "پل اصالت زعفران ایران", badgeCategory: "legendary", badgeIcon: "🌺", badgeNameFa: "پایان بازرگانی اخلاقی", climaxEn: "Direct partnerships with Khorasan saffron farms guarantee fair wages for growers and golden purity for L'Aura.", climaxFa: "همکاری مستقیم با مزارع زعفران خراسان ضامن درآمد منصفانه کشاورزان و اصالت طلایی لورا شد.", xpReward: 255 },
-  { pathCode: "BAAAA", titleEn: "The Crowning Jewel of the City", titleFa: "نگین درخشان شهر", badgeCategory: "legendary", badgeIcon: "👑", badgeNameFa: "پایان اشرافی و جاودان", climaxEn: "L'Aura transforms the downtown district into a world-class culinary capital, attracting global visitors.", climaxFa: "رستوران لورا مرکز شهر را به پایتخت گردشگری غذا بدل کرد و مهمانانی از سراسر گیتی آورد.", xpReward: 260 },
+  { pathCode: "BAAAA", titleEn: "The Crowning Jewel of the City", titleFa: "نگین درخشان شهر", badgeCategory: "legendary", badgeIcon: "👑", badgeNameFa: "پایان اشرافی و جاودان", climaxEn: "Julian's annual charity dinner funds cooking classes as L'Aura transforms the downtown district into a world-class culinary capital, attracting global visitors.", climaxFa: "ضیافت خیریهٔ سالانه هزینهٔ آموزش آشپزی را تأمین کرد و رستوران لورا مرکز شهر را به پایتخت گردشگری غذا بدل کرد و مهمانانی از سراسر گیتی آورد.", xpReward: 260 },
   { pathCode: "BAAAB", titleEn: "The Mayor's Excellence Medal", titleFa: "مدال افتخار شهردار", badgeCategory: "heroic", badgeIcon: "🏅", badgeNameFa: "پایان رسمی دولتی", climaxEn: "City hall honors Chef Julian and Claire for breathing vibrant life and prestige into the municipal economy.", climaxFa: "شهرداری از ژولین و کلر برای بخشیدن روح تازه و شکوه اقتصادی به شهر تقدیر رسمی کرد.", xpReward: 245 },
   { pathCode: "BAABA", titleEn: "The Hibiscus Macaron Legend", titleFa: "افسانه ماکارون هیبیسکوس", badgeCategory: "funny", badgeIcon: "🧁", badgeNameFa: "پایان شیرین و خلاق", climaxEn: "Leo's bright magenta macarons sell ten thousand boxes a month, establishing him as a pastry prodigy.", climaxFa: "ماکارون‌های خوش‌رنگ لئو ماهی ده هزار جعبه فروخت و او را به نابغه قنادی تبدیل کرد.", xpReward: 235 },
   { pathCode: "BAABB", titleEn: "The Graduate of Lyon", titleFa: "دانش‌آموخته آکادمی لیون", badgeCategory: "scholar", badgeIcon: "🎓", badgeNameFa: "پایان پربار آموزشی", climaxEn: "Leo graduates first in his class at Lyon, returning to become Julian's indispensable executive sous-chef.", climaxFa: "لئو با رتبه اول از لیون فارغ‌التحصیل شد و به عنوان معاون ارشد اجرایی به کنار ژولین بازگشت.", xpReward: 250 },

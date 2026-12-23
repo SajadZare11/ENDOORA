@@ -1,6 +1,9 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import {
+  advanceWiretap, initialWiretap, prepareWiretap, wiretapStars, type WiretapAction,
+} from "../../../lib/skills/wiretap-game";
+import React, { useState, useEffect, useEffectEvent, useRef } from "react";
 import styles from "./wiretap-cipher.module.css";
 import type { GameLevel } from "../../../data/skills/games/types";
 import { getWiretapStage } from "../../../data/skills/games/wiretap-cipher-curriculum";
@@ -23,135 +26,33 @@ export function WiretapCipherArena({
   onNextLevel,
   onOpenLeaderboard,
 }: Props) {
-  const stageData: WiretapStage | undefined = getWiretapStage(level.cefr, level.levelNumber);
+  const stage = getWiretapStage(level.cefr, level.levelNumber);
+  if (!stage) return <button onClick={onClose}>این پرونده در دسترس نیست. بازگشت به فهرست</button>;
+  return <WiretapRound key={stage.caseCode} activeStage={stage} level={level} onClose={onClose}
+    onNextLevel={onNextLevel} onOpenLeaderboard={onOpenLeaderboard} />;
+}
 
-  // Fallback if data is missing
-  const fallbackStage: WiretapStage = {
-    levelNumber: level.levelNumber,
-    cefr: (level.cefr as any) || "B1",
-    caseCode: `CASE-${level.cefr}-${level.levelNumber}`,
-    tapeCode: `REEL #${level.cefr}-${level.levelNumber}`,
-    caseTitleFa: level.titleFa || "تمرین شنیداری",
-    caseTitleEn: level.titleEn || "Listening Practice",
-    mysterySeriesTitleFa: "استودیوی شنیداری",
-    locationFa: "لندن",
-    targetFrequencyMHz: 94.6,
-    speaker: { name: "Agent Vance", roleFa: "گوینده زبان", accent: "en-GB" },
-    speechRate: 1.0,
-    noiseLevel: "low",
-    xpReward: level.xpReward || 100,
-    timeLimitSeconds: 80,
-    audioScriptEn:
-      "Pay close attention. The secret rendezvous is set for tomorrow midnight at the old clocktower. Bring the cipher notebook without fail.",
-    audioScriptFa:
-      "با دقت گوش کنید. قرار ملاقات برای فردا نیمه‌شب در برج ساعت قدیمی تعیین شده است.",
-    audioUrl: `/audio/skills/listening/${level.cefr.toLowerCase()}-${String(level.levelNumber).padStart(2, "0")}.mp3`,
-    interceptWords: [
-      { id: "w1", word: "secret", explanationFa: "محرمانه" },
-      { id: "w2", word: "midnight", explanationFa: "نیمه‌شب" },
-      { id: "w3", word: "clocktower", explanationFa: "برج ساعت" },
-      { id: "w4", word: "cipher", explanationFa: "رمز" },
-      { id: "d1", word: "morning", isDistractor: true, explanationFa: "کلمه گمراه‌کننده" },
-    ],
-    requiredInterceptCount: 3,
-    burntGaps: [
-      {
-        id: "g1",
-        beforeText: "The secret rendezvous is at the",
-        afterText: ".",
-        correctWord: "clocktower",
-        options: ["clocktower", "harbor", "museum"],
-        explanationFa: "محل قرار برج ساعت بود.",
-      },
-    ],
-    deduction: {
-      questionFa: "محل قرار ملاقات ذکر شده در پیام کجا بود؟",
-      optionsFa: [
-        "در برج ساعت قدیمی",
-        "در ایستگاه قطار",
-        "در موزه شهر",
-        "در اسکله باربری",
-      ],
-      correctOptionIndex: 0,
-      explanationFa: "گوینده صراحتاً clocktower را بیان کرد.",
-    },
-  };
-
-  const activeStage = stageData || fallbackStage;
-
-  // Game state
-  const [phase, setPhase] = useState<1 | 2 | 3 | 4 | "win" | "lose">(1);
-  const [signalIntegrity, setSignalIntegrity] = useState(100);
-  const [score, setScore] = useState(0);
-  const [timeRemaining, setTimeRemaining] = useState(activeStage.timeLimitSeconds);
-  const [currentMHz, setCurrentMHz] = useState(88.0);
-  const [isSignalLocked, setIsSignalLocked] = useState(false);
+function WiretapRound({ activeStage, level, onClose, onNextLevel, onOpenLeaderboard }: Props & { activeStage: WiretapStage }) {
+  const [round, setRound] = useState(() => prepareWiretap(activeStage));
+  const [game, setGame] = useState(() => initialWiretap(activeStage));
+  const gameRef = useRef(game);
+  const { phase, signalIntegrity, score, timeRemaining, interceptedWordIds, decoyHitIds, filledGaps } = game;
+  const [currentMHz, setCurrentMHz] = useState(round.frequency);
+  const isSignalLocked = phase !== 1 && phase !== "lose";
   const [isPlayingTape, setIsPlayingTape] = useState(false);
+  const [audioFailed, setAudioFailed] = useState(false);
   const [speechRate, setSpeechRate] = useState(activeStage.speechRate);
-  const [interceptedWordIds, setInterceptedWordIds] = useState<string[]>([]);
-  const [decoyHitIds, setDecoyHitIds] = useState<string[]>([]);
-  const [filledGaps, setFilledGaps] = useState<Record<string, string>>({});
-  const [selectedDeductionIdx, setSelectedDeductionIdx] = useState<number | null>(null);
-  const [shuffledDeductionOptions, setShuffledDeductionOptions] = useState<
-    { text: string; originalIndex: number }[]
-  >([]);
+  const [earnedXp, setEarnedXp] = useState(0);
   const [isDossierOpen, setIsDossierOpen] = useState(true);
-
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const animFrameRef = useRef<number | null>(null);
 
-  // Fisher-Yates shuffle helper
-  const shuffleDeduction = useCallback((options: string[]) => {
-    const list = options.map((text, originalIndex) => ({ text, originalIndex }));
-    for (let i = list.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [list[i], list[j]] = [list[j], list[i]];
-    }
-    return list;
-  }, []);
+  useEffect(() => () => wiretapAudio.dispose(), []);
 
-  // Shuffle deduction options whenever activeStage changes
   useEffect(() => {
-    if (activeStage.deduction?.optionsFa) {
-      setShuffledDeductionOptions(shuffleDeduction(activeStage.deduction.optionsFa));
-    }
-  }, [activeStage, shuffleDeduction]);
-
-  // Initialize frequency tuning at an organic, random distance
-  useEffect(() => {
-    const direction = Math.random() > 0.5 ? 1 : -1;
-    const offset = 3.0 + Math.random() * 2.5;
-    let initialOff = activeStage.targetFrequencyMHz + direction * offset;
-    if (initialOff < 88.0) initialOff = activeStage.targetFrequencyMHz + offset;
-    if (initialOff > 108.0) initialOff = activeStage.targetFrequencyMHz - offset;
-    const roundedOff = Number(Math.max(88.0, Math.min(108.0, initialOff)).toFixed(1));
-
-    setCurrentMHz(roundedOff);
-    wiretapAudio.startRadioStatic(activeStage.targetFrequencyMHz, roundedOff);
-
-    return () => {
-      wiretapAudio.dispose();
-      if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
-    };
-  }, [activeStage]);
-
-  // Countdown timer
-  useEffect(() => {
-    if (phase === "win" || phase === "lose") return;
-
-    const timer = setInterval(() => {
-      setTimeRemaining((prev) => {
-        if (prev <= 1) {
-          clearInterval(timer);
-          handleGameOver();
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-
-    return () => clearInterval(timer);
-  }, [phase]);
+    if (phase === 1 && !isDossierOpen) wiretapAudio.startRadioStatic(activeStage.targetFrequencyMHz, round.frequency);
+    return () => wiretapAudio.stopRadioStatic();
+  }, [activeStage, round, phase, isDossierOpen]);
 
   // Smooth Modern Audio Wave Canvas (Clean Indigo / Sky Blue on Light Background)
   useEffect(() => {
@@ -209,172 +110,86 @@ export function WiretapCipherArena({
     };
   }, [isPlayingTape, isSignalLocked]);
 
-  // Frequency tuning handler
-  const handleFrequencyChange = (newFreq: number) => {
-    const rounded = Number(newFreq.toFixed(1));
-    setCurrentMHz(rounded);
-    wiretapAudio.playDialTick();
-    wiretapAudio.updateTuningStatic(activeStage.targetFrequencyMHz, rounded);
-
-    const delta = Math.abs(rounded - activeStage.targetFrequencyMHz);
-    const locked = delta <= 0.35;
-    if (locked && !isSignalLocked) {
-      setIsSignalLocked(true);
-      wiretapAudio.stopRadioStatic();
-      soundSynth.playCorrect();
-      setTimeout(() => {
-        setPhase(2);
-        startTapePlayback();
-      }, 400);
-    } else if (!locked && isSignalLocked) {
-      setIsSignalLocked(false);
-    }
-  };
-
-  // Playback Handlers
-  const startTapePlayback = useCallback(() => {
-    setIsPlayingTape(true);
-    wiretapAudio.playStageAudio(
-      activeStage.audioUrl,
-      activeStage.audioScriptEn,
-      activeStage.speaker.accent,
-      speechRate,
-      undefined,
-      () => {
-        setIsPlayingTape(false);
-      }
-    );
-  }, [activeStage, speechRate]);
-
-  const stopTapePlayback = useCallback(() => {
+  const stopTapePlayback = () => {
     wiretapAudio.stopSpeaking();
     setIsPlayingTape(false);
-  }, []);
-
-  const handleReplay = () => {
-    stopTapePlayback();
-    setTimeout(() => {
-      startTapePlayback();
-    }, 200);
   };
 
-  // Signal Damage
-  const penalizeSignal = (amount: number) => {
-    wiretapAudio.playSignalLossWarning();
-    setSignalIntegrity((prev) => {
-      const next = Math.max(0, prev - amount);
-      if (next <= 0) {
-        handleGameOver();
-      }
-      return next;
-    });
-  };
+  const send = (action: WiretapAction) => {
+    const previous = gameRef.current;
+    const next = advanceWiretap(activeStage, previous, action);
+    if (next === previous) return;
+    gameRef.current = next;
+    setGame(next);
 
-  // Phase 2: Word Click
-  const handleWordInterceptClick = (wordObj: typeof activeStage.interceptWords[0]) => {
-    if (wordObj.isDistractor) {
-      setDecoyHitIds((prev) => [...prev, wordObj.id]);
-      penalizeSignal(15);
-      return;
-    }
-
-    if (interceptedWordIds.includes(wordObj.id)) return;
-
-    const newIntercepts = [...interceptedWordIds, wordObj.id];
-    setInterceptedWordIds(newIntercepts);
-    wiretapAudio.playWordInterceptHit();
-    setScore((prev) => prev + 150);
-
-    if (newIntercepts.length >= activeStage.requiredInterceptCount) {
-      soundSynth.playCorrect();
-      setTimeout(() => {
-        setPhase(3);
-      }, 600);
-    }
-  };
-
-  // Phase 3: Gap Fill
-  const handleGapSelect = (gapId: string, chosenWord: string, correctWord: string) => {
-    if (chosenWord === correctWord) {
-      soundSynth.playCorrect();
-      const updated = { ...filledGaps, [gapId]: chosenWord };
-      setFilledGaps(updated);
-      setScore((prev) => prev + 200);
-
-      if (Object.keys(updated).length >= activeStage.burntGaps.length) {
-        setTimeout(() => {
-          setPhase(4);
-        }, 700);
-      }
-    } else {
-      penalizeSignal(18);
-    }
-  };
-
-  // Phase 4: Deduction Quiz
-  const handleDeductionSelect = (optionIdx: number) => {
-    setSelectedDeductionIdx(optionIdx);
-    const selected = shuffledDeductionOptions[optionIdx];
-    const isCorrect = selected
-      ? selected.originalIndex === activeStage.deduction.correctOptionIndex
-      : optionIdx === activeStage.deduction.correctOptionIndex;
-
-    if (isCorrect) {
-      soundSynth.playCorrect();
-      soundSynth.playFanfare();
-      const finalScoreCalc = score + 400 + Math.round(signalIntegrity * 2.5);
-      setScore(finalScoreCalc);
-      setPhase("win");
-
-      const stars = signalIntegrity >= 70 ? 3 : signalIntegrity >= 40 ? 2 : 1;
-
-      recordWiretapCompletion(activeStage.cefr, activeStage.levelNumber, {
-        caseCode: activeStage.caseCode,
-        finalScore: finalScoreCalc,
-        accuracyPct: Math.round(signalIntegrity),
-        signalIntegrity,
-        stars,
-        passed: true,
-        baseXp: activeStage.xpReward,
+    if (next.phase === "win" || next.phase === "lose") stopTapePlayback();
+    if (next.phase === "win") {
+      const result = recordWiretapCompletion(activeStage.cefr, activeStage.levelNumber, {
+        caseCode: activeStage.caseCode, finalScore: next.score,
+        accuracyPct: next.signalIntegrity, signalIntegrity: next.signalIntegrity,
+        stars: wiretapStars(next.signalIntegrity), passed: true, baseXp: activeStage.xpReward,
       });
+      setEarnedXp(result.xpEarned);
+      soundSynth.playFanfare();
+    } else if (next.phase === "lose" || next.signalIntegrity < previous.signalIntegrity) {
+      wiretapAudio.playSignalLossWarning();
+    } else if (action.type === "word") {
+      wiretapAudio.playWordInterceptHit();
+    } else if (action.type === "gap" || action.type === "tune") {
+      soundSynth.playCorrect();
+    }
+  };
+
+  const startTapePlayback = (rate = speechRate) => {
+    setAudioFailed(false);
+    setIsPlayingTape(true);
+    wiretapAudio.playStageAudio(
+      activeStage.audioUrl, activeStage.audioScriptEn, activeStage.speaker.accent, rate,
+      undefined, () => setIsPlayingTape(false),
+      () => send({ type: "heard" }),
+      () => {
+        setIsPlayingTape(false);
+        setAudioFailed(true);
+      }
+    );
+  };
+
+  const handleFrequencyChange = (frequency: number) => {
+    if (gameRef.current.phase !== 1 || isDossierOpen) return;
+    const rounded = Number(frequency.toFixed(1));
+    send({ type: "tune", frequency: rounded });
+    if (gameRef.current.phase !== 1) {
+      setCurrentMHz(activeStage.targetFrequencyMHz);
+      wiretapAudio.stopRadioStatic();
+      startTapePlayback();
     } else {
-      penalizeSignal(25);
+      setCurrentMHz(rounded);
+      wiretapAudio.playDialTick();
+      wiretapAudio.updateTuningStatic(activeStage.targetFrequencyMHz, rounded);
     }
   };
 
-  // Game Over
-  const handleGameOver = () => {
-    stopTapePlayback();
-    wiretapAudio.playSignalLossWarning();
-    setPhase("lose");
-  };
+  // Keep the clock running across phase changes. Reading the briefing or
+  // waiting for the first audible playback never consumes the player's time.
+  const paused = isDossierOpen || audioFailed || phase === "win" || phase === "lose" || (phase === 2 && !game.heard);
+  const onCountdownTick = useEffectEvent(() => {
+    if (!paused) send({ type: "tick" });
+  });
+  useEffect(() => {
+    if (paused) return;
+    const timer = setInterval(onCountdownTick, 1000);
+    return () => clearInterval(timer);
+  }, [paused]);
 
-  // Retry
   const handleRetry = () => {
-    setPhase(1);
-    setSignalIntegrity(100);
-    setScore(0);
-    setTimeRemaining(activeStage.timeLimitSeconds);
-    setInterceptedWordIds([]);
-    setDecoyHitIds([]);
-    setFilledGaps({});
-    setSelectedDeductionIdx(null);
-    setIsSignalLocked(false);
-
-    // Reshuffle options on retry
-    if (activeStage.deduction?.optionsFa) {
-      setShuffledDeductionOptions(shuffleDeduction(activeStage.deduction.optionsFa));
-    }
-
-    const direction = Math.random() > 0.5 ? 1 : -1;
-    const offset = 3.0 + Math.random() * 2.5;
-    let initialOff = activeStage.targetFrequencyMHz + direction * offset;
-    if (initialOff < 88.0) initialOff = activeStage.targetFrequencyMHz + offset;
-    if (initialOff > 108.0) initialOff = activeStage.targetFrequencyMHz - offset;
-    const roundedOff = Number(Math.max(88.0, Math.min(108.0, initialOff)).toFixed(1));
-
-    setCurrentMHz(roundedOff);
-    wiretapAudio.startRadioStatic(activeStage.targetFrequencyMHz, roundedOff);
+    stopTapePlayback();
+    const fresh = prepareWiretap(activeStage);
+    gameRef.current = initialWiretap(activeStage);
+    setGame(gameRef.current);
+    setRound(fresh);
+    setCurrentMHz(fresh.frequency);
+    setAudioFailed(false);
+    setEarnedXp(0);
   };
 
   const getSignalColor = () => {
@@ -385,7 +200,7 @@ export function WiretapCipherArena({
 
   return (
     <div className={styles.overlay}>
-      <div className={styles.consoleContainer}>
+      <div className={styles.consoleContainer} inert={isDossierOpen}>
         {/* Top Clean Header Panel */}
         <div className={styles.headerPanel}>
           <div className={styles.tapeInfo}>
@@ -397,7 +212,7 @@ export function WiretapCipherArena({
           <div style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}>
             <button
               className={styles.dossierBtn}
-              onClick={() => setIsDossierOpen(true)}
+              onClick={() => { stopTapePlayback(); setIsDossierOpen(true); }}
               title="مشاهده راهنمای مرحله"
             >
               💡 راهنمای تمرین
@@ -411,7 +226,7 @@ export function WiretapCipherArena({
         {/* Telemetry Row */}
         <div className={styles.telemetryRow}>
           <div className={styles.signalBlock}>
-            <span className={styles.signalLabel}>دقت و سلامت سیگنال:</span>
+            <span className={styles.signalLabel}>سلامت سیگنال:</span>
             <div className={styles.signalBarTrack}>
               <div
                 className={styles.signalBarFill}
@@ -539,29 +354,31 @@ export function WiretapCipherArena({
           </div>
 
           {/* Audio Controls Bar */}
-          {isSignalLocked && phase !== "win" && phase !== "lose" && (
+          {isSignalLocked && phase !== "win" && (
             <div className={styles.tapeControlsBar}>
               <button
                 className={`${styles.controlBtn} ${styles.controlBtnPlay}`}
-                onClick={isPlayingTape ? stopTapePlayback : startTapePlayback}
+                onClick={isPlayingTape ? stopTapePlayback : () => startTapePlayback()}
               >
-                {isPlayingTape ? "⏸️ توقف پخش" : "▶️ پخش مجدد صدا"}
+                {isPlayingTape ? "⏹ توقف پخش" : "▶️ پخش مجدد صدا"}
               </button>
-              <button className={styles.controlBtn} onClick={handleReplay}>
-                🔄 بازگشت به اول
-              </button>
+              {audioFailed && <span role="alert">صدا پخش نشد. زمان متوقف است. دوباره پخش را بزنید.</span>}
+              {isPlayingTape && <button className={styles.controlBtn} onClick={() => startTapePlayback()}>🔄 پخش از اول</button>}
 
               <div className={styles.speedSelector}>
                 <span style={{ fontSize: "0.82rem", color: "#64748b", marginInline: "0.3rem" }}>
                   سرعت:
                 </span>
-                {[0.8, 1.0, 1.25].map((s) => (
+                {[0.8, 0.9, 1, 1.15].map((s) => (
                   <button
                     key={s}
+                    aria-pressed={speechRate === s}
                     className={`${styles.speedBtn} ${speechRate === s ? styles.speedBtnActive : ""}`}
                     onClick={() => {
+                      if (s === speechRate) return;
                       setSpeechRate(s);
-                      wiretapAudio.setPlaybackRate(s);
+                      if (wiretapAudio.usingSpeechFallback) startTapePlayback(s);
+                      else wiretapAudio.setPlaybackRate(s);
                     }}
                   >
                     {s}x
@@ -596,6 +413,7 @@ export function WiretapCipherArena({
                     - ۰.۲
                   </button>
                   <input
+                    aria-label="تنظیم فرکانس رادیو"
                     type="range"
                     min="88.0"
                     max="108.0"
@@ -627,35 +445,18 @@ export function WiretapCipherArena({
                 </span>
               </div>
               <p className={styles.phaseHelp}>
-                به مکالمه با دقت گوش کنید. هر کلمه‌ای را که در صوت می‌شنوید لمس کنید. مراقب
-                گزینه‌های گمراه‌کننده باشید!
+                به پیام گوش کنید و {activeStage.requiredInterceptCount} واژه یا عبارت را که شنیدید انتخاب کنید. هر انتخاب اشتباه ۱۵ واحد از سیگنال کم می‌کند.
               </p>
 
-              <div style={{ display: "flex", gap: "0.6rem", alignItems: "center", flexWrap: "wrap", marginBlock: "0.25rem" }}>
-                <button
-                  className={`${styles.controlBtn} ${isPlayingTape ? styles.controlBtnPlaying : styles.controlBtnPlay}`}
-                  onClick={isPlayingTape ? stopTapePlayback : startTapePlayback}
-                  style={{ padding: "0.6rem 1.25rem", fontSize: "0.95rem" }}
-                >
-                  {isPlayingTape ? "⏸️ توقف پخش صوت" : "▶️ پخش صدای مکالمه 🎧"}
-                </button>
-                <button
-                  className={styles.controlBtn}
-                  onClick={handleReplay}
-                  style={{ padding: "0.6rem 1rem", fontSize: "0.9rem" }}
-                >
-                  🔄 پخش از اول
-                </button>
-              </div>
-
               <div className={styles.wordPoolGrid}>
-                {activeStage.interceptWords.map((wordObj) => {
+                {round.words.map((wordObj) => {
                   const isCaught = interceptedWordIds.includes(wordObj.id);
                   const isDecoy = decoyHitIds.includes(wordObj.id);
                   return (
                     <button
                       key={wordObj.id}
-                      onClick={() => handleWordInterceptClick(wordObj)}
+                      disabled={!game.heard || isCaught || isDecoy}
+                      onClick={() => send({ type: "word", id: wordObj.id })}
                       className={`${styles.wordChip} ${
                         isCaught
                           ? styles.wordChipIntercepted
@@ -663,9 +464,9 @@ export function WiretapCipherArena({
                           ? styles.wordChipDecoyHit
                           : ""
                       }`}
-                      title={wordObj.explanationFa}
+                      title={isCaught || isDecoy ? wordObj.explanationFa : undefined}
                     >
-                      <span>{isCaught ? "✓ " : ""}{wordObj.word}</span>
+                      <span>{isCaught ? "✓ " : isDecoy ? "✗ " : ""}{wordObj.word}</span>
                     </button>
                   );
                 })}
@@ -685,11 +486,11 @@ export function WiretapCipherArena({
                 </span>
               </div>
               <p className={styles.phaseHelp}>
-                با توجه به صدایی که شنیدید، کلمه درست را برای جای خالی انتخاب کنید.
+                جاهای خالی را با توجه به پیام پر کنید. هر پاسخ اشتباه ۱۸ واحد از سیگنال کم می‌کند.
               </p>
 
               <div className={styles.memoBoard}>
-                {activeStage.burntGaps.map((gap) => {
+                {round.gaps.map((gap) => {
                   const isFilled = filledGaps[gap.id] === gap.correctWord;
                   return (
                     <div key={gap.id} className={styles.gapSentenceCard}>
@@ -701,8 +502,8 @@ export function WiretapCipherArena({
                           }`}
                         >
                           {isFilled ? gap.correctWord : "[ ... ]"}
-                        </span>{" "}
-                        {gap.afterText}
+                        </span>
+                        {/^[.,!?]/.test(gap.afterText) ? "" : " "}{gap.afterText}
                       </div>
 
                       {!isFilled && (
@@ -711,7 +512,8 @@ export function WiretapCipherArena({
                             <button
                               key={opt}
                               className={styles.gapOptionBtn}
-                              onClick={() => handleGapSelect(gap.id, opt, gap.correctWord)}
+                              disabled={game.rejected.includes(gap.id + ":" + opt)}
+                              onClick={() => send({ type: "gap", id: gap.id, word: opt })}
                             >
                               {opt}
                             </button>
@@ -735,21 +537,19 @@ export function WiretapCipherArena({
               </div>
               <div className={styles.deductionQuestion}>{activeStage.deduction.questionFa}</div>
 
+              <p className={styles.phaseHelp}>هر پاسخ اشتباه ۲۵ واحد از سیگنال کم می‌کند.</p>
               <div className={styles.deductionOptionsList}>
-                {(shuffledDeductionOptions.length > 0
-                  ? shuffledDeductionOptions
-                  : activeStage.deduction.optionsFa.map((text, originalIndex) => ({ text, originalIndex }))
-                ).map((optObj, idx) => (
-                  <div
-                    key={idx}
-                    className={`${styles.deductionOptionItem} ${
-                      selectedDeductionIdx === idx ? styles.deductionOptionItemSelected : ""
-                    }`}
-                    onClick={() => handleDeductionSelect(idx)}
+                {round.answers.map(({ text, originalIndex }, idx) => (
+                  <button
+                    type="button"
+                    key={originalIndex}
+                    className={styles.deductionOptionItem}
+                    disabled={game.rejected.includes("answer:" + originalIndex)}
+                    onClick={() => send({ type: "deduce", index: originalIndex })}
                   >
                     <span>{idx + 1}.</span>
-                    <span>{optObj.text}</span>
-                  </div>
+                    <span>{text}</span>
+                  </button>
                 ))}
               </div>
             </div>
@@ -764,7 +564,7 @@ export function WiretapCipherArena({
                     key={i}
                     style={{
                       color:
-                        i < (signalIntegrity >= 70 ? 3 : signalIntegrity >= 40 ? 2 : 1)
+                        i < wiretapStars(signalIntegrity)
                           ? "#f59e0b"
                           : "#cbd5e1",
                     }}
@@ -777,7 +577,7 @@ export function WiretapCipherArena({
                 آفرین! تمرین رو عالی انجام دادی 🎉
               </h2>
               <p className={styles.outcomeDesc}>
-                به تمام بخش‌های مکالمه به خوبی گوش دادی و کلمات و مفهوم درس را کامل متوجه شدی.
+                {activeStage.deduction.explanationFa}
               </p>
 
               <div className={styles.statsGrid}>
@@ -786,7 +586,7 @@ export function WiretapCipherArena({
                   <span className={styles.statVal}>{score.toLocaleString("fa-IR")}</span>
                 </div>
                 <div className={styles.statBox}>
-                  <span className={styles.statLabel}>دقت شنیداری</span>
+                  <span className={styles.statLabel}>سلامت سیگنال</span>
                   <span className={styles.statVal} style={{ color: "#16a34a" }}>
                     {signalIntegrity}٪
                   </span>
@@ -794,10 +594,16 @@ export function WiretapCipherArena({
                 <div className={styles.statBox}>
                   <span className={styles.statLabel}>پاداش XP</span>
                   <span className={styles.statVal} style={{ color: "#2563eb" }}>
-                    +{activeStage.xpReward}
+                    +{earnedXp}
                   </span>
                 </div>
               </div>
+
+              <details className={styles.aftermathCard}>
+                <summary>مرور متن و ترجمهٔ پیام</summary>
+                <p dir="ltr" lang="en">{activeStage.audioScriptEn}</p>
+                <p>{activeStage.audioScriptFa}</p>
+              </details>
 
               {activeStage.aftermathReportFa && (
                 <div className={styles.aftermathCard}>
@@ -839,7 +645,7 @@ export function WiretapCipherArena({
                 اشکالی نداره دوست من! دوباره امتحان کنیم؟
               </h2>
               <p className={styles.outcomeDesc}>
-                تمرین شنیداری نیاز به تکرار دارد. یک بار دیگر با آرامش گوش بده تا کلمات را دقیق‌تر متوجه شوی.
+                {timeRemaining === 0 ? "وقت تمام شد." : "سلامت سیگنال به صفر رسید."} دوباره به پیام گوش بده.
               </p>
 
               <div className={styles.actionBtnRow}>

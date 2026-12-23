@@ -205,8 +205,8 @@ export default function SixSkillQuiz({
             type="button"
             className={styles.timestampReplayBtn}
             onClick={() => {
-              const q = questions[activeSkill] as any;
-              if (q.timestampSeconds !== undefined) {
+              const q = questions[activeSkill];
+              if ("timestampSeconds" in q && q.timestampSeconds !== undefined) {
                 onReplayTimestamp(q.timestampSeconds);
               }
             }}
@@ -214,7 +214,7 @@ export default function SixSkillQuiz({
             <span>▶</span>
             <span>
               پخش بخش مربوطه (
-              {(questions[activeSkill] as any).timestampDisplay || "00:00"})
+              {"timestampDisplay" in questions[activeSkill] ? questions[activeSkill].timestampDisplay : "00:00"})
             </span>
           </button>
         )}

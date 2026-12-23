@@ -1,162 +1,126 @@
 import { NextRequest, NextResponse } from "next/server";
-import { verifyAdminSession } from "@/lib/admin-auth";
+import { proxyAdminRequestToDjango } from "@/lib/admin-proxy";
 
-import {
-  getTeacherApplications,
-  getVerificationStats,
-  applyReviewDecision,
-  saveApplicationsToDisk,
-  INITIAL_TEACHER_APPLICATIONS,
-  OFFICIAL_BADGE_CATALOG,
-  type ReviewDecisionPayload,
-  type TeacherVerificationStatus,
-} from "@/lib/teacher-verifications-store";
-import { recordAuditLog } from "@/lib/admin-ops";
+const ACTION_PATHS: Record<string, (id: string) => string> = {
+  review_stage_1: (id) => `/api/marketplace/admin/teachers/${id}/review-stage-1/`,
+  review_stage_2: (id) => `/api/marketplace/admin/teachers/${id}/review-stage-2/`,
+  schedule_interview: (id) => `/api/marketplace/admin/teachers/${id}/schedule-interview/`,
+  review_stage_3: (id) => `/api/marketplace/admin/teachers/${id}/review-stage-3/`,
+  update_privileges: (id) => `/api/marketplace/admin/teachers/${id}/privileges/`,
+  review_upgrade: (id) => `/api/marketplace/admin/teacher-upgrades/${id}/review/`,
+};
+
+async function parseJsonSafe(res: Response): Promise<Record<string, unknown>> {
+  const text = await res.text();
+  if (!text) return {};
+  try {
+    return JSON.parse(text) as Record<string, unknown>;
+  } catch {
+    return { detail: text };
+  }
+}
+
+function extractDjangoError(data: Record<string, unknown>, fallback: string): string {
+  if (typeof data.error === "string") return data.error;
+  if (typeof data.detail === "string") return data.detail;
+  for (const val of Object.values(data)) {
+    if (typeof val === "string") return val;
+    if (Array.isArray(val) && typeof val[0] === "string") return val[0];
+  }
+  return fallback;
+}
 
 export async function GET(req: NextRequest) {
-  if (process.env.NODE_ENV === "production") return new Response(null, { status: 404 });
   try {
-  const auth = await verifyAdminSession(req);
-  if (!auth.authorized) {
-    return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
-  }
-
     const { searchParams } = new URL(req.url);
-    const statusFilter = searchParams.get("status");
-    const searchQuery = searchParams.get("q") || searchParams.get("search");
-    const badgeFilter = searchParams.get("badge");
+    const params = new URLSearchParams();
+    const queue = searchParams.get("queue") || searchParams.get("status");
+    const q = searchParams.get("q") || searchParams.get("search");
+    if (queue && queue !== "all") params.set("queue", queue);
+    if (q && q.trim()) params.set("q", q.trim());
 
-    let applications = getTeacherApplications();
+    const qs = params.toString();
+    const djangoPath = `/api/marketplace/admin/teachers/${qs ? `?${qs}` : ""}`;
 
-    if (statusFilter && statusFilter !== "all") {
-      applications = applications.filter((app) => app.status === (statusFilter as TeacherVerificationStatus));
-    }
-
-    if (badgeFilter && badgeFilter !== "all") {
-      applications = applications.filter(
-        (app) => app.assignedBadges.includes(badgeFilter) || app.customBadges.includes(badgeFilter)
+    const { authError, response } = await proxyAdminRequestToDjango(req, djangoPath, {
+      method: "GET",
+    });
+    if (authError) return authError;
+    if (!response) {
+      return NextResponse.json(
+        { success: false, error: "عدم دریافت پاسخ از سرویس بک‌اند." },
+        { status: 502 },
       );
     }
 
-    if (searchQuery) {
-      const q = searchQuery.trim().toLowerCase();
-      applications = applications.filter(
-        (app) =>
-          app.fullName.toLowerCase().includes(q) ||
-          app.email.toLowerCase().includes(q) ||
-          app.phone.includes(q) ||
-          app.nationalId.includes(q) ||
-          app.city.toLowerCase().includes(q) ||
-          app.degree.toLowerCase().includes(q) ||
-          app.specialties.some((s) => s.toLowerCase().includes(q))
+    const data = await parseJsonSafe(response);
+    if (!response.ok) {
+      return NextResponse.json(
+        { success: false, error: extractDjangoError(data, "خطا در دریافت صف تأیید معلم‌ها.") },
+        { status: response.status },
       );
     }
-
-    const stats = getVerificationStats();
 
     return NextResponse.json({
       success: true,
-      applications,
-      stats,
-      badgesCatalog: OFFICIAL_BADGE_CATALOG,
+      applications: data.applications ?? [],
+      count: data.count ?? 0,
+      stats: data.stats ?? null,
+      upgrade_requests: data.upgrade_requests ?? [],
     });
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : "خطا در دریافت فهرست متقاضیان تدریس";
+    const message = error instanceof Error ? error.message : "خطا در ارتباط با سرور.";
     return NextResponse.json({ success: false, error: message }, { status: 500 });
   }
 }
 
 export async function POST(req: NextRequest) {
-  if (process.env.NODE_ENV === "production") return new Response(null, { status: 404 });
   try {
-  const auth = await verifyAdminSession(req);
-  if (!auth.authorized) {
-    return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
-  }
+    const body = (await req.json()) as {
+      action?: string;
+      applicationId?: string;
+      upgradeId?: string;
+      payload?: Record<string, unknown>;
+    };
 
-    const body = await req.json();
-    const action = body.action as string;
+    const action = body.action || "";
+    const pathBuilder = ACTION_PATHS[action];
+    const targetId = action === "review_upgrade" ? body.upgradeId : body.applicationId;
 
-    if (action === "reset_seed") {
-      if ((process.env.NODE_ENV as string) === "production") {
-        return NextResponse.json({ success: false, error: "عملیات بازنشانی داده‌های کارخانه در محیط عملیاتی غیرمجاز است." }, { status: 403 });
-      }
-
-      saveApplicationsToDisk([...INITIAL_TEACHER_APPLICATIONS]);
-      const stats = getVerificationStats();
-      return NextResponse.json({
-        success: true,
-        message: "فهرست متقاضیان با موفقیت به مقادیر اولیه کارخانه بازنشانی شد.",
-        applications: INITIAL_TEACHER_APPLICATIONS,
-        stats,
-      });
+    if (!pathBuilder || !targetId) {
+      return NextResponse.json(
+        { success: false, error: "عملیات یا شناسه پرونده نامعتبر است." },
+        { status: 400 },
+      );
     }
 
-    if (action === "review_decision") {
-      const appId = body.applicationId as string;
-      const payload = body.payload as ReviewDecisionPayload;
-
-      if (!appId || !payload || !payload.decision) {
-        return NextResponse.json(
-          { success: false, error: "شناسه درخواست یا اطلاعات تصمیم ارزیابی نامعتبر است." },
-          { status: 400 }
-        );
-      }
-
-      const res = applyReviewDecision(appId, payload);
-      if (!res.success) {
-        return NextResponse.json({ success: false, error: res.error }, { status: 404 });
-      }
-
-      const stats = getVerificationStats();
-
-      let successMessage = "تصمیم ارزیابی با موفقیت ثبت گردید.";
-      if (payload.decision === "approve") {
-        successMessage = `صلاحیت ${res.application?.fullName} با موفقیت تایید و نشان‌های مربوطه اعطا شد.`;
-      } else if (payload.decision === "request_revision") {
-        successMessage = `درخواست اصلاح مدارک برای ${res.application?.fullName} ارسال شد.`;
-      } else if (payload.decision === "reject") {
-        successMessage = `درخواست متقاضی با موفقیت رد و در سوابق ممیزی بایگانی شد.`;
-      } else if (payload.decision === "suspend") {
-        successMessage = `فعالیت ${res.application?.fullName} به صورت موقت به حالت تعلیق درآمد.`;
-      }
-
-      // Record in Admin Audit Log
-      try {
-        recordAuditLog({
-          actor_id: auth.user?.id || "admin",
-          actor_email: auth.user?.email || "admin@endoora.ir",
-          actor_role: auth.user?.role || "administrator",
-          action: "update",
-          target_app: "teachers",
-          target_model: "TeacherVerification",
-          target_pk: res.application?.id || appId,
-          before_summary: { status: "previous_evaluation" },
-          after_summary: {
-            status: res.application?.status,
-            commissionRate: res.application?.commissionRatePercent,
-            badges: res.application?.assignedBadges,
-          },
-          reason: `${successMessage} | کارمزد: ${res.application?.commissionRatePercent}٪`,
-          request_method: "POST",
-          request_path: "/api/admin/teachers/verifications",
-          environment: "production",
-        });
-      } catch (logErr) {
-        console.warn("Failed to record audit log for teacher verification:", logErr);
-      }
-
-      return NextResponse.json({
-        success: true,
-        message: successMessage,
-        application: res.application,
-        stats,
-      });
+    const { authError, response } = await proxyAdminRequestToDjango(req, pathBuilder(targetId), {
+      method: "POST",
+      contentType: "application/json",
+      body: JSON.stringify(body.payload ?? {}),
+    });
+    if (authError) return authError;
+    if (!response) {
+      return NextResponse.json(
+        { success: false, error: "عدم دریافت پاسخ از سرویس بک‌اند." },
+        { status: 502 },
+      );
     }
 
-    return NextResponse.json({ success: false, error: "عملیات ارسالی ناشناخته است." }, { status: 400 });
+    const data = await parseJsonSafe(response);
+    if (!response.ok) {
+      return NextResponse.json(
+        { success: false, error: extractDjangoError(data, "خطا در ثبت تصمیم مدیر.") },
+        { status: response.status },
+      );
+    }
+
+    return NextResponse.json({
+      success: true,
+      ...data,
+    });
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : "خطا در پردازش درخواست ارزیابی استاد";
+    const message = error instanceof Error ? error.message : "خطا در ارتباط با سرور.";
     return NextResponse.json({ success: false, error: message }, { status: 500 });
   }
 }

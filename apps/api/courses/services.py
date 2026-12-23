@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from typing import Any
 from django.db import transaction
+from django.db.models import Count, FilteredRelation, Q
 from django.shortcuts import get_object_or_404
 from rest_framework.exceptions import PermissionDenied, ValidationError
 from django.http import Http404
@@ -347,24 +348,34 @@ Mastering high-frequency nature words and noun-verb derivations for national exa
 
     @staticmethod
     def recalculate_progress(enrollment: LearnerCourseEnrollment) -> None:
-        total = Lesson.objects.filter(module__course_id=enrollment.course_id).count()
-        done = LearnerLessonProgress.objects.filter(
-            learner_id=enrollment.learner_id, lesson__module__course_id=enrollment.course_id, is_completed=True,
-        ).count()
+        # The filtered join and learner/lesson unique key preserve one row per lesson.
+        counts = Lesson.objects.filter(module__course_id=enrollment.course_id).annotate(
+            completed=FilteredRelation(
+                "learner_completions",
+                condition=Q(learner_completions__learner_id=enrollment.learner_id,
+                            learner_completions__is_completed=True),
+            )
+        ).aggregate(total=Count("pk"), done=Count("completed__pk"))
+        total, done = counts["total"], counts["done"]
         finished = total > 0 and done == total
         percent = round(done * 100 / total) if total else 0
-        enrollment.progress_percent = 100 if finished else min(99, percent)
+        percent = 100 if finished else min(99, percent)
+        if enrollment.progress_percent == percent and bool(enrollment.completed_at) == finished:
+            return
+        enrollment.progress_percent = percent
         enrollment.completed_at = (enrollment.completed_at or timezone.now()) if finished else None
         enrollment.save(update_fields=["progress_percent", "completed_at"])
 
     @staticmethod
     @transaction.atomic
     def complete_lesson(course_slug: str, lesson_id: str, answers: list[int], user: Any) -> dict[str, Any]:
-        from gamification.models import XPCategory, XPTransaction
+        from gamification.models import XPCategory
         from gamification.services import GamificationService
 
         lesson = get_object_or_404(
-            Lesson.objects.select_related("module__course"), pk=lesson_id,
+            Lesson.objects.select_related("module__course").only(
+                "id", "title_en", "is_free_preview", "quiz_data", "module__course__is_premium",
+            ), pk=lesson_id,
             module__course__slug=course_slug, module__course__status=ContentStatus.PUBLISHED,
         )
         course = lesson.module.course
@@ -388,9 +399,13 @@ Mastering high-frequency nature words and noun-verb derivations for national exa
         enrollment, _ = LearnerCourseEnrollment.objects.select_for_update().get_or_create(
             learner=user, course=course,
         )
-        progress, _ = LearnerLessonProgress.objects.get_or_create(learner=user, lesson=lesson)
-        first = not progress.is_completed
-        if first or (score is not None and (progress.quiz_score is None or score > progress.quiz_score)):
+        progress, created = LearnerLessonProgress.objects.get_or_create(
+            learner=user, lesson=lesson,
+            defaults={"is_completed": True, "quiz_score": score, "completed_at": timezone.now()},
+        )
+        first = created or not progress.is_completed
+        improved = score is not None and (progress.quiz_score is None or score > progress.quiz_score)
+        if not created and (first or improved):
             progress.is_completed = True
             progress.quiz_score = score
             progress.completed_at = timezone.now()
@@ -399,9 +414,9 @@ Mastering high-frequency nature words and noun-verb derivations for national exa
         CourseService.recalculate_progress(enrollment)
 
         event = f"lesson_completed_{lesson.id}_{user.id}"
-        award = first and not XPTransaction.objects.filter(source_event=event).exists()
-        if award:
-            GamificationService.award_xp(
+        award = False
+        if first:
+            _, award = GamificationService.award_xp_once(
                 learner=user, category=XPCategory.MISSION, amount=25,
                 source_event=event,
                 reason=f"Completed lesson: {lesson.title_en}"[:120],

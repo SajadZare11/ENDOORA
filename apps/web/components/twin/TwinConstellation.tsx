@@ -23,7 +23,7 @@ export default function TwinConstellation({
   isFa: boolean;
 }) {
   const [activeLevel, setActiveLevel] = useState<string>("ALL");
-  const [activeDomain, setActiveDomain] = useState<string>("ALL");
+  const [activeDomain] = useState<string>("ALL");
   const [selectedSkillId, setSelectedSkillId] = useState<number>(20); // Default: b1-01 Second Conditional
   const [searchQuery, setSearchQuery] = useState("");
 

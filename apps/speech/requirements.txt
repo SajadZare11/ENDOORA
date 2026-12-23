@@ -1,0 +1,13 @@
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+python-multipart>=0.0.12
+faster-whisper>=1.1.0
+kokoro-onnx>=0.4.0
+onnxruntime>=1.19.0
+phonemizer>=3.3.0
+espeakng-loader>=0.2.4
+soundfile>=0.12.1
+av>=13.0.0
+lameenc>=1.7.0
+numpy>=1.26.0
+scipy>=1.13.0

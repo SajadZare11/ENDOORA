@@ -36,12 +36,22 @@ def require_learner(request) -> Response | None:
             status=status.HTTP_401_UNAUTHORIZED,
         )
 
-    if getattr(user, "role", None) != "learner":
+    from marketplace.verification import can_access_learning
+    if not can_access_learning(user):
+        is_unverified_teacher = getattr(user, "role", None) == "teacher"
         return Response(
             {
                 "code": "learner_role_required",
-                "message_fa": "این بخش فقط برای حساب زبان‌آموز است.",
-                "message_en": "This area is available only to learner accounts.",
+                "message_fa": (
+                    "دسترسی معلم‌ها به بخش «یادگیری» فقط پس از دریافت تأیید ۳ مرحله‌ای باز می‌شود."
+                    if is_unverified_teacher
+                    else "این بخش فقط برای زبان‌آموزان و معلم‌های تأییدشده ۳ مرحله‌ای است."
+                ),
+                "message_en": (
+                    "Teachers unlock the Learning area after completing 3-stage verification."
+                    if is_unverified_teacher
+                    else "This area is available only to learners and 3-stage verified teachers."
+                ),
             },
             status=status.HTTP_403_FORBIDDEN,
         )

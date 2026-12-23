@@ -12,7 +12,7 @@ import LearnerTwinPreview from "@/components/placement/LearnerTwinPreview";
 import MultiSkillRadar from "@/components/placement/MultiSkillRadar";
 import styles from "../placement.module.css";
 
-type Locale = "fa" | "en";
+
 
 interface SectionSummary {
   section: string;

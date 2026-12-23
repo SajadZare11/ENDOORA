@@ -12,6 +12,15 @@ import {
   type DayOfWeek,
 } from "../../lib/classroom-schedule";
 import { updateTeacherClass } from "../../lib/teacher-classes";
+import {
+  endBigBlueButtonRoom,
+  fetchBigBlueButtonRecordings,
+  fetchClassroomProvidersStatus,
+  joinBigBlueButtonRoom,
+  type BigBlueButtonRecordingItem,
+  type ClassroomProviderType,
+} from "../../lib/bbb-classroom";
+import { EndooraApiError } from "../../lib/endoora-api";
 
 export interface AdobeConnectLauncherModalProps {
   isOpen: boolean;
@@ -21,17 +30,35 @@ export interface AdobeConnectLauncherModalProps {
   scheduleDays?: string[];
   scheduleTimeStart?: string;
   scheduleTimeEnd?: string;
+  classroomProvider?: ClassroomProviderType;
+  bbbRecordEnabled?: boolean;
   meetingUrl?: string;
   adobeConnectUrl?: string;
   adobeConnectAppUrl?: string;
   isTeacher?: boolean;
   locale?: "fa" | "en";
   onMeetingUrlUpdated?: (newUrl: string) => void;
+  onProviderUpdated?: (provider: ClassroomProviderType, recordEnabled: boolean) => void;
 }
 
-export function AdobeConnectLauncherModal(props: AdobeConnectLauncherModalProps) {
-  return props.isOpen ? <OpenLauncher key={JSON.stringify([props.classId, props.meetingUrl])} {...props} /> : null;
+export type ClassroomLauncherModalProps = AdobeConnectLauncherModalProps;
+
+export function ClassroomLauncherModal(props: AdobeConnectLauncherModalProps) {
+  return props.isOpen ? (
+    <OpenLauncher
+      key={JSON.stringify([
+        props.classId,
+        props.meetingUrl,
+        props.classroomProvider ?? "livekit",
+        props.bbbRecordEnabled ?? true,
+      ])}
+      {...props}
+    />
+  ) : null;
 }
+
+// Backward-compatible export name for existing imports across the app.
+export const AdobeConnectLauncherModal = ClassroomLauncherModal;
 
 function OpenLauncher({
   isOpen,
@@ -41,18 +68,33 @@ function OpenLauncher({
   scheduleDays = ["شنبه", "دوشنبه"],
   scheduleTimeStart = "18:00",
   scheduleTimeEnd = "19:30",
+  classroomProvider = "livekit",
+  bbbRecordEnabled = true,
   meetingUrl,
   adobeConnectUrl,
   adobeConnectAppUrl,
   isTeacher = false,
   locale = "fa",
   onMeetingUrlUpdated,
+  onProviderUpdated,
 }: AdobeConnectLauncherModalProps) {
   const isFa = locale === "fa";
 
+  const [selectedProvider, setSelectedProvider] = useState<ClassroomProviderType>(classroomProvider);
+  const [recordEnabled, setRecordEnabled] = useState<boolean>(bbbRecordEnabled);
+  const [savingProvider, setSavingProvider] = useState(false);
+
+  const [bbbConfigured, setBbbConfigured] = useState<boolean | null>(null);
+  const [joiningBbb, setJoiningBbb] = useState(false);
+  const [endingBbb, setEndingBbb] = useState(false);
+  const [recordings, setRecordings] = useState<BigBlueButtonRecordingItem[]>([]);
+  const [loadingRecordings, setLoadingRecordings] = useState(true);
+
   const [currentMeetingUrl, setCurrentMeetingUrl] = useState<string>(meetingUrl || "");
   const [urlInputValue, setUrlInputValue] = useState<string>(
-    meetingUrl && !meetingUrl.includes("live.endoora.com") && !meetingUrl.startsWith("/classroom/") ? meetingUrl : ""
+    meetingUrl && !meetingUrl.includes("live.endoora.com") && !meetingUrl.startsWith("/classroom/")
+      ? meetingUrl
+      : ""
   );
   const [isEditingUrl, setIsEditingUrl] = useState(false);
   const [savingUrl, setSavingUrl] = useState(false);
@@ -79,6 +121,36 @@ function OpenLauncher({
     return () => clearInterval(interval);
   }, []);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    let active = true;
+    void fetchClassroomProvidersStatus()
+      .then((res) => {
+        if (active) setBbbConfigured(res.bbb_configured);
+      })
+      .catch(() => {
+        if (active) setBbbConfigured(null);
+      });
+
+    void fetchBigBlueButtonRecordings(classId)
+      .then((res) => {
+        if (active) {
+          setRecordings(res.recordings || []);
+          if (typeof res.configured === "boolean") setBbbConfigured(res.configured);
+        }
+      })
+      .catch(() => {
+        if (active) setRecordings([]);
+      })
+      .finally(() => {
+        if (active) setLoadingRecordings(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [classId, isOpen]);
+
   // Handle ESC key to close
   useEffect(() => {
     if (!isOpen) return;
@@ -103,6 +175,34 @@ function OpenLauncher({
 
   const canLaunch = accessStatus.canEnter || teacherPreviewActive;
 
+  const handleSaveProvider = async (nextProvider: ClassroomProviderType, nextRecord: boolean) => {
+    setSelectedProvider(nextProvider);
+    setRecordEnabled(nextRecord);
+    if (!isTeacher) return;
+    try {
+      setSavingProvider(true);
+      await updateTeacherClass(classId, {
+        classroom_provider: nextProvider,
+        bbb_record_enabled: nextRecord,
+      });
+      onProviderUpdated?.(nextProvider, nextRecord);
+      setSaveFeedback({
+        type: "success",
+        message: isFa
+          ? `بستر پیش‌فرض کلاس روی ${nextProvider === "bigbluebutton" ? "BigBlueButton اختصاصی" : "استودیوی داخلی LiveKit"} ذخیره شد.`
+          : `Default classroom provider updated to ${nextProvider === "bigbluebutton" ? "BigBlueButton" : "LiveKit Studio"}.`,
+      });
+      setTimeout(() => setSaveFeedback(null), 4000);
+    } catch {
+      setSaveFeedback({
+        type: "error",
+        message: isFa ? "ذخیره تنظیم بستر کلاس انجام نشد." : "Failed to save classroom provider setting.",
+      });
+    } finally {
+      setSavingProvider(false);
+    }
+  };
+
   const handleSaveMeetingUrl = async () => {
     let clean = urlInputValue.trim();
     if (!clean) return;
@@ -120,13 +220,13 @@ function OpenLauncher({
       onMeetingUrlUpdated?.(clean);
       setSaveFeedback({
         type: "success",
-        message: isFa ? "لینک کلاس با موفقیت ذخیره شد." : "Class meeting URL successfully saved.",
+        message: isFa ? "لینک اتاق خارجی با موفقیت ذخیره شد." : "External room URL successfully saved.",
       });
       setTimeout(() => setSaveFeedback(null), 4000);
     } catch {
       setSaveFeedback({
         type: "error",
-        message: isFa ? "خطا در ذخیره لینک کلاس." : "Failed to save meeting URL.",
+        message: isFa ? "خطا در ذخیره لینک اتاق خارجی." : "Failed to save external room URL.",
       });
     } finally {
       setSavingUrl(false);
@@ -143,15 +243,67 @@ function OpenLauncher({
     }
   };
 
-  const handleLaunchWeb = () => {
+  const handleLaunchLiveKit = () => {
     setPromptNotice(null);
     const nativeRoute = `/classroom/${encodeURIComponent(classId)}?role=${isTeacher ? "teacher" : "student"}`;
-    window.open(links.isConfigured ? effectiveWebUrl : nativeRoute, "_blank", "noopener,noreferrer");
+    window.open(nativeRoute, "_blank", "noopener,noreferrer");
   };
 
-  const handleLaunchApp = () => {
-    const nativeRoute = `/classroom/${encodeURIComponent(classId)}?role=${isTeacher ? "teacher" : "student"}`;
-    window.open(nativeRoute, "_blank", "noopener,noreferrer");
+  const handleLaunchBigBlueButton = async () => {
+    if (!canLaunch || joiningBbb) return;
+    setPromptNotice(null);
+    setJoiningBbb(true);
+    try {
+      const response = await joinBigBlueButtonRoom(classId, isTeacher ? { record: recordEnabled } : undefined);
+      window.open(response.join_url, "_blank", "noopener,noreferrer");
+    } catch (error) {
+      if (error instanceof EndooraApiError && error.status === 503) {
+        setPromptNotice(
+          isFa
+            ? "سرور BigBlueButton اختصاصی هنوز در تنظیمات سرور (BBB_SERVER_URL و BBB_SHARED_SECRET) پیکربندی نشده است. فعلاً می‌توانید از استودیوی داخلی LiveKit استفاده کنید."
+            : "Dedicated BigBlueButton server is not configured yet (BBB_SERVER_URL / BBB_SHARED_SECRET). You can use LiveKit Studio in the meantime."
+        );
+      } else if (error instanceof EndooraApiError && error.message) {
+        setPromptNotice(error.message);
+      } else {
+        setPromptNotice(
+          isFa
+            ? "اتصال به سرور BigBlueButton انجام نشد. لطفاً وضعیت سرور BBB را بررسی کنید یا با استودیوی داخلی وارد شوید."
+            : "Failed to connect to BigBlueButton server. Please retry or use LiveKit Studio."
+        );
+      }
+    } finally {
+      setJoiningBbb(false);
+    }
+  };
+
+  const handleEndBigBlueButton = async () => {
+    if (!isTeacher || endingBbb) return;
+    setEndingBbb(true);
+    setPromptNotice(null);
+    try {
+      await endBigBlueButtonRoom(classId);
+      setPromptNotice(
+        isFa
+          ? "جلسه BigBlueButton بسته شد و حضور و غیاب زبان‌آموزان نهایی گردید."
+          : "BigBlueButton session ended and learner attendance finalized."
+      );
+    } catch {
+      setPromptNotice(
+        isFa
+          ? "بستن جلسه در سرور BigBlueButton انجام نشد."
+          : "Could not end BigBlueButton session."
+      );
+    } finally {
+      setEndingBbb(false);
+    }
+  };
+
+  const handleLaunchCustomExternal = () => {
+    setPromptNotice(null);
+    if (links.isConfigured) {
+      window.open(effectiveWebUrl, "_blank", "noopener,noreferrer");
+    }
   };
 
   return (
@@ -162,16 +314,16 @@ function OpenLauncher({
       }}
       role="dialog"
       aria-modal="true"
-      aria-labelledby="adobe-modal-title"
+      aria-labelledby="classroom-launcher-title"
       dir={isFa ? "rtl" : "ltr"}
     >
       <div className={styles.modal}>
         {/* Header */}
         <div className={styles.header}>
           <div>
-            <h2 id="adobe-modal-title" className={styles.headerTitle}>
-              <span>🎙️</span>
-              <span>{isFa ? "اتاق کلاس آنلاین Adobe Connect" : "Adobe Connect Online Classroom"}</span>
+            <h2 id="classroom-launcher-title" className={styles.headerTitle}>
+              <span>🎓</span>
+              <span>{isFa ? "مدیریت و ورود به اتاق کلاس آنلاین" : "Online Classroom Launcher"}</span>
             </h2>
             <p style={{ margin: "var(--space-1) 0 0 0", color: "var(--color-muted)", fontSize: "0.875rem" }}>
               {classTitle}
@@ -214,9 +366,7 @@ function OpenLauncher({
               <span className={styles.scheduleLabel}>
                 {isFa ? "ساعت برگزاری:" : "Class Time:"}
               </span>
-              <span className={styles.scheduleValue}>
-                {accessStatus.formattedTimeFa}
-              </span>
+              <span className={styles.scheduleValue}>{accessStatus.formattedTimeFa}</span>
             </div>
           </div>
 
@@ -292,61 +442,321 @@ function OpenLauncher({
             </div>
           )}
 
-          {/* Room URL Configuration & Status Card */}
-          {!links.isConfigured ? (
-            <div className={styles.unconfiguredBox}>
-              <div className={styles.unconfiguredHeader}>
-                <span>ℹ️</span>
-                <strong>
-                  {isFa
-                    ? "آماده برگزاری در استودیوی بومی اندورا (LiveKit)"
-                    : "Ready in Native Endoora LiveKit Studio"}
+          {/* Teacher Provider Selector (LiveKit vs BigBlueButton) */}
+          {isTeacher && (
+            <div className={styles.configuredUrlBox}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "8px" }}>
+                <strong style={{ fontSize: "0.875rem", color: "#0f172a" }}>
+                  ⚙️ {isFa ? "بستر پیش‌فرض برگزاری این کلاس:" : "Default Classroom Platform:"}
                 </strong>
+                <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
+                  <button
+                    type="button"
+                    disabled={savingProvider}
+                    onClick={() => void handleSaveProvider("livekit", recordEnabled)}
+                    style={{
+                      padding: "6px 12px",
+                      borderRadius: "8px",
+                      border: selectedProvider === "livekit" ? "2px solid #4f46e5" : "1px solid #cbd5e1",
+                      background: selectedProvider === "livekit" ? "#eef2ff" : "#ffffff",
+                      color: selectedProvider === "livekit" ? "#3730a3" : "#334155",
+                      fontWeight: 700,
+                      fontSize: "0.8125rem",
+                      cursor: "pointer",
+                    }}
+                  >
+                    🎥 {isFa ? "استودیوی داخلی (LiveKit)" : "LiveKit Studio"}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={savingProvider}
+                    onClick={() => void handleSaveProvider("bigbluebutton", recordEnabled)}
+                    style={{
+                      padding: "6px 12px",
+                      borderRadius: "8px",
+                      border: selectedProvider === "bigbluebutton" ? "2px solid #0284c7" : "1px solid #cbd5e1",
+                      background: selectedProvider === "bigbluebutton" ? "#e0f2fe" : "#ffffff",
+                      color: selectedProvider === "bigbluebutton" ? "#0369a1" : "#334155",
+                      fontWeight: 700,
+                      fontSize: "0.8125rem",
+                      cursor: "pointer",
+                    }}
+                  >
+                    📘 {isFa ? "BigBlueButton اختصاصی" : "Dedicated BigBlueButton"}
+                  </button>
+                </div>
               </div>
-              <p className={styles.unconfiguredText}>
-                {isFa
-                  ? "این کلاس مستقیماً در استودیوی زنده اختصاصی اندورا (روی شبکه ملی بدون نیاز به نرم‌افزار خارجی) برگزار می‌شود. در صورت تمایل می‌توانید آدرس سرور اختصاصی خودتان را ثبت کنید:"
-                  : "This class runs natively inside Endoora's browser classroom studio. Optionally configure a custom domestic room URL:"}
-              </p>
-              <div className={styles.urlInputRow}>
+
+              <label
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "8px",
+                  fontSize: "0.8125rem",
+                  color: "#334155",
+                  cursor: "pointer",
+                  marginTop: "4px",
+                }}
+              >
                 <input
-                  type="url"
-                  className={styles.urlInput}
-                  placeholder={
-                    isFa
-                      ? "اختیاری: https://class.endoora.ir/..."
-                      : "Optional: https://class.endoora.ir/..."
-                  }
-                  value={urlInputValue}
-                  onChange={(e) => setUrlInputValue(e.target.value)}
+                  type="checkbox"
+                  checked={recordEnabled}
+                  disabled={savingProvider}
+                  onChange={(e) => void handleSaveProvider(selectedProvider, e.target.checked)}
                 />
-                <button
-                  type="button"
-                  className={styles.saveUrlButton}
-                  onClick={handleSaveMeetingUrl}
-                  disabled={savingUrl || !urlInputValue.trim()}
-                >
-                  {savingUrl
-                    ? isFa
-                      ? "در حال ذخیره..."
-                      : "Saving..."
-                    : isFa
-                    ? "💾 ذخیره لینک کلاس"
-                    : "Save URL"}
-                </button>
-              </div>
-              {saveFeedback && (
-                <span
-                  className={
-                    saveFeedback.type === "success"
-                      ? styles.successMsg
-                      : styles.errorMsg
-                  }
-                >
-                  {saveFeedback.message}
+                <span>
+                  {isFa
+                    ? "فعال بودن قابلیت ضبط جلسات در BigBlueButton (نمایش در پنل کلاس پس از پایان جلسه)"
+                    : "Allow session recording in BigBlueButton (published inside Endoora)"}
+                </span>
+              </label>
+
+              {bbbConfigured === false && (
+                <span style={{ fontSize: "0.75rem", color: "#b45309" }}>
+                  ℹ️ {isFa
+                    ? "سرور BBB هنوز در متغیرهای محیطی سرور ست نشده است؛ پس از تنظیم BBB_SERVER_URL و BBB_SHARED_SECRET خودکار فعال می‌شود."
+                    : "BBB server credentials are not configured yet; set BBB_SERVER_URL and BBB_SHARED_SECRET to activate."}
                 </span>
               )}
             </div>
+          )}
+
+          {/* Action Launchers */}
+          <div className={styles.actionSection}>
+            {selectedProvider === "bigbluebutton" ? (
+              <>
+                <button
+                  type="button"
+                  className={styles.primaryLaunchButton}
+                  onClick={() => void handleLaunchBigBlueButton()}
+                  disabled={!canLaunch || joiningBbb}
+                >
+                  <span>📘</span>
+                  <span>
+                    {joiningBbb
+                      ? isFa
+                        ? "در حال اتصال امن به BigBlueButton..."
+                        : "Connecting to BigBlueButton..."
+                      : isFa
+                      ? "ورود به کلاس BigBlueButton اختصاصی (تب جدید)"
+                      : "Enter BigBlueButton Classroom (New Tab)"}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  className={styles.appLaunchButton}
+                  onClick={handleLaunchLiveKit}
+                  disabled={!canLaunch}
+                >
+                  <span>🎓</span>
+                  <span>
+                    {isFa
+                      ? "ورود جایگزین به استودیوی داخلی اندورا (LiveKit)"
+                      : "Fallback: Enter Endoora LiveKit Studio"}
+                  </span>
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  className={styles.primaryLaunchButton}
+                  onClick={handleLaunchLiveKit}
+                  disabled={!canLaunch}
+                >
+                  <span>🎓</span>
+                  <span>
+                    {isFa
+                      ? "ورود به استودیوی زنده داخلی اندورا (LiveKit)"
+                      : "Enter Endoora LiveKit Studio"}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  className={styles.appLaunchButton}
+                  onClick={() => void handleLaunchBigBlueButton()}
+                  disabled={!canLaunch || joiningBbb}
+                >
+                  <span>📘</span>
+                  <span>
+                    {joiningBbb
+                      ? isFa
+                        ? "در حال اتصال امن به BigBlueButton..."
+                        : "Connecting to BigBlueButton..."
+                      : isFa
+                      ? "ورود با BigBlueButton اختصاصی (پشتیبان / اسلاید)"
+                      : "Enter Dedicated BigBlueButton (New Tab)"}
+                  </span>
+                </button>
+              </>
+            )}
+
+            {isTeacher && bbbConfigured !== false && (
+              <button
+                type="button"
+                className={styles.appLaunchButton}
+                onClick={() => void handleEndBigBlueButton()}
+                disabled={endingBbb}
+                style={{ borderColor: "#fecaca", color: "#b91c1c", background: "#fef2f2" }}
+              >
+                <span>🏁</span>
+                <span>
+                  {endingBbb
+                    ? isFa
+                      ? "در حال پایان جلسه BBB..."
+                      : "Ending BBB session..."
+                    : isFa
+                    ? "پایان دستی جلسه BigBlueButton و نهایی‌سازی حضورغیاب"
+                    : "End BigBlueButton Room & Finalize Attendance"}
+                </span>
+              </button>
+            )}
+
+            {links.isConfigured && (
+              <button
+                type="button"
+                className={styles.appLaunchButton}
+                onClick={handleLaunchCustomExternal}
+                disabled={!canLaunch}
+              >
+                <span>🌐</span>
+                <span>
+                  {isFa ? "ورود به لینک اتاق خارجی ثبت‌شده" : "Open External Room URL"}
+                </span>
+              </button>
+            )}
+
+            {promptNotice && (
+              <div className={styles.appPromptNotice} role="status">
+                ℹ️ {promptNotice}
+              </div>
+            )}
+          </div>
+
+          {/* Recorded BBB Sessions List */}
+          {(loadingRecordings || recordings.length > 0) && (
+            <div className={styles.downloadsSection}>
+              <div className={styles.downloadsTitle}>
+                <span>🎬</span>
+                <span>
+                  {isFa
+                    ? `جلسات ضبط‌شده BigBlueButton (${recordings.length})`
+                    : `BigBlueButton Recordings (${recordings.length})`}
+                </span>
+              </div>
+              {loadingRecordings ? (
+                <span style={{ fontSize: "0.8125rem", color: "#64748b" }}>
+                  {isFa ? "در حال بررسی ضبط‌های کلاس..." : "Loading class recordings..."}
+                </span>
+              ) : (
+                <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+                  {recordings.map((rec) => (
+                    <div
+                      key={rec.record_id}
+                      style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        gap: "8px",
+                        flexWrap: "wrap",
+                        padding: "8px 12px",
+                        borderRadius: "8px",
+                        background: "#f8fafc",
+                        border: "1px solid #e2e8f0",
+                        fontSize: "0.8125rem",
+                      }}
+                    >
+                      <div>
+                        <strong style={{ color: "#0f172a" }}>{rec.name || classTitle}</strong>
+                        <div style={{ color: "#64748b", fontSize: "0.75rem" }}>
+                          {rec.start_time
+                            ? new Date(rec.start_time).toLocaleString(isFa ? "fa-IR" : "en-US")
+                            : ""}{" "}
+                          {rec.duration_seconds > 0
+                            ? `• ${Math.max(1, Math.round(rec.duration_seconds / 60))} ${isFa ? "دقیقه" : "min"}`
+                            : ""}
+                        </div>
+                      </div>
+                      {rec.primary_playback_url && (
+                        <a
+                          href={rec.primary_playback_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={styles.downloadLink}
+                        >
+                          ▶️ {isFa ? "مشاهده ضبط جلسه" : "Watch Recording"}
+                        </a>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Optional Custom External Room URL Configuration */}
+          {!links.isConfigured ? (
+            isTeacher ? (
+              <div className={styles.unconfiguredBox}>
+                <div className={styles.unconfiguredHeader}>
+                  <span>🔗</span>
+                  <strong>
+                    {isFa
+                      ? "لینک اتاق خارجی دلخواه (اختیاری)"
+                      : "Optional External Room URL"}
+                  </strong>
+                </div>
+                <p className={styles.unconfiguredText}>
+                  {isFa
+                    ? "این کلاس روی استودیوی داخلی اندورا (LiveKit) و BigBlueButton اختصاصی آماده است. در صورت نیاز می‌توانید یک لینک اتاق خارجی دلخواه هم اضافه کنید:"
+                    : "This class runs on Endoora LiveKit Studio and dedicated BigBlueButton. Optionally save a custom external meeting link:"}
+                </p>
+                <div className={styles.urlInputRow}>
+                  <input
+                    type="url"
+                    className={styles.urlInput}
+                    placeholder={
+                      isFa
+                        ? "اختیاری: https://..."
+                        : "Optional: https://..."
+                    }
+                    value={urlInputValue}
+                    onChange={(e) => setUrlInputValue(e.target.value)}
+                  />
+                  <button
+                    type="button"
+                    className={styles.saveUrlButton}
+                    onClick={handleSaveMeetingUrl}
+                    disabled={savingUrl || !urlInputValue.trim()}
+                  >
+                    {savingUrl
+                      ? isFa
+                        ? "در حال ذخیره..."
+                        : "Saving..."
+                      : isFa
+                      ? "💾 ذخیره لینک"
+                      : "Save URL"}
+                  </button>
+                </div>
+                {saveFeedback && (
+                  <span
+                    className={
+                      saveFeedback.type === "success" ? styles.successMsg : styles.errorMsg
+                    }
+                  >
+                    {saveFeedback.message}
+                  </span>
+                )}
+              </div>
+            ) : saveFeedback ? (
+              <span
+                className={
+                  saveFeedback.type === "success" ? styles.successMsg : styles.errorMsg
+                }
+              >
+                {saveFeedback.message}
+              </span>
+            ) : null
           ) : (
             <div className={styles.configuredUrlBox}>
               <div
@@ -359,7 +769,7 @@ function OpenLauncher({
                 }}
               >
                 <span style={{ fontSize: "0.8125rem", color: "#0369a1" }}>
-                  🔗 {isFa ? "آدرس اتاق کلاس:" : "Class Room URL:"}{" "}
+                  🔗 {isFa ? "لینک اتاق خارجی:" : "External Room URL:"}{" "}
                   <strong style={{ direction: "ltr", display: "inline-block" }}>
                     {links.webUrl}
                   </strong>
@@ -371,7 +781,7 @@ function OpenLauncher({
                     onClick={handleCopyManualUrl}
                     title={isFa ? "کپی آدرس لینک اتاق" : "Copy URL"}
                   >
-                    {copiedManual ? (isFa ? "✓ کپی شد" : "✓ Copied") : (isFa ? "📋 کپی آدرس" : "📋 Copy")}
+                    {copiedManual ? (isFa ? "✓ کپی شد" : "✓ Copied") : isFa ? "📋 کپی آدرس" : "📋 Copy"}
                   </button>
                   {isTeacher && (
                     <button
@@ -379,7 +789,7 @@ function OpenLauncher({
                       className={styles.editSmallBtn}
                       onClick={() => setIsEditingUrl(!isEditingUrl)}
                     >
-                      ✏️ {isEditingUrl ? (isFa ? "انصراف" : "Cancel") : (isFa ? "ویرایش لینک" : "Edit")}
+                      ✏️ {isEditingUrl ? (isFa ? "انصراف" : "Cancel") : isFa ? "ویرایش لینک" : "Edit"}
                     </button>
                   )}
                 </div>
@@ -413,9 +823,7 @@ function OpenLauncher({
               {saveFeedback && (
                 <span
                   className={
-                    saveFeedback.type === "success"
-                      ? styles.successMsg
-                      : styles.errorMsg
+                    saveFeedback.type === "success" ? styles.successMsg : styles.errorMsg
                   }
                 >
                   {saveFeedback.message}
@@ -423,44 +831,6 @@ function OpenLauncher({
               )}
             </div>
           )}
-
-          {/* Action Launchers */}
-          <div className={styles.actionSection}>
-            {/* Primary Option: Native LiveKit Classroom */}
-            <button
-              type="button"
-              className={styles.primaryLaunchButton}
-              onClick={handleLaunchApp}
-              disabled={!canLaunch}
-            >
-              <span>🎓</span>
-              <span>
-                {isFa ? "ورود به استودیوی زنده اندورا (LiveKit)" : "Enter Endoora LiveKit Studio"}
-              </span>
-            </button>
-
-            {links.isConfigured && (
-              <button
-                type="button"
-                className={styles.appLaunchButton}
-                onClick={handleLaunchWeb}
-                disabled={!canLaunch}
-              >
-                <span>🌐</span>
-                <span>
-                  {isFa
-                    ? "ورود به اتاق سرور اختصاصی ثبت‌شده"
-                    : "Open Configured Room URL"}
-                </span>
-              </button>
-            )}
-
-            {promptNotice && (
-              <div className={styles.appPromptNotice} role="status">
-                ℹ️ {promptNotice}
-              </div>
-            )}
-          </div>
         </div>
       </div>
     </div>

@@ -66,6 +66,10 @@ urlpatterns = [
         include("pronunciation.urls")
     ),
     path(
+        "api/evaluation/",
+        include("evaluation.urls")
+    ),
+    path(
         "api/gamification/",
         include("gamification.urls")
     ),

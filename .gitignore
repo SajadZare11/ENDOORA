@@ -37,6 +37,7 @@ Thumbs.db
 /uploads/
 /backups/
 apps/api/vault/
+apps/api/private_storage/
 *.backup
 *.backup.*
 *.bak

@@ -586,9 +586,9 @@ export const CAMBRIDGE_17_ACADEMIC_TEST_1: IeltsExam = {
               section_id: "c17-acad-t1-r-sec1",
               question_number: 4,
               question_type: "true_false_not_given",
-              prompt: "Every vertical farm in the world uses wind turbine electricity.",
+              prompt: "The passage says that lighting and climate control have no impact on a vertical farm’s carbon footprint.",
               accepted_answers: ["False", "false", "F"],
-              explanation: "Paragraph C notes many facilities rely on fossil-fuel municipal power grids.",
+              explanation: "Paragraph C describes emissions from lighting and climate control when the electricity comes from fossil fuels.",
               passage_reference: "Paragraph C",
             },
             {

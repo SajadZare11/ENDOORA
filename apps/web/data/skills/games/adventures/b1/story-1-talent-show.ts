@@ -14,7 +14,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 1,
     pathCode: "root",
     passageEn:
-      "Sam had been practicing his acoustic guitar for three weeks because he really wanted to win the annual community talent show. His best friend Leo, who loved tinkering with old gadgets, had built an eccentric wooden robot named 'Beat-Bot' to play the drums. However, backstage ten minutes before the performance, Beat-Bot started shaking violently and playing at triple speed. Maya, their keyboard player, looked terrified as screws began rattling loose across the floor.",
+      "Sam had been practicing his acoustic guitar for three weeks because he really wanted to win the annual community talent show in the school gym. His band, the Beat Bots, was up next. His best friend Leo, who loved tinkering with old gadgets, had built an eccentric wooden robot named 'Beat-Bot' to play the drums. However, backstage ten minutes before the performance, Beat-Bot started shaking violently and playing at triple speed. Maya, their keyboard player, looked terrified as screws began rattling loose across the floor.",
     keywords: [
       { word: "practicing", meaningFa: "تمرین کردن مداوم", phonetic: "/ˈpræktɪsɪŋ/" },
       { word: "eccentric", meaningFa: "عجیب و غریب / نامتعارف اما بامزه", phonetic: "/ɪkˈsentrɪk/" },
@@ -31,7 +31,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "Beat-Bot started shaking violently and playing at triple speed",
-      clueFa: "خط چهارم رو بخون دوست من؛ ربات شروع کرد به لرزیدن شدید و با سه برابر سرعت درام زد!",
+      clueFa: "ربات شروع کرد به لرزیدن شدید و با سه برابر سرعت درام زد!",
     },
     choiceA: {
       labelEn: "Quickly tighten the screws and recalibrate Beat-Bot's rhythm dial!",
@@ -50,7 +50,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 2,
     pathCode: "A",
     passageEn:
-      "Leo grabbed his lucky blue screwdriver and tightened three loose brass bolts just as the stage curtains opened. The sudden spotlight blinded Sam for a second, but he smiled confidently at the packed auditorium. Beat-Bot gave a polite mechanical bow and started a steady, gentle jazz rhythm. The audience tapped their shoes with appreciation, although Leo noticed a tiny puff of purple smoke escaping from the robot's left speaker.",
+      "Leo grabbed his lucky blue screwdriver and tightened three loose brass bolts and reset the rhythm dial just as the stage curtains opened. The sudden spotlight blinded Sam for a second, but he smiled confidently at the packed auditorium. Beat-Bot gave a polite mechanical bow and started a steady, gentle jazz rhythm. The audience tapped their shoes with appreciation, although Leo noticed a tiny puff of purple smoke escaping from the robot's left speaker. Leo checked the light on the little fog machine inside the speaker. It was working perfectly.",
     keywords: [
       { word: "screwdriver", meaningFa: "پیچ‌گوشتی", phonetic: "/ˈskruːdraɪvə/" },
       { word: "confidently", meaningFa: "با اعتماد به نفس کامل", phonetic: "/ˈkɒnfɪdəntli/" },
@@ -67,7 +67,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "The audience tapped their shoes with appreciation",
-      clueFa: "خط آخر رو نگاه کن عزیزم؛ تماشاگرها با لذت با کفش‌هاشون ریتم گرفتن.",
+      clueFa: "تماشاگرها با لذت با کفش‌هاشون ریتم گرفتن.",
     },
     choiceA: {
       labelEn: "Play an elegant guitar solo to keep everyone's eyes on you!",
@@ -84,7 +84,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 2,
     pathCode: "B",
     passageEn:
-      "Sam grinned boldly and counted down: 'One, two, three, go!' Instead of their slow ballad, they launched into an electrifying, high-energy rock song. Sam stomped across the stage while Maya leaned into her keyboard with wild enthusiasm. Beat-Bot banged the wooden drumsticks so passionately that festive rainbow confetti shot out from its tin hat, showering the front row with sparkling paper stars. The students stood up and screamed with excitement.",
+      "Leo secured the loose screws but left the speed dial alone. Sam grinned boldly and counted down: 'One, two, three, go!' Instead of their slow ballad, they launched into an electrifying, high-energy rock song. Sam stomped across the stage while Maya leaned into her keyboard with wild enthusiasm. Beat-Bot banged the wooden drumsticks so passionately that festive rainbow confetti shot out from its tin hat, showering the front row with sparkling paper stars. The students stood up and screamed with excitement.",
     keywords: [
       { word: "boldly", meaningFa: "شجاعانه و جسورانه", phonetic: "/ˈbəʊldli/" },
       { word: "electrifying", meaningFa: "مهیج و پر از شور و هیجان", phonetic: "/ɪˈlektrɪfaɪ-ɪŋ/" },
@@ -101,7 +101,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "festive rainbow confetti shot out from its tin hat",
-      clueFa: "خط ماقبل آخر رو بخون؛ تکه‌های کاغذ رنگی جشن مثل ستاره به هوا پریدن!",
+      clueFa: "تکه‌های کاغذ رنگی جشن مثل ستاره به هوا پریدن!",
     },
     choiceA: {
       labelEn: "Jump off the stage edge and lead a lively clapping circle!",
@@ -170,7 +170,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "believing Beat-Bot was a friendly fairytale dragon",
-      clueFa: "خط ماقبل آخر رو ببین دوست خوبم؛ فکر کرد اژدهای مهربون قصه‌هاست!",
+      clueFa: "فکر کرد اژدهای مهربون قصه‌هاست!",
     },
     choiceA: {
       labelEn: "Invite the little children to wave glowing wristbands!",
@@ -204,7 +204,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "projecting two tiny laser smiley faces onto the auditorium ceiling",
-      clueFa: "خط آخر رو نگاه کن؛ دو تا شکلک خندان لیزری روی سقف تاباند.",
+      clueFa: "دو تا شکلک خندان لیزری روی سقف تاباند.",
     },
     choiceA: {
       labelEn: "Ask Principal Davis to announce a funny cheer on the microphone!",
@@ -238,7 +238,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "The crowd stood on their feet, laughing and gasping",
-      clueFa: "خط آخر رو ببین عزیزم؛ تماشاگرها ایستادند و با خنده و هیجان تشویق کردند.",
+      clueFa: "تماشاگرها ایستادند و با خنده و هیجان تشویق کردند.",
     },
     choiceA: {
       labelEn: "Have Beat-Bot spin completely around on one wheel while drumming!",
@@ -273,7 +273,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "Mr. Henderson took off his glasses and wiped away a joyful tear",
-      clueFa: "خط سوم رو ببین؛ عینکش رو برداشت و اشک شوق رو پاک کرد.",
+      clueFa: "عینکش رو برداشت و اشک شوق رو پاک کرد.",
     },
     choiceA: {
       labelEn: "Whisper the final poetic line in gentle unison!",
@@ -306,7 +306,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "Beat-Bot tapped its wooden arms against miniature brass xylophone bars",
-      clueFa: "خط اول رو بخون؛ میله‌های برنجی زیلوفون مینیاتوری رو نواخت.",
+      clueFa: "میله‌های برنجی زیلوفون مینیاتوری رو نواخت.",
     },
     choiceA: {
       labelEn: "Have Beat-Bot take a dramatic mechanical bow until its hat drops!",
@@ -339,7 +339,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "synchronized the ceiling spotlights to match the crowd's waving arms",
-      clueFa: "خط ماقبل آخر؛ نورهای سقف رو با موج دست‌های بچه‌ها هماهنگ کرد.",
+      clueFa: "نورهای سقف رو با موج دست‌های بچه‌ها هماهنگ کرد.",
     },
     choiceA: {
       labelEn: "Sing the chorus one more time with the entire auditorium!",
@@ -372,7 +372,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "the town mayor in the VIP booth stood up and began tapping his shiny loafers",
-      clueFa: "خط دوم رو ببین دوست من؛ شهردار شهر در جایگاه ویژه شروع به ریتم گرفتن کرد.",
+      clueFa: "شهردار شهر در جایگاه ویژه شروع به ریتم گرفتن کرد.",
     },
     choiceA: {
       labelEn: "Dedicate the final funk chord to the smiling mayor!",
@@ -405,7 +405,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "making exaggerated air-guitar poses",
-      clueFa: "خط سوم رو ببین؛ با دست ژست خنده‌دار گیتار زدن خیالی (Air guitar) گرفت!",
+      clueFa: "با دست ژست خنده‌دار گیتار زدن خیالی (Air guitar) گرفت!",
     },
     choiceA: {
       labelEn: "Hand Principal Davis a real acoustic guitar for the last strum!",
@@ -438,7 +438,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "slid onto his knees, and nailed a screaming high-register guitar bend",
-      clueFa: "خط اول رو بخون عزیزم؛ روی زانوهاش زیر نور پروژکتور سُر خورد.",
+      clueFa: "روی زانوهاش زیر نور پروژکتور سُر خورد.",
     },
     choiceA: {
       labelEn: "Strike a frozen rock star statue pose under the spotlight!",
@@ -471,7 +471,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "colorful ribbon streamers unfurled from its wooden waist",
-      clueFa: "خط دوم رو ببین؛ روبان‌های رنگارنگ جشن مثل کارناوال باز شدند.",
+      clueFa: "روبان‌های رنگارنگ جشن مثل کارناوال باز شدند.",
     },
     choiceA: {
       labelEn: "Catch the ribbons and weave an impromptu victory web!",
@@ -504,7 +504,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "showed only thirty seconds remaining in their allotted time slot",
-      clueFa: "خط آخر رو ببین دوست خوبم؛ فقط ۳۰ ثانیه از وقت مجاز مونده بود.",
+      clueFa: "فقط ۳۰ ثانیه از وقت مجاز مونده بود.",
     },
     choiceA: {
       labelEn: "Finish with a dramatic triple-chord harmony hit!",
@@ -673,14 +673,14 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "ABBA",
     passageEn:
-      "Sam directed his final guitar chord toward the VIP booth with a theatrical wink. The mayor grinned, stood up, and clapped above his head with genuine delight.",
+      "Sam directed his final guitar chord toward the VIP booth with a theatrical wink. The mayor grinned, and clapped above his head with genuine delight.",
     keywords: [{ word: "theatrical", meaningFa: "نمایشی و پرانرژی", phonetic: "/θiˈætrɪkl/" }],
     question: {
       promptEn: "What did the mayor do after the dedicated final chord?",
       promptFa: "شهردار بعد از تقدیم آکورد پایانی چه کرد؟",
       options: ["Stood up and clapped above his head", "Walked out of the hall", "Looked at his watch"],
       correctIndex: 0,
-      hintSnippet: "stood up, and clapped above his head with genuine delight",
+      hintSnippet: "and clapped above his head with genuine delight",
       clueFa: "ایستاد و با خوشحالی دست‌هایش را بالای سرش به هم کوبید.",
     },
     choiceA: {
@@ -848,7 +848,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "BBAB",
     passageEn:
-      "Beat-Bot snapped its wooden arm to its forehead in a snappy military salute, clicking its heels with comical precision. The crowd burst into loud applause and cheer.",
+      "Beat-Bot snapped its wooden arm to its forehead in a snappy military salute, clicking its drumsticks with comical precision. The crowd burst into loud applause and cheer.",
     keywords: [{ word: "salute", meaningFa: "احترام نظامی", phonetic: "/səˈluːt/" }],
     question: {
       promptEn: "How did Beat-Bot salute the crowd?",
@@ -898,14 +898,14 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "BBBB",
     passageEn:
-      "Sam held his guitar aloft and counted: 'One! Two! Three!' Five hundred people shouted 'THE BEAT BOTS!' with thunderous roar, cementing the band in school folklore.",
+      "Sam held his guitar aloft and counted: 'One! Two! Three!' Five hundred people shouted 'THE BEAT BOTS!' with a thunderous roar, cementing the band in school folklore.",
     keywords: [{ word: "folklore", meaningFa: "خاطرات ماندگار و افسانه‌های محلی", phonetic: "/ˈfəʊklɔː/" }],
     question: {
       promptEn: "What name did five hundred people shout together?",
       promptFa: "پانصد نفر چه نامی را با هم فریاد زدند؟",
       options: ["THE BEAT BOTS!", "THE QUIET GUYS", "NO MORE SCHOOL"],
       correctIndex: 0,
-      hintSnippet: "Five hundred people shouted 'THE BEAT BOTS!' with thunderous roar",
+      hintSnippet: "Five hundred people shouted 'THE BEAT BOTS!' with a thunderous roar",
       clueFa: "نام «بیت باتس» را با غرش رعدآسا فریاد زدند.",
     },
     choiceA: {
@@ -925,7 +925,7 @@ const nodes: NodeDraft[] = [
 const endings: EndingDraft[] = [
   { pathCode: "AAAAA", titleEn: "The Silent Masterpiece", titleFa: "شاهکار سکوت و احساس", badgeCategory: "legendary", badgeIcon: "🌟", badgeNameFa: "پایان هنرمندانه و ماندگار", climaxEn: "The hall erupts in heartfelt tears and standing ovations as Sam and Maya share an unforgettable smile.", climaxFa: "سالن با اشک شوق و تشویق‌های ایستاده منفجر شد و سام و مایا زیباترین لبخند زندگی‌شان را تجربه کردند.", xpReward: 220 },
   { pathCode: "AAAAB", titleEn: "The Acoustic Salute", titleFa: "احترام گیتار آکوستیک", badgeCategory: "heroic", badgeIcon: "🎸", badgeNameFa: "پایان اصیل و باوقار", climaxEn: "Sam holds his instrument high toward the rafters, sealing a triumph of pure musical craft.", climaxFa: "سام گیتارش را به سمت سقف سالن بالا برد و پیروزی هنر اصیل موسیقی را جشن گرفت.", xpReward: 190 },
-  { pathCode: "AAABA", titleEn: "The Bell of True Friendship", titleFa: "زنگوله دوستی جاودان", badgeCategory: "scholar", badgeIcon: "🔔", badgeNameFa: "پایان صمیمی و شیرین", climaxEn: "Beat-Bot's silver chime echoes in hearts long after the stage lights fade.", climaxFa: "صدای زنگوله نقره‌ای بیت‌بات حتی بعد از خاموش شدن چراغ‌های صحنه در قلب‌ها طنین‌انداز ماند.", xpReward: 180 },
+  { pathCode: "AAABA", titleEn: "The Bell of True Friendship", titleFa: "زنگوله دوستی جاودان", badgeCategory: "scholar", badgeIcon: "🔔", badgeNameFa: "پایان صمیمی و شیرین", climaxEn: "The band bows as the robot tips its bell. Beat-Bot's silver chime echoes in hearts long after the stage lights fade.", climaxFa: "صدای زنگوله نقره‌ای بیت‌بات حتی بعد از خاموش شدن چراغ‌های صحنه در قلب‌ها طنین‌انداز ماند.", xpReward: 180 },
   { pathCode: "AAABB", titleEn: "The Teacher's Souvenir", titleFa: "یادگاری استاد موسیقی", badgeCategory: "scholar", badgeIcon: "🎁", badgeNameFa: "پایان پراحترام و عاطفی", climaxEn: "Mr. Henderson keeps the chrome bell on his classroom desk as a symbol of courage.", climaxFa: "آقای هندرسون زنگوله کرومی را روی میزش گذاشت تا نماد شجاعت و خلاقیت دانش‌آموزان باشد.", xpReward: 185 },
   { pathCode: "AABAA", titleEn: "The Judge's Chef Hat", titleFa: "کلاه قنادی داور", badgeCategory: "funny", badgeIcon: "👨‍🍳", badgeNameFa: "پایان طنز و خنده‌دار", climaxEn: "The head judge wears the tin chef hat proudly while handing over the highest score in school history.", climaxFa: "سرداور کلاه حلبی را با افتخار سرش گذاشت و بالاترین نمره تاریخ مسابقه را ثبت کرد.", xpReward: 195 },
   { pathCode: "AABAB", titleEn: "The Trophy and the Tin Hat", titleFa: "جام طلا و کلاه حلبی", badgeCategory: "legendary", badgeIcon: "🏆", badgeNameFa: "پایان خاطره‌انگیز", climaxEn: "The official photo of the trophy wearing the tin chef hat becomes the school's most viral post.", climaxFa: "عکس جام قهرمانی با کلاه حلبی به پربازدیدترین تصویر مدرسه در شبکه‌های اجتماعی تبدیل شد.", xpReward: 210 },
@@ -935,9 +935,9 @@ const endings: EndingDraft[] = [
   { pathCode: "ABAAB", titleEn: "The Gym Video Phenomenon", titleFa: "موزیک‌ویدئوی دیدنی سالن", badgeCategory: "explorer", badgeIcon: "📹", badgeNameFa: "پایان مدرن و پرطرفدار", climaxEn: "Their spontaneous gym concert video reaches forty thousand views before sunrise.", climaxFa: "ویدئوی کنسرت خودمانی سالن تا صبح فردا بیش از چهل هزار بازدید کسب کرد.", xpReward: 195 },
   { pathCode: "ABABA", titleEn: "The Silver Ribbon Shelf", titleFa: "قفسه روبان‌های نقره‌ای", badgeCategory: "scholar", badgeIcon: "🎀", badgeNameFa: "پایان خاطره‌انگیز و ماندگار", climaxEn: "Silver streamers wind around the first-place plaque in the school showcase for decades.", climaxFa: "روبان‌های نقره‌ای برای دهه‌ها دور تندیس پیروزی در ویترین مدرسه درخشیدند.", xpReward: 185 },
   { pathCode: "ABABB", titleEn: "The Silver Lens Shot", titleFa: "برق نقره‌ای لنز دوربین", badgeCategory: "heroic", badgeIcon: "✨", badgeNameFa: "پایان سینمایی و درخشان", climaxEn: "The glittering ribbon shot wins first place in the state youth photography competition.", climaxFa: "عکس پرتاب روبان‌های نقره‌ای رتبه اول مسابقه عکاسی نوجوانان را از آن خود کرد.", xpReward: 200 },
-  { pathCode: "ABBAA", titleEn: "The Mayor's Summer Festival", titleFa: "جشنواره تابستانه شهردار", badgeCategory: "legendary", badgeIcon: "🎪", badgeNameFa: "پایان پرافتخار شهری", climaxEn: "The band is booked as the headline act for the town's Grand Fourth of July Celebration.", climaxFa: "گروه به عنوان اجرای اصلی جشن بزرگ تابستانه شهر روی صحنه مرکزی دعوت شد.", xpReward: 240 },
+  { pathCode: "ABBAA", titleEn: "The Mayor's Summer Festival", titleFa: "جشنواره تابستانه شهردار", badgeCategory: "legendary", badgeIcon: "🎪", badgeNameFa: "پایان پرافتخار شهری", climaxEn: "The band is booked as the headline act for the town's Summer Festival on the Fourth of July.", climaxFa: "گروه به عنوان اجرای اصلی جشن بزرگ تابستانه شهر روی صحنه مرکزی دعوت شد.", xpReward: 240 },
   { pathCode: "ABBAB", titleEn: "The Mayor's Drumstick Selfie", titleFa: "سلفی شهردار با چوب‌های درام", badgeCategory: "funny", badgeIcon: "📸", badgeNameFa: "پایان خنده‌دار و صمیمی", climaxEn: "The mayor sets the silly Beat-Bot photo as his official city hall avatar.", climaxFa: "شهردار عکس سلفی با چوب‌های درام بیت‌بات را عکس پروفایل رسمی‌اش قرار داد.", xpReward: 190 },
-  { pathCode: "ABBBA", titleEn: "The Ceiling of Glory", titleFa: "آسمان افتخار و پیروزی", badgeCategory: "heroic", badgeIcon: "🚀", badgeNameFa: "پایان پرشور و حماسی", climaxEn: "Their final turbo chord leaves the audience roaring with admiration for three solid minutes.", climaxFa: "آکورد انفجاری آخر کاری کرد که سالن سه دقیقه تمام بی‌وقفه فریاد هورا سر دهد.", xpReward: 215 },
+  { pathCode: "ABBBA", titleEn: "The Ceiling of Glory", titleFa: "آسمان افتخار و پیروزی", badgeCategory: "heroic", badgeIcon: "🚀", badgeNameFa: "پایان پرشور و حماسی", climaxEn: "They lift their instruments high. Their final turbo chord leaves the audience roaring with admiration for three solid minutes.", climaxFa: "آکورد انفجاری آخر کاری کرد که سالن سه دقیقه تمام بی‌وقفه فریاد هورا سر دهد.", xpReward: 215 },
   { pathCode: "ABBBB", titleEn: "The Echoing High-Five", titleFa: "صدای دست پیروزی", badgeCategory: "scholar", badgeIcon: "🖐️", badgeNameFa: "پایان رفاقتی و زیبا", climaxEn: "That iconic high-five cements Sam, Maya, and Leo as friends who can conquer any challenge.", climaxFa: "آن دست زدن پیروزی نشان داد دوستی و همدلی از پس هر مشکلی برمی‌آید.", xpReward: 185 },
   { pathCode: "BAAAA", titleEn: "Principal Davis: Rock Legend", titleFa: "آقای مدیر: اسطوره راک", badgeCategory: "funny", badgeIcon: "👑", badgeNameFa: "پایان طنز تاریخی", climaxEn: "Principal Davis is voted the coolest educator in the state thanks to his legendary guitar pose.", climaxFa: "آقای دیویس به عنوان شوخ‌طبع‌ترین و جذاب‌ترین مدیر مدرسه انتخاب شد.", xpReward: 210 },
   { pathCode: "BAAAB", titleEn: "The Signed Pickguard", titleFa: "امضاهای ماندگار روی گیتار", badgeCategory: "scholar", badgeIcon: "🖋️", badgeNameFa: "پایان یادگاری ارزشمند", climaxEn: "Every teacher's signature graces Sam's guitar, turning it into a priceless artifact.", climaxFa: "امضای تمام معلمان روی گیتار سام، این ساز را به باارزش‌ترین یادگاری دوران تحصیل تبدیل کرد.", xpReward: 190 },

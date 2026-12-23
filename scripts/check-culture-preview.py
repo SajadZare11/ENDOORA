@@ -68,7 +68,12 @@ def main():
                           if route.request.url.startswith(ORIGIN + "/") else route.abort())
             page = context.new_page()
             errors = []
-            page.on("response", lambda r: errors.append("HTTP 429") if r.status == 429 else None)
+            def check_limit(response):
+                if response.status == 429:
+                    kind = "guest session" if response.url.endswith("/api/auth/me/") else "other request"
+                    errors.append(f"HTTP 429 during {kind}")
+
+            context.on("response", check_limit)
             page.on("pageerror", lambda exc: errors.append(type(exc).__name__))
             page.set_default_timeout(20000)
             base = ORIGIN + "/skills/culture"
@@ -78,7 +83,12 @@ def main():
                 return
             tls = ssl.create_default_context(cafile=str(CERT))
             paths = set()
+            # Four browser navigations per level check the shared guest session.
+            # Leave room in its 30/minute limit for the extra tab and recovery checks.
+            next_level = time.monotonic()
             for level in ("a1", "a2", "b1", "b2", "c1", "c2"):
+                time.sleep(max(0, next_level - time.monotonic()))
+                next_level = time.monotonic() + 14
                 source = (ROOT / f"apps/web/data/culture/levels-{level}.ts").read_text(encoding="utf8")
                 lessons = re.findall(r'^    id: "(' + level + r'-\d+)",', source, re.M)
                 assert lessons and len(set(lessons)) == len(lessons)
@@ -118,6 +128,7 @@ def main():
                 page.reload()
                 expect(done).to_be_visible()
                 print(f"PASS {level} {len(lessons)} lessons, one lesson step and one project scenario persisted", flush=True)
+            time.sleep(max(0, next_level - time.monotonic()))
             page.goto(base)
             total = str(len(paths)).translate(str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹"))
             expect(page.locator("body")).to_contain_text(total + " درس موقعیتی")

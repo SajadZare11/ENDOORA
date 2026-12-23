@@ -119,11 +119,9 @@ def private_release_stack(description, *, email_capture=False, wallet_rehearsal=
     parser.add_argument("--web-image", default="endoora-launch-batch-web")
     parser.add_argument("--gateway-image", default="nginx:1.27-alpine")
     if rollback_rehearsal:
-        parser.add_argument("--previous-web-image", help="Also switch the web tier and verify retained assets")
+        parser.add_argument("--previous-web-image", help="Switch the web tier and verify retained assets, with or without an API change")
         parser.add_argument("--previous-api-image", help="Local compatible API for a round trip after submission")
     args = parser.parse_args()
-    if rollback_rehearsal and args.previous_web_image and not args.previous_api_image:
-        parser.error("--previous-web-image requires --previous-api-image")
     endpoint = os.environ.get("DOCKER_HOST") or subprocess.check_output(
         ["docker", "context", "inspect", "--format", "{{.Endpoints.docker.Host}}"], text=True).strip()
     if not endpoint.startswith(("npipe:", "unix:")):
@@ -142,9 +140,12 @@ def private_release_stack(description, *, email_capture=False, wallet_rehearsal=
 
         checks = {}
         previous = {}
-        if rollback_rehearsal and args.previous_api_image:
+        if rollback_rehearsal and (args.previous_api_image or args.previous_web_image):
             from rollback_assets import local_image, prepare
-            previous["api"] = local_image(args.previous_api_image)
+            if args.previous_api_image:
+                previous["api"] = local_image(args.previous_api_image)
+                if previous["api"] == local_image(args.api_image):
+                    raise ValueError("Omit --previous-api-image for a web-only rollback")
             config = directory / "compose.json"
             spec = json.loads(config.read_text(encoding="utf-8"))
             if args.previous_web_image:
@@ -204,8 +205,13 @@ def private_release_stack(description, *, email_capture=False, wallet_rehearsal=
                 yield None
                 return
             candidate = {service: running_image(service) for service in previous}
-            if candidate["api"] == previous["api"]:
-                raise ValueError("Choose different local API images for rollback")
+            if any(candidate[key] == previous[key] for key in previous):
+                raise ValueError("Each rollback target must differ from its running image")
+            if "api" not in previous:
+                # A frontend release must leave the running API container in place.
+                api_id = run("ps", "-q", "api", text=True, stdout=subprocess.PIPE).stdout.strip()
+                if not api_id or running_image("api") != local_image(args.api_image):
+                    raise RuntimeError("Unexpected API before web-only rollback")
 
             def switch(images):
                 # Only replace application containers. Keep all data and never reverse migrations.
@@ -217,6 +223,11 @@ def private_release_stack(description, *, email_capture=False, wallet_rehearsal=
                     if running_image(service) != image:
                         raise RuntimeError(f"Unexpected {service} image after the switch")
                     print("Verified local", service, image, flush=True)
+                if "api" not in images:
+                    current = run("ps", "-q", "api", text=True, stdout=subprocess.PIPE).stdout.strip()
+                    if current != api_id:
+                        raise RuntimeError("API replaced during web-only rollback")
+                    print("Verified unchanged API container", flush=True)
                 run("exec", "-T", "api", "python", "manage.py", "migrate", "--check", "--noinput")
                 ready()
 

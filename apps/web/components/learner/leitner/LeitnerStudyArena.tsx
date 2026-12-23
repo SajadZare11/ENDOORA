@@ -1,5 +1,6 @@
 "use client";
 
+import { deferSetup } from "@/lib/defer-setup";
 import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import {
@@ -10,6 +11,7 @@ import {
   LEITNER_BOX_META,
   LeitnerCard,
 } from "../../../lib/leitner-storage";
+import { playEnglishSpeech } from "@/lib/speech";
 import styles from "./leitner.module.css";
 
 export const LeitnerStudyArena: React.FC = () => {
@@ -42,26 +44,30 @@ export const LeitnerStudyArena: React.FC = () => {
     setIsLoading(false);
   }, []);
 
-  useEffect(() => {
+  useEffect(() => deferSetup(() => {
     initDeck();
-  }, [initDeck]);
+  }), [initDeck]);
 
   const currentCard: LeitnerCard | undefined = sessionCards[currentIndex];
 
   const handlePronounce = (e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
-    if (!currentCard || typeof window === "undefined" || !("speechSynthesis" in window)) return;
-
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(currentCard.correctedText);
-    utterance.lang = "en-US";
-    utterance.rate = 0.9;
-    window.speechSynthesis.speak(utterance);
+    if (!currentCard) return;
+    playEnglishSpeech(currentCard.correctedText, { accent: "en-US", rate: 0.92 });
   };
 
   const handleFlip = () => {
     setIsFlipped((prev) => !prev);
   };
+
+  const goToNextCard = useCallback(() => {
+    setIsFlipped(false);
+    if (currentIndex + 1 < sessionCards.length) {
+      setCurrentIndex((i) => i + 1);
+    } else {
+      setIsFinished(true);
+    }
+  }, [currentIndex, sessionCards.length]);
 
   const handlePromote = useCallback(() => {
     if (!currentCard) return;
@@ -72,7 +78,7 @@ export const LeitnerStudyArena: React.FC = () => {
     }
     setPromotedCount((c) => c + 1);
     goToNextCard();
-  }, [currentCard]);
+  }, [currentCard, goToNextCard]);
 
   const handleDemote = useCallback(() => {
     if (!currentCard) return;
@@ -83,16 +89,9 @@ export const LeitnerStudyArena: React.FC = () => {
     }
     setDemotedCount((c) => c + 1);
     goToNextCard();
-  }, [currentCard]);
+  }, [currentCard, goToNextCard]);
 
-  const goToNextCard = () => {
-    setIsFlipped(false);
-    if (currentIndex + 1 < sessionCards.length) {
-      setCurrentIndex((i) => i + 1);
-    } else {
-      setIsFinished(true);
-    }
-  };
+
 
   // Keyboard Navigation
   useEffect(() => {

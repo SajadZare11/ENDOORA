@@ -1,5 +1,6 @@
 "use client";
 
+import { deferSetup } from "@/lib/defer-setup";
 import React, { useState, useEffect, useCallback } from "react";
 import styles from "./dynamic-forms-studio.module.css";
 import { endooraWithCsrf } from "@/lib/endoora-api";
@@ -18,7 +19,7 @@ export function DynamicFormsWebhooksStudio() {
 
   // Forms State
   const [forms, setForms] = useState<CustomDynamicForm[]>([]);
-  const [formsLoading, setFormsLoading] = useState<boolean>(false);
+  const [, setFormsLoading] = useState<boolean>(false);
 
   // Selected Form for Editing / Viewing
   const [editingForm, setEditingForm] = useState<CustomDynamicForm | null>(null);
@@ -89,18 +90,18 @@ export function DynamicFormsWebhooksStudio() {
     }
   }, [selectedFormFilter]);
 
-  useEffect(() => {
+  useEffect(() => deferSetup(() => {
     fetchForms();
     fetchSubmissions();
-  }, [fetchForms, fetchSubmissions]);
+  }), [fetchForms, fetchSubmissions]);
 
   // Sync selected form for automations tab
-  useEffect(() => {
+  useEffect(() => deferSetup(() => {
     const target = forms.find((f) => f.id === selectedAutoFormId);
     if (target) {
       setAutoFormState({ ...target.automations });
     }
-  }, [selectedAutoFormId, forms]);
+  }), [selectedAutoFormId, forms]);
 
   // Save Form Handler
   const handleSaveForm = async (e: React.FormEvent) => {

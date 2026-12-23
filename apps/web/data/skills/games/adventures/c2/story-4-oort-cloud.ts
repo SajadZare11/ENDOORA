@@ -14,7 +14,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 1,
     pathCode: "root",
     passageEn:
-      "Hovering five thousand astronomical units from the Sun at the desolate outer frontier of the Oort Cloud, where solar light was reduced to a brilliant, diamond-hard needlepoint, the deep-space research vessel *Prometheus IV* drifted in silent majesty. Quantum Astrophysicist Dr. Kian Bennett monitored their graviton interferometer, where an impossible reading was steadily registering: a monolithic, twelve-kilometer octahedron constructed of vitreous hyper-crystalline carbon, adrift inside an icy cometary nursery. Commander Yvaine Cross peered through the flight deck viewport; illuminated by the ship's fusion searchlights, the artifact's faceted facets pulsed with iridescent cerulean veins. Suddenly, an acoustic vibration resonated directly through the vessel's titanium hull—not sound waves traveling through the vacuum, but an entangled quantum harmonic tone oscillating at the exact mathematical frequency of Planck time, inviting contact.",
+      "Hovering five thousand astronomical units from the Sun at the desolate outer frontier of the Oort Cloud, where solar light was reduced to a brilliant, diamond-hard needlepoint, the deep-space research vessel *Prometheus IV* drifted in silent majesty. Quantum Astrophysicist Dr. Kian Bennett monitored their graviton interferometer, where an impossible reading was steadily registering: a monolithic, twelve-kilometer octahedron constructed of vitreous hyper-crystalline carbon, adrift inside an icy cometary nursery. Commander Yvaine Cross peered through the flight deck viewport; illuminated by the ship's fusion searchlights, the artifact's crystal facets pulsed with iridescent cerulean veins. Suddenly, an acoustic vibration resonated directly through the vessel's titanium hull—not sound waves traveling through the vacuum, but an entangled quantum harmonic tone oscillating at the exact mathematical frequency of Planck time, inviting contact.",
     keywords: [
       { word: "vitreous", meaningFa: "شیشه‌ای، شفاف و زلال با ساختار آمورف شیشه‌مانند", phonetic: "/ˈvɪtriəs/" },
       { word: "octahedron", meaningFa: "هشت‌وجهی منتظم هندسی در بلورشناسی", phonetic: "/ˌɒktəˈhiːdrən/" },
@@ -30,8 +30,8 @@ const nodes: NodeDraft[] = [
         "A miniature black hole venting superheated baryonic plasma",
       ],
       correctIndex: 0,
-      hintSnippet: "a monolithic, twelve-kilometer octahedron constructed of vitreous hyper-crystalline carbon... pulsing with iridescent cerulean veins",
-      clueFa: "خط چهارم و پنجم رو ببین دوست من؛ یک سازه هشت‌وجهی عظیم ۱۲ کیلومتری از کربن فوق‌بلورین بود که رگه‌های آبی درخشان داشت و هارمونی کوانتومی می‌فرستاد!",
+      hintSnippet: "a monolithic, twelve-kilometer octahedron constructed of vitreous hyper-crystalline carbon, adrift inside an icy cometary nursery. Commander Yvaine Cross peered through the flight deck viewport; illuminated by the ship's fusion searchlights, the artifact's crystal facets pulsed with iridescent cerulean veins",
+      clueFa: "یک سازه هشت‌وجهی عظیم ۱۲ کیلومتری از کربن فوق‌بلورین بود که رگه‌های آبی درخشان داشت و هارمونی کوانتومی می‌فرستاد!",
     },
     choiceA: {
       labelEn: "Transmit a prime-number tachyon handshake pulse directly into the crystal's central aperture!",
@@ -67,7 +67,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "The interior geometry is non-Euclidean, spanning an interior volume larger than the planet Jupiter",
-      clueFa: "خط آخر رو نگاه کن؛ هندسه درونی سازه نااقلیدسی بود و فضایی بزرگ‌تر از کل سیاره مشتری را در خود جای داده بود!",
+      clueFa: "هندسه درونی سازه نااقلیدسی بود و فضایی بزرگ‌تر از کل سیاره مشتری را در خود جای داده بود!",
     },
     choiceA: {
       labelEn: "Pilot *Prometheus IV* through the violet tractor conduit into the crystalline mega-structure!",
@@ -101,7 +101,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "recording the birth, evolution, and final transcendent sublimation of two hundred thousand advanced civilizations",
-      clueFa: "خط چهارم و پنجم رو ببین رفیق؛ تاریخچه تولد، تکامل و عروج ۲۰۰ هزار تمدن باستانی کهکشان‌ها در شبکه بلورها ثبت شده بود!",
+      clueFa: "تاریخچه تولد، تکامل و عروج ۲۰۰ هزار تمدن باستانی کهکشان‌ها در شبکه بلورها ثبت شده بود!",
     },
     choiceA: {
       labelEn: "Initiate a quantum resonant bridge to download the civilization archive into ship memory!",
@@ -120,7 +120,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 3,
     pathCode: "AA",
     passageEn:
-      "Drifting inside the impossible interior, the crew beheld an artificial Dyson biosphere. Artificial ring-worlds of suspended crystalline continents rotated around a luminous miniature white dwarf star that bathed oceans of liquid liquid diamond in warm, golden light. Flocks of luminescent, energy-based creatures resembling crystalline mantas soared through the nitrogen atmosphere, their flight paths creating shimmering aurora borealis across the inner vault.",
+      "Drifting inside the impossible interior, the crew beheld an artificial Dyson biosphere. Artificial ring-worlds of suspended crystalline continents rotated around a luminous miniature white dwarf star that bathed oceans of liquid diamond in warm, golden light. Flocks of luminescent, energy-based creatures resembling crystalline mantas soared through the nitrogen atmosphere, their flight paths creating shimmering aurora borealis across the inner vault.",
     keywords: [
       { word: "biosphere", meaningFa: "زیست‌کره، محیط زیستی خودکفا و حیات‌بخش", phonetic: "/ˈbaɪəʊsfɪə(r)/" },
       { word: "luminous", meaningFa: "درخشان، تابان و نورافشان", phonetic: "/ˈluːmɪnəs/" },
@@ -137,7 +137,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "rotated around a luminous miniature white dwarf star that bathed oceans of liquid diamond in warm, golden light",
-      clueFa: "خط دوم رو ببین؛ یک کوتوله سفید مینیاتوری درخشان بود که اقیانوس‌های الماس مایع را در نوری طلایی غرق کرده بود!",
+      clueFa: "یک کوتوله سفید مینیاتوری درخشان بود که اقیانوس‌های الماس مایع را در نوری طلایی غرق کرده بود!",
     },
     choiceA: {
       labelEn: "Land *Prometheus IV* upon the shores of the crystal continent to collect pure planetary seeds!",
@@ -170,8 +170,8 @@ const nodes: NodeDraft[] = [
         "A stasis field containing biological clones of the expedition crew",
       ],
       correctIndex: 0,
-      hintSnippet: "a dormant, micro-cosmic seed of a newborn universe... offering humanity a sanctuary if our universe should ever suffer thermodynamic heat death",
-      clueFa: "خط دوم و سوم رو نگاه کن دوست من؛ بذر کیهانی یک جهان نوزاد و پایدار بود تا در صورت مرگ حرارتی کیهان، تمدن بشر به آنجا پناه ببرد!",
+      hintSnippet: "a dormant, micro-cosmic seed of a newborn universe. Sensor readings indicated that this seed was designed to trigger an orderly, vacuum-stable Big Bang within an isolated pocket dimension, offering humanity a sanctuary if our universe should ever suffer thermodynamic heat death",
+      clueFa: "بذر کیهانی یک جهان نوزاد و پایدار بود تا در صورت مرگ حرارتی کیهان، تمدن بشر به آنجا پناه ببرد!",
     },
     choiceA: {
       labelEn: "Carefully interface the ship's nav-computer to map the pocket dimension's physics constants!",
@@ -205,7 +205,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "architects who shaped star-clusters into works of art, philosophers who translated gravitational waves into symphonies of peace",
-      clueFa: "خط سوم و چهارم رو ببین؛ معمارانی که خوشه‌های ستاره‌ای را مثل مجسمه شکل می‌دادند و شعرایی که روی افق رویداد سیاه‌چاله‌ها شعر می‌نوشتند!",
+      clueFa: "معمارانی که خوشه‌های ستاره‌ای را مثل مجسمه شکل می‌دادند و شعرایی که روی افق رویداد سیاه‌چاله‌ها شعر می‌نوشتند!",
     },
     choiceA: {
       labelEn: "Synthesize the gravitational symphonies into an open-access global audio broadcast for Earth!",
@@ -239,7 +239,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "'Welcome, children of the Sun. We planted this beacon when your ancestors first gathered around terrestrial campfires. You have passed the trial of patience; you have ventured beyond your cradle.'",
-      clueFa: "خط آخر رو نگاه کن دوست من؛ گفت: 'خوش آمدید فرزندان خورشید... شما آزمون صبوری را با موفقیت گذراندید و از گهواره خود فراتر آمدید!'",
+      clueFa: "گفت: 'خوش آمدید فرزندان خورشید... شما آزمون صبوری را با موفقیت گذراندید و از گهواره خود فراتر آمدید!'",
     },
     choiceA: {
       labelEn: "Ask Aethel to reveal the ultimate cosmic purpose of consciousness in the universe!",
@@ -258,7 +258,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "AAA",
     passageEn:
-      "Landing on the shores of the liquid diamond sea, Kian and Yvaine walked upon shores of pulverized sapphire dust. In an ornate crystalline pavilion, they discovered thousands of dormant bio-seeds: genetic templates capable of terraforming barren worlds into verdant paradise planets without genetic defects or disease. Each seed held the blueprint for entire ecosystems balanced in perfect symbiotic harmony.",
+      "Landing on the shores of the liquid diamond sea, Kian and Yvaine walked across a beach of pulverized sapphire dust. In an ornate crystalline pavilion, they discovered thousands of dormant bio-seeds: genetic templates capable of terraforming barren worlds into verdant paradise planets without genetic defects or disease. Each seed held the blueprint for entire ecosystems balanced in perfect symbiotic harmony. The expedition returned to lunar orbit years later with a sealed cargo of seeds.",
     keywords: [
       { word: "terraforming", meaningFa: "زمین‌سازی، آماده‌سازی سیارات دیگر برای سکونت بشر و حیات", phonetic: "/ˈterəfɔːmɪŋ/" },
       { word: "symbiotic", meaningFa: "همزیستانه، تعاملی مسالمت‌آمیز و متقابل میان موجودات", phonetic: "/ˌsɪmbaɪˈɒtɪk/" },
@@ -275,7 +275,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "genetic templates capable of terraforming barren worlds into verdant paradise planets without genetic defects or disease",
-      clueFa: "خط دوم و سوم رو ببین؛ الگوهای ژنتیکی که قادر بودند سیارات بایر و بی‌جان را به بهشت‌هایی سرسبز، بدون بیماری و با توازن زیستی بدل کنند!",
+      clueFa: "الگوهای ژنتیکی که قادر بودند سیارات بایر و بی‌جان را به بهشت‌هایی سرسبز، بدون بیماری و با توازن زیستی بدل کنند!",
     },
     choiceA: {
       labelEn: "Seed the barren Martian rust-deserts to inaugurate humanity's second emerald home!",
@@ -309,7 +309,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "projecting mathematical equations of interstellar warp geometry directly into the vessel's primary sensors, granting humanity faster-than-light travel",
-      clueFa: "خط چهارم رو نگاه کن دوست من؛ معادلات ریاضی انحنای فضا-زمان (وارپ) را منتقل کردند که سفر سریع‌تر از نور میان ستارگان را ممکن ساخت!",
+      clueFa: "معادلات ریاضی انحنای فضا-زمان (وارپ) را منتقل کردند که سفر سریع‌تر از نور میان ستارگان را ممکن ساخت!",
     },
     choiceA: {
       labelEn: "Engage the newly unlocked warp drive to take humanity's maiden leap to the stars!",
@@ -317,7 +317,7 @@ const nodes: NodeDraft[] = [
       descriptionFa: "گشوده شدن درهای پهنه کهکشان به روی سفینه‌های انسان.",
     },
     choiceB: {
-      labelEn: "Map a peaceful galactic navigation network connecting peaceful civilized worlds!",
+      labelEn: "Map a peaceful galactic navigation network connecting distant civilizations!",
       labelFa: "نقشه ناوبری صلح‌آمیز میان دنیاهای خردمند کهکشان را پی‌ریزی کن!",
       descriptionFa: "بنا نهادن بزرگراه صلح و دوستی میان تمدن‌های کیهانی.",
     },
@@ -326,7 +326,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "ABA",
     passageEn:
-      "Mapping the pocket universe's physical constants revealed a cosmological masterpiece: the fine-structure constant and cosmological constant were harmonized to prevent entropy, aging, and cellular degeneration. In this sanctuary dimension, conscious beings could thrive for quadrillions of years in immortal physical wellness, exploring philosophy, art, and the boundless depths of mind.",
+      "Mapping the pocket universe's physical constants revealed a cosmological masterpiece: the fine-structure constant and the cosmological constant were harmonized to prevent entropy, aging, and cellular degeneration. In this sanctuary dimension, conscious beings could thrive for quadrillions of years in immortal physical wellness, exploring philosophy, art, and the boundless depths of mind. The probe also detected a narrow gateway that could either be widened for migration or kept for occasional visitors.",
     keywords: [
       { word: "entropy", meaningFa: "آنتروپی، تمایل طبیعی سیستم‌ها به بی‌نظمی و فروپاشی حرارتی", phonetic: "/ˈentrəpi/" },
       { word: "quadrillions", meaningFa: "میلیاردها میلیارد (عدد ۱۰ به توان ۱۵)", phonetic: "/kwɒˈdrɪljənz/" },
@@ -342,8 +342,8 @@ const nodes: NodeDraft[] = [
         "A toxic atmosphere where biological life could survive only inside lead chambers",
       ],
       correctIndex: 0,
-      hintSnippet: "constants were harmonized to prevent entropy, aging, and cellular degeneration. In this sanctuary dimension, conscious beings could thrive for quadrillions of years",
-      clueFa: "خط اول و دوم رو ببین؛ ثابت‌های فیزیکی به شکلی تنظیم شده بودند که آنتروپی و پیری سلول‌ها متوقف می‌شد و حیات می‌توانست میلیاردها میلیارد سال بالنده بماند!",
+      hintSnippet: "were harmonized to prevent entropy, aging, and cellular degeneration. In this sanctuary dimension, conscious beings could thrive for quadrillions of years",
+      clueFa: "ثابت‌های فیزیکی به شکلی تنظیم شده بودند که آنتروپی و پیری سلول‌ها متوقف می‌شد و حیات می‌توانست میلیاردها میلیارد سال بالنده بماند!",
     },
     choiceA: {
       labelEn: "Design the first inter-dimensional migration gateway at the edge of the solar system!",
@@ -377,7 +377,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "brought an end to all geopolitical conflicts on Earth; knowing that human survival was forever assured, nations dismantled their weapons",
-      clueFa: "خط سوم رو ببین؛ تمام جنگ‌های سیاسی جهان پایان یافت؛ کشورها سلاح‌هایشان را کنار گذاشتند و همه بودجه‌ها خرج آموزش و اکتشاف شد!",
+      clueFa: "تمام جنگ‌های سیاسی جهان پایان یافت؛ کشورها سلاح‌هایشان را کنار گذاشتند و همه بودجه‌ها خرج آموزش و اکتشاف شد!",
     },
     choiceA: {
       labelEn: "Broadcast a message of eternal peace from the bridge of *Prometheus IV* to Earth!",
@@ -411,7 +411,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "The music possessed an inexplicable, soothing clarity that healed old grief and inspired universal empathy",
-      clueFa: "خط آخر رو نگاه کن دوست من؛ آرامشی شگفت‌انگیز آورد که غم‌های کهنه را شفا داد و حس همدلی جهانی میان تمام ملت‌ها آفرید!",
+      clueFa: "آرامشی شگفت‌انگیز آورد که غم‌های کهنه را شفا داد و حس همدلی جهانی میان تمام ملت‌ها آفرید!",
     },
     choiceA: {
       labelEn: "Establish the Global Conservatory of Cosmic Harmony to teach cosmic music worldwide!",
@@ -428,7 +428,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "BAB",
     passageEn:
-      "Engineers at the Geneva Quantum Dynamics Institute decoded the star-engineering schematics, constructing the first 'Tachyon Fusion Micro-Sun'. Producing unlimited, clean electrical power directly from the sub-atomic oscillation of the quantum vacuum, the technology rendered oil, coal, and uranium obsolete in a single afternoon, permanently healing the terrestrial climate.",
+      "Engineers at the Geneva Quantum Dynamics Institute decoded the star-engineering schematics, constructing the first 'Tachyon Fusion Micro-Sun'. Producing unlimited, clean electrical power directly from the sub-atomic oscillation of the quantum vacuum, the technology rendered oil, coal, and uranium obsolete in a single afternoon, giving humanity the means to begin repairing the terrestrial climate.",
     keywords: [
       { word: "obsolete", meaningFa: "منسوخ، از رده خارج‌شده و غیرکاربردی", phonetic: "/ˈɒbsəliːt/" },
       { word: "sub-atomic", meaningFa: "زیراتمی، کوچک‌تر از ابعاد اتم", phonetic: "/ˌsʌb əˈtɒmɪk/" },
@@ -445,7 +445,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "constructing the first 'Tachyon Fusion Micro-Sun'. Producing unlimited, clean electrical power directly from the sub-atomic oscillation of the quantum vacuum",
-      clueFa: "خط اول و دوم رو ببین؛ اولین 'میکرو-خورشید تاکیونی' ساخته شد که انرژی پاک و بی‌نهایت از خلأ کوانتومی تولید کرد و سوخت‌های فسیلی را برای همیشه منسوخ ساخت!",
+      clueFa: "اولین 'میکرو-خورشید تاکیونی' ساخته شد که انرژی پاک و بی‌نهایت از خلأ کوانتومی تولید کرد و سوخت‌های فسیلی را برای همیشه منسوخ ساخت!",
     },
     choiceA: {
       labelEn: "Switch off the final coal and fossil power plant on Earth in a worldwide celebration!",
@@ -478,8 +478,8 @@ const nodes: NodeDraft[] = [
         "Consciousness is a mathematical virus designed to consume energy",
       ],
       correctIndex: 0,
-      hintSnippet: "The ultimate purpose of consciousness... is to be the eyes through which the cosmos marvels at its own beauty. The universe... becomes poetry, love, and living light.",
-      clueFa: "خط اول و دوم رو نگاه کن؛ گفت: 'هدف هوشیاری اینه که چشمانی باشه که جهان از طریق اون به زیبایی خودش خیره بشه و به شعر، عشق و نور زنده بدل بشه!'",
+      hintSnippet: "The ultimate purpose of consciousness,' the entity explained, 'is to be the eyes through which the cosmos marvels at its own beauty. The universe without conscious observers is merely dead stone and nuclear fire; with you, it becomes poetry, love, and living light",
+      clueFa: "گفت: 'هدف هوشیاری اینه که چشمانی باشه که جهان از طریق اون به زیبایی خودش خیره بشه و به شعر، عشق و نور زنده بدل بشه!'",
     },
     choiceA: {
       labelEn: "Inscribe this cosmic revelation on the central golden monument of the United Nations!",
@@ -513,7 +513,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "the 12-kilometer crystalline octahedron dissolved into a swirling ring of benign tachyon photons that will guard the frontier of our solar system against cosmic radiation forever",
-      clueFa: "خط آخر رو ببین؛ به یک حلقه محافظتی درخشان از فوتون‌های تاکیونی بدل شد تا تا ابد از منظومه شمسی در برابر پرتوهای کیهانی پاسداری کند!",
+      clueFa: "به یک حلقه محافظتی درخشان از فوتون‌های تاکیونی بدل شد تا تا ابد از منظومه شمسی در برابر پرتوهای کیهانی پاسداری کند!",
     },
     choiceA: {
       labelEn: "Chart a triumphant homeward voyage toward Earth's welcoming orbital stations!",
@@ -549,10 +549,10 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "the crimson sands of Mars were transformed into rolling emerald valleys, crystal rivers, and breathable temperate pine forests",
-      clueFa: "خط اول و دوم رو ببین؛ شن‌های سرخ مریخ به دره‌های سرسبز زمردین، رودخانه‌های زلال و جنگل‌های کاج در هوای آزاد بدل شدند!",
+      clueFa: "شن‌های سرخ مریخ به دره‌های سرسبز زمردین، رودخانه‌های زلال و جنگل‌های کاج در هوای آزاد بدل شدند!",
     },
     choiceA: {
-      labelEn: "Breathe the fresh mountain pine air of Mars on the balcony of Mount Olympus!",
+      labelEn: "Breathe the fresh mountain pine air of Mars on the balcony of Olympus Mons!",
       labelFa: "هوای تازه و عطر کاج مریخ را بر فراز کوهستان المپوس با آرامش نفس بکش!",
       descriptionFa: "پایانی شکوهمند و بهشتی در دومین خانه سبز بشریت.",
     },
@@ -582,8 +582,8 @@ const nodes: NodeDraft[] = [
         "In an underground bunker beneath the Sahara Desert",
       ],
       correctIndex: 0,
-      hintSnippet: "Deep inside the lunar bedrock at Shackleton Crater... sealed thirty thousand alien genetic templates",
-      clueFa: "خط اول و دوم رو نگاه کن؛ در دل سنگ بستر ماه در دهانه شَکلتون زیر ۲۰۰ متر سنگ بازالت مستحکم ساخته شد!",
+      hintSnippet: "Deep inside the lunar bedrock at Shackleton Crater, the Global Biosphere Seed Vault sealed thirty thousand alien genetic templates",
+      clueFa: "در دل سنگ بستر ماه در دهانه شَکلتون زیر ۲۰۰ متر سنگ بازالت مستحکم ساخته شد!",
     },
     choiceA: {
       labelEn: "Turn the ceremonial golden vault key alongside the United Nations Secretary-General!",
@@ -617,7 +617,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "In under twenty minutes, the ship covered four light-years, arriving in orbit above the twin hospitable planets",
-      clueFa: "خط دوم رو ببین؛ در کمتر از بیست دقیقه فاصله چهار سال نوری را طی کرد و به مدار سیارات مسکونی رسید!",
+      clueFa: "در کمتر از بیست دقیقه فاصله چهار سال نوری را طی کرد و به مدار سیارات مسکونی رسید!",
     },
     choiceA: {
       labelEn: "Beam the first interstellar greetings message back to Earth across the warp corridor!",
@@ -634,7 +634,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "AABB",
     passageEn:
-      "The Galactic Cartographic Guild published the First Peaceful Interstellar Highway Map. Linking sixty star systems with stable warp transit lanes, the network was safeguarded by automatic treaty buoys prohibiting military vessels. For the first time, human merchant ships traded clean energy and culture with benevolent alien worlds under eternal interstellar peace.",
+      "The Galactic Cartographic Guild published the First Peaceful Interstellar Highway Map. Linking sixty star systems with stable warp transit lanes, the network was safeguarded by automatic treaty buoys prohibiting military vessels. For the first time, human merchant ships could trade clean energy and culture with benevolent alien worlds under eternal interstellar peace.",
     keywords: [
       { word: "cartographic", meaningFa: "نقشه‌نگاری، مربوط به تهیه و ترسیم نقشه‌های کیهانی", phonetic: "/ˌkɑːtəˈɡræfɪk/" },
       { word: "buoys", meaningFa: "بویه‌ها، شناورها و ایستگاه‌های هشداردهنده مسیریابی", phonetic: "/bɔɪz/" },
@@ -651,7 +651,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "safeguarded by automatic treaty buoys prohibiting military vessels",
-      clueFa: "خط سوم رو ببین؛ ایستگاه‌های خودکار بویه عبور هرگونه فضاپیمای جنگی را ممنوع ساختند تا مسیر تجارت و فرهنگ امن بماند!",
+      clueFa: "ایستگاه‌های خودکار بویه عبور هرگونه فضاپیمای جنگی را ممنوع ساختند تا مسیر تجارت و فرهنگ امن بماند!",
     },
     choiceA: {
       labelEn: "Sign the First Interstellar Peace Charter on behalf of the peoples of Earth!",
@@ -685,7 +685,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "founding the eternal city of 'Elysium Nova' where minds could create, love, and explore without death or sorrow forever",
-      clueFa: "خط سوم رو نگاه کن؛ شهر 'الیسیوم نووا' نامیده شد؛ جایی که اندیشه‌ها بدون مرگ و اندوه تا ابد خلق می‌کردند و عشق می‌ورزیدند!",
+      clueFa: "شهر 'الیسیوم نووا' نامیده شد؛ جایی که اندیشه‌ها بدون مرگ و اندوه تا ابد خلق می‌کردند و عشق می‌ورزیدند!",
     },
     choiceA: {
       labelEn: "Step across the threshold of Elysium Nova into a realm of eternal light and beauty!",
@@ -719,7 +719,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "solved the deepest mysteries of quantum gravitation and unified field theory, transmitting their discoveries back to Earth",
-      clueFa: "خط سوم رو ببین؛ اسرار گرانش کوانتومی و نظریه وحدت نیروهای فیزیک را گشودند و به زمین مخابره کردند!",
+      clueFa: "اسرار گرانش کوانتومی و نظریه وحدت نیروهای فیزیک را گشودند و به زمین مخابره کردند!",
     },
     choiceA: {
       labelEn: "Publish the Unified Theory of Cosmic Existence for universities across Earth!",
@@ -741,7 +741,7 @@ const nodes: NodeDraft[] = [
       { word: "scarcity", meaningFa: "کمیابی، کمبود منابع و نیازهای اولیه", phonetic: "/ˈskeəsəti/" },
       { word: "banished", meaningFa: "رانده شد، برای همیشه از میان برداشته شد", phonetic: "/ˈbænɪʃt/" },
       { word: "illuminated", meaningFa: "روشن ساخت، تابش انداخت بر صفحه‌های نمایش", phonetic: "/ɪˈluːmɪneɪtɪd/" },
-      { word: "rejoiced", meaningFa: "شادی کردند، از ته دل جشن گرفتند", phonetic: "/rɪˈdʒɔɪst/" },
+      { word: "cheered", meaningFa: "هلهله کردند" },
     ],
     question: {
       promptEn: "What global realization brought tears of joy to two million citizens gathered in New York?",
@@ -753,7 +753,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "knowing that fear and resource scarcity had been banished from human history forever",
-      clueFa: "خط آخر رو نگاه کن دوست من؛ با این باور که ترس و فقر منابع برای همیشه از تاریخ زندگی انسان رخت بربست!",
+      clueFa: "با این باور که ترس و فقر منابع برای همیشه از تاریخ زندگی انسان رخت بربست!",
     },
     choiceA: {
       labelEn: "Raise a crystal glass of port on the bridge in a silent salute to humanity’s triumph!",
@@ -761,7 +761,7 @@ const nodes: NodeDraft[] = [
       descriptionFa: "پایانی شاد، اصیل و فراموش‌نشدنی در آرامش فضا.",
     },
     choiceB: {
-      labelEn: "Watch Earth shine like an azure jewel amidst the infinite field of velvet stars!",
+      labelEn: "Watch Earth shine on the telescope display like an azure jewel amidst the infinite field of velvet stars!",
       labelFa: "زمین را تماشا کن که مانند گوهری فیروزه‌ای در پهنه مخملین ستارگان می‌درخشد!",
       descriptionFa: "دیدن زیبایی بیکران وطن انسان‌ها از اعماق کائنات.",
     },
@@ -770,7 +770,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "ABBB",
     passageEn:
-      "The United Earth Star Fleet was officially commissioned at the Lunar Gateway Station. Composed of two hundred science cruisers crewed by astronauts, poets, and medics from every continent, the fleet set sail into the cosmos under the flag of the Blue Marble, dedicated to peaceful diplomacy and shared wonder.",
+      "Years later, with Kian and Yvaine back in lunar orbit, the United Earth Star Fleet was officially commissioned at the Lunar Gateway Station. Composed of two hundred science cruisers crewed by astronauts, poets, and medics from every continent, the fleet set sail into the cosmos under the flag of the Blue Marble, dedicated to peaceful diplomacy and shared wonder.",
     keywords: [
       { word: "commissioned", meaningFa: "به آب انداخته شد، رسماً افتتاح و عملیاتی شد", phonetic: "/kəˈmɪʃnd/" },
       { word: "cruisers", meaningFa: "رزم‌ناوهای اکتشافی و فضاپیماهای گشت‌زنی بزرگ", phonetic: "/ˈkruːzəz/" },
@@ -787,7 +787,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "dedicated to peaceful diplomacy and shared wonder",
-      clueFa: "خط آخر رو ببین؛ دیپلماسی صلح‌آمیز، امداد و به اشتراک گذاشتن شگفتی‌های کیهان با تمام تمدن‌ها!",
+      clueFa: "دیپلماسی صلح‌آمیز، امداد و به اشتراک گذاشتن شگفتی‌های کیهان با تمام تمدن‌ها!",
     },
     choiceA: {
       labelEn: "Lead the star fleet flagship out of lunar orbit toward the Orion Nebula!",
@@ -821,7 +821,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "Musicians mastered the translation of black hole event horizon chords into terrestrial orchestral instruments",
-      clueFa: "خط دوم رو ببین؛ ترجمه آکوردهای افق رویداد سیاه‌چاله‌ها و امواج گرانش کیهان به سازهای ارکسترال بود!",
+      clueFa: "ترجمه آکوردهای افق رویداد سیاه‌چاله‌ها و امواج گرانش کیهان به سازهای ارکسترال بود!",
     },
     choiceA: {
       labelEn: "Conduct the first Cosmic Symphony at the Vienna State Opera House to roaring ovations!",
@@ -838,7 +838,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "BAAB",
     passageEn:
-      "The broadcast of cosmic symphonies toward the Trappist-1 system received a reply four months later: a series of harmonized photonic laser pulses confirming contact. The alien civilization had recognized the melody, returning a sequence of musical answers that laid the foundation for the first interstellar cultural dialogue.",
+      "Using the artifact's tachyon relay, the broadcast of cosmic symphonies toward the Trappist-1 system received a reply four months later: a series of harmonized photonic laser pulses confirming contact. The alien civilization had recognized the melody, returning a sequence of musical answers that laid the foundation for the first interstellar cultural dialogue.",
     keywords: [
       { word: "photonic", meaningFa: "فوتونیک، مبتنی بر ذرات نور و امواج نوری لیزری", phonetic: "/fəʊˈtɒnɪk/" },
       { word: "dialogue", meaningFa: "گفت‌وگو، تبادل اندیشه و پیام دوطرفه", phonetic: "/ˈdaɪəlɒɡ/" },
@@ -855,7 +855,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "returning a sequence of musical answers that laid the foundation for the first interstellar cultural dialogue",
-      clueFa: "خط دوم و سوم رو نگاه کن؛ با پالس‌های هماهنگ نوری پاسخ دادند و اولین گفت‌وگوی فرهنگی بر بستر موسیقی را آغاز کردند!",
+      clueFa: "با پالس‌های هماهنگ نوری پاسخ دادند و اولین گفت‌وگوی فرهنگی بر بستر موسیقی را آغاز کردند!",
     },
     choiceA: {
       labelEn: "Decode the first musical message from Trappist-1 with the international linguistics team!",
@@ -889,7 +889,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "pledging that humanity's newfound technological might would forever serve empathy, art, and enlightenment",
-      clueFa: "خط آخر رو ببین؛ عهد بستند که قدرت علمی نوین بشر تا ابد در خدمت همدلی، هنر و روشنگری معنوی قرار گیرد!",
+      clueFa: "عهد بستند که قدرت علمی نوین بشر تا ابد در خدمت همدلی، هنر و روشنگری معنوی قرار گیرد!",
     },
     choiceA: {
       labelEn: "Sign the charter of Enlightenment alongside leaders of every sovereign nation!",
@@ -923,7 +923,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "to view themselves not as isolated competitors, but as cherished custodians of the universe's awakening intellect",
-      clueFa: "خط آخر رو نگاه کن دوست من؛ به جای رقابت کورکورانه، خود را امانت‌داران عزیز و نگهبانان بیداری خرد در کائنات دانستند!",
+      clueFa: "به جای رقابت کورکورانه، خود را امانت‌داران عزیز و نگهبانان بیداری خرد در کائنات دانستند!",
     },
     choiceA: {
       labelEn: "Deliver the inaugural lecture of Cosmic Humanism at the Sorbonne in Paris!",
@@ -957,7 +957,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "flanked by the luminous form of Aethel. Humanity stood hand in hand with the stars",
-      clueFa: "خط سوم رو ببین؛ فرم نورانی و مهربان نماینده کهکشان، 'ایتل'، در کنارشان بود و بشریت دست در دست ستارگان نهاد!",
+      clueFa: "فرم نورانی و مهربان نماینده کهکشان، 'ایتل'، در کنارشان بود و بشریت دست در دست ستارگان نهاد!",
     },
     choiceA: {
       labelEn: "Wave to the cheering millions across Earth from the panoramic orbital balcony!",
@@ -974,12 +974,12 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "BBBB",
     passageEn:
-      "Broadcasting from the observation blister of *Prometheus IV*, Kian, Yvaine, and Aethel spoke in unison across planetary channels: 'To every child who ever gazed at the night sky and dreamed: the stars are not distant cold fires. They are waiting for you. Welcome to the cosmic family.' On Earth below, eight billion hearts beat as one, looking up into a future without limits.",
+      "Broadcasting from the observation blister of *Prometheus IV*, Kian, Yvaine, and Aethel spoke in unison across planetary channels: 'To every child who ever gazed at the night sky and dreamed: the stars are not distant cold fires. They are waiting for you. Welcome to the cosmic family.' Back on Earth, eight billion hearts beat as one, looking up into a future without limits. Beside them, Aethel opened a luminous arch onto a sky neither explorer recognized.",
     keywords: [
       { word: "unison", meaningFa: "یکصدا، با بیانی کاملاً هماهنگ و یکدل", phonetic: "/ˈjuːnɪsn/" },
       { word: "channels", meaningFa: "کانال‌های ارتباطی و شبکه‌های رادیویی-تلویزیونی", phonetic: "/ˈtʃænlz/" },
       { word: "blister", meaningFa: "پنجره گنبدی رصدخانه فضاپیما", phonetic: "/ˈblɪstə(r)/" },
-      { word: "infinite", meaningFa: "نامتناهی، بی‌پایان و بی‌کران", phonetic: "/ˈɪnfɪnət/" },
+      { word: "gazed", meaningFa: "خیره شد" },
     ],
     question: {
       promptEn: "What inspiring closing words did the trio broadcast to the eight billion people of Earth?",
@@ -991,7 +991,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "'To every child who ever gazed at the night sky and dreamed: the stars are not distant cold fires. They are waiting for you. Welcome to the cosmic family.'",
-      clueFa: "خط دوم و سوم رو نگاه کن؛ گفتند: 'ستارگان آتش‌های سرد و دوردست نیستند؛ آنها منتظر شما هستند. به خانواده بزرگ کیهان خوش آمدید!'",
+      clueFa: "گفتند: 'ستارگان آتش‌های سرد و دوردست نیستند؛ آنها منتظر شما هستند. به خانواده بزرگ کیهان خوش آمدید!'",
     },
     choiceA: {
       labelEn: "Step into the starlight hand in hand, ready for the eternal voyage of discovery!",
@@ -1004,22 +1004,104 @@ const nodes: NodeDraft[] = [
       descriptionFa: "پایان رویایی ماجرای ابر اورت؛ وصال انسان با راز بزرگ هستی.",
     },
   },
+  {
+    stepNumber: 5,
+    pathCode: "BABA",
+    passageEn: "Years later, back on Earth, Yvaine joined the staff for the shutdown. At the last operating coal station, the night shift gathered around a brass switch polished by decades of use. When Yvaine opened the circuit, the lights in the nearby town did not flicker. The micro-sun had assumed the entire load. The chief engineer, who had expected to feel redundant, was already sketching a proposal for the empty turbine hall.",
+    keywords: [
+      {
+        word: "circuit",
+        meaningFa: "مدار"
+      },
+      {
+        word: "redundant",
+        meaningFa: "مازاد بر نیاز"
+      },
+      {
+        word: "turbine hall",
+        meaningFa: "تالار توربین"
+      }
+    ],
+    question: {
+      promptEn: "Why did the town’s lights remain steady?",
+      promptFa: "چرا چراغ‌های شهر بی‌وقفه روشن ماندند؟",
+      options: [
+        "The micro-sun had taken over the power supply.",
+        "The engineer kept the coal station running.",
+        "The town had switched off its lights."
+      ],
+      correctIndex: 0,
+      hintSnippet: "The micro-sun had assumed the entire load.",
+      clueFa: "ببین با قطع مدار کدام منبع برق شهر را تأمین کرد."
+    },
+    choiceA: {
+      labelEn: "Broadcast the final shutdown to the world.",
+      labelFa: "تعطیلی آخرین نیروگاه را پخش کن.",
+      descriptionFa: "لحظهٔ پایان دوران زغال‌سنگ را با مردم جهان سهیم شو."
+    },
+    choiceB: {
+      labelEn: "Back the engineer’s plan for a training centre.",
+      labelFa: "از طرح مرکز آموزشی پشتیبانی کن.",
+      descriptionFa: "برای کارکنان نیروگاه نقش تازه‌ای پیدا کن."
+    }
+  },
+  {
+    stepNumber: 5,
+    pathCode: "BABB",
+    passageEn: "With the polar scrubbers drawing power from the micro-suns, a reverse trend finally emerged in the decades of satellite observations. Kian hesitated to declare victory. A single cold winter could distort the figures. Only when independent buoys corroborated the satellite readings for five successive winters did he agree that the sea ice was recovering.",
+    keywords: [
+      {
+        word: "corroborated",
+        meaningFa: "تأیید کردند"
+      },
+      {
+        word: "buoys",
+        meaningFa: "شناورهای اندازه‌گیری"
+      },
+      {
+        word: "successive",
+        meaningFa: "پیاپی"
+      }
+    ],
+    question: {
+      promptEn: "What finally persuaded Kian that the recovery was real?",
+      promptFa: "چه چیزی کیان را به واقعی بودن بهبود وضعیت یخ‌ها قانع کرد؟",
+      options: [
+        "Independent measurements agreed for five winters.",
+        "One exceptionally cold winter changed the figures.",
+        "A new satellite replaced the original equipment."
+      ],
+      correctIndex: 0,
+      hintSnippet: "Only when independent buoys corroborated the satellite readings for five successive winters did he agree that the sea ice was recovering.",
+      clueFa: "به مدت و منبع تأیید مشاهدات ماهواره‌ای دقت کن."
+    },
+    choiceA: {
+      labelEn: "Celebrate the return of Arctic ice with the polar crews.",
+      labelFa: "بازگشت یخ‌ها را با گروه قطبی جشن بگیر.",
+      descriptionFa: "نتیجهٔ تلاش پژوهشگران را به جهان نشان بده."
+    },
+    choiceB: {
+      labelEn: "Publish all the readings for independent monitoring.",
+      labelFa: "تمام داده‌ها را برای پایش مستقل منتشر کن.",
+      descriptionFa: "امکان بررسی بلندمدت را برای پژوهشگران فراهم کن."
+    }
+  },
 ];
 
 const endings: EndingDraft[] = [
-  { pathCode: "AAAAA", titleEn: "The Emerald Valleys of Mars", titleFa: "دره‌های زمردین مریخ", badgeCategory: "legendary", badgeIcon: "🪐", badgeNameFa: "پایان فتح سیاره سرخ", climaxEn: "Under a warm blue sky, millions of human families thrive in verdant Martian forests, making humanity a two-world species in peace.", climaxFa: "زیر آسمان آبی مریخ، میلیون‌ها خانواده در جنگل‌های سرسبز به آرامش رسیدند؛ تمدنی دوسیره که در صلح جاودانه شد.", xpReward: 300 },
-  { pathCode: "AAAAB", titleEn: "The Olympus Mountain Springs", titleFa: "چشمه‌های گوارای کوه المپوس", badgeCategory: "heroic", badgeIcon: "🏔️", badgeNameFa: "پایان پیروزی بزرگ", climaxEn: "Drinking pure spring water upon Mount Olympus, two explorers watch twin moons rise over a healed and blooming planet.", climaxFa: "با نوشیدن آب زلال چشمه‌ها بر فراز کوه المپوس، دو کاشف طلوع دو ماه را بر فراز سیاره‌ای شکوفا به نظاره نشستند.", xpReward: 290 },
-  { pathCode: "AAABA", titleEn: "The Shackleton Lunar Vault", titleFa: "خزانه ابدی حیات در ماه", badgeCategory: "scholar", badgeIcon: "🌕", badgeNameFa: "پایان بقای جاودان", climaxEn: "Thirty thousand genetic templates rest deep inside lunar basalt, guaranteeing the eternal survival of terrestrial and cosmic life.", climaxFa: "سی هزار الگوی ژنتیکی در اعماق سنگ بستر ماه پلمب شدند تا بقای جاودانه حیات را در برابر هر خطری بیمه کنند.", xpReward: 295 },
+  { pathCode: "AAAAA", titleEn: "The Emerald Valleys of Mars", titleFa: "دره‌های زمردین مریخ", badgeCategory: "legendary", badgeIcon: "🪐", badgeNameFa: "پایان فتح سیاره سرخ", climaxEn: "Breathing in the scent of pine, the explorers watch the settlements below. Under a warm blue sky, millions of human families thrive in verdant Martian forests, making humanity a two-world species in peace.", climaxFa: "زیر آسمان آبی مریخ، میلیون‌ها خانواده در جنگل‌های سرسبز به آرامش رسیدند؛ تمدنی دوسیره که در صلح جاودانه شد.", xpReward: 300 },
+  { pathCode: "AAAAB", titleEn: "The Olympus Mountain Springs", titleFa: "چشمه‌های گوارای کوه المپوس", badgeCategory: "heroic", badgeIcon: "🏔️", badgeNameFa: "پایان پیروزی بزرگ", climaxEn: "Drinking pure spring water upon Olympus Mons, two explorers watch twin moons rise over a healed and blooming planet.", climaxFa: "با نوشیدن آب زلال چشمه‌ها بر فراز کوه المپوس، دو کاشف طلوع دو ماه را بر فراز سیاره‌ای شکوفا به نظاره نشستند.", xpReward: 290 },
+  { pathCode: "AAABA", titleEn: "The Shackleton Lunar Vault", titleFa: "خزانه ابدی حیات در ماه", badgeCategory: "scholar", badgeIcon: "🌕", badgeNameFa: "پایان بقای جاودان", climaxEn: "Kian turns the golden key with the Secretary-General. Thirty thousand genetic templates rest deep inside lunar basalt, guaranteeing the eternal survival of terrestrial and cosmic life.", climaxFa: "سی هزار الگوی ژنتیکی در اعماق سنگ بستر ماه پلمب شدند تا بقای جاودانه حیات را در برابر هر خطری بیمه کنند.", xpReward: 295 },
   { pathCode: "AAABB", titleEn: "The Earthrise of Peace", titleFa: "طلوع زمین نیلگون در افق ماه", badgeCategory: "legendary", badgeIcon: "🌍", badgeNameFa: "پایان آرامش کیهانی", climaxEn: "Looking at Earth rising in pristine blue majesty over the Moon, scientists feel the timeless peace of a mission accomplished.", climaxFa: "با تماشای طلوع باشکوه زمین نیلگون بر فراز ماه، دانشمندان آرامش ابدی ماموریتی انجام‌یافته را حس کردند.", xpReward: 290 },
-  { pathCode: "AABAA", titleEn: "The Maiden Warp to Alpha Centauri", titleFa: "اولین جهش وارپ به آلفا قنطورس", badgeCategory: "legendary", badgeIcon: "🚀", badgeNameFa: "پایان شکست مرزهای فضا", climaxEn: "Crossing four light-years in twenty minutes, humanity steps out of its cradle to orbit the paradise worlds of twin suns.", climaxFa: "با پیمودن چهار سال نوری در بیست دقیقه، بشریت از گهواره خاکی پای بیرون نهاد و به مدار سیارات بهشتی رسید.", xpReward: 300 },
+  { pathCode: "AABAA", titleEn: "The Maiden Warp to Alpha Centauri", titleFa: "اولین جهش وارپ به آلفا قنطورس", badgeCategory: "legendary", badgeIcon: "🚀", badgeNameFa: "پایان شکست مرزهای فضا", climaxEn: "A message reaches Earth through the warp corridor. In under twenty minutes the ship has crossed four light-years.", climaxFa: "پیام سلام از راه گذرگاه فضایی به زمین می‌رسد. سفینه در کمتر از بیست دقیقه چهار سال نوری پیموده است.", xpReward: 300 },
   { pathCode: "AABAB", titleEn: "The Twin Suns of Centauri", titleFa: "غروب دو خورشید طلایی", badgeCategory: "explorer", badgeIcon: "☀️", badgeNameFa: "پایان کشف افق‌های نو", climaxEn: "Gazing at the turquoise oceans of an alien world bathed in the light of two suns, explorers celebrate the dawn of the interstellar age.", climaxFa: "با تماشای اقیانوس‌های فیروزه‌ای دنیایی تازه زیر نور دو خورشید، کاشفان آغاز عصر میان‌ستاره‌ای را جشن گرفتند.", xpReward: 295 },
   { pathCode: "AABBA", titleEn: "The Interstellar Peace Charter", titleFa: "منشور صلح میان‌ستاره‌ای", badgeCategory: "heroic", badgeIcon: "📜", badgeNameFa: "پایان پیمان کهکشان", climaxEn: "Automatic treaty buoys safeguard sixty star systems, establishing the first demilitarized trade and cultural highway in the galaxy.", climaxFa: "بویه‌های خودکار ۶۰ منظومه ستاره‌ای را محافظت کردند و اولین بزرگراه فرهنگی و بدون سلاح کهکشان را بنا نهادند.", xpReward: 295 },
   { pathCode: "AABBB", titleEn: "The Maiden Fleet of Poets", titleFa: "ناوگان پیام‌آوران شعر و هنر", badgeCategory: "scholar", badgeIcon: "🎶", badgeNameFa: "پایان فرهنگ و انسانیت", climaxEn: "Humanity's first interstellar merchant fleet enters warp space, carrying poetry, philosophy, and music to peaceful alien worlds.", climaxFa: "اولین ناوگان فضایی بشر با کوله‌باری از شعر، فلسفه و موسیقی وارد فضای وارپ شد تا دل‌های کهکشان را فتح کند.", xpReward: 290 },
   { pathCode: "ABAAA", titleEn: "The Eternal City of Elysium Nova", titleFa: "شهر جاودانه الیسیوم نووا", badgeCategory: "legendary", badgeIcon: "🏛️", badgeNameFa: "پایان تمدن نامیرا", climaxEn: "Inside the sanctuary dimension, millions thrive in the eternal city of Elysium Nova, exploring art and love without death or sorrow.", climaxFa: "درون جهان پناهگاه، میلیون‌ها انسان در شهر جاودان الیسیوم به خلق هنر و عشق بدون مرگ و اندوه پرداختند.", xpReward: 300 },
   { pathCode: "ABAAB", titleEn: "The Threshold of Starlight", titleFa: "آستانه نور در جهان نوزاد", badgeCategory: "scholar", badgeIcon: "✨", badgeNameFa: "پایان آرامش ابدی", climaxEn: "Hand in hand, two explorers watch the dimensional gateway hum in golden resonance, knowing humanity's survival is forever sealed.", climaxFa: "دست در دست هم، دو کاشف طنین طلایی درگاه را تماشا کردند؛ با این اطمینان که بقای انسان برای همیشه مهر تایید خورد.", xpReward: 290 },
-  { pathCode: "ABABA", titleEn: "The Unified Theory of Existence", titleFa: "نظریه وحدت وجود کیهانی", badgeCategory: "scholar", badgeIcon: "📐", badgeNameFa: "پایان فتح قله‌های فیزیک", climaxEn: "The Unified Theory of Quantum Gravitation is published across Earth, solving the deepest cosmological questions of all time.", climaxFa: "نظریه وحدت گرانش کوانتومی در زمین منتشر شد و ژرف‌ترین معماهای کیهان‌شناسی تاریخ را برای همیشه گشود.", xpReward: 295 },
+  { pathCode: "ABABA", titleEn: "The Unified Theory of Existence", titleFa: "نظریه وحدت وجود کیهانی", badgeCategory: "scholar", badgeIcon: "📐", badgeNameFa: "پایان فتح قله‌های فیزیک", climaxEn: "The Unified Theory of Cosmic Existence is published across Earth, solving the deepest cosmological questions of all time.", climaxFa: "نظریه وحدت گرانش کوانتومی در زمین منتشر شد و ژرف‌ترین معماهای کیهان‌شناسی تاریخ را برای همیشه گشود.", xpReward: 295 },
   { pathCode: "ABABB", titleEn: "The Starlight Amphitheater", titleFa: "تماشاخانه نور در قلب ابدیت", badgeCategory: "scholar", badgeIcon: "🎭", badgeNameFa: "پایان شعر و دانایی", climaxEn: "Scholars in the sanctuary universe compose epic verses under alien constellations, illuminating the infinite wonder of the mind.", climaxFa: "اندیشمندان در جهان پناهگاه زیر صور فلکی تازه به سرودن شعر نشستند و شگفتی بیکران ذهن انسان را ستودند.", xpReward: 285 },
-  { pathCode: "ABBAA", titleEn: "The Toast of the UN Assembly", titleFa: "سلامتی اشرافی در مجمع عمومی", badgeCategory: "heroic", badgeIcon: "🥂", badgeNameFa: "پایان صلح فراگیر زمین", climaxEn: "Two million citizens outside the United Nations rejoice as the message from the Oort Cloud brings an end to global fear forever.", climaxFa: "دو میلیون شهروند در نیویورک غرق در اشک شوق شدند؛ پیامی از ابر اورت که ترس و کمبود را برای همیشه پایان داد.", xpReward: 295 },
+  { pathCode: "ABBAA", titleEn: "The Toast of the UN Assembly", titleFa: "سلامتی اشرافی در مجمع عمومی", badgeCategory: "heroic", badgeIcon: "🥂", badgeNameFa: "پایان صلح فراگیر زمین", climaxEn: "The crew raise their glasses as two million citizens outside the United Nations rejoice as the message from the Oort Cloud brings an end to global fear forever.", climaxFa: "دو میلیون شهروند در نیویورک غرق در اشک شوق شدند؛ پیامی از ابر اورت که ترس و کمبود را برای همیشه پایان داد.", xpReward: 295 },
   { pathCode: "ABBAB", titleEn: "The Azure Jewel of the Stars", titleFa: "گوهر فیروزه‌ای در دل مخمل سیاه", badgeCategory: "legendary", badgeIcon: "💎", badgeNameFa: "پایان زیبایی آسمانی", climaxEn: "Looking at Earth shining like an azure gem against the velvet void, explorers toast the triumphant resilience of human compassion.", climaxFa: "با تماشای زمین که چون نگین فیروزه‌ای در سیاهی کیهان می‌درخشید، کاشفان به پایمردی و مهربانی انسان درود فرستادند.", xpReward: 290 },
   { pathCode: "ABBBA", titleEn: "The Launch of the United Fleet", titleFa: "پرواز ناوگان متحد زمین به سوی جبار", badgeCategory: "heroic", badgeIcon: "🛸", badgeNameFa: "پایان شکوه دریانوردی فضایی", climaxEn: "Two hundred science cruisers set sail toward the Orion Nebula, carrying the flag of the Blue Marble into peaceful eternity.", climaxFa: "دویست رزم‌ناو علمی به سوی سحابی جبار بادبان کشیدند؛ پرچم آبی زمین را به اعماق کهکشان به ارمغان بردند.", xpReward: 295 },
   { pathCode: "ABBBB", titleEn: "The Lunar Balcony Salute", titleFa: "احترام نظامی بر فراز مدار ماه", badgeCategory: "scholar", badgeIcon: "🫡", badgeNameFa: "پایان افتخار و شجاعت", climaxEn: "Watching the armada disappear into starlight, Commander Yvaine and Dr. Kian salute a new era of courage and shared wonder.", climaxFa: "با تماشای محو شدن ناوگان در نور ستارگان، فرمانده ایوین و دکتر کیان به عصری تازه از شجاعت و شگفتی درود فرستادند.", xpReward: 290 },
@@ -1028,12 +1110,16 @@ const endings: EndingDraft[] = [
   { pathCode: "BAABA", titleEn: "The Trappist-1 First Contact", titleFa: "تماس تاریخی با منظومه ترپیست-۱", badgeCategory: "legendary", badgeIcon: "📡", badgeNameFa: "پایان گفت‌وگوی تمدن‌ها", climaxEn: "Photonic laser pulses from Trappist-1 return the melody, inaugurating the first harmonious cultural dialogue across stars.", climaxFa: "پالس‌های نوری لیزر از ترپیست-۱ ملودی را پاسخ دادند و اولین گفت‌وگوی فرهنگی بر بستر موسیقی را در کهکشان کلید زدند.", xpReward: 300 },
   { pathCode: "BAABB", titleEn: "The Toast to the Cosmic Kin", titleFa: "سلامتی به خویشاوندان آسمانی", badgeCategory: "heroic", badgeIcon: "🌌", badgeNameFa: "پایان پایان تنهایی بشر", climaxEn: "Sipping wine beneath starlight, explorers rejoice that humanity is no longer alone in the grand cosmic tapestry.", climaxFa: "با نوشیدن جامی زیر نور ستارگان، کاشفان شادمان شدند که بشر دیگر در بافت باشکوه کائنات تنها و بی‌یار نیست.", xpReward: 290 },
   { pathCode: "BABAA", titleEn: "The Extinguished Fires of Industry", titleFa: "خاموشی آخرین دودکش آلاینده زمین", badgeCategory: "heroic", badgeIcon: "🏭", badgeNameFa: "پایان پیروزی محیط زیست", climaxEn: "Earth celebrates as the final coal plant is shut down forever, replaced by clean quantum tachyon fusion micro-suns.", climaxFa: "مردم زمین خاموشی ابدی آخرین نیروگاه زغال‌سنگ را جشن گرفتند؛ جایگزین‌شده با خورشیدهای پاک تاکیونی.", xpReward: 295 },
-  { pathCode: "BABAB", titleEn: "The Rebirth of the Arctic Ice", titleFa: "تولد دوباره یخچال‌های سپید قطب", badgeCategory: "scholar", badgeIcon: "❄️", badgeNameFa: "پایان شفای سیاره زمین", climaxEn: "Atmospheric quantum scrubbers heal the ozone and restore the Arctic glaciers, returning crystalline purity to the biosphere.", climaxFa: "تصفیه‌کننده‌های کوانتومی لایه ازون و یخچال‌های قطبی را بازسازی کردند و خلوص بلورین را به زمین هدیه دادند.", xpReward: 290 },
+  { pathCode: "BABAB", titleEn: "A New Shift", titleFa: "شیفتی تازه", badgeCategory: "explorer", badgeIcon: "🌟", badgeNameFa: "شیفتی تازه", climaxEn: "The former turbine hall becomes a training centre. Its first instructors are the engineers who once kept the coal plant running through the coldest winters.", climaxFa: "تالار توربین قدیمی به مرکز آموزش تبدیل می‌شود. نخستین مدرسانش مهندسانی هستند که روزگاری نیروگاه زغال‌سنگ را در سردترین زمستان‌ها فعال نگه می‌داشتند.", xpReward: 290 },
+  { pathCode: "BABBA", titleEn: "The Rebirth of the Arctic Ice", titleFa: "تولد دوباره یخچال‌های سپید قطب", badgeCategory: "scholar", badgeIcon: "❄️", badgeNameFa: "پایان شفای سیاره زمین", climaxEn: "Kian and the polar crews toast five years of recovering sea ice, then head out to check the buoys again.", climaxFa: "کیان و گروه‌های قطبی پنج سال بهبود وضعیت یخ‌های دریا را جشن می‌گیرند و دوباره برای بررسی شناورها راهی می‌شوند.", xpReward: 290 },
+  { pathCode: "BABBB", titleEn: "The Polar Record", titleFa: "گزارش قطبی", badgeCategory: "explorer", badgeIcon: "🌟", badgeNameFa: "گزارش قطبی", climaxEn: "The expedition releases its measurements without restriction. Independent observers confirm the first sustained increase in sea ice and maintain the record for generations.", climaxFa: "گروه پژوهشی اندازه‌گیری‌هایش را آزادانه منتشر می‌کند. ناظران مستقل نخستین افزایش پایدار یخ دریا را تأیید می‌کنند و ثبت داده‌ها را نسل‌ها ادامه می‌دهند.", xpReward: 290 },
   { pathCode: "BBAAA", titleEn: "The Golden Plaque of Enlightenment", titleFa: "لوح طلایی آگاهی در سازمان ملل", badgeCategory: "legendary", badgeIcon: "🥇", badgeNameFa: "پایان حکمت و وحدت بشر", climaxEn: "World leaders pledge at the golden monument that technology will forever serve empathy, turning human intellect toward peace.", climaxFa: "سران جهان در برابر لوح طلایی سوگند یاد کردند که دانش بشری تا ابد در خدمت مهر و صلح و روشنگری قرار گیرد.", xpReward: 295 },
   { pathCode: "BBAAB", titleEn: "The Stroll Along the East River", titleFa: "قدم زدن در کنار رودخانه آرام", badgeCategory: "scholar", badgeIcon: "🌊", badgeNameFa: "پایان متانت و شکرگزاری", climaxEn: "Walking beneath golden autumn leaves beside the river, two scientists feel the sublime quiet of a world healed by wisdom.", climaxFa: "با قدم زدن زیر برگ‌های طلایی پاییزی کنار رودخانه، دو دانشمند آرامش والای دنیایی شفا‌یافته را حس کردند.", xpReward: 285 },
-  { pathCode: "BBBAA", titleEn: "The Sorbonne Manifesto of Mind", titleFa: "خطابه اومانیسم کیهانی در سوربن", badgeCategory: "scholar", badgeIcon: "🎓", badgeNameFa: "پایان رنسانس فلسفه", climaxEn: "The Manifesto of Cosmic Humanism inspires millions of students, establishing that conscious life is the sacred crown of the universe.", climaxFa: "بیانیه اومانیسم کیهانی میلیون‌ها دانشجو را به وجد آورد؛ با این باور که حیات آگاه تاج مقدس پادشاهی کائنات است.", xpReward: 290 },
-  { pathCode: "BBBAB", titleEn: "The Autographs of Hope", titleFa: "امضای امید در دفتر دانش‌آموزان", badgeCategory: "funny", badgeIcon: "✍️", badgeNameFa: "پایان صمیمی و پرشور", climaxEn: "Smiling students surround the explorers in Paris, holding copies of the manifesto that gave them a boundless cosmic future.", climaxFa: "دانش‌آموزان خندان در پاریس کاشفان را در میان گرفتند و کتابچه‌هایی را به دست داشتند که آینده‌ای بی‌پایان به آنان بخشیده بود.", xpReward: 280 },
-  { pathCode: "BBBBA", titleEn: "The Triumphant Orbital Embrace", titleFa: "آغوش پیروزی در ایستگاه مداری", badgeCategory: "legendary", badgeIcon: "🤝", badgeNameFa: "پایان پیوند با ستارگان", climaxEn: "Flanked by the Galactic Envoy Aethel, the crew of Prometheus IV receives the gratitude of eight billion human hearts.", climaxFa: "در کنار فرستاده کهکشان ایتل، خدمه پرومتئوس سپاس و عشق هشت میلیارد قلب تپنده انسان را دریافت کردند.", xpReward: 300 },
+  { pathCode: "BBABA", titleEn: "The Sorbonne Manifesto of Mind", titleFa: "خطابه اومانیسم کیهانی در سوربن", badgeCategory: "scholar", badgeIcon: "🎓", badgeNameFa: "پایان رنسانس فلسفه", climaxEn: "At the Sorbonne, Kian opens his lecture with Aethel's words. The Manifesto of Cosmic Humanism inspires millions of students, establishing that conscious life is the sacred crown of the universe.", climaxFa: "بیانیه اومانیسم کیهانی میلیون‌ها دانشجو را به وجد آورد؛ با این باور که حیات آگاه تاج مقدس پادشاهی کائنات است.", xpReward: 290 },
+  { pathCode: "BBABB", titleEn: "The Autographs of Hope", titleFa: "امضای امید در دفتر دانش‌آموزان", badgeCategory: "funny", badgeIcon: "✍️", badgeNameFa: "پایان صمیمی و پرشور", climaxEn: "Smiling students surround the explorers in Paris, holding copies of the manifesto that gave them a boundless cosmic future.", climaxFa: "دانش‌آموزان خندان در پاریس کاشفان را در میان گرفتند و کتابچه‌هایی را به دست داشتند که آینده‌ای بی‌پایان به آنان بخشیده بود.", xpReward: 280 },
+  { pathCode: "BBBAA", titleEn: "The Triumphant Orbital Embrace", titleFa: "آغوش پیروزی در ایستگاه مداری", badgeCategory: "legendary", badgeIcon: "🤝", badgeNameFa: "پایان پیوند با ستارگان", climaxEn: "Flanked by the Galactic Envoy Aethel, the crew of Prometheus IV receives the gratitude of eight billion human hearts.", climaxFa: "در کنار فرستاده کهکشان ایتل، خدمه پرومتئوس سپاس و عشق هشت میلیارد قلب تپنده انسان را دریافت کردند.", xpReward: 300 },
+  { pathCode: "BBBAB", titleEn: "Dawn at the Dock", titleFa: "سپیده‌دم در ایستگاه", badgeCategory: "explorer", badgeIcon: "🌟", badgeNameFa: "سپیده‌دم در ایستگاه", climaxEn: "Kian embraces Yvaine as the first sunlight reaches the docking ring. After years at the edge of the solar system, they have come home together.", climaxFa: "کیان با نخستین تابش خورشید بر حلقهٔ اتصال، ایوین را در آغوش می‌گیرد. پس از سال‌ها در مرز منظومهٔ شمسی با هم به خانه بازگشته‌اند.", xpReward: 290 },
+  { pathCode: "BBBBA", titleEn: "Beyond the Frontier", titleFa: "آن سوی مرز", badgeCategory: "explorer", badgeIcon: "🌟", badgeNameFa: "آن سوی مرز", climaxEn: "Hand in hand, the explorers step through the luminous arch. Aethel unfolds a star chart whose first unmarked point lies beyond the familiar constellations.", climaxFa: "کاوشگران دست در دست هم از طاق نورانی می‌گذرند. آتل نقشه‌ای می‌گشاید که نخستین نقطهٔ ناشناخته‌اش آن سوی صورت‌های فلکی آشناست.", xpReward: 290 },
   { pathCode: "BBBBB", titleEn: "The Welcome to the Cosmic Family", titleFa: "خوش‌آمد به خانواده بزرگ کیهان", badgeCategory: "legendary", badgeIcon: "✨", badgeNameFa: "پایان آسمانی و جاودانه", climaxEn: "'The stars are not distant cold fires; they are waiting for you.' Humanity steps together into an infinite, loving future.", climaxFa: "'ستارگان آتش‌های سرد و دوردست نیستند؛ آنها منتظر شمایند.' بشریت دست در دست هم به سوی آینده‌ای بیکران و پرمهر گام نهاد.", xpReward: 300 },
 ];
 

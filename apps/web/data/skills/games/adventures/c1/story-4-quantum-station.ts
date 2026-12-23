@@ -14,7 +14,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 1,
     pathCode: "root",
     passageEn:
-      "Hovering four hundred kilometers above Jupiter's moon Europa aboard the orbital research platform 'Archimedes', Dr. Paul Bennett monitored the deep-crust neutrino receiver array. Below them, Europa’s vast ice crust gleamed under the titanic banded face of Jupiter like a cracked eggshell of blue-white marble. For eighteen months, the scientific consortium had detected only static solar wind interference. However, at zero-two-hundred hours, the station's superconducting quantum interference device (SQUID) recorded an impossible phenomenon: an organized electromagnetic harmonic surging through twenty kilometers of solid ice from the subterranean global ocean. Scarcely had Maya Lin, the station’s lead quantum engineer, initiated calibration protocols when the signal shifted into an intricate prime-number Fibonacci sequence. Commander Elena Ryan gripped the telemetry console: 'Had we not angled our superconducting array into the polar rift today, this transmission would have dissipated into the Jovian radiation belt undetected.'",
+      "Hovering four hundred kilometers above Jupiter's moon Europa aboard the orbital research platform 'Archimedes', Dr. Paul Bennett monitored the deep-crust neutrino receiver array. Below them, Europa’s vast ice crust gleamed under the titanic banded face of Jupiter like a cracked eggshell of blue-white marble. For eighteen months, the scientific consortium had detected only static solar wind interference. However, at zero-two-hundred hours, the station's superconducting quantum interference device (SQUID) recorded an impossible phenomenon: an organized electromagnetic harmonic surging through twenty kilometers of solid ice from the subterranean global ocean. Scarcely had Maya Lin, the station’s lead quantum engineer, initiated calibration protocols when the signal shifted into a sequence of prime numbers from the Fibonacci sequence. Commander Elena Ryan gripped the telemetry console: 'Had we not angled our superconducting array into the polar rift today, this transmission would have dissipated into the Jovian radiation belt undetected.'",
     keywords: [
       { word: "superconducting", meaningFa: "ابررسانا (انتقال جریان بدون مقاومت الکتریکی در سرمای مطلق)", phonetic: "/ˌsuːpərkənˈdʌktɪŋ/" },
       { word: "subterranean", meaningFa: "زیرسطحی و مدفون در اعماق پوسته", phonetic: "/ˌsʌbtəˈreɪniən/" },
@@ -25,13 +25,13 @@ const nodes: NodeDraft[] = [
       promptEn: "What mathematical pattern did the subterranean Europa signal shift into upon calibration?",
       promptFa: "سیگنال زیرسطحی قمر اروپا پس از کالیبراسیون به چه الگوی ریاضی مشخصی تبدیل شد؟",
       options: [
-        "An intricate prime-number Fibonacci sequence",
+        "Prime numbers from the Fibonacci sequence",
         "A random radio burst caused by Jupiter's auroral rings",
         "A standard Morse code navigation ping from an old Earth probe",
       ],
       correctIndex: 0,
-      hintSnippet: "the signal shifted into an intricate prime-number Fibonacci sequence",
-      clueFa: "خط چهارم رو نگاه کن دوست من؛ سیگنال الگوی منظم اعداد اول و دنباله ریاضی فیبوناچی به خودش گرفت.",
+      hintSnippet: "the signal shifted into a sequence of prime numbers from the Fibonacci sequence",
+      clueFa: "سیگنال الگوی منظم اعداد اول و دنباله ریاضی فیبوناچی به خودش گرفت.",
     },
     choiceA: {
       labelEn: "Deploy a high-frequency entangled photon laser to establish a two-way quantum communication handshake!",
@@ -67,7 +67,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "a conscious, bioluminescent neural lattice spanning two thousand square kilometers along the sub-oceanic hydrothermal vents",
-      clueFa: "خط سوم رو ببین؛ یک شبکه عصبی هوشمند با نور زیستی به مساحت دو هزار کیلومتر مربع در کنار دهانه‌های آب‌گرمایی.",
+      clueFa: "یک شبکه عصبی هوشمند با نور زیستی به مساحت دو هزار کیلومتر مربع در کنار دهانه‌های آب‌گرمایی.",
     },
     choiceA: {
       labelEn: "Modulate the beam to transmit human music, literature, and mathematical geometry to the entity!",
@@ -84,11 +84,11 @@ const nodes: NodeDraft[] = [
     stepNumber: 2,
     pathCode: "B",
     passageEn:
-      "The nuclear-thermal melt-probe 'Nautilus 1' detached from the station's ventral docking bay, plummeting through Europa's vacuum and impacting the designated fissure at five kilometers per second. Activating its high-temperature tungsten-carbide heating nosecone, the probe liquified the freezing nitrogen-methane ice crust at three meters per minute. Eighteen hours later, telemetry screamed with excitement: the probe had breached the bottom of the twenty-kilometer ice shelf, deploying its high-definition sonar and floodlights into the pitch-black waters of the alien ocean.",
+      "The nuclear-thermal melt-probe 'Nautilus 1' detached from the station's ventral docking bay, braking for a gentle touchdown inside the designated fissure. Activating its high-temperature tungsten-carbide heating nosecone, the probe liquefied the water ice beneath it at an average of just over a kilometer per hour. Eighteen hours later, telemetry screamed with excitement: the probe had breached the bottom of the twenty-kilometer ice shelf, deploying its high-definition sonar and floodlights into the pitch-black waters of the alien ocean.",
     keywords: [
       { word: "ventral", meaningFa: "شکمی، بخش زیرین بدنه فضاپیما", phonetic: "/ˈventrəl/" },
       { word: "nosecone", meaningFa: "دماغه مخروطی مقاوم در برابر حرارت بالا", phonetic: "/ˈnəʊzkəʊn/" },
-      { word: "liquified", meaningFa: "ذوب کرد و به مایع تبدیل ساخت", phonetic: "/ˈlɪkwɪfaɪd/" },
+      { word: "liquefied", meaningFa: "ذوب کرد و به مایع تبدیل ساخت", phonetic: "/ˈlɪkwɪfaɪd/" },
       { word: "breached", meaningFa: "شکافت، پوسته را سوراخ کرد و عبور نمود", phonetic: "/briːtʃt/" },
     ],
     question: {
@@ -101,7 +101,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "the probe had breached the bottom of the twenty-kilometer ice shelf, deploying its high-definition sonar",
-      clueFa: "خط آخر رو نگاه کن دوست من؛ بیست کیلومتر یخ سخت و متراکم در دمای منفی ۱۷۰ درجه.",
+      clueFa: "بیست کیلومتر یخ سخت و متراکم در دمای منفی ۱۷۰ درجه.",
     },
     choiceA: {
       labelEn: "Pilot Nautilus 1 toward a towering cluster of hydrothermal mineral chimneys on the seafloor!",
@@ -120,7 +120,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 3,
     pathCode: "AA",
     passageEn:
-      "When Maya transmitted Beethoven's Ninth Symphony transposed into optical wave frequencies, the entire surface of Europa responded. Along forty major fracture rifts, ribbons of shimmering amber and turquoise light began glowing through the translucent ice crust, visible to Archimedes’ optical telescopes four hundred kilometers above. The planetary intelligence was not merely listening; it was transposing the musical mathematics into synchronized atmospheric auroras across Europa's tenuous oxygen exosphere. Commander Ryan stared at the viewing dome in tears: 'It understands the concept of beauty.'",
+      "Maya began with geometric patterns and lines of poetry. When she transmitted Beethoven's Ninth Symphony transposed into optical wave frequencies, the entire surface of Europa responded. Along forty major fracture rifts, ribbons of shimmering amber and turquoise light began glowing through the translucent ice crust, visible to Archimedes’ optical telescopes four hundred kilometers above. The planetary intelligence was not merely listening; it was transposing the musical mathematics into synchronized atmospheric auroras across Europa's tenuous oxygen exosphere. Commander Ryan stared at the viewing dome in tears: 'It understands the concept of beauty.'",
     keywords: [
       { word: "transposed", meaningFa: "تبدیل‌یافته، منتقل‌شده از یک فرم به فرم دیگر", phonetic: "/trænˈspəʊzd/" },
       { word: "auroras", meaningFa: "شفق‌های درخشان نوری در آسمان سیارات", phonetic: "/ɔːˈrɔːrəz/" },
@@ -136,8 +136,8 @@ const nodes: NodeDraft[] = [
         "It remained completely silent and cold",
       ],
       correctIndex: 0,
-      hintSnippet: "ribbons of shimmering amber and turquoise light began glowing through the translucent ice crust... transposing the musical mathematics into synchronized atmospheric auroras",
-      clueFa: "خط دوم رو ببین؛ شکاف‌های یخ با نورهای کهربایی و فیروزه‌ای روشن شدند و شفق‌های باشکوهی در جو پدید آوردند.",
+      hintSnippet: "ribbons of shimmering amber and turquoise light began glowing through the translucent ice crust, visible to Archimedes’ optical telescopes four hundred kilometers above. The planetary intelligence was not merely listening; it was transposing the musical mathematics into synchronized atmospheric auroras",
+      clueFa: "شکاف‌های یخ با نورهای کهربایی و فیروزه‌ای روشن شدند و شفق‌های باشکوهی در جو پدید آوردند.",
     },
     choiceA: {
       labelEn: "Transmit humanity's collective scientific archive encoded into harmonic optical chords!",
@@ -171,12 +171,12 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "unified field theories connecting quantum mechanics with general relativity that had baffled human physicists for three centuries",
-      clueFa: "خط سوم رو نگاه کن؛ نظریه میدان واحد که مکانیک کوانتوم را با نسبیت عام اینشتین پیوند می‌داد.",
+      clueFa: "نظریه میدان واحد که مکانیک کوانتوم را با نسبیت عام اینشتین پیوند می‌داد.",
     },
     choiceA: {
       labelEn: "Harness the unified field equations to design humanity's first zero-point quantum gravity drive!",
       labelFa: "از معادلات میدان واحد برای طراحی اولین موتور پیشران گرانش کوانتومی بشر استفاده کن!",
-      descriptionFa: "انقلابی در سفرهای فضایی که دسترسی به دورترین ستاره‌ها را در چند ساعت ممکن می‌سازد.",
+      descriptionFa: "انقلابی در سفرهای فضایی که زمان سفر به مریخ را به دو روز کاهش می‌دهد.",
     },
     choiceB: {
       labelEn: "Safeguard the quantum knowledge inside an unhackable diplomatic beacon before transmitting to Earth!",
@@ -188,7 +188,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 3,
     pathCode: "BA",
     passageEn:
-      "Navigating through fifty atmospheres of hydrostatic pressure, Nautilus 1 reached the abyssal plain. Before the probe's camera lenses stood a breathtaking panorama: three-hundred-meter mineral spires of black sulfide venting shimmering mineral soups into the freezing brine. Gliding gracefully around the volcanic chimneys were translucent, manta-like beings measuring thirty meters across, pulsing with bioluminescent violet mandalas. These magnificent ocean leviathans showed no fear, gently stroking the probe's titanium hull with velvet-like sensory fronds.",
+      "Navigating through intense hydrostatic pressure, Nautilus 1 reached the abyssal plain. Before the probe's camera lenses stood a breathtaking panorama: three-hundred-meter mineral spires of black sulfide venting shimmering mineral soups into the freezing brine. Gliding gracefully around the volcanic chimneys were translucent, manta-like beings measuring thirty meters across, pulsing with bioluminescent violet mandalas. These magnificent ocean leviathans showed no fear, gently stroking the probe's titanium hull with velvet-like sensory fronds.",
     keywords: [
       { word: "hydrostatic", meaningFa: "هیدرواستاتیک (فشار سنگین ناشی از وزن آب در اعماق)", phonetic: "/ˌhaɪdrəʊˈstætɪk/" },
       { word: "mandalas", meaningFa: "ماندالاها (الگوهای هندسی پیچیده و دوار نوری)", phonetic: "/ˈmændələz/" },
@@ -205,11 +205,11 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "translucent, manta-like beings measuring thirty meters across, pulsing with bioluminescent violet mandalas",
-      clueFa: "خط سوم رو ببین؛ موجوداتی سفره‌ماهی‌مانند به طول ۳۰ متر با الگوهای نوری بنفش درخشان و بسیار مهربان.",
+      clueFa: "موجوداتی سفره‌ماهی‌مانند به طول ۳۰ متر با الگوهای نوری بنفش درخشان و بسیار مهربان.",
     },
     choiceA: {
       labelEn: "Record a non-intrusive 3D biometric behavioral archive of the Europa ocean leviathans!",
-      labelFa: "آرشیو سه‌بعدی و بی‌خطر از رفتارشناسی این نهنگ‌های بیگانه ثبت کن!",
+      labelFa: "آرشیو سه‌بعدی و بی‌خطر از رفتارشناسی این موجودات سفره‌ماهی‌مانند ثبت کن!",
       descriptionFa: "مطالعه علمی بی‌آسیب بر صلح‌آمیزترین موجودات کیهان.",
     },
     choiceB: {
@@ -222,7 +222,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 3,
     pathCode: "BB",
     passageEn:
-      "The acoustic hydrophones submerged into the Europan sea picked up a breathtaking choir of resonant frequencies echoing across thousands of kilometers of ocean. Unlike Earth cetaceans, these acoustic songs carried complex mathematical harmonics that encoded information across multiple octaves simultaneously. As Maya applied audio neural decoding, the sounds resolved into an oral astronomical chronicle: a living historical record documenting ancient asteroid bombardments and the cooling of Jupiter's core spanning three billion years.",
+      "The acoustic hydrophones submerged into the Europan sea picked up a breathtaking choir of resonant frequencies echoing across thousands of kilometers of ocean. Unlike Earth cetaceans, these acoustic songs carried complex mathematical harmonics that encoded information across multiple octaves simultaneously. As Maya applied audio neural decoding, the sounds resolved into an oral astronomical chronicle: a living historical record documenting ancient asteroid bombardments and the cooling of Jupiter's core spanning three billion years. The probe's camera finally caught the singers, a school of immense translucent creatures.",
     keywords: [
       { word: "cetaceans", meaningFa: "آب‌بازسانان (نهنگ‌ها و دلفین‌های پستاندار اقیانوس)", phonetic: "/sɪˈteɪʃnz/" },
       { word: "octaves", meaningFa: "اکتاوها، زیر و بمی پرده‌های موسیقی", phonetic: "/ˈɒktɪvz/" },
@@ -239,7 +239,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "resolved into an oral astronomical chronicle: a living historical record documenting ancient asteroid bombardments and the cooling of Jupiter's core spanning three billion years",
-      clueFa: "خط آخر رو نگاه کن دوست من؛ یک تاریخچه زنده سه میلیارد ساله از برخورد سیارک‌ها و خنک شدن هسته سیاره مشتری.",
+      clueFa: "یک تاریخچه زنده سه میلیارد ساله از برخورد سیارک‌ها و خنک شدن هسته سیاره مشتری.",
     },
     choiceA: {
       labelEn: "Broadcast the three-billion-year Europan chronicle to human universities as a living cosmic history!",
@@ -275,7 +275,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "complete blueprints for closed-cycle planetary ecologies, cold-fusion atmospheric scrubbers, and biotechnology that could reverse climate degradation on Earth in less than a decade",
-      clueFa: "خط دوم رو ببین؛ نقشه‌های همجوشی سرد و فناوری پاک‌سازی جو زمین که می‌تواند در ده سال گرمایش زمین را درمان کند.",
+      clueFa: "نقشه‌های همجوشی سرد و فناوری پاک‌سازی جو زمین که می‌تواند در ده سال گرمایش زمین را درمان کند.",
     },
     choiceA: {
       labelEn: "Dispatch the ecological blueprints to the United Nations General Assembly via quantum link!",
@@ -309,7 +309,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "it regarded all conscious life as branches of a single cosmic tree, longing for the day when its distant terrestrial kin would build ships to cross the void",
-      clueFa: "خط سوم رو بخون؛ همه حیات هوشمند را شاخه‌های یک درخت واحد کیهانی می‌دانست که مشتاق دیدار خویشاوندان زمینی‌اش بوده است.",
+      clueFa: "همه حیات هوشمند را شاخه‌های یک درخت واحد کیهانی می‌دانست که مشتاق دیدار خویشاوندان زمینی‌اش بوده است.",
     },
     choiceA: {
       labelEn: "Declare Europa an Open Planetary Embassy for Interstellar Fellowship!",
@@ -343,7 +343,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "with this technology, journeys to Mars would take forty-eight hours, and human exploration could reach Alpha Centauri within a human lifetime",
-      clueFa: "خط آخر رو نگاه کن؛ سفر به مریخ ظرف ۴۸ ساعت و رسیدن به نزدیک‌ترین ستاره یعنی آلفا قنطورس در طول عمر یک انسان!",
+      clueFa: "سفر به مریخ ظرف ۴۸ ساعت و رسیدن به نزدیک‌ترین ستاره یعنی آلفا قنطورس در طول عمر یک انسان!",
     },
     choiceA: {
       labelEn: "Fly Archimedes on its maiden reactionless voyage to circle Saturn's glorious rings!",
@@ -360,7 +360,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "ABB",
     passageEn:
-      "Encrypted inside a quantum-entangled crystal ledger, the unified field archive was beamed directly to the United Nations Planetary Science Council in Geneva. Verified by a blue-ribbon panel of Nobel laureates, the mathematics proved absolute and irrefutable. World leaders signed the Geneva Accord on Planetary Knowledge, legally guaranteeing that zero-point gravity and subglacial technology would remain common human heritage, dedicated solely to peaceful exploration and planetary healing.",
+      "The diplomatic beacon carried a copy of the archive. Encrypted inside a quantum-entangled crystal ledger, the unified field archive was beamed directly to the United Nations Planetary Science Council in Geneva. Verified by a blue-ribbon panel of Nobel laureates, the mathematics proved absolute and irrefutable. World leaders signed the Geneva Accord on Planetary Knowledge, legally guaranteeing that zero-point gravity and subglacial technology would remain common human heritage, dedicated solely to peaceful exploration and planetary healing.",
     keywords: [
       { word: "ledger", meaningFa: "دفتر ثبت اسناد غیرقابل دستکاری و رمزگذاری‌شده", phonetic: "/ˈledʒər/" },
       { word: "blue-ribbon", meaningFa: "تیم سرآمد و متشکل از برترین نخبگان جهان", phonetic: "/bluː ˈrɪbən/" },
@@ -377,7 +377,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "legally guaranteeing that zero-point gravity and subglacial technology would remain common human heritage, dedicated solely to peaceful exploration",
-      clueFa: "خط آخر متن رو ببین دوست من؛ تضمین کرد که این فناوری‌ها به عنوان میراث مشترک بشریت فقط در راه صلح و درمان زمین به کار روند.",
+      clueFa: "تضمین کرد که این فناوری‌ها به عنوان میراث مشترک بشریت فقط در راه صلح و درمان زمین به کار روند.",
     },
     choiceA: {
       labelEn: "Establish the United Nations Interplanetary Council Headquarters aboard Archimedes Station!",
@@ -411,7 +411,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "possessed an organ capable of manipulating local magnetic fields, allowing them to carve and reshape ice caves without physical contact",
-      clueFa: "خط دوم رو ببین؛ کنترل میدان‌های مغناطیسی به طوری که بدون برخورد فیزیکی غارهای یخی را فرم می‌دادند.",
+      clueFa: "کنترل میدان‌های مغناطیسی به طوری که بدون برخورد فیزیکی غارهای یخی را فرم می‌دادند.",
     },
     choiceA: {
       labelEn: "Formally declare the Europan Ocean an Inviolate Interplanetary Marine Sanctuary!",
@@ -445,7 +445,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "biological cells possessed triple-helix DNA reinforced with carbon nanotube scaffolds, making them virtually immune to radiation and aging",
-      clueFa: "خط دوم رو بخون؛ دی‌ان‌ای با مارپیچ سه‌گانه تقویت‌شده با داربست‌های نانولوله کربنی.",
+      clueFa: "دی‌ان‌ای با مارپیچ سه‌گانه تقویت‌شده با داربست‌های نانولوله کربنی.",
     },
     choiceA: {
       labelEn: "Launch the International Xenomedical Research Institute in Zurich using Europan data!",
@@ -479,7 +479,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "voted to award Paul Bennett and Maya Lin the Nobel Prize in Physics for unraveling the living memory of the Solar System",
-      clueFa: "خط آخر رو نگاه کن دوست من؛ جایزه نوبل فیزیک از سوی آکادمی سلطنتی علوم سوئد.",
+      clueFa: "جایزه نوبل فیزیک از سوی آکادمی سلطنتی علوم سوئد.",
     },
     choiceA: {
       labelEn: "Deliver the Nobel acceptance address from orbit via live interplanetary holographic broadcast!",
@@ -513,7 +513,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "a composite recording of Atlantic whale songs, Pacific surf, and human choral harmonies—down through the twenty kilometers of ice",
-      clueFa: "خط اول رو ببین؛ آوای نهنگ‌های اقیانوس اطلس، موج‌های اقیانوس آرام و هم‌سرایی کرال انسانی.",
+      clueFa: "آوای نهنگ‌های اقیانوس اطلس، موج‌های اقیانوس آرام و هم‌سرایی کرال انسانی.",
     },
     choiceA: {
       labelEn: "Publish the two-world symphonic chorus as an open interplanetary cultural gift to all humanity!",
@@ -536,8 +536,8 @@ const nodes: NodeDraft[] = [
     keywords: [
       { word: "unison", meaningFa: "یکصدا، با هماهنگی کامل همگان", phonetic: "/ˈjuːnɪsn/" },
       { word: "baselines", meaningFa: "ترازهای پایه و استانداردهای اولیه پیش از آلودگی", phonetic: "/ˈbeɪslaɪnz/" },
-      { word: "interplanetary", meaningFa: "بین‌سیاره‌ای، فراتر از مرزهای زمین", phonetic: "/ˌɪntərˈplænɪtri/" },
-      { word: "healing", meaningFa: "التیام‌بخشی، درمان و احیای سلامت", phonetic: "/ˈhiːlɪŋ/" },
+      { word: "delegates", meaningFa: "نمایندگان" },
+      { word: "restored", meaningFa: "بازگردانده‌شده" },
     ],
     question: {
       promptEn: "Within how many years could the cold-fusion technology restore Earth's pre-industrial climate baselines?",
@@ -549,7 +549,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "global carbon levels could be restored to pre-industrial baselines within eight years, ending the climate crisis forever",
-      clueFa: "خط دوم رو ببین؛ ظرف هشت سال تمام بحران تغییرات اقلیمی پایان می‌یافت و زمین التیام پیدا می‌کرد.",
+      clueFa: "ظرف هشت سال تمام بحران تغییرات اقلیمی پایان می‌یافت و زمین التیام پیدا می‌کرد.",
     },
     choiceA: {
       labelEn: "Receive the United Nations World Environmental Peace Prize in an emotional global broadcast!",
@@ -583,7 +583,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "deployed artificial magnetic shields that protected the entire Europa orbital corridor from Jupiter’s lethal radiation belts",
-      clueFa: "خط آخر رو نگاه کن دوست من؛ سپرهای مغناطیسی مصنوعی که مدار اروپا را از تشعشعات مرگبار مشتری ایمن ساخت.",
+      clueFa: "سپرهای مغناطیسی مصنوعی که مدار اروپا را از تشعشعات مرگبار مشتری ایمن ساخت.",
     },
     choiceA: {
       labelEn: "Inaugurate the Archimedes Deep-Space University for students from all continents!",
@@ -600,7 +600,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "AABA",
     passageEn:
-      "The Treaty of Conamara was signed aboard Archimedes by representatives of Earth and the biological council of the ocean mind. Europa was declared an Inviolate Sovereign Biosphere, permanently protected under interplanetary law. At the orbital station’s observation pavilion, a commemorative plaque was dedicated: 'Here humanity encountered the mind of the abyss, and discovered that the true measure of civilization is not the power to dominate, but the capacity to revere.'",
+      "The Treaty of Conamara was signed aboard Archimedes by representatives of Earth and the biological council of the ocean mind. Europa was declared an Inviolate Sovereign Biosphere, permanently protected under interplanetary law. An embassy aboard Archimedes would welcome visitors without disturbing the ocean. At the orbital station’s observation pavilion, a commemorative plaque was dedicated: 'Here humanity encountered the mind of the abyss, and discovered that the true measure of civilization is not the power to dominate, but the capacity to revere.'",
     keywords: [
       { word: "sovereign", meaningFa: "دارای حاکمیت مستقل و تمامیت ارضی", phonetic: "/ˈsɒvrɪn/" },
       { word: "inviolate", meaningFa: "دست‌نخورده، مصون از هرگونه تجاوز و تخریب", phonetic: "/ɪnˈvaɪələt/" },
@@ -634,7 +634,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "AABB",
     passageEn:
-      "When the planetary chronicle was broadcast across Earth, over four billion people tuned in simultaneously. In every capital, crowds watched the cosmic memories projected onto monument walls and night clouds. For the first time in human history, global conflicts halted: the petty divisions of nation-states dissolved in the overwhelming realization that humanity was part of a grand, ancient cosmic family. Millions gathered outdoors under starry skies, looking toward Jupiter with shining eyes of wonder and solidarity.",
+      "Narrators described the images for radio listeners. When the planetary chronicle was broadcast across Earth, over four billion people tuned in simultaneously. In every capital, crowds watched the cosmic memories projected onto monument walls and night clouds. For the first time in human history, global conflicts halted: the petty divisions of nation-states dissolved in the overwhelming realization that humanity was part of a grand, ancient cosmic family. Millions gathered outdoors under starry skies, looking toward Jupiter with shining eyes of wonder and solidarity.",
     keywords: [
       { word: "divisions", meaningFa: "تفرقه‌ها، مرزبندی‌ها و اختلافات ساختگی", phonetic: "/dɪˈvɪʒnz/" },
       { word: "solidarity", meaningFa: "همبستگی، یگانگی و همدلی یکپارچه", phonetic: "/ˌsɒlɪˈdærəti/" },
@@ -651,7 +651,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "global conflicts halted: the petty divisions of nation-states dissolved in the overwhelming realization that humanity was part of a grand, ancient cosmic family",
-      clueFa: "خط سوم رو ببین؛ تمام جنگ‌ها متوقف شدند وقتی ۴ میلیارد انسان فهمیدند عضوی از یک خانواده بزرگ کیهانی هستند.",
+      clueFa: "تمام جنگ‌ها متوقف شدند وقتی ۴ میلیارد انسان فهمیدند عضوی از یک خانواده بزرگ کیهانی هستند.",
     },
     choiceA: {
       labelEn: "Inaugurate the First Global Day of Cosmic Solidarity at the United Nations!",
@@ -671,7 +671,7 @@ const nodes: NodeDraft[] = [
       "Archimedes became humanity's first operational interstellar vessel, gliding out of Europa's orbit on reactionless gravity drives. Slicing past the rings of Saturn in less than twelve hours, the ship demonstrated that interstellar space was no longer a lethal abyss, but a wide-open highway for peaceful exploration. Standing on the bridge, Paul Bennett logged the first entry of a new historical epoch: 'Today, humanity leaves the cradle of the Solar System, guided by the wisdom of the frozen seas.'",
     keywords: [
       { word: "interstellar", meaningFa: "میان‌ستاره‌ای، فراتر از منظومه شمسی", phonetic: "/ˌɪntərˈstelər/" },
-      { word: "propulsion", meaningFa: "پیشرانش و نیروی محرکه بدون سوخت", phonetic: "/prəˈpʌlʃn/" },
+      { word: "gravity drives", meaningFa: "پیشرانه‌های گرانشی" },
       { word: "cradle", meaningFa: "گهواره (آغازگاه نخستین بشر در زمین)", phonetic: "/ˈkreɪdl/" },
       { word: "highway", meaningFa: "بزرگراه باز و هموار برای سفر", phonetic: "/ˈhaɪweɪ/" },
     ],
@@ -685,7 +685,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "Slicing past the rings of Saturn in less than twelve hours, the ship demonstrated that interstellar space was no longer a lethal abyss",
-      clueFa: "خط اول رو نگاه کن دوست من؛ ظرف کمتر از ۱۲ ساعت از کنار حلقه‌های باشکوه زحل گذشت.",
+      clueFa: "ظرف کمتر از ۱۲ ساعت از کنار حلقه‌های باشکوه زحل گذشت.",
     },
     choiceA: {
       labelEn: "Set course for the Alpha Centauri star system on humanity's first interstellar voyage!",
@@ -719,7 +719,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "eliminated humanity’s dependence on fossil fuels in less than thirty-six months",
-      clueFa: "خط اول رو بخون؛ ظرف کمتر از ۳۶ ماه وابستگی به سوخت‌های آلاینده در سراسر زمین محو شد.",
+      clueFa: "ظرف کمتر از ۳۶ ماه وابستگی به سوخت‌های آلاینده در سراسر زمین محو شد.",
     },
     choiceA: {
       labelEn: "Celebrate on the green rooftop of the United Nations as clean air fills the blue skies!",
@@ -753,7 +753,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "established to monitor space weather across the asteroid belt and prevent cometary collisions",
-      clueFa: "خط دوم رو ببین دوست من؛ پایش آب‌وهوای فضایی و پیشگیری از برخورد دنباله‌دارها با سیارات مسکونی.",
+      clueFa: "پایش آب‌وهوای فضایی و پیشگیری از برخورد دنباله‌دارها با سیارات مسکونی.",
     },
     choiceA: {
       labelEn: "Gavel the opening of the First Jovian Peace Assembly under blinding media applause!",
@@ -821,7 +821,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "children created paper lanterns shaped like the violet Europan manta-beings, releasing them into the night sky",
-      clueFa: "خط آخر رو نگاه کن دوست من؛ با ساختن فانوس‌های کاغذی به شکل سفره‌ماهی‌های بنفش و پرواز دادنشان در آسمان شب.",
+      clueFa: "با ساختن فانوس‌های کاغذی به شکل سفره‌ماهی‌های بنفش و پرواز دادنشان در آسمان شب.",
     },
     choiceA: {
       labelEn: "Watch the floating lanterns from orbit as Earth glows with childlike wonder!",
@@ -889,7 +889,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "saving twenty million lives in its very first year of implementation",
-      clueFa: "خط آخر رو نگاه کن دوست من؛ نجات جان ۲۰ میلیون انسان مبتلا به بیماری‌های سخت در همان سال اول.",
+      clueFa: "نجات جان ۲۰ میلیون انسان مبتلا به بیماری‌های سخت در همان سال اول.",
     },
     choiceA: {
       labelEn: "Receive the Nobel Prize in Medicine in Stockholm on behalf of the Archimedes science crew!",
@@ -923,7 +923,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "research data had reached every continent on Earth without cost or restriction",
-      clueFa: "خط ماقبل آخر رو بخون؛ کاملاً رایگان و بدون هیچ محدودیتی در اختیار تمام مردم زمین قرار گرفت.",
+      clueFa: "کاملاً رایگان و بدون هیچ محدودیتی در اختیار تمام مردم زمین قرار گرفت.",
     },
     choiceA: {
       labelEn: "Broadcast a heartfelt farewell to the Jovian night as Archimedes readies for its journey home!",
@@ -957,7 +957,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "the final slide showed Earth and Europa suspended side-by-side like two luminous pearls in the dark",
-      clueFa: "خط آخر رو ببین؛ زمین و قمر اروپا دوشادوش هم مثل دو مروارید درخشان در پهنه تاریکی کیهان.",
+      clueFa: "زمین و قمر اروپا دوشادوش هم مثل دو مروارید درخشان در پهنه تاریکی کیهان.",
     },
     choiceA: {
       labelEn: "Accept the Nobel Gold Medals transported to orbit aboard the relief resupply shuttle!",
@@ -1008,7 +1008,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "BBBA",
     passageEn:
-      "The interplanetary musical album 'Symphony of Two Oceans' was released freely across all digital channels on Earth. Combining the melodic whale songs of the Pacific with the ancient electromagnetic harmonics of Europa, the recording became a cultural phenomenon. Symphony halls in Vienna, London, Tokyo, and Sydney performed live orchestrations accompanied by the live hydrophone feed from Europa’s sea. Reviewers called it 'the most sublime aesthetic experience in human memory—the song of life celebrating itself across the stars.'",
+      "The interplanetary musical album 'Symphony of Two Oceans' was released freely across all digital channels on Earth. Combining the melodic whale songs of the Atlantic with the ancient electromagnetic harmonics of Europa, the recording became a cultural phenomenon. Symphony halls in Vienna, London, Tokyo, and Sydney performed live orchestrations accompanied by the live hydrophone feed from Europa’s sea. Reviewers called it 'the most sublime aesthetic experience in human memory—the song of life celebrating itself across the stars.'",
     keywords: [
       { word: "sublime", meaningFa: "والا، شکوهمند، ماورایی و ملکوتی", phonetic: "/səˈblaɪm/" },
       { word: "orchestrations", meaningFa: "تنظیم‌های ارکسترال سازهای موسیقی", phonetic: "/ˌɔːrkɪˈstreɪʃnz/" },
@@ -1025,7 +1025,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "the most sublime aesthetic experience in human memory—the song of life celebrating itself across the stars",
-      clueFa: "خط آخر رو ببین؛ والاترین تجربه زیباشناختی در حافظه بشر؛ نغمه حیات که خود را در میان ستارگان جشن می‌گیرد.",
+      clueFa: "والاترین تجربه زیباشناختی در حافظه بشر؛ نغمه حیات که خود را در میان ستارگان جشن می‌گیرد.",
     },
     choiceA: {
       labelEn: "Direct the symphony's global concert proceeds to clean ocean restoration projects on Earth!",
@@ -1059,7 +1059,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "saw the vast white expanse of Europa illuminated by Jupiter’s amber crescent",
-      clueFa: "خط دوم رو بخون؛ پهنه سفید و گسترده قمر اروپا که با هلال کهربایی سیاره مشتری روشن شده بود.",
+      clueFa: "پهنه سفید و گسترده قمر اروپا که با هلال کهربایی سیاره مشتری روشن شده بود.",
     },
     choiceA: {
       labelEn: "Sign the permanent treaty log as Founders of the First Interplanetary Bridge!",
@@ -1075,7 +1075,7 @@ const nodes: NodeDraft[] = [
 ];
 
 const endings: EndingDraft[] = [
-  { pathCode: "AAAAA", titleEn: "The Planetary Environmental Restoration", titleFa: "احیای زیست‌محیطی سیاره مادری", badgeCategory: "legendary", badgeIcon: "🌍", badgeNameFa: "پایان نجات زمین", climaxEn: "The UN adopts Europa's cold-fusion atmospheric scrubbers, reversing two centuries of carbon pollution in a single decade.", climaxFa: "سازمان ملل فناوری همجوشی سرد اروپا را به کار گرفت و در یک دهه تمام آلودگی‌های کربنی زمین را التیام بخشید.", xpReward: 280 },
+  { pathCode: "AAAAA", titleEn: "The Planetary Environmental Restoration", titleFa: "احیای زیست‌محیطی سیاره مادری", badgeCategory: "legendary", badgeIcon: "🌍", badgeNameFa: "پایان نجات زمین", climaxEn: "At the televised prize ceremony, the UN adopts Europa's cold-fusion atmospheric scrubbers, reversing two centuries of carbon pollution in a single decade.", climaxFa: "سازمان ملل فناوری همجوشی سرد اروپا را به کار گرفت و در یک دهه تمام آلودگی‌های کربنی زمین را التیام بخشید.", xpReward: 280 },
   { pathCode: "AAAAB", titleEn: "The Towers of Clean Sky", titleFa: "برج‌های آسمان پاک زمین", badgeCategory: "heroic", badgeIcon: "🏙️", badgeNameFa: "پایان شکوفایی زمین", climaxEn: "Paul and Ryan oversee one thousand atmospheric healing towers across Earth, watching skies turn sapphire blue again.", climaxFa: "پل و رایان ساخت هزار برج تصفیه هوا را در پنج قاره سرپرستی کردند و آسمان آبی را به چشمان مردم زمین بازگرداندند.", xpReward: 275 },
   { pathCode: "AAABA", titleEn: "The Archimedes Space University", titleFa: "دانشگاه فضایی آرشمیدس", badgeCategory: "scholar", badgeIcon: "🎓", badgeNameFa: "پایان آکادمیک کیهانی", climaxEn: "Archimedes becomes humanity's premier deep-space research institute, training thousands of young planetary scientists.", climaxFa: "ایستگاه آرشمیدس به نخستین دانشگاه فضایی بشر در مدار مشتری بدل گشت و هزاران دانشمند جوان را آموزش داد.", xpReward: 275 },
   { pathCode: "AAABB", titleEn: "The Jovian Sun Toast", titleFa: "سلامتی به خورشید بنفش مشتری", badgeCategory: "funny", badgeIcon: "🥂", badgeNameFa: "پایان صمیمی و پیروزمند", climaxEn: "Clinking mugs under the glow of the station's miniature fusion star, the crew smiles at a mission that changed history forever.", climaxFa: "با نوشیدن یک فنجان گرم زیر نور خورشید مینیاتوری همجوشی، خدمه به ماموریتی بالیدند که تاریخ را برای همیشه دگرگون کرد.", xpReward: 260 },
@@ -1091,7 +1091,7 @@ const endings: EndingDraft[] = [
   { pathCode: "ABBAB", titleEn: "The Amber Glow Over the Station", titleFa: "درخشش کهربایی بر فراز ایستگاه", badgeCategory: "heroic", badgeIcon: "✨", badgeNameFa: "پایان باشکوه رفاقت", climaxEn: "Elena and Paul raise their cups as Jupiter’s amber rings light up their faces, forever bonded as pioneers of the stars.", climaxFa: "النا و پل فنجان‌ها را بالا بردند در حالی که نور حلقه‌های کهربایی مشتری چهره‌هایشان را روشن کرده بود؛ پیشگامان جاودان ستارگان.", xpReward: 270 },
   { pathCode: "ABBBA", titleEn: "The Sacred Silence of the Void", titleFa: "سکوت مقدس در دل تاریکی", badgeCategory: "scholar", badgeIcon: "🧘", badgeNameFa: "پایان فلسفی و ژرف", climaxEn: "In the quiet cupola, the crew honors the sacred balance between exploration and reverence, watching the universe breathe.", climaxFa: "در سکوت گنبد رصد، کادر پرواز تعادل مقدس میان کاوشگری و احترام به حیات را به نظاره نشستند؛ تماشای نبض هستی.", xpReward: 275 },
   { pathCode: "ABBBB", titleEn: "The Crew Photograph of Legends", titleFa: "عکس یادگاری اسطوره‌ها", badgeCategory: "legendary", badgeIcon: "📸", badgeNameFa: "پایان تاریخی و افتخارآمیز", climaxEn: "The framed portrait of Paul, Maya, and Ryan against Europa's glowing ice hangs in every school, reminding youth that magic is real.", climaxFa: "تصویر قاب‌گرفته پل، مایا و رایان بر دیوارهای مدارس جهان نشست تا به نسل‌ها بیاموزد شگفتی و امید واقعی است.", xpReward: 275 },
-  { pathCode: "BAAAA", titleEn: "The Lanterns of Seven Continents", titleFa: "فانوس‌های هفت قاره در آسمان", badgeCategory: "heroic", badgeIcon: "🏮", badgeNameFa: "پایان الهام‌بخش کودکان", climaxEn: "Millions of violet lanterns float into the night skies of Earth, celebrating the eternal protection of the Europan marine leviathans.", climaxFa: "میلیون‌ها فانوس بنفش در آسمان شب‌های زمین رها شدند؛ جشن حفاظت ابدی از نهنگ‌های مهربان قمر اروپا.", xpReward: 275 },
+  { pathCode: "BAAAA", titleEn: "The Lanterns of Seven Continents", titleFa: "فانوس‌های هفت قاره در آسمان", badgeCategory: "heroic", badgeIcon: "🏮", badgeNameFa: "پایان الهام‌بخش کودکان", climaxEn: "On a live feed from Earth orbit, the crew watches as millions of violet lanterns float into the night skies of Earth, celebrating the eternal protection of the Europan marine leviathans.", climaxFa: "میلیون‌ها فانوس بنفش در آسمان شب‌های زمین رها شدند؛ جشن حفاظت ابدی از نهنگ‌های مهربان قمر اروپا.", xpReward: 275 },
   { pathCode: "BAAAB", titleEn: "The Ranger of the Abyss", titleFa: "دیده‌بان اقیانوس‌های اعماق", badgeCategory: "explorer", badgeIcon: "🛡️", badgeNameFa: "پایان وظیفه‌شناسی کیهانی", climaxEn: "Archimedes stands permanent sentinel in the polar orbit of Europa, ensuring that no weapon or drill ever pierces the sacred ice.", climaxFa: "ایستگاه آرشمیدس به عنوان دیده‌بان دائمی در مدار اروپا ایستاد تا هیچ مته یا سلاحی به یخ‌های مقدس آسیبی نرساند.", xpReward: 270 },
   { pathCode: "BAABA", titleEn: "The Cannes Golden Palm of Truth", titleFa: "نخل طلای حقیقت در جشنواره کن", badgeCategory: "legendary", badgeIcon: "🌴", badgeNameFa: "پایان هنری و سینمایی", climaxEn: "'Teachers of the Silence' wins the Palme d'Or at Cannes, touching forty million cinema viewers with the beauty of cosmic peace.", climaxFa: "مستند «آموزگاران سکوت» نخل طلای کن را از آن خود کرد و ۴۰ میلیون تماشاگر را مبهوت زیبایی صلح کیهانی ساخت.", xpReward: 280 },
   { pathCode: "BAABB", titleEn: "The Wardroom Tea Fellowship", titleFa: "همدلی فنجان چای در اتاق افسران", badgeCategory: "funny", badgeIcon: "🫖", badgeNameFa: "پایان صمیمی و آرامش‌بخش", climaxEn: "Laughing softly over steaming mugs, Paul and Ryan celebrate the quiet victory of wisdom over conquest in deep space.", climaxFa: "با خنده‌های آرام و چای داغ در دست، پل و رایان پیروزی بی‌صدای خرد بر سلطه‌جویی را در اعماق فضا گرامی داشتند.", xpReward: 260 },
@@ -1101,7 +1101,9 @@ const endings: EndingDraft[] = [
   { pathCode: "BABBB", titleEn: "The Sacred Promise of Return", titleFa: "پیمان مقدس برای بازگشت", badgeCategory: "legendary", badgeIcon: "🌟", badgeNameFa: "پایان امیدبخش فردا", climaxEn: "Paul and Maya look back at Europa’s silver crescent, vowing that humanity’s future journeys will always be guided by love.", climaxFa: "پل و مایا به هلال سیمین اروپا نگاه کردند و عهد بستند که سفرهای آینده انسان همیشه با عشق و احترام همراه باشد.", xpReward: 275 },
   { pathCode: "BBAAA", titleEn: "The Interplanetary Nobel Gold", titleFa: "مدال طلای نوبل در مدار مشتری", badgeCategory: "legendary", badgeIcon: "🥇", badgeNameFa: "پایان درخشان علمی", climaxEn: "Paul and Maya hold their gold Nobel medals aboard Archimedes, the first honors presented four hundred million miles from Earth.", climaxFa: "پل و مایا مدال‌های طلای نوبل را در ایستگاه بالا بردند؛ نخستین نشان‌های افتخار که در فاصله ۶۰۰ میلیون کیلومتری از زمین اهدا شدند.", xpReward: 280 },
   { pathCode: "BBAAB", titleEn: "The Galley Berry Toast", titleFa: "سلامتی با توت‌فرنگی‌های فضایی", badgeCategory: "funny", badgeIcon: "🍓", badgeNameFa: "پایان شیرین و خاکی", climaxEn: "Chewing dehydrated strawberries in the microgravity galley, the Nobel laureates laugh with childlike joy at their incredible journey.", climaxFa: "با خوردن توت‌فرنگی‌های خشک در بی‌وزنی غذاخوری، برندگان نوبل با معصومیت کودکانه به مسیر شگفت‌انگیزشان خندیدند.", xpReward: 260 },
-  { pathCode: "BBBAA", titleEn: "The Ocean Restoration Trust", titleFa: "بنیاد پاک‌سازی اقیانوس‌های زمین", badgeCategory: "heroic", badgeIcon: "🌊", badgeNameFa: "پایان زیست‌محیطی ماندگار", climaxEn: "Symphony royalties fund forty ocean cleanup flotillas on Earth, restoring pristine coral reefs from the Pacific to the Caribbean.", climaxFa: "عواید سمفونی چهل ناوگان پاک‌سازی اقیانوس‌های زمین را تامین کرد و صخره‌های مرجانی را از اقیانوس آرام تا کارائیب احیا نمود.", xpReward: 275 },
+  { pathCode: "BBABA", titleEn: "The Homeward Arc", titleFa: "مدار بازگشت", badgeCategory: "explorer", badgeIcon: "🌟", badgeNameFa: "مدار بازگشت", climaxEn: "The return engines ignite on schedule. When Earth finally fills the cabin window, the crew recognize the familiar blue of home beneath the swirl of clouds.", climaxFa: "موتورهای بازگشت به‌موقع روشن می‌شوند. وقتی زمین سرانجام پنجرهٔ کابین را پر می‌کند، خدمه آبی آشنای خانه را زیر پیچ‌وتاب ابرها می‌بینند.", xpReward: 270 },
+  { pathCode: "BBABB", titleEn: "A Second Watch", titleFa: "دومین نوبت دیده‌بانی", badgeCategory: "explorer", badgeIcon: "🌟", badgeNameFa: "دومین نوبت دیده‌بانی", climaxEn: "The crew stay aboard Archimedes. By the time the relief vessel departs, their instruments have already picked up a faint harmonic from another moon.", climaxFa: "خدمه در آرشمیدس می‌مانند. پیش از رفتن سفینهٔ پشتیبان، ابزارهایشان صدای هماهنگ و ضعیفی از قمری دیگر دریافت می‌کنند.", xpReward: 270 },
+  { pathCode: "BBBAA", titleEn: "The Ocean Restoration Trust", titleFa: "بنیاد پاک‌سازی اقیانوس‌های زمین", badgeCategory: "heroic", badgeIcon: "🌊", badgeNameFa: "پایان زیست‌محیطی ماندگار", climaxEn: "Concert proceeds fund forty ocean cleanup flotillas on Earth, restoring pristine coral reefs from the Pacific to the Caribbean.", climaxFa: "عواید سمفونی چهل ناوگان پاک‌سازی اقیانوس‌های زمین را تامین کرد و صخره‌های مرجانی را از اقیانوس آرام تا کارائیب احیا نمود.", xpReward: 275 },
   { pathCode: "BBBAB", titleEn: "The Final Note into Eternity", titleFa: "آخرین نت هم‌نوایی در ابدیت", badgeCategory: "legendary", badgeIcon: "🎼", badgeNameFa: "پایان رویایی موسیقی", climaxEn: "As the last chords of the two-world symphony fade into Europa's ice, the crew rests in the knowledge that beauty transcends all worlds.", climaxFa: "با محو شدن آخرین آکوردهای سمفونی دو جهان در دل یخ‌ها، کادر پرواز در آرامش دریافتند که زیبایی از تمام مرزهای جهان فراتر است.", xpReward: 275 },
   { pathCode: "BBBBA", titleEn: "The Interplanetary Bridge Charter", titleFa: "منشور نخستین پل بین‌سیاره‌ای", badgeCategory: "legendary", badgeIcon: "🌉", badgeNameFa: "پایان تاریخی تمدن‌ها", climaxEn: "Paul, Maya, and Ryan sign their names to the Interplanetary Bridge Charter, sealing an eternal alliance of peace between two worlds.", climaxFa: "پل، مایا و رایان منشور نخستین پل بین‌سیاره‌ای را امضا کردند؛ پیمان ابدی صلح و پیوند میان دو تمدن هوشمند در کیهان.", xpReward: 280 },
   { pathCode: "BBBBB", titleEn: "The Harmony of the Starfield", titleFa: "هارمونی جاودان ستارگان", badgeCategory: "legendary", badgeIcon: "🌌", badgeNameFa: "پایان ابدی و آرامش‌بخش", climaxEn: "Clinking mugs in peaceful silence, the three companions watch the stars sparkle in lasting harmony, forever at home in the cosmos.", climaxFa: "با زدن فنجان‌ها به هم در سکوتی لبریز از صلح، سه یار دیرین به چشمک ستارگان نگریستند؛ تا ابد در آغوش پرمهر جهان هستی.", xpReward: 280 },

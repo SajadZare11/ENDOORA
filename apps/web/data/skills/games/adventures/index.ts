@@ -104,7 +104,7 @@ export function getAdventureStory(
 ): AdventureStory | undefined {
   const stories = getLevelAdventureStories(cefr);
   if (typeof storyIdOrIndex === "number") {
-    return stories.find((s) => s.storyIndex === storyIdOrIndex) || stories[0];
+    return stories.find((s) => s.storyIndex === storyIdOrIndex);
   }
-  return stories.find((s) => s.id === storyIdOrIndex) || stories[0];
+  return stories.find((s) => s.id === storyIdOrIndex);
 }

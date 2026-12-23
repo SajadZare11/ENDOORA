@@ -1,5 +1,6 @@
 "use client";
 
+import { getSpeechRecognitionCtor, type SpeechRecognitionLike } from "@/lib/speech-recognition";
 import React, { useState, useEffect, useRef } from "react";
 import { SpeakingQuestion } from "@/lib/video-learning";
 import { playEnglishSpeech, stopEnglishSpeech } from "@/lib/speech";
@@ -23,7 +24,7 @@ interface VideoSpeakingTrainerProps {
     speakingPhrases?: SpeakingQuestion[];
     questions?: {
       speaking?: SpeakingQuestion;
-      [key: string]: any;
+
     };
   };
   onReplayTimestamp: (seconds: number) => void;
@@ -176,7 +177,7 @@ export default function VideoSpeakingTrainer({
     Array.from({ length: 18 }, () => 6)
   );
 
-  const recognitionRef = useRef<any>(null);
+  const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const visualizerIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -192,7 +193,7 @@ export default function VideoSpeakingTrainer({
       if (recognitionRef.current) {
         try {
           recognitionRef.current.abort();
-        } catch (e) {}
+        } catch {}
       }
     };
   }, []);
@@ -200,7 +201,6 @@ export default function VideoSpeakingTrainer({
   // Visualizer pulse animation while recording
   useEffect(() => {
     if (!isRecording) {
-      setVisualizerHeights(Array.from({ length: 18 }, () => 6));
       return;
     }
     visualizerIntervalRef.current = setInterval(() => {
@@ -269,9 +269,7 @@ export default function VideoSpeakingTrainer({
 
     // Web Speech API
     if (typeof window !== "undefined") {
-      const windowObj = window as any;
-      const SpeechRecClass =
-        windowObj.SpeechRecognition || windowObj.webkitSpeechRecognition;
+      const SpeechRecClass = getSpeechRecognitionCtor();
 
       if (SpeechRecClass) {
         try {
@@ -280,7 +278,7 @@ export default function VideoSpeakingTrainer({
           rec.continuous = true;
           rec.interimResults = true;
 
-          rec.onresult = (event: any) => {
+          rec.onresult = (event) => {
             let finalStr = "";
             for (let i = 0; i < event.results.length; i++) {
               finalStr += event.results[i][0].transcript + " ";
@@ -288,7 +286,7 @@ export default function VideoSpeakingTrainer({
             setSpokenTranscript(finalStr.trim());
           };
 
-          rec.onerror = (e: any) => {
+          rec.onerror = (e) => {
             console.warn("Speech recognition error:", e);
           };
 
@@ -315,7 +313,7 @@ export default function VideoSpeakingTrainer({
     if (recognitionRef.current) {
       try {
         recognitionRef.current.stop();
-      } catch (e) {}
+      } catch {}
       recognitionRef.current = null;
     }
 
@@ -546,7 +544,7 @@ export default function VideoSpeakingTrainer({
               در حال گوش دادن... عبارت را با صدای رسا بخوانید
             </span>
             <div className={styles.visualizerBars}>
-              {visualizerHeights.map((h, i) => (
+              {(isRecording ? visualizerHeights : Array.from({ length: 18 }, () => 6)).map((h, i) => (
                 <div
                   key={i}
                   className={styles.visualizerBar}

@@ -138,6 +138,7 @@ export interface GrammarCircuitRound {
   startingPrompt: string;
   translationFa: string;
   nodes: HexCircuitNode[];
+  branchTranslationFa?: string;
   branchingExplanationFa?: string;
 }
 

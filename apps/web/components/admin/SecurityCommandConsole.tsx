@@ -1,5 +1,6 @@
 "use client";
 
+import { deferSetup } from "@/lib/defer-setup";
 import { errorMessage } from "../../lib/error-message.ts";
 import React, { useState, useEffect, useCallback } from "react";
 import { AdminPreviewUnavailableBanner } from "./AdminPreviewUnavailableBanner";
@@ -9,8 +10,6 @@ import {
   type IpFirewallRule,
   type MaintenanceConfig,
   type SecurityCommandStats,
-  type SessionRiskLevel,
-  type IpRuleType,
   type AttackVectorType,
   SESSION_RISK_LABELS,
   IP_RULE_TYPE_LABELS,
@@ -97,9 +96,9 @@ export function SecurityCommandConsole() {
     }
   }, [search, roleFilter, riskFilter, ruleTypeFilter]);
 
-  useEffect(() => {
+  useEffect(() => deferSetup(() => {
     loadData();
-  }, [loadData]);
+  }), [loadData]);
 
   // Actions
   const handleKillSession = async (sessionId: string) => {

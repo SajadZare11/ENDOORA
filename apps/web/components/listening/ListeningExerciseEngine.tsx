@@ -15,7 +15,7 @@ export const ListeningExerciseEngine: React.FC<ListeningExerciseEngineProps> = (
   onAnswerSubmitted,
   onAllCompleted,
 }) => {
-  const [userAnswers, setUserAnswers] = useState<Record<string, any>>({});
+  const [userAnswers, setUserAnswers] = useState<Record<string, boolean | number | string>>({});
   const [evaluated, setEvaluated] = useState<Record<string, boolean>>({});
   const [fillInputs, setFillInputs] = useState<Record<string, string>>({});
 
@@ -47,7 +47,7 @@ export const ListeningExerciseEngine: React.FC<ListeningExerciseEngineProps> = (
     checkAllCompletion({ ...userAnswers, [exId]: input });
   };
 
-  const checkAllCompletion = (currentAnswers: Record<string, any>) => {
+  const checkAllCompletion = (currentAnswers: Record<string, boolean | number | string>) => {
     const answeredCount = Object.keys(currentAnswers).length;
     if (answeredCount >= exercises.length && onAllCompleted) {
       // Calculate overall score
@@ -66,7 +66,7 @@ export const ListeningExerciseEngine: React.FC<ListeningExerciseEngineProps> = (
         ) {
           if (ans === ex.correctIndex) correctCount++;
         } else if (ex.type === "fill_blank" || ex.type === "sentence_completion" || ex.type === "summary_completion") {
-          const val = (ans || "").toLowerCase().trim();
+          const val = String(ans ?? "").toLowerCase().trim();
           if (ex.acceptedAnswers.some((a) => a.toLowerCase().trim() === val)) correctCount++;
         } else {
           correctCount++; // Default credit for open formats

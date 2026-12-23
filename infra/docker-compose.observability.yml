@@ -1,0 +1,190 @@
+# =============================================================================
+# Endoora Phase 2 Self-Hosted Observability & Crash-Tracking Overlay
+# =============================================================================
+# Adds:
+#   - Prometheus + Alertmanager (metrics scraping + alerting rules)
+#   - Grafana (auto-provisioned Endoora Health & Security dashboard)
+#   - PostgreSQL, Redis, and Nginx Prometheus exporters
+#   - GlitchTip (lightweight self-hosted Sentry-compatible crash tracker)
+#
+# All admin UIs bind strictly to 127.0.0.1 (access via SSH tunnel or VPN).
+#
+# Usage:
+#   docker compose -f infra/docker-compose.prod.yml -f infra/docker-compose.observability.yml up -d
+# =============================================================================
+
+services:
+  prometheus:
+    image: prom/prometheus:v3.2.1
+    container_name: endoora-prod-prometheus
+    restart: always
+    ports:
+      - "127.0.0.1:9090:9090"
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--storage.tsdb.retention.time=${ENDOORA_PROMETHEUS_RETENTION:-14d}"
+      - "--storage.tsdb.retention.size=${ENDOORA_PROMETHEUS_RETENTION_SIZE:-2GB}"
+    volumes:
+      - ./observability/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./observability/prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - endoora_prod_prometheus_data:/prometheus
+    deploy:
+      resources:
+        limits:
+          cpus: "${ENDOORA_PROMETHEUS_CPUS:-0.5}"
+          memory: "${ENDOORA_PROMETHEUS_MEMORY:-512M}"
+    networks:
+      - endoora-internal
+
+  alertmanager:
+    image: prom/alertmanager:v0.28.1
+    container_name: endoora-prod-alertmanager
+    restart: always
+    ports:
+      - "127.0.0.1:9093:9093"
+    volumes:
+      - ./observability/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: "128M"
+    networks:
+      - endoora-internal
+
+  grafana:
+    image: grafana/grafana:11.5.2
+    container_name: endoora-prod-grafana
+    restart: always
+    ports:
+      - "127.0.0.1:3001:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: "${ENDOORA_GRAFANA_ADMIN_USER:-admin}"
+      GF_SECURITY_ADMIN_PASSWORD: "${ENDOORA_GRAFANA_ADMIN_PASSWORD:-change-me-in-env}"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: "/var/lib/grafana/dashboards/endoora-overview.json"
+    volumes:
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - endoora_prod_grafana_data:/var/lib/grafana
+    depends_on:
+      - prometheus
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: "384M"
+    networks:
+      - endoora-internal
+
+  postgres-exporter:
+    image: prometheuscommunity/postgres-exporter:v0.16.0
+    container_name: endoora-prod-postgres-exporter
+    restart: always
+    environment:
+      DATA_SOURCE_URI: "postgres:5432/${ENDOORA_DB_NAME:-endoora}?sslmode=disable"
+      DATA_SOURCE_USER: "${ENDOORA_DB_USER:-endoora}"
+      DATA_SOURCE_PASS: "${ENDOORA_DB_PASSWORD:?Set a database password}"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: "0.2"
+          memory: "128M"
+    networks:
+      - endoora-internal
+
+  redis-exporter:
+    image: oliver006/redis_exporter:v1.67.0-alpine
+    container_name: endoora-prod-redis-exporter
+    restart: always
+    environment:
+      REDIS_ADDR: "redis://redis:6379"
+    depends_on:
+      redis:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: "0.2"
+          memory: "64M"
+    networks:
+      - endoora-internal
+
+  nginx-exporter:
+    image: nginx/nginx-prometheus-exporter:1.4.1
+    container_name: endoora-prod-nginx-exporter
+    restart: always
+    command:
+      - "--nginx.scrape-uri=https://nginx:443/nginx_status"
+      - "--no-nginx.ssl-verify"
+    depends_on:
+      - nginx
+    deploy:
+      resources:
+        limits:
+          cpus: "0.2"
+          memory: "64M"
+    networks:
+      - endoora-internal
+
+  glitchtip-web:
+    image: glitchtip/glitchtip:v4.2
+    container_name: endoora-prod-glitchtip-web
+    restart: always
+    ports:
+      - "127.0.0.1:8088:8000"
+    environment:
+      DATABASE_URL: "postgres://${ENDOORA_DB_USER:-endoora}:${ENDOORA_DB_PASSWORD:?Set a database password}@postgres:5432/${ENDOORA_GLITCHTIP_DB_NAME:-glitchtip}"
+      SECRET_KEY: "${ENDOORA_GLITCHTIP_SECRET_KEY:-${ENDOORA_DJANGO_SECRET_KEY:?Set a Django secret}}"
+      PORT: "8000"
+      REDIS_URL: "redis://redis:6379/2"
+      EMAIL_URL: "${ENDOORA_GLITCHTIP_EMAIL_URL:-consolemail://}"
+      GLITCHTIP_DOMAIN: "${ENDOORA_GLITCHTIP_DOMAIN:-http://127.0.0.1:8088}"
+      ENABLE_USER_REGISTRATION: "false"
+      ENABLE_ORGANIZATION_CREATION: "false"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: "512M"
+    networks:
+      - endoora-internal
+
+  glitchtip-worker:
+    image: glitchtip/glitchtip:v4.2
+    container_name: endoora-prod-glitchtip-worker
+    restart: always
+    command: ["./bin/run-celery-with-beat.sh"]
+    environment:
+      DATABASE_URL: "postgres://${ENDOORA_DB_USER:-endoora}:${ENDOORA_DB_PASSWORD:?Set a database password}@postgres:5432/${ENDOORA_GLITCHTIP_DB_NAME:-glitchtip}"
+      SECRET_KEY: "${ENDOORA_GLITCHTIP_SECRET_KEY:-${ENDOORA_DJANGO_SECRET_KEY:?Set a Django secret}}"
+      REDIS_URL: "redis://redis:6379/2"
+      EMAIL_URL: "${ENDOORA_GLITCHTIP_EMAIL_URL:-consolemail://}"
+      GLITCHTIP_DOMAIN: "${ENDOORA_GLITCHTIP_DOMAIN:-http://127.0.0.1:8088}"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: "0.3"
+          memory: "384M"
+    networks:
+      - endoora-internal
+
+volumes:
+  endoora_prod_prometheus_data:
+  endoora_prod_grafana_data:

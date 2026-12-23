@@ -11,6 +11,8 @@ from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
+from security.pow import enforce_pow_if_required
+
 from .day08_serializers import (
     PasswordResetConfirmSerializer,
     RegisterSerializer,
@@ -58,6 +60,11 @@ class RegisterView(APIView):
         if mode == "closed":
             return bilingual_error("registration_paused", "ثبت‌نام در حال حاضر متوقف است.",
                                    "Registration is currently paused.", http_status=503)
+
+        pow_error = enforce_pow_if_required(request)
+        if pow_error is not None:
+            return pow_error
+
         serializer = RegisterSerializer(data=request.data)
 
         if not serializer.is_valid():

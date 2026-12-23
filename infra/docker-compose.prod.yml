@@ -3,6 +3,22 @@ services:
     image: postgres:17-alpine
     container_name: endoora-prod-postgres
     restart: always
+    command:
+      - postgres
+      - -c
+      - max_connections=200
+      - -c
+      - shared_buffers=1GB
+      - -c
+      - effective_cache_size=3GB
+      - -c
+      - work_mem=8MB
+      - -c
+      - maintenance_work_mem=256MB
+      - -c
+      - random_page_cost=1.1
+      - -c
+      - idle_in_transaction_session_timeout=60000
     environment:
       POSTGRES_DB: ${ENDOORA_DB_NAME:-endoora}
       POSTGRES_USER: ${ENDOORA_DB_USER:-endoora}
@@ -14,6 +30,48 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+    deploy:
+      resources:
+        limits:
+          cpus: "${ENDOORA_POSTGRES_CPUS:-2.0}"
+          memory: "${ENDOORA_POSTGRES_MEMORY:-3G}"
+    networks:
+      - endoora-internal
+
+  pgbouncer:
+    image: edoburu/pgbouncer:v1.23.1-p3
+    container_name: endoora-prod-pgbouncer
+    restart: always
+    environment:
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_USER: ${ENDOORA_DB_USER:-endoora}
+      DB_PASSWORD: ${ENDOORA_DB_PASSWORD:?Set a database password}
+      DB_NAME: ${ENDOORA_DB_NAME:-endoora}
+      LISTEN_PORT: "5432"
+      AUTH_TYPE: scram-sha-256
+      POOL_MODE: transaction
+      MAX_CLIENT_CONN: ${ENDOORA_PGBOUNCER_MAX_CLIENT_CONN:-1000}
+      DEFAULT_POOL_SIZE: ${ENDOORA_PGBOUNCER_DEFAULT_POOL_SIZE:-40}
+      MIN_POOL_SIZE: ${ENDOORA_PGBOUNCER_MIN_POOL_SIZE:-10}
+      RESERVE_POOL_SIZE: ${ENDOORA_PGBOUNCER_RESERVE_POOL_SIZE:-10}
+      RESERVE_POOL_TIMEOUT: "3"
+      SERVER_IDLE_TIMEOUT: "60"
+      SERVER_RESET_QUERY: "DISCARD ALL"
+      ADMIN_USERS: ${ENDOORA_DB_USER:-endoora}
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 5432"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    depends_on:
+      postgres:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: "${ENDOORA_PGBOUNCER_CPUS:-0.5}"
+          memory: "${ENDOORA_PGBOUNCER_MEMORY:-256M}"
     networks:
       - endoora-internal
 
@@ -23,12 +81,24 @@ services:
     restart: always
     volumes:
       - endoora_prod_redisdata:/data
-    command: ["redis-server", "--appendonly", "yes"]
+    command:
+      - redis-server
+      - --appendonly
+      - "yes"
+      - --maxmemory
+      - "${ENDOORA_REDIS_MAXMEMORY:-1200mb}"
+      - --maxmemory-policy
+      - volatile-lru
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 10s
       timeout: 3s
       retries: 5
+    deploy:
+      resources:
+        limits:
+          cpus: "${ENDOORA_REDIS_CPUS:-1.0}"
+          memory: "${ENDOORA_REDIS_MEMORY:-1536M}"
     networks:
       - endoora-internal
 
@@ -78,10 +148,24 @@ services:
       ENDOORA_DB_NAME: ${ENDOORA_DB_NAME:-endoora}
       ENDOORA_DB_USER: ${ENDOORA_DB_USER:-endoora}
       ENDOORA_DB_PASSWORD: ${ENDOORA_DB_PASSWORD:?Set a database password}
-      ENDOORA_DB_HOST: postgres
-      ENDOORA_DB_PORT: "5432"
+      ENDOORA_DB_HOST: ${ENDOORA_DB_HOST:-pgbouncer}
+      ENDOORA_DB_PORT: "${ENDOORA_DB_PORT:-5432}"
+      ENDOORA_DB_CONN_MAX_AGE: "${ENDOORA_DB_CONN_MAX_AGE:-0}"
+      ENDOORA_DB_DISABLE_SERVER_SIDE_CURSORS: "${ENDOORA_DB_DISABLE_SERVER_SIDE_CURSORS:-1}"
       ENDOORA_REDIS_URL: redis://redis:6379/0
-      ENDOORA_OPENROUTER_API_KEY: ${ENDOORA_OPENROUTER_API_KEY:-}
+      WEB_CONCURRENCY: "${ENDOORA_API_WORKERS:-4}"
+      GUNICORN_THREADS: "${ENDOORA_API_THREADS:-4}"
+      GUNICORN_MAX_REQUESTS: "${ENDOORA_API_MAX_REQUESTS:-1000}"
+      GUNICORN_MAX_REQUESTS_JITTER: "${ENDOORA_API_MAX_REQUESTS_JITTER:-100}"
+      ENDOORA_TRUST_X_REAL_IP: "${ENDOORA_TRUST_X_REAL_IP:-1}"
+      ENDOORA_CSP_REPORT_ONLY: "${ENDOORA_CSP_REPORT_ONLY:-0}"
+      ENDOORA_IP_RATE_LIMIT_PER_MINUTE: "${ENDOORA_IP_RATE_LIMIT_PER_MINUTE:-240}"
+      ENDOORA_POW_REQUIRED: "${ENDOORA_POW_REQUIRED:-1}"
+      ENDOORA_POW_MAX_NUMBER: "${ENDOORA_POW_MAX_NUMBER:-45000}"
+      ENDOORA_POW_TTL_SECONDS: "${ENDOORA_POW_TTL_SECONDS:-300}"
+      ENDOORA_LOCAL_LLM_BASE_URL: ${ENDOORA_LOCAL_LLM_BASE_URL:-http://ollama:11434/v1}
+      ENDOORA_LOCAL_LLM_MODEL: ${ENDOORA_LOCAL_LLM_MODEL:-qwen2.5:7b-instruct}
+      ENDOORA_LANGUAGETOOL_URL: ${ENDOORA_LANGUAGETOOL_URL:-http://languagetool:8010}
       ENDOORA_OTP_PROVIDER: ${ENDOORA_OTP_PROVIDER:-kavenegar}
       ENDOORA_SMS_TEMPLATE: ${ENDOORA_SMS_TEMPLATE:-endoora-otp}
       ENDOORA_SMS_API_KEY: ${ENDOORA_SMS_API_KEY:-}
@@ -97,6 +181,8 @@ services:
       LIVEKIT_URL: ${LIVEKIT_URL:-}
       LIVEKIT_API_KEY: ${LIVEKIT_API_KEY:-}
       LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:-}
+      BBB_SERVER_URL: ${BBB_SERVER_URL:-}
+      BBB_SHARED_SECRET: ${BBB_SHARED_SECRET:-}
       ZARINPAL_MERCHANT_ID: ${ZARINPAL_MERCHANT_ID:-${ENDOORA_ZARINPAL_MERCHANT_ID:-}}
       ENDOORA_ZARINPAL_MERCHANT_ID: ${ENDOORA_ZARINPAL_MERCHANT_ID:-${ZARINPAL_MERCHANT_ID:-}}
       ENDOORA_SUBSCRIPTION_SALES_OPEN: ${ENDOORA_SUBSCRIPTION_SALES_OPEN:-0}
@@ -104,6 +190,9 @@ services:
       ENDOORA_WALLET_TOPUPS_OPEN: ${ENDOORA_WALLET_TOPUPS_OPEN:-0}
       ZARINPAL_SANDBOX: ${ZARINPAL_SANDBOX:-0}
       ENDOORA_MEDIA_CDN_URL: ${ENDOORA_MEDIA_CDN_URL:-}
+      ENDOORA_TTS_SERVICE_URL: ${ENDOORA_TTS_SERVICE_URL:-http://speech:8001}
+      ENDOORA_STT_SERVICE_URL: ${ENDOORA_STT_SERVICE_URL:-http://speech:8001}
+      ENDOORA_WHISPER_MODEL: ${ENDOORA_WHISPER_MODEL:-small.en}
       ENDOORA_ADMIN_MASTER_PIN: ${ENDOORA_ADMIN_MASTER_PIN:-}
       ENDOORA_BACKUP_STORAGE_PATH: /app/vault/backups
       ENDOORA_STATIC_ROOT: /app/staticfiles
@@ -115,8 +204,15 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      pgbouncer:
+        condition: service_healthy
       redis:
         condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: "${ENDOORA_API_CPUS:-2.5}"
+          memory: "${ENDOORA_API_MEMORY:-2560M}"
     networks:
       - endoora-internal
 
@@ -165,6 +261,81 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: "${ENDOORA_WORKER_CPUS:-1.0}"
+          memory: "${ENDOORA_WORKER_MEMORY:-1G}"
+    networks:
+      - endoora-internal
+
+  speech:
+    build:
+      context: ..
+      dockerfile: apps/speech/Dockerfile
+    container_name: endoora-prod-speech
+    restart: always
+    environment:
+      ENDOORA_KOKORO_CACHE_DIR: /data/kokoro
+      ENDOORA_WHISPER_CACHE_DIR: /data/whisper
+      ENDOORA_TTS_CACHE_DIR: /data/tts-cache
+      ENDOORA_WAV2VEC2_CACHE_DIR: /data/wav2vec2-phoneme
+      ENDOORA_WHISPER_MODEL: ${ENDOORA_WHISPER_MODEL:-small.en}
+      ENDOORA_WHISPER_DEVICE: ${ENDOORA_WHISPER_DEVICE:-auto}
+      ENDOORA_WHISPER_COMPUTE_TYPE: ${ENDOORA_WHISPER_COMPUTE_TYPE:-int8}
+      ENDOORA_WHISPER_LOCAL_ONLY: ${ENDOORA_WHISPER_LOCAL_ONLY:-1}
+      ENDOORA_TTS_CACHE_MAX_MB: ${ENDOORA_TTS_CACHE_MAX_MB:-1024}
+      ENDOORA_SPEECH_MAX_CONCURRENT_TTS: "${ENDOORA_SPEECH_MAX_CONCURRENT_TTS:-4}"
+      ENDOORA_SPEECH_MAX_CONCURRENT_STT: "${ENDOORA_SPEECH_MAX_CONCURRENT_STT:-2}"
+      ENDOORA_SPEECH_QUEUE_TIMEOUT_SECONDS: "${ENDOORA_SPEECH_QUEUE_TIMEOUT_SECONDS:-15}"
+    volumes:
+      - endoora_prod_speech_data:/data
+    deploy:
+      resources:
+        limits:
+          cpus: "${ENDOORA_SPEECH_CPUS:-2.0}"
+          memory: "${ENDOORA_SPEECH_MEMORY:-3584M}"
+    networks:
+      - endoora-internal
+
+  languagetool:
+    image: erikvl87/languagetool:latest
+    container_name: endoora-prod-languagetool
+    restart: always
+    environment:
+      Java_Xms: "${ENDOORA_LT_XMS:-512m}"
+      Java_Xmx: "${ENDOORA_LT_XMX:-1024m}"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8010/v2/languages >/dev/null || exit 1"]
+      interval: 20s
+      timeout: 5s
+      start_period: 30s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          cpus: "${ENDOORA_LT_CPUS:-1.0}"
+          memory: "${ENDOORA_LT_MEMORY:-1536M}"
+    networks:
+      - endoora-internal
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: endoora-prod-ollama
+    restart: always
+    volumes:
+      - endoora_prod_ollama_data:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 20s
+      timeout: 5s
+      start_period: 30s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          cpus: "${ENDOORA_OLLAMA_CPUS:-4.0}"
+          memory: "${ENDOORA_OLLAMA_MEMORY:-6G}"
     networks:
       - endoora-internal
 
@@ -175,6 +346,8 @@ services:
       args:
         NEXT_PUBLIC_MEDIA_CDN_URL: ${NEXT_PUBLIC_MEDIA_CDN_URL:-${ENDOORA_MEDIA_CDN_URL:-}}
         NEXT_PUBLIC_LIVEKIT_URL: ${NEXT_PUBLIC_LIVEKIT_URL:-${LIVEKIT_URL:-}}
+        NEXT_PUBLIC_SERVER_TTS_ENABLED: ${NEXT_PUBLIC_SERVER_TTS_ENABLED:-1}
+        NEXT_PUBLIC_SERVER_STT_ENABLED: ${NEXT_PUBLIC_SERVER_STT_ENABLED:-1}
     container_name: endoora-prod-web
     restart: always
     healthcheck:
@@ -197,8 +370,14 @@ services:
       retries: 5
     environment:
       NODE_ENV: production
+      NODE_OPTIONS: "${ENDOORA_WEB_NODE_OPTIONS:---max-old-space-size=1536}"
+      ENDOORA_VIDEO_X_ACCEL_ENABLED: "${ENDOORA_VIDEO_X_ACCEL_ENABLED:-1}"
       ENDOORA_PUBLIC_URL: https://endoora.ir
       ENDOORA_API_INTERNAL_URL: http://api:8000
+      ENDOORA_TTS_SERVICE_URL: ${ENDOORA_TTS_SERVICE_URL:-http://speech:8001}
+      ENDOORA_STT_SERVICE_URL: ${ENDOORA_STT_SERVICE_URL:-http://speech:8001}
+      NEXT_PUBLIC_SERVER_TTS_ENABLED: ${NEXT_PUBLIC_SERVER_TTS_ENABLED:-1}
+      NEXT_PUBLIC_SERVER_STT_ENABLED: ${NEXT_PUBLIC_SERVER_STT_ENABLED:-1}
       NEXT_PUBLIC_MEDIA_CDN_URL: ${NEXT_PUBLIC_MEDIA_CDN_URL:-${ENDOORA_MEDIA_CDN_URL:-}}
       NEXT_PUBLIC_LIVEKIT_URL: ${NEXT_PUBLIC_LIVEKIT_URL:-${LIVEKIT_URL:-}}
       LIVEKIT_URL: ${LIVEKIT_URL:-}
@@ -206,6 +385,11 @@ services:
       LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:-}
     depends_on:
       - api
+    deploy:
+      resources:
+        limits:
+          cpus: "${ENDOORA_WEB_CPUS:-1.5}"
+          memory: "${ENDOORA_WEB_MEMORY:-2G}"
     networks:
       - endoora-internal
 
@@ -219,15 +403,22 @@ services:
     volumes:
       - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
       - ./nginx/conf.d:/etc/nginx/conf.d:ro
+      - ./nginx/snippets:/etc/nginx/snippets:ro
       - ./ssl:/etc/letsencrypt:ro
       - certbot_challenge:/var/www/certbot:ro
       - endoora_prod_static:/var/www/endoora/static:ro
       - endoora_prod_media:/var/www/endoora/media:ro
+      - endoora_prod_nginx_cache:/var/cache/nginx
     depends_on:
       web:
         condition: service_healthy
       api:
         condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: "${ENDOORA_NGINX_CPUS:-1.0}"
+          memory: "${ENDOORA_NGINX_MEMORY:-512M}"
     networks:
       - endoora-internal
 
@@ -241,4 +432,7 @@ volumes:
   endoora_prod_static:
   endoora_prod_media:
   endoora_prod_backups:
+  endoora_prod_speech_data:
+  endoora_prod_ollama_data:
+  endoora_prod_nginx_cache:
   certbot_challenge:

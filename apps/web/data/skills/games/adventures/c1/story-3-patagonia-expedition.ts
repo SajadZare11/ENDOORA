@@ -31,7 +31,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "indicated anomalous subterranean heat signatures beneath the Upsala Glacier—unprecedented thermal plumes that threatened to trigger a catastrophic calving event",
-      clueFa: "خط سوم رو ببین دوست من؛ فواره‌های حرارتی زیرزمینی بی‌سابقه که تهدید می‌کردند کوه یخ را شکسته و به دریاچه فرو بریزند.",
+      clueFa: "فواره‌های حرارتی زیرزمینی بی‌سابقه که تهدید می‌کردند کوه یخ را شکسته و به دریاچه فرو بریزند.",
     },
     choiceA: {
       labelEn: "Rope together as a three-person alpine team and navigate through the wind-scoured serac labyrinth!",
@@ -39,7 +39,7 @@ const nodes: NodeDraft[] = [
       descriptionFa: "عبور از هزارتوی طبیعی دیواره‌های یخی که پناهگاهی در برابر بادهای کشنده است.",
     },
     choiceB: {
-      labelEn: "Skis with ground-penetrating radar sleds along the exposed windward ridge for maximum speed!",
+      labelEn: "Ski with ground-penetrating radar sleds along the exposed windward ridge for maximum speed!",
       labelFa: "با اسکی‌های فنی و سورتمه مجهز به رادار نفوذ در زمین از روی یال رو به باد با حداکثر سرعت حرکت کنید!",
       descriptionFa: "سرعت بسیار بالا که رسیدن به لبه شکاف را قبل از تاریکی کامل تضمین می‌کند.",
     },
@@ -50,7 +50,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 2,
     pathCode: "A",
     passageEn:
-      "Tied into an eighty-meter dynamic dry rope, Gabriel, Sofia, and Mateo picked their way through the towering blue seracs. The ice pillars groaned under immense gravitational shear stress, echoing like distant artillery. Sofia swung her carbon-fiber ice axe into a frozen bridge spanning a seventy-meter abyssal crevasse. Suddenly, the snow bridge gave way beneath her right crampon. Had Mateo not instantly planted his steel ice axe into a solid granite outcrop behind them, Sofia would have plummeted into the turquoise abyss. Hanging suspended over the void, Sofia called out calmly: 'Gabriel, the crevasse wall isn't pure ice—it's layered with volcanic basalt and geothermal steam vents!'",
+      "Tied into an eighty-meter dynamic dry rope, Gabriel, Sofia, and Mateo picked their way through the towering blue seracs. The ice pillars groaned under immense gravitational shear stress, echoing like distant artillery. Sofia swung her carbon-fiber ice axe into a frozen bridge spanning a seventy-meter abyssal crevasse. Suddenly, the snow bridge gave way beneath her right crampon. Had Mateo not instantly planted his steel ice axe into a solid granite outcrop behind them, Sofia would have plummeted into the turquoise abyss. Hanging suspended over the void, Sofia called out calmly: 'Gabriel, the crevasse wall isn't pure ice—it's layered with volcanic basalt and geothermal steam vents!' From his position on the rim Gabriel activated the seismic array and sent the first readings to the lake authorities.",
     keywords: [
       { word: "seracs", meaningFa: "سِراک‌ها (ستون‌ها و برج‌های نوک‌تیز یخی عظیم)", phonetic: "/seˈrækz/" },
       { word: "shear stress", meaningFa: "تنش برشی و فشار جانبی سنگین بر بافت یخ", phonetic: "/ʃɪər stres/" },
@@ -67,7 +67,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "the crevasse wall isn't pure ice—it's layered with volcanic basalt and geothermal steam vents!",
-      clueFa: "خط آخر رو نگاه کن رفیق؛ دیواره شکاف یخ خالص نبود، بلکه از لایه‌های بازالت آتشفشانی و روزنه‌های بخار زمین‌گرمایی تشکیل شده بود.",
+      clueFa: "دیواره شکاف یخ خالص نبود، بلکه از لایه‌های بازالت آتشفشانی و روزنه‌های بخار زمین‌گرمایی تشکیل شده بود.",
     },
     choiceA: {
       labelEn: "Lower Sofia into the geothermal crevasse chamber to collect mineralized core samples directly!",
@@ -101,7 +101,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "If this pressurized subglacial torrent breached the terminal moraine, an unprecedented glacial lake outburst flood would surge toward downstream towns in less than six hours",
-      clueFa: "خط آخر رو بخون؛ سیلاب فاجعه‌بار طغیان دریاچه یخی ظرف کمتر از ۶ ساعت آبادی‌های پایین‌دست را می‌بلعید.",
+      clueFa: "سیلاب فاجعه‌بار طغیان دریاچه یخی ظرف کمتر از ۶ ساعت آبادی‌های پایین‌دست را می‌بلعید.",
     },
     choiceA: {
       labelEn: "Transmit real-time satellite emergency flood telemetry directly to Argentina's Civil Protection Directorate!",
@@ -137,7 +137,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "surrounded by rare thermophilic bacterial colonies never before documented at sub-polar latitudes",
-      clueFa: "خط آخر متن رو ببین دوست من؛ کلنی‌های باکتری گرماپژوه که هرگز در عرض‌های جغرافیایی قطبی دیده نشده بودند.",
+      clueFa: "کلنی‌های باکتری گرماپژوه که هرگز در عرض‌های جغرافیایی قطبی دیده نشده بودند.",
     },
     choiceA: {
       labelEn: "Collect hermetic bio-samples of the thermophilic bacteria using cryogenic containment flasks!",
@@ -154,7 +154,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 3,
     pathCode: "AB",
     passageEn:
-      "Hauling Sofia back onto the solid plateau, the three mountaineers scrambled across a series of frozen basalt terraces leading to the summit of Nunatak Esperanza. Standing on the jagged granite spine, Gabriel peered through his optical rangefinder. Below them, the vast expanse of the Southern Ice Field stretched two hundred kilometers toward the Pacific horizon, lit by the eerie golden glow of twilight piercing storm clouds. Directly beneath their vantage point, an enormous pressure ridge was actively heaving, lifting ten-thousand-ton blocks of sapphire ice like building blocks.",
+      "After Gabriel and Mateo hauled Sofia back onto the solid plateau, the three mountaineers scrambled across a series of frozen basalt terraces leading to the summit of Nunatak Esperanza. Standing on the jagged granite spine, Gabriel peered through his optical rangefinder. Below them, the vast expanse of the Southern Ice Field stretched two hundred kilometers toward the Pacific horizon, lit by the eerie golden glow of twilight piercing storm clouds. Directly beneath their vantage point, an enormous pressure ridge was actively heaving, lifting ten-thousand-ton blocks of sapphire ice like building blocks.",
     keywords: [
       { word: "nunatak", meaningFa: "نوناتاک (قله یا صخره بیرون‌زده از دل میدان یخ و برف)", phonetic: "/ˈnʌnətæk/" },
       { word: "rangefinder", meaningFa: "فاصله‌یاب اپتیکال لیزری دقیق", phonetic: "/ˈreɪndʒfaɪndər/" },
@@ -171,7 +171,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "an enormous pressure ridge was actively heaving, lifting ten-thousand-ton blocks of sapphire ice like building blocks",
-      clueFa: "خط آخر رو نگاه کن؛ با تکان‌های شدید بلوک‌های ده هزار تنی یخ یاقوتی را مثل مکعب‌های بازی به هوا بلند می‌کرد.",
+      clueFa: "با تکان‌های شدید بلوک‌های ده هزار تنی یخ یاقوتی را مثل مکعب‌های بازی به هوا بلند می‌کرد.",
     },
     choiceA: {
       labelEn: "Establish an automated geodetic laser station on the nunatak to monitor the tectonic heaving!",
@@ -205,7 +205,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "The Civil Protection Directorate responded in four minutes: sirens were immediately activated along the Santa Cruz river basin",
-      clueFa: "خط دوم رو ببین؛ ظرف ۴ دقیقه آژیرهای خطر به صدا درآمدند و تخلیه مناطق آغاز شد.",
+      clueFa: "ظرف ۴ دقیقه آژیرهای خطر به صدا درآمدند و تخلیه مناطق آغاز شد.",
     },
     choiceA: {
       labelEn: "Coordinate with the regional air brigade to guide water-diversion explosive charges onto the moraine!",
@@ -222,7 +222,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 3,
     pathCode: "BB",
     passageEn:
-      "Drilling eighty-centimeter boreholes into the blue ice with a portable thermal drill, Sofia and Mateo planted six acoustic resonance geophones. As the sensors locked into the global seismological network, their screens lit up with a rhythmic acoustic frequency—a deep, seventy-hertz resonance known to volcanologists as harmonic tremor. It confirmed beyond all doubt that an active magma chamber three kilometers beneath the ice field had awakened, warming the subglacial aquifers.",
+      "While Gabriel alerted the downstream towns, Sofia and Mateo readied their instruments. Drilling eighty-centimeter boreholes into the blue ice with a portable thermal drill, Sofia and Mateo planted six acoustic resonance geophones. As the sensors locked into the global seismological network, their screens lit up with a rhythmic acoustic frequency—a deep, seventy-hertz resonance known to volcanologists as harmonic tremor. It confirmed beyond all doubt that an active magma chamber three kilometers beneath the ice field had awakened, warming the subglacial aquifers.",
     keywords: [
       { word: "geophones", meaningFa: "ژئوفون‌ها (حسگرهای حساس لرزه‌نگاری زمین)", phonetic: "/ˈdʒiːəfəʊnz/" },
       { word: "boreholes", meaningFa: "گمانه‌ها یا چاهک‌های باریک حفاری‌شده در یخ و سنگ", phonetic: "/ˈbɔːrhəʊlz/" },
@@ -239,7 +239,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "a deep, seventy-hertz resonance known to volcanologists as harmonic tremor. It confirmed beyond all doubt that an active magma chamber",
-      clueFa: "خط سوم رو نگاه کن دوست من؛ یک لرزش هارمونیک عمیق ۷۰ هرتزی که ویژگی بارز حرکت ماگماست.",
+      clueFa: "یک لرزش هارمونیک عمیق ۷۰ هرتزی که ویژگی بارز حرکت ماگماست.",
     },
     choiceA: {
       labelEn: "Broadcast the volcanic awakening coordinates to the Global Volcanism Program in Washington!",
@@ -275,7 +275,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "these organisms utilized sulfur-iron chemosynthesis in total darkness under extreme pressure",
-      clueFa: "خط دوم رو ببین؛ شیمیوسنتز گوگرد و آهن در تاریکی مطلق و تحت فشار فوق‌العاده بالا.",
+      clueFa: "شیمیوسنتز گوگرد و آهن در تاریکی مطلق و تحت فشار فوق‌العاده بالا.",
     },
     choiceA: {
       labelEn: "Transport the cryogenic bio-samples directly to NASA's Astrobiology Institute for planetary research!",
@@ -309,7 +309,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "turning subglacial ice into high-pressure steam, acting as a pneumatic wedge beneath the glacier",
-      clueFa: "خط سوم رو نگاه کن دوست من؛ بخار پرفشار مثل یک گوه بادی عمل می‌کرد و بستر کوه یخ را از جا بلند می‌کرد.",
+      clueFa: "بخار پرفشار مثل یک گوه بادی عمل می‌کرد و بستر کوه یخ را از جا بلند می‌کرد.",
     },
     choiceA: {
       labelEn: "Issue the definitive forty-eight-hour glacier detachment evacuation alert to lake marinas!",
@@ -343,7 +343,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "The interferometry data showed the entire ice field was bulging upward by four millimeters per hour",
-      clueFa: "خط دوم رو ببین؛ ماهواره نشان داد که تمام میدان یخ با سرعت ۴ میلی‌متر در هر ساعت رو به بالا باد می‌کند.",
+      clueFa: "ماهواره نشان داد که تمام میدان یخ با سرعت ۴ میلی‌متر در هر ساعت رو به بالا باد می‌کند.",
     },
     choiceA: {
       labelEn: "Publish an emergency alert in Geophysical Research Letters to mobilize global satellite tracking!",
@@ -377,7 +377,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "warm microclimates supported pristine ferns and ancient mosses that had survived dormant since the last glacial maximum",
-      clueFa: "خط آخر رو بخون دوست من؛ سرخس‌های باطراوت و خزه‌های کهن که در اقلیم گرم زیر یخ‌ها از عصر یخبندان زنده مانده بودند.",
+      clueFa: "سرخس‌های باطراوت و خزه‌های کهن که در اقلیم گرم زیر یخ‌ها از عصر یخبندان زنده مانده بودند.",
     },
     choiceA: {
       labelEn: "Declare the subterranean canyon a protected UNESCO World Biosphere Sanctuary!",
@@ -411,7 +411,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "meltwater surged smoothly down the uninhabited western rocky canyon into the Atlantic fjord, completely bypassing the populated farming settlements",
-      clueFa: "خط سوم رو ببین؛ آب با آرامش به سمت دره صخره‌ای خالی غربی و آبدره اقیانوس اطلس هدایت شد و از شهرها دور ماند.",
+      clueFa: "آب با آرامش به سمت دره صخره‌ای خالی غربی و آبدره اقیانوس اطلس هدایت شد و از شهرها دور ماند.",
     },
     choiceA: {
       labelEn: "Accept the Medal of Environmental Heroism from the Governor of Santa Cruz!",
@@ -428,7 +428,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "BAB",
     passageEn:
-      "Arriving at the Lake Argentino scientific station as dawn broke, Gabriel and Sofia coordinated with local park rangers and emergency flotillas. When the glacial surge reached the lake, the engineered channels successfully absorbed the forty-foot swell without overflowing the fortified harbor retaining wall. Fishermen and hotel owners lined the docks, cheering as the three mud-spattered scientists stepped off their transport rover, hailed as the guardians of the southern frontier.",
+      "Arriving at the Lake Argentino scientific station shortly before midnight, Gabriel and Sofia coordinated with local park rangers and emergency flotillas. When the glacial surge reached the lake, the engineered channels successfully absorbed the forty-foot swell without overflowing the fortified harbor retaining wall. Fishermen and hotel owners lined the docks, cheering as the two mud-spattered scientists and their guide stepped off their transport rover, hailed as the guardians of the southern frontier.",
     keywords: [
       { word: "flotillas", meaningFa: "ناوگان‌های کوچک قایق‌های نجات و گشت", phonetic: "/fləˈtɪləz/" },
       { word: "swell", meaningFa: "امواج خروشان و بلند ناشی از سیلاب یا طوفان", phonetic: "/swel/" },
@@ -445,7 +445,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "the engineered channels successfully absorbed the forty-foot swell without overflowing the fortified harbor retaining wall",
-      clueFa: "خط دوم رو بخون؛ موجی عظیم به ارتفاع ۴۰ فوت (حدود ۱۲ متر) که توسط دیواره ساحلی مهار شد.",
+      clueFa: "موجی عظیم به ارتفاع ۴۰ فوت (حدود ۱۲ متر) که توسط دیواره ساحلی مهار شد.",
     },
     choiceA: {
       labelEn: "Host a massive lakefront victory barbecue with roasted lamb and local Malbec wine!",
@@ -462,7 +462,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "BBA",
     passageEn:
-      "The Global Volcanism Program immediately upgraded the Upsala Volcanic Complex from dormant to active status, dispatching an international task force of volcanologists. High-resolution satellite synthetic aperture radar confirmed a magma chamber swelling forty cubic kilometers beneath the ice sheet. Gabriel and Sofia were appointed Co-Chairs of the International Patagonian Geohazard Consortium, holding their first briefing before the United Nations Geological Forum in Geneva.",
+      "The Global Volcanism Program immediately upgraded the Upsala Volcanic Complex from dormant to active status, dispatching an international task force of volcanologists. High-resolution satellite synthetic aperture radar confirmed a magma chamber swelling by forty cubic kilometers beneath the ice sheet. Gabriel and Sofia were appointed Co-Chairs of the International Patagonian Geohazard Consortium, holding their first briefing before the United Nations Geological Forum in Geneva.",
     keywords: [
       { word: "synthetic aperture", meaningFa: "رادار روزنه مصنوعی ماهواره‌ای با وضوح فوق‌العاده بالا", phonetic: "/sɪnˈθetɪk ˈæpətʃər/" },
       { word: "consortium", meaningFa: "کنسرسیوم و اتحادیه علمی بین‌المللی", phonetic: "/kənˈsɔːrtiəm/" },
@@ -478,8 +478,8 @@ const nodes: NodeDraft[] = [
         "Five hundred cubic meters of lava",
       ],
       correctIndex: 0,
-      hintSnippet: "confirmed a magma chamber swelling forty cubic kilometers beneath the ice sheet",
-      clueFa: "خط دوم رو ببین دوست من؛ چهل کیلومتر مکعب ماگمای جوشان در اعماق زمین.",
+      hintSnippet: "confirmed a magma chamber swelling by forty cubic kilometers beneath the ice sheet",
+      clueFa: "چهل کیلومتر مکعب ماگمای جوشان در اعماق زمین.",
     },
     choiceA: {
       labelEn: "Establish the Southern Volcanological Observatory on the shores of Lake Viedma!",
@@ -513,7 +513,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "uncovered a completely closed subglacial aquatic ecosystem untouched for thirty thousand years",
-      clueFa: "خط آخر رو نگاه کن؛ سی هزار سال بود که این اکوسیستم زیرزمینی دست‌نخورده باقی مانده بود.",
+      clueFa: "سی هزار سال بود که این اکوسیستم زیرزمینی دست‌نخورده باقی مانده بود.",
     },
     choiceA: {
       labelEn: "Design a clean-room submersible rover to explore the thirty-thousand-year-old aquatic ecosystem!",
@@ -549,7 +549,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "appointing Sofia to the science advisory board for the upcoming Europa Lander mission",
-      clueFa: "خط سوم رو ببین؛ ماموریت کاوشگر قمر اروپا (Europa Lander) متعلق به ناسا.",
+      clueFa: "ماموریت کاوشگر قمر اروپا (Europa Lander) متعلق به ناسا.",
     },
     choiceA: {
       labelEn: "Celebrate the milestone in Washington at the National Academy of Sciences gala banquet!",
@@ -583,7 +583,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "with pharmaceutical laboratories developing heat-resistant enzymes for clean industrial chemistry",
-      clueFa: "خط دوم رو بخون؛ آنزیم‌های مقاوم به گرما برای صنایع شیمیایی پاک و پایدار زیست‌محیطی.",
+      clueFa: "آنزیم‌های مقاوم به گرما برای صنایع شیمیایی پاک و پایدار زیست‌محیطی.",
     },
     choiceA: {
       labelEn: "Found the Institute for Sustainable Bio-Catalysis in Bariloche with international funding!",
@@ -617,7 +617,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "When the twelve-billion-ton ice mass sheared away from the glacier, it triggered a massive tsunami wave",
-      clueFa: "خط دوم رو ببین دوست من؛ توده یخ به وزن باورنکردنی ۱۲ میلیارد تن از بدنه کوه جدا شد.",
+      clueFa: "توده یخ به وزن باورنکردنی ۱۲ میلیارد تن از بدنه کوه جدا شد.",
     },
     choiceA: {
       labelEn: "Award Gabriel the International Polar Safety Gold Medal at the Arctic-Antarctic Summit!",
@@ -634,7 +634,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "AABB",
     passageEn:
-      "The cinematic 4K thermal footage captured by Sofia’s autonomous drones went viral across the world, viewed by two hundred million people within forty-eight hours. The footage showed the colossal blue glacier collapsing into the misty lake under twilight skies, accompanied by Gabriel’s clear, poetic voiceover explaining the geological harmony between fire and ice. Streaming platforms and international film festivals awarded the documentary the Golden Eagle Trophy for Environmental Filmmaking.",
+      "Once the authorities had cleared the lakeshore, Sofia launched the drones. The cinematic 4K thermal footage captured by Sofia’s autonomous drones went viral across the world, viewed by two hundred million people within forty-eight hours. The footage showed the colossal blue glacier collapsing into the misty lake under twilight skies, accompanied by Gabriel’s clear, poetic voiceover explaining the geological harmony between fire and ice. Streaming platforms and international film festivals awarded the documentary the Golden Eagle Trophy for Environmental Filmmaking.",
     keywords: [
       { word: "cinematic", meaningFa: "سینمایی، باشکوه و دراماتیک", phonetic: "/ˌsɪnəˈmætɪk/" },
       { word: "voiceover", meaningFa: "گفتار متن، روایت‌گری صوتی روی فیلم", phonetic: "/ˈvɔɪsəʊvər/" },
@@ -651,7 +651,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "viewed by two hundred million people within forty-eight hours",
-      clueFa: "خط اول رو نگاه کن؛ بیش از ۲۰۰ میلیون بیننده در سراسر جهان مبهوت این تصاویر شدند.",
+      clueFa: "بیش از ۲۰۰ میلیون بیننده در سراسر جهان مبهوت این تصاویر شدند.",
     },
     choiceA: {
       labelEn: "Direct all documentary streaming royalties into an emergency Patagonian glacier preservation fund!",
@@ -685,7 +685,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "discovered the first active continental subglacial rift in the Southern Hemisphere",
-      clueFa: "خط سوم رو ببین دوست من؛ اولین شکاف قاره‌ای فعال در زیر یخ‌ها در نیم‌کره جنوبی زمین.",
+      clueFa: "اولین شکاف قاره‌ای فعال در زیر یخ‌ها در نیم‌کره جنوبی زمین.",
     },
     choiceA: {
       labelEn: "Accept the International Wegener Medal for Excellence in Geosciences at the European Geosciences Union!",
@@ -702,7 +702,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "ABAB",
     passageEn:
-      "Gathered around the crackling pine-log hearth at Mateo's family ranch in El Calafate, the three companions toasted their survival and triumph. The aroma of roasted lamb empanadas and freshly brewed mate filled the rustic room. Outside, snow fell softly against the windowpanes, no longer an adversary, but a peaceful blanket covering a preserved wilderness. Mateo raised his wooden gourd: 'To the ice, to the fire within the earth, and to the friends who walk through storms together.'",
+      "They descended to base camp, then took the next flight back to town. Gathered around the crackling pine-log hearth at Mateo's family ranch in El Calafate, the three companions toasted their survival and triumph. The aroma of roasted lamb empanadas and freshly brewed mate filled the rustic room. Outside, snow fell softly against the windowpanes, no longer an adversary, but a peaceful blanket covering a preserved wilderness. Mateo raised his wooden gourd: 'To the ice, to the fire within the earth, and to the friends who walk through storms together.'",
     keywords: [
       { word: "empanadas", meaningFa: "امپاناداس (پیراشکی سنتی و خوشمزه گوشت و سبزیجات آمریکای جنوبی)", phonetic: "/ˌempəˈnɑːdəz/" },
       { word: "gourd", meaningFa: "فنجان کدو قلیانی سنتی برای نوشیدن چای ماته", phonetic: "/ɡɔːrd/" },
@@ -736,7 +736,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "ABBA",
     passageEn:
-      "The United Nations officially designated the subglacial corridor as the 'Patagonian Emerald Biosphere Sanctuary', banning all mining and industrial exploitation permanently. Guarded by park rangers and monitored by automated scientific stations, the eight-kilometer hidden canyon became a global sanctuary where nature’s deepest ancient secrets remained protected. Clara and Gabriel were appointed Lifetime Trustees of the Sanctuary, ensuring that scientific discovery served preservation rather than destruction.",
+      "The United Nations officially designated the subglacial corridor as the 'Patagonian Emerald Biosphere Sanctuary', banning all mining and industrial exploitation permanently. Guarded by park rangers and monitored by automated scientific stations, the eight-kilometer hidden canyon became a global sanctuary where nature’s deepest ancient secrets remained protected. Sofia and Gabriel were appointed Lifetime Trustees of the Sanctuary, ensuring that scientific discovery served preservation rather than destruction.",
     keywords: [
       { word: "biosphere", meaningFa: "زیست‌کره (بخش‌های دارای حیات در زمین)", phonetic: "/ˈbaɪəʊsfɪər/" },
       { word: "sanctuary", meaningFa: "منطقه امن حفاظت‌شده حیات وحش و گیاهان", phonetic: "/ˈsæŋktʃuəri/" },
@@ -753,7 +753,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "banning all mining and industrial exploitation permanently",
-      clueFa: "خط اول رو ببین رفیق؛ تمام فعالیت‌های معدنی و بهره‌کشی صنعتی برای ابد ممنوع شد.",
+      clueFa: "تمام فعالیت‌های معدنی و بهره‌کشی صنعتی برای ابد ممنوع شد.",
     },
     choiceA: {
       labelEn: "Lead the inaugural diplomatic delegation through the ice field to dedicate the UNESCO plaque!",
@@ -787,7 +787,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "discovered forty-six previously unknown species of bryophytes and micro-orchids blooming in the warm geothermal vapor",
-      clueFa: "خط دوم رو بخون؛ ۴۶ گونه جدید از خزه‌ها و ارکیده‌های مینیاتوری شگفت‌انگیز.",
+      clueFa: "۴۶ گونه جدید از خزه‌ها و ارکیده‌های مینیاتوری شگفت‌انگیز.",
     },
     choiceA: {
       labelEn: "Present the botanical findings at the Royal Botanic Gardens in Kew under world acclaim!",
@@ -821,7 +821,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "exact hydrological coordinates that saved three river valley townships from catastrophic destruction",
-      clueFa: "خط دوم رو ببین؛ سه شهرک و آبادی پرجمعیت دره از سیلاب مهیب نجات یافتند.",
+      clueFa: "سه شهرک و آبادی پرجمعیت دره از سیلاب مهیب نجات یافتند.",
     },
     choiceA: {
       labelEn: "Wave to the cheering citizens from the municipal balcony in a triumphant civic salute!",
@@ -855,7 +855,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "reducing flood emergency reaction windows from twelve hours down to twenty-two minutes",
-      clueFa: "خط ماقبل آخر رو بخون؛ زمان طلایی واکنش از ۱۲ ساعت به ۲۲ دقیقه کاهش پیدا کرد.",
+      clueFa: "زمان طلایی واکنش از ۱۲ ساعت به ۲۲ دقیقه کاهش پیدا کرد.",
     },
     choiceA: {
       labelEn: "Demonstrate the real-time early warning network to international polar delegates in Geneva!",
@@ -889,7 +889,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "while musicians strummed zambas and chacareras on acoustic guitars",
-      clueFa: "خط دوم رو ببین؛ نوای زامباها و چاکارراهای دلنشین سنتی که با گیتار نواخته می‌شد.",
+      clueFa: "نوای زامباها و چاکارراهای دلنشین سنتی که با گیتار نواخته می‌شد.",
     },
     choiceA: {
       labelEn: "Dance the traditional chacarera with the villagers until dawn breaks over the Andes!",
@@ -923,7 +923,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "depicted a mountaineer, a geoscientist, and a local guide holding up a stylized radar beacon against storm winds",
-      clueFa: "خط دوم رو نگاه کن دوست من؛ یک کوهنورد، یک دانشمند زمین و یک راهنمای محلی که حسگر رادار را در برابر باد افراشته‌اند.",
+      clueFa: "یک کوهنورد، یک دانشمند زمین و یک راهنمای محلی که حسگر رادار را در برابر باد افراشته‌اند.",
     },
     choiceA: {
       labelEn: "Celebrate the dedication with schoolchildren placing white alpine flowers at the monument base!",
@@ -957,7 +957,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "built a shield of safety for ninety million people across South America",
-      clueFa: "خط آخر رو بخون؛ سپری امنیتی برای محافظت از جان ۹۰ میلیون انسان در آمریکای جنوبی.",
+      clueFa: "سپری امنیتی برای محافظت از جان ۹۰ میلیون انسان در آمریکای جنوبی.",
     },
     choiceA: {
       labelEn: "Host the inaugural Latin American Volcanology Congress at the new Lake Viedma facility!",
@@ -991,7 +991,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "the book won the prestigious Lyell Award for Earth Sciences Literature",
-      clueFa: "خط سوم رو ببین؛ جایزه معتبر بین‌المللی لایل (Lyell Award) برای نگارش برترین اثر علوم زمین.",
+      clueFa: "جایزه معتبر بین‌المللی لایل (Lyell Award) برای نگارش برترین اثر علوم زمین.",
     },
     choiceA: {
       labelEn: "Deliver the Lyell Lecture before the Geological Society of London in Burlington House!",
@@ -1025,7 +1025,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "carpeted in luminescent turquoise sponges and delicate volcanic glass spires that resonated like chimes",
-      clueFa: "خط دوم رو بخون دوست من؛ اسفنج‌های فیروزه‌ای درخشان و برج‌های بلورین شیشه آتشفشانی.",
+      clueFa: "اسفنج‌های فیروزه‌ای درخشان و برج‌های بلورین شیشه آتشفشانی.",
     },
     choiceA: {
       labelEn: "Stream the live 8K subglacial exploration directly to planetariums and schools globally!",
@@ -1059,7 +1059,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "All royalties—surpassing four million dollars in the first six months—were placed into an endowment",
-      clueFa: "خط آخر رو نگاه کن؛ بیش از ۴ میلیون دلار که صرف حمایت از محیط‌بانان بومی پاتاگونیا شد.",
+      clueFa: "بیش از ۴ میلیون دلار که صرف حمایت از محیط‌بانان بومی پاتاگونیا شد.",
     },
     choiceA: {
       labelEn: "Host a live acoustic concert inside the cavernous mountain hall of El Calafate!",
@@ -1075,9 +1075,9 @@ const nodes: NodeDraft[] = [
 ];
 
 const endings: EndingDraft[] = [
-  { pathCode: "AAAAA", titleEn: "The NASA Astrobiology Laurels", titleFa: "مدال اخترزیست‌شناسی ناسا", badgeCategory: "scholar", badgeIcon: "🚀", badgeNameFa: "پایان علمی کیهانی", climaxEn: "NASA appoints Sofia to the Europa Science Directorate, celebrating the Patagonian extremophile as the blueprint for life beyond Earth.", climaxFa: "ناسا سوفیا را به مدیریت علمی کاوشگر اروپا منصوب کرد و باکتری پاتاگونیا را الگوی کشف حیات در منظومه شمسی نامید.", xpReward: 280 },
+  { pathCode: "AAAAA", titleEn: "The NASA Astrobiology Laurels", titleFa: "مدال اخترزیست‌شناسی ناسا", badgeCategory: "scholar", badgeIcon: "🚀", badgeNameFa: "پایان علمی کیهانی", climaxEn: "At the Washington gala, NASA appoints Sofia to the Europa Science Directorate, celebrating the Patagonian extremophile as the blueprint for life beyond Earth.", climaxFa: "ناسا سوفیا را به مدیریت علمی کاوشگر اروپا منصوب کرد و باکتری پاتاگونیا را الگوی کشف حیات در منظومه شمسی نامید.", xpReward: 280 },
   { pathCode: "AAAAB", titleEn: "The Planetary Analog Frontier", titleFa: "مرتفع‌ترین شبیه‌ساز سیارات", badgeCategory: "explorer", badgeIcon: "🏔️", badgeNameFa: "پایان پیشگامی فضایی", climaxEn: "The new high-altitude research station trains international astronauts on the ice field for upcoming crewed Mars missions.", climaxFa: "ایستگاه پژوهشی جدید در میدان یخی، فضانوردان بین‌المللی را برای ماموریت‌های سرنشین‌دار آینده مریخ آموزش می‌دهد.", xpReward: 275 },
-  { pathCode: "AAABA", titleEn: "The Bariloche Bio-Catalysis Chair", titleFa: "پژوهشکده آنزیم‌های پاک باریلوچه", badgeCategory: "scholar", badgeIcon: "🔬", badgeNameFa: "پایان فناوری زیستی", climaxEn: "Patagonian bacterial enzymes replace toxic heavy metals in green chemical factories across forty industrialized nations.", climaxFa: "آنزیم‌های باکتریایی پاتاگونیا جایگزین فلزات سمی در صنایع پاک چهل کشور صنعتی جهان شد.", xpReward: 280 },
+  { pathCode: "AAABA", titleEn: "The Bariloche Bio-Catalysis Chair", titleFa: "پژوهشکده آنزیم‌های پاک باریلوچه", badgeCategory: "scholar", badgeIcon: "🔬", badgeNameFa: "پایان فناوری زیستی", climaxEn: "At the new Bariloche institute, Patagonian bacterial enzymes replace toxic heavy metals in green chemical factories across forty industrialized nations.", climaxFa: "آنزیم‌های باکتریایی پاتاگونیا جایگزین فلزات سمی در صنایع پاک چهل کشور صنعتی جهان شد.", xpReward: 280 },
   { pathCode: "AAABB", titleEn: "The Hearth of Los Glaciares", titleFa: "شومینه گرم پارک ملی لوس گلاسیارس", badgeCategory: "funny", badgeIcon: "🔥", badgeNameFa: "پایان صمیمی و دوستانه", climaxEn: "Surrounded by smiling rangers and glowing embers, Gabriel, Sofia, and Mateo toast the enduring magic of the southern ice.", climaxFa: "در کنار محیط‌بانان مهربان و اخگرهای گرم شومینه، گابریل، سوفیا و ماتئو به جادوی ابدی یخ‌های جنوب سلامتی گفتند.", xpReward: 260 },
   { pathCode: "AABAA", titleEn: "The Polar Safety Gold Medal", titleFa: "مدال طلای ایمنی قطبی جهان", badgeCategory: "heroic", badgeIcon: "🏅", badgeNameFa: "پایان نجات‌بخش دریانوردی", climaxEn: "Maritime safety councils award Gabriel their highest honor for saving three hundred vessels from the massive calving tsunami.", climaxFa: "شورای ایمنی دریانوردی بالاترین نشان خود را به گابریل برای نجات جان سرنشینان سیصد قایق از سونامی زایش یخ اهدا کرد.", xpReward: 280 },
   { pathCode: "AABAB", titleEn: "The Lakefront Captains' Picnic", titleFa: "پیک‌نیک ناخدایان در ساحل دریاچه", badgeCategory: "funny", badgeIcon: "⛵", badgeNameFa: "پایان شاداب دریانوردی", climaxEn: "A hundred boat captains celebrate with roasted lamb and music, thanking the scientists who kept their families safe.", climaxFa: "صد ناخدای قایق با کباب بره و موسیقی محلی جشن گرفتند و از دانشمندانی که جان عزیزانشان را حفظ کردند قدردانی نمودند.", xpReward: 260 },
@@ -1091,7 +1091,7 @@ const endings: EndingDraft[] = [
   { pathCode: "ABBAB", titleEn: "The Secret Canyon Chronicle", titleFa: "کتاب قصه دره سبز زیر یخ‌ها", badgeCategory: "scholar", badgeIcon: "📚", badgeNameFa: "پایان پرتیراژ کودکان", climaxEn: "Sofia's illustrated children's book on the hidden warm mosses tops global lists, inspiring youth to cherish our planet.", climaxFa: "کتاب مصور داستانی سوفیا درباره خزه‌های باستانی پنهان زیر یخ‌ها پرفروش شد و عشق به زمین را در دل کودکان کاشت.", xpReward: 265 },
   { pathCode: "ABBBA", titleEn: "The Kew Botanical Acclaim", titleFa: "شکوفه‌های پاتاگونیا در باغ کیو لندن", badgeCategory: "scholar", badgeIcon: "🌸", badgeNameFa: "پایان گیاه‌شناسی جهانی", climaxEn: "Scientists at Kew Gardens celebrate the forty-six newly discovered subglacial plant species as milestones in paleobotany.", climaxFa: "دانشمندان باغ سلطنتی کیو لندن ۴۶ گونه گیاهی جدید کشف‌شده زیر یخ‌ها را دستاوردی تاریخی در گیاه‌شناسی کهن نامیدند.", xpReward: 275 },
   { pathCode: "ABBBB", titleEn: "The Living Alpine Herbarium", titleFa: "باغ گیاهان زنده کوهستان", badgeCategory: "heroic", badgeIcon: "🌿", badgeNameFa: "پایان حفاظت ژنتیکی گیاهان", climaxEn: "The newly built Patagonian botanical vault cultivates living strains of pre-Ice-Age flora, preserving ancient life from extinction.", climaxFa: "خزانه زیستی پاتاگونیا گونه‌های زنده گیاهان پیش از عصر یخبندان را تکثیر کرد و گیاهان باستانی را از انقراض نجات داد.", xpReward: 270 },
-  { pathCode: "BAAAA", titleEn: "The Civic Salute of Río Gallegos", titleFa: "ادای احترام ده هزار شهروند", badgeCategory: "legendary", badgeIcon: "🎖️", badgeNameFa: "پایان حماسی و مردمی", climaxEn: "Ten thousand cheering citizens wave white and sky-blue flags as the Governor pins the Gold Medal on Gabriel and Sofia.", climaxFa: "ده هزار شهروند پرچم‌های سپید و آبی را به اهتزاز درآوردند هنگامی که استاندار مدال زرین شجاعت را به دانشمندان اهدا کرد.", xpReward: 280 },
+  { pathCode: "BAAAA", titleEn: "The Civic Salute of Río Gallegos", titleFa: "ادای احترام ده هزار شهروند", badgeCategory: "legendary", badgeIcon: "🎖️", badgeNameFa: "پایان حماسی و مردمی", climaxEn: "Ten thousand cheering citizens wave white and sky-blue flags as Gabriel, Sofia and Mateo wave from the balcony.", climaxFa: "ده هزار شهروند پرچم‌های سپید و آبی را به اهتزاز درآوردند هنگامی که استاندار مدال زرین شجاعت را به دانشمندان اهدا کرد.", xpReward: 280 },
   { pathCode: "BAAAB", titleEn: "The Rangers' Shared Honor", titleFa: "افتخار مشترک با محیط‌بانان", badgeCategory: "heroic", badgeIcon: "🌲", badgeNameFa: "پایان قدرشناسی بومی", climaxEn: "Mateo and the mountain rangers hoist the civic trophy high, celebrated as the true guardians of the southern frontier.", climaxFa: "ماتئو و محیط‌بانان کوهستان جام قهرمانی را بالای سر بردند و به عنوان محافظان واقعی مرزهای جنوب ستایش شدند.", xpReward: 270 },
   { pathCode: "BAABA", titleEn: "The Geneva Early Warning Protocol", titleFa: "پروتکل هشدار زودهنگام در ژنو", badgeCategory: "scholar", badgeIcon: "📡", badgeNameFa: "پایان استاندارد بین‌المللی", climaxEn: "The UN Disaster Reduction Bureau adopts the twenty-two-minute glacial warning model for vulnerable mountain valleys globally.", climaxFa: "ستاد مدیریت بحران سازمان ملل مدل هشدار ۲۲ دقیقه‌ای پاتاگونیا را به عنوان الگوی جهانی دره‌های کوهستانی تصویب کرد.", xpReward: 280 },
   { pathCode: "BAABB", titleEn: "The Command Center Toast", titleFa: "جام افتخار در مرکز فرماندهی", badgeCategory: "funny", badgeIcon: "🥂", badgeNameFa: "پایان درخشان و خستگی‌ناپذیر", climaxEn: "Raising crystal glasses beside real-time satellite screens, the engineers celebrate that no child will ever fear glacial floods again.", climaxFa: "با بالا بردن جام‌ها کنار مانیتورهای ماهواره، مهندسان اطمینان یافتند که دیگر هیچ کودکی در خواب اسیر سیلاب نخواهد شد.", xpReward: 265 },
@@ -1101,10 +1101,12 @@ const endings: EndingDraft[] = [
   { pathCode: "BABBB", titleEn: "The Golden Sunset of Lake Argentino", titleFa: "غروب طلایی دریاچه آرژانتینو", badgeCategory: "legendary", badgeIcon: "🌅", badgeNameFa: "پایان حماسی و دیدنی", climaxEn: "The iconic photo of the Guardians of the Ice sculpture reflecting sunset waters becomes a viral global symbol of perseverance.", climaxFa: "تصویر تندیس نگهبانان یخ در بازتاب امواج زرین غروب به نماد جهانی پایداری و استقامت در برابر سختی‌ها بدل گشت.", xpReward: 275 },
   { pathCode: "BBAAA", titleEn: "The Andean Volcanology Congress", titleFa: "کنگره آتشفشان‌شناسی آند", badgeCategory: "scholar", badgeIcon: "🌋", badgeNameFa: "پایان علمی قاره‌ای", climaxEn: "Five hundred volcanologists gather at Lake Viedma, establishing Latin America's premier geohazard surveillance center.", climaxFa: "پانصد دانشمند آتشفشان‌شناس در دریاچه ویدما گرد آمدند و مدرن‌ترین پایگاه دیدبانی مخاطرات زمین قاره را افتتاح کردند.", xpReward: 280 },
   { pathCode: "BBAAB", titleEn: "The Indigenous Geophysics Fellowship", titleFa: "بورسیه ژئوفیزیک جوانان بومی", badgeCategory: "scholar", badgeIcon: "🎓", badgeNameFa: "پایان آینده‌ساز آموزشی", climaxEn: "The new endowment sponsors sixty Indigenous Andean students each year, uniting ancient mountain wisdom with high-tech sensors.", climaxFa: "بنیاد جدید سالانه ۶۰ دانشجوی بومی آند را بورسیه می‌کند تا حکمت باستانی کوهستان با فناوری حسگرها پیوند یابد.", xpReward: 275 },
-  { pathCode: "BBBAA", titleEn: "The Burlington House Lyell Address", titleFa: "سخنرانی لایل در عمارت برلینگتون", badgeCategory: "scholar", badgeIcon: "🏛️", badgeNameFa: "پایان عالی زمین‌شناسی", climaxEn: "London's Geological Society honors Gabriel and Sofia with a standing ovation, adopting their glaciovolcanic models into textbooks.", climaxFa: "انجمن زمین‌شناسی لندن با تشویق ایستاده از گابریل و سوفیا تقدیر کرد و مدل‌های آنان را به کتاب‌های درسی جهان سپرد.", xpReward: 280 },
-  { pathCode: "BBBAB", titleEn: "The Cambridge Book Signing Queue", titleFa: "صف امضای کتاب در کمبریج", badgeCategory: "scholar", badgeIcon: "📖", badgeNameFa: "پایان دانشگاهی و الهام‌بخش", climaxEn: "A thousand geology undergraduates line the cobblestones of Cambridge, inspired by the team that dared to explore the subglacial rift.", climaxFa: "هزار دانشجوی جوان در سنگفرش‌های کمبریج صف بستند؛ الهام‌گرفته از تیمی که جرات کرد به ژرفای شکاف‌های یخ قدم بگذارد.", xpReward: 270 },
-  { pathCode: "BBBBA", titleEn: "The 8K Planetarium Broadcast", titleFa: "پخش زنده ۸K در افلاک‌نماهای جهان", badgeCategory: "legendary", badgeIcon: "📽️", badgeNameFa: "پایان شگفت‌انگیز تصویری", climaxEn: "Fifty million schoolchildren marvel at the live 8K footage of turquoise sponges blooming under forty meters of glacial ice.", climaxFa: "پنجاه میلیون دانش‌آموز در افلاک‌نماهای دنیا محو تماشای تصاویر زنده اسفنج‌های فیروزه‌ای در زیر ۴۰ متر یخ شدند.", xpReward: 280 },
-  { pathCode: "BBBBB", titleEn: "The Vinyl Symphony of the Depths", titleFa: "سمفونی اعماق یخ و جاودانگی", badgeCategory: "legendary", badgeIcon: "🎼", badgeNameFa: "پایان ابدی و آرامش‌بخش", climaxEn: "Listening to the gentle acoustic breathing of the glacier under the starry sky, Gabriel and Sofia know the wilderness will sing forever.", climaxFa: "با گوش سپردن به نفس‌های آرامش‌بخش یخچال زیر آسمان پرستاره، گابریل و سوفیا دانستند که این طبیعت بکر تا ابد زنده خواهد ماند.", xpReward: 280 },
+  { pathCode: "BBABA", titleEn: "The Burlington House Lyell Address", titleFa: "سخنرانی لایل در عمارت برلینگتون", badgeCategory: "scholar", badgeIcon: "🏛️", badgeNameFa: "پایان عالی زمین‌شناسی", climaxEn: "London's Geological Society honors Gabriel and Sofia with a standing ovation, adopting their glaciovolcanic models into textbooks.", climaxFa: "انجمن زمین‌شناسی لندن با تشویق ایستاده از گابریل و سوفیا تقدیر کرد و مدل‌های آنان را به کتاب‌های درسی جهان سپرد.", xpReward: 280 },
+  { pathCode: "BBABB", titleEn: "The Cambridge Book Signing Queue", titleFa: "صف امضای کتاب در کمبریج", badgeCategory: "scholar", badgeIcon: "📖", badgeNameFa: "پایان دانشگاهی و الهام‌بخش", climaxEn: "A thousand geology undergraduates line the cobblestones of Cambridge, inspired by the team that dared to explore the subglacial rift.", climaxFa: "هزار دانشجوی جوان در سنگفرش‌های کمبریج صف بستند؛ الهام‌گرفته از تیمی که جرات کرد به ژرفای شکاف‌های یخ قدم بگذارد.", xpReward: 270 },
+  { pathCode: "BBBAA", titleEn: "The 8K Planetarium Broadcast", titleFa: "پخش زنده ۸K در افلاک‌نماهای جهان", badgeCategory: "legendary", badgeIcon: "📽️", badgeNameFa: "پایان شگفت‌انگیز تصویری", climaxEn: "Fifty million schoolchildren marvel at the live 8K footage of turquoise sponges blooming under sixty meters of glacial ice.", climaxFa: "پنجاه میلیون دانش‌آموز در افلاک‌نماهای دنیا محو تماشای تصاویر زنده اسفنج‌های فیروزه‌ای در زیر ۶۰ متر یخ شدند.", xpReward: 280 },
+  { pathCode: "BBBAB", titleEn: "Life Beneath the Ice", titleFa: "زندگی زیر یخ", badgeCategory: "explorer", badgeIcon: "🌟", badgeNameFa: "زندگی زیر یخ", climaxEn: "The team's survey appears in Nature Ecology & Evolution. Its photographs of turquoise sponges prompt a second expedition to map the fragile habitat.", climaxFa: "پژوهش گروه در نشریهٔ «نیچر اکولوژی اند اوولوشن» منتشر می‌شود. عکس‌های اسفنج‌های فیروزه‌ای انگیزهٔ سفر دیگری برای نقشه‌برداری از این زیستگاه حساس می‌شود.", xpReward: 270 },
+  { pathCode: "BBBBA", titleEn: "The Vinyl Symphony of the Depths", titleFa: "سمفونی اعماق یخ و جاودانگی", badgeCategory: "legendary", badgeIcon: "🎼", badgeNameFa: "پایان ابدی و آرامش‌بخش", climaxEn: "Listening to the glacier's song in the concert hall in El Calafate, Gabriel and Sofia know the wilderness will sing forever.", climaxFa: "با گوش سپردن به نفس‌های آرامش‌بخش یخچال در تالار کنسرت ال‌کالافاته، گابریل و سوفیا دانستند که این طبیعت بکر تا ابد زنده خواهد ماند.", xpReward: 280 },
+  { pathCode: "BBBBB", titleEn: "Mate by the Lake", titleFa: "ماته کنار دریاچه", badgeCategory: "explorer", badgeIcon: "🌟", badgeNameFa: "ماته کنار دریاچه", climaxEn: "Gabriel passes Sofia the warm mate. Beyond the lake’s reflection of the evening stars, a faint rumble recalls the glacier’s lowest note.", climaxFa: "گابریل ظرف ماتهٔ گرم را به سوفیا می‌دهد. آن سوی تصویر ستاره‌های شب در آب دریاچه، غرشی خفیف بم‌ترین نت یخچال را به یادشان می‌آورد.", xpReward: 270 },
 ];
 
 export const story3PatagoniaExpedition: AdventureStory = buildAdventureStory({

@@ -3,21 +3,21 @@ from django.db import models
 
 
 class AIProviderConfig(models.Model):
-    """Configuration for LLM API providers with strict budget and timeout ceilings."""
+    """Configuration for self-hosted local LLM providers with timeout and safety ceilings."""
 
-    name = models.CharField(max_length=100, unique=True, default="openrouter_main")
-    provider = models.CharField(max_length=50, default="openrouter")
+    name = models.CharField(max_length=100, unique=True, default="local_llm_main")
+    provider = models.CharField(max_length=50, default="local_llm")
     api_base_url = models.CharField(
-        max_length=255, default="https://openrouter.ai/api/v1"
+        max_length=255, default="http://127.0.0.1:11434/v1"
     )
     api_key_env_var = models.CharField(
-        max_length=100, default="ENDOORA_OPENROUTER_API_KEY"
+        max_length=100, default="ENDOORA_LOCAL_LLM_API_KEY"
     )
     timeout_seconds = models.PositiveIntegerField(
-        default=15, help_text="Circuit breaker timeout in seconds"
+        default=20, help_text="Circuit breaker timeout in seconds"
     )
     daily_budget_usd = models.FloatField(
-        default=5.0, help_text="Daily budget cap to prevent runaway billing"
+        default=0.0, help_text="Zero-cost self-hosted local LLM budget ceiling"
     )
     current_daily_spend_usd = models.FloatField(default=0.0)
     enabled = models.BooleanField(default=True)
@@ -35,7 +35,7 @@ class AIRequestLog(models.Model):
     prompt_id = models.CharField(max_length=100, blank=True)
     prompt_version = models.CharField(max_length=20, blank=True)
     model_name = models.CharField(max_length=200)
-    provider = models.CharField(max_length=50, default="openrouter")
+    provider = models.CharField(max_length=50, default="local_llm")
     prompt_tokens = models.PositiveIntegerField(default=0)
     completion_tokens = models.PositiveIntegerField(default=0)
     total_cost_usd = models.FloatField(default=0.0)

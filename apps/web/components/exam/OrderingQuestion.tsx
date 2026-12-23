@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import styles from "./exam.module.css";
 
 interface OrderingItem {
   id: string;

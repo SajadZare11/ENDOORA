@@ -749,7 +749,7 @@ export function getConceptByStage(cefr: CefrLevel, stageNumber: number): DktConc
 export function findClosestConcept(
   cefr: CefrLevel,
   stageNumber: number,
-  targetConceptText?: string
+  _targetConceptText?: string
 ): DktConcept {
   const direct = getConceptByStage(cefr, stageNumber);
   if (direct) return direct;

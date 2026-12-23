@@ -14,7 +14,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 1,
     pathCode: "root",
     passageEn:
-      "Arthur was an eighteen-year-old engineering cadet aboard Sky Station Orion, a massive solar research outpost orbiting four hundred miles above Earth. Accompanied by Nova, a floating sphere-shaped drone with expressive holographic blue eyes, Arthur was performing his routine evening inspection. Suddenly, an amber warning chime chimed from the central greenhouse pod: an unexpected energy surge had caused the glass ceiling shields to lock open, exposing experimental bioluminescent seedlings to cosmic solar winds.",
+      "Arthur was an eighteen-year-old engineering cadet aboard Sky Station Orion, a massive solar research outpost orbiting four hundred miles above Earth. Accompanied by Nova, a floating sphere-shaped drone with expressive holographic blue eyes, Arthur was performing his routine evening inspection. Suddenly, an amber light flashed and a warning chime rang from the central greenhouse pod: an unexpected energy surge had caused the glass ceiling shields to lock open, exposing experimental bioluminescent seedlings to cosmic solar winds.",
     keywords: [
       { word: "outpost", meaningFa: "پایگاه و ایستگاه دیده‌بانی دورافتاده", phonetic: "/ˈaʊtpəʊst/" },
       { word: "drone", meaningFa: "پهپاد شناور هوشمند", phonetic: "/drəʊn/" },
@@ -31,7 +31,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "an unexpected energy surge had caused the glass ceiling shields to lock open",
-      clueFa: "خط آخر رو نگاه کن دوست خوبم؛ نوسان ناگهانی انرژی باعث شد سپرهای سقف باز بمونن.",
+      clueFa: "نوسان ناگهانی انرژی باعث شد سپرهای سقف باز بمونن.",
     },
     choiceA: {
       labelEn: "Sprint directly to the greenhouse pod to inspect the glowing seedlings!",
@@ -50,7 +50,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 2,
     pathCode: "A",
     passageEn:
-      "Arthur rushed through the pressurized airlock into the botanical dome. The scene was breathtaking: hundreds of crystal-like alien orchids were glowing in pulsing ultraviolet and emerald waves, feeding off the cosmic starlight. Nova scanned the flora with an analysis laser, chiming excitedly: 'Cadet Arthur! These plants are absorbing solar radiation and converting it into pure clean oxygen at ten times normal efficiency!'",
+      "Arthur rushed through the pressurized airlock into the botanical dome. The scene was breathtaking: hundreds of crystal-like alien orchids were glowing in pulsing ultraviolet and emerald waves, feeding off the cosmic starlight. Nova scanned the flora with an analysis laser, chiming excitedly: 'Cadet Arthur! These plants are absorbing solar radiation and converting it into pure clean oxygen at ten times normal efficiency!' Nova closed the shields by hand. The orchids kept glowing.",
     keywords: [
       { word: "pressurized", meaningFa: "دارای فشار هوای تنظیم‌شده", phonetic: "/ˈpreʃəraɪzd/" },
       { word: "ultraviolet", meaningFa: "نور فرابنفش", phonetic: "/ˌʌltrəˈvaɪələt/" },
@@ -67,7 +67,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "converting it into pure clean oxygen at ten times normal efficiency",
-      clueFa: "خط آخر رو بخون؛ اکسیژن خالص و تمیز با بازدهی ده برابر تولید می‌کردند.",
+      clueFa: "اکسیژن خالص و تمیز با بازدهی ده برابر تولید می‌کردند.",
     },
     choiceA: {
       labelEn: "Synthesize the botanical oxygen into the station's main life-support grid!",
@@ -84,7 +84,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 2,
     pathCode: "B",
     passageEn:
-      "Arthur slid open the maintenance console beneath the solar junction box. Thick fiber-optic cables glowed with an unusual harmonic frequency. When Nova interfaced with the system, the drone displayed an encrypted transmission originating not from Earth, but from an automated deep-space research probe that had gone missing twelve years ago near the asteroid belt.",
+      "Arthur slid open the maintenance console beneath the solar junction box. Thick fiber-optic cables glowed with an unusual harmonic frequency. When Nova interfaced with the system, the drone displayed an encrypted transmission originating not from Earth, but from an automated deep-space research probe that had gone missing twelve years ago near the asteroid belt. The sudden signal had overloaded the shared circuit. Arthur reset the breaker and watched the greenhouse shields close.",
     keywords: [
       { word: "console", meaningFa: "میز فرمان و پایانه کنترل الکترونیکی", phonetic: "/ˈkɒnsəʊl/" },
       { word: "frequency", meaningFa: "فرکانس و نوسان امواج", phonetic: "/ˈfriːkwənsi/" },
@@ -101,7 +101,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "originating not from Earth, but from an automated deep-space research probe that had gone missing twelve years ago",
-      clueFa: "خط آخر رو نگاه کن؛ از کاوشگر فضایی که دوازده سال پیش گم شده بود.",
+      clueFa: "از کاوشگر فضایی که دوازده سال پیش گم شده بود.",
     },
     choiceA: {
       labelEn: "Deploy Station Orion's long-range dish antenna to lock the signal!",
@@ -136,7 +136,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "a revitalizing rush of crisp mountain-like air circulated throughout every dormitory",
-      clueFa: "خط دوم رو ببین؛ هوایی شبیه هوای تازه و خنک کوهستان به گردش درآمد.",
+      clueFa: "هوایی شبیه هوای تازه و خنک کوهستان به گردش درآمد.",
     },
     choiceA: {
       labelEn: "Propose building a permanent orbital botanical garden module!",
@@ -169,7 +169,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "resembled crystalline honeycomb capable of storing electrical charge",
-      clueFa: "خط دوم رو ببین عزیزم؛ شبیه لانه زنبور بلورین که بار الکتریکی ذخیره می‌کرد.",
+      clueFa: "شبیه لانه زنبور بلورین که بار الکتریکی ذخیره می‌کرد.",
     },
     choiceA: {
       labelEn: "Charge a bio-battery cell to demonstrate zero-emission orbital power!",
@@ -202,7 +202,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "mapped an ancient hollow asteroid containing an icy subterranean ocean and organic molecules",
-      clueFa: "خط آخر رو نگاه کن؛ اقیانوس یخی زیرپوستی و مولکول‌های آلی حیات.",
+      clueFa: "اقیانوس یخی زیرپوستی و مولکول‌های آلی حیات.",
     },
     choiceA: {
       labelEn: "Broadcast the historic cosmic ocean discovery to World Space Command!",
@@ -223,7 +223,7 @@ const nodes: NodeDraft[] = [
     keywords: [
       { word: "processor", meaningFa: "پردازنده کامپیوتری", phonetic: "/ˈprəʊsesə/" },
       { word: "corridors", meaningFa: "راهروها و مسیرهای امن ناوبری", phonetic: "/ˈkɒrɪdɔːz/" },
-      { word: "flares", meaningFa: "زبانه و فوران‌های شدید خورشیدی", phonetic: "/fleəz/" },
+      { word: "flare", meaningFa: "شراره" },
     ],
     question: {
       promptEn: "What did Nova project in the center of the control bridge?",
@@ -235,7 +235,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "projected an interactive three-dimensional star map in the center of the control bridge",
-      clueFa: "خط دوم رو ببین؛ نقشه سه‌بعدی تعاملی ستارگان با مسیرهای امن از میان طوفان‌های خورشیدی.",
+      clueFa: "نقشه سه‌بعدی تعاملی ستارگان با مسیرهای امن از میان طوفان‌های خورشیدی.",
     },
     choiceA: {
       labelEn: "Integrate the cosmic atlas into all commercial spaceflight navigation systems!",
@@ -254,7 +254,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "AAA",
     passageEn:
-      "Commander Vance enthusiastically approved Arthur's blueprint for the 'Eden Bio-Dome'. Within hours, engineering teams had linked sixty growing modules along Orion's outer ring, transforming the cold metal station into a thriving, oxygen-rich orbital oasis filled with humming bees and sweet floral breezes.",
+      "Commander Vance enthusiastically approved Arthur's blueprint for the 'Eden Bio-Dome'. Over the next few months, engineering teams had linked sixty growing modules along Orion's outer ring, transforming the cold metal station into a thriving, oxygen-rich orbital oasis filled with humming bees and sweet floral breezes.",
     keywords: [
       { word: "blueprint", meaningFa: "نقشه فنی و طرح اجرایی", phonetic: "/ˈbluːprɪnt/" },
       { word: "oasis", meaningFa: "واحه و بهشت سرسبز در دل بیابان یا فضا", phonetic: "/əʊˈeɪsɪs/" },
@@ -270,7 +270,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "approved Arthur's blueprint for the 'Eden Bio-Dome'",
-      clueFa: "خط اول رو بخون؛ نام آن «زیست‌گنبد بهشت (Eden Bio-Dome)» بود.",
+      clueFa: "نام آن «زیست‌گنبد بهشت (Eden Bio-Dome)» بود.",
     },
     choiceA: {
       labelEn: "Host the first Orbital Harvest Festival for all space station crews!",
@@ -303,7 +303,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "lowering astronaut stress levels and improving sleep cycles across the outpost",
-      clueFa: "خط آخر رو نگاه کن؛ استرس را کاهش داد و خواب فضانوردان را بهبود بخشید.",
+      clueFa: "استرس را کاهش داد و خواب فضانوردان را بهبود بخشید.",
     },
     choiceA: {
       labelEn: "Design a standardized Bio-Luminesce personal wellness kit for space travelers!",
@@ -336,7 +336,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "had invented the first self-charging organic spacecraft battery",
-      clueFa: "خط آخر رو بخون؛ اولین باتری زیستی خودشارژشونده برای فضاپیماها.",
+      clueFa: "اولین باتری زیستی خودشارژشونده برای فضاپیماها.",
     },
     choiceA: {
       labelEn: "Power an experimental deep-space ion shuttle with bio-batteries!",
@@ -369,7 +369,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "appeared like a peaceful emerald evening star gliding through the heavens",
-      clueFa: "خط آخر رو ببین؛ مثل یک ستاره شامگاهی زمردین و درخشان در آسمان شب.",
+      clueFa: "مثل یک ستاره شامگاهی زمردین و درخشان در آسمان شب.",
     },
     choiceA: {
       labelEn: "Name the station the 'Emerald Star of Orion' in global observatories!",
@@ -386,7 +386,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "BAA",
     passageEn:
-      "The United Nations Space Agency erupted in celebration as Arthur's broadcast confirmed the subterranean ocean. Deep within Asteroid 'Vesta-Nine', warm hydrothermal vents were supporting active microbial ecosystems, proving conclusively that life flourished in our solar neighborhood.",
+      "World Space Command sent the probe's latest underwater images to Earth. The United Nations Space Agency erupted in celebration as Arthur's broadcast confirmed the subterranean ocean. Deep within Asteroid 'Vesta-Nine', warm hydrothermal vents were supporting active microbial ecosystems, proving conclusively that life flourished in our solar neighborhood.",
     keywords: [
       { word: "hydrothermal", meaningFa: "آب‌گرمابی ناشی از گرمای درونی سنگ‌ها", phonetic: "/ˌhaɪdrəʊˈθɜːml/" },
       { word: "microbial", meaningFa: "میکروبی و تک‌سلولی زنده", phonetic: "/maɪˈkrəʊbiəl/" },
@@ -402,7 +402,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "hydrothermal vents were supporting active microbial ecosystems",
-      clueFa: "خط ماقبل آخر رو بخون عزیزم؛ بوم‌سازگان‌های فعال میکروبی زنده.",
+      clueFa: "بوم‌سازگان‌های فعال میکروبی زنده.",
     },
     choiceA: {
       labelEn: "Charter the flagship exploration vessel *Odyssey One* to explore the ocean!",
@@ -419,7 +419,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "BAB",
     passageEn:
-      "Arthur transmitted complex docking algorithms that guided the ancient probe safely into Orion's recovery hangar. Inside the pressurized bay, automated mechanical arms transferred a sealed titanium canister containing three liters of pristine, extraterrestrial glacial water.",
+      "The probe collected a core and set a course for Earth. Months later, as the ice in its tank began to melt, Arthur transmitted complex docking algorithms that guided the ancient probe safely into Orion's recovery hangar. Inside the pressurized bay, automated mechanical arms transferred a sealed titanium canister containing three liters of pristine, extraterrestrial glacial water.",
     keywords: [
       { word: "algorithms", meaningFa: "الگوریتم‌های محاسباتی برنامه‌ریزی", phonetic: "/ˈælɡərɪðəmz/" },
       { word: "canister", meaningFa: "کپسول و محفظه استوانه‌ای فلزی محکم", phonetic: "/ˈkænɪstə/" },
@@ -435,7 +435,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "containing three liters of pristine, extraterrestrial glacial water",
-      clueFa: "خط آخر رو ببین؛ سه لیتر آب زلال یخچالی باستانی فرازمینی.",
+      clueFa: "سه لیتر آب زلال یخچالی باستانی فرازمینی.",
     },
     choiceA: {
       labelEn: "Analyze the extraterrestrial water for prebiotic amino acids!",
@@ -468,7 +468,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "transit delays dropped by ninety-five percent",
-      clueFa: "خط ماقبل آخر رو بخون؛ نود و پنج درصد کاهش پیدا کرد.",
+      clueFa: "نود و پنج درصد کاهش پیدا کرد.",
     },
     choiceA: {
       labelEn: "Receive the Interplanetary Guild of Navigators' Grand Gold Sextant!",
@@ -485,7 +485,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "BBB",
     passageEn:
-      "Station Orion eased into the golden solar corridor, its massive solar arrays catching the cleanest photonic currents in solar orbit. From the forward observation lounge, Earth and the Moon looked like two luminous sapphire marbles floating peacefully against the infinite velvet backdrop of space.",
+      "With the commander's approval, Orion left Earth orbit for a test flight. Station Orion eased into the golden solar corridor, its massive solar arrays catching the cleanest photonic currents in solar orbit. From the forward observation lounge, Earth and the Moon looked like two luminous sapphire marbles floating peacefully against the infinite velvet backdrop of space.",
     keywords: [
       { word: "photonic", meaningFa: "فوتونی و وابسته به ذرات نور", phonetic: "/fəʊˈtɒnɪk/" },
       { word: "luminous", meaningFa: "تابان و درخشان", phonetic: "/ˈluːmɪnəs/" },
@@ -501,7 +501,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "looked like two luminous sapphire marbles floating peacefully",
-      clueFa: "خط آخر رو ببین دوست خوبم؛ دو تیله درخشان از جنس یاقوت کبود.",
+      clueFa: "دو تیله درخشان از جنس یاقوت کبود.",
     },
     choiceA: {
       labelEn: "Broadcast a heartfelt peace message to all people watching on Earth!",
@@ -695,7 +695,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "ABBB",
     passageEn:
-      "Over four hundred million viewers tuned into Arthur and Nova's live video stream, watching water droplets float weightlessly among shimmering luminescent leaves.",
+      "Nova began with a close view of the glowing hull, then followed Arthur into the greenhouse. Over four hundred million viewers tuned into Arthur and Nova's live video stream, watching water droplets float weightlessly among shimmering luminescent leaves.",
     keywords: [{ word: "weightlessly", meaningFa: "در بی‌وزنی و سبکبالی مطلق", phonetic: "/ˈweɪtləsli/" }],
     question: {
       promptEn: "How many people watched the live stream tour of the bio-station?",
@@ -895,7 +895,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "BBBB",
     passageEn:
-      "Sipping fragrant hot tea with Nova as Earth spun slowly beneath them, Arthur felt profound gratitude. Two friends from different worlds had made the stars a safer, greener home.",
+      "After the test flight, Orion returned to Earth orbit. Sipping fragrant hot tea with Nova as Earth spun slowly beneath them, Arthur felt profound gratitude. Two friends from different worlds had made the stars a safer, greener home.",
     keywords: [{ word: "gratitude", meaningFa: "شکرگزاری و قدردانی عمیق قلبی", phonetic: "/ˈɡrætɪtjuːd/" }],
     question: {
       promptEn: "How did Arthur feel as Earth spun peacefully beneath them?",
@@ -920,19 +920,19 @@ const nodes: NodeDraft[] = [
 
 // 32 UNIQUE ENDINGS
 const endings: EndingDraft[] = [
-  { pathCode: "AAAAA", titleEn: "The Space Farmer's Legacy", titleFa: "میراث کشاورزان مداری", badgeCategory: "legendary", badgeIcon: "🍓", badgeNameFa: "پایان سرسبز و جاودان", climaxEn: "Floating among red strawberries in zero gravity, Arthur proves that humanity can bring life and joy to the stars.", climaxFa: "با چیدن توت‌فرنگی‌های معلق در بی‌وزنی، آرتور ثابت کرد که انسان می‌تواند زندگی و شادی را به کهکشان ببرد.", xpReward: 240 },
+  { pathCode: "AAAAA", titleEn: "The Space Farmer's Legacy", titleFa: "میراث کشاورزان مداری", badgeCategory: "legendary", badgeIcon: "🍓", badgeNameFa: "پایان سرسبز و جاودان", climaxEn: "On the first annual Space Farmer's Day, floating among red strawberries in zero gravity, Arthur proves that humanity can bring life and joy to the stars.", climaxFa: "با چیدن توت‌فرنگی‌های معلق در بی‌وزنی، آرتور ثابت کرد که انسان می‌تواند زندگی و شادی را به کهکشان ببرد.", xpReward: 240 },
   { pathCode: "AAAAB", titleEn: "The Earthbound Gift", titleFa: "هدیه توت‌فرنگی‌های ستاره‌ای", badgeCategory: "heroic", badgeIcon: "🎁", badgeNameFa: "پایان مهربانی و امید", climaxEn: "Children in hospital wards smile as they taste sweet space strawberries, dreaming of their own future flights.", climaxFa: "کودکان با چشیدن طعم توت‌فرنگی‌های فضایی لبخند زدند و رویای سفرهای آینده به ستارگان را در سر پروراندند.", xpReward: 220 },
-  { pathCode: "AAABA", titleEn: "The Arthur Lunar Biosphere", titleFa: "زیست‌کره قمری آرتور", badgeCategory: "scholar", badgeIcon: "🌕", badgeNameFa: "پایان علمی و پایه‌گذار", climaxEn: "The Moon's first thriving green biodome feeds hundreds of lunar miners and scientists every day.", climaxFa: "اولین باغ سرسبز کره ماه هر روز غذای تازه صدها دانشمند و پژوهشگر مقیم ماه را تأمین می‌کند.", xpReward: 250 },
+  { pathCode: "AAABA", titleEn: "The Arthur Lunar Biosphere", titleFa: "زیست‌کره قمری آرتور", badgeCategory: "scholar", badgeIcon: "🌕", badgeNameFa: "پایان علمی و پایه‌گذار", climaxEn: "Arthur cuts the ribbon. The Moon's first thriving green biodome feeds hundreds of lunar miners and scientists every day.", climaxFa: "اولین باغ سرسبز کره ماه هر روز غذای تازه صدها دانشمند و پژوهشگر مقیم ماه را تأمین می‌کند.", xpReward: 250 },
   { pathCode: "AAABB", titleEn: "The First Cup of Lunar Tea", titleFa: "نخستین استکان چای در ماه", badgeCategory: "explorer", badgeIcon: "🍵", badgeNameFa: "پایان سنتی در فضا", climaxEn: "Drinking tea grown beneath the lunar soil, humanity celebrates the greening of the solar system.", climaxFa: "نوشیدن چای معطر روییده در خاک ماه، جشن آغاز دوران سرسبزی منظومه شمسی شد.", xpReward: 215 },
   { pathCode: "AABAA", titleEn: "The Astronautics Gold Medal", titleFa: "مدال طلای کیهان‌نوردی", badgeCategory: "legendary", badgeIcon: "🏅", badgeNameFa: "پایان پرافتخار پزشکی", climaxEn: "The WHO declares Arthur's bioluminescent wellness kit the greatest psychological breakthrough in spaceflight.", climaxFa: "سازمان بهداشت جهانی بسته آرامش‌بخش آرتور را بزرگترین دستاورد روانی در سفرهای فضایی نامید.", xpReward: 245 },
   { pathCode: "AABAB", titleEn: "The Green Ship to Mars", titleFa: "سفینه سرسبز عازم مریخ", badgeCategory: "heroic", badgeIcon: "🚀", badgeNameFa: "پایان مأموریت مریخ", climaxEn: "Pioneers on the multi-year Mars journey sleep soundly under the gentle glow of Arthur's crystal vines.", climaxFa: "مسافران سفر تاریخی مریخ زیر نور ملایم ارکیده‌های بلورین در آرامش کامل به خواب رفتند.", xpReward: 235 },
   { pathCode: "AABBA", titleEn: "The Voice from the Stars", titleFa: "پادکست زمردین فضا", badgeCategory: "scholar", badgeIcon: "🎙️", badgeNameFa: "پایان فرهنگی و آرامش‌بخش", climaxEn: "Fifty million Earthlings fall asleep each night listening to Arthur and Nova's soothing cosmic broadcasts.", climaxFa: "پنجاه میلیون نفر روی زمین هر شب با صدای آرامش‌بخش پادکست ستاره‌ای آرتور و نوا به خواب می‌روند.", xpReward: 225 },
   { pathCode: "AABBB", titleEn: "The Cupola of Peace", titleFa: "برجک صلح جهانی", badgeCategory: "legendary", badgeIcon: "🕊️", badgeNameFa: "پایان الهام‌بخش صلح", climaxEn: "Astronauts from rival nations hold hands in the dome, proving that brotherhood transcends all borders.", climaxFa: "فضانوردان کشورهای مختلف در برجک شیشه‌ای دست در دست هم دادند و نشان دادند دوستی مرز نمی‌شناسد.", xpReward: 250 },
-  { pathCode: "ABAAA", titleEn: "The Flight of Nova One", titleFa: "پرواز شاتل نوا یک", badgeCategory: "heroic", badgeIcon: "⚡", badgeNameFa: "پایان پرسرعت و پاک", climaxEn: "The green bio-battery shuttle glides past lunar craters, establishing a zero-emission highway to the stars.", climaxFa: "شاتل با باتری پاک زیستی از کنار دهانه‌های ماه گذشت و بزرگراه سبز و بدون دود کیهان را افتتاح کرد.", xpReward: 240 },
+  { pathCode: "ABAAA", titleEn: "The Flight of Nova One", titleFa: "پرواز شاتل نوا یک", badgeCategory: "heroic", badgeIcon: "⚡", badgeNameFa: "پایان پرسرعت و پاک", climaxEn: "The newly named *Nova One* glides past lunar craters, establishing a zero-emission highway to the stars.", climaxFa: "شاتل با باتری پاک زیستی از کنار دهانه‌های ماه گذشت و بزرگراه سبز و بدون دود کیهان را افتتاح کرد.", xpReward: 240 },
   { pathCode: "ABAAB", titleEn: "The Youth Orbital Flight", titleFa: "پرواز کاشفان نوجوان", badgeCategory: "explorer", badgeIcon: "🎒", badgeNameFa: "پایان امیدبخش دانش‌آموزی", climaxEn: "Twenty high school students laugh in zero gravity, inspired to become the next generation of engineers.", climaxFa: "بیست دانش‌آموز در بی‌وزنی شاتل پاک خندیدند و عزم خود را برای تبدیل شدن به مهندسان فضا جزم کردند.", xpReward: 220 },
   { pathCode: "ABABA", titleEn: "The Nobel of Ecology", titleFa: "نوبل مهندسی محیط‌زیست", badgeCategory: "legendary", badgeIcon: "🎖️", badgeNameFa: "پایان جهانی و علمی", climaxEn: "Arthur receives the gold Nobel medal, dedicating the achievement to clean energy for future generations.", climaxFa: "آرتور مدال طلای نوبل را دریافت کرد و آن را به هوای پاک و انرژی سبز برای نسل‌های آینده تقدیم کرد.", xpReward: 250 },
   { pathCode: "ABABB", titleEn: "The Global Green Labs", titleFa: "آزمایشگاه‌های نوآوری سبز", badgeCategory: "scholar", badgeIcon: "🔬", badgeNameFa: "پایان آموزش بین‌المللی", climaxEn: "A thousand community labs open worldwide, teaching young inventors how to harness plant-based energy.", climaxFa: "هزار آزمایشگاه محلی در سراسر جهان باز شدند تا به جوانان ساخت انرژی از گیاهان را بیاموزند.", xpReward: 230 },
-  { pathCode: "ABBAA", titleEn: "The Emerald Evening Star", titleFa: "ستاره زمردین شامگاهی", badgeCategory: "legendary", badgeIcon: "🌟", badgeNameFa: "پایان رویایی و درخشان", climaxEn: "Children on every continent look up and wave at the emerald beacon shining gently in the twilight sky.", climaxFa: "کودکان در تمام قاره‌ها به آسمان نگاه کردند و برای ستاره زمردین ایستگاه ارویون دست تکان دادند.", xpReward: 250 },
+  { pathCode: "ABBAA", titleEn: "The Emerald Evening Star", titleFa: "ستاره زمردین شامگاهی", badgeCategory: "legendary", badgeIcon: "🌟", badgeNameFa: "پایان رویایی و درخشان", climaxEn: "In Arthur's telescope contest, students around the world photograph the emerald beacon shining gently in the twilight sky.", climaxFa: "دانش‌آموزان سراسر جهان در مسابقهٔ تلسکوپی آرتور از نور سبز ایستگاه اوریون عکس گرفتند.", xpReward: 250 },
   { pathCode: "ABBAB", titleEn: "The Beacon of the Twilight", titleFa: "پیام نورانی شبانگاهی", badgeCategory: "heroic", badgeIcon: "💡", badgeNameFa: "پایان ارتباطی گرم", climaxEn: "The station's synchronized pulse creates a nightly visual link between explorers and their home planet.", climaxFa: "پالس‌های منظم نور ایستگاه پیوند چشمی هر شب میان کاشفان فضا و مردم زمین ایجاد کرد.", xpReward: 220 },
   { pathCode: "ABBBA", titleEn: "The Global Classroom in Orbit", titleFa: "کلاس درس جهانی در مدار", badgeCategory: "scholar", badgeIcon: "📡", badgeNameFa: "پایان آموزشی مدرن", climaxEn: "Millions of classrooms participate in weekly live science lessons hosted directly from Orion's bio-dome.", climaxFa: "میلیون‌ها کلاس درس در سراسر دنیا هر هفته در زنگ علوم زنده ایستگاه ارویون شرکت می‌کنند.", xpReward: 235 },
   { pathCode: "ABBBB", titleEn: "Nova's Floating Pirouette", titleFa: "چرخش بامزه نوا در هوا", badgeCategory: "funny", badgeIcon: "🤖", badgeNameFa: "پایان شاد و پرخنده", climaxEn: "Nova's funny zero-g loop-de-loop brings joy to millions, turning the little drone into a world icon.", climaxFa: "حرکت آکروباتیک خنده‌دار نوا در هوا لبخند به لب میلیون‌ها نفر آورد و او را محبوب جهان کرد.", xpReward: 210 },
@@ -940,8 +940,8 @@ const endings: EndingDraft[] = [
   { pathCode: "BAAAB", titleEn: "Nova's Crest on the Console", titleFa: "نشان هولوگرافیک نوا", badgeCategory: "funny", badgeIcon: "🔷", badgeNameFa: "پایان رفاقتی و زیبا", climaxEn: "Nova's smiling blue holographic face lights up the bridge, a loyal companion on humanity's longest trip.", climaxFa: "صورت آبی خندان نوا روی میز فرماندهی درخشید؛ همراهی وفادار در طولانی‌ترین سفر انسان.", xpReward: 215 },
   { pathCode: "BAABA", titleEn: "The Atlas of Living Worlds", titleFa: "اطلس جهان‌های زنده", badgeCategory: "scholar", badgeIcon: "📖", badgeNameFa: "پایان زیست‌شناسی برتر", climaxEn: "The published atlas proves that life is an abundant cosmic miracle, forever altering humanity's philosophy.", climaxFa: "اطلس منتشرشده نشان داد حیات معجزه‌ای فراوان در گیتی است و بینش انسان را برای همیشه دگرگون کرد.", xpReward: 245 },
   { pathCode: "BAABB", titleEn: "The Submarine of Vesta", titleFa: "شیرجه در اعماق سیارک", badgeCategory: "explorer", badgeIcon: "🌊", badgeNameFa: "پایان شگفت‌انگیز اعماق", climaxEn: "The robotic submarine descends into warm alien hydrothermal waters, sending live 4K footage of living microbial gardens.", climaxFa: "زیردریایی خودکار به اعماق اقیانوس سیارک رفت و تصاویر شگفت‌انگیز ۴K از باغ‌های زنده ارسال کرد.", xpReward: 240 },
-  { pathCode: "BABA", titleEn: "The Origins of Life Revealed", titleFa: "کشف راز پیدایش حیات", badgeCategory: "legendary", badgeIcon: "🧬", badgeNameFa: "پایان علمی جاودان", climaxEn: "Nobel committees hail Arthur's discovery of primordial prebiotic sugars as the greatest revelation of the century.", climaxFa: "کمیته نوبل کشف قندهای کهن منشأ حیات توسط آرتور را بزرگترین مکاشفه قرن حاضر نامید.", xpReward: 250 },
-  { pathCode: "BABB", titleEn: "The Golden Vault of Vesta", titleFa: "محفظه زرین قطرات کهن", badgeCategory: "scholar", badgeIcon: "⚱️", badgeNameFa: "پایان گرانبها و باستانی", climaxEn: "The three liters of primordial water are preserved as humanity's most cherished astronomical treasure.", climaxFa: "سه لیتر آب کهن باستانی به عنوان باارزش‌ترین گنجینه نجومی تاریخ بشریت حفظ شد.", xpReward: 230 },
+  { pathCode: "BABAA", titleEn: "The Origins of Life Revealed", titleFa: "کشف راز پیدایش حیات", badgeCategory: "legendary", badgeIcon: "🧬", badgeNameFa: "پایان علمی جاودان", climaxEn: "Nobel committees hail Arthur's discovery of primordial prebiotic sugars as the greatest revelation of the century.", climaxFa: "کمیته نوبل کشف قندهای کهن منشأ حیات توسط آرتور را بزرگترین مکاشفه قرن حاضر نامید.", xpReward: 250 },
+  { pathCode: "BABAB", titleEn: "The Golden Vault of Vesta", titleFa: "محفظه زرین قطرات کهن", badgeCategory: "scholar", badgeIcon: "⚱️", badgeNameFa: "پایان گرانبها و باستانی", climaxEn: "The three liters of primordial water are preserved as humanity's most cherished astronomical treasure.", climaxFa: "سه لیتر آب کهن باستانی به عنوان باارزش‌ترین گنجینه نجومی تاریخ بشریت حفظ شد.", xpReward: 230 },
   { pathCode: "BABBA", titleEn: "The Symphony of Crystal Petals", titleFa: "کنسرت گل‌های نغمه‌خوان", badgeCategory: "legendary", badgeIcon: "🎵", badgeNameFa: "پایان هنری و رویایی", climaxEn: "The singing orchids create an ethereal cosmic harmony that reduces astronauts to tears of joy.", climaxFa: "ارکیده‌های نغمه‌خوان با ارتعاش دلنشین خود سمفونی شگفت‌انگیزی نواختند که اشک شوق به همراه داشت.", xpReward: 245 },
   { pathCode: "BABBB", titleEn: "The Museum's Singing Wonder", titleFa: "شگفتی آوازه‌خوان موزه", badgeCategory: "scholar", badgeIcon: "🌸", badgeNameFa: "پایان خاطره‌انگیز و لطیف", climaxEn: "Ten thousand museum visitors each day gently touch the singing petals, feeling the heartbeat of distant worlds.", climaxFa: "هر روز ده هزار بازدیدکننده موزه با لمس گلبرگ‌ها ضربان حیات دنیاهای دوردست را لمس کردند.", xpReward: 220 },
   { pathCode: "BBAAA", titleEn: "The Grand Gold Sextant", titleFa: "مدال طلایی ناوبری اقیانوس", badgeCategory: "legendary", badgeIcon: "🧭", badgeNameFa: "پایان پرافتخار ناوبری", climaxEn: "Ten thousand pilots salute Arthur and Nova as the guardians who tamed the solar storms.", climaxFa: "ده هزار خلبان فضاپیما به آرتور و نوا به عنوان نگهبانانی که طوفان‌های خورشیدی را رام کردند ادای احترام کردند.", xpReward: 250 },
@@ -949,7 +949,7 @@ const endings: EndingDraft[] = [
   { pathCode: "BBABA", titleEn: "The Keynote on the Moon", titleFa: "سخنرانی کنجکاوی در ماه", badgeCategory: "scholar", badgeIcon: "🎤", badgeNameFa: "پایان الهام‌بخش علمی", climaxEn: "Arthur's speech on daring to follow strange signals inspires two hundred cadets to reach for the stars.", climaxFa: "سخنان آرتور درباره شجاعت پیگیری سیگنال‌های ناشناخته به دویست دانشجوی جوان انگیزه پرواز داد.", xpReward: 235 },
   { pathCode: "BBABB", titleEn: "Two Hundred Companion Drones", titleFa: "دویست دوست رباتیک پرنده", badgeCategory: "funny", badgeIcon: "🤖", badgeNameFa: "پایان پرشور و دوست‌داشتنی", climaxEn: "A flock of two hundred smiling mini-drones takes flight, celebrating friendship between humans and machines.", climaxFa: "دسته‌ای از دویست پهپاد مهربان به پرواز درآمدند و پیوند عمیق هوش مصنوعی و انسان را جشن گرفتند.", xpReward: 225 },
   { pathCode: "BBBAA", titleEn: "The World Cosmos Holiday", titleFa: "روز جهانی کیهان و صلح", badgeCategory: "legendary", badgeIcon: "🎆", badgeNameFa: "پایان همبستگی بین‌المللی", climaxEn: "Cities across Earth dim unnecessary lights for one hour to admire the glowing stars in shared wonder.", climaxFa: "شهرهای زمین برای یک ساعت چراغ‌ها را خاموش کردند تا همه با هم در شگفتی ستارگان سهیم شوند.", xpReward: 250 },
-  { pathCode: "BBBAB", titleEn: "Lanterns in the Night Sky", titleFa: "فانوس‌های نورانی شبانگاهی", badgeCategory: "scholar", badgeIcon: "🏮", badgeNameFa: "پایان رویایی و شاعرانه", climaxEn: "A million biodegradable lanterns rise like golden fireflies into the warm summer night on Earth.", climaxFa: "یک میلیون فانوس روشن مثل شب‌تاب‌های طلایی در شب تابستان به پرواز درآمدند.", xpReward: 215 },
+  { pathCode: "BBBAB", titleEn: "Balloons in the Night Sky", titleFa: "بادکنک‌های شبانه", badgeCategory: "scholar", badgeIcon: "🎈", badgeNameFa: "پایان رویایی و شاعرانه", climaxEn: "A thousand biodegradable balloons rise like golden fireflies into the warm summer night on Earth.", climaxFa: "هزار بادکنک زیست‌تخریب‌پذیر مثل شب‌تاب‌های طلایی در شب تابستان به پرواز درآمدند.", xpReward: 215 },
   { pathCode: "BBBBA", titleEn: "Sunrise Over the Pacific", titleFa: "طلوع طلایی بر فراز اقیانوس آرام", badgeCategory: "heroic", badgeIcon: "🌅", badgeNameFa: "پایان احساسی و تماشایی", climaxEn: "Watching the sun ignite the deep blue Pacific from orbit, Arthur and Nova share a quiet, triumphant high-five.", climaxFa: "با تماشای طلوع خورشید بر پهنه اقیانوس آرام، آرتور و نوا دست پیروزی را در بی‌وزنی به هم کوبیدند.", xpReward: 240 },
   { pathCode: "BBBBB", titleEn: "The Infinite Frontier Ahead", titleFa: "افق‌های بی‌پایان پیش رو", badgeCategory: "legendary", badgeIcon: "🚀", badgeNameFa: "پایان اسطوره‌ای و ابدی", climaxEn: "With new coordinates locked and hearts full of wonder, Arthur and Nova set sail for distant stars.", climaxFa: "با تنظیم مختصات جدید و دل‌هایی سرشار از امید، آرتور و نوا به سوی ماجراجویی‌های بعدی بادبان کشیدند.", xpReward: 250 },
 ];

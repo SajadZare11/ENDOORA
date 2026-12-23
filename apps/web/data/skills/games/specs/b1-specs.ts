@@ -47,7 +47,7 @@ export const B1_SPECS: TierSpecMap = {
       { corr: "organic vegetables", dist: ["vegetables organic", "to organic vegetables", "for vegetables organic", "with organic vegetables"] },
       { corr: "throughout the spring season.", dist: ["at spring season.", "in season spring.", "for spring season.", "by spring season."] }
     ]},
-    { prompt: "If it snowed heavily tonight,", trans: "اگر امشب برف سنگینی می‌بارید، فردا صبح همه مدارس تعطیل می‌شدند.", steps: [
+    { prompt: "If it snowed heavily tonight,", trans: "اگر امشب برف سنگینی می‌بارید، مسئولان شهر همهٔ مدارس را تعطیل می‌کردند.", steps: [
       { corr: "all the schools would", dist: ["all schools will", "all schools had", "all schools are", "all schools can"], trap: { text: "all schools will", exp: "در شرطی دوم would می‌آید." } },
       { corr: "be closed", dist: ["are closed", "were closed", "been closed", "to be closed"], trap: { text: "were closed", exp: "بعد از would شکل ساده be closed می‌آید." } },
       { corr: "by the municipal authorities.", dist: ["from municipal authorities.", "with municipal authorities.", "of municipal authorities.", "to municipal authorities."] }
@@ -126,7 +126,7 @@ export const B1_SPECS: TierSpecMap = {
       { corr: "three different vehicles", dist: ["three vehicles different", "to three vehicles", "for three vehicles", "with three vehicles"] },
       { corr: "since he arrived at work.", dist: ["for he arrived work.", "from he arrived.", "in arriving work.", "when arrived work."] }
     ]},
-    { prompt: "How long", trans: "چه مدت است که شما منتظر رسیدن اتوبوس سریع‌السیر هستید؟", steps: [
+    { prompt: "How long", trans: "چه مدت است در باران سرد صبح در این ایستگاه اتوبوس منتظری؟", steps: [
       { corr: "have you been waiting", dist: ["are you waiting", "have you waited", "were you waiting", "do you wait"], trap: { text: "are you waiting", exp: "با عبارت How long برای عمل جاری از گذشته حال کامل استمراری have you been waiting استفاده می‌شود." } },
       { corr: "at this bus stop", dist: ["in this bus stop", "on this bus stop", "to this bus stop", "by this bus stop"] },
       { corr: "in the cold morning rain?", dist: ["at rain cold morning?", "on morning rain cold?", "to rain morning?", "by cold rain?"] }
@@ -141,7 +141,7 @@ export const B1_SPECS: TierSpecMap = {
       { corr: "the final project report", dist: ["report project final", "to final report", "for report final", "with final report"] },
       { corr: "and submitted it online.", dist: ["and submitting it.", "and submits it.", "and to submit it.", "and submit it."] }
     ]},
-    { prompt: "It", trans: "از دیشب تا الان دارد بی‌وقفه در این کوهستان برف می‌بارد.", steps: [
+    { prompt: "It", trans: "از نیمه‌شب دیروز بر فراز قله‌های آلپ به‌شدت برف می‌بارد.", steps: [
       { corr: "has been snowing heavily", dist: ["is snowing heavily", "has snowed heavily", "was snowing heavily", "snows heavily"], trap: { text: "is snowing heavily", exp: "با ذکر مبدا since last night زمان has been snowing درست است." } },
       { corr: "over the alpine peaks", dist: ["in alpine peaks", "at peaks alpine", "to alpine peaks", "by alpine peaks"] },
       { corr: "since midnight yesterday.", dist: ["for midnight yesterday.", "from midnight yesterday.", "in midnight yesterday.", "at midnight yesterday."] }
@@ -438,7 +438,7 @@ export const B1_SPECS: TierSpecMap = {
       { corr: "in complete quietness", dist: ["at quietness complete", "with complete quietness", "to complete quietness", "by quietness complete"] },
       { corr: "to make a full recovery.", dist: ["for make recovery.", "in making recovery.", "to making recovery.", "for recovery full."] }
     ]},
-    { prompt: "David mentioned that", trans: "دیوید متذکر شد که نمی‌تواند فردا در جلسه هیئت مدیره شرکت کند.", steps: [
+    { prompt: "David mentioned that", trans: "دیوید گفت به دلیل تأخیر غیرمنتظرهٔ پرواز نتوانست در جلسهٔ هیئت‌مدیره شرکت کند.", steps: [
       { corr: "he could not attend", dist: ["he cannot attend", "he can't attend", "he is not attend", "he will not can attend"], trap: { text: "he cannot attend", exp: "فعل cannot به could not تبدیل می‌شود." } },
       { corr: "the executive board meeting", dist: ["meeting executive board", "to executive meeting", "at board meeting", "for meeting executive"] },
       { corr: "due to an unexpected flight delay.", dist: ["because flight delay.", "from flight delay.", "for delay flight.", "with flight delay."] }
@@ -592,7 +592,7 @@ export const B1_SPECS: TierSpecMap = {
       { corr: "in the garbage bin", dist: ["at garbage bin", "on bin garbage", "to garbage bin", "by garbage bin"] },
       { corr: "instead of recycling them.", dist: ["instead recycle them.", "without recycle them.", "in place recycling.", "instead of recycle them."] }
     ]},
-    { prompt: "The plane is scheduled to", trans: "هواپیما قرار است دقیقاً رأس ساعت شش صبح پرواز کند.", steps: [
+    { prompt: "The plane is scheduled to", trans: "اگر هوا اجازه بدهد، قرار است هواپیما فردا سحر از باند چهار پرواز کند.", steps: [
       { corr: "take off on runway four", dist: ["take on runway four", "take up runway four", "take out runway four", "take away runway four"], trap: { text: "take on runway four", exp: "بلند شدن هواپیما take off است." } },
       { corr: "at dawn tomorrow", dist: ["in dawn tomorrow", "on dawn tomorrow", "to dawn tomorrow", "by dawn tomorrow"] },
       { corr: "weather permitting.", dist: ["weather permit.", "with weather permit.", "in weather permit.", "to weather permitting."] }
@@ -749,7 +749,7 @@ export const B1_SPECS: TierSpecMap = {
       { corr: "in the bedside drawer", dist: ["at bedside drawer", "on drawer bedside", "to bedside drawer", "by bedside drawer"] },
       { corr: "miles from the departure gate.", dist: ["miles of gate.", "in miles from gate.", "at gate departure.", "to departure gate."] }
     ]},
-    { prompt: "David could not buy the textbook because he", trans: "دیوید نتوانست کتاب را بخرد چون کیف پولش را گم کرده بود.", steps: [
+    { prompt: "David could not buy the textbook because he", trans: "دیوید نتوانست کتاب درسی را بخرد چون صبح همان روز در قطار شلوغ کیفش را گم کرده بود.", steps: [
       { corr: "had lost his wallet", dist: ["has lost his wallet", "lost his wallet", "was losing wallet", "losed his wallet"], trap: { text: "has lost his wallet", exp: "علت گذشته با had lost بیان می‌شود." } },
       { corr: "on the crowded morning train", dist: ["in morning train crowded", "at train crowded morning", "to crowded train", "by morning train"] },
       { corr: "earlier that fateful day.", dist: ["in that day earlier.", "at day earlier.", "to earlier that day.", "for day earlier."] }
@@ -842,7 +842,7 @@ export const B1_SPECS: TierSpecMap = {
       { corr: "sing the final aria", dist: ["to sing the final aria", "sang the final aria", "sings the final aria", "to singing final aria"], trap: { text: "to sing the final aria", exp: "بعد از افعال حسی مانند hear someone do something فعل اصلی به شکل ساده (bare infinitive) بدون to می‌آید." } },
       { corr: "with breathtaking emotional intensity.", dist: ["by emotional intensity.", "from emotional intensity.", "with intensity emotional.", "of emotional intensity."] }
     ]},
-    { prompt: "Standing near the crosswalk, I", trans: "در حالی که نزدیک خط عابر ایستاده بودم، دیدم که خودرو از چراغ قرمز عبور کرد.", steps: [
+    { prompt: "Standing near the crosswalk, I", trans: "دیروز نزدیک گذرگاه عابر پیاده ایستاده بودم که دیدم ماشین قرمز با سرعت زیاد از چراغ قرمز گذشت.", steps: [
       { corr: "saw the red car", dist: ["saw to the red car", "seeing red car", "see the red car", "seen the red car"], trap: { text: "saw to the red car", exp: "بعد از saw مفعول بدون to می‌آید." } },
       { corr: "run through the red light", dist: ["to run through red light", "ran through red light", "running to red light", "runs through red light"], trap: { text: "to run through red light", exp: "دیدن کل عمل: see someone run (بدون to)." } },
       { corr: "at high speed yesterday.", dist: ["in high speed.", "with high speed yesterday.", "on high speed.", "by speed high."] }
@@ -867,7 +867,7 @@ export const B1_SPECS: TierSpecMap = {
       { corr: "fly down toward an old man", dist: ["to fly down toward man", "flew down toward man", "flying to toward man", "flies down toward man"], trap: { text: "to fly down toward man", exp: "بعد از notice someone شکل ساده fly بدون to می‌آید." } },
       { corr: "feeding them bread crumbs.", dist: ["feed them bread.", "fed them bread.", "to feed them bread.", "for feeding them."] }
     ]},
-    { prompt: "Listening intently at the door, I", trans: "با گوش دادن با دقت پشت در، صدای زمزمه کردن آن‌ها را شنیدم.", steps: [
+    { prompt: "Listening intently at the door, I", trans: "پشت در با دقت گوش می‌کردم و شنیدم دربارهٔ جشن غافلگیرکنندهٔ فردا پچ‌پچ می‌کنند.", steps: [
       { corr: "heard them whispering", dist: ["heard them to whisper", "heard they whisper", "heard of them whisper", "hearing them whisper"], trap: { text: "heard them to whisper", exp: "بعد از hear فعل با ing (whispering) بدون to می‌آید." } },
       { corr: "about the secret surprise party", dist: ["to surprise party", "in surprise party", "at surprise party", "for party surprise"] },
       { corr: "planned for tomorrow.", dist: ["plan for tomorrow.", "planning for tomorrow.", "to plan tomorrow.", "for plan tomorrow."] }

@@ -158,7 +158,7 @@ export function SessionRecapModal({
               color: activeTab === 'recap' ? '#ffffff' : '#94a3b8',
             }}
           >
-            ✨ خلاصه هوشمند تدریس (Gemini AI)
+            ✨ خلاصه هوشمند تدریس (هوش مصنوعی بومی)
           </button>
 
           <button
@@ -300,7 +300,7 @@ export function SessionRecapModal({
                     gap: '6px',
                   }}
                 >
-                  <span>✨</span> {isGeneratingAi ? 'در حال نگارش خلاصه...' : 'تولید / به‌روزرسانی خلاصه Gemini'}
+                  <span>✨</span> {isGeneratingAi ? 'در حال نگارش خلاصه...' : 'تولید / به‌روزرسانی خلاصه هوشمند'}
                 </button>
               </div>
 

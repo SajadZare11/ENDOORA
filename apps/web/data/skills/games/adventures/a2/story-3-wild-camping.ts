@@ -27,7 +27,7 @@ const nodes: NodeDraft[] = [
       options: ["Crisp pine needles", "Broken glass", "Plastic bottles"],
       correctIndex: 0,
       hintSnippet: "Crisp pine needles crunched under their hiking boots",
-      clueFa: "خط سوم رو ببین دوست من! سوزن‌های کاج خشک روی زمین خش‌خش صدا می‌دادند.",
+      clueFa: "سوزن‌های کاج خشک روی زمین خش‌خش صدا می‌دادند.",
     },
     choiceA: {
       labelEn: "Cross the wooden suspension bridge toward Eagle Peak trail!",
@@ -58,7 +58,7 @@ const nodes: NodeDraft[] = [
       options: ["Mountain goats", "Black bears", "Wild wolves"],
       correctIndex: 0,
       hintSnippet: "spotted a family of wild mountain goats",
-      clueFa: "خط دوم رو بخون! یک خانواده از بزهای کوهی رو دید.",
+      clueFa: "یک خانواده از بزهای کوهی رو دید.",
     },
     choiceA: {
       labelEn: "Head down to the cozy scout shelter to unpack your tents!",
@@ -87,7 +87,7 @@ const nodes: NodeDraft[] = [
       options: ["Colorful silver trout", "Green frogs", "A river snake"],
       correctIndex: 0,
       hintSnippet: "colorful silver trout leaped right out of the water",
-      clueFa: "خط آخر رو ببین! ماهی‌های قزل‌آلای نقره‌ای از آب بیرون پریدن.",
+      clueFa: "ماهی‌های قزل‌آلای نقره‌ای از آب بیرون پریدن.",
     },
     choiceA: {
       labelEn: "Paddle the canoe into the calm waters of Emerald Cove!",
@@ -118,7 +118,7 @@ const nodes: NodeDraft[] = [
       options: ["Herbal pine tea", "Hot chocolate", "Chicken soup"],
       correctIndex: 0,
       hintSnippet: "boiling herbal pine tea on a cast-iron stove",
-      clueFa: "خط اول رو بخون! دمنوش گیاهی کاج آماده می‌کرد.",
+      clueFa: "دمنوش گیاهی کاج آماده می‌کرد.",
     },
     choiceA: {
       labelEn: "Build a safe campfire ring using smooth river stones!",
@@ -135,7 +135,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 3,
     pathCode: "AB",
     passageEn:
-      "The rocky ridge trail was steep, but the panoramic view took their breath away. Standing on the wooden observation platform of Eagle Peak, Jack used his binoculars. Far below, the entire valley looked like a lush green carpet cut by a silver ribbon of water. An eagle soared gracefully in circles directly above their heads.",
+      "The rocky ridge trail was steep, but the panoramic view took their breath away. Standing on the wooden observation platform below the summit of Eagle Peak, Jack used his binoculars. Far below, the entire valley looked like a lush green carpet cut by a silver ribbon of water. An eagle soared gracefully in circles directly above their heads.",
     keywords: [
       { word: "panoramic", meaningFa: "دید گسترده ۳۶۰ درجه و چشم‌نواز", phonetic: "/ˌpænəˈræmɪk/" },
       { word: "observation", meaningFa: "دیده‌بانی و رصد", phonetic: "/ˌɒbzəˈveɪʃn/" },
@@ -147,7 +147,7 @@ const nodes: NodeDraft[] = [
       options: ["An eagle", "A noisy crow", "A white owl"],
       correctIndex: 0,
       hintSnippet: "An eagle soared gracefully in circles directly above their heads",
-      clueFa: "خط آخر رو نگاه کن! یک عقاب باشکوه پرواز می‌کرد.",
+      clueFa: "یک عقاب باشکوه پرواز می‌کرد.",
     },
     choiceA: {
       labelEn: "Sketch the soaring eagle in your wildlife nature diary!",
@@ -176,7 +176,7 @@ const nodes: NodeDraft[] = [
       options: ["An obsidian arrowhead", "A gold coin", "A silver ring"],
       correctIndex: 0,
       hintSnippet: "an antique arrowhead carved from shiny obsidian glass",
-      clueFa: "خط آخر رو ببین! یک سرپیکان باستانی از سنگ آبسیدین بود.",
+      clueFa: "یک سرپیکان باستانی از سنگ آبسیدین بود.",
     },
     choiceA: {
       labelEn: "Document the archaeological discovery with photos and GPS!",
@@ -205,7 +205,7 @@ const nodes: NodeDraft[] = [
       options: ["A shadowy cave entrance", "A wooden boat", "A big red tent"],
       correctIndex: 0,
       hintSnippet: "Jack noticed a shadowy cave entrance",
-      clueFa: "خط آخر رو بخون! دهانه یک غار رازآلود رو دید.",
+      clueFa: "دهانه یک غار رازآلود رو دید.",
     },
     choiceA: {
       labelEn: "Explore the secret cave behind the waterfall with waterproof torches!",
@@ -236,7 +236,7 @@ const nodes: NodeDraft[] = [
       options: ["A flint striker", "A matchbox", "A battery"],
       correctIndex: 0,
       hintSnippet: "Using a flint striker, he showered sparks",
-      clueFa: "خط دوم رو ببین! با سنگ چخماق و فولاد جرقه زد.",
+      clueFa: "با سنگ چخماق و فولاد جرقه زد.",
     },
     choiceA: {
       labelEn: "Sing classic scout campfire songs while strumming the ukulele!",
@@ -253,19 +253,19 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "AAB",
     passageEn:
-      "Leader Dan pointed his laser pointer at the crystal-clear night sky. He showed the scouts Polaris, the Big Dipper, and Cassiopeia. 'If you ever lose your way, the North Star will always guide you home,' Leader Dan taught. Jack adjusted the brass dials, feeling like an ancient explorer.",
+      "Leader Dan held up his brass astrolabe. He showed the scouts Polaris, the Big Dipper, and Cassiopeia. 'If you ever lose your way, the North Star can help you find north here,' Leader Dan taught. Jack adjusted the brass dials, feeling like an ancient explorer.",
     keywords: [
-      { word: "laser", meaningFa: "اشاره‌گر نوری لیزر", phonetic: "/ˈleɪzər/" },
+      { word: "brass", meaningFa: "برنجی", phonetic: "/brɑːs/" },
       { word: "explorer", meaningFa: "کاوشگر کهن", phonetic: "/ɪkˈsplɔːrər/" },
       { word: "Polaris", meaningFa: "ستاره قطبی شمال", phonetic: "/pəˈlɑːrɪs/" },
     ],
     question: {
-      promptEn: "Which star will always guide you home according to Leader Dan?",
-      promptFa: "طبق گفته مربی دن کدام ستاره همیشه راهنمای بازگشته؟",
+      promptEn: "Which star helps you find north according to Leader Dan?",
+      promptFa: "طبق گفته مربی دن کدام ستاره برای پیدا کردن شمال کمک می‌کند؟",
       options: ["The North Star", "The Moon", "The Red Planet"],
       correctIndex: 0,
-      hintSnippet: "the North Star will always guide you home",
-      clueFa: "خط دوم رو بخون! ستاره قطبی راهنمای همیشگیه.",
+      hintSnippet: "the North Star can help you find north here",
+      clueFa: "دن می‌گوید ستارهٔ قطبی جهت شمال را نشان می‌دهد.",
     },
     choiceA: {
       labelEn: "Earn the official Junior Astronomer Scout Badge!",
@@ -282,7 +282,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "ABA",
     passageEn:
-      "Jack's pencil flew across the sketchpad, capturing the eagle's magnificent seven-foot wingspan against snowy mountain peaks. Toby wrote down observations: 'Golden eagle, flying northwest at 2,000 meters altitude.' Ranger Sarah stamped their wildlife journals with the official national park seal.",
+      "Jack's pencil flew across the sketchpad, capturing the eagle's magnificent seven-foot wingspan against snowy mountain peaks. Toby wrote down observations: 'Golden eagle, flying northwest at 2,000 meters altitude.' Back at the shelter, a ranger named Sarah stamped their wildlife journals with the official national park seal.",
     keywords: [
       { word: "wingspan", meaningFa: "فاصله بین دو سر بال پرنده", phonetic: "/ˈwɪŋspæn/" },
       { word: "altitude", meaningFa: "ارتفاع از سطح دریا", phonetic: "/ˈæltɪtjuːd/" },
@@ -294,7 +294,7 @@ const nodes: NodeDraft[] = [
       options: ["Seven-foot wingspan", "Two feet", "Twenty meters"],
       correctIndex: 0,
       hintSnippet: "the eagle's magnificent seven-foot wingspan",
-      clueFa: "خط اول رو ببین! هفت فوت (بیش از دو متر) بود.",
+      clueFa: "هفت فوت (بیش از دو متر) بود.",
     },
     choiceA: {
       labelEn: "Donate the eagle sketch to the mountain visitor center!",
@@ -323,7 +323,7 @@ const nodes: NodeDraft[] = [
       options: ["Zero percent", "Fifty percent", "Ninety percent"],
       correctIndex: 0,
       hintSnippet: "zero percent chance of rain for the next forty-eight hours",
-      clueFa: "خط دوم رو بخون! صفر درصد یعنی هوای کاملاً آفتابی و عالی.",
+      clueFa: "صفر درصد یعنی هوای کاملاً آفتابی و عالی.",
     },
     choiceA: {
       labelEn: "Plan the sunrise summit climb to catch dawn at the peak!",
@@ -340,10 +340,10 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "BAA",
     passageEn:
-      "Toby carefully logged the GPS coordinates of the clay pot site into his handheld device. Leader Dan wrapped the obsidian artifact in protective cotton batting. 'Professional archaeologists will study this site to teach children about ancient Native river cultures,' Dan explained proudly.",
+      "Toby carefully logged the GPS coordinates of the clay pot site into his handheld device. Jack took pictures of the artifact. They left the pot and arrowhead in place and called the park office. 'Professional archaeologists will study this site to teach children about ancient Native river cultures,' Dan explained proudly.",
     keywords: [
       { word: "coordinates", meaningFa: "مختصات جغرافیایی", phonetic: "/kəʊˈɔːdɪnəts/" },
-      { word: "batting", meaningFa: "پنبه محافظ بسته‌بندی", phonetic: "/ˈbætɪŋ/" },
+      { word: "device", meaningFa: "دستگاه", phonetic: "/dɪˈvaɪs/" },
       { word: "artifact", meaningFa: "اثر تاریخی باستانی", phonetic: "/ˈɑːtɪfækt/" },
     ],
     question: {
@@ -352,10 +352,10 @@ const nodes: NodeDraft[] = [
       options: ["The GPS coordinates of the site", "A funny game", "A song"],
       correctIndex: 0,
       hintSnippet: "logged the GPS coordinates of the clay pot site",
-      clueFa: "خط اول رو ببین! مختصات دقیق جغرافیایی محل رو ثبت کرد.",
+      clueFa: "مختصات دقیق جغرافیایی محل رو ثبت کرد.",
     },
     choiceA: {
-      labelEn: "Deliver the obsidian artifact to the National Heritage Museum!",
+      labelEn: "Help the park team take the arrowhead to the National Heritage Museum!",
       labelFa: "اثر باستانی رو به موزه میراث ملی تحویل بدید!",
       descriptionFa: "در بخش کاوش‌های دره کاج‌ها به نمایش درمیاد.",
     },
@@ -369,7 +369,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "BAB",
     passageEn:
-      "The scouts set up their green dome tent right on the soft sand of Emerald Cove. They anchored the tent pegs firmly into the ground with wooden mallets. As the full moon rose, it cast a shimmering silver pathway across the glassy water, illuminating the sleeping wilderness.",
+      "Dan called a ranger about the pot and chose a campsite away from it. The scouts set up their green dome tent right on the soft sand of Emerald Cove. They anchored the tent pegs firmly into the ground with wooden mallets. As the full moon rose, it cast a shimmering silver pathway across the glassy water, illuminating the sleeping wilderness.",
     keywords: [
       { word: "pegs", meaningFa: "میخ‌های مهار چادر", phonetic: "/peɡz/" },
       { word: "mallets", meaningFa: "چکش‌های چوبی کمپینگ", phonetic: "/ˈmælɪts/" },
@@ -381,7 +381,7 @@ const nodes: NodeDraft[] = [
       options: ["A shimmering silver pathway", "A dark shadow", "Red flames"],
       correctIndex: 0,
       hintSnippet: "cast a shimmering silver pathway across the glassy water",
-      clueFa: "خط سوم رو بخون! یک راه باریک نقره‌ای درخشان روی آب انداخت.",
+      clueFa: "یک راه باریک نقره‌ای درخشان روی آب انداخت.",
     },
     choiceA: {
       labelEn: "Listen to the night crickets and river murmurs until sleep comes!",
@@ -398,7 +398,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "BBA",
     passageEn:
-      "Wearing their headlamps, Jack and Toby stepped into the cavern behind the waterfall. The roar of water faded into a rhythmic echo. Stalactites hung like stone icicles from the ceiling. On the smooth cave wall, ancient ochre paintings showed bison, deer, and people holding hands under a sun.",
+      "With Dan beside them and waterproof lights on their helmets, Jack and Toby stepped into the cavern behind the waterfall. The roar of water faded into a rhythmic echo. Stalactites hung like stone icicles from the ceiling. On the smooth cave wall, ancient ochre paintings showed bison, deer, and people holding hands under a sun.",
     keywords: [
       { word: "cavern", meaningFa: "غار بزرگ و شگفت‌انگیز", phonetic: "/ˈkævən/" },
       { word: "stalactites", meaningFa: "قندیل‌های سنگی آویزان از سقف", phonetic: "/ˈstæləktaɪts/" },
@@ -410,7 +410,7 @@ const nodes: NodeDraft[] = [
       options: ["Bison, deer, and people holding hands", "Cars and planes", "Modern houses"],
       correctIndex: 0,
       hintSnippet: "showed bison, deer, and people holding hands under a sun",
-      clueFa: "خط آخر رو ببین! گاومیش‌ها، گوزن‌ها و انسان‌هایی که دست هم رو گرفته بودن.",
+      clueFa: "گاومیش‌ها، گوزن‌ها و انسان‌هایی که دست هم رو گرفته بودن.",
     },
     choiceA: {
       labelEn: "Document the cave art for the State Archaeological Register!",
@@ -439,7 +439,7 @@ const nodes: NodeDraft[] = [
       options: ["Seven times", "Zero times", "Twenty times"],
       correctIndex: 0,
       hintSnippet: "The stone skipped seven times across the glassy waterfall pool",
-      clueFa: "خط دوم رو بخون! هفت بار روی آب جست زد.",
+      clueFa: "هفت بار روی آب جست زد.",
     },
     choiceA: {
       labelEn: "Name this secret cove 'The Seven Skips Lagoon'!",
@@ -633,7 +633,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "ABBB",
     passageEn:
-      "Sitting on a flat sunlit boulder at the peak, the scouts enjoyed roasted almonds, sweet dried cranberries, and warm honey tea. Toby smiled: 'Breakfast at two thousand meters tastes better than any feast!'",
+      "They packed their breakfast and climbed to the summit the next morning. Sitting on a flat sunlit boulder at the peak, the scouts enjoyed roasted almonds, sweet dried cranberries, and warm honey tea. Toby smiled: 'Breakfast at two thousand meters tastes better than any feast!'",
     keywords: [{ word: "feast", meaningFa: "جشن و ضیافت شاهانه", phonetic: "/fiːst/" }],
     question: {
       promptEn: "What did the scouts eat for breakfast at the peak?",
@@ -658,7 +658,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "BAAA",
     passageEn:
-      "The State Heritage Museum unveiled a new permanent display: 'The Whispering River Obsidian Cache, Discovered by Scout Troop 42.' School classes from across the state visit to learn from the discovery.",
+      "The National Heritage Museum unveiled a new permanent display: 'The Whispering River Obsidian Cache, Discovered by Scout Troop 42.' School classes from across the state visit to learn from the discovery.",
     keywords: [{ word: "unveiled", meaningFa: "پرده‌برداری کرد و به نمایش گذاشت", phonetic: "/ʌnˈveɪld/" }],
     question: {
       promptEn: "Who was credited on the museum display?",
@@ -833,7 +833,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "BBBB",
     passageEn:
-      "Gathering the younger scout cubs by the lakeshore, Jack and Toby patiently taught the low-angle wrist flick. Soon, fifteen children were skipping stones, cheering with joy as water splashed like diamonds in the sun.",
+      "Gathering the younger scout cubs by the riverbank, Jack and Toby patiently taught the low-angle wrist flick. Soon, fifteen children were skipping stones, cheering with joy as water splashed like diamonds in the sun.",
     keywords: [{ word: "flick", meaningFa: "حرکت چابک مچ دست", phonetic: "/flɪk/" }],
     question: {
       promptEn: "What did the water splash like in the sun?",
@@ -858,8 +858,8 @@ const nodes: NodeDraft[] = [
 
 // 32 UNIQUE ENDINGS
 const endings: EndingDraft[] = [
-  { pathCode: "AAAAA", titleEn: "The Master Minstrel of Pine Valley", titleFa: "نوازنده برتر دره کاج‌ها", badgeCategory: "legendary", badgeIcon: "🪕", badgeNameFa: "پایان افسانه‌ای", climaxEn: "Jack's ukulele songs become the official anthem of Pine Valley scout camps for generations.", climaxFa: "آهنگ‌های زیبای یوکللی جک به سرود رسمی تمام اردوهای پیش‌آهنگی دره کاج‌ها بدل شد.", xpReward: 200 },
-  { pathCode: "AAAAB", titleEn: "Leave No Trace Champions", titleFa: "قهرمانان طبیعت پاک", badgeCategory: "heroic", badgeIcon: "🌿", badgeNameFa: "پایان محیط‌زیستی", climaxEn: "The campsite is left perfectly spotless, setting the highest standard for wilderness stewardship.", climaxFa: "محل کمپ به قدری پاکیزه ماند که الگوی درخشان حفاظت از طبیعت برای همه شد.", xpReward: 165 },
+  { pathCode: "AAAAA", titleEn: "The Master Minstrel of Pine Valley", titleFa: "نوازنده برتر دره کاج‌ها", badgeCategory: "legendary", badgeIcon: "🪕", badgeNameFa: "پایان افسانه‌ای", climaxEn: "Jack earns his music badge. His ukulele songs become the official anthem of Pine Valley scout camps for generations.", climaxFa: "آهنگ‌های زیبای یوکللی جک به سرود رسمی تمام اردوهای پیش‌آهنگی دره کاج‌ها بدل شد.", xpReward: 200 },
+  { pathCode: "AAAAB", titleEn: "Leave No Trace Champions", titleFa: "قهرمانان طبیعت پاک", badgeCategory: "heroic", badgeIcon: "🌿", badgeNameFa: "پایان محیط‌زیستی", climaxEn: "Dan checks the wet ashes are cold. The campsite is left perfectly spotless, setting the highest standard for wilderness stewardship.", climaxFa: "محل کمپ به قدری پاکیزه ماند که الگوی درخشان حفاظت از طبیعت برای همه شد.", xpReward: 165 },
   { pathCode: "AAABA", titleEn: "Chronicle of the White Elk", titleFa: "سالنامه افسانه گوزن سپید", badgeCategory: "scholar", badgeIcon: "📖", badgeNameFa: "پایان آموزنده و ماندگار", climaxEn: "Generations of campers read Jack's storybook of the gentle White Elk around twilight fires.", climaxFa: "نسل‌های بعد قصه گوزن سفید را کنار آتش‌های گرگ‌ومیش با لذت خواندند.", xpReward: 175 },
   { pathCode: "AAABB", titleEn: "The Woodland Dreamers", titleFa: "رؤیاهای شیرین بیشه‌زار", badgeCategory: "explorer", badgeIcon: "⛺", badgeNameFa: "پایان آرامش‌بخش", climaxEn: "Sleeping peacefully under pine trees, the scouts awaken to morning bird song and dewy sunshine.", climaxFa: "در دل خوابی آرام، با آواز پرندگان و نسیم شبنم‌دار صبحگاهی با نشاط بیدار شدند.", xpReward: 160 },
   { pathCode: "AABAA", titleEn: "The Youth Celestial Navigator", titleFa: "ناوبری ستارگان آسمان", badgeCategory: "scholar", badgeIcon: "🧭", badgeNameFa: "پایان علمی", climaxEn: "Jack's school astronomy lectures inspire forty students to look at the night sky with wonder.", climaxFa: "کلاس‌های نجوم جک چهل دانش‌آموز را شیفته کاوش در آسمان شب کرد.", xpReward: 185 },
@@ -874,9 +874,9 @@ const endings: EndingDraft[] = [
   { pathCode: "ABBAB", titleEn: "The Summit Cairn of Honor", titleFa: "سنگ‌چین جاودانه صعود", badgeCategory: "heroic", badgeIcon: "🪨", badgeNameFa: "پایان افتخارآمیز", climaxEn: "Their marked stone rests on the highest cairn, kissed by clouds and morning breezes.", climaxFa: "سنگ یادبود بچه‌ها بر بلندترین نقطه قله در میان ابرها و نسیم صبحگاهی ماندگار شد.", xpReward: 185 },
   { pathCode: "ABBBA", titleEn: "The Mountain Feast Cookbook", titleFa: "کتابچه خوراکی‌های نیروبخش کوه", badgeCategory: "funny", badgeIcon: "🍯", badgeNameFa: "پایان شیرین و مقوی", climaxEn: "Campers everywhere adopt Jack's honey-almond trail mix as the best mountain fuel.", climaxFa: "کوهنوردان معجون عسل و بادام جک را به عنوان بهترین خوراکی صعود انتخاب کردند.", xpReward: 165 },
   { pathCode: "ABBBB", titleEn: "The Scented Pine Descent", titleFa: "فرود شادمانه از میان عطر کاج‌ها", badgeCategory: "explorer", badgeIcon: "🌲", badgeNameFa: "پایان لذت‌بخش", climaxEn: "With light steps and full hearts, the scouts return through fragrant pine needle pathways.", climaxFa: "با قدم‌هایی چابک و دل‌هایی شاد، بچه‌ها از مسیر معطر کاج‌ها بازگشتند.", xpReward: 175 },
-  { pathCode: "BAAAA", titleEn: "The State Heritage Hall of Fame", titleFa: "تالار افتخارات میراث ایالت", badgeCategory: "legendary", badgeIcon: "🏛️", badgeNameFa: "پایان علمی و تاریخی", climaxEn: "The obsidian artifact display educates hundreds of thousands on indigenous river wisdom.", climaxFa: "نمایشگاه اثر باستانی خرد و فرهنگ کهن بومیان رودخانه را به صدها هزار نفر آموخت.", xpReward: 200 },
+  { pathCode: "BAAAA", titleEn: "The State Heritage Hall of Fame", titleFa: "تالار افتخارات میراث ایالت", badgeCategory: "legendary", badgeIcon: "🏛️", badgeNameFa: "پایان علمی و تاریخی", climaxEn: "Jack's opening speech and the display teach hundreds of thousands on indigenous river wisdom.", climaxFa: "نمایشگاه اثر باستانی خرد و فرهنگ کهن بومیان رودخانه را به صدها هزار نفر آموخت.", xpReward: 200 },
   { pathCode: "BAAAB", titleEn: "Junior Archaeology Ambassador", titleFa: "سفیر باستان‌شناسی نوجوانان", badgeCategory: "scholar", badgeIcon: "🎖️", badgeNameFa: "پایان پژوهشگرانه", climaxEn: "Leader Dan and the boys lecture at parks nationwide on ethical discovery and respect.", climaxFa: "مربی دن و بچه‌ها در پارک‌های ملی درباره اهمیت نجات آثار کهن سخنرانی کردند.", xpReward: 190 },
-  { pathCode: "BAABA", titleEn: "The Young Explorer Foundation", titleFa: "بنیاد کاوشگران طبیعت", badgeCategory: "legendary", badgeIcon: "💎", badgeNameFa: "پایان سخاوتمندانه", climaxEn: "The scholarship funds wilderness exploration gear for hundred under-resourced youth.", climaxFa: "صندوق بورسیه لوازم کوهنوردی را برای صد نوجوان علاقه‌مند فراهم کرد.", xpReward: 200 },
+  { pathCode: "BAABA", titleEn: "The Young Explorer Foundation", titleFa: "بنیاد کاوشگران طبیعت", badgeCategory: "legendary", badgeIcon: "💎", badgeNameFa: "پایان سخاوتمندانه", climaxEn: "The scholarship funds wilderness exploration gear for a hundred young explorers.", climaxFa: "صندوق بورسیه لوازم کوهنوردی را برای صد نوجوان علاقه‌مند فراهم کرد.", xpReward: 200 },
   { pathCode: "BAABB", titleEn: "The Wilderness Columnist", titleFa: "نویسنده ماهنامه ماجراجویی", badgeCategory: "scholar", badgeIcon: "📰", badgeNameFa: "پایان نویسندگی", climaxEn: "Jack's monthly stories inspire an entire generation to explore the great outdoors safely.", climaxFa: "داستان‌های ماهانه جک الهام‌بخش یک نسل برای ماجراجویی مسئولانه در دل طبیعت شد.", xpReward: 180 },
   { pathCode: "BABAA", titleEn: "The Morning Camp Brew", titleFa: "عطر چای صبحگاهی در جنگل", badgeCategory: "scholar", badgeIcon: "🍵", badgeNameFa: "پایان باصفا و آرام", climaxEn: "Sipping hot pine tea in the cool dawn, the scouts greet a brand new day of wonders.", climaxFa: "با نوشیدن چای داغ در خنکای سحرگاه، بچه‌ها به پیشواز روزی پر از شگفتی رفتند.", xpReward: 170 },
   { pathCode: "BABAB", titleEn: "The Zero-Trace Guardians", titleFa: "محافظان بی‌ردپای حیات‌وحش", badgeCategory: "heroic", badgeIcon: "🏕️", badgeNameFa: "پایان حفاظت محیط‌زیست", climaxEn: "The green cove remains pure and pristine, untouched by human presence.", climaxFa: "خلیج زمردی دست‌نخورده و زلال، پاکیزه مانند روز نخست باقی ماند.", xpReward: 180 },

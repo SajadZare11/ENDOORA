@@ -1,5 +1,6 @@
 "use client";
 
+import { deferSetup } from "@/lib/defer-setup";
 import { useEffect, useRef, useState, useCallback } from "react";
 import type {
   BertEvaluationResult,
@@ -145,7 +146,7 @@ export function useBertEvaluator(options: UseBertEvaluatorOptions = {}) {
     }
   }, [status]);
 
-  useEffect(() => {
+  useEffect(() => deferSetup(() => {
     if (autoInit) {
       initializeModel();
     }
@@ -156,7 +157,7 @@ export function useBertEvaluator(options: UseBertEvaluatorOptions = {}) {
         workerRef.current = null;
       }
     };
-  }, [autoInit, initializeModel]);
+  }), [autoInit, initializeModel]);
 
   return {
     status,

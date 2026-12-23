@@ -19,6 +19,8 @@ from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
+from security.pow import enforce_pow_if_required
+
 from .sms import DeliveryUnavailable
 from .models import ConsentRecord, OneTimeCode, User
 from .providers import OtpDeliveryError
@@ -67,6 +69,10 @@ class LoginView(APIView):
     throttle_scope = "auth_login"
 
     def post(self, request):
+        pow_error = enforce_pow_if_required(request)
+        if pow_error is not None:
+            return pow_error
+
         serializer = LoginSerializer(data=request.data)
 
         if not serializer.is_valid():
@@ -182,6 +188,10 @@ class OtpRequestView(APIView):
     throttle_scope = "otp_request"
 
     def post(self, request):
+        pow_error = enforce_pow_if_required(request)
+        if pow_error is not None:
+            return pow_error
+
         serializer = OtpRequestSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 

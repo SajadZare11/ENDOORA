@@ -1,5 +1,6 @@
 "use client";
 
+import { deferSetup } from "@/lib/defer-setup";
 import { errorMessage } from "../../lib/error-message.ts";
 import React, { useState, useEffect } from "react";
 import { AdminPreviewUnavailableBanner } from "./AdminPreviewUnavailableBanner";
@@ -22,7 +23,7 @@ export function CommunityModerationConsole() {
   const [activeTab, setActiveTab] = useState<ActiveSubTab>("queue");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState<string>("");
-  const [loading, setLoading] = useState<boolean>(true);
+  const [, setLoading] = useState<boolean>(true);
   const [unavailableError, setUnavailableError] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
@@ -61,7 +62,7 @@ export function CommunityModerationConsole() {
   // New Keyword Rule State
   const [newPattern, setNewPattern] = useState<string>("");
   const [newMatchType, setNewMatchType] = useState<"exact" | "contains" | "regex">("contains");
-  const [newSeverity, setNewSeverity] = useState<"high" | "medium" | "low">("high");
+  const [newSeverity] = useState<"high" | "medium" | "low">("high");
   const [newWordAction, setNewWordAction] = useState<"quarantine" | "mask" | "reject">("quarantine");
 
   const showToast = (msg: string) => {
@@ -92,9 +93,9 @@ export function CommunityModerationConsole() {
     }
   };
 
-  useEffect(() => {
+  useEffect(() => deferSetup(() => {
     fetchData();
-  }, []);
+  }), []);
 
   // 1. Approve Comment
   const handleApprove = async (commentId: string) => {

@@ -35,11 +35,9 @@ export function BoxWhiskerPlot({
     return paddingX + (clamped / maxScore) * chartWidth;
   };
 
-  const xMin = scaleX(min);
   const xQ1 = scaleX(q1);
   const xQ2 = scaleX(q2);
   const xQ3 = scaleX(q3);
-  const xMax = scaleX(max);
 
   // Normal whiskers without outliers
   const xWhiskerLow = scaleX(Math.max(min, lowerFence));

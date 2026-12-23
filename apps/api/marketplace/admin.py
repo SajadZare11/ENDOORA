@@ -55,7 +55,12 @@ class TeacherTimeOffAdmin(admin.ModelAdmin):
 class TeacherAvailabilitySettingAdmin(admin.ModelAdmin):
     list_display = ("teacher", "notice_lead_time_hours", "max_booking_ahead_days", "default_session_duration_minutes", "default_buffer_minutes")
 
-from .models import BookingDispute, TeacherOnboardingApplication, PlatformPricingPlan
+from .models import (
+    BookingDispute,
+    TeacherOnboardingApplication,
+    TeacherScopeUpgradeRequest,
+    PlatformPricingPlan,
+)
 
 
 @admin.register(BookingDispute)
@@ -68,9 +73,27 @@ class BookingDisputeAdmin(admin.ModelAdmin):
 
 @admin.register(TeacherOnboardingApplication)
 class TeacherOnboardingApplicationAdmin(admin.ModelAdmin):
-    list_display = ("id", "teacher", "status", "national_id_number", "reviewed_by", "reviewed_at", "created_at")
-    list_filter = ("status", "created_at")
+    list_display = (
+        "id",
+        "teacher",
+        "current_stage",
+        "stage_1_status",
+        "stage_2_status",
+        "stage_3_status",
+        "status",
+        "reviewed_by",
+        "created_at",
+    )
+    list_filter = ("status", "current_stage", "stage_1_status", "stage_2_status", "stage_3_status", "created_at")
     search_fields = ("teacher__email", "teacher__first_name", "teacher__last_name", "national_id_number")
+    readonly_fields = ("created_at", "updated_at")
+
+
+@admin.register(TeacherScopeUpgradeRequest)
+class TeacherScopeUpgradeRequestAdmin(admin.ModelAdmin):
+    list_display = ("id", "teacher", "status", "requested_levels", "requested_age_groups", "created_at")
+    list_filter = ("status", "created_at")
+    search_fields = ("teacher__email", "reason")
     readonly_fields = ("created_at", "updated_at")
 
 

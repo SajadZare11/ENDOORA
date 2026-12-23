@@ -64,6 +64,9 @@ export function buildAdventureStory(config: {
   // Register all 32 endings
   for (const end of config.endings) {
     const endingId = `ending-${end.pathCode}`;
+    if (!/^[AB]{5}$/.test(end.pathCode) || endingsRecord[endingId]) {
+      throw new Error(config.id + ": invalid or duplicate ending " + end.pathCode);
+    }
     endingsRecord[endingId] = {
       id: endingId,
       pathCode: end.pathCode,
@@ -81,6 +84,10 @@ export function buildAdventureStory(config: {
   // Register nodes
   for (const n of config.nodes) {
     const nodeId = n.pathCode === "root" ? "node-root" : `node-${n.pathCode}`;
+    const expectedStep = n.pathCode === "root" ? 1 : n.pathCode.length + 1;
+    if (nodesRecord[nodeId] || !/^(root|[AB]{1,4})$/.test(n.pathCode) || n.stepNumber !== expectedStep) {
+      throw new Error(config.id + ": invalid or duplicate node " + n.pathCode);
+    }
     const nextPathA = n.pathCode === "root" ? "A" : `${n.pathCode}A`;
     const nextPathB = n.pathCode === "root" ? "B" : `${n.pathCode}B`;
 
@@ -111,6 +118,10 @@ export function buildAdventureStory(config: {
       question: n.question,
       choices: [choiceA, choiceB],
     };
+  }
+
+  if (config.nodes.length !== 31 || config.endings.length !== 32) {
+    throw new Error(config.id + ": incomplete five-step reading adventure");
   }
 
   return {

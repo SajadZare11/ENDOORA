@@ -14,7 +14,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 1,
     pathCode: "root",
     passageEn:
-      "A dense sea mist was rolling over Gull Rock when Nora and her brother Leo reached the weathered Victorian lighthouse. The building had been decommissioned forty years earlier, yet locals often reported seeing a faint amber pulse from the lantern room on foggy nights. While sheltering from a sudden drizzle in the circular keeper's cabin, Leo brushed away fallen plaster and discovered a heavy brass cipher wheel embedded in the pine floorboards.",
+      "A dense sea mist was rolling over Gull Rock when Nora and her brother Leo reached the weathered Victorian lighthouse. Their ancestor Arthur Vance had once kept the light there. The building had been decommissioned forty years earlier, yet locals often reported seeing a faint amber pulse from the lantern room on foggy nights. While sheltering from a sudden drizzle in the circular keeper's cabin, Leo brushed away fallen plaster and discovered a heavy brass cipher wheel embedded in the pine floorboards.",
     keywords: [
       { word: "weathered", meaningFa: "باد و باران خورده / کهنه بر اثر زمان", phonetic: "/ˈweðəd/" },
       { word: "decommissioned", meaningFa: "از رده خارج شده / غیرفعال شده", phonetic: "/ˌdiːkəˈmɪʃnd/" },
@@ -31,7 +31,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "discovered a heavy brass cipher wheel embedded in the pine floorboards",
-      clueFa: "خط آخر رو نگاه کن دوست خوبم؛ یک چرخ‌دنده برنجی رمزگشای سنگین پیدا کرد.",
+      clueFa: "یک چرخ‌دنده برنجی رمزگشای سنگین پیدا کرد.",
     },
     choiceA: {
       labelEn: "Rotate the concentric brass rings to align the maritime symbols!",
@@ -50,7 +50,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 2,
     pathCode: "A",
     passageEn:
-      "Nora aligned the engraved anchor with the north star marking on the outer bronze dial. With an audible mechanical click that startled two resting sea swallows, a hidden square compartment popped open in the stone hearth. Inside lay a rolled nautical parchment detailing twelve secret coastal sea caves, alongside three numbered glass prisms that reflected candlelight in dazzling emerald patterns.",
+      "Nora aligned the engraved anchor with the north star marking on the outer bronze dial. With an audible mechanical click that startled two resting sea swallows, a hidden square compartment popped open in the stone hearth. Inside lay a rolled nautical parchment detailing twelve secret coastal sea caves, alongside three numbered glass prisms that reflected candlelight in dazzling emerald patterns. An entry on the back explained the amber pulse. A turning mirror caught the lights of passing boats.",
     keywords: [
       { word: "aligned", meaningFa: "تراز کرد / در یک راستا قرار داد", phonetic: "/əˈlaɪnd/" },
       { word: "compartment", meaningFa: "محفظه مخفی کوچک", phonetic: "/kəmˈpɑːtmənt/" },
@@ -67,7 +67,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "a hidden square compartment popped open in the stone hearth",
-      clueFa: "خط دوم رو ببین؛ یک محفظه مربعی مخفی در شومینه سنگی بیرون پرید.",
+      clueFa: "یک محفظه مربعی مخفی در شومینه سنگی بیرون پرید.",
     },
     choiceA: {
       labelEn: "Carry the emerald prisms up to the top lantern room!",
@@ -101,7 +101,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "an uncharted shipwreck carrying historic astronomical charts was buried",
-      clueFa: "خط آخر رو بخون؛ لاشه یک کشتی گمشده حاوی نقشه‌های ستاره‌شناسی کهن.",
+      clueFa: "لاشه یک کشتی گمشده حاوی نقشه‌های ستاره‌شناسی کهن.",
     },
     choiceA: {
       labelEn: "Use the copper key to unlock the spiral staircase to the observation dome!",
@@ -137,7 +137,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "illuminating a mysterious carved seal on an offshore sea arch",
-      clueFa: "خط آخر رو ببین عزیزم؛ یک نشان کنده‌کاری شده روی طاق صخره‌ای دریا رو روشن کرد.",
+      clueFa: "یک نشان کنده‌کاری شده روی طاق صخره‌ای دریا رو روشن کرد.",
     },
     choiceA: {
       labelEn: "Focus the lighthouse brass telescope to decipher the stone seal!",
@@ -171,7 +171,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "inside lay bundles of wax-sealed envelopes bearing royal crests",
-      clueFa: "خط آخر رو نگاه کن؛ دسته‌هایی از نامه‌های مهروموم شده با نشان سلطنتی.",
+      clueFa: "دسته‌هایی از نامه‌های مهروموم شده با نشان سلطنتی.",
     },
     choiceA: {
       labelEn: "Inspect the oldest envelope marked with an urgent red crown seal!",
@@ -205,7 +205,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "a giant celestial astrolabe stood in the center",
-      clueFa: "خط دوم رو ببین دوست من؛ یک اسطرلاب غول‌پیکر فلزی برای رصد ستارگان.",
+      clueFa: "یک اسطرلاب غول‌پیکر فلزی برای رصد ستارگان.",
     },
     choiceA: {
       labelEn: "Align the astrolabe sightline with the brightest star in Cassiopeia!",
@@ -239,7 +239,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "the blackened oak rib of a sunken schooner from the eighteen-eighties",
-      clueFa: "خط سوم رو نگاه کن؛ دنده بلوط سیاه شده یک کشتی بادبانی قدیمی بود.",
+      clueFa: "دنده بلوط سیاه شده یک کشتی بادبانی قدیمی بود.",
     },
     choiceA: {
       labelEn: "Examine the etched coordinates on the copper diving bell!",
@@ -274,7 +274,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "reading 'The true beacon shines within'",
-      clueFa: "خط دوم رو ببین؛ نوشته بود: «مشعل حقیقی در درون می‌درخشد».",
+      clueFa: "نوشته بود: «مشعل حقیقی در درون می‌درخشد».",
     },
     choiceA: {
       labelEn: "Search the interior base of the Fresnel lens for a secret vault!",
@@ -307,7 +307,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "a brilliant white beam flared in return from a hidden cave entrance across the water",
-      clueFa: "خط دوم رو نگاه کن؛ یک دهانه غار مخفی از آن سوی آب پاسخ داد.",
+      clueFa: "یک دهانه غار مخفی از آن سوی آب پاسخ داد.",
     },
     choiceA: {
       labelEn: "Launch the lighthouse dinghy boat to investigate the sea cave!",
@@ -340,7 +340,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "confirming that a royal envoy carrying peace treaties had safely hidden archival gold",
-      clueFa: "خط آخر رو بخون عزیزم؛ طلاهای آرشیوی و معاهده‌های صلح تاریخی.",
+      clueFa: "طلاهای آرشیوی و معاهده‌های صلح تاریخی.",
     },
     choiceA: {
       labelEn: "Guide Park Ranger Evans to inspect the historic vault!",
@@ -373,7 +373,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "Sitting on the desk was Keeper Vance's copper telegraph key",
-      clueFa: "خط سوم رو ببین؛ دسته تلگراف مسی نگهبان فانوس هنوز به سیم‌ها وصل بود.",
+      clueFa: "دسته تلگراف مسی نگهبان فانوس هنوز به سیم‌ها وصل بود.",
     },
     choiceA: {
       labelEn: "Tap out a Morse code query along the ancient copper wires!",
@@ -390,7 +390,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "BAA",
     passageEn:
-      "When Leo swung the celestial astrolabe toward Cassiopeia, a hidden gear mechanism within the pedestal whirred to life. The brass floor plates parted smoothly, revealing an ornate steel case containing the lost navigational sea charts drawn by master cartographer Jonathan Vance in 1888.",
+      "When Leo swung the celestial astrolabe toward Cassiopeia, a hidden gear mechanism within the pedestal whirred to life. The brass floor plates parted smoothly, revealing an ornate steel case containing the lost navigational sea charts drawn by master cartographer Jonathan Vance in 1888. A note explained that the keeper's brother Jonathan had made a spare set before the ship sailed.",
     keywords: [
       { word: "whirred", meaningFa: "با صدای چرخش چرخ‌دنده‌ها به کار افتاد", phonetic: "/wɜːd/" },
       { word: "ornate", meaningFa: "پرتزیین و قلم‌زنی شده", phonetic: "/ɔːˈneɪt/" },
@@ -406,7 +406,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "containing the lost navigational sea charts drawn by master cartographer Jonathan Vance",
-      clueFa: "خط آخر رو نگاه کن؛ نقشه‌های دریایی گمشده از سال ۱۸۸۸.",
+      clueFa: "نقشه‌های دریایی گمشده از سال ۱۸۸۸.",
     },
     choiceA: {
       labelEn: "Present the master charts to the State Maritime Museum!",
@@ -423,7 +423,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "BAB",
     passageEn:
-      "Rotating the floor pointer clicked seven heavy bolts beneath their feet. A concealed dumbwaiter hoist lifted an antique oak cabinet into the dome. Inside stood a pristine nineteenth-century marine chronometer, its brass pendulum still swaying rhythmically as if wound only yesterday.",
+      "Rotating the floor pointer clicked seven heavy bolts beneath their feet. A concealed dumbwaiter hoist lifted an antique oak cabinet into the dome. Inside stood a pristine nineteenth-century marine chronometer, silent until the rising cabinet wound its spring and started its ticking again.",
     keywords: [
       { word: "dumbwaiter", meaningFa: "بالابر کوچک مکانیکی دستی", phonetic: "/ˈdʌmweɪtə/" },
       { word: "pristine", meaningFa: "دست‌نخورده و مثل روز اول تمیز", phonetic: "/ˈprɪstiːn/" },
@@ -439,7 +439,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "Inside stood a pristine nineteenth-century marine chronometer",
-      clueFa: "خط دوم رو ببین؛ ساعت دریایی فوق‌دقیق قرن نوزدهم با پاندول چرخان.",
+      clueFa: "ساعت دریایی فوق‌دقیق قرن نوزدهم با پاندول چرخان.",
     },
     choiceA: {
       labelEn: "Verify the chronometer's time against Greenwich Observatory time!",
@@ -456,7 +456,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "BBA",
     passageEn:
-      "Nora noted the longitude and latitude coordinates etched on the copper diving bell: forty-three degrees north, seventy degrees west. Checking her handheld GPS, she realized these coordinates pointed straight to a shallow underwater reef barely fifty meters off the lighthouse point.",
+      "Nora noted the latitude and longitude coordinates etched on the copper diving bell: forty-three degrees north, seventy degrees west. Checking her handheld GPS, she realized these coordinates pointed straight to a shallow underwater reef barely fifty meters off the lighthouse point. The schooner had broken in two. Its bow lay on the sandbar, but the rest could be on that reef.",
     keywords: [
       { word: "longitude", meaningFa: "طول جغرافیایی", phonetic: "/ˈlɒŋɡɪtjuːd/" },
       { word: "latitude", meaningFa: "عرض جغرافیایی", phonetic: "/ˈlætɪtjuːd/" },
@@ -472,7 +472,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "barely fifty meters off the lighthouse point",
-      clueFa: "خط آخر رو نگاه کن؛ فقط پنجاه متر با نوک فانوس دریایی فاصله داشت.",
+      clueFa: "فقط پنجاه متر با نوک فانوس دریایی فاصله داشت.",
     },
     choiceA: {
       labelEn: "Notify the marine archaeological dive team at once!",
@@ -504,8 +504,8 @@ const nodes: NodeDraft[] = [
         "The Royal Queen",
       ],
       correctIndex: 0,
-      hintSnippet: "embossed with the vessel's proud name: The Sea Falcon 1888",
-      clueFa: "خط آخر رو بخون؛ نام «شاهین دریا ۱۸۸۸» روی زنگ حک شده بود.",
+      hintSnippet: "embossed with the vessel's proud name: *The Sea Falcon 1888",
+      clueFa: "نام «شاهین دریا ۱۸۸۸» روی زنگ حک شده بود.",
     },
     choiceA: {
       labelEn: "Ring the Sea Falcon's bronze bell three times across the cove!",
@@ -574,7 +574,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "AABA",
     passageEn:
-      "Rowing through the sea cave arch, they discovered an ancient underground boathouse illuminated by phosphorescent sea plants. A perfectly preserved nineteenth-century launch boat rested on dry timbers.",
+      "Rowing through the sea cave arch, they discovered an ancient underground boathouse illuminated by phosphorescent sea plants. A perfectly preserved nineteenth-century launch boat rested on dry timbers. A carved lantern hung from its bow. A mirror behind it had sent their flashes back.",
     keywords: [{ word: "phosphorescent", meaningFa: "شب‌تاب و فسفری درخشان", phonetic: "/ˌfɒsfəˈresnt/" }],
     question: {
       promptEn: "What was resting on dry timbers inside the underground boathouse?",
@@ -599,7 +599,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "AABB",
     passageEn:
-      "Nora transcribed the light pulse sequences into musical notes, discovering that Keeper Vance was a skilled composer who translated ocean tides into symphonic harmonies.",
+      "The pattern matched a page of music signed by Vance beside an old piano. Nora transcribed the light pulse sequences into musical notes, discovering that Keeper Vance was a skilled composer who translated ocean tides into symphonic harmonies.",
     keywords: [{ word: "composer", meaningFa: "آهنگساز حرفه‌ای", phonetic: "/kəmˈpəʊzə/" }],
     question: {
       promptEn: "What did Keeper Vance translate into symphonic harmonies?",
@@ -624,7 +624,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "ABAA",
     passageEn:
-      "Ranger Evans arrived with two senior historians from the state museum. Together, they inventoried seventy gold sovereign coins that had been preserved to aid distressed sailors.",
+      "Ranger Evans arrived with two senior historians from the state museum. In the vault beneath the lighthouse, they inventoried seventy gold sovereign coins that had been preserved to aid distressed sailors.",
     keywords: [{ word: "inventoried", meaningFa: "فهرست‌برداری و ثبت رسمی کردند", phonetic: "/ˈɪnvəntrid/" }],
     question: {
       promptEn: "What had the seventy gold coins been preserved for originally?",
@@ -674,14 +674,14 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "ABBA",
     passageEn:
-      "Leo tapped out a greeting in Morse code. Instantly, an antique brass bell in the lighthouse tower echoed with a crisp electronic response: 'SIGNAL VERIFIED 1888'.",
+      "Leo connected his lantern battery and tapped out a greeting in Morse code. Instantly, an antique brass bell in the lighthouse tower echoed with a series of rings that spelled out the response: 'SIGNAL VERIFIED 1888'.",
     keywords: [{ word: "verified", meaningFa: "تایید و احراز هویت شد", phonetic: "/ˈverɪfaɪd/" }],
     question: {
       promptEn: "What words echoed from the verified signal?",
       promptFa: "چه کلماتی از سیگنال تاییدشده طنین‌انداز شد؟",
       options: ["'SIGNAL VERIFIED 1888'", "'SYSTEM OFFLINE'", "'PLEASE LEAVE'"],
       correctIndex: 0,
-      hintSnippet: "echoed with a crisp electronic response: 'SIGNAL VERIFIED 1888'",
+      hintSnippet: "echoed with a series of rings that spelled out the response: 'SIGNAL VERIFIED 1888'",
       clueFa: "پیام تایید سیگنال ۱۸۸۸ روی زنگوله ظاهر شد.",
     },
     choiceA: {
@@ -749,14 +749,14 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "BAAB",
     passageEn:
-      "Equipped with the original charts, Nora and Leo sailed toward the outer reef, finding the submerged coral garden exactly where Keeper Vance had sketched it over a century ago.",
+      "Equipped with the original charts, Nora and Leo sailed toward the outer reef, finding the submerged coral garden exactly where Jonathan Vance had sketched it over a century ago.",
     keywords: [{ word: "coral", meaningFa: "مرجانی و صخره‌های دریایی رنگارنگ", phonetic: "/ˈkɒrəl/" }],
     question: {
       promptEn: "What did the siblings find exactly where Keeper Vance sketched it?",
       promptFa: "خواهر و برادر دقیقاً در جایی که نگهبان کشیده بود چه چیزی یافتند؟",
       options: ["A submerged coral garden", "A modern oil rig", "A floating rubber ball"],
       correctIndex: 0,
-      hintSnippet: "finding the submerged coral garden exactly where Keeper Vance had sketched it",
+      hintSnippet: "finding the submerged coral garden exactly where Jonathan Vance had sketched it",
       clueFa: "باغ شگفت‌انگیز مرجانی در اعماق آب.",
     },
     choiceA: {
@@ -774,14 +774,14 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "BABA",
     passageEn:
-      "Greenwich Royal Observatory confirmed that the chronometer had lost only two seconds over one hundred and thirty-eight years, setting an international record for precision mechanics.",
+      "After a month of testing, Greenwich Royal Observatory confirmed that the chronometer had lost only two seconds over one month, setting an international record for precision mechanics.",
     keywords: [{ word: "chronometer", meaningFa: "کرونومتر فوق‌دقیق دریانوردی", phonetic: "/krəˈnɒmɪtə/" }],
     question: {
-      promptEn: "How many seconds had the chronometer lost over 138 years?",
-      promptFa: "کرونومتر پس از ۱۳۸ سال فقط چند ثانیه عقب افتاده بود؟",
+      promptEn: "How many seconds had the chronometer lost over one month?",
+      promptFa: "کرونومتر پس از یک ماه فقط چند ثانیه عقب افتاده بود؟",
       options: ["Only two seconds", "Three whole days", "More than six hours"],
       correctIndex: 0,
-      hintSnippet: "had lost only two seconds over one hundred and thirty-eight years",
+      hintSnippet: "had lost only two seconds over one month",
       clueFa: "فقط دو ثانیه در طول بیش از صد سال!",
     },
     choiceA: {
@@ -831,7 +831,7 @@ const nodes: NodeDraft[] = [
       promptFa: "دستگاه‌های سونار چه چیزی را زیر صخره‌های مرجانی ترسیم کردند؟",
       options: ["The timber hull of The Sea Falcon", "A submerged submarine", "A pile of discarded tires"],
       correctIndex: 0,
-      hintSnippet: "outlined the timber hull of The Sea Falcon, preserved under coral",
+      hintSnippet: "outlined the timber hull of *The Sea Falcon*, preserved under coral",
       clueFa: "بدنه چوبی کشتی کهن شاهین دریا.",
     },
     choiceA: {
@@ -899,14 +899,14 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "BBBB",
     passageEn:
-      "Cleaned and polished to a bright golden shine, *The Sea Falcon*'s bronze bell was mounted at the lighthouse gate, welcoming future generations of maritime lovers.",
+      "Cleaned and polished to a bright golden shine, *The Sea Falcon*'s bronze bell was loaned by the town archive and mounted at the lighthouse gate, welcoming future generations of maritime lovers.",
     keywords: [{ word: "polished", meaningFa: "صیقل خورده و درخشان شده", phonetic: "/ˈpɒlɪʃt/" }],
     question: {
       promptEn: "Where was the polished bronze bell permanently mounted?",
       promptFa: "زنگ برنزی صیقل‌خورده در کجا برای همیشه نصب شد؟",
       options: ["At the lighthouse gate", "Inside a private bank vault", "On top of a radio antenna"],
       correctIndex: 0,
-      hintSnippet: "was mounted at the lighthouse gate, welcoming future generations",
+      hintSnippet: "was loaned by the town archive and mounted at the lighthouse gate, welcoming future generations",
       clueFa: "در ورودی فانوس دریایی نصب شد تا به بازدیدکنندگان خوش‌آمد بگوید.",
     },
     choiceA: {
@@ -926,36 +926,36 @@ const nodes: NodeDraft[] = [
 const endings: EndingDraft[] = [
   { pathCode: "AAAAA", titleEn: "Heirloom of the Deep", titleFa: "میراث طلایی اعماق", badgeCategory: "legendary", badgeIcon: "🧭", badgeNameFa: "پایان خانوادگی و جاودان", climaxEn: "Holding Keeper Vance's gold pocket compass, Nora and Leo realize that real courage runs in their blood.", climaxFa: "با در دست داشتن قطب‌نمای طلایی ناخدا ونس، نورا و لئو فهمیدند شجاعت واقعی در رگ‌هایشان جریان دارد.", xpReward: 230 },
   { pathCode: "AAAAB", titleEn: "The Society's Grand Donors", titleFa: "بخشندگان بزرگ تاریخ", badgeCategory: "scholar", badgeIcon: "🏛️", badgeNameFa: "پایان پرافتخار و علمی", climaxEn: "The state historical society puts their portrait beside Keeper Vance's in the central grand hall.", climaxFa: "انجمن تاریخ ایالتی پرتره این دو نوجوان را کنار عکس ناخدا ونس در تالار اصلی نصب کرد.", xpReward: 210 },
-  { pathCode: "AAABA", titleEn: "The Guarded Sea Archive", titleFa: "آرشیو مخفی زیرزمینی", badgeCategory: "explorer", badgeIcon: "⛵", badgeNameFa: "پایان کاوشگرانه", climaxEn: "The subterranean boathouse reveals centuries of navigational secrets safely preserved from the sea.", climaxFa: "اسکله غاری دست‌نخورده قرن‌ها اسرار ناوبری کهن را از گزند امواج طوفانی حفظ کرده بود.", xpReward: 220 },
-  { pathCode: "AAABB", titleEn: "Tides in Four Movements", titleFa: "سمفونی چهارگانه امواج", badgeCategory: "scholar", badgeIcon: "🎼", badgeNameFa: "پایان هنری و رویایی", climaxEn: "Keeper Vance's tidal symphony is performed by seventy musicians at the Sydney Opera House.", climaxFa: "سمفونی امواج ناخدا ونس توسط هفتاد نوازنده در تالار بزرگ موسیقی اجرا شد و همه را مبهوت کرد.", xpReward: 240 },
-  { pathCode: "AABAA", titleEn: "The Vance Foundation", titleFa: "بنیاد نجات‌بخشی ونس", badgeCategory: "heroic", badgeIcon: "🛡️", badgeNameFa: "پایان بشردوستانه", climaxEn: "The newly minted rescue fund equips six modern lifeboats that save twelve fishermen in their first month.", climaxFa: "بنیاد امدادی تأسیس‌شده شش قایق نجات جدید خرید که در ماه اول جان ۱۲ صیاد را نجات دادند.", xpReward: 250 },
-  { pathCode: "AABAB", titleEn: "The Bulletproof Sovereign", titleFa: "سکه‌های طلای سلطنتی", badgeCategory: "legendary", badgeIcon: "🪙", badgeNameFa: "پایان درخشان و باستانی", climaxEn: "The glass-enclosed gold sovereigns become the town's most visited historical landmark.", climaxFa: "سکه‌های زرین پشت شیشه ضدگلوله به پربازدیدترین نماد تاریخی شهر ساحلی تبدیل شدند.", xpReward: 225 },
-  { pathCode: "AABBA", titleEn: "Keynote of the Coast", titleFa: "سخنرانی در گرند گالا", badgeCategory: "scholar", badgeIcon: "🎤", badgeNameFa: "پایان دانشگاهی ممتاز", climaxEn: "Nora delivers a stunning presentation on maritime codes, receiving standing applause from admirals.", climaxFa: "سخنرانی نورا درباره رمزهای دریایی تشویق ایستاده دریاسالاران و تاریخ‌نگاران را به همراه داشت.", xpReward: 235 },
-  { pathCode: "AABBB", titleEn: "The Bestselling Secret", titleFa: "کتاب پرفروش اسرار فانوس", badgeCategory: "scholar", badgeIcon: "📚", badgeNameFa: "پایان نویسندگی موفق", climaxEn: "Their illustrated chronicle of the 1888 lighthouse mystery tops non-fiction bestseller charts.", climaxFa: "کتاب مصور آنها درباره معمای سال ۱۸۸۸ فانوس دریایی به پرفروش‌ترین کتاب تاریخی سال تبدیل شد.", xpReward: 215 },
-  { pathCode: "ABAAA", titleEn: "The Telegraph Network Reborn", titleFa: "تولّد دوباره تلگراف کهن", badgeCategory: "explorer", badgeIcon: "⚡", badgeNameFa: "پایان فنی و تاریخی", climaxEn: "Visitors from around the globe send vintage Morse code greetings along the restored Victorian wire.", climaxFa: "بازدیدکنندگان از سراسر جهان پیام‌های مورس خود را با سیم‌های تاریخی تلگراف ارسال می‌کنند.", xpReward: 220 },
-  { pathCode: "ABAAB", titleEn: "Guardians of the Shore", titleFa: "پاسداران شجاع ساحل", badgeCategory: "heroic", badgeIcon: "🌊", badgeNameFa: "پایان حماسی", climaxEn: "The final telegraph confirms that courage and vigilance remain alive on the rocky headland.", climaxFa: "آخرین مخابره تلگرافی نشان داد شجاعت و هوشیاری هنوز در صخره‌های ساحلی زنده و پابرجا است.", xpReward: 230 },
-  { pathCode: "ABABA", titleEn: "The Cliffside Memorial", titleFa: "تندیس برنزی بر فراز صخره", badgeCategory: "legendary", badgeIcon: "🗿", badgeNameFa: "پایان ماندگار و باشکوه", climaxEn: "A bronze statue of Keeper Vance with his brass telescope looks out across the peaceful waters.", climaxFa: "تندیس برنزی ناخدا ونس با تلسکوپش برای همیشه رو به آب‌های نیلگون اقیانوس ایستاده است.", xpReward: 245 },
-  { pathCode: "ABABB", titleEn: "Voice of the Foghorn", titleFa: "طنین پرشکوه مه‌شکن", badgeCategory: "heroic", badgeIcon: "📢", badgeNameFa: "پایان پرصلابت", climaxEn: "The restored foghorn sounds its deep bass roar, echoing across forty miles of ocean waves.", climaxFa: "صدای بم و پرصلابت مه‌شکن بازسازی‌شده تا چهل مایل روی امواج اقیانوس طنین انداخت.", xpReward: 210 },
-  { pathCode: "ABBAA", titleEn: "The Vance Maritime Gallery", titleFa: "نگارخانه دائمی ونس", badgeCategory: "legendary", badgeIcon: "🖼️", badgeNameFa: "پایان باشکوه موزه‌ای", climaxEn: "Governor cuts the ceremonial gold ribbon, declaring the lighthouse a national treasure.", climaxFa: "استاندار روبان طلایی را قیچی کرد و فانوس دریایی را به عنوان گنجینه ملی رسمی ثبت نمود.", xpReward: 250 },
-  { pathCode: "ABBAB", titleEn: "The Young Explorers' Academy", titleFa: "آکادمی کاشفان نوجوان", badgeCategory: "scholar", badgeIcon: "🎓", badgeNameFa: "پایان آموزشی و الهام‌بخش", climaxEn: "Two hundred young students attend Nora and Leo's first coastal navigation workshop.", climaxFa: "دویست دانش‌آموز نوجوان در اولین کارگاه ناوبری و کاوشگری دریایی خواهر و برادر شرکت کردند.", xpReward: 215 },
-  { pathCode: "ABBBA", titleEn: "The Sanctuary of Emerald Reef", titleFa: "پناهگاه صخره زمرد", badgeCategory: "explorer", badgeIcon: "🐠", badgeNameFa: "پایان زیست‌محیطی برتر", climaxEn: "The newly protected reef thrives, becoming home to rare luminescent sea life and playful dolphins.", climaxFa: "صخره‌های مرجانی احیا شدند و به پناهگاه امن دلفین‌ها و ماهیان شب‌تاب تبدیل شدند.", xpReward: 240 },
-  { pathCode: "ABBBB", titleEn: "The Gliding Turtles of Vance", titleFa: "لاک‌پشت‌های درخشان ونس", badgeCategory: "explorer", badgeIcon: "🐢", badgeNameFa: "پایان عکاسی طبیعت", climaxEn: "Leo's turtle photograph wins the grand cover of International Nature Photography Magazine.", climaxFa: "عکس زیبای لئو از لاک‌پشت‌های صخره مرجانی روی جلد مجله بین‌المللی عکاسی طبیعت رفت.", xpReward: 205 },
-  { pathCode: "BAAAA", titleEn: "The Record of Precision", titleFa: "رکورد جهانی دقت زمان", badgeCategory: "scholar", badgeIcon: "⏱️", badgeNameFa: "پایان علمی و مکانیکی", climaxEn: "Horologists celebrate the 1888 chronometer as the greatest maritime timekeeper in existence.", climaxFa: "ساعت‌شناسان دنیا کرونومتر ۱۸۸۸ را دقیق‌ترین زمان‌سنج دریایی دست‌ساز تاریخ نامیدند.", xpReward: 235 },
-  { pathCode: "BAAAB", titleEn: "The Eternal Pendulum", titleFa: "پاندول جاودانه برج", badgeCategory: "legendary", badgeIcon: "🕰️", badgeNameFa: "پایان اسرارآمیز و ابدی", climaxEn: "In the glass dome above the waves, the brass pendulum sways with timeless mechanical grace.", climaxFa: "زیر گنبد شیشه‌ای بالای امواج، پاندول برنجی با وقاری جاودانه به حرکتش ادامه داد.", xpReward: 240 },
-  { pathCode: "BAABA", titleEn: "The Sunset Chime", titleFa: "نوای خاطره‌انگیز غروب", badgeCategory: "scholar", badgeIcon: "🌅", badgeNameFa: "پایان احساسی و آرامش‌بخش", climaxEn: "Every evening at twilight, the melodious chime reminds sailors that home is always waiting.", climaxFa: "هر غروب نوای دلنشین ساعت به صیادان یادآوری می‌کند که ساحل امن خانه در انتظار آنهاست.", xpReward: 215 },
-  { pathCode: "BAABB", titleEn: "Feast of the Golden Tide", titleFa: "جشنواره طلایی اسکله", badgeCategory: "funny", badgeIcon: "🦞", badgeNameFa: "پایان شاد و مردمی", climaxEn: "The whole town celebrates with grilled seafood, music, and laughter under twinkling dock lights.", climaxFa: "تمام اهالی شهر با موسیقی سنتی، غذاهای لذیذ دریایی و خنده در روشنایی اسکله جشن گرفتند.", xpReward: 200 },
-  { pathCode: "BABAA", titleEn: "Sonar of the Deep", titleFa: "امواج سونار در اعماق", badgeCategory: "explorer", badgeIcon: "📡", badgeNameFa: "پایان مدرن اقیانوس‌شناسی", climaxEn: "Classrooms across sixty countries watch live as robots gently survey *The Sea Falcon*.", climaxFa: "کلاس‌های درس در ۶۰ کشور جهان نقشه زنده ربات‌های کاوشگر از بدنه کشتی را تماشا کردند.", xpReward: 245 },
-  { pathCode: "BABAB", titleEn: "The National Geographic Story", titleFa: "روایت نشنال جئوگرافیک", badgeCategory: "scholar", badgeIcon: "📖", badgeNameFa: "پایان معتبر بین‌المللی", climaxEn: "The thirty-page expedition article inspires millions of young minds to study marine history.", climaxFa: "گزارش سی‌صفحه‌ای اختصاصی الهام‌بخش میلیون‌ها نوجوان برای کشف رازهای ناشناخته زمین شد.", xpReward: 250 },
-  { pathCode: "BABBA", titleEn: "The Documentary of the Year", titleFa: "مستند برگزیده سال", badgeCategory: "explorer", badgeIcon: "🎬", badgeNameFa: "پایان سینمایی درخشان", climaxEn: "The stunning 4K deep-sea film receives the Golden Whale Trophy at the London Film Awards.", climaxFa: "فیلم خیره‌کننده ۴K اعماق دریا جایزه نهنگ طلایی جشنواره بین‌المللی لندن را از آن خود کرد.", xpReward: 230 },
-  { pathCode: "BABBB", titleEn: "The VR Shipwreck Experience", titleFa: "تجربه واقعیت مجازی کشتی", badgeCategory: "scholar", badgeIcon: "🥽", badgeNameFa: "پایان فناوری و نوآوری", climaxEn: "Thousands of museum visitors swim through the virtual reef alongside glowing schools of fish.", climaxFa: "هزاران بازدیدکننده موزه با عینک‌های واقعیت مجازی کنار ماهیان شب‌تاب در کشتی غرق‌شده شنا کردند.", xpReward: 220 },
-  { pathCode: "BBAAA", titleEn: "The Beacon of Brotherhood", titleFa: "مشعل همبستگی سواحل", badgeCategory: "legendary", badgeIcon: "🔥", badgeNameFa: "پایان حماسی و باستانی", climaxEn: "The four great coastal lighthouses burn together in unity for the first time in ninety years.", climaxFa: "چهار فانوس بزرگ ساحلی برای اولین بار در ۹۰ سال گذشته با نوری متحد و پرشکوه درخشیدند.", xpReward: 250 },
-  { pathCode: "BBAAB", titleEn: "The Vigil of the Shore", titleFa: "شمع‌های یادبود ساحل", badgeCategory: "scholar", badgeIcon: "🕯️", badgeNameFa: "پایان عاطفی و معنوی", climaxEn: "A thousand candles float on the calm night water, honoring generations of brave seafarers.", climaxFa: "هزار شمع روشن روی آب‌های آرام شناور شدند تا یاد نسل‌های شجاع دریانوردان را زنده دارند.", xpReward: 210 },
-  { pathCode: "BBABA", titleEn: "The Heritage Park Opening", titleFa: "افتتاح پارک میراث فانوس", badgeCategory: "heroic", badgeIcon: "🏞️", badgeNameFa: "پایان پرنشاط عمومی", climaxEn: "The restored Victorian lighthouse park opens its gates, welcoming hikers, families, and dreamers.", climaxFa: "پارک گردشگری تاریخی فانوس افتتاح شد و میزبان هزاران خانواده، کوهنورد و گردشگر شد.", xpReward: 225 },
-  { pathCode: "BBABB", titleEn: "Guardians of Gull Rock", titleFa: "نگهبانان صخره مرغان دریایی", badgeCategory: "legendary", badgeIcon: "🎖️", badgeNameFa: "پایان جاویدان افتخار", climaxEn: "Nora and Leo's names are carved forever in bronze at the portal of the great ocean beacon.", climaxFa: "نام نورا و لئو برای همیشه بر لوح برنزی دروازه ورودی فانوس بزرگ اقیانوس حک شد.", xpReward: 250 },
-  { pathCode: "BBBAA", titleEn: "The Echo Across Decades", titleFa: "طنین در گذر دهه‌ها", badgeCategory: "scholar", badgeIcon: "🔔", badgeNameFa: "پایان نوستالژیک", climaxEn: "The bronze chime of *The Sea Falcon* rings true and clear, linking past courage with future dreams.", climaxFa: "صدای زنگ برنزی شاهین دریا، شجاعت گذشته را به رویاهای فردای نسل نو پیوند زد.", xpReward: 230 },
-  { pathCode: "BBBAB", titleEn: "The Falcon's Rest", titleFa: "آرامش ابدی شاهین دریا", badgeCategory: "explorer", badgeIcon: "🦅", badgeNameFa: "پایان باوقار دریانوردی", climaxEn: "With its mystery solved and bell preserved, the historic vessel rests in peace beneath the blue.", climaxFa: "با کشف رازها و حفظ زنگ تاریخی، کشتی کهن در آرامش نیلگون اقیانوس آرام گرفت.", xpReward: 220 },
-  { pathCode: "BBBBA", titleEn: "The Navigators' Oath", titleFa: "عهدنامه ناوبری اقیانوس", badgeCategory: "heroic", badgeIcon: "📜", badgeNameFa: "پایان پیمان جوانمردی", climaxEn: "Young cadets take their solemn oath beside the restored bell, promising to protect all life at sea.", climaxFa: "دانشجویان جوان دریانوردی کنار زنگ تاریخی سوگند یاد کردند تا پاسدار جان انسان‌ها در دریا باشند.", xpReward: 240 },
-  { pathCode: "BBBBB", titleEn: "The Eternal Lighthouse", titleFa: "فانوس دریایی جاودان", badgeCategory: "legendary", badgeIcon: "⭐", badgeNameFa: "پایان اسطوره‌ای و نهایی", climaxEn: "The golden pulse of Gull Rock shines every foggy night, a reminder that mysteries await those who seek.", climaxFa: "نور طلایی فانوس صخره هر شب مه‌آلود می‌تابد و یادآور این است که رازها در انتظار کاوشگران شجاع‌اند.", xpReward: 250 },
+  { pathCode: "AAABA", titleEn: "Badges by the Beacon", titleFa: "نشان‌های کنار فانوس", badgeCategory: "explorer", badgeIcon: "🌟", badgeNameFa: "نشان‌های کنار فانوس", climaxEn: "The captain pins two Coastguard Explorer badges on Nora and Leo. The siblings salute as the beam sweeps across the deck.", climaxFa: "ناخدا نشان کاوشگر گارد ساحلی را به لباس نورا و لئو می‌زند. خواهر و برادر هم‌زمان با گذر نور فانوس از روی عرشه سلام نظامی می‌دهند.", xpReward: 230 },
+  { pathCode: "AAABB", titleEn: "A Night on Patrol", titleFa: "گشت شبانه", badgeCategory: "explorer", badgeIcon: "🌟", badgeNameFa: "گشت شبانه", climaxEn: "The siblings join the night patrol. For the first time they see Gull Rock from the sea and understand why sailors trust its light.", climaxFa: "خواهر و برادر به گشت شبانه می‌پیوندند. برای اولین بار صخرهٔ گال را از دریا می‌بینند و می‌فهمند چرا ملوان‌ها به نورش اعتماد دارند.", xpReward: 230 },
+  { pathCode: "AABAA", titleEn: "The Guarded Sea Archive", titleFa: "آرشیو مخفی زیرزمینی", badgeCategory: "explorer", badgeIcon: "⛵", badgeNameFa: "پایان کاوشگرانه", climaxEn: "The subterranean boathouse reveals centuries of navigational secrets safely preserved from the sea.", climaxFa: "اسکله غاری دست‌نخورده قرن‌ها اسرار ناوبری کهن را از گزند امواج طوفانی حفظ کرده بود.", xpReward: 220 },
+  { pathCode: "AABAB", titleEn: "The Carved Lantern", titleFa: "فانوس حکاکی‌شده", badgeCategory: "explorer", badgeIcon: "🌟", badgeNameFa: "فانوس حکاکی‌شده", climaxEn: "Nora and Leo bring the old lantern ashore. A museum worker cleans the glass and finds the ship’s name carved into the frame.", climaxFa: "نورا و لئو فانوس قدیمی را به ساحل می‌آورند. کارمند موزه شیشه را پاک می‌کند و نام کشتی را روی قاب می‌بیند.", xpReward: 230 },
+  { pathCode: "AABBA", titleEn: "Tides in Four Movements", titleFa: "سمفونی چهارگانه امواج", badgeCategory: "scholar", badgeIcon: "🎼", badgeNameFa: "پایان هنری و رویایی", climaxEn: "Keeper Vance's tidal symphony is performed by seventy musicians at the Sydney Opera House.", climaxFa: "سمفونی امواج ناخدا ونس توسط هفتاد نوازنده در تالار بزرگ موسیقی اجرا شد و همه را مبهوت کرد.", xpReward: 240 },
+  { pathCode: "AABBB", titleEn: "A Piano Above the Waves", titleFa: "پیانویی بالای موج‌ها", badgeCategory: "explorer", badgeIcon: "🌟", badgeNameFa: "پیانویی بالای موج‌ها", climaxEn: "Leo plays the final notes on the observation deck piano. Nora opens the window and the waves complete the tune.", climaxFa: "لئو آخرین نت‌ها را با پیانوی سکوی دیدبانی می‌نوازد. نورا پنجره را باز می‌کند و صدای موج‌ها آهنگ را کامل می‌کند.", xpReward: 230 },
+  { pathCode: "ABAAA", titleEn: "The Vance Foundation", titleFa: "بنیاد نجات‌بخشی ونس", badgeCategory: "heroic", badgeIcon: "🛡️", badgeNameFa: "پایان بشردوستانه", climaxEn: "The newly minted rescue fund equips six modern lifeboats that save twelve fishermen in their first month.", climaxFa: "بنیاد امدادی تأسیس‌شده شش قایق نجات جدید خرید که در ماه اول جان ۱۲ صیاد را نجات دادند.", xpReward: 250 },
+  { pathCode: "ABAAB", titleEn: "The Bulletproof Sovereign", titleFa: "سکه‌های طلای سلطنتی", badgeCategory: "legendary", badgeIcon: "🪙", badgeNameFa: "پایان درخشان و باستانی", climaxEn: "The glass-enclosed gold sovereigns become the town's most visited historical landmark.", climaxFa: "سکه‌های زرین پشت شیشه ضدگلوله به پربازدیدترین نماد تاریخی شهر ساحلی تبدیل شدند.", xpReward: 225 },
+  { pathCode: "ABABA", titleEn: "Keynote of the Coast", titleFa: "سخنرانی در گرند گالا", badgeCategory: "scholar", badgeIcon: "🎤", badgeNameFa: "پایان دانشگاهی ممتاز", climaxEn: "Nora delivers a stunning presentation on maritime codes, receiving standing applause from admirals.", climaxFa: "سخنرانی نورا درباره رمزهای دریایی تشویق ایستاده دریاسالاران و تاریخ‌نگاران را به همراه داشت.", xpReward: 235 },
+  { pathCode: "ABABB", titleEn: "The Bestselling Secret", titleFa: "کتاب پرفروش اسرار فانوس", badgeCategory: "scholar", badgeIcon: "📚", badgeNameFa: "پایان نویسندگی موفق", climaxEn: "Their illustrated chronicle of the 1888 lighthouse mystery tops non-fiction bestseller charts.", climaxFa: "کتاب مصور آنها درباره معمای سال ۱۸۸۸ فانوس دریایی به پرفروش‌ترین کتاب تاریخی سال تبدیل شد.", xpReward: 215 },
+  { pathCode: "ABBAA", titleEn: "The Telegraph Network Reborn", titleFa: "تولّد دوباره تلگراف کهن", badgeCategory: "explorer", badgeIcon: "⚡", badgeNameFa: "پایان فنی و تاریخی", climaxEn: "Visitors from around the globe send vintage Morse code greetings along the restored Victorian wire.", climaxFa: "بازدیدکنندگان از سراسر جهان پیام‌های مورس خود را با سیم‌های تاریخی تلگراف ارسال می‌کنند.", xpReward: 220 },
+  { pathCode: "ABBAB", titleEn: "Guardians of the Shore", titleFa: "پاسداران شجاع ساحل", badgeCategory: "heroic", badgeIcon: "🌊", badgeNameFa: "پایان حماسی", climaxEn: "The final telegraph confirms that courage and vigilance remain alive on the rocky headland.", climaxFa: "آخرین مخابره تلگرافی نشان داد شجاعت و هوشیاری هنوز در صخره‌های ساحلی زنده و پابرجا است.", xpReward: 230 },
+  { pathCode: "ABBBA", titleEn: "The Cliffside Memorial", titleFa: "تندیس برنزی بر فراز صخره", badgeCategory: "legendary", badgeIcon: "🗿", badgeNameFa: "پایان ماندگار و باشکوه", climaxEn: "A bronze plaque honoring Keeper Vance overlooks the peaceful waters.", climaxFa: "لوح برنزی یادبود ونس برای همیشه رو به آب‌های نیلگون اقیانوس ایستاده است.", xpReward: 245 },
+  { pathCode: "ABBBB", titleEn: "Voice of the Foghorn", titleFa: "طنین پرشکوه مه‌شکن", badgeCategory: "heroic", badgeIcon: "📢", badgeNameFa: "پایان پرصلابت", climaxEn: "The restored foghorn sounds its deep bass roar, echoing across forty miles of ocean waves.", climaxFa: "صدای بم و پرصلابت مه‌شکن بازسازی‌شده تا چهل مایل روی امواج اقیانوس طنین انداخت.", xpReward: 210 },
+  { pathCode: "BAAAA", titleEn: "The Vance Maritime Gallery", titleFa: "نگارخانه دائمی ونس", badgeCategory: "legendary", badgeIcon: "🖼️", badgeNameFa: "پایان باشکوه موزه‌ای", climaxEn: "Nora and Leo cut the ribbon with the governor and welcome visitors to the Vance Maritime Gallery.", climaxFa: "نورا و لئو همراه استاندار روبان طلایی را بریدند و به بازدیدکنندگان نگارخانهٔ دریانوردی ونس خوشامد گفتند.", xpReward: 250 },
+  { pathCode: "BAAAB", titleEn: "The Young Explorers' Academy", titleFa: "آکادمی کاشفان نوجوان", badgeCategory: "scholar", badgeIcon: "🎓", badgeNameFa: "پایان آموزشی و الهام‌بخش", climaxEn: "Two hundred young students attend Nora and Leo's first coastal navigation workshop.", climaxFa: "دویست دانش‌آموز نوجوان در اولین کارگاه ناوبری و کاوشگری دریایی خواهر و برادر شرکت کردند.", xpReward: 215 },
+  { pathCode: "BAABA", titleEn: "The Sanctuary of Emerald Reef", titleFa: "پناهگاه صخره زمرد", badgeCategory: "explorer", badgeIcon: "🐠", badgeNameFa: "پایان زیست‌محیطی برتر", climaxEn: "The newly protected reef thrives, becoming home to rare luminescent sea life and playful dolphins.", climaxFa: "صخره‌های مرجانی احیا شدند و به پناهگاه امن دلفین‌ها و ماهیان شب‌تاب تبدیل شدند.", xpReward: 240 },
+  { pathCode: "BAABB", titleEn: "The Gliding Turtles of Vance", titleFa: "لاک‌پشت‌های درخشان ونس", badgeCategory: "explorer", badgeIcon: "🐢", badgeNameFa: "پایان عکاسی طبیعت", climaxEn: "Leo's turtle photograph wins the grand cover of International Nature Photography Magazine.", climaxFa: "عکس زیبای لئو از لاک‌پشت‌های صخره مرجانی روی جلد مجله بین‌المللی عکاسی طبیعت رفت.", xpReward: 205 },
+  { pathCode: "BABAA", titleEn: "The Record of Precision", titleFa: "رکورد جهانی دقت زمان", badgeCategory: "scholar", badgeIcon: "⏱️", badgeNameFa: "پایان علمی و مکانیکی", climaxEn: "Horologists celebrate the 1888 chronometer as the greatest maritime timekeeper in existence.", climaxFa: "ساعت‌شناسان دنیا کرونومتر ۱۸۸۸ را دقیق‌ترین زمان‌سنج دریایی دست‌ساز تاریخ نامیدند.", xpReward: 235 },
+  { pathCode: "BABAB", titleEn: "The Clock Above the Waves", titleFa: "ساعت بالای امواج", badgeCategory: "legendary", badgeIcon: "🕰️", badgeNameFa: "پایان اسرارآمیز و ابدی", climaxEn: "In the glass dome above the waves, the clock ticks with timeless mechanical grace.", climaxFa: "زیر گنبد شیشه‌ای بالای امواج، ساعت دریایی با وقاری جاودانه به حرکتش ادامه داد.", xpReward: 240 },
+  { pathCode: "BABBA", titleEn: "The Sunset Chime", titleFa: "نوای خاطره‌انگیز غروب", badgeCategory: "scholar", badgeIcon: "🌅", badgeNameFa: "پایان احساسی و آرامش‌بخش", climaxEn: "Every evening at twilight, the melodious chime reminds sailors that home is always waiting.", climaxFa: "هر غروب نوای دلنشین ساعت به صیادان یادآوری می‌کند که ساحل امن خانه در انتظار آنهاست.", xpReward: 215 },
+  { pathCode: "BABBB", titleEn: "Feast of the Golden Tide", titleFa: "جشنواره طلایی اسکله", badgeCategory: "funny", badgeIcon: "🦞", badgeNameFa: "پایان شاد و مردمی", climaxEn: "The whole town celebrates with grilled seafood, music, and laughter under twinkling dock lights.", climaxFa: "تمام اهالی شهر با موسیقی سنتی، غذاهای لذیذ دریایی و خنده در روشنایی اسکله جشن گرفتند.", xpReward: 200 },
+  { pathCode: "BBAAA", titleEn: "Sonar of the Deep", titleFa: "امواج سونار در اعماق", badgeCategory: "explorer", badgeIcon: "📡", badgeNameFa: "پایان مدرن اقیانوس‌شناسی", climaxEn: "Classrooms across sixty countries watch live as robots gently survey *The Sea Falcon*.", climaxFa: "کلاس‌های درس در ۶۰ کشور جهان نقشه زنده ربات‌های کاوشگر از بدنه کشتی را تماشا کردند.", xpReward: 245 },
+  { pathCode: "BBAAB", titleEn: "The National Geographic Story", titleFa: "روایت نشنال جئوگرافیک", badgeCategory: "scholar", badgeIcon: "📖", badgeNameFa: "پایان معتبر بین‌المللی", climaxEn: "The thirty-page expedition article inspires millions of young minds to study marine history.", climaxFa: "گزارش سی‌صفحه‌ای اختصاصی الهام‌بخش میلیون‌ها نوجوان برای کشف رازهای ناشناخته زمین شد.", xpReward: 250 },
+  { pathCode: "BBABA", titleEn: "The Documentary of the Year", titleFa: "مستند برگزیده سال", badgeCategory: "explorer", badgeIcon: "🎬", badgeNameFa: "پایان سینمایی درخشان", climaxEn: "The stunning 4K reef film receives the Golden Whale Trophy at the London Film Awards.", climaxFa: "فیلم خیره‌کننده ۴K صخرهٔ مرجانی جایزه نهنگ طلایی جشنواره بین‌المللی لندن را از آن خود کرد.", xpReward: 230 },
+  { pathCode: "BBABB", titleEn: "The VR Shipwreck Experience", titleFa: "تجربه واقعیت مجازی کشتی", badgeCategory: "scholar", badgeIcon: "🥽", badgeNameFa: "پایان فناوری و نوآوری", climaxEn: "Thousands of museum visitors swim through the virtual reef alongside glowing schools of fish.", climaxFa: "هزاران بازدیدکننده موزه با عینک‌های واقعیت مجازی کنار ماهیان شب‌تاب در کشتی غرق‌شده شنا کردند.", xpReward: 220 },
+  { pathCode: "BBBAA", titleEn: "The Beacon of Brotherhood", titleFa: "مشعل همبستگی سواحل", badgeCategory: "legendary", badgeIcon: "🔥", badgeNameFa: "پایان حماسی و باستانی", climaxEn: "The four great coastal lighthouses burn together in unity for the first time in ninety years.", climaxFa: "چهار فانوس بزرگ ساحلی برای اولین بار در ۹۰ سال گذشته با نوری متحد و پرشکوه درخشیدند.", xpReward: 250 },
+  { pathCode: "BBBAB", titleEn: "The Vigil of the Shore", titleFa: "شمع‌های یادبود ساحل", badgeCategory: "scholar", badgeIcon: "🕯️", badgeNameFa: "پایان عاطفی و معنوی", climaxEn: "A thousand candles float on the calm night water, honoring generations of brave seafarers.", climaxFa: "هزار شمع روشن روی آب‌های آرام شناور شدند تا یاد نسل‌های شجاع دریانوردان را زنده دارند.", xpReward: 210 },
+  { pathCode: "BBBBA", titleEn: "The Heritage Park Opening", titleFa: "افتتاح پارک میراث فانوس", badgeCategory: "heroic", badgeIcon: "🏞️", badgeNameFa: "پایان پرنشاط عمومی", climaxEn: "The restored Victorian lighthouse park opens its gates, welcoming hikers, families, and dreamers.", climaxFa: "پارک گردشگری تاریخی فانوس افتتاح شد و میزبان هزاران خانواده، کوهنورد و گردشگر شد.", xpReward: 225 },
+  { pathCode: "BBBBB", titleEn: "Guardians of Gull Rock", titleFa: "نگهبانان صخره مرغان دریایی", badgeCategory: "legendary", badgeIcon: "🎖️", badgeNameFa: "پایان جاویدان افتخار", climaxEn: "Nora and Leo's names are carved forever in bronze at the portal of the great ocean beacon.", climaxFa: "نام نورا و لئو برای همیشه بر لوح برنزی دروازه ورودی فانوس بزرگ اقیانوس حک شد.", xpReward: 250 },
 ];
 
 export const story2LighthouseCipher: AdventureStory = buildAdventureStory({

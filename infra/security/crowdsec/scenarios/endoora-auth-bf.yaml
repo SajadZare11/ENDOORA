@@ -1,0 +1,24 @@
+# Custom CrowdSec scenario: detect OTP SMS-bombing & auth brute-force bursts
+type: leaky
+name: endoora/http-auth-otp-bruteforce
+description: "Detect repeated 403/429 responses on Endoora OTP, login, and registration routes"
+filter: >-
+  evt.Meta.service == 'http' &&
+  evt.Meta.http_status in ['403', '429'] &&
+  (
+    evt.Meta.http_path contains '/api/auth/otp/' ||
+    evt.Meta.http_path contains '/api/auth/login' ||
+    evt.Meta.http_path contains '/api/auth/register' ||
+    evt.Meta.http_path contains '/api/waitlist'
+  )
+leakspeed: "10s"
+capacity: 8
+groupby: evt.Meta.source_ip
+blackhole: 5m
+labels:
+  remediation: true
+  classification:
+    - attack.T1110
+  behavior: "http:bruteforce"
+  service: http
+  confidence: 3

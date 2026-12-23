@@ -64,9 +64,20 @@ class ClaimCohortInputSerializer(serializers.Serializer):
         max_length=4,
     )
     title = serializers.CharField(max_length=255, required=False, allow_blank=True, default="")
+    classroom_provider = serializers.ChoiceField(choices=("livekit", "bigbluebutton"), required=False, default="livekit")
+    bbb_record_enabled = serializers.BooleanField(required=False, default=True)
     meeting_url = serializers.URLField(max_length=500, required=False, allow_blank=True, default="")
     schedule_summary = serializers.CharField(max_length=255, required=False, allow_blank=True, default="")
     next_session_at = serializers.DateTimeField(required=False, allow_null=True)
+
+
+class BigBlueButtonJoinInputSerializer(serializers.Serializer):
+    session_id = serializers.CharField(max_length=64)
+    record = serializers.BooleanField(required=False, allow_null=True, default=None)
+
+
+class BigBlueButtonEndInputSerializer(serializers.Serializer):
+    session_id = serializers.CharField(max_length=64)
 
 
 class LiveClassTokenInputSerializer(serializers.Serializer):

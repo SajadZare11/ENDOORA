@@ -113,29 +113,28 @@ class GamificationService:
         Prevents double-awarding XP on network retries or duplicate events.
         Automatically updates cached level record and daily streak.
         """
+        tx, _ = cls.award_xp_once(learner, amount, reason, source_event, category, metadata)
+        return tx
+
+    @classmethod
+    def award_xp_once(
+        cls, learner, amount: int, reason: str, source_event: str,
+        category: str = XPCategory.MISSION, metadata: Optional[Dict[str, Any]] = None,
+    ) -> tuple[XPTransaction, bool]:
+        """Return the ledger entry and whether this call awarded it."""
         clean_event = str(source_event or "").strip()
         if not clean_event:
             raise ValueError("A unique source_event idempotency key is required.")
 
-        # Idempotency check: if transaction already exists, return existing record
-        existing = XPTransaction.objects.filter(source_event=clean_event).first()
-        if existing:
-            return existing
-
         with transaction.atomic():
-            # Double-check inside atomic block
-            existing_locked = XPTransaction.objects.filter(source_event=clean_event).first()
-            if existing_locked:
-                return existing_locked
-
-            tx = XPTransaction.objects.create(
-                learner=learner,
-                amount=amount,
-                category=category,
-                reason=reason,
+            # The unique source_event index arbitrates concurrent claims.
+            tx, created = XPTransaction.objects.get_or_create(
                 source_event=clean_event,
-                metadata=metadata or {},
+                defaults=dict(learner=learner, amount=amount, category=category,
+                              reason=reason, metadata=metadata or {}),
             )
+            if not created:
+                return tx, False
 
             # Recompute lifetime total XP
             agg = XPTransaction.objects.filter(learner=learner).aggregate(models.Sum("amount"))
@@ -155,7 +154,7 @@ class GamificationService:
 
             # Update learner streak record for qualifying activities
             if amount > 0 and category != XPCategory.SYSTEM_ADJUSTMENT:
-                cls.record_activity(learner)
+                streak_rec = cls.record_activity(learner)
 
             # Evaluate challenges and badges for qualifying actions
             if amount > 0 and category not in (
@@ -166,7 +165,6 @@ class GamificationService:
                 try:
                     BadgeService.evaluate_and_unlock_badges(learner, trigger_type=category, value=1)
                     ChallengeService.record_challenge_progress(learner, metric_type=category, count=1)
-                    streak_rec = LearnerStreak.objects.filter(learner=learner).first()
                     if streak_rec and streak_rec.current_streak > 0:
                         BadgeService.evaluate_and_unlock_badges(
                             learner, trigger_type="streak_days", value=streak_rec.current_streak
@@ -174,7 +172,7 @@ class GamificationService:
                 except Exception:
                     pass
 
-            return tx
+            return tx, True
 
     @classmethod
     def record_activity(cls, learner, activity_date: Optional[date] = None) -> LearnerStreak:

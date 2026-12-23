@@ -14,7 +14,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 1,
     pathCode: "root",
     passageEn:
-      "Today is Sunday. A boy named Sam is visiting Grandma Mary. Grandma Mary lives in a lovely old house. Sam walks up the wooden stairs to the attic. Sunlight shines through a round window. On a small table, Sam looks at a shiny golden key. The key looks like a little bird. Next to the key is a card: 'Hello Sam!'",
+      "Today is Sunday. A boy named Sam and his sister Lucy are visiting Grandma Mary. Grandma Mary lives in a lovely old house. Sam walks up the wooden stairs to the attic. Sunlight shines through a round window. On a small table, Sam looks at a shiny golden key. The key looks like a little bird. Next to the key is a card: 'Hello Sam!'",
     keywords: [
       { word: "attic", meaningFa: "اتاق زیرشیروانی", phonetic: "/ˈætɪk/" },
       { word: "stairs", meaningFa: "پله‌ها", phonetic: "/steəz/" },
@@ -58,7 +58,7 @@ const nodes: NodeDraft[] = [
       options: ["Small dolphins", "Big lions", "Pink birds"],
       correctIndex: 0,
       hintSnippet: "The box has pictures of small dolphins.",
-      clueFa: "خط دوم را نگاه کن! عکس دلفین‌های کوچک روی جعبه است.",
+      clueFa: "عکس دلفین‌های کوچک روی جعبه است.",
     },
     choiceA: {
       labelEn: "Open the yellow notebook!",
@@ -87,7 +87,7 @@ const nodes: NodeDraft[] = [
       options: ["A tiny bell", "A big ball", "A red apple"],
       correctIndex: 0,
       hintSnippet: "There is a tiny bell near the door.",
-      clueFa: "خط چهارم را بخوان! یک زنگوله کوچک نزدیک در است.",
+      clueFa: "یک زنگوله کوچک نزدیک در است.",
     },
     choiceA: {
       labelEn: "Open the small door with the key!",
@@ -106,7 +106,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 3,
     pathCode: "AA",
     passageEn:
-      "Sam opens the yellow notebook. On the first page, Grandma Mary painted a map of the garden! Next to the map, Sam looks at three shiny stickers. A girl named Lucy walks into the attic. Lucy is Sam's sister. She smiles at Sam.",
+      "Sam opens the yellow notebook. On the first page, Grandma Mary painted a map of the garden! Next to the map, Sam looks at three shiny stickers. Sam's sister Lucy walks into the attic. She smiles at Sam.",
     keywords: [
       { word: "notebook", meaningFa: "دفترچه یادداشت", phonetic: "/ˈnəʊtbʊk/" },
       { word: "painted", meaningFa: "نقاشی کرد / کشید", phonetic: "/ˈpeɪntɪd/" },
@@ -118,7 +118,7 @@ const nodes: NodeDraft[] = [
       options: ["Grandma Mary", "Mr. Brown", "The baker"],
       correctIndex: 0,
       hintSnippet: "Grandma Mary painted a map of the garden!",
-      clueFa: "خط دوم را ببین دوست من! مادربزرگ مری نقشه را کشیده است.",
+      clueFa: "مادربزرگ مری نقشه را کشیده است.",
     },
     choiceA: {
       labelEn: "Follow the garden map downstairs!",
@@ -135,7 +135,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 3,
     pathCode: "AB",
     passageEn:
-      "Sam picks up the brown hat. Under the hat is an old camera. The camera is blue. Sam smiles happily. 'Look, a nice camera!' he shouts. Grandma Mary knocks on the attic door. She is holding a plate of warm cookies.",
+      "Sam picks up the brown hat. Under the hat is an old camera. The camera is blue. It can print pictures right away. Sam smiles happily. 'Look, a nice camera!' he shouts. Grandma Mary knocks on the attic door. She is holding a plate of warm cookies.",
     keywords: [
       { word: "camera", meaningFa: "دوربین عکاسی", phonetic: "/ˈkæmrə/" },
       { word: "shouts", meaningFa: "با هیجان صدا می‌زند", phonetic: "/ʃaʊts/" },
@@ -146,8 +146,8 @@ const nodes: NodeDraft[] = [
       promptFa: "دوربین عکاسی چه رنگی است؟",
       options: ["Blue", "Red", "Black"],
       correctIndex: 0,
-      hintSnippet: "The camera is blue.",
-      clueFa: "خط سوم را بخوان! نوشته دوربین آبی است.",
+      hintSnippet: "The camera is blue. It can print pictures right away.",
+      clueFa: "نوشته دوربین آبی است.",
     },
     choiceA: {
       labelEn: "Take a photo of Grandma Mary!",
@@ -176,7 +176,7 @@ const nodes: NodeDraft[] = [
       options: ["A small yellow bird", "A black cat", "A noisy frog"],
       correctIndex: 0,
       hintSnippet: "A small yellow bird is singing near the window.",
-      clueFa: "خط سوم را ببین! یک پرنده زرد کوچک آواز می‌خواند.",
+      clueFa: "یک پرنده زرد کوچک آواز می‌خواند.",
     },
     choiceA: {
       labelEn: "Water the green plants!",
@@ -205,7 +205,7 @@ const nodes: NodeDraft[] = [
       options: ["A box of colored pencils", "A big football", "A red cup"],
       correctIndex: 0,
       hintSnippet: "She is holding a box of colored pencils and white paper.",
-      clueFa: "خط چهارم را بخوان! یک جعبه مدادرنگی در دست دارد.",
+      clueFa: "یک جعبه مدادرنگی در دست دارد.",
     },
     choiceA: {
       labelEn: "Draw a picture of the attic!",
@@ -236,7 +236,7 @@ const nodes: NodeDraft[] = [
       options: ["Under a big apple tree", "On the roof", "In the cold river"],
       correctIndex: 0,
       hintSnippet: "under a big apple tree",
-      clueFa: "خط دوم را بخوان! زیر درخت بزرگ سیب است.",
+      clueFa: "زیر درخت بزرگ سیب است.",
     },
     choiceA: {
       labelEn: "Open the small tin box!",
@@ -265,7 +265,7 @@ const nodes: NodeDraft[] = [
       options: ["White", "Black", "Brown"],
       correctIndex: 0,
       hintSnippet: "The pond has white water lilies",
-      clueFa: "خط دوم را بخوان! نیلوفرهای آبی سفید هستند.",
+      clueFa: "نیلوفرهای آبی سفید هستند.",
     },
     choiceA: {
       labelEn: "Feed the orange fish in the pond!",
@@ -294,7 +294,7 @@ const nodes: NodeDraft[] = [
       options: ["A plate of cookies", "A big clock", "A green umbrella"],
       correctIndex: 0,
       hintSnippet: "Grandma Mary smiles and holds up a plate of cookies.",
-      clueFa: "خط دوم را ببین! یک بشقاب شیرینی در دست دارد.",
+      clueFa: "یک بشقاب شیرینی در دست دارد.",
     },
     choiceA: {
       labelEn: "Make a photo album for Grandma!",
@@ -323,7 +323,7 @@ const nodes: NodeDraft[] = [
       options: ["On the soft attic sofa", "On the cold ground", "In a car"],
       correctIndex: 0,
       hintSnippet: "on the soft attic sofa",
-      clueFa: "خط اول را بخوان! روی کاناپه نرم زیرشیروانی می‌نشینند.",
+      clueFa: "روی کاناپه نرم زیرشیروانی می‌نشینند.",
     },
     choiceA: {
       labelEn: "Write down Grandma's story in a notebook!",
@@ -352,7 +352,7 @@ const nodes: NodeDraft[] = [
       options: ["A small red tomato", "A yellow lemon", "A purple plum"],
       correctIndex: 0,
       hintSnippet: "A small red tomato is growing on one vine!",
-      clueFa: "خط سوم را ببین! یک گوجه‌فرنگی کوچک قرمز دارد رشد می‌کند.",
+      clueFa: "یک گوجه‌فرنگی کوچک قرمز دارد رشد می‌کند.",
     },
     choiceA: {
       labelEn: "Pick the ripe tomato for lunch salad!",
@@ -381,7 +381,7 @@ const nodes: NodeDraft[] = [
       options: ["Small seeds", "Cold milk", "Hot soup"],
       correctIndex: 0,
       hintSnippet: "Lucy brings small seeds in a bowl.",
-      clueFa: "خط سوم را بخوان! لوسی دانه‌های کوچک در کاسه می‌آورد.",
+      clueFa: "لوسی دانه‌های کوچک در کاسه می‌آورد.",
     },
     choiceA: {
       labelEn: "Build a small wooden birdhouse!",
@@ -410,10 +410,10 @@ const nodes: NodeDraft[] = [
       options: ["On the clean wooden floor", "On the attic roof", "Under the table"],
       correctIndex: 0,
       hintSnippet: "on the clean wooden floor",
-      clueFa: "خط اول را ببین دوست من! روی کف چوبی تمیز می‌نشینند.",
+      clueFa: "روی کف چوبی تمیز می‌نشینند.",
     },
     choiceA: {
-      labelEn: "Frame the drawing for the living room!",
+      labelEn: "Frame the drawing for the hallway!",
       labelFa: "نقاشی را قاب کن و به دیوار بزن!",
       descriptionFa: "یک قاب چوبی زیبا نقاشی را عالی نشان می‌دهد.",
     },
@@ -439,7 +439,7 @@ const nodes: NodeDraft[] = [
       options: ["Pie dough", "A soccer ball", "A red carpet"],
       correctIndex: 0,
       hintSnippet: "Grandma Mary is rolling pie dough on the table.",
-      clueFa: "خط دوم را بخوان! خمیر پای را روی میز پهن می‌کند.",
+      clueFa: "خمیر پای را روی میز پهن می‌کند.",
     },
     choiceA: {
       labelEn: "Mix sweet cinnamon into the apples!",
@@ -808,7 +808,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "BBBA",
     passageEn:
-      "The kitchen smells of sweet baked apples and cinnamon. The warm pie comes out of the oven golden and crisp. Sam and Lucy cheer.",
+      "Sam and Lucy mix cinnamon into the apples. Grandma bakes the pie. The kitchen smells of sweet baked apples and cinnamon. The warm pie comes out of the oven golden and crisp. Sam and Lucy cheer.",
     keywords: [{ word: "oven", meaningFa: "فر آشپزی", phonetic: "/ˈʌvn/" }],
     question: {
       promptEn: "What comes out of the oven?",
@@ -874,7 +874,7 @@ const endings: EndingDraft[] = [
   { pathCode: "ABBAB", titleEn: "The Secret Tale Notebook", titleFa: "دفترچه قصه‌های رازآلود", badgeCategory: "legendary", badgeIcon: "📒", badgeNameFa: "پایان نویسنده کوچک", climaxEn: "Sam carries the notebook everywhere, writing new ideas every day.", climaxFa: "سام دفترچه را همه‌جا همراه دارد و هر روز فکرهای جالبش را می‌نویسد.", xpReward: 185 },
   { pathCode: "ABBBA", titleEn: "The Growing Cherry Tree", titleFa: "درخت گیلاس سربلند", badgeCategory: "scholar", badgeIcon: "🍒", badgeNameFa: "پایان سرسبز", climaxEn: "The cherry tree grows taller each year, bearing sweet red fruit.", climaxFa: "درخت گیلاس هر سال بلندتر می‌شود و گیلاس‌های شیرین و آبدار می‌دهد.", xpReward: 175 },
   { pathCode: "ABBBB", titleEn: "The Bird Swing", titleFa: "تاب کوچک پرنده‌ها", badgeCategory: "explorer", badgeIcon: "🎪", badgeNameFa: "پایان شادمانه", climaxEn: "Singing birds swing on the branch and chirp from sunrise to sunset.", climaxFa: "پرنده‌ها روی شاخه درخت تاب می‌خورند و از صبح تا غروب آواز می‌خوانند.", xpReward: 165 },
-  { pathCode: "BAAAA", titleEn: "The Garden Salad Feast", titleFa: "جشن سالاد تازه باغچه", badgeCategory: "legendary", badgeIcon: "🥗", badgeNameFa: "پایان خوشمزه", climaxEn: "The fresh mint and tomatoes make the lunch table smell delightful.", climaxFa: "نعناع و گوجه‌های تازه باغچه میز ناهار را پر از عطر دلپذیر کردند.", xpReward: 200 },
+  { pathCode: "BAAAA", titleEn: "The Garden Salad Feast", titleFa: "جشن سالاد تازه باغچه", badgeCategory: "legendary", badgeIcon: "🥗", badgeNameFa: "پایان خوشمزه", climaxEn: "The fresh mint, parsley and tomatoes make the lunch table smell delightful.", climaxFa: "نعناع و گوجه‌های تازه باغچه میز ناهار را پر از عطر دلپذیر کردند.", xpReward: 200 },
   { pathCode: "BAAAB", titleEn: "The Generous Neighbors", titleFa: "همسایه‌های مهربان", badgeCategory: "secret", badgeIcon: "🧺", badgeNameFa: "پایان سخاوتمند", climaxEn: "Neighbors bring fresh bread in return for baskets of ripe tomatoes.", climaxFa: "همسایه‌ها در جواب سبد گوجه‌های تازه، نان گرم و تازه هدیه آوردند.", xpReward: 170 },
   { pathCode: "BAABA", titleEn: "The Rooftop Nature Tour", titleFa: "گردش علمی در بام سبز", badgeCategory: "heroic", badgeIcon: "🌿", badgeNameFa: "پایان کاوشگر", climaxEn: "School friends love visiting the attic jungle to learn about plant care.", climaxFa: "دوستان مدرسه عاشق دیدن باغچه زیرشیروانی برای یادگیری نگهداری گیاهان شدند.", xpReward: 185 },
   { pathCode: "BAABB", titleEn: "The Glowing Green Room", titleFa: "اتاق نورانی گیاهان", badgeCategory: "explorer", badgeIcon: "💡", badgeNameFa: "پایان درخشان", climaxEn: "Fairy lights make the green leaves sparkle like stars in the evening.", climaxFa: "ریسه چراغ‌ها برگ‌های سبز را هنگام غروب مثل ستاره‌ها درخشان کرد.", xpReward: 165 },

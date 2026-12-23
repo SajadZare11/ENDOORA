@@ -8,7 +8,6 @@ import styles from "./privacy-ops.module.css";
 import {
   fetchPrivacyTelemetry,
   triggerRetentionPurge,
-  PrivacyTelemetry
 } from "../../lib/privacy-ops";
 
 export function PrivacyOperationsDashboard() {

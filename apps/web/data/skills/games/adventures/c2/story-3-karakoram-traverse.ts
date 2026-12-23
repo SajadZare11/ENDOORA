@@ -14,7 +14,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 1,
     pathCode: "root",
     passageEn:
-      "Hardly had the twilight indigo faded over the Siachen Glacier when a shrieking katabatic squall swept across the knife-edge arête of the Karakoram. Clinging to the frozen granite col at 6,400 meters, Dr. Tariq Vance anchored their twin titanium ice screws into blue glacial firn, shielding his frost-rimed visor from wind gusts exceeding eighty knots. Beside him, Glacial Cartographer Maya Sterling stabilized their satellite LiDAR array, analyzing thermal anomalies pulsating beneath a vertical ice precipice. The data was unequivocal: thirty meters inside the hanging glacier lay an unmapped thermal chasm kept liquid by volcanic fumaroles, bypassed by mountaineers for two centuries. Through a crystalline fracture in the serac wall, a cavernous aperture glowed with eerie sapphire luminescence, its walls bearing petroglyphs carved by ancient Sogdian caravaners who crossed this perilous pass during the Bronze Age.",
+      "Hardly had the twilight indigo faded over the Siachen Glacier when a shrieking katabatic squall swept across the knife-edge arête of the Karakoram. Clinging to the frozen granite col at 6,400 meters, Dr. Tariq Vance anchored their twin titanium ice screws into blue glacial firn, shielding his frost-rimed visor from wind gusts exceeding eighty knots. Beside him, Glacial Cartographer Maya Sterling stabilized their satellite LiDAR array, analyzing thermal anomalies pulsating beneath a vertical ice precipice. The data was unequivocal: thirty meters inside the hanging glacier lay an unmapped thermal chasm kept liquid by volcanic fumaroles, bypassed by mountaineers for two centuries. Through a crystalline fracture in the serac wall, a cavernous aperture glowed with eerie sapphire luminescence, its walls bearing petroglyphs carved by ancient Sogdian caravaners who crossed this perilous pass along the Silk Road.",
     keywords: [
       { word: "katabatic", meaningFa: "باد فروباد یا سرازیرشونده، تندبادهای سرد و پرشتاب کوهستانی", phonetic: "/ˌkætəˈbætɪk/" },
       { word: "arête", meaningFa: "یال تیغه‌ای باریک و تیز میان دو دره یال کوهستان", phonetic: "/əˈreɪt/" },
@@ -31,7 +31,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "an unmapped thermal chasm kept liquid by volcanic fumaroles, bypassed by mountaineers for two centuries",
-      clueFa: "خط ششم و هفتم رو ببین دوست من؛ یک شکاف گرمابی ناشناخته بود که با گازهای آتشفشانی گرم مانده بود و سنگ‌نگاره‌های کاروان‌های باستانی سغدی رو در خود داشت!",
+      clueFa: "یک شکاف گرمابی ناشناخته بود که با گازهای آتشفشانی گرم مانده بود و سنگ‌نگاره‌های کاروان‌های باستانی سغدی رو در خود داشت!",
     },
     choiceA: {
       labelEn: "Rappel down the vertical ice fracture directly into the geothermal sapphire sanctuary!",
@@ -50,7 +50,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 2,
     pathCode: "A",
     passageEn:
-      "Tariq clipped into the dynamic twin ropes and rappelled sixty feet through the crystalline sapphire chimney. The shriek of the blizzard abruptly vanished, supplanted by the soothing resonance of subterranean thermal springs cascading into jade-colored basins. The ambient temperature hovered at a mild fourteen degrees Celsius, while steam rose from moss-covered basalt shelves. Maya switched off her thermal headlamp; phosphorescent algae blanketed the cavern roof, illuminating bas-relief carvings of winged Bactrian camels and solar discs etched into the living rock three thousand years ago.",
+      "Tariq clipped into the dynamic twin ropes and rappelled sixty feet through the crystalline sapphire chimney. The shriek of the blizzard abruptly vanished, supplanted by the soothing resonance of subterranean thermal springs cascading into jade-colored basins. The ambient temperature hovered at a mild fourteen degrees Celsius, while steam rose from moss-covered basalt shelves. Maya followed him down the last stretch and switched off her thermal headlamp; phosphorescent algae blanketed the cavern roof, illuminating bas-relief carvings of winged Bactrian camels and solar discs etched into the living rock three thousand years ago.",
     keywords: [
       { word: "supplanted", meaningFa: "جایگزین شد، جای خود را به دیگری داد", phonetic: "/səˈplɑːntɪd/" },
       { word: "phosphorescent", meaningFa: "فسفرسانس، شب‌تاب و تابنده نور در تاریکی", phonetic: "/ˌfɒsfəˈresnt/" },
@@ -67,7 +67,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "The shriek of the blizzard abruptly vanished, supplanted by the soothing resonance of subterranean thermal springs",
-      clueFa: "خط دوم و سوم رو نگاه کن؛ زوزه کولاک قطع شد و دمای مطبوع ۱۴ درجه، چشمه‌های آب گرم و جلبک‌های شب‌تاب نمایان شدند!",
+      clueFa: "زوزه کولاک قطع شد و دمای مطبوع ۱۴ درجه، چشمه‌های آب گرم و جلبک‌های شب‌تاب نمایان شدند!",
     },
     choiceA: {
       labelEn: "Follow the jade subterranean stream toward a natural stone bridge spanning a steaming canyon!",
@@ -86,7 +86,7 @@ const nodes: NodeDraft[] = [
     passageEn:
       "Huddled inside their four-season technical tent anchored into the granite headwall, Maya piloted the autonomous infrared micro-drone through the ice crevice. The telemetry video feed revealed a breathtaking geological spectacle: the crevasse did not plunge into an abyssal dead-end, but acted as a natural wind chimney leading into an expansive trans-mountain transit corridor connecting Pakistan with the high plateaus of Central Asia. Furthermore, thermal sensors detected ancient petroglyphs lining the tunnel walls alongside preserved wooden trail markers left by merchant caravans.",
     keywords: [
-      { word: "bivouac", meaningFa: "جان‌پناه موقت در کوهستان، شب‌مانی در شرایط سخت بدون چادر کامل", phonetic: "/ˈbɪvuæk/" },
+      { word: "crevice", meaningFa: "شکاف باریک" },
       { word: "telemetry", meaningFa: "داده‌های سنجش از دور و ارسال بی‌سیم اطلاعات", phonetic: "/təˈlemətri/" },
       { word: "spectacle", meaningFa: "منظره باشکوه و حیرت‌انگیز، تماشایی", phonetic: "/ˈspektəkl/" },
       { word: "headwall", meaningFa: "دیواره صخره‌ای سرپایینی در انتهای یک دره یال یخچالی", phonetic: "/ˈhedwɔːl/" },
@@ -101,7 +101,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "an expansive trans-mountain transit corridor connecting Pakistan with the high plateaus of Central Asia",
-      clueFa: "خط چهارم و پنجم رو ببین رفیق؛ یک گذرگاه ترانزیتی از دل کوه بود که نشانه‌های راهنمای کاروان‌های باستانی بازرگانان در آن سالم مانده بود!",
+      clueFa: "یک گذرگاه ترانزیتی از دل کوه بود که نشانه‌های راهنمای کاروان‌های باستانی بازرگانان در آن سالم مانده بود!",
     },
     choiceA: {
       labelEn: "Pack the bivouac and enter the corridor while the morning weather window holds!",
@@ -120,7 +120,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 3,
     pathCode: "AA",
     passageEn:
-      "Crossing the natural limestone bridge suspended above the thermal abyss, Tariq and Maya entered the 'Chamber of the Great Sirdar'. Carved into a colossal obsidian wall was a bilingual inscription in Sogdian and ancient Gandhari script, declaring this passage the 'Sacred Starlight Road' charted by King Kanishka’s geographers in the first century AD. At the foot of the inscription stood an intact bronze urn sealed with mountain pitch, its surface embossed with astronomical zodiac constellations.",
+      "Crossing the natural limestone bridge suspended above the thermal abyss, Tariq and Maya entered the 'Chamber of the Great Sirdar'. Carved into a colossal obsidian wall was a bilingual inscription in Sogdian and ancient Gandhari script, declaring this passage the 'Sacred Starlight Road' charted by King Kanishka’s geographers during the Kushan era. At the foot of the inscription stood an intact bronze urn sealed with mountain pitch, its surface embossed with astronomical zodiac constellations.",
     keywords: [
       { word: "obsidian", meaningFa: "شیشه آتشفشانی سیاه، سنگ ابسیدین صیقلی و براق", phonetic: "/əbˈsɪdiən/" },
       { word: "bilingual", meaningFa: "دوزبانه، به دو زبان نگاشته‌شده", phonetic: "/ˌbaɪˈlɪŋɡwəl/" },
@@ -137,11 +137,11 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "declaring this passage the 'Sacred Starlight Road' charted by King Kanishka’s geographers",
-      clueFa: "خط دوم و سوم رو نگاه کن؛ کتیبه‌ای دوزبانه بود که این راه را 'راه مقدس نور ستارگان' نامیده بود که جغرافی‌دانان شاه کانیشکا ثبت کرده بودند!",
+      clueFa: "کتیبه‌ای دوزبانه بود که این راه را 'راه مقدس نور ستارگان' نامیده بود که جغرافی‌دانان شاه کانیشکا ثبت کرده بودند!",
     },
     choiceA: {
       labelEn: "Analyze the sealed bronze urn using non-destructive handheld X-ray radiography!",
-      labelFa: "استوانه برنجی پلمب‌شده را با رادیوگرافی اشعه ایکس بدون باز کردن پلمب بررسی کن!",
+      labelFa: "ظرف مفرغی پلمب‌شده را با رادیوگرافی اشعه ایکس بدون باز کردن پلمب بررسی کن!",
       descriptionFa: "کشف محتویات ارزشمند داخل کوزه برنجی بدون کوچک‌ترین خدشه به قیر طبیعی.",
     },
     choiceB: {
@@ -170,8 +170,8 @@ const nodes: NodeDraft[] = [
         "Purifying heavy metals from contaminated glacial meltwater",
       ],
       correctIndex: 0,
-      hintSnippet: "capable of synthesizing heat-shock proteins that prevent cellular freezing... potential for cryopreservation and organ transplantation",
-      clueFa: "خط دوم و سوم رو ببین؛ پروتئینی ترشح می‌کرد که مانع یخ‌زدگی سلول‌ها می‌شد و تحولی در پیوند اعضا به شمار می‌رفت!",
+      hintSnippet: "capable of synthesizing heat-shock proteins that prevent cellular freezing at sub-zero temperatures. Maya realized this microbiological organism held revolutionary potential for cryopreservation and organ transplantation",
+      clueFa: "پروتئینی ترشح می‌کرد که مانع یخ‌زدگی سلول‌ها می‌شد و تحولی در پیوند اعضا به شمار می‌رفت!",
     },
     choiceA: {
       labelEn: "Safeguard the specimens for an international medical research consortium!",
@@ -205,7 +205,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "a cache of ancient Chinese silk fragments embroidered with astronomical charts of the Northern Dipper",
-      clueFa: "خط آخر رو نگاه کن دوست من؛ تکه‌های پارچه ابریشم چینی باستانی بود که نقشه صور فلکی دب اکبر رویش گلدوزی شده بود!",
+      clueFa: "تکه‌های پارچه ابریشم چینی باستانی بود که نقشه صور فلکی دب اکبر رویش گلدوزی شده بود!",
     },
     choiceA: {
       labelEn: "Preserve the fragile silk embroideries in moisture-sealed silicone sleeves!",
@@ -239,7 +239,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "harmonic acoustic pulses generated by a pressurized sub-glacial hydrothermal geyser field",
-      clueFa: "خط سوم رو ببین؛ پالس‌های صوتی منظم آب‌فشان‌های داغ و پرفشار زیر یخچال بودند که غارهای یخی ۱۲ کیلومتری ایجاد کرده بودند!",
+      clueFa: "پالس‌های صوتی منظم آب‌فشان‌های داغ و پرفشار زیر یخچال بودند که غارهای یخی ۱۲ کیلومتری ایجاد کرده بودند!",
     },
     choiceA: {
       labelEn: "Chart the safe subterranean ice cave network as an all-weather emergency corridor!",
@@ -274,8 +274,8 @@ const nodes: NodeDraft[] = [
         "A list of medicinal alpine roots used to cure altitude sickness",
       ],
       correctIndex: 0,
-      hintSnippet: "astronomical star catalogues compiled during the Kushan Empire, providing planetary positions... computing lunar parallax",
-      clueFa: "خط دوم و سوم رو بخون؛ کاتالوگ‌های ستاره‌شناسی امپراتوری کوشان بود که اختلاف منظر ماه را با دقتی فوق‌العاده محاسبه کرده بود!",
+      hintSnippet: "astronomical star catalogues compiled during the Kushan Empire, providing planetary positions that matched Ptolemy's data but achieved greater accuracy in computing lunar parallax",
+      clueFa: "کاتالوگ‌های ستاره‌شناسی امپراتوری کوشان بود که اختلاف منظر ماه را با دقتی فوق‌العاده محاسبه کرده بود!",
     },
     choiceA: {
       labelEn: "Publish the Kushan star catalog in collaboration with the Geological Survey of Pakistan!",
@@ -309,7 +309,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "proving that the Karakoram pass functioned not as an impassable barrier, but as a vibrant multicultural highway of ideas",
-      clueFa: "خط سوم رو ببین؛ اثبات کرد قراقروم هرگز مانع عبور نبوده، بلکه بزرگراهی چندفرهنگی و پررونق برای تبادل افکار و کالاها بوده است!",
+      clueFa: "اثبات کرد قراقروم هرگز مانع عبور نبوده، بلکه بزرگراهی چندفرهنگی و پررونق برای تبادل افکار و کالاها بوده است!",
     },
     choiceA: {
       labelEn: "Curate a world-touring museum exhibition of the Karakoram Epigraphic Discovery!",
@@ -343,7 +343,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "demonstrated a 400% increase in the viable storage time of donor organs for human transplantation",
-      clueFa: "خط دوم رو ببین؛ زمان نگهداری زنده اعضای پیوندی را ۴۰۰ درصد افزایش داد و جان بیماران زیادی را نجات داد!",
+      clueFa: "زمان نگهداری زنده اعضای پیوندی را ۴۰۰ درصد افزایش داد و جان بیماران زیادی را نجات داد!",
     },
     choiceA: {
       labelEn: "Inaugurate the Global Cryo-Med Facility providing free organ preservation to public hospitals!",
@@ -377,7 +377,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "blueprint for carbon-neutral research bases in extreme polar and alpine environments",
-      clueFa: "خط آخر رو نگاه کن؛ الگویی جامع برای ایستگاه‌های علمی بدون آلایندگی و بدون سوخت فسیلی در قطب و کوهستان ارائه داد!",
+      clueFa: "الگویی جامع برای ایستگاه‌های علمی بدون آلایندگی و بدون سوخت فسیلی در قطب و کوهستان ارائه داد!",
     },
     choiceA: {
       labelEn: "Build the world’s first geothermal alpine research observatory at Concordia!",
@@ -394,7 +394,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "BAA",
     passageEn:
-      "Spectrometric analysis confirmed that the silk embroideries dated to 120 BC, woven from mulberry silk and dyed with indigo and cinnabar. The star charts depicted twenty-eight lunar lodges, including supernova remnants documented in ancient Chinese astronomical annals. Curators at the National Museum in Islamabad declared it the most important textile archaeological find in Central Asian history.",
+      "Maya slipped the embroideries into protective sleeves for the trip to the lab. Spectrometric analysis confirmed that the silk embroideries dated to 120 BC, woven from mulberry silk and dyed with indigo and cinnabar. The star charts depicted twenty-eight lunar lodges, including supernova remnants documented in ancient Chinese astronomical annals. Curators at the National Museum in Islamabad declared it the most important textile archaeological find in Central Asian history.",
     keywords: [
       { word: "spectrometric", meaningFa: "طیف‌سنجی، روش تجزیه نوری برای تشخیص سن و ساختار ماده", phonetic: "/ˌspektrəˈmetrɪk/" },
       { word: "cinnabar", meaningFa: "شنگرف (ماده معدنی سرخ‌رنگ درخشان حاوی گوگرد و جیوه)", phonetic: "/ˈsɪnəbɑː(r)/" },
@@ -411,7 +411,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "The star charts depicted twenty-eight lunar lodges, including supernova remnants documented in ancient Chinese astronomical annals",
-      clueFa: "خط دوم و سوم رو ببین؛ ۲۸ منزلگاه ماه به همراه بقایای ابرنواخترهای ثبت‌شده در سالنامه‌های نجومی باستان بود!",
+      clueFa: "۲۸ منزلگاه ماه به همراه بقایای ابرنواخترهای ثبت‌شده در سالنامه‌های نجومی باستان بود!",
     },
     choiceA: {
       labelEn: "Install the silk star charts in an airtight, humidity-controlled gallery in Islamabad!",
@@ -445,7 +445,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "the route shaved five grueling days off the traditional high-pass crossing, reducing exposure to lethal storms and frostbite",
-      clueFa: "خط سوم و چهارم رو ببین؛ پنج روز از سفر مرگبار کم کرد و خطر سرمازدگی و کولاک‌های کشنده را به شدت کاهش داد!",
+      clueFa: "پنج روز از سفر مرگبار کم کرد و خطر سرمازدگی و کولاک‌های کشنده را به شدت کاهش داد!",
     },
     choiceA: {
       labelEn: "Officially designate the trail as the 'Vance-Sterling High Safety Corridor'!",
@@ -479,7 +479,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "transporting an injured mountaineer through the ice corridor in under two hours—a journey that previously required an impossible forty-eight-hour blizzard traverse",
-      clueFa: "خط دوم و سوم رو نگاه کن؛ انتقال مصدوم به جای ۴۸ ساعت دست‌وپنجه نرم کردن با طوفان، در کمتر از دو ساعت با موفقیت انجام شد!",
+      clueFa: "انتقال مصدوم به جای ۴۸ ساعت دست‌وپنجه نرم کردن با طوفان، در کمتر از دو ساعت با موفقیت انجام شد!",
     },
     choiceA: {
       labelEn: "Equip the corridor with solar-powered emergency communication beacons!",
@@ -496,7 +496,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "BBB",
     passageEn:
-      "Installation of the pilot geothermal thermoelectric generator at 5,800 meters was an absolute success. Utilizing the thermal gradient between the 40-degree geothermal steam and the minus-30-degree ambient mountain air, the compact solid-state generator produced twenty kilowatts of continuous electricity without moving parts, emissions, or reliance on expensive diesel airlift flights.",
+      "The temperature monitors revealed a dependable source of heat. Installation of the pilot geothermal thermoelectric generator at 5,800 meters was an absolute success. Utilizing the thermal gradient between the 40-degree geothermal steam and the minus-30-degree ambient mountain air, the compact solid-state generator produced twenty kilowatts of continuous electricity without moving parts, emissions, or reliance on expensive diesel airlift flights.",
     keywords: [
       { word: "thermoelectric", meaningFa: "تروموالکتریک، تولید برق از اختلاف دما", phonetic: "/ˌθɜːməʊɪˈlektrɪk/" },
       { word: "gradient", meaningFa: "گرادیان، اختلاف یا شیب تغییرات دما میان دو نقطه", phonetic: "/ˈɡreɪdiənt/" },
@@ -513,7 +513,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "Utilizing the thermal gradient between the 40-degree geothermal steam and the minus-30-degree ambient mountain air",
-      clueFa: "خط دوم رو ببین؛ از اختلاف دمای ۷۰ درجه‌ای میان بخار داغ ۴۰ درجه و هوای منفی ۳۰ درجه بیرون، برق پاک تولید کرد!",
+      clueFa: "از اختلاف دمای ۷۰ درجه‌ای میان بخار داغ ۴۰ درجه و هوای منفی ۳۰ درجه بیرون، برق پاک تولید کرد!",
     },
     choiceA: {
       labelEn: "Power the high-altitude weather and glacial melt monitoring station permanently!",
@@ -549,7 +549,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "The joint publication of the Kushan electrum star catalogue in Islamabad received the UNESCO Memory of the World inscription",
-      clueFa: "خط اول و دوم رو ببین؛ در فهرست رسمی 'حافظه جهانی یونسکو' به عنوان شاهکار فکری آسیا ثبت شد!",
+      clueFa: "در فهرست رسمی 'حافظه جهانی یونسکو' به عنوان شاهکار فکری آسیا ثبت شد!",
     },
     choiceA: {
       labelEn: "Raise a crystal toast to the ancient Kushan astronomers under the twilight stars!",
@@ -583,7 +583,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "Local communities took ownership of conservation, serving as ranger-custodians who safeguard the sacred cavern",
-      clueFa: "خط دوم و سوم رو نگاه کن؛ جوامع بومی کوهستان به عنوان محیط‌بانان و حافظان رسمی این میراث انتخاب شدند!",
+      clueFa: "جوامع بومی کوهستان به عنوان محیط‌بانان و حافظان رسمی این میراث انتخاب شدند!",
     },
     choiceA: {
       labelEn: "Present the ranger-custodian badges to local village elders in a mountain ceremony!",
@@ -600,7 +600,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "AABA",
     passageEn:
-      "The Karakoram Epigraphic Exhibition debuted at the Guimet Museum in Paris before traveling to London and New York. Millions of visitors marvelled at the interactive 3D holographic projection of the bilingual inscription, discovering that high-altitude glaciers were once corridors of vibrant peace and cultural exchange.",
+      "The Karakoram Epigraphic Exhibition debuted at the Guimet Museum in Paris before traveling to London and New York. On the opening day, visitors marvelled at the interactive 3D holographic projection of the bilingual inscription, discovering that high-altitude glaciers were once corridors of vibrant peace and cultural exchange.",
     keywords: [
       { word: "epigraphic", meaningFa: "کتیبه‌شناختی، مربوط به سنگ‌نبشته‌ها و متون کنده‌کاری‌شده", phonetic: "/ˌepɪˈɡræfɪk/" },
       { word: "debuted", meaningFa: "برای نخستین بار رونمایی شد، افتتاح گردید", phonetic: "/deɪˈbjuːd/" },
@@ -617,7 +617,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "discovering that high-altitude glaciers were once corridors of vibrant peace and cultural exchange",
-      clueFa: "خط آخر رو ببین؛ فهمیدند که یخچال‌های مخوف کوهستان زمانی گذرگاه‌های پرشور صلح و تبادل فرهنگ‌ها بوده‌اند!",
+      clueFa: "فهمیدند که یخچال‌های مخوف کوهستان زمانی گذرگاه‌های پرشور صلح و تبادل فرهنگ‌ها بوده‌اند!",
     },
     choiceA: {
       labelEn: "Deliver the opening keynote in Paris flanked by international cultural ambassadors!",
@@ -651,7 +651,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "Tariq and Maya taught technical glacial cartography and search-and-rescue protocols",
-      clueFa: "خط دوم رو ببین؛ نقشه‌نگاری فنی یخچال‌ها و شیوه‌نامه‌های نجات و جست‌وجوی کوهستان را آموزش دادند!",
+      clueFa: "نقشه‌نگاری فنی یخچال‌ها و شیوه‌نامه‌های نجات و جست‌وجوی کوهستان را آموزش دادند!",
     },
     choiceA: {
       labelEn: "Award climbing harnesses and GPS transceivers to the graduating young mountaineers!",
@@ -685,7 +685,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "surgeons successfully preserved delicate donor hearts across thirty-hour transatlantic flights, saving thousands of children's lives",
-      clueFa: "خط دوم و سوم رو نگاه کن؛ قلب‌های اهدایی تا ۳۰ ساعت پرواز سالم ماندند و جان هزاران کودک نجات پیدا کرد!",
+      clueFa: "قلب‌های اهدایی تا ۳۰ ساعت پرواز سالم ماندند و جان هزاران کودک نجات پیدا کرد!",
     },
     choiceA: {
       labelEn: "Visit the pediatric recovery ward in Geneva to share smiles with thriving children!",
@@ -719,7 +719,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "The town blossomed into a global center for high-altitude bioscience, bringing prosperity, education, and hope to the valley",
-      clueFa: "خط آخر رو ببین؛ شهر به کانون جهانی زیست‌فناوری کوهستان بدل شد و رونق و آموزش و امید را برای مردم به ارمغان آورد!",
+      clueFa: "شهر به کانون جهانی زیست‌فناوری کوهستان بدل شد و رونق و آموزش و امید را برای مردم به ارمغان آورد!",
     },
     choiceA: {
       labelEn: "Cut the inaugural ceremonial ribbon at the institute alongside Skardu's students!",
@@ -753,7 +753,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "Completely self-heated and powered by volcanic vents four hundred meters below the ice",
-      clueFa: "خط دوم رو ببین؛ کاملاً خودگرمایش بود و انرژی‌اش از دهانه‌های آتشفشانی ۴۰۰ متری زیر یخ تامین می‌شد!",
+      clueFa: "کاملاً خودگرمایش بود و انرژی‌اش از دهانه‌های آتشفشانی ۴۰۰ متری زیر یخ تامین می‌شد!",
     },
     choiceA: {
       labelEn: "Gaze at the moonlit pyramid of K2 through the observatory’s telescope dome!",
@@ -770,7 +770,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "ABBB",
     passageEn:
-      "Tariq and Maya addressed the United Nations General Assembly in New York, presenting their blueprint for carbon-free extreme-environment human habitats. Delegates from 193 nations rose in a unanimous standing ovation. The resolution established the International Geothermal Alpine Initiative, pledging two billion dollars to convert mountain and polar stations to clean earth energy.",
+      "At the Climate Council's invitation, Tariq and Maya addressed the United Nations General Assembly in New York, presenting their blueprint for carbon-free extreme-environment human habitats. Delegates from 193 nations rose in a unanimous standing ovation. The resolution established the International Geothermal Alpine Initiative, pledging two billion dollars to convert mountain and polar stations to clean earth energy.",
     keywords: [
       { word: "unanimous", meaningFa: "یکپارچه، به اتفاق آرا و بدون رای مخالف", phonetic: "/juˈnænɪməs/" },
       { word: "resolution", meaningFa: "قطعنامه، مصوبه رسمی مجمع عمومی", phonetic: "/ˌrezəˈluːʃn/" },
@@ -787,7 +787,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "pledging two billion dollars to convert mountain and polar stations to clean earth energy",
-      clueFa: "خط آخر رو نگاه کن؛ دو میلیارد دلار برای تجهیز تمام پایگاه‌های قطبی و کوهستانی به انرژی پاک زمین‌گرمایی اختصاص یافت!",
+      clueFa: "دو میلیارد دلار برای تجهیز تمام پایگاه‌های قطبی و کوهستانی به انرژی پاک زمین‌گرمایی اختصاص یافت!",
     },
     choiceA: {
       labelEn: "Bang the honorary gavel at the UN podium amidst global diplomatic applause!",
@@ -821,7 +821,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "hailed the exhibit as the crown jewel of Central Asian trade history",
-      clueFa: "خط آخر رو ببین؛ آن را 'نگین تاج تاریخ بازرگانی و فرهنگ آسیای میانه' نامید!",
+      clueFa: "آن را 'نگین تاج تاریخ بازرگانی و فرهنگ آسیای میانه' نامید!",
     },
     choiceA: {
       labelEn: "Guide a group of eager schoolchildren through the ancient star chart gallery!",
@@ -855,7 +855,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "demonstrated that science and commerce had united East and West long before modern globalization",
-      clueFa: "خط سوم رو ببین؛ اثبات کرد که علم و تجارت مدت‌ها قبل از جهانی‌سازی مدرن، شرق و غرب را به هم پیوند داده بودند!",
+      clueFa: "اثبات کرد که علم و تجارت مدت‌ها قبل از جهانی‌سازی مدرن، شرق و غرب را به هم پیوند داده بودند!",
     },
     choiceA: {
       labelEn: "Sign presentation copies of the monograph for young graduate historians!",
@@ -889,7 +889,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "zero fatalities were recorded across the Shaksgam traverse, where dozens had previously perished",
-      clueFa: "خط دوم رو ببین؛ تلفات جانی در این مسیر دشوار به صفر رسید در حالی که پیش از آن ده‌ها نفر هر زمستان جان می‌باختند!",
+      clueFa: "تلفات جانی در این مسیر دشوار به صفر رسید در حالی که پیش از آن ده‌ها نفر هر زمستان جان می‌باختند!",
     },
     choiceA: {
       labelEn: "Fasten the final safety cable on the high cliff path with the local porter guild!",
@@ -923,7 +923,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "saved forty-two stranded climbers during a sudden Category 5 super-blizzard on the Siachen col",
-      clueFa: "خط دوم رو بخون؛ ۴۲ کوهنورد گرفتار در طوفان درجه ۵ به سلامت نجات پیدا کردند!",
+      clueFa: "۴۲ کوهنورد گرفتار در طوفان درجه ۵ به سلامت نجات پیدا کردند!",
     },
     choiceA: {
       labelEn: "Greet the rescued mountaineers emerging into the crisp sunlit morning snow!",
@@ -940,7 +940,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "BBAA",
     passageEn:
-      "The solar-powered emergency communication grid along the 12-kilometer ice corridor went live, linking every crevasse to the international rescue dispatcher in Skardu via low-Earth-orbit satellites. At the touch of an emergency button, rescue drones could be dispatched within four minutes with automated defibrillators and oxygen canisters.",
+      "Surface relay stations linked the underground beacons to the satellites. The solar-powered emergency communication grid along the 12-kilometer ice corridor went live, linking every crevasse to the international rescue dispatcher in Skardu via low-Earth-orbit satellites. At the touch of an emergency button, rescue drones could be dispatched within four minutes with automated defibrillators and oxygen canisters.",
     keywords: [
       { word: "dispatcher", meaningFa: "مرکز فرماندهی و اعزام نیروهای امداد", phonetic: "/dɪˈspætʃə(r)/" },
       { word: "defibrillators", meaningFa: "دفیبریلاتورها، دستگاه‌های شوک الکتریکی قلب", phonetic: "/diːˈfɪbrɪleɪtəz/" },
@@ -957,7 +957,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "rescue drones could be dispatched within four minutes with automated defibrillators and oxygen canisters",
-      clueFa: "خط آخر رو ببین؛ ظرف فقط ۴ دقیقه با شوک قلبی و کپسول‌های اکسیژن به پرواز درمی‌آمدند!",
+      clueFa: "ظرف فقط ۴ دقیقه با شوک قلبی و کپسول‌های اکسیژن به پرواز درمی‌آمدند!",
     },
     choiceA: {
       labelEn: "Test-fire the drone emergency launch system to verify immediate response readiness!",
@@ -991,7 +991,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "forming the elite 'Snow Leopard Rescue Corps'",
-      clueFa: "خط دوم رو ببین دوست من؛ نام پرابهت 'یگان نجات پلنگ‌های برفی' را انتخاب کردند!",
+      clueFa: "نام پرابهت 'یگان نجات پلنگ‌های برفی' را انتخاب کردند!",
     },
     choiceA: {
       labelEn: "Hand the golden Snow Leopard patch to the corps commander with a proud smile!",
@@ -1025,7 +1025,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "the system safeguarded three million farmers and downstream villages from deadly flash flooding",
-      clueFa: "خط آخر رو نگاه کن؛ جان و زندگی سه میلیون کشاورز و روستایی پایین‌دست را در برابر سیلاب‌های مهلک نجات داد!",
+      clueFa: "جان و زندگی سه میلیون کشاورز و روستایی پایین‌دست را در برابر سیلاب‌های مهلک نجات داد!",
     },
     choiceA: {
       labelEn: "Watch live flood-defense telemetry green lights blink in safety from the control room!",
@@ -1059,7 +1059,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "the technology eliminated thirty thousand tons of carbon emissions annually",
-      clueFa: "خط سوم رو ببین؛ سالانه ۳۰ هزار تن آلاینده کربنی را از قطب و کوهستان‌های زمین حذف کرد!",
+      clueFa: "سالانه ۳۰ هزار تن آلاینده کربنی را از قطب و کوهستان‌های زمین حذف کرد!",
     },
     choiceA: {
       labelEn: "Watch the clean geothermal exhaust steam rise into the pristine starlit Karakoram night!",
@@ -1075,36 +1075,38 @@ const nodes: NodeDraft[] = [
 ];
 
 const endings: EndingDraft[] = [
-  { pathCode: "AAAAA", titleEn: "The Memory of the World Inscription", titleFa: "ثبت در حافظه جهانی یونسکو", badgeCategory: "legendary", badgeIcon: "🏛️", badgeNameFa: "پایان میراث جاودان", climaxEn: "The Kushan electrum star catalogue receives UNESCO's highest honor, celebrated as a triumph of ancient Asian scientific brilliance.", climaxFa: "کاتالوگ زرین ستارگان امپراتوری کوشان به ثبت جهانی یونسکو رسید و به نماد نبوغ علمی آسیای کهن بدل شد.", xpReward: 295 },
+  { pathCode: "AAAAA", titleEn: "The Memory of the World Inscription", titleFa: "ثبت در حافظه جهانی یونسکو", badgeCategory: "legendary", badgeIcon: "🏛️", badgeNameFa: "پایان میراث جاودان", climaxEn: "The explorers toast the astronomers behind the Kushan electrum star catalogue, celebrated as a triumph of ancient Asian scientific brilliance.", climaxFa: "طارق و مایا به افتخار اخترشناسانی که فهرست ستارگان کوشان را تدوین کردند، جام بلند می‌کنند.", xpReward: 295 },
   { pathCode: "AAAAB", titleEn: "The Sirdar's Golden Toast", titleFa: "سلامتی اشرافی به سرداران کوهستان", badgeCategory: "heroic", badgeIcon: "🥂", badgeNameFa: "پایان وفاداری و برادری", climaxEn: "Tariq and Maya present the expedition medal to the Balti mountain guides, honoring the unbreakable bond of mountain brotherhood.", climaxFa: "طارق و مایا مدال کاوش را به راهنمایان وفادار بلتی تقدیم کردند تا پیمان برادری کوهستان را جاودانه سازند.", xpReward: 285 },
   { pathCode: "AAABA", titleEn: "The Protectors of the Karakoram Sanctuary", titleFa: "پاسداران حرم امن قراقروم", badgeCategory: "scholar", badgeIcon: "🛡️", badgeNameFa: "پایان حراست از طبیعت", climaxEn: "Local village elders receive their official ranger badges, taking sovereign stewardship over ten thousand square kilometers of peaks.", climaxFa: "بزرگان روستاهای محلی نشان‌های محیط‌بانی را بر سینه زدند تا از ده هزار کیلومتر مربع از پاک‌ترین قله‌ها پاسداری کنند.", xpReward: 285 },
   { pathCode: "AAABB", titleEn: "The Summit of Eternal Peace", titleFa: "بر فراز قله‌های آرامش ابدی", badgeCategory: "legendary", badgeIcon: "🏔️", badgeNameFa: "پایان شکوه و معنویت", climaxEn: "Looking out over the boundless Karakoram spires, two explorers feel the profound peace of a mission dedicated to truth and nature.", climaxFa: "با نگاه به قله‌های بیکران قراقروم، دو کاشف آرامشی عمیق را حس کردند؛ پاداش ماموریتی وقف حقیقت و طبیعت.", xpReward: 290 },
   { pathCode: "AABAA", titleEn: "The Guimet Museum Ovation", titleFa: "تشویق پرشور در موزه گیمه پاریس", badgeCategory: "explorer", badgeIcon: "🎨", badgeNameFa: "پایان بین‌المللی فرهنگی", climaxEn: "Standing before the 3D holographic projection of the bilingual inscription in Paris, Tariq and Maya receive a standing ovation.", climaxFa: "در برابر تصویر هولوگرام کتیبه دوزبانه در پاریس، طارق و مایا در میان هلهله مشتاقان فرهنگ جهان ایستادند.", xpReward: 290 },
   { pathCode: "AABAB", titleEn: "The Pyramid of Starlight", titleFa: "هرم ستاره‌ها و باران پاریس", badgeCategory: "scholar", badgeIcon: "☕", badgeNameFa: "پایان شاعرانه و دلنشین", climaxEn: "Sipping espresso beneath the glass pyramid of the Louvre, two mountain comrades celebrate the survival of ancient ideas.", climaxFa: "با نوشیدن قهوه زیر هرم شیشه‌ای لوور، دو یار کوهستان پیروزی و بقای اندیشه‌های کهن را جشن گرفتند.", xpReward: 280 },
-  { pathCode: "AABBA", titleEn: "The Vanguard of the Gilgit Academy", titleFa: "پیشتازان آکادمی کوهنوردی گلگت", badgeCategory: "heroic", badgeIcon: "🧗", badgeNameFa: "پایان پرورش قهرمانان", climaxEn: "Forty young scholarship climbers raise their climbing axes, ready to lead Himalayan mountaineering with unmatched skill and safety.", climaxFa: "چهل جوان کوهنورد کلنگ‌های یخی خود را بالا بردند؛ آماده رهبری صعودهای هیمالیا با بالاترین ایمنی و مهارت.", xpReward: 290 },
+  { pathCode: "AABBA", titleEn: "The Vanguard of the Gilgit Academy", titleFa: "پیشتازان آکادمی کوهنوردی گلگت", badgeCategory: "heroic", badgeIcon: "🧗", badgeNameFa: "پایان پرورش قهرمانان", climaxEn: "Forty young scholarship climbers accept their new harnesses and GPS units, ready to lead Himalayan mountaineering with unmatched skill and safety.", climaxFa: "چهل جوان کوهنورد تجهیزات ایمنی و دستگاه‌های جی‌پی‌اس خود را دریافت کردند؛ آماده رهبری صعودهای هیمالیا با بالاترین ایمنی و مهارت.", xpReward: 290 },
   { pathCode: "AABBB", titleEn: "The Campfire of the Karakoram", titleFa: "آتشدان صمیمیت در قراقروم", badgeCategory: "funny", badgeIcon: "🔥", badgeNameFa: "پایان شاداب و صمیمی", climaxEn: "Folk songs ring out under northern stars as local students and researchers celebrate the warmth of human connection.", climaxFa: "سرودهای محلی زیر ستارگان شمال طنین‌انداز شد و دانشجویان و کاشفان گرمای پیوند دل‌ها را جشن گرفتند.", xpReward: 275 },
-  { pathCode: "ABAAA", titleEn: "The Geneva Gift of Life", titleFa: "ارمغان حیات در ژنو", badgeCategory: "legendary", badgeIcon: "❤️", badgeNameFa: "پایان نجات‌بخش انسانی", climaxEn: "A million vials of alpine peptide save thousands of children undergoing heart surgery, proving science can turn frost into life.", climaxFa: "یک میلیون ویال پپتید کوهستان جان هزاران کودک را در جراحی پیوند قلب نجات داد؛ اثبات اینکه علم از دل یخ زندگی می‌آفریند.", xpReward: 300 },
+  { pathCode: "ABAAA", titleEn: "The Geneva Gift of Life", titleFa: "ارمغان حیات در ژنو", badgeCategory: "legendary", badgeIcon: "❤️", badgeNameFa: "پایان نجات‌بخش انسانی", climaxEn: "In Geneva the explorers meet some of the children whose lives changed. A million vials of alpine peptide save thousands of children undergoing heart surgery, proving science can turn frost into life.", climaxFa: "یک میلیون ویال پپتید کوهستان جان هزاران کودک را در جراحی پیوند قلب نجات داد؛ اثبات اینکه علم از دل یخ زندگی می‌آفریند.", xpReward: 300 },
   { pathCode: "ABAAB", titleEn: "The Toast to Human Healing", titleFa: "سلامتی به شفای دردهای انسان", badgeCategory: "heroic", badgeIcon: "🥂", badgeNameFa: "پایان افتخار پزشکی", climaxEn: "Medical scientists and mountaineers clink glasses in Geneva, celebrating a discovery that redefined the possibilities of transplant surgery.", climaxFa: "پزشکان و کوهنوردان جام شادی را در ژنو نوشیدند و دستاوردی را جشن گرفتند که مرزهای جراحی پیوند را جابه‌جا کرد.", xpReward: 285 },
   { pathCode: "ABABA", titleEn: "The Skardu Dawn of Science", titleFa: "سپیده‌دم علم در دره سکردو", badgeCategory: "scholar", badgeIcon: "🔬", badgeNameFa: "پایان شکوفایی منطقه‌ای", climaxEn: "Eighty researchers inaugurate the bioscience institute in Skardu, transforming a mountain town into a beacon of high-altitude discovery.", climaxFa: "هشتاد پژوهشگر پژوهشکده سکردو را افتتاح کردند و شهری کوهستانی را به مشعل دانش زیست‌فناوری جهان بدل ساختند.", xpReward: 290 },
   { pathCode: "ABABB", titleEn: "The Apricot Valley Serenade", titleFa: "آرامش در باغ‌های زردآلو", badgeCategory: "scholar", badgeIcon: "🌸", badgeNameFa: "پایان صلح و زیبایی", climaxEn: "Walking through blooming apricot orchards under the shadow of the Karakoram, Tariq and Maya listen to the river's timeless song.", climaxFa: "با قدم زدن در باغ‌های شکوفای زردآلو در سایه‌سار قراقروم، طارق و مایا به نغمه جاودانه رودخانه گوش سپردند.", xpReward: 280 },
-  { pathCode: "ABBAA", titleEn: "The Moonlit Pyramid of K2", titleFa: "هرم مهتابی کی‌دو در افلاک", badgeCategory: "legendary", badgeIcon: "🔭", badgeNameFa: "پایان رصدخانه قله‌ها", climaxEn: "The Concordia geothermal observatory tracks cosmic wonders above the snow pyramids, powered entirely by the heat of the living earth.", climaxFa: "رصدخانه زمین‌گرمایی کنکوردیا شگفتی‌های کیهان را بالای هرم برفی کی۲ ثبت کرد؛ گرم‌شده با حرارت دل زمین پاک.", xpReward: 295 },
+  { pathCode: "ABBAA", titleEn: "The Moonlit Pyramid of K2", titleFa: "هرم مهتابی کی‌دو در افلاک", badgeCategory: "legendary", badgeIcon: "🔭", badgeNameFa: "پایان رصدخانه قله‌ها", climaxEn: "Maya and Tariq watch moonlight on K2 from the dome of the geothermal observatory, powered by heat from deep beneath the ice.", climaxFa: "رصدخانه زمین‌گرمایی کنکوردیا شگفتی‌های کیهان را بالای هرم برفی کی۲ ثبت کرد؛ گرم‌شده با حرارت دل زمین پاک.", xpReward: 295 },
   { pathCode: "ABBAB", titleEn: "The Zero-Carbon Signal of Concordia", titleFa: "سیگنال سبز و پاک کنکوردیا", badgeCategory: "scholar", badgeIcon: "📡", badgeNameFa: "پایان محیط‌زیستی برجسته", climaxEn: "The World Meteorological Organization receives the first zero-carbon climate dataset from the roof of the world.", climaxFa: "سازمان جهانی هواشناسی اولین بسته داده‌های اقلیمی کاملاً پاک را از بام جهان مخابره کرد.", xpReward: 285 },
   { pathCode: "ABBBA", titleEn: "The United Nations Gavel of Concord", titleFa: "طنین چکش صلح در سازمان ملل", badgeCategory: "legendary", badgeIcon: "🌐", badgeNameFa: "پایان دیپلماتیک جهانی", climaxEn: "One hundred ninety-three nations pledge two billion dollars to clean alpine habitats, following Tariq and Maya’s visionary presentation.", climaxFa: "صد و نود و سه کشور دو میلیارد دلار برای ایستگاه‌های پاک کوهستان تعهد کردند؛ الهام‌گرفته از سخنرانی طارق و مایا.", xpReward: 295 },
   { pathCode: "ABBBB", titleEn: "The Autumn Stroll of Manhattan", titleFa: "قدم زدن در پاییز منهتن", badgeCategory: "heroic", badgeIcon: "🍂", badgeNameFa: "پایان موفقیت و آرامش", climaxEn: "Stepping onto the avenues of New York, two mountaineers smile at the sky, knowing their footsteps helped heal the planet.", climaxFa: "با قدم نهادن در خیابان‌های نیویورک، دو کوهنورد به آسمان لبخند زدند؛ با این آرامش که گام‌هایشان به سلامت زمین کمک کرد.", xpReward: 285 },
-  { pathCode: "BAAAA", titleEn: "The National Star of Pakistan", titleFa: "مدال ستاره پاکستان بر سینه کاشفان", badgeCategory: "legendary", badgeIcon: "🌟", badgeNameFa: "پایان افتخار ملی و تاریخی", climaxEn: "The President presents the National Star medal to the expedition leaders, celebrating the recovery of the ancient silk star charts.", climaxFa: "رئیس‌جمهور نشان ملی ستاره پاکستان را به سرپرستان کاوش اهدا کرد و نجات نقشه‌های ابریشمی افلاک را ستود.", xpReward: 295 },
-  { pathCode: "BAAAB", titleEn: "The Gallery of Ancient Astronomers", titleFa: "تالار کاشفان باستانی آسمان", badgeCategory: "scholar", badgeIcon: "🌌", badgeNameFa: "پایان آموزشی و ماندگار", climaxEn: "Children gaze at the cinnabar star charts in Islamabad, inspired by the ancient nomads who mapped the heavens from the heights.", climaxFa: "کودکان با چشمان درخشان به نقشه‌های سرخ‌رنگ افلاک در اسلام‌آباد نگریستند؛ الهام‌گرفته از نیاکانی که آسمان را از قله‌ها رسم کردند.", xpReward: 280 },
-  { pathCode: "BAABA", titleEn: "The Oxford Laurels of Cartography", titleFa: "برگ زرین نقشه‌نگاری در آکسفورد", badgeCategory: "scholar", badgeIcon: "🎓", badgeNameFa: "پایان دانشگاهی ممتاز", climaxEn: "Honorary doctorates at Oxford celebrate 'Starlight Through the Col', establishing ancient Asia as the pioneer of world commerce.", climaxFa: "دکتراهای افتخاری آکسفورد کتاب مرجع را ستایش کردند و آسیای کهن را پیشگام پیوند فرهنگ‌ها و تجارت جهان شناختند.", xpReward: 290 },
+  { pathCode: "BAAAA", titleEn: "The Gallery of Ancient Astronomers", titleFa: "تالار کاشفان باستانی آسمان", badgeCategory: "scholar", badgeIcon: "🌌", badgeNameFa: "پایان آموزشی و ماندگار", climaxEn: "Children gaze at the cinnabar star charts in Islamabad, inspired by the ancient nomads who mapped the heavens from the heights.", climaxFa: "کودکان با چشمان درخشان به نقشه‌های سرخ‌رنگ افلاک در اسلام‌آباد نگریستند؛ الهام‌گرفته از نیاکانی که آسمان را از قله‌ها رسم کردند.", xpReward: 280 },
+  { pathCode: "BAAAB", titleEn: "The National Star of Pakistan", titleFa: "مدال ستاره پاکستان بر سینه کاشفان", badgeCategory: "legendary", badgeIcon: "🌟", badgeNameFa: "پایان افتخار ملی و تاریخی", climaxEn: "The President presents the National Star medal to the expedition leaders, celebrating the recovery of the ancient silk star charts.", climaxFa: "رئیس‌جمهور نشان ملی ستاره پاکستان را به سرپرستان کاوش اهدا کرد و نجات نقشه‌های ابریشمی افلاک را ستود.", xpReward: 295 },
+  { pathCode: "BAABA", titleEn: "The Oxford Laurels of Cartography", titleFa: "برگ زرین نقشه‌نگاری در آکسفورد", badgeCategory: "scholar", badgeIcon: "🎓", badgeNameFa: "پایان دانشگاهی ممتاز", climaxEn: "After the Oxford ceremony, Tariq and Maya sign copies of 'Starlight Through the Col' for the graduate historians.", climaxFa: "پس از مراسم آکسفورد، طارق و مایا نسخه‌های کتابشان را برای دانشجویان تاریخ امضا کردند.", xpReward: 290 },
   { pathCode: "BAABB", titleEn: "The Whispering Willows of Oxford", titleFa: "بیدهای مجنون در کنار رود چرول", badgeCategory: "scholar", badgeIcon: "🍃", badgeNameFa: "پایان متین و خاطره‌انگیز", climaxEn: "Beside the quiet river Cherwell, Tariq and Maya listen to the rustling leaves, forever connected to the wild Karakoram ice.", climaxFa: "در کنار رود آرام چِروِل، طارق و مایا به صدای برگ‌ها گوش سپردند؛ در پیوندی ابدی با یخچال‌های وحشی قراقروم.", xpReward: 285 },
-  { pathCode: "BABAA", titleEn: "The Zero-Fatality Milestone", titleFa: "حماسه نجات بدون قربانی در شاکسگام", badgeCategory: "heroic", badgeIcon: "🛡️", badgeNameFa: "پایان نجات‌بخش ماندگار", climaxEn: "The Vance-Sterling High Safety Corridor registers two consecutive seasons without a single casualty, hailed as a miracle of mountaineering.", climaxFa: "گذرگاه ایمن ونس-استرلینگ دو فصل متوالی بدون حتی یک قربانی را ثبت کرد و به عنوان معجزه ایمنی کوهستان ستایش شد.", xpReward: 295 },
+  { pathCode: "BABAA", titleEn: "The Zero-Fatality Milestone", titleFa: "حماسه نجات بدون قربانی در شاکسگام", badgeCategory: "heroic", badgeIcon: "🛡️", badgeNameFa: "پایان نجات‌بخش ماندگار", climaxEn: "With the last cable secured by the local porters, the Vance-Sterling High Safety Corridor registers two consecutive seasons without a single casualty, hailed as a miracle of mountaineering.", climaxFa: "گذرگاه ایمن ونس-استرلینگ دو فصل متوالی بدون حتی یک قربانی را ثبت کرد و به عنوان معجزه ایمنی کوهستان ستایش شد.", xpReward: 295 },
   { pathCode: "BABAB", titleEn: "The Hearth of the Mountain Guides", titleFa: "چای داغ در کلبه راهنمایان", badgeCategory: "funny", badgeIcon: "🫖", badgeNameFa: "پایان صمیمی و پرمحبت", climaxEn: "Laughing around steaming mugs of butter tea, local porters bless the safety cables that brought them home alive to their families.", climaxFa: "با خنده دور لیوان‌های چای کره‌ای، باربران محلی سیم‌های ایمنی را دعا کردند که آنها را زنده به آغوش خانواده‌هایشان بازگرداند.", xpReward: 280 },
   { pathCode: "BABBA", titleEn: "The Forty-Two Lives of Siachen", titleFa: "نجات چهل و دو انسان در کولاک", badgeCategory: "heroic", badgeIcon: "⛺", badgeNameFa: "پایان حماسه امداد", climaxEn: "Forty-two mountaineers emerge safely into the morning sun, saved from a Category 5 blizzard by the automated thermal shelters.", climaxFa: "چهل و دو کوهنورد سالم به آفتاب صبح برفی قدم گذاشتند؛ نجات‌یافته از کولاک سهمگین توسط پناهگاه‌های حرارتی خودکار.", xpReward: 295 },
   { pathCode: "BABBB", titleEn: "The Patrol of the Ice Guardians", titleFa: "گشت شوالیه‌های نجات برفی", badgeCategory: "heroic", badgeIcon: "🎿", badgeNameFa: "پایان رفاقت و شجاعت", climaxEn: "Volunteer rescue rangers celebrate under the peaks with hot cocoa, knowing they turned a deadly col into a sanctuary of life.", climaxFa: "امدادگران داوطلب با لیوان‌های کاکائوی داغ زیر قله‌ها جشن گرفتند؛ با این افتخار که گردنه مرگ را به پناهگاه زندگی بدل کردند.", xpReward: 285 },
   { pathCode: "BBAAA", titleEn: "The Sky Net of the Karakoram", titleFa: "تور نجات ماهواره‌ای در بام جهان", badgeCategory: "legendary", badgeIcon: "🛰️", badgeNameFa: "پایان فناوری پیشرفته نجات", climaxEn: "The automated drone rescue grid ensures immediate medical response across twelve kilometers of crevasses, saving lives instantly.", climaxFa: "شبکه پهپادهای امداد نجات سریع در دوازده کیلومتر شکاف یخی را تضمین کرد و زندگی‌ها را در چند دقیقه نجات بخشید.", xpReward: 295 },
   { pathCode: "BBAAB", titleEn: "The Green Beacons of Concordia", titleFa: "چراغ‌های سبز ایمنی در کنکوردیا", badgeCategory: "heroic", badgeIcon: "🟢", badgeNameFa: "پایان هوشیاری و آرامش", climaxEn: "Every beacon blinks green across the Karakoram map, proving that courage and technology have tamed the most dangerous pass on Earth.", climaxFa: "تمام چراغ‌های نقشه قراقروم به رنگ سبز درآمد؛ اثبات اینکه شجاعت و دانش خطرناک‌ترین گذرگاه زمین را رام کرده‌اند.", xpReward: 285 },
-  { pathCode: "BBBAA", titleEn: "The Snow Leopard Patrol Oath", titleFa: "سوگند یگان پلنگ‌های برفی", badgeCategory: "heroic", badgeIcon: "🐆", badgeNameFa: "پایان افتخار نیروهای بومی", climaxEn: "Thirty elite Balti specialists wear their gold Snow Leopard badges with pride, guarding the ice corridors with peerless valor.", climaxFa: "سی جوان دلاور بلتی نشان طلایی پلنگ برفی را بر سینه زدند تا با شجاعتی بی‌مانند نگهبان گذرگاه‌های یخی باشند.", xpReward: 290 },
-  { pathCode: "BBBAB", titleEn: "The Snowmobile Cavalcade of Skardu", titleFa: "رژه پیروزی در دره برفی", badgeCategory: "funny", badgeIcon: "🛷", badgeNameFa: "پایان شاداب و مردمی", climaxEn: "Villagers cheer as the Snow Leopard snowmobiles parade through the valley, celebrating a new era of safety and pride.", climaxFa: "روستاییان هلهله کردند وقتی رژه برف‌روهای پلنگ برفی از دره گذشت؛ آغاز عصری تازه از ایمنی، عزت و امید.", xpReward: 280 },
-  { pathCode: "BBBBA", titleEn: "The Guardians of Three Million Homes", titleFa: "نگهبانان سه میلیون خانه و مزرعه", badgeCategory: "legendary", badgeIcon: "🌾", badgeNameFa: "پایان نجات جان میلیون‌ها انسان", climaxEn: "Early glacial flood warnings protect three million downstream farming families, turning mountain research into salvation.", climaxFa: "هشدارهای به‌موقع سیلاب جان سه میلیون خانواده کشاورز را نجات داد و دانش کوهستان را به معجزه نجات انسان‌ها بدل ساخت.", xpReward: 300 },
-  { pathCode: "BBBBB", titleEn: "The Clean Steam of the Heavens", titleFa: "بخار زلال بر فراز آسمان قراقروم", badgeCategory: "legendary", badgeIcon: "✨", badgeNameFa: "پایان ابدی و بهشتی", climaxEn: "Clean geothermal steam rises toward the stars above K2, as Tariq and Maya celebrate a legacy that unites humanity with Earth.", climaxFa: "بخار زلال زمین‌گرمایی به سوی ستارگان بالای کی۲ اوج گرفت؛ طارق و مایا میراثی جاودان را جشن گرفتند که انسان را با زمین آشتی داد.", xpReward: 300 },
+  { pathCode: "BBABA", titleEn: "The Snow Leopard Patrol Oath", titleFa: "سوگند یگان پلنگ‌های برفی", badgeCategory: "heroic", badgeIcon: "🐆", badgeNameFa: "پایان افتخار نیروهای بومی", climaxEn: "Thirty elite Balti specialists wear their gold Snow Leopard badges with pride, guarding the ice corridors with peerless valor.", climaxFa: "سی جوان دلاور بلتی نشان طلایی پلنگ برفی را بر سینه زدند تا با شجاعتی بی‌مانند نگهبان گذرگاه‌های یخی باشند.", xpReward: 290 },
+  { pathCode: "BBABB", titleEn: "The Snowmobile Cavalcade of Skardu", titleFa: "رژه پیروزی در دره برفی", badgeCategory: "funny", badgeIcon: "🛷", badgeNameFa: "پایان شاداب و مردمی", climaxEn: "Villagers cheer as the Snow Leopard snowmobiles parade through the valley, celebrating a new era of safety and pride.", climaxFa: "روستاییان هلهله کردند وقتی رژه برف‌روهای پلنگ برفی از دره گذشت؛ آغاز عصری تازه از ایمنی، عزت و امید.", xpReward: 280 },
+  { pathCode: "BBBAA", titleEn: "The Guardians of Three Million Homes", titleFa: "نگهبانان سه میلیون خانه و مزرعه", badgeCategory: "legendary", badgeIcon: "🌾", badgeNameFa: "پایان نجات جان میلیون‌ها انسان", climaxEn: "Green indicators confirm that flood warnings are reaching three million downstream farmers, turning mountain research into salvation.", climaxFa: "هشدارهای به‌موقع سیلاب جان سه میلیون خانواده کشاورز را نجات داد و دانش کوهستان را به معجزه نجات انسان‌ها بدل ساخت.", xpReward: 300 },
+  { pathCode: "BBBAB", titleEn: "The Indus Harvest", titleFa: "محصول درهٔ سند", badgeCategory: "explorer", badgeIcon: "🌟", badgeNameFa: "محصول درهٔ سند", climaxEn: "A farmer splits a pomegranate and passes half to Maya. Around them, irrigation channels carry the river safely through orchards that had once been threatened by floods.", climaxFa: "کشاورزی اناری را نصف می‌کند و نیمی را به مایا می‌دهد. اطرافشان، جوی‌ها آب رود را از میان باغ‌هایی می‌گذرانند که زمانی در معرض سیل بودند.", xpReward: 290 },
+  { pathCode: "BBBBA", titleEn: "The Clean Steam of the Heavens", titleFa: "بخار زلال بر فراز آسمان قراقروم", badgeCategory: "legendary", badgeIcon: "✨", badgeNameFa: "پایان ابدی و بهشتی", climaxEn: "Clean geothermal steam rises toward the stars above K2, as Tariq and Maya celebrate a legacy that unites humanity with Earth.", climaxFa: "بخار زلال زمین‌گرمایی به سوی ستارگان بالای کی۲ اوج گرفت؛ طارق و مایا میراثی جاودان را جشن گرفتند که انسان را با زمین آشتی داد.", xpReward: 300 },
+  { pathCode: "BBBBB", titleEn: "The Windy Col", titleFa: "گردنهٔ بادگیر", badgeCategory: "explorer", badgeIcon: "🌟", badgeNameFa: "گردنهٔ بادگیر", climaxEn: "Tariq and Maya clasp hands on the col. Far below, the lights of the villages they had set out to protect flicker through the gathering dusk.", climaxFa: "طارق و مایا بر فراز گردنه دست هم را می‌گیرند. پایین پایشان چراغ روستاهایی که برای محافظت از آن‌ها آمده بودند در گرگ‌ومیش سوسو می‌زند.", xpReward: 290 },
 ];
 
 export const story3KarakoramTraverse: AdventureStory = buildAdventureStory({

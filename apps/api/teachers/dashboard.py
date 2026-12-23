@@ -20,13 +20,13 @@ def resolve_teacher_primary_action(signals: TeacherSignals) -> dict[str, str]:
     if not signals.verified:
         return {
             "id": "verify_profile",
-            "href": "/account/profile",
-            "title_fa": "تأیید هویت مدرس را شروع کن",
-            "title_en": "Start teacher verification",
-            "description_fa": "قبل از فعال‌شدن قابلیت‌های بازار و کلاس پولی، وضعیت مدرس باید جداگانه تأیید شود.",
-            "description_en": "Teacher verification is required before marketplace and paid-class capabilities can activate.",
-            "reason_fa": "تأیید مدرس، مهم‌ترین اقدام فعلی برای بازشدن قابلیت‌های بعدی است.",
-            "reason_en": "Teacher verification is the most important current step before later capabilities can unlock.",
+            "href": "/teacher/verification",
+            "title_fa": "تأیید ۳ مرحله‌ای مدرس را شروع کن",
+            "title_en": "Start 3-stage teacher verification",
+            "description_fa": "برای ساخت کلاس و باز شدن بخش «یادگیری»، ابتدا ۳ مرحله تأیید (ویدیوی انگلیسی، کارت ملی و مصاحبه آنلاین) را تکمیل کنید.",
+            "description_en": "Complete 3-stage verification (English video, National ID, online interview) to create classes and unlock the Learning hub.",
+            "reason_fa": "تأیید ۳ مرحله‌ای مدرس، مهم‌ترین اقدام فعلی برای باز شدن کلاس‌سازی و بخش یادگیری است.",
+            "reason_en": "3-stage teacher verification is the most important current step before class creation and learning unlock.",
         }
 
     if signals.next_session_available:
@@ -89,28 +89,51 @@ def resolve_teacher_primary_action(signals: TeacherSignals) -> dict[str, str]:
     }
 
 
-def _teacher_profile(user) -> TeacherProfile | None:
-    return (
-        TeacherProfile.objects.filter(user_id=user.pk)
+def _load_teacher_profile_and_application(user) -> tuple[TeacherProfile | None, object | None]:
+    """Loads teacher_profile and onboarding_application in a single LEFT OUTER JOIN query."""
+    from accounts.models import User
+
+    hydrated = (
+        User.objects.filter(pk=user.pk)
+        .select_related("teacher_profile", "onboarding_application")
         .only(
-            "public_name",
-            "bio",
-            "experience_years",
-            "specialties",
-            "city",
-            "languages",
+            "id",
+            "teacher_profile__public_name",
+            "teacher_profile__bio",
+            "teacher_profile__experience_years",
+            "teacher_profile__specialties",
+            "teacher_profile__city",
+            "teacher_profile__languages",
+            "onboarding_application__current_stage",
+            "onboarding_application__stage_3_status",
+            "onboarding_application__approved_levels",
+            "onboarding_application__approved_age_groups",
         )
         .first()
     )
+    if hydrated is None:
+        return None, None
+    try:
+        profile = hydrated.teacher_profile
+    except Exception:
+        profile = None
+    try:
+        application = hydrated.onboarding_application
+    except Exception:
+        application = None
+    return profile, application
 
 
 def build_teacher_dashboard(user) -> dict:
     """Load the teacher profile and current subscription capabilities."""
 
-    profile = _teacher_profile(user)
+    profile, application = _load_teacher_profile_and_application(user)
     profile_completeness = profile.completeness_percent if profile else 0
     capabilities = user.capabilities
     verified = capabilities["teacher_verified"]
+
+    from marketplace.verification import get_teacher_approved_scope
+    scope = get_teacher_approved_scope(user, application=application, application_loaded=True)
 
     signals = TeacherSignals(
         verified=verified,
@@ -130,6 +153,9 @@ def build_teacher_dashboard(user) -> dict:
         "greeting_name": greeting_name,
         "preferred_locale": user.preferred_locale,
         "verification_status": "verified" if verified else "unverified",
+        "verification_stage": scope["current_stage"],
+        "approved_levels": scope["approved_levels"],
+        "approved_age_groups": scope["approved_age_groups"],
         "profile_completeness_percent": profile_completeness,
         "capabilities": capabilities,
         "primary_action": primary_action,

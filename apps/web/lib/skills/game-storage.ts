@@ -5,8 +5,8 @@ import type {
   AllSkillsProgress,
   LeaderboardEntry,
   LeaderboardPeriod,
-  VocabRushResult,
 } from "../../data/skills/games/types";
+import { vocabularyResult } from "./vocabulary-rules.ts";
 import { scopedLocalStorage } from "../client-storage.ts";
 
 const STORAGE_KEY = "endoora_skills_progress_v1";
@@ -69,15 +69,16 @@ export function calculateQuestionScore(timeSpentSeconds: number, streak: number)
 export function getDefaultProgress(): AllSkillsProgress {
   const skills: SkillKey[] = ["vocabulary", "grammar", "listening", "reading", "writing", "speaking"];
   const progress: Partial<AllSkillsProgress> = {};
+  const freshTier = () => ({ ...DEFAULT_SKILL_PROGRESS, stars: {}, highScores: {}, bestPoints: {} });
 
   for (const skill of skills) {
     progress[skill] = {
-      A1: { ...DEFAULT_SKILL_PROGRESS, unlockedLevel: 1 },
-      A2: { ...DEFAULT_SKILL_PROGRESS, unlockedLevel: 1 },
-      B1: { ...DEFAULT_SKILL_PROGRESS, unlockedLevel: 1 },
-      B2: { ...DEFAULT_SKILL_PROGRESS, unlockedLevel: 1 },
-      C1: { ...DEFAULT_SKILL_PROGRESS, unlockedLevel: 1 },
-      C2: { ...DEFAULT_SKILL_PROGRESS, unlockedLevel: 1 },
+      A1: freshTier(),
+      A2: freshTier(),
+      B1: freshTier(),
+      B2: freshTier(),
+      C1: freshTier(),
+      C2: freshTier(),
     };
   }
 
@@ -241,16 +242,22 @@ export function recordVocabRushCompletion(
   accuracy: number,
   correctCount: number,
   totalAnswered: number,
-  baseXp: number
+  baseXp: number,
+  gameResult?: { passed: boolean; stars: number; bonusXp?: number }
 ): SaveOutcome {
   const all = loadAllSkillsProgress();
   const currentSkillCefr = all[skill]?.[cefr] || { ...DEFAULT_SKILL_PROGRESS, unlockedLevel: cefr === "A1" ? 1 : 0 };
 
-  // Pass condition: accuracy >= 70% and at least 5 answered
-  const passed = accuracy >= 70 && totalAnswered >= 5;
+  // An incomplete vocabulary round cannot unlock a stage or set a record.
+  if (skill === "vocabulary" && gameResult && (!gameResult.passed || levelNumber > Math.max(1, currentSkillCefr.unlockedLevel || 1))) {
+    return { unlockedNextLevel: false, unlockedNextCefr: false, newStarsEarned: 0, xpEarned: 0,
+      newTotalXp: calculateGrandTotalXp(all), isDailyRecord: false };
+  }
+  const passed = gameResult?.passed ?? (accuracy >= 70 && totalAnswered >= 5);
 
   let stars = 0;
-  if (accuracy >= 95 && finalScore >= 1200) stars = 3;
+  if (gameResult) stars = passed ? gameResult.stars : 0;
+  else if (accuracy >= 95 && finalScore >= 1200) stars = 3;
   else if (accuracy >= 85 || finalScore >= 800) stars = 2;
   else if (passed) stars = 1;
 
@@ -267,9 +274,13 @@ export function recordVocabRushCompletion(
     xpEarned = Math.max(10, Math.round(finalScore * 0.05));
   }
 
+  if (passed) xpEarned += gameResult?.bonusXp ?? 0;
+
   // Update stars and scores
   currentSkillCefr.stars[levelNumber] = Math.max(previousStars, stars);
-  currentSkillCefr.highScores[levelNumber] = Math.max(currentSkillCefr.highScores[levelNumber] || 0, accuracy);
+  const previousAccuracy = currentSkillCefr.highScores[levelNumber] || 0;
+  // Older cascade versions counted bonus explosions as answers.
+  currentSkillCefr.highScores[levelNumber] = Math.max(skill === "vocabulary" && previousAccuracy > 100 ? 0 : previousAccuracy, accuracy);
   if (!currentSkillCefr.bestPoints) currentSkillCefr.bestPoints = {};
   currentSkillCefr.bestPoints[levelNumber] = Math.max(currentSkillCefr.bestPoints[levelNumber] || 0, finalScore);
   currentSkillCefr.totalXp += xpEarned;
@@ -328,7 +339,7 @@ export function recordSpeedDialogueCompletion(
   // Speed calculation: faster completion yields higher points for universal progression
   // Baseline ~60s yields ~1000pts; Sub-30s yields ~1600pts
   const speedPoints = Math.max(250, Math.round(2200 - Math.min(finalTimeSeconds, 90) * 18));
-  const isTimeRecord = saveStageBestTime(skill, cefr, levelNumber, finalTimeSeconds);
+  const result = vocabularyResult(cefr, levelNumber, correctTurns, totalTurns);
   const outcome = recordVocabRushCompletion(
     skill,
     cefr,
@@ -337,8 +348,10 @@ export function recordSpeedDialogueCompletion(
     accuracy,
     correctTurns,
     totalTurns,
-    baseXp
+    baseXp,
+    result
   );
+  const isTimeRecord = result.passed && outcome.xpEarned > 0 && saveStageBestTime(skill, cefr, levelNumber, finalTimeSeconds);
 
   return {
     ...outcome,
@@ -373,25 +386,29 @@ export function recordGrammarHexCompletion(
     finalScore: number;
     cleanStreak: number;
     speedrunSeconds: number;
-    trapsDisarmed: number;
-    wonDualRace: boolean;
+    passed: boolean;
     accuracy: number;
     stars: number;
   },
   baseXp: number = 100
 ): SaveOutcome {
+  const all = loadAllSkillsProgress();
+  if (!result.passed || levelNumber > Math.max(1, all.grammar[cefr].unlockedLevel)) {
+    return {
+      unlockedNextLevel: false, unlockedNextCefr: false, newStarsEarned: 0, xpEarned: 0,
+      newTotalXp: calculateGrandTotalXp(all), isDailyRecord: false,
+    };
+  }
   if (result.speedrunSeconds > 0) {
     saveStageBestTime("grammar", cefr, levelNumber, result.speedrunSeconds);
   }
+  const key = "endoora_grammar_streak_" + cefr;
+  if (typeof window !== "undefined" && result.cleanStreak > Number(scopedLocalStorage.getItem(key) ?? 0)) {
+    scopedLocalStorage.setItem(key, String(result.cleanStreak));
+  }
   return recordVocabRushCompletion(
-    "grammar",
-    cefr,
-    levelNumber,
-    result.finalScore,
-    result.accuracy,
-    Math.round((result.accuracy / 100) * 10),
-    10,
-    baseXp
+    "grammar", cefr, levelNumber, result.finalScore, result.accuracy, result.cleanStreak, 0, baseXp,
+    { passed: true, stars: result.stars }
   );
 }
 
@@ -500,6 +517,12 @@ export function getWritingSolvedCases(cefr: CefrLevel): string[] {
   }
 }
 
+const WRITING_BOUNTY_KEY = "endoora_writing_daily_bounty_v1";
+
+export function writingBountyClaimed(today = new Date()): boolean {
+  return typeof window !== "undefined" && scopedLocalStorage.getItem(WRITING_BOUNTY_KEY) === today.toDateString();
+}
+
 export function recordWritingCaseCompletion(
   cefr: CefrLevel,
   levelNumber: number,
@@ -507,16 +530,24 @@ export function recordWritingCaseCompletion(
     caseCode: string;
     finalScore: number;
     accuracyPct: number;
-    speedBonus: number;
-    stylePoints: number;
     stars: number;
     passed: boolean;
-    baseXp?: number;
-    isDailyBounty?: boolean;
+    baseXp: number;
+    improvementXp: number;
+    masteryXp: number;
+    dailyXp: number;
   }
-): SaveOutcome {
-  saveStageBestPoints("writing", cefr, levelNumber, result.finalScore);
+): SaveOutcome & { dailyXp: number } {
+  const progress = loadAllSkillsProgress();
+  const tier = progress.writing[cefr];
+  if (!result.passed || levelNumber > Math.max(1, tier.unlockedLevel)) {
+    return {
+      unlockedNextLevel: false, unlockedNextCefr: false, newStarsEarned: 0, xpEarned: 0,
+      newTotalXp: calculateGrandTotalXp(progress), isDailyRecord: false, dailyXp: 0,
+    };
+  }
 
+  const dailyXp = writingBountyClaimed() ? 0 : result.dailyXp;
   // Store solved case code
   if (typeof window !== "undefined" && result.passed) {
     try {
@@ -531,17 +562,13 @@ export function recordWritingCaseCompletion(
     } catch {}
   }
 
-  const baseXp = result.baseXp || (result.isDailyBounty ? 160 : 90);
-  return recordVocabRushCompletion(
-    "writing",
-    cefr,
-    levelNumber,
-    result.finalScore,
-    result.accuracyPct,
-    Math.round((result.accuracyPct / 100) * 10),
-    10,
-    baseXp
+  const outcome = recordVocabRushCompletion(
+    "writing", cefr, levelNumber, result.finalScore, result.accuracyPct,
+    Math.round(result.accuracyPct / 10), 10, result.baseXp,
+    { passed: true, stars: result.stars, bonusXp: result.improvementXp + result.masteryXp + dailyXp }
   );
+  if (dailyXp) scopedLocalStorage.setItem(WRITING_BOUNTY_KEY, new Date().toDateString());
+  return { ...outcome, dailyXp };
 }
 
 const WIRETAP_CASES_STORAGE_KEY = "endoora_listening_wiretap_cases_v1";
@@ -571,8 +598,6 @@ export function recordWiretapCompletion(
     baseXp?: number;
   }
 ): SaveOutcome {
-  saveStageBestPoints("listening", cefr, levelNumber, result.finalScore);
-
   if (typeof window !== "undefined" && result.passed) {
     try {
       const raw = scopedLocalStorage.getItem(WIRETAP_CASES_STORAGE_KEY);
@@ -595,7 +620,8 @@ export function recordWiretapCompletion(
     result.accuracyPct,
     Math.round((result.accuracyPct / 100) * 10),
     10,
-    baseXp
+    baseXp,
+    { passed: result.passed, stars: result.stars }
   );
 }
 
@@ -1325,7 +1351,9 @@ export function getLevelLeaderboard(
     streakDays: userScore > 0 ? 3 : 1,
     rank: 0,
     isCurrentUser: true,
-    bestStreak: skill === "grammar" ? Math.min(10, Math.round(userScore / 280) || (userScore > 0 ? 6 : 0)) : Math.round(userScore / 140),
+    bestStreak: skill === "grammar"
+      ? Number(scopedLocalStorage.getItem("endoora_grammar_streak_" + cefr) ?? 0)
+      : Math.round(userScore / 140),
     bestTimeSeconds: userBestTime,
   };
 

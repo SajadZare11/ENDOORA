@@ -96,10 +96,10 @@ export const WEBSITE_BOOKS_VOCAB_BANK: CascadePair[] = [
   { id: "a2-g1-6", english: "Carry-on bag", match: "ساک دستی داخل کابین", audioText: "Carry-on bag", category: "word", contextFa: "سفر", cefr: "A2", stageGroup: 1, powerUp: "star" },
   { id: "a2-g1-7", english: "Book in advance", match: "رزرو کردن از قبل", audioText: "Book in advance", category: "word", contextFa: "برنامه‌ریزی", cefr: "A2", stageGroup: 1 },
   { id: "a2-g1-8", english: "Public transit", match: "حمل‌ونقل عمومی", audioText: "Public transit", category: "word", contextFa: "شهر", cefr: "A2", stageGroup: 1 },
-  { id: "a2-g1-9", english: "Traffic jam", match: "ترافیک سنگین و راهبندان", audioText: "Traffic jam", category: "word", contextFa: "خیابان", cefr: "A2", stageGroup: 1 },
+  { id: "a2-g1-9", english: "Traffic jam", match: "راهبندان", audioText: "Traffic jam", category: "word", contextFa: "خیابان", cefr: "A2", stageGroup: 1 },
   { id: "a2-g1-10", english: "Bus terminal", match: "پایانه و ترمینال اتوبوس", audioText: "Bus terminal", category: "word", contextFa: "حمل و نقل", cefr: "A2", stageGroup: 1 },
   { id: "a2-g1-11", english: "Platform", match: "سکوی حرکت قطار", audioText: "Platform", category: "word", contextFa: "ایستگاه قطار", cefr: "A2", stageGroup: 1 },
-  { id: "a2-g1-12", english: "Pedestrian", match: "عابر پیاده در پیاده‌رو", audioText: "Pedestrian", category: "word", contextFa: "خیابان", cefr: "A2", stageGroup: 1 },
+  { id: "a2-g1-12", english: "Pedestrian", match: "عابر پیاده", audioText: "Pedestrian", category: "word", contextFa: "خیابان", cefr: "A2", stageGroup: 1 },
   { id: "a2-g2-1", english: "Fitting room", match: "اتاق پرو لباس", audioText: "Fitting room", category: "word", contextFa: "فروشگاه پوشاک", cefr: "A2", stageGroup: 2 },
   { id: "a2-g2-2", english: "Receipt", match: "رسید و فاکتور خرید", audioText: "Receipt", category: "word", contextFa: "خرید", cefr: "A2", stageGroup: 2, powerUp: "bomb" },
   { id: "a2-g2-3", english: "Credit card", match: "کارت اعتباری / بانکی", audioText: "Credit card", category: "word", contextFa: "پرداخت الکترونیک", cefr: "A2", stageGroup: 2 },
@@ -115,7 +115,7 @@ export const WEBSITE_BOOKS_VOCAB_BANK: CascadePair[] = [
   { id: "a2-g3-1", english: "Appointment", match: "وقت ملاقات رسمی", audioText: "Appointment", category: "word", contextFa: "برنامه‌ریزی", cefr: "A2", stageGroup: 3 },
   { id: "a2-g3-2", english: "Prescription", match: "نسخه دارویی پزشک", audioText: "Prescription", category: "word", contextFa: "پزشکی و دارو", cefr: "A2", stageGroup: 3, powerUp: "bomb" },
   { id: "a2-g3-3", english: "Headache", match: "سردرد", audioText: "Headache", category: "word", contextFa: "سلامت", cefr: "A2", stageGroup: 3 },
-  { id: "a2-g3-4", english: "Medicine", match: "دارو و درمان", audioText: "Medicine", category: "word", contextFa: "درمان", cefr: "A2", stageGroup: 3, powerUp: "freeze" },
+  { id: "a2-g3-4", english: "Medicine", match: "دارو", audioText: "Medicine", category: "word", contextFa: "درمان", cefr: "A2", stageGroup: 3, powerUp: "freeze" },
   { id: "a2-g3-5", english: "Schedule", match: "برنامه زمانی منظم", audioText: "Schedule", category: "word", contextFa: "کار و زندگی", cefr: "A2", stageGroup: 3 },
   { id: "a2-g3-6", english: "Colleague", match: "همکار اداری و کاری", audioText: "Colleague", category: "word", contextFa: "محل کار", cefr: "A2", stageGroup: 3, powerUp: "star" },
   { id: "a2-g3-7", english: "Look forward to", match: "مشتاقانه چشم‌به‌راه بودن", audioText: "Look forward to", category: "word", contextFa: "اشتیاق", cefr: "A2", stageGroup: 3 },
@@ -145,9 +145,9 @@ export const WEBSITE_BOOKS_VOCAB_BANK: CascadePair[] = [
   { id: "a2-g5-7", english: "By the way", match: "راستی / ضمناً", audioText: "By the way", category: "chunk", contextFa: "تغییر موضوع", cefr: "A2", stageGroup: 5 },
   { id: "a2-g5-8", english: "To be honest", match: "راستش را بخواهی / صادقانه", audioText: "To be honest", category: "chunk", contextFa: "صداقت", cefr: "A2", stageGroup: 5 },
   { id: "a2-g5-9", english: "As soon as possible", match: "در سریع‌ترین زمان ممکن", audioText: "As soon as possible", category: "chunk", contextFa: "سرعت عمل", cefr: "A2", stageGroup: 5 },
-  { id: "a2-g5-10", english: "Keep in touch", match: "در ارتباط باشیم و بی‌خبر نگذار", audioText: "Keep in touch", category: "chunk", contextFa: "دوستانه", cefr: "A2", stageGroup: 5 },
+  { id: "a2-g5-10", english: "Keep in touch", match: "در تماس ماندن", audioText: "Keep in touch", category: "chunk", contextFa: "دوستانه", cefr: "A2", stageGroup: 5 },
   { id: "a2-g5-11", english: "It depends on", match: "بستگی داشتن به شرایط", audioText: "It depends on", category: "chunk", contextFa: "تصمیم", cefr: "A2", stageGroup: 5 },
-  { id: "a2-g5-12", english: "Never mind", match: "اصلاً مهم نیست / بیخیال", audioText: "Never mind", category: "chunk", contextFa: "آرامش کلامی", cefr: "A2", stageGroup: 5 },
+  { id: "a2-g5-12", english: "Never mind", match: "مهم نیست", audioText: "Never mind", category: "chunk", contextFa: "آرامش کلامی", cefr: "A2", stageGroup: 5 },
 
   // =========================================================================
   // CEFR B1: Books & CEFR Synonyms (5 Stage Groups for Stages 1 to 10)
@@ -167,15 +167,15 @@ export const WEBSITE_BOOKS_VOCAB_BANK: CascadePair[] = [
   { id: "b1-g2-1", english: "Figure out", match: "Understand", synonym: "Understand", audioText: "Figure out", category: "word", contextFa: "درک کردن", cefr: "B1", stageGroup: 2 },
   { id: "b1-g2-2", english: "Put off", match: "Postpone", synonym: "Postpone", audioText: "Put off", category: "word", contextFa: "به تعویق انداختن", cefr: "B1", stageGroup: 2, powerUp: "bomb" },
   { id: "b1-g2-3", english: "Give up", match: "Surrender", synonym: "Surrender", audioText: "Give up", category: "word", contextFa: "تسلیم شدن", cefr: "B1", stageGroup: 2 },
-  { id: "b1-g2-4", english: "Run out of", match: "Deplete", synonym: "Deplete", audioText: "Run out of", category: "word", contextFa: "تمام شدن", cefr: "B1", stageGroup: 2, powerUp: "freeze" },
+  { id: "b1-g2-4", english: "Run out of", match: "Have none left", synonym: "Have none left", audioText: "Run out of", category: "word", contextFa: "تمام شدن", cefr: "B1", stageGroup: 2, powerUp: "freeze" },
   { id: "b1-g2-5", english: "Carry on", match: "Continue", synonym: "Continue", audioText: "Carry on", category: "word", contextFa: "ادامه دادن", cefr: "B1", stageGroup: 2 },
   { id: "b1-g2-6", english: "Look up to", match: "Admire", synonym: "Admire", audioText: "Look up to", category: "word", contextFa: "الگو گرفتن", cefr: "B1", stageGroup: 2, powerUp: "star" },
   { id: "b1-g2-7", english: "Turn down", match: "Refuse", synonym: "Refuse", audioText: "Turn down", category: "word", contextFa: "رد کردن پیشنهاد", cefr: "B1", stageGroup: 2 },
   { id: "b1-g2-8", english: "Call off", match: "Cancel", synonym: "Cancel", audioText: "Call off", category: "word", contextFa: "لغو کردن", cefr: "B1", stageGroup: 2 },
   { id: "b1-g2-9", english: "Get by", match: "Survive", synonym: "Survive", audioText: "Get by", category: "word", contextFa: "گلیم خود را از آب کشیدن", cefr: "B1", stageGroup: 2 },
   { id: "b1-g2-10", english: "Look into", match: "Investigate", synonym: "Investigate", audioText: "Look into", category: "word", contextFa: "تحقیق و بررسی", cefr: "B1", stageGroup: 2 },
-  { id: "b1-g2-11", english: "Catch up", match: "Reach same level", synonym: "Reach same level", audioText: "Catch up", category: "word", contextFa: "رسیدن به بقیه", cefr: "B1", stageGroup: 2 },
-  { id: "b1-g2-12", english: "Make up mind", match: "Decide", synonym: "Decide", audioText: "Make up your mind", category: "word", contextFa: "تصمیم قطعی گرفتن", cefr: "B1", stageGroup: 2 },
+  { id: "b1-g2-11", english: "Catch up", match: "Reach the same level", synonym: "Reach the same level", audioText: "Catch up", category: "word", contextFa: "رسیدن به بقیه", cefr: "B1", stageGroup: 2 },
+  { id: "b1-g2-12", english: "Make up your mind", match: "Decide", synonym: "Decide", audioText: "Make up your mind", category: "word", contextFa: "تصمیم قطعی گرفتن", cefr: "B1", stageGroup: 2 },
   { id: "b1-g3-1", english: "Delighted", match: "Thrilled", synonym: "Thrilled", audioText: "Delighted", category: "word", contextFa: "بسیار شادمان", cefr: "B1", stageGroup: 3 },
   { id: "b1-g3-2", english: "Terrified", match: "Frightened", synonym: "Frightened", audioText: "Terrified", category: "word", contextFa: "وحشت‌زده", cefr: "B1", stageGroup: 3, powerUp: "bomb" },
   { id: "b1-g3-3", english: "Furious", match: "Angry", synonym: "Angry", audioText: "Furious", category: "word", contextFa: "بسیار خشمگین", cefr: "B1", stageGroup: 3 },
@@ -188,16 +188,16 @@ export const WEBSITE_BOOKS_VOCAB_BANK: CascadePair[] = [
   { id: "b1-g3-10", english: "Hazardous", match: "Dangerous", synonym: "Dangerous", audioText: "Hazardous", category: "word", contextFa: "پرخطر", cefr: "B1", stageGroup: 3 },
   { id: "b1-g3-11", english: "Grateful", match: "Thankful", synonym: "Thankful", audioText: "Grateful", category: "word", contextFa: "سپاسگزار", cefr: "B1", stageGroup: 3 },
   { id: "b1-g3-12", english: "Sincere", match: "Honest", synonym: "Honest", audioText: "Sincere", category: "word", contextFa: "صادق و یکرنگ", cefr: "B1", stageGroup: 3 },
-  { id: "b1-g4-1", english: "Piece of cake", match: "Very easy", synonym: "Very easy", audioText: "Piece of cake", category: "chunk", contextFa: "مثل آب خوردن", cefr: "B1", stageGroup: 4 },
+  { id: "b1-g4-1", english: "A piece of cake", match: "Very easy", synonym: "Very easy", audioText: "A piece of cake", category: "chunk", contextFa: "مثل آب خوردن", cefr: "B1", stageGroup: 4 },
   { id: "b1-g4-2", english: "Under the weather", match: "Feeling sick", synonym: "Feeling sick", audioText: "Under the weather", category: "chunk", contextFa: "کسل و ناخوش", cefr: "B1", stageGroup: 4, powerUp: "bomb" },
-  { id: "b1-g4-3", english: "Cost an arm and leg", match: "Very expensive", synonym: "Very expensive", audioText: "Cost an arm and a leg", category: "chunk", contextFa: "بسیار گران", cefr: "B1", stageGroup: 4 },
+  { id: "b1-g4-3", english: "Cost an arm and a leg", match: "Very expensive", synonym: "Very expensive", audioText: "Cost an arm and a leg", category: "chunk", contextFa: "بسیار گران", cefr: "B1", stageGroup: 4 },
   { id: "b1-g4-4", english: "Once in a blue moon", match: "Very rarely", synonym: "Very rarely", audioText: "Once in a blue moon", category: "chunk", contextFa: "به ندرت", cefr: "B1", stageGroup: 4, powerUp: "freeze" },
   { id: "b1-g4-5", english: "Break the ice", match: "Ease tension", synonym: "Ease tension", audioText: "Break the ice", category: "chunk", contextFa: "شکستن یخ جمع", cefr: "B1", stageGroup: 4 },
   { id: "b1-g4-6", english: "Hit the books", match: "Study hard", synonym: "Study hard", audioText: "Hit the books", category: "chunk", contextFa: "درس خواندن جدی", cefr: "B1", stageGroup: 4, powerUp: "star" },
   { id: "b1-g4-7", english: "Call it a day", match: "Finish work", synonym: "Finish work", audioText: "Call it a day", category: "chunk", contextFa: "پایان دادن به کار", cefr: "B1", stageGroup: 4 },
   { id: "b1-g4-8", english: "See eye to eye", match: "Agree completely", synonym: "Agree completely", audioText: "See eye to eye", category: "chunk", contextFa: "هم‌عقیده بودن", cefr: "B1", stageGroup: 4 },
-  { id: "b1-g4-9", english: "Spill the beans", match: "Reveal secret", synonym: "Reveal secret", audioText: "Spill the beans", category: "chunk", contextFa: "لو دادن راز", cefr: "B1", stageGroup: 4 },
-  { id: "b1-g4-10", english: "Burn midnight oil", match: "Work late", synonym: "Work late", audioText: "Burn the midnight oil", category: "chunk", contextFa: "شب‌زنده‌داری کاری", cefr: "B1", stageGroup: 4 },
+  { id: "b1-g4-9", english: "Spill the beans", match: "Reveal a secret", synonym: "Reveal a secret", audioText: "Spill the beans", category: "chunk", contextFa: "لو دادن راز", cefr: "B1", stageGroup: 4 },
+  { id: "b1-g4-10", english: "Burn the midnight oil", match: "Work late", synonym: "Work late", audioText: "Burn the midnight oil", category: "chunk", contextFa: "شب‌زنده‌داری کاری", cefr: "B1", stageGroup: 4 },
   { id: "b1-g4-11", english: "Bite the bullet", match: "Face hardship", synonym: "Face hardship", audioText: "Bite the bullet", category: "chunk", contextFa: "تحمل سختی", cefr: "B1", stageGroup: 4 },
   { id: "b1-g4-12", english: "Time flies", match: "Time passes fast", synonym: "Time passes fast", audioText: "Time flies", category: "chunk", contextFa: "گذر سریع زمان", cefr: "B1", stageGroup: 4 },
   { id: "b1-g5-1", english: "Substantial", match: "Significant", synonym: "Significant", audioText: "Substantial", category: "word", contextFa: "قابل توجه و چشمگیر", cefr: "B1", stageGroup: 5 },
@@ -208,7 +208,7 @@ export const WEBSITE_BOOKS_VOCAB_BANK: CascadePair[] = [
   { id: "b1-g5-6", english: "Reluctant", match: "Hesitant", synonym: "Hesitant", audioText: "Reluctant", category: "word", contextFa: "بی‌میل و مردد", cefr: "B1", stageGroup: 5, powerUp: "star" },
   { id: "b1-g5-7", english: "Abundant", match: "Plentiful", synonym: "Plentiful", audioText: "Abundant", category: "word", contextFa: "فراوان و سرشار", cefr: "B1", stageGroup: 5 },
   { id: "b1-g5-8", english: "Tedious", match: "Boring", synonym: "Boring", audioText: "Tedious", category: "word", contextFa: "کسالت‌بار و یکنواخت", cefr: "B1", stageGroup: 5 },
-  { id: "b1-g5-9", english: "Considerable", match: "Substantial", synonym: "Substantial", audioText: "Considerable", category: "word", contextFa: "قابل ملاحظه", cefr: "B1", stageGroup: 5 },
+  { id: "b1-g5-9", english: "Scarce", match: "In short supply", synonym: "In short supply", audioText: "Scarce", category: "word", contextFa: "کمیاب", cefr: "B1", stageGroup: 5 },
   { id: "b1-g5-10", english: "Apparent", match: "Obvious", synonym: "Obvious", audioText: "Apparent", category: "word", contextFa: "آشکار و هویدا", cefr: "B1", stageGroup: 5 },
   { id: "b1-g5-11", english: "Genuine", match: "Authentic", synonym: "Authentic", audioText: "Genuine", category: "word", contextFa: "اصل و واقعی", cefr: "B1", stageGroup: 5 },
   { id: "b1-g5-12", english: "Prominent", match: "Famous", synonym: "Famous", audioText: "Prominent", category: "word", contextFa: "سرشناس و برجسته", cefr: "B1", stageGroup: 5 },
@@ -217,7 +217,7 @@ export const WEBSITE_BOOKS_VOCAB_BANK: CascadePair[] = [
   // CEFR B2: Books & CEFR Synonyms (5 Stage Groups for Stages 1 to 10)
   // =========================================================================
   { id: "b2-g1-1", english: "Compelling", match: "Convincing", synonym: "Convincing", audioText: "Compelling", category: "word", contextFa: "متقاعدکننده", cefr: "B2", stageGroup: 1 },
-  { id: "b2-g1-2", english: "Profound", match: "Insightful", synonym: "Insightful", audioText: "Profound", category: "word", contextFa: "عمیق و خردمندانه", cefr: "B2", stageGroup: 1, powerUp: "bomb" },
+  { id: "b2-g1-2", english: "Profound", match: "Deep", synonym: "Deep", audioText: "Profound", category: "word", contextFa: "عمیق", cefr: "B2", stageGroup: 1, powerUp: "bomb" },
   { id: "b2-g1-3", english: "Spontaneous", match: "Unplanned", synonym: "Unplanned", audioText: "Spontaneous", category: "word", contextFa: "فی‌البداهه", cefr: "B2", stageGroup: 1 },
   { id: "b2-g1-4", english: "Diligent", match: "Hardworking", synonym: "Hardworking", audioText: "Diligent", category: "word", contextFa: "کوشا و پیگیر", cefr: "B2", stageGroup: 1, powerUp: "freeze" },
   { id: "b2-g1-5", english: "Versatile", match: "Adaptable", synonym: "Adaptable", audioText: "Versatile", category: "word", contextFa: "همه‌فن‌حریف", cefr: "B2", stageGroup: 1 },
@@ -237,21 +237,21 @@ export const WEBSITE_BOOKS_VOCAB_BANK: CascadePair[] = [
   { id: "b2-g2-7", english: "Consolidate", match: "Strengthen", synonym: "Strengthen", audioText: "Consolidate", category: "word", contextFa: "تثبیت و تحکیم", cefr: "B2", stageGroup: 2 },
   { id: "b2-g2-8", english: "Scrutinize", match: "Examine closely", synonym: "Examine closely", audioText: "Scrutinize", category: "word", contextFa: "موشکافی کردن", cefr: "B2", stageGroup: 2 },
   { id: "b2-g2-9", english: "Mitigate", match: "Alleviate", synonym: "Alleviate", audioText: "Mitigate", category: "word", contextFa: "تسکین دادن و کاستن", cefr: "B2", stageGroup: 2 },
-  { id: "b2-g2-10", english: "Underestimate", match: "Value too low", synonym: "Value too low", audioText: "Underestimate", category: "word", contextFa: "دست‌کم گرفتن", cefr: "B2", stageGroup: 2 },
+  { id: "b2-g2-10", english: "Underestimate", match: "Rate too low", synonym: "Rate too low", audioText: "Underestimate", category: "word", contextFa: "دست‌کم گرفتن", cefr: "B2", stageGroup: 2 },
   { id: "b2-g2-11", english: "Acknowledge", match: "Admit", synonym: "Admit", audioText: "Acknowledge", category: "word", contextFa: "اذعان و اعتراف", cefr: "B2", stageGroup: 2 },
   { id: "b2-g2-12", english: "Implement", match: "Execute", synonym: "Execute", audioText: "Implement", category: "word", contextFa: "اجرایی کردن طرح", cefr: "B2", stageGroup: 2 },
-  { id: "b2-g3-1", english: "Think outside box", match: "Think creatively", synonym: "Think creatively", audioText: "Think outside the box", category: "chunk", contextFa: "تفکر نوآورانه", cefr: "B2", stageGroup: 3 },
+  { id: "b2-g3-1", english: "Think outside the box", match: "Think creatively", synonym: "Think creatively", audioText: "Think outside the box", category: "chunk", contextFa: "تفکر نوآورانه", cefr: "B2", stageGroup: 3 },
   { id: "b2-g3-2", english: "Burn bridges", match: "Cut ties forever", synonym: "Cut ties forever", audioText: "Burn bridges", category: "chunk", contextFa: "پل‌های پشت سر را خراب کردن", cefr: "B2", stageGroup: 3, powerUp: "bomb" },
   { id: "b2-g3-3", english: "Face the music", match: "Accept consequences", synonym: "Accept consequences", audioText: "Face the music", category: "chunk", contextFa: "پذیرش عواقب", cefr: "B2", stageGroup: 3 },
-  { id: "b2-g3-4", english: "Elephant in room", match: "Ignored obvious issue", synonym: "Ignored obvious issue", audioText: "Elephant in the room", category: "chunk", contextFa: "مشکل نادیده‌گرفته‌شده", cefr: "B2", stageGroup: 3, powerUp: "freeze" },
-  { id: "b2-g3-5", english: "Barking up wrong tree", match: "Mistaken pursuit", synonym: "Mistaken pursuit", audioText: "Barking up the wrong tree", category: "chunk", contextFa: "سراغ نشانی غلط رفتن", cefr: "B2", stageGroup: 3 },
-  { id: "b2-g3-6", english: "Devil's advocate", match: "Argue opposite side", synonym: "Argue opposite side", audioText: "Play devil's advocate", category: "chunk", contextFa: "ساز مخالف زدن در بحث", cefr: "B2", stageGroup: 3, powerUp: "star" },
-  { id: "b2-g3-7", english: "At eleventh hour", match: "At the last minute", synonym: "At the last minute", audioText: "At the eleventh hour", category: "chunk", contextFa: "در دقیقه نود", cefr: "B2", stageGroup: 3 },
-  { id: "b2-g3-8", english: "Grain of salt", match: "Be skeptical", synonym: "Be skeptical", audioText: "Take with a grain of salt", category: "chunk", contextFa: "با شک و تردید نگریستن", cefr: "B2", stageGroup: 3 },
+  { id: "b2-g3-4", english: "The elephant in the room", match: "An issue everyone avoids", synonym: "An issue everyone avoids", audioText: "The elephant in the room", category: "chunk", contextFa: "مشکل نادیده‌گرفته‌شده", cefr: "B2", stageGroup: 3, powerUp: "freeze" },
+  { id: "b2-g3-5", english: "Barking up the wrong tree", match: "Looking in the wrong place", synonym: "Looking in the wrong place", audioText: "Barking up the wrong tree", category: "chunk", contextFa: "سراغ نشانی غلط رفتن", cefr: "B2", stageGroup: 3 },
+  { id: "b2-g3-6", english: "Play devil's advocate", match: "Argue the other side", synonym: "Argue the other side", audioText: "Play devil's advocate", category: "chunk", contextFa: "ساز مخالف زدن در بحث", cefr: "B2", stageGroup: 3, powerUp: "star" },
+  { id: "b2-g3-7", english: "At the eleventh hour", match: "At the last minute", synonym: "At the last minute", audioText: "At the eleventh hour", category: "chunk", contextFa: "در دقیقه نود", cefr: "B2", stageGroup: 3 },
+  { id: "b2-g3-8", english: "Take it with a grain of salt", match: "Be skeptical", synonym: "Be skeptical", audioText: "Take it with a grain of salt", category: "chunk", contextFa: "با شک و تردید نگریستن", cefr: "B2", stageGroup: 3 },
   { id: "b2-g3-9", english: "Pave the way", match: "Facilitate progress", synonym: "Facilitate progress", audioText: "Pave the way", category: "chunk", contextFa: "هموار کردن مسیر", cefr: "B2", stageGroup: 3 },
-  { id: "b2-g3-10", english: "Jump on bandwagon", match: "Follow trend", synonym: "Follow trend", audioText: "Jump on the bandwagon", category: "chunk", contextFa: "دنبال جو رفتن", cefr: "B2", stageGroup: 3 },
+  { id: "b2-g3-10", english: "Jump on the bandwagon", match: "Follow a trend", synonym: "Follow a trend", audioText: "Jump on the bandwagon", category: "chunk", contextFa: "دنبال جو رفتن", cefr: "B2", stageGroup: 3 },
   { id: "b2-g3-11", english: "Cut corners", match: "Take shortcuts", synonym: "Take shortcuts", audioText: "Cut corners", category: "chunk", contextFa: "ماست‌مالی کردن", cefr: "B2", stageGroup: 3 },
-  { id: "b2-g3-12", english: "Wrap head around", match: "Comprehend", synonym: "Comprehend", audioText: "Wrap one's head around", category: "chunk", contextFa: "سر درآوردن از موضوع", cefr: "B2", stageGroup: 3 },
+  { id: "b2-g3-12", english: "Wrap your head around it", match: "Comprehend", synonym: "Comprehend", audioText: "Wrap your head around it", category: "chunk", contextFa: "سر درآوردن از موضوع", cefr: "B2", stageGroup: 3 },
   { id: "b2-g4-1", english: "Discrepancy", match: "Inconsistency", synonym: "Inconsistency", audioText: "Discrepancy", category: "word", contextFa: "ناهمخوانی و تناقض", cefr: "B2", stageGroup: 4 },
   { id: "b2-g4-2", english: "Prerequisite", match: "Requirement", synonym: "Requirement", audioText: "Prerequisite", category: "word", contextFa: "پیش‌نیاز ضروری", cefr: "B2", stageGroup: 4, powerUp: "bomb" },
   { id: "b2-g4-3", english: "Coherent", match: "Logically clear", synonym: "Logically clear", audioText: "Coherent", category: "word", contextFa: "منسجم و منطقی", cefr: "B2", stageGroup: 4 },
@@ -332,7 +332,7 @@ export const WEBSITE_BOOKS_VOCAB_BANK: CascadePair[] = [
   { id: "c1-d-50", english: "Cry over spilled milk", match: "غصه گذشته بی‌فایده را خوردن", audioText: "Cry over spilled milk", category: "word", contextFa: "AEF 5 U5", cefr: "C1", stageGroup: 5 },
   { id: "c1-d-51", english: "Spur of the moment", match: "تصمیم آنی و یک‌دفعه‌ای", audioText: "Spur of the moment", category: "word", contextFa: "AEF 5 U5", cefr: "C1", stageGroup: 5 },
   { id: "c1-d-52", english: "Through the grapevine", match: "از گوشه و کنار شنیدن", audioText: "Through the grapevine", category: "word", contextFa: "AEF 5 U5", cefr: "C1", stageGroup: 5 },
-  { id: "c1-d-53", english: "Take with grain of salt", match: "با احتیاط و تردید پذیرفتن", audioText: "Take with a grain of salt", category: "word", contextFa: "AEF 5 U5", cefr: "C1", stageGroup: 5 },
+  { id: "c1-d-53", english: "Take with grain of salt", match: "با احتیاط و تردید پذیرفتن", audioText: "Take it with a grain of salt", category: "word", contextFa: "AEF 5 U5", cefr: "C1", stageGroup: 5 },
   { id: "c1-d-54", english: "Cross bridge when reach it", match: "حل مسئله در زمان وقوع خودش", audioText: "Cross bridge when reach it", category: "word", contextFa: "AEF 5 U5", cefr: "C1", stageGroup: 5 },
   { id: "c1-d-55", english: "Curiosity killed the cat", match: "فضولی بیش از حد کار دست آدم می‌دهد", audioText: "Curiosity killed the cat", category: "word", contextFa: "AEF 5 U5", cefr: "C1", stageGroup: 5 },
   { id: "c1-d-56", english: "Every cloud has silver lining", match: "در ناامیدی بسی امید است", audioText: "Every cloud has a silver lining", category: "word", contextFa: "AEF 5 U5", cefr: "C1", stageGroup: 5 },
@@ -431,12 +431,34 @@ export function getShuffledCascadePairs(cefr: CefrLevel, stageNumber: number = 1
   }
   const uniquePool = Array.from(uniqueMap.values());
 
-  // Deep Fisher-Yates shuffle
-  const shuffled = [...uniquePool];
+  // Each stage introduces six items. Two from the other half complete the board.
+  if (uniquePool.length === 12) {
+    const split = stageNumber % 2 === 1 ? 0 : 6;
+    const focus = uniquePool.splice(split, 6);
+    const others = shuffleVocabulary(uniquePool);
+    return [...shuffleVocabulary([...focus, ...others.slice(0, 2)]), ...others.slice(2)];
+  }
+  return shuffleVocabulary(uniquePool);
+}
+
+export function shuffleVocabulary<T>(items: readonly T[]): T[] {
+  const shuffled = [...items];
   for (let i = shuffled.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
   }
-
   return shuffled;
+}
+
+// Exclude the entire previous board, including the cards that just exploded.
+export function refillCascade(cefr: CefrLevel, stage: number, boardIds: string[], reserve: CascadePair[], count: number) {
+  const blocked = new Set(boardIds);
+  const candidates = [...reserve];
+  if (candidates.length < count) candidates.push(...getShuffledCascadePairs(cefr, stage));
+  const available = candidates.filter(pair => {
+    if (blocked.has(pair.id)) return false;
+    blocked.add(pair.id);
+    return true;
+  });
+  return { replacements: available.slice(0, count), reserve: available.slice(count) };
 }

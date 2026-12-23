@@ -21,7 +21,7 @@ function getLessonsDirectory(): string {
 /**
  * Validates that a parsed JSON object matches the LessonData contract.
  */
-function validateLessonData(data: any, fileName: string): LessonData {
+function validateLessonData(data: Partial<LessonData>, fileName: string): LessonData {
   if (!data || typeof data !== "object") {
     throw new Error(`Invalid lesson JSON in ${fileName}: root must be an object`);
   }

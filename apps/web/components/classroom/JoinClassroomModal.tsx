@@ -8,6 +8,13 @@ import {
   type ClassScheduleInfo,
   type ScheduleAccessStatus,
 } from "../../lib/classroom-schedule";
+import {
+  fetchBigBlueButtonRecordings,
+  joinBigBlueButtonRoom,
+  type BigBlueButtonRecordingItem,
+  type ClassroomProviderType,
+} from "../../lib/bbb-classroom";
+import { EndooraApiError } from "../../lib/endoora-api";
 
 export interface JoinClassroomModalProps {
   isOpen: boolean;
@@ -18,6 +25,8 @@ export interface JoinClassroomModalProps {
   scheduleDays?: string[];
   scheduleTimeStart?: string;
   scheduleTimeEnd?: string;
+  classroomProvider?: ClassroomProviderType;
+  bbbRecordEnabled?: boolean;
   meetingUrl?: string;
   adobeConnectUrl?: string;
   adobeConnectAppUrl?: string;
@@ -37,6 +46,7 @@ function OpenClassroom({
   scheduleDays = ["شنبه", "دوشنبه"],
   scheduleTimeStart = "18:00",
   scheduleTimeEnd = "19:30",
+  classroomProvider = "livekit",
   meetingUrl,
   adobeConnectUrl,
   adobeConnectAppUrl,
@@ -45,6 +55,8 @@ function OpenClassroom({
   const isFa = locale === "fa";
   const [copiedUrl, setCopiedUrl] = useState(false);
   const [promptNotice, setPromptNotice] = useState<string | null>(null);
+  const [joiningBbb, setJoiningBbb] = useState(false);
+  const [recordings, setRecordings] = useState<BigBlueButtonRecordingItem[]>([]);
 
   const scheduleInfo: ClassScheduleInfo = {
     scheduleDays,
@@ -65,6 +77,21 @@ function OpenClassroom({
 
   useEffect(() => {
     if (!isOpen) return;
+    let active = true;
+    void fetchBigBlueButtonRecordings(classId)
+      .then((res) => {
+        if (active) setRecordings(res.recordings || []);
+      })
+      .catch(() => {
+        if (active) setRecordings([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [classId, isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
@@ -76,30 +103,45 @@ function OpenClassroom({
 
   const links = buildAdobeConnectLinks(classId, meetingUrl || adobeConnectUrl);
   const canLaunch = accessStatus.canEnter;
+  const isBbbPrimary = classroomProvider === "bigbluebutton";
 
   const handleLaunchInternalStudio = () => {
     if (!canLaunch) return;
+    setPromptNotice(null);
     const classroomUrl = `/classroom/${encodeURIComponent(classId)}?role=student`;
     window.open(classroomUrl, "_blank", "noopener,noreferrer");
   };
 
-  const handleLaunchAdobeApp = () => {
-    if (!canLaunch) return;
-    const protocolTarget = links.appUrl;
-    setPromptNotice(
-      isFa
-        ? "در حال ارسال دستور به نرم‌افزار Adobe Connect... در صورت عدم باز شدن، از نسخه وب یا دکمه کپی لینک استفاده نمایید."
-        : "Launching Adobe Connect desktop application..."
-    );
+  const handleLaunchBigBlueButton = async () => {
+    if (!canLaunch || joiningBbb) return;
+    setPromptNotice(null);
+    setJoiningBbb(true);
     try {
-      window.location.assign(protocolTarget);
-    } catch {
-      window.open(protocolTarget, "_blank");
+      const response = await joinBigBlueButtonRoom(classId);
+      window.open(response.join_url, "_blank", "noopener,noreferrer");
+    } catch (error) {
+      if (error instanceof EndooraApiError && error.status === 503) {
+        setPromptNotice(
+          isFa
+            ? "سرور BigBlueButton هنوز فعال نشده است. لطفاً از طریق استودیوی زنده داخلی اندورا وارد کلاس شوید."
+            : "BigBlueButton server is not configured yet. Please join using Endoora LiveKit Studio."
+        );
+      } else if (error instanceof EndooraApiError && error.message) {
+        setPromptNotice(error.message);
+      } else {
+        setPromptNotice(
+          isFa
+            ? "امکان اتصال به اتاق BigBlueButton برقرار نشد. لطفاً دوباره تلاش کنید یا وارد استودیوی داخلی شوید."
+            : "Could not join BigBlueButton room. Please retry or use LiveKit Studio."
+        );
+      }
+    } finally {
+      setJoiningBbb(false);
     }
   };
 
-  const handleLaunchAdobeWeb = () => {
-    if (!canLaunch) return;
+  const handleLaunchExternalWeb = () => {
+    if (!canLaunch || !links.isConfigured) return;
     window.open(links.webUrl, "_blank", "noopener,noreferrer");
   };
 
@@ -174,15 +216,17 @@ function OpenClassroom({
           {/* Platform Selection Cards */}
           <div className={styles.platformGrid}>
             {/* Option 1: In-Site Internal LiveKit Classroom Studio */}
-            <div className={`${styles.platformCard} ${styles.platformCardFeatured}`}>
-              <span className={styles.platformBadge}>
-                {isFa ? "پیشنهادی ایندورا ✨" : "Recommended ✨"}
-              </span>
+            <div className={`${styles.platformCard} ${!isBbbPrimary ? styles.platformCardFeatured : ""}`}>
+              {!isBbbPrimary && (
+                <span className={styles.platformBadge}>
+                  {isFa ? "بستر اصلی این کلاس ✨" : "Primary for Class ✨"}
+                </span>
+              )}
               <div className={styles.platformHeader}>
                 <span className={styles.platformIcon}>💻</span>
                 <div>
                   <h3 className={styles.platformTitle}>
-                    {isFa ? "کلاس زنده داخلی (Endoora Studio)" : "In-Site LiveKit Studio"}
+                    {isFa ? "استودیوی زنده داخلی (LiveKit)" : "In-Site LiveKit Studio"}
                   </h3>
                   <p className={styles.platformSubtitle}>
                     {isFa
@@ -201,77 +245,125 @@ function OpenClassroom({
 
               <button
                 type="button"
-                className={styles.primaryLaunchBtn}
+                className={!isBbbPrimary ? styles.primaryLaunchBtn : styles.adobeLaunchBtn}
                 onClick={handleLaunchInternalStudio}
                 disabled={!canLaunch}
               >
                 <span>🌐</span>
                 <span>
-                  {isFa ? "ورود مستقیم به کلاس زنده ایندورا" : "Enter LiveKit Classroom"}
+                  {isFa ? "ورود به استودیوی داخلی اندورا" : "Enter LiveKit Classroom"}
                 </span>
               </button>
             </div>
 
-            {/* Option 2: Custom Domestic Virtual Room (Only when configured) */}
-            {links.isConfigured && (
-              <div className={styles.platformCard}>
-                <div className={styles.platformHeader}>
-                  <span className={styles.platformIcon}>🚀</span>
-                  <div>
-                    <h3 className={styles.platformTitle}>
-                      {isFa ? "اتاق سرور اختصاصی مدرس" : "External Class Server"}
-                    </h3>
-                    <p className={styles.platformSubtitle}>
-                      {isFa
-                        ? "اتصال از طریق سرور ویدئوکنفرانس اختصاصی ثبت‌شده توسط مدرس"
-                        : "Join via teacher's configured virtual room server"}
-                    </p>
-                  </div>
-                </div>
-
-                <div className={styles.adobeSubOptions}>
-                  <button
-                    type="button"
-                    className={styles.adobeLaunchBtn}
-                    onClick={handleLaunchAdobeApp}
-                    disabled={!canLaunch}
-                  >
-                    <span>💻</span>
-                    <span>{isFa ? "باز کردن در کلاینت دسکتاپ" : "Open Desktop Client"}</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    className={styles.secondaryBtn}
-                    onClick={handleLaunchAdobeWeb}
-                    disabled={!canLaunch}
-                  >
-                    <span>🌐</span>
-                    <span>{isFa ? "ورود با مرورگر" : "Open in Web Browser"}</span>
-                  </button>
+            {/* Option 2: Dedicated Self-Hosted BigBlueButton */}
+            <div className={`${styles.platformCard} ${isBbbPrimary ? styles.platformCardFeatured : ""}`}>
+              {isBbbPrimary && (
+                <span className={styles.platformBadge}>
+                  {isFa ? "بستر اصلی این کلاس ✨" : "Primary for Class ✨"}
+                </span>
+              )}
+              <div className={styles.platformHeader}>
+                <span className={styles.platformIcon}>📘</span>
+                <div>
+                  <h3 className={styles.platformTitle}>
+                    {isFa ? "کلاس BigBlueButton اختصاصی" : "Dedicated BigBlueButton"}
+                  </h3>
+                  <p className={styles.platformSubtitle}>
+                    {isFa
+                      ? "محیط آموزشی استاندارد تحت وب با اسلاید، گروه‌بندی و ضبط جلسه (باز شدن در تب جدید)"
+                      : "Full-screen web classroom with slides, breakout rooms, and recordings (new tab)"}
+                  </p>
                 </div>
               </div>
-            )}
+
+              <ul className={styles.platformFeatures}>
+                <li>✓ {isFa ? "نمایش اسلاید PDF و تخته چندنفره" : "PDF Slides & Multi-User Whiteboard"}</li>
+                <li>✓ {isFa ? "اتاق‌های کار گروهی و نظرسنجی زنده" : "Breakout Rooms & Live Polls"}</li>
+                <li>✓ {isFa ? "ثبت خودکار حضور و غیاب (۷۰٪)" : "Automatic 70% Attendance Sync"}</li>
+                <li>✓ {isFa ? "دسترسی به ضبط جلسات در پنل" : "Access Session Recordings"}</li>
+              </ul>
+
+              <button
+                type="button"
+                className={isBbbPrimary ? styles.primaryLaunchBtn : styles.adobeLaunchBtn}
+                onClick={() => void handleLaunchBigBlueButton()}
+                disabled={!canLaunch || joiningBbb}
+              >
+                <span>📘</span>
+                <span>
+                  {joiningBbb
+                    ? isFa
+                      ? "در حال اتصال به BigBlueButton..."
+                      : "Connecting to BigBlueButton..."
+                    : isFa
+                    ? "ورود به اتاق BigBlueButton"
+                    : "Join BigBlueButton Room"}
+                </span>
+              </button>
+            </div>
           </div>
 
-          {/* Copy Meeting URL row */}
+          {/* Recorded Sessions */}
+          {recordings.length > 0 && (
+            <div className={styles.downloadsSection}>
+              <div className={styles.downloadsTitle}>
+                <span>🎬</span>
+                <span>
+                  {isFa
+                    ? `جلسات ضبط‌شده قبلی (${recordings.length})`
+                    : `Recorded Class Sessions (${recordings.length})`}
+                </span>
+              </div>
+              <div className={styles.downloadsGrid}>
+                {recordings.map((rec) =>
+                  rec.primary_playback_url ? (
+                    <a
+                      key={rec.record_id}
+                      href={rec.primary_playback_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={styles.downloadLink}
+                    >
+                      ▶️ {rec.name || classTitle}
+                      {rec.start_time
+                        ? ` (${new Date(rec.start_time).toLocaleDateString(isFa ? "fa-IR" : "en-US")})`
+                        : ""}
+                    </a>
+                  ) : null
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* Optional External Custom Link */}
           {links.isConfigured && links.webUrl ? (
             <div className={styles.copyRow}>
               <span>
-                🔗 {isFa ? "آدرس اتاق کلاس:" : "Room URL:"}{" "}
+                🔗 {isFa ? "لینک اتاق خارجی مدرس:" : "External Room URL:"}{" "}
                 <bdi>{links.webUrl}</bdi>
               </span>
-              <button
-                type="button"
-                className={styles.copySmallBtn}
-                onClick={handleCopyMeetingUrl}
-              >
-                {copiedUrl ? (isFa ? "✓ کپی شد" : "✓ Copied") : (isFa ? "📋 کپی آدرس" : "📋 Copy")}
-              </button>
+              <div style={{ display: "flex", gap: "6px" }}>
+                <button
+                  type="button"
+                  className={styles.copySmallBtn}
+                  onClick={handleLaunchExternalWeb}
+                  disabled={!canLaunch}
+                >
+                  🌐 {isFa ? "باز کردن" : "Open"}
+                </button>
+                <button
+                  type="button"
+                  className={styles.copySmallBtn}
+                  onClick={handleCopyMeetingUrl}
+                >
+                  {copiedUrl ? (isFa ? "✓ کپی شد" : "✓ Copied") : isFa ? "📋 کپی" : "📋 Copy"}
+                </button>
+              </div>
             </div>
           ) : null}
 
-          {/* Protocol Notice */}
+          {/* Notice */}
           {promptNotice && (
             <div className={styles.promptNotice} role="status">
               ℹ️ {promptNotice}

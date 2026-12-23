@@ -1,5 +1,6 @@
 "use client";
 
+import { deferSetup } from "@/lib/defer-setup";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -73,7 +74,7 @@ export default function TeacherPublicProfilePage() {
   const [isPlayingVideo, setIsPlayingVideo] = useState(false);
   const [isBookmarked, setIsBookmarked] = useState(false);
 
-  useEffect(() => {
+  useEffect(() => deferSetup(() => {
     let cancelled = false;
     async function load() {
       if (!teacherId) return;
@@ -141,7 +142,7 @@ export default function TeacherPublicProfilePage() {
     return () => {
       cancelled = true;
     };
-  }, [teacherId]);
+  }), [teacherId]);
 
   const handleToggleBookmark = () => {
     const nextState = !isBookmarked;

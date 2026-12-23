@@ -4,7 +4,6 @@
 // Designed for Speedrun Stopwatch Challenges & Cohesive Storylines
 // =========================================================================
 
-import { CefrLevel } from "./types";
 
 export interface DialogueTurn {
   turnIndex: number;
@@ -111,8 +110,8 @@ export const CONTINUOUS_DIALOGUE_SCENARIOS: ContinuousDialogueScenario[] = [
       },
       {
         turnIndex: 1,
-        partnerPrompt: "Well, ownership means pressure. The engineering team has been working non-stop since dawn.",
-        correctComeback: "We've all been burning the midnight oil, but the breakthrough is within reach.",
+        partnerPrompt: "We've worked late every night this week. Is the demo any closer?",
+        correctComeback: "We've been burning the midnight oil, but we're finally getting somewhere.",
         targetIdiom: "burn the midnight oil",
         contextFa: "شب‌بیداری و کار فشرده تا پاسی از شب",
       },
@@ -125,8 +124,8 @@ export const CONTINUOUS_DIALOGUE_SCENARIOS: ContinuousDialogueScenario[] = [
       },
       {
         turnIndex: 3,
-        partnerPrompt: "The engineers look exhausted right now. Should we force another consecutive all-nighter?",
-        correctComeback: "Let's call it a day and resume with refreshed clarity tomorrow morning.",
+        partnerPrompt: "Everyone looks exhausted. Should we work through the night again?",
+        correctComeback: "Let's call it a day and pick this up tomorrow morning.",
         targetIdiom: "call it a day",
         contextFa: "پایان دادن به کار امروز و استراحت برای تجدید قوا",
       },
@@ -156,7 +155,7 @@ export const CONTINUOUS_DIALOGUE_SCENARIOS: ContinuousDialogueScenario[] = [
       {
         turnIndex: 0,
         partnerPrompt: "Did you read the CEO's latest internal dispatch about 'optimizing regional workforce structures'?",
-        correctComeback: "If you read between the lines, substantial workforce downsizing is inevitable.",
+        correctComeback: "If you read between the lines, they're planning to cut jobs.",
         targetIdiom: "read between the lines",
         contextFa: "خواندن نانوشته‌ها و درک منظور واقعی پشت کلمات",
       },
@@ -207,7 +206,7 @@ export const CONTINUOUS_DIALOGUE_SCENARIOS: ContinuousDialogueScenario[] = [
       {
         turnIndex: 0,
         partnerPrompt: "Your two partners who happen to be siblings haven't spoken directly since the buyout proposal.",
-        correctComeback: "They have drifted apart for years, and inheritance disputes made it worse.",
+        correctComeback: "They've drifted apart over the years. The dispute over their inheritance only made things worse.",
         targetIdiom: "drift apart",
         contextFa: "کمرنگ شدن تدریجی رابطه با گذشت زمان",
       },
@@ -228,7 +227,7 @@ export const CONTINUOUS_DIALOGUE_SCENARIOS: ContinuousDialogueScenario[] = [
       {
         turnIndex: 3,
         partnerPrompt: "How can we ensure the next generation respects the founder's legacy?",
-        correctComeback: "The young heirs look up to their grandfather and value his foundational ethos.",
+        correctComeback: "The children look up to their grandfather. Why not ask him to tell them how he built the business?",
         targetIdiom: "look up to",
         contextFa: "الگو قرار دادن و احترام به بزرگترها",
       },
@@ -258,7 +257,7 @@ export const CONTINUOUS_DIALOGUE_SCENARIOS: ContinuousDialogueScenario[] = [
       {
         turnIndex: 0,
         partnerPrompt: "Your monthly burn rate jumped forty percent after hiring the new marketing agency. What happened?",
-        correctComeback: "Their custom brand campaign literally cost an arm and a leg with zero return.",
+        correctComeback: "Their campaign cost an arm and a leg, and it barely brought in any customers.",
         targetIdiom: "cost an arm and a leg",
         contextFa: "هزینه بسیار سنگین و گزاف برای کسب‌وکار",
       },
@@ -271,15 +270,15 @@ export const CONTINUOUS_DIALOGUE_SCENARIOS: ContinuousDialogueScenario[] = [
       },
       {
         turnIndex: 2,
-        partnerPrompt: "Will cancelling client entertainment events be enough to keep the doors open?",
-        correctComeback: "Yes, because continuing lavish galas right now is just money down the drain.",
+        partnerPrompt: "Should we still host that gala for our clients?",
+        correctComeback: "No, that would be money down the drain. We need every penny right now.",
         targetIdiom: "money down the drain",
         contextFa: "هدر دادن و دور ریختن بیهوده سرمایه",
       },
       {
         turnIndex: 3,
-        partnerPrompt: "When do your revised financial models show the company turning a sustainable profit?",
-        correctComeback: "With disciplined fiscal restraint, we will comfortably break even by Q3.",
+        partnerPrompt: "When do you expect revenue to cover our costs?",
+        correctComeback: "If we stick to the budget, we should break even by September.",
         targetIdiom: "break even",
         contextFa: "سر به سر شدن مخارج و درآمدهای مالی",
       },
@@ -308,8 +307,8 @@ export const CONTINUOUS_DIALOGUE_SCENARIOS: ContinuousDialogueScenario[] = [
     turns: [
       {
         turnIndex: 0,
-        partnerPrompt: "Developers want to demolish the 1920s cinema house to build luxury condos. Does that name resonate with you?",
-        correctComeback: "It definitely rings a bell; my grandparents attended their opening gala.",
+        partnerPrompt: "Developers want to demolish the old Rialto cinema. Does the name sound familiar?",
+        correctComeback: "It rings a bell. My grandparents went to the opening night.",
         targetIdiom: "ring a bell",
         contextFa: "آشنا به نظر رسیدن نام یا مکان در حافظه",
       },
@@ -373,8 +372,8 @@ export const CONTINUOUS_DIALOGUE_SCENARIOS: ContinuousDialogueScenario[] = [
       },
       {
         turnIndex: 2,
-        partnerPrompt: "What happens if we permit machine learning models to approve insurance claims without human review?",
-        correctComeback: "That is a slippery slope toward completely eroding patient advocacy and empathy.",
+        partnerPrompt: "If we let software make that decision alone, what else might we hand over to it?",
+        correctComeback: "It's a slippery slope. Soon we could be letting it decide who gets treatment.",
         targetIdiom: "slippery slope",
         contextFa: "شیب لغزنده و پرتگاه تصمیمات خطرناک پیاپی",
       },
@@ -417,8 +416,8 @@ export const CONTINUOUS_DIALOGUE_SCENARIOS: ContinuousDialogueScenario[] = [
       },
       {
         turnIndex: 1,
-        partnerPrompt: "Did the opposition spokesperson answer inquiries about their undisclosed funding?",
-        correctComeback: "Not at all; their PR machine attempted to spin the truth with evasive doublespeak.",
+        partnerPrompt: "Did the blog's editor give a straight answer when you asked who funds the site?",
+        correctComeback: "No, he tried to spin the truth and make the payments sound like donations.",
         targetIdiom: "spin the truth",
         contextFa: "تحریف حقیقت و روایت‌سازی جانبدارانه",
       },
@@ -461,15 +460,15 @@ export const CONTINUOUS_DIALOGUE_SCENARIOS: ContinuousDialogueScenario[] = [
     turns: [
       {
         turnIndex: 0,
-        partnerPrompt: "You left your comfortable desk job to trek across the Andes alone for two months. What drove you?",
-        correctComeback: "I had terrible itchy feet and couldn't bear another year confined to an office.",
+        partnerPrompt: "What made you leave your desk job for six months in the Andes?",
+        correctComeback: "I was getting itchy feet. I couldn't face another year in the office.",
         targetIdiom: "itchy feet",
         contextFa: "بی‌قراری و اشتیاق مقاومت‌ناپذیر برای سفر",
       },
       {
         turnIndex: 1,
-        partnerPrompt: "Most foreign tourists remain inside luxury resorts in Puerto Montt. Why venture inland?",
-        correctComeback: "I wanted to explore off the beaten track where wild habitats remain untouched.",
+        partnerPrompt: "Why did you leave the popular hiking routes?",
+        correctComeback: "I wanted to get off the beaten track and see places few tourists visit.",
         targetIdiom: "off the beaten track",
         contextFa: "سفر به نقاط بکر و دور از مسیر گردشگران عادی",
       },
@@ -519,8 +518,8 @@ export const CONTINUOUS_DIALOGUE_SCENARIOS: ContinuousDialogueScenario[] = [
       },
       {
         turnIndex: 1,
-        partnerPrompt: "How did internal regulators uncover the encrypted records after they were supposedly shredded?",
-        correctComeback: "Forensic investigators left no stone unturned across their offsite cloud backups.",
+        partnerPrompt: "How did the investigators find those records after the company deleted them?",
+        correctComeback: "They left no stone unturned. They even searched the company's oldest backups.",
         targetIdiom: "leave no stone unturned",
         contextFa: "جستجوی موشکافانه و بررسی تمام ابعاد پنهان",
       },
@@ -533,8 +532,8 @@ export const CONTINUOUS_DIALOGUE_SCENARIOS: ContinuousDialogueScenario[] = [
       },
       {
         turnIndex: 3,
-        partnerPrompt: "Did the defence counsel advise their client to forge falsified validation documents?",
-        correctComeback: "Even their aggressive attorneys refused; that is where they firmly drew the line.",
+        partnerPrompt: "Did the lawyers agree to help the company falsify the records?",
+        correctComeback: "No. They were willing to defend the company, but that was where they drew the line.",
         targetIdiom: "draw the line",
         contextFa: "خط قرمز اخلاقی و مرزبندی صریح در برابر خلاف",
       },
@@ -588,8 +587,8 @@ export const CONTINUOUS_DIALOGUE_SCENARIOS: ContinuousDialogueScenario[] = [
       },
       {
         turnIndex: 3,
-        partnerPrompt: "How can we disentangle thirty years of conflicting inter-company debt guarantees?",
-        correctComeback: "Decisive executive liquidation is the only realistic way to cut this Gordian knot.",
+        partnerPrompt: "How do we unravel thirty years of debt guarantees between these companies?",
+        correctComeback: "Selling the subsidiaries together might cut the Gordian knot.",
         targetIdiom: "cut the Gordian knot",
         contextFa: "بریدن گره کور با اقدامی قاطع و رادیکال",
       },
@@ -639,8 +638,8 @@ export const CONTINUOUS_DIALOGUE_SCENARIOS: ContinuousDialogueScenario[] = [
       },
       {
         turnIndex: 3,
-        partnerPrompt: "The two negotiating blocs haven't moved an inch regarding maritime territorial waters.",
-        correctComeback: "They remain stubbornly at loggerheads over offshore renewable licensing.",
+        partnerPrompt: "Have the two sides agreed on who can issue offshore wind permits?",
+        correctComeback: "No, they're still at loggerheads over licensing rights.",
         targetIdiom: "at loggerheads",
         contextFa: "سرشاخ شدن و اختلاف‌نظر عمیق حل‌نشده",
       },
@@ -669,8 +668,8 @@ export const CONTINUOUS_DIALOGUE_SCENARIOS: ContinuousDialogueScenario[] = [
     turns: [
       {
         turnIndex: 0,
-        partnerPrompt: "Critics claim your statistical sample in the sociological survey was curated selectively.",
-        correctComeback: "We erected double-blind protocols specifically against insidious confirmation bias.",
+        partnerPrompt: "How did you keep your own expectations from influencing which results you reported?",
+        correctComeback: "We registered our analysis plan in advance to guard against confirmation bias.",
         targetIdiom: "confirmation bias",
         contextFa: "سوگیری تاییدی و گزینش شواهد همسو با فرضیه",
       },
@@ -683,15 +682,15 @@ export const CONTINUOUS_DIALOGUE_SCENARIOS: ContinuousDialogueScenario[] = [
       },
       {
         turnIndex: 2,
-        partnerPrompt: "Can our unified institutional framework survive aggressive judicial scrutiny?",
-        correctComeback: "Undoubtedly; our empirical documentation is completely unassailable.",
+        partnerPrompt: "Does the evidence really support your conclusion?",
+        correctComeback: "The evidence for that specific claim is unassailable. The wider implications are still open to debate.",
         targetIdiom: "unassailable",
         contextFa: "خدشه‌ناپذیر، مستحکم و غیرقابل مناقشه",
       },
       {
         turnIndex: 3,
-        partnerPrompt: "The junior dean lavishes constant praise upon university trustees.",
-        correctComeback: "His transparently sycophantic posturing is frankly contemptible to the faculty.",
+        partnerPrompt: "Why did the dean praise the trustees instead of addressing the flaws in the study?",
+        correctComeback: "His remarks struck me as sycophantic. He seemed more interested in pleasing the trustees than defending the research.",
         targetIdiom: "sycophantic",
         contextFa: "چاپلوسانه و متملقانه جهت کسب منفعت",
       },
@@ -720,15 +719,15 @@ export const CONTINUOUS_DIALOGUE_SCENARIOS: ContinuousDialogueScenario[] = [
     turns: [
       {
         turnIndex: 0,
-        partnerPrompt: "A sovereign default and supply chain collapse occurred simultaneously. Can standard diversification save us?",
-        correctComeback: "By cultivating organizational antifragility rather than rigid defensive postures.",
+        partnerPrompt: "Could the fund actually benefit from market shocks instead of just surviving them?",
+        correctComeback: "That's the idea behind antifragility. We're looking for investments that gain from volatility.",
         targetIdiom: "antifragility",
         contextFa: "پادشکنندگی و قوی‌تر شدن در اثر تنش و شوک",
       },
       {
         turnIndex: 1,
-        partnerPrompt: "Did our quantitative algorithms identify the fraud before the exchange halted trading?",
-        correctComeback: "Fabricating shell transactions was his established and brazen modus operandi.",
+        partnerPrompt: "How did the former manager disguise the losses that left the fund so exposed?",
+        correctComeback: "His modus operandi was to move the losses between accounts just before each audit.",
         targetIdiom: "modus operandi",
         contextFa: "شیوه و الگوی عملیاتی ثابت مجرم",
       },
@@ -742,7 +741,7 @@ export const CONTINUOUS_DIALOGUE_SCENARIOS: ContinuousDialogueScenario[] = [
       {
         turnIndex: 3,
         partnerPrompt: "Can a global macro fund avoid exposure to chronic geopolitical shocks?",
-        correctComeback: "Not in the slightest; volatility is part and parcel of macroeconomic alpha.",
+        correctComeback: "No. Political uncertainty is part and parcel of running a global fund.",
         targetIdiom: "part and parcel",
         contextFa: "جزء لاینفک و بخش جدایی‌ناپذیر پدیده",
       },
@@ -771,15 +770,15 @@ export const CONTINUOUS_DIALOGUE_SCENARIOS: ContinuousDialogueScenario[] = [
     turns: [
       {
         turnIndex: 0,
-        partnerPrompt: "Counselor, how do you defend applying emergency statutes during peacetime surveillance?",
-        correctComeback: "Granting unchecked executive discretion sets us upon an exceedingly slippery slope.",
+        partnerPrompt: "What worries you about extending these emergency powers into peacetime?",
+        correctComeback: "It's a slippery slope. A temporary exception could easily become permanent.",
         targetIdiom: "slippery slope",
         contextFa: "مغالطه شیب لغزنده و سقوط گام به گام در دام اشتباه",
       },
       {
         turnIndex: 1,
-        partnerPrompt: "Has any external legal scholar submitted independent advisory briefs on the clause?",
-        correctComeback: "Civil liberty associations have submitted extensive amicus curiae briefings.",
+        partnerPrompt: "Have any outside groups offered the court an independent view?",
+        correctComeback: "Several civil liberties groups have filed amicus curiae briefs.",
         targetIdiom: "amicus curiae",
         contextFa: "لایحه حقوقی دوست دادگاه از سوی نهادهای بی‌طرف",
       },
@@ -843,8 +842,8 @@ export const CONTINUOUS_DIALOGUE_SCENARIOS: ContinuousDialogueScenario[] = [
       },
       {
         turnIndex: 3,
-        partnerPrompt: "How do our current quantum coherence algorithms rank against worldwide standards?",
-        correctComeback: "Our topological qubits are at the very cutting edge of condensed matter physics.",
+        partnerPrompt: "Where does our work on software that reads medical scans stand?",
+        correctComeback: "We're at the cutting edge of medical imaging, but we still need independent trials.",
         targetIdiom: "cutting edge",
         contextFa: "لبه فناوری و پیشروترین مرز علم",
       },
@@ -881,14 +880,14 @@ export const CONTINUOUS_DIALOGUE_SCENARIOS: ContinuousDialogueScenario[] = [
       {
         turnIndex: 1,
         partnerPrompt: "Can additional interest rate reductions stimulate private investment when rates approach zero?",
-        correctComeback: "Further monetary easing is futile because we are trapped in a liquidity trap.",
+        correctComeback: "Probably very little. In a liquidity trap, even lower rates may fail to encourage spending.",
         targetIdiom: "liquidity trap",
         contextFa: "تله نقدینگی و بی‌اثر شدن سیاست کاهش نرخ بهره",
       },
       {
         turnIndex: 2,
         partnerPrompt: "Did the parliamentary commission grant the ministry full spending discretion without audit?",
-        correctComeback: "No responsible treasury should ever grant the executive arm carte blanche.",
+        correctComeback: "No. The commission refused to give the ministry carte blanche to spend public money.",
         targetIdiom: "carte blanche",
         contextFa: "اختیار تام و چک سفید امضا دادن به مجریان",
       },
@@ -931,22 +930,22 @@ export const CONTINUOUS_DIALOGUE_SCENARIOS: ContinuousDialogueScenario[] = [
       },
       {
         turnIndex: 1,
-        partnerPrompt: "Have our journalists published the entire cache of leaked diplomatic cables?",
-        correctComeback: "Our initial leak exposes barely the tip of the iceberg of corporate graft.",
+        partnerPrompt: "Does the leaked ledger show the full extent of the fraud?",
+        correctComeback: "I doubt it. Those payments may be just the tip of the iceberg.",
         targetIdiom: "tip of the iceberg",
         contextFa: "نوک کوه یخ و مشتی نمونه خروار از فساد گسترده",
       },
       {
         turnIndex: 2,
-        partnerPrompt: "How did security agencies retaliate against the whistleblower in Geneva?",
-        correctComeback: "They froze his family assets and revoked his diplomatic passport in cold blood.",
-        targetIdiom: "in cold blood",
-        contextFa: "با سنگدلی و خونسردی تمام و بی‌رحمانه",
+        partnerPrompt: "What happened to the analyst who first raised the alarm?",
+        correctComeback: "The directors made him a scapegoat for decisions they had taken themselves.",
+        targetIdiom: "make someone a scapegoat",
+        contextFa: "کسی را به‌ناحق مقصر جلوه دادن",
       },
       {
         turnIndex: 3,
-        partnerPrompt: "Who authorized the senior analyst to leak the encrypted ledger to the press?",
-        correctComeback: "A courageous insider decided to spill the beans to expose toxic dumping.",
+        partnerPrompt: "So why did he go to the press?",
+        correctComeback: "He decided to spill the beans when he learned the board was about to destroy the ledger.",
         targetIdiom: "spill the beans",
         contextFa: "افشای حقایق و لو دادن اسرار نهفته",
       },
@@ -982,15 +981,15 @@ export const CONTINUOUS_DIALOGUE_SCENARIOS: ContinuousDialogueScenario[] = [
       },
       {
         turnIndex: 1,
-        partnerPrompt: "Did the insurgent coalition respond when the prime minister offered a ceasefire dialogue?",
-        correctComeback: "They cynically rebuffed the peaceful olive branch extended by the envoy.",
+        partnerPrompt: "Did either side respond to the mediator's offer of talks?",
+        correctComeback: "Neither did. Both sides rejected the olive branch she extended.",
         targetIdiom: "olive branch",
         contextFa: "شاخه زیتون و پیشنهاد صلح و آشتی",
       },
       {
         turnIndex: 2,
-        partnerPrompt: "If uranium enrichment proceeds beyond eighty-five percent, can war be averted?",
-        correctComeback: "Passing that threshold represents an irrevocable point of no return.",
+        partnerPrompt: "Is there still time for the two sides to pull back?",
+        correctComeback: "Yes, but if either fleet opens fire, we may pass the point of no return.",
         targetIdiom: "point of no return",
         contextFa: "نقطه بی‌بازگشت که پس از آن بازگشتی نیست",
       },
@@ -1033,22 +1032,22 @@ export const CONTINUOUS_DIALOGUE_SCENARIOS: ContinuousDialogueScenario[] = [
       },
       {
         turnIndex: 1,
-        partnerPrompt: "Has the breakaway territory attained international legal recognition as a sovereign republic?",
-        correctComeback: "While lacking de jure recognition, it functions as a de facto independent state.",
+        partnerPrompt: "Is Weber's book officially required reading for the philosophy course?",
+        correctComeback: "Not officially, but every lecturer uses it. It's become the de facto textbook.",
         targetIdiom: "de facto",
         contextFa: "دوفاکتو و در عمل گرچه نه طبق قانون رسمی",
       },
       {
         turnIndex: 2,
-        partnerPrompt: "When will the faculty senate reconvene regarding the canon curriculum reforms?",
-        correctComeback: "The provost adjourned the controversial deliberations sine die.",
+        partnerPrompt: "When will the faculty vote on adding the book to the syllabus?",
+        correctComeback: "We don't know. The chair adjourned the meeting sine die.",
         targetIdiom: "sine die",
         contextFa: "بدون تعیین وقت و موکول به زمانی نامعلوم",
       },
       {
         turnIndex: 3,
         partnerPrompt: "How does the academic community evaluate Professor Weber's monumental forty-year treatise on consciousness?",
-        correctComeback: "Unanimously hailed as the crowning magnum opus of contemporary metaphysics.",
+        correctComeback: "Most critics regard it as his magnum opus. He spent forty years writing it.",
         targetIdiom: "magnum opus",
         contextFa: "شاهکار و بزرگ‌ترین اثر عمر یک متفکر",
       },

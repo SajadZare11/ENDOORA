@@ -10,6 +10,7 @@ from accounts.models import User
 from ielts.models import (
     IELTSTest,
     IELTSTestStatus,
+    IELTSTestType,
     IELTSBandDescriptor,
     IELTSTestSession,
     IELTSAttemptStatus,
@@ -377,12 +378,12 @@ DEFAULT_TASK1_PROMPT = {
     "id": "default-task1",
     "title": "Task 1: Renewable Energy Generation in Northern Europe",
     "content_text": (
-        "The bar chart illustrates the proportion of domestic electricity generated from renewable sources "
-        "(wind, hydro, and solar) across Denmark, Norway, and Sweden between 2015 and 2025.\n\n"
+        "The figures below show the percentage of electricity from renewable sources in three countries.\n\n"
+        "Country | 2015 | 2020 | 2025\nDenmark | 51 | 68 | 82\nNorway | 97 | 98 | 96\nSweden | 56 | 60 | 71\n\n"
         "Summarise the information by selecting and reporting the main features, and make comparisons where relevant.\n"
         "Write at least 150 words."
     ),
-    "media_image_url": "https://media.endoora.ir/diagrams/ielts/mini01_energy_chart.png",
+    "media_image_url": "",
     "word_count": 150,
     "task_type": "writing_task1_academic",
     "test_id": None,
@@ -420,9 +421,18 @@ class IELTSWritingPromptsCatalogView(APIView):
             section__test__status=IELTSTestStatus.PUBLISHED,
         ).select_related("section__test")
 
-        if tasks.exists():
-            for t in tasks:
-                task_type = "writing_task1_academic" if t.order == 1 else "writing_task2_essay"
+        pairs = {}
+        for task in tasks:
+            if task.order in (1, 2) and task.content_text.strip():
+                pairs.setdefault(task.section_id, {})[task.order] = task
+        for pair in pairs.values():
+            if len(pair) != 2:
+                continue
+            for t in (pair[1], pair[2]):
+                general = t.section.test.test_type == IELTSTestType.GENERAL_TRAINING
+                task_type = "writing_task2_essay" if t.order == 2 else (
+                    "writing_task1_general" if general else "writing_task1_academic"
+                )
                 prompts.append({
                     "id": str(t.id),
                     "title": t.title,
@@ -432,7 +442,7 @@ class IELTSWritingPromptsCatalogView(APIView):
                     "task_type": task_type,
                     "test_id": str(t.section.test.id),
                 })
-        else:
+        if not prompts:
             prompts = [DEFAULT_TASK1_PROMPT, DEFAULT_TASK2_PROMPT]
 
         return Response(IELTSWritingPromptSerializer(prompts, many=True).data)
@@ -452,10 +462,12 @@ class IELTSWritingDraftView(APIView):
                 learner=request.user,
             )
         else:
-            submission = IELTSWritingSubmission.objects.filter(
-                learner=request.user,
-                status=IELTSWritingSubmissionStatus.DRAFT,
-            ).order_by("-updated_at").first()
+            drafts = IELTSWritingSubmission.objects.filter(
+                learner=request.user, status=IELTSWritingSubmissionStatus.DRAFT,
+            )
+            if "practice_set" in request.query_params:
+                drafts = drafts.filter(practice_set=request.query_params["practice_set"])
+            submission = drafts.order_by("-updated_at").first()
 
         if not submission:
             return Response(
@@ -475,6 +487,8 @@ class IELTSWritingDraftView(APIView):
                                          pk=sub_id, learner=request.user)
             if submission.status != IELTSWritingSubmissionStatus.DRAFT:
                 return Response({"detail": "Completed writing cannot be changed as a draft."}, status=409)
+            if request.data.get("practice_set", submission.practice_set) != submission.practice_set:
+                return Response({"detail": "Draft belongs to a different practice set."}, status=409)
         form = IELTSWritingDraftSerializer(submission, data=data, partial=True)
         form.is_valid(raise_exception=True)
         submission = form.save(learner=request.user)
@@ -631,19 +645,21 @@ class IELTSSpeakingPromptsCatalogView(APIView):
 
                 if t.order == 1:
                     test_map[t_id]["part1"]["title"] = t.title
-                    test_map[t_id]["part1"]["instructions"] = t.content_text
-                    test_map[t_id]["part1"]["questions"] = qs or DEFAULT_SPEAKING_PROMPT["part1"]["questions"]
+                    test_map[t_id]["part1"]["instructions"] = t.content_text if qs else ""
+                    test_map[t_id]["part1"]["questions"] = qs or [line for line in t.content_text.splitlines() if line.strip()]
                 elif t.order == 2:
                     test_map[t_id]["part2"]["title"] = t.title
-                    test_map[t_id]["part2"]["cue_card_prompt"] = t.content_text
-                    test_map[t_id]["part2"]["bullet_points"] = DEFAULT_SPEAKING_PROMPT["part2"]["bullet_points"]
+                    cue, *bullets = t.content_text.split("\n- ")
+                    test_map[t_id]["part2"]["cue_card_prompt"] = cue.removesuffix("\nYou should say:")
+                    test_map[t_id]["part2"]["bullet_points"] = bullets or qs
                 elif t.order == 3:
                     test_map[t_id]["part3"]["title"] = t.title
-                    test_map[t_id]["part3"]["instructions"] = t.content_text
-                    test_map[t_id]["part3"]["questions"] = qs or DEFAULT_SPEAKING_PROMPT["part3"]["questions"]
+                    test_map[t_id]["part3"]["instructions"] = t.content_text if qs else ""
+                    test_map[t_id]["part3"]["questions"] = qs or [line for line in t.content_text.splitlines() if line.strip()]
 
-            prompts = list(test_map.values())
-        else:
+            prompts = [p for p in test_map.values() if p["part1"]["questions"]
+                       and p["part2"]["cue_card_prompt"].strip() and p["part3"]["questions"]]
+        if not prompts:
             prompts = [DEFAULT_SPEAKING_PROMPT]
 
         return Response(IELTSSpeakingPromptSerializer(prompts, many=True).data)
@@ -663,10 +679,12 @@ class IELTSSpeakingDraftView(APIView):
                 learner=request.user,
             )
         else:
-            submission = IELTSSpeakingSubmission.objects.filter(
-                learner=request.user,
-                status=IELTSSpeakingSubmissionStatus.DRAFT,
-            ).order_by("-updated_at").first()
+            drafts = IELTSSpeakingSubmission.objects.filter(
+                learner=request.user, status=IELTSSpeakingSubmissionStatus.DRAFT,
+            )
+            if "practice_set" in request.query_params:
+                drafts = drafts.filter(practice_set=request.query_params["practice_set"])
+            submission = drafts.order_by("-updated_at").first()
 
         if not submission:
             return Response(
@@ -685,6 +703,8 @@ class IELTSSpeakingDraftView(APIView):
                                          pk=sub_id, learner=request.user)
             if submission.status != IELTSSpeakingSubmissionStatus.DRAFT:
                 return Response({"detail": "Completed speaking cannot be changed as a draft."}, status=409)
+            if request.data.get("practice_set", submission.practice_set) != submission.practice_set:
+                return Response({"detail": "Draft belongs to a different practice set."}, status=409)
         form = IELTSSpeakingDraftSerializer(submission, data=request.data, partial=True)
         form.is_valid(raise_exception=True)
         submission = form.save(learner=request.user)

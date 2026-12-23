@@ -21,14 +21,7 @@ function formatTime(seconds: number): string {
   return `${mins}:${secs < 10 ? "0" : ""}${secs}`;
 }
 
-export const ListeningAudioPlayer: React.FC<ListeningAudioPlayerProps> = ({
-  engine,
-  sentences,
-  titleFa = "پخش‌کننده تخصصی صوتی",
-  titleEn,
-  variant = "default",
-  onSentenceChange,
-}) => {
+export const ListeningAudioPlayer: React.FC<ListeningAudioPlayerProps> = ({ engine, titleFa = "پخش‌کننده تخصصی صوتی", titleEn, variant = "default", onSentenceChange }) => {
   const [state, setState] = useState<AudioEngineState>(engine.getState());
 
   useEffect(() => {

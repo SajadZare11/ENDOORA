@@ -6,10 +6,12 @@ import React, { useEffect, useState, useId } from "react";
 import Link from "next/link";
 import styles from "./requests.module.css";
 import {
+  fetchTeacherCommissionPreview,
   fetchTeacherEligibility,
   fetchTeacherFeed,
   submitTeacherOffer,
   type MarketplaceRequest,
+  type TeacherCommissionPreview,
   type TeacherEligibility,
   type TeacherFeedFilters,
 } from "../../../../lib/marketplace";
@@ -65,6 +67,32 @@ export default function MarketplaceRequestsPage() {
   const [submittingOffer, setSubmittingOffer] = useState<boolean>(false);
   const [offerError, setOfferError] = useState<string | null>(null);
   const [feedbackSuccess, setFeedbackSuccess] = useState<string | null>(null);
+  const [offerCommissionPreview, setOfferCommissionPreview] = useState<TeacherCommissionPreview | null>(null);
+
+  useEffect(() => {
+    if (!selectedRequest) {
+      setOfferCommissionPreview(null);
+      return;
+    }
+    let cancelled = false;
+    const timer = setTimeout(() => {
+      fetchTeacherCommissionPreview({
+        gross_toman: Math.max(0, rateToman || 0),
+        product_type: "session_1on1",
+        request_id: selectedRequest.id,
+      })
+        .then((res) => {
+          if (!cancelled) setOfferCommissionPreview(res);
+        })
+        .catch(() => {
+          if (!cancelled) setOfferCommissionPreview(null);
+        });
+    }, 180);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [selectedRequest, rateToman]);
 
   const rateInputId = useId();
   const durationSelectId = useId();
@@ -493,6 +521,39 @@ export default function MarketplaceRequestsPage() {
                   className={styles.formInput}
                   required
                 />
+                {offerCommissionPreview && (
+                  <div
+                    style={{
+                      marginTop: "0.6rem",
+                      padding: "0.75rem 0.9rem",
+                      borderRadius: "10px",
+                      background: offerCommissionPreview.is_first_session_waiver ? "#ecfdf5" : "#f8fafc",
+                      border: `1px solid ${offerCommissionPreview.is_first_session_waiver ? "#86efac" : "#cbd5e1"}`,
+                      fontSize: "0.83rem",
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: "0.3rem",
+                    }}
+                  >
+                    <div style={{ display: "flex", justifyContent: "space-between", fontWeight: 700, color: "#0f172a" }}>
+                      <span>دریافتی خالص شما از این جلسه:</span>
+                      <span style={{ color: "#047857" }}>
+                        {offerCommissionPreview.teacher_net_toman.toLocaleString("fa-IR")} تومان
+                      </span>
+                    </div>
+                    <div style={{ display: "flex", justifyContent: "space-between", color: "#475569" }}>
+                      <span>
+                        کارمزد پلتفرم ({offerCommissionPreview.rate_percentage}٪ — {offerCommissionPreview.commission_source_label}):
+                      </span>
+                      <span>{offerCommissionPreview.commission_toman.toLocaleString("fa-IR")} تومان</span>
+                    </div>
+                    {offerCommissionPreview.is_first_session_waiver && (
+                      <div style={{ color: "#065f46", fontWeight: 600, fontSize: "0.79rem" }}>
+                        اولین جلسه شما با این زبان‌آموز مشمول معافیت ۰٪ کارمزد است (۱۰۰٪ مبلغ به شما می‌رسد).
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
 
               <div className={styles.formGroup}>

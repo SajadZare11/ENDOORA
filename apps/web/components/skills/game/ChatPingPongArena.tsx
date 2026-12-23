@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffectEvent } from "react";
+import { deferSetup } from "@/lib/defer-setup";
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import styles from "./skills-game.module.css";
 import { GameLevel } from "../../../data/skills/games/types";
@@ -97,7 +99,7 @@ export function ChatPingPongArena({ level, onClose, onNextLevel, onOpenLeaderboa
 
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const chatStreamRef = useRef<HTMLDivElement | null>(null);
-  const roundStartTimeRef = useRef<number>(Date.now());
+  const roundStartTimeRef = useRef<number>(0);
   const toastCounter = useRef(0);
   const previousDailyBest = useRef(0);
 
@@ -211,9 +213,9 @@ export function ChatPingPongArena({ level, onClose, onNextLevel, onOpenLeaderboa
   }, [level, buildOptionsForDialogue, speakText]);
 
   // Mount effect
-  useEffect(() => {
+  useEffect(() => deferSetup(() => {
     startSession();
-  }, [startSession]);
+  }), [startSession]);
 
   // Auto-scroll chat area
   useEffect(() => {
@@ -223,26 +225,58 @@ export function ChatPingPongArena({ level, onClose, onNextLevel, onOpenLeaderboa
   }, [chatMessages, partnerIsTyping]);
 
   // Round countdown timer
-  useEffect(() => {
-    if (isGameOver || isEvaluationLocked || partnerIsTyping || dialogues.length === 0) return;
 
-    timerRef.current = setInterval(() => {
-      setTimeLeft((prev) => {
-        if (prev <= 1) {
-          // Time expired for this comeback!
-          handleTimeout();
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-
-    return () => {
-      if (timerRef.current) clearInterval(timerRef.current);
-    };
-  }, [isGameOver, isEvaluationLocked, partnerIsTyping, dialogues.length]);
 
   // Handle timeout mistake
+  const triggerGameOver = (_finishedAll: boolean) => {
+    setIsGameOver(true);
+    if (!isMuted) soundSynth.playFanfare();
+
+    const accuracy = totalAttempts > 0 ? Math.round((correctCount / totalAttempts) * 100) : 0;
+    recordVocabRushCompletion(
+      level.skill,
+      level.cefr,
+      level.levelNumber,
+      score,
+      accuracy,
+      correctCount,
+      totalAttempts,
+      level.xpReward || 120
+    );
+  };
+
+  const proceedToNextDialogue = () => {
+    const nextIdx = currentIndex + 1;
+    if (nextIdx >= dialogues.length) {
+      // All dialogues in stage finished!
+      triggerGameOver(true);
+      return;
+    }
+
+    setCurrentIndex(nextIdx);
+    setSelectedOptionId(null);
+    setIsEvaluationLocked(false);
+    setNuanceTip(null);
+
+    const nextPair = dialogues[nextIdx];
+    setPartnerIsTyping(true);
+
+    setTimeout(() => {
+      setPartnerIsTyping(false);
+      const partnerMsg: ChatMessage = {
+        id: `msg-partner-${Date.now()}`,
+        sender: "partner",
+        text: nextPair.english,
+        timestamp: formatCurrentTime(),
+      };
+      setChatMessages((prev) => [...prev, partnerMsg]);
+      setOptions(buildOptionsForDialogue(nextPair, WEBSITE_BOOKS_VOCAB_BANK));
+      speakText(nextPair.english, "partner");
+      setTimeLeft(8);
+      roundStartTimeRef.current = Date.now();
+    }, 750);
+  };
+
   const handleTimeout = () => {
     if (isEvaluationLocked) return;
     setIsEvaluationLocked(true);
@@ -269,6 +303,26 @@ export function ChatPingPongArena({ level, onClose, onNextLevel, onOpenLeaderboa
       return newLives;
     });
   };
+
+  const onCountdownTick = useEffectEvent(() => {
+    if (timeLeft <= 1) {
+      setTimeLeft(0);
+      handleTimeout();
+    } else {
+      setTimeLeft(timeLeft - 1);
+    }
+  });
+  useEffect(() => {
+    if (isGameOver || isEvaluationLocked || partnerIsTyping || dialogues.length === 0) return;
+
+    timerRef.current = setInterval(() => {
+      onCountdownTick();
+    }, 1000);
+
+    return () => {
+      if (timerRef.current) clearInterval(timerRef.current);
+    };
+  }, [isGameOver, isEvaluationLocked, partnerIsTyping, dialogues.length]);
 
   // Handle player selecting a comeback card
   const handleSelectOption = (option: ComebackOption) => {
@@ -344,63 +398,19 @@ export function ChatPingPongArena({ level, onClose, onNextLevel, onOpenLeaderboa
   };
 
   // Advance to next dialogue turn
-  const proceedToNextDialogue = () => {
-    const nextIdx = currentIndex + 1;
-    if (nextIdx >= dialogues.length) {
-      // All dialogues in stage finished!
-      triggerGameOver(true);
-      return;
-    }
 
-    setCurrentIndex(nextIdx);
-    setSelectedOptionId(null);
-    setIsEvaluationLocked(false);
-    setNuanceTip(null);
-
-    const nextPair = dialogues[nextIdx];
-    setPartnerIsTyping(true);
-
-    setTimeout(() => {
-      setPartnerIsTyping(false);
-      const partnerMsg: ChatMessage = {
-        id: `msg-partner-${Date.now()}`,
-        sender: "partner",
-        text: nextPair.english,
-        timestamp: formatCurrentTime(),
-      };
-      setChatMessages((prev) => [...prev, partnerMsg]);
-      setOptions(buildOptionsForDialogue(nextPair, WEBSITE_BOOKS_VOCAB_BANK));
-      speakText(nextPair.english, "partner");
-      setTimeLeft(8);
-      roundStartTimeRef.current = Date.now();
-    }, 750);
-  };
 
   // Complete round and record statistics
-  const triggerGameOver = (finishedAll: boolean) => {
-    setIsGameOver(true);
-    if (!isMuted) soundSynth.playFanfare();
 
-    const accuracy = totalAttempts > 0 ? Math.round((correctCount / totalAttempts) * 100) : 0;
-    recordVocabRushCompletion(
-      level.skill,
-      level.cefr,
-      level.levelNumber,
-      score,
-      accuracy,
-      correctCount,
-      totalAttempts,
-      level.xpReward || 120
-    );
-  };
 
   // Keyboard shortcut listener for options (1, 2, 3)
+  const onKeyboardChoice = useEffectEvent(handleSelectOption);
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (isEvaluationLocked || partnerIsTyping || isGameOver) return;
-      if (e.key === "1" && options[0]) handleSelectOption(options[0]);
-      if (e.key === "2" && options[1]) handleSelectOption(options[1]);
-      if (e.key === "3" && options[2]) handleSelectOption(options[2]);
+      if (e.key === "1" && options[0]) onKeyboardChoice(options[0]);
+      if (e.key === "2" && options[1]) onKeyboardChoice(options[1]);
+      if (e.key === "3" && options[2]) onKeyboardChoice(options[2]);
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);

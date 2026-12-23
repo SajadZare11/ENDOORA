@@ -58,7 +58,7 @@ export interface DatabaseTableMeta {
 export interface DatabaseRowMutation {
   table: DatabaseTableId;
   rowId: string;
-  updates: Record<string, any>;
+  updates: Record<string, unknown>;
   reason: string;
 }
 
@@ -90,7 +90,7 @@ export interface CacheTelemetry {
 // 5. Environment & API Gateway Vault Types
 // ==============================================================================
 export type ApiIntegrationServiceId =
-  | "gemini_ai"
+  | "local_llm"
   | "kavenegar_sms"
   | "zarinpal_gateway"
   | "arvan_storage"
@@ -107,7 +107,7 @@ export interface ApiIntegrationStatus {
   maskedKey: string;
   rawKeyConfigured: boolean;
   endpointUrl: string;
-  details?: Record<string, any>;
+  details?: Record<string, unknown>;
 }
 
 // ==============================================================================
@@ -201,17 +201,17 @@ export const INITIAL_CACHE_TELEMETRY: CacheTelemetry = {
 
 export const INITIAL_API_INTEGRATIONS: ApiIntegrationStatus[] = [
   {
-    id: "gemini_ai",
-    nameFa: "درگاه هوش مصنوعی گوگل (Gemini 2.5/3.8 Flash)",
-    nameEn: "Google Gemini AI Gateway",
+    id: "local_llm",
+    nameFa: "موتور هوش مصنوعی بومی و رایگان (Self-Hosted Local LLM)",
+    nameEn: "Endoora Self-Hosted Local LLM (Ollama / vLLM)",
     category: "ai",
     status: "connected",
-    latencyMs: 145,
+    latencyMs: 95,
     lastPingAt: "هم‌اکنون",
-    maskedKey: "AIzaSyD-****-****-9f82K",
+    maskedKey: "LOCAL_RUNTIME_NO_KEY_REQUIRED",
     rawKeyConfigured: true,
-    endpointUrl: "https://generativelanguage.googleapis.com/v1beta",
-    details: { activeModel: "gemini-3.8-flash", dailyRequests: 4210, quotaStatus: "Normal" },
+    endpointUrl: "http://127.0.0.1:11434/v1",
+    details: { activeModel: "qwen2.5:7b-instruct", dailyRequests: 4210, costUsd: 0 },
   },
   {
     id: "kavenegar_sms",
@@ -268,7 +268,7 @@ export const INITIAL_API_INTEGRATIONS: ApiIntegrationStatus[] = [
 ];
 
 // Sample table records for the database inspector
-const sampleTableData: Record<DatabaseTableId, any[]> = {
+const sampleTableData: Record<DatabaseTableId, Record<string, unknown>[]> = {
   users: [
     { id: "usr_01", username: "sara_m", email: "sara.mohammadi@example.com", role: "learner", is_active: true, date_joined: "1403/07/15", wallet_balance_toman: 250000 },
     { id: "usr_02", username: "ali_r", email: "ali.rezaei@example.com", role: "learner", is_active: true, date_joined: "1403/08/01", wallet_balance_toman: 0 },
@@ -343,7 +343,7 @@ export function getServerTelemetry(): ServerHealthTelemetry {
 export function getDatabaseTableData(
   tableId: DatabaseTableId,
   search?: string
-): { meta: DatabaseTableMeta; rows: any[] } {
+): { meta: DatabaseTableMeta; rows: Record<string, unknown>[] } {
   const meta = INITIAL_TABLES_META.find((t) => t.id === tableId) || INITIAL_TABLES_META[0];
   let rows = [...(sampleTableData[tableId] || [])];
 
@@ -360,10 +360,10 @@ export function getDatabaseTableData(
 export function mutateDatabaseRow(
   tableId: DatabaseTableId,
   rowId: string,
-  updates: Record<string, any>,
+  updates: Record<string, unknown>,
   reason: string,
   adminUser = "مدیر ارشد ایندورا"
-): { success: boolean; row?: any; error?: string } {
+): { success: boolean; row?: Record<string, unknown>; error?: string } {
   const rows = sampleTableData[tableId];
   if (!rows) return { success: false, error: "جدول مورد نظر یافت نشد." };
 

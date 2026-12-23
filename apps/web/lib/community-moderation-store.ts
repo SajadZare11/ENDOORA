@@ -2,7 +2,6 @@ import fs from "fs";
 import path from "path";
 export * from "./community-moderation-content.ts";
 import {
-  type CommentModerationStatus,
   type SanctionType,
   type CommunityCommentItem,
   type BannedKeywordRule,

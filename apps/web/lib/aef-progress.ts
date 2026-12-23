@@ -151,7 +151,7 @@ export function saveAEFQuizResults(
   lessonId: string,
   level: string,
   episodeNumber: number,
-  scores: Record<SkillType, number>,
+  scores: Partial<Record<SkillType, number>>,
   totalScore: number
 ): AEFLessonProgress {
   if (typeof window === "undefined") {

@@ -1,0 +1,104 @@
+groups:
+  - name: endoora_availability_and_latency
+    rules:
+      - alert: EndooraHigh5xxRate
+        expr: |
+          (
+            sum(rate(endoora_http_requests_total{status_class="5xx"}[5m]))
+            /
+            clamp_min(sum(rate(endoora_http_requests_total[5m])), 0.001)
+          ) > 0.02
+        for: 3m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Endoora API 5xx error rate above 2%"
+          description: "More than 2% of Django API requests returned 5xx over the last 5 minutes."
+
+      - alert: EndooraHighLatencyP95
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum by (le) (rate(endoora_http_request_duration_seconds_bucket[5m]))
+          ) > 1.5
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Endoora API p95 latency above 1.5s"
+          description: "95th percentile API response time exceeded 1.5s for 5 consecutive minutes."
+
+      - alert: EndooraDatabaseDown
+        expr: endoora_db_up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Endoora PostgreSQL / PgBouncer connectivity failed"
+          description: "Django API cannot query PostgreSQL via PgBouncer."
+
+      - alert: EndooraReadReplicaDown
+        expr: endoora_db_replica_up == 0
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Endoora PostgreSQL read replica unreachable"
+          description: "PrimaryReplicaRouter has failed over reads to primary; inspect streaming replication."
+
+      - alert: EndooraRedisDown
+        expr: endoora_redis_up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Endoora Redis cache / session store unreachable"
+          description: "Django API cannot ping Redis."
+
+      - alert: EndooraRedisHighMemory
+        expr: |
+          (redis_memory_used_bytes / clamp_min(redis_memory_max_bytes, 1)) > 0.85
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Redis memory usage above 85% of maxmemory"
+          description: "Redis is approaching its maxmemory ceiling; inspect session and cache growth."
+
+      - alert: EndooraCeleryQueueBacklog
+        expr: sum(endoora_celery_queue_depth) > 200
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Celery async queue backlog above 200 tasks"
+          description: "Background email/notification/export queues are backing up."
+
+  - name: endoora_security_alerts
+    rules:
+      - alert: EndooraClamAVDown
+        expr: endoora_clamav_up == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "ClamAV malware scanner is unreachable"
+          description: "File uploads are failing closed because clamd is down."
+
+      - alert: EndooraMalwareUploadDetected
+        expr: increase(endoora_upload_scans_total{outcome="infected"}[5m]) > 0
+        for: 0m
+        labels:
+          severity: high
+        annotations:
+          summary: "ClamAV blocked an infected file upload"
+          description: "At least one malware-infected upload was detected and rejected in the last 5 minutes."
+
+      - alert: EndooraPowAttackSurge
+        expr: sum(rate(endoora_pow_verifications_total{outcome!="ok"}[5m])) * 60 > 30
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High rate of failed Proof-of-Work challenges"
+          description: "Over 30 failed PoW submissions per minute detected (possible OTP/login bot attack)."

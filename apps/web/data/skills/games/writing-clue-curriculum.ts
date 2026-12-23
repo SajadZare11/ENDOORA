@@ -2,7 +2,6 @@ import type { CefrLevel } from "./types";
 import type {
   WritingStageCase,
   DailyBountyMeta,
-  WritingTheme,
 } from "./writing-clue-types";
 
 // ============================================================================
@@ -121,6 +120,17 @@ export const A1_WRITING_CASES: WritingStageCase[] = [
         "glad",
         "ready"
       ]
+    },
+    "mainWritingTask": {
+      "scenarioFa": "از زبان اسپارکی برای بچه‌های کارخانه بنویس. اسم خودت را بگو، ظاهرت را توصیف کن و بگو چه کاری بلدی.",
+      "suggestedWords": [
+        "name",
+        "robot",
+        "eyes",
+        "walk",
+        "friendly",
+        "happy"
+      ]
     }
   },
   {
@@ -188,7 +198,7 @@ export const A1_WRITING_CASES: WritingStageCase[] = [
     "round2": {
       "id": "w-a1-2-r2",
       "roundTitleFa": "تزریق کلمه ربط",
-      "contextFa": "ربات نور آبی دارد ولی زنگ هشدار نمی‌زند:",
+      "contextFa": "دو ویژگی را بدون بیان رابطهٔ علت و معلول کنار هم بیاور. چراغ آبی و زنگ بی‌صداست.",
       "sentenceA": "The light is blue",
       "sentenceB": "the alarm is quiet.",
       "targetSlot": "The light is blue [___] the alarm is quiet.",
@@ -229,7 +239,7 @@ export const A1_WRITING_CASES: WritingStageCase[] = [
     "round3": {
       "id": "w-a1-2-r3",
       "roundTitleFa": "تایپ رمز فعال‌سازی",
-      "briefFa": "جمله حسگر نور را تایپ کن:",
+      "briefFa": "برای توصیف لامپ، صفتی به معنی «روشن و درخشان» بنویس.",
       "briefEn": "Type the missing color word for the main lamp:",
       "templateSentence": "The lamp is very [___].",
       "targetBlank": "bright",
@@ -243,6 +253,17 @@ export const A1_WRITING_CASES: WritingStageCase[] = [
         "bright",
         "green",
         "clean"
+      ]
+    },
+    "mainWritingTask": {
+      "scenarioFa": "برای سازندهٔ اسپارکی بنویس کدام دکمه و چراغ را می‌بینی. رنگ و اندازهٔ هر کدام را پیش از اسمش بیاور.",
+      "suggestedWords": [
+        "button",
+        "blue",
+        "light",
+        "red",
+        "tiny",
+        "bright"
       ]
     }
   },
@@ -262,10 +283,10 @@ export const A1_WRITING_CASES: WritingStageCase[] = [
     "round1": {
       "id": "w-a1-3-r1",
       "roundTitleFa": "چیدمان کار روزانه",
-      "promptFa": "کارت‌ها را بچین تا ساعت شروع کار ربات مشخص شود:",
+      "promptFa": "کار هر روز صبح ربات نظافتچی را بنویس.",
       "promptEn": "Arrange the words to state when the robot starts working:",
-      "hintFa": "برای ساعت‌ها همیشه از حرف اضافه at استفاده می‌کنیم (at 7 o'clock).",
-      "goldenRuleFa": "نکته طلایی: فاعل سوم شخص مفرد در حال ساده فعل با s می‌گیرد: It starts at 8 AM.",
+      "hintFa": "بعد از It، فعل clean در زمان حال ساده s می‌گیرد. زمان انجام کار را در پایان جمله بیاور.",
+      "goldenRuleFa": "بعد از It، فعل clean در زمان حال ساده s می‌گیرد. زمان انجام کار را در پایان جمله بیاور.",
       "scrambledChips": [
         {
           "id": "c1",
@@ -311,10 +332,10 @@ export const A1_WRITING_CASES: WritingStageCase[] = [
     "round2": {
       "id": "w-a1-3-r2",
       "roundTitleFa": "کلمه ربط زمان",
-      "contextFa": "ربات اول باتری پر می‌کند و سپس راه می‌افتد:",
-      "sentenceA": "The robot charges its battery",
+      "contextFa": "ترتیب دو کار را نشان بده. ربات اول باتری را شارژ می‌کند و بعد جارو می‌زند.",
+      "sentenceA": "The robot charges its battery and",
       "sentenceB": "it begins to sweep.",
-      "targetSlot": "The robot charges its battery, [___] it begins to sweep.",
+      "targetSlot": "The robot charges its battery and [___] it begins to sweep.",
       "connectorOptions": [
         {
           "text": "then",
@@ -352,7 +373,7 @@ export const A1_WRITING_CASES: WritingStageCase[] = [
     "round3": {
       "id": "w-a1-3-r3",
       "roundTitleFa": "تایپ زمان‌بندی",
-      "briefFa": "حرف اضافه مناسب برای ساعت را تایپ کن:",
+      "briefFa": "حرف اضافهٔ مناسب برای عبارت «در شب» را بنویس.",
       "briefEn": "Type the preposition used before clock time:",
       "templateSentence": "The robot sleeps [___] night.",
       "targetBlank": "at",
@@ -365,6 +386,17 @@ export const A1_WRITING_CASES: WritingStageCase[] = [
         "at",
         "on",
         "in"
+      ]
+    },
+    "mainWritingTask": {
+      "scenarioFa": "برنامهٔ یک روز ربات نظافتچی را بنویس. بگو صبح چه می‌کند، چه وقت شارژ می‌شود و شب کجا می‌خوابد.",
+      "suggestedWords": [
+        "morning",
+        "cleans",
+        "floor",
+        "battery",
+        "then",
+        "night"
       ]
     }
   },
@@ -384,7 +416,7 @@ export const A1_WRITING_CASES: WritingStageCase[] = [
     "round1": {
       "id": "w-a1-4-r1",
       "roundTitleFa": "چیدمان علاقه آشپز",
-      "promptFa": "جمله علاقه ربات به میوه‌ها را مرتب کن:",
+      "promptFa": "با apples پیش از oranges بگو چه میوه‌هایی را دوست داری.",
       "promptEn": "Build the sentence expressing the robot's preference:",
       "hintFa": "ترتیب: فاعل + فعل like/likes + مفعول.",
       "goldenRuleFa": "نکته طلایی: بعد از I فعل ساده می‌آید: I like apples.",
@@ -488,6 +520,17 @@ export const A1_WRITING_CASES: WritingStageCase[] = [
         "thanks",
         "now"
       ]
+    },
+    "mainWritingTask": {
+      "scenarioFa": "برای ربات آشپز یادداشت بگذار. دو خوراکی دلخواه و یک نوشیدنی را نام ببر و یک درخواست مؤدبانه بنویس.",
+      "suggestedWords": [
+        "apples",
+        "oranges",
+        "tea",
+        "water",
+        "please",
+        "like"
+      ]
     }
   },
   {
@@ -508,8 +551,8 @@ export const A1_WRITING_CASES: WritingStageCase[] = [
       "roundTitleFa": "چیدمان محل آچار",
       "promptFa": "کارت‌ها را بچین تا محل آچار روی میز کار مشخص شود:",
       "promptEn": "Form the sentence stating where the wrench is located:",
-      "hintFa": "برای سطوح صاف مثل میز از on استفاده می‌کنیم: on the table.",
-      "goldenRuleFa": "نکته طلایی: The wrench is on the wooden table.",
+      "hintFa": "برای بیان موقعیت آچار روی میز، بعد از فعل is عبارت on the table را بیاور.",
+      "goldenRuleFa": "برای بیان موقعیت آچار روی میز، بعد از فعل is عبارت on the table را بیاور.",
       "scrambledChips": [
         {
           "id": "c1",
@@ -555,10 +598,10 @@ export const A1_WRITING_CASES: WritingStageCase[] = [
     "round2": {
       "id": "w-a1-5-r2",
       "roundTitleFa": "ربط مکان دوم",
-      "contextFa": "آچار روی میز است و کنار جعبه پیچ‌ها قرار دارد:",
-      "sentenceA": "The wrench is on the desk",
+      "contextFa": "محل آچار و پیچ‌های کنارش را در یک جمله بیان کن.",
+      "sentenceA": "The wrench is on the table,",
       "sentenceB": "the screws are next to it.",
-      "targetSlot": "The wrench is on the desk, [___] the screws are next to it.",
+      "targetSlot": "The wrench is on the table, [___] the screws are next to it.",
       "connectorOptions": [
         {
           "text": "and",
@@ -596,7 +639,7 @@ export const A1_WRITING_CASES: WritingStageCase[] = [
     "round3": {
       "id": "w-a1-5-r3",
       "roundTitleFa": "تایپ جهت",
-      "briefFa": "حرف اضافه به معنی «زیر» میز را تایپ کن:",
+      "briefFa": "حرف اضافهٔ مناسب برای «زیر نیمکت» را بنویس.",
       "briefEn": "Type the preposition meaning beneath:",
       "templateSentence": "The box is [___] the bench.",
       "targetBlank": "under",
@@ -610,6 +653,17 @@ export const A1_WRITING_CASES: WritingStageCase[] = [
         "under",
         "over",
         "into"
+      ]
+    },
+    "mainWritingTask": {
+      "scenarioFa": "به همکارت کمک کن ابزارها را پیدا کند. جای آچار، پیچ‌ها و جعبه را نسبت به میز و نیمکت توضیح بده.",
+      "suggestedWords": [
+        "wrench",
+        "table",
+        "screws",
+        "box",
+        "under",
+        "beside"
       ]
     }
   },
@@ -719,7 +773,7 @@ export const A1_WRITING_CASES: WritingStageCase[] = [
     "round3": {
       "id": "w-a1-6-r3",
       "roundTitleFa": "تایپ فعل توانستن منفی",
-      "briefFa": "حالت منفی کلمه can را با آپوستروف تایپ کن:",
+      "briefFa": "شکل منفی can را به صورت کامل یا کوتاه بنویس.",
       "briefEn": "Type the short contraction for cannot:",
       "templateSentence": "The small drone [___] carry heavy rocks.",
       "targetBlank": "can't",
@@ -733,6 +787,17 @@ export const A1_WRITING_CASES: WritingStageCase[] = [
         "can't",
         "cannot",
         "won't"
+      ]
+    },
+    "mainWritingTask": {
+      "scenarioFa": "برای خلبان تازه‌کار بنویس پهپاد چه کاری می‌تواند انجام دهد و چه کاری نمی‌تواند. برای هر مورد یک مثال بزن.",
+      "suggestedWords": [
+        "drone",
+        "fly",
+        "can",
+        "cannot",
+        "carry",
+        "high"
       ]
     }
   },
@@ -858,6 +923,17 @@ export const A1_WRITING_CASES: WritingStageCase[] = [
         "Warm",
         "Good"
       ]
+    },
+    "mainWritingTask": {
+      "scenarioFa": "به سرپرست شیفت پیام بده. بگو کدام دستگاه متوقف شده، چرا کمک فوری می‌خواهی و او باید کجا بیاید.",
+      "suggestedWords": [
+        "machine",
+        "stopped",
+        "help",
+        "quickly",
+        "because",
+        "urgent"
+      ]
     }
   },
   {
@@ -876,7 +952,7 @@ export const A1_WRITING_CASES: WritingStageCase[] = [
     "round1": {
       "id": "w-a1-8-r1",
       "roundTitleFa": "چیدمان شروع کارت‌پستال",
-      "promptFa": "کارت‌ها را بچین تا آب‌وهوای عالی کارگاه را توصیف کنی:",
+      "promptFa": "هوا را با ذکر آفتابی بودن و سپس گرما توصیف کن.",
       "promptEn": "Assemble the postcard weather opening:",
       "hintFa": "برای وضعیت هوا از ساختار The weather is + صفت استفاده کن.",
       "goldenRuleFa": "نکته طلایی: The weather is sunny and warm.",
@@ -980,6 +1056,17 @@ export const A1_WRITING_CASES: WritingStageCase[] = [
         "there",
         "well"
       ]
+    },
+    "mainWritingTask": {
+      "scenarioFa": "از گردش آخر هفتهٔ ربات‌ها کارت‌پستال بنویس. از هوا، کاری که انجام می‌دهید و جای خالی دوستت بگو.",
+      "suggestedWords": [
+        "sunny",
+        "warm",
+        "weather",
+        "walking",
+        "outside",
+        "here"
+      ]
     }
   },
   {
@@ -990,7 +1077,7 @@ export const A1_WRITING_CASES: WritingStageCase[] = [
     "caseCode": "BOT-A1-09",
     "stageTitleEn": "Lost Robot Notice: Physical Descriptions",
     "stageTitleFa": "آگهی ربات گمشده: توصیف ویژگی‌های ظاهری",
-    "scenarioFa": "یک ربات آزمایشگاهی کوچولو در محوطه گمشده. باید مشخصات ظاهری‌اش را دقیق بنویسی تا پیدایش کنند.",
+    "scenarioFa": "یک ربات آزمایشگاهی کوچولو در محوطه گم شده. باید مشخصات ظاهری‌اش را دقیق بنویسی تا پیدایش کنند.",
     "locationFa": "تابلوی اعلانات شهر ربات‌ها",
     "pillar": "word-order-punctuation",
     "xpReward": 100,
@@ -998,7 +1085,7 @@ export const A1_WRITING_CASES: WritingStageCase[] = [
     "round1": {
       "id": "w-a1-9-r1",
       "roundTitleFa": "چیدمان مشخصات ظاهری",
-      "promptFa": "کارت‌ها را بچین تا رنگ و چرخ‌های ربات گمشده را توصیف کنی:",
+      "promptFa": "اول چرخ‌ها و بعد چشم‌های ربات گمشده را توصیف کن.",
       "promptEn": "Describe the missing bot's appearance:",
       "hintFa": "فاعل It + has + صفت‌ها + اسم اعضای بدن.",
       "goldenRuleFa": "نکته طلایی: It has silver wheels and green eyes.",
@@ -1052,7 +1139,7 @@ export const A1_WRITING_CASES: WritingStageCase[] = [
     "round2": {
       "id": "w-a1-9-r2",
       "roundTitleFa": "هشدار رفتار ربات",
-      "contextFa": "ربات آرام است اما اگر بترسد بوق می‌زند:",
+      "contextFa": "برای نشان دادن تضاد میان آرام بودن ربات و صدایش هنگام ترس، کدام کلمه مناسب است؟",
       "sentenceA": "The little bot is quiet",
       "sentenceB": "it beeps when scared.",
       "targetSlot": "The little bot is quiet, [___] it beeps when scared.",
@@ -1109,6 +1196,17 @@ export const A1_WRITING_CASES: WritingStageCase[] = [
         "help",
         "visit"
       ]
+    },
+    "mainWritingTask": {
+      "scenarioFa": "برای ربات گمشده آگهی بنویس. دو ویژگی ظاهری و یک نشانهٔ رفتاری را بگو و راه تماس با آزمایشگاه را مشخص کن.",
+      "suggestedWords": [
+        "silver",
+        "wheels",
+        "green",
+        "eyes",
+        "call",
+        "lab"
+      ]
     }
   },
   {
@@ -1119,7 +1217,7 @@ export const A1_WRITING_CASES: WritingStageCase[] = [
     "caseCode": "BOT-A1-10",
     "stageTitleEn": "Boss Case: Factory Graduation Diploma",
     "stageTitleFa": "غول مرحله آخر: دیپلم افتخار کارخانه ربات‌ها",
-    "scenarioFa": "پرونده بزرگ فارغ‌التحصیلی! باید سند پایانی معرفی ربات را کامل بنویسی تا جام طلایی سطح A1 را ببری و کلید سطح A2 را باز کنی!",
+    "scenarioFa": "روز فارغ‌التحصیلی اسپارکی است. با تکمیل معرفی‌نامه، پروندهٔ آموزشی او را برای ورود به شیفت کارخانه آماده کن.",
     "locationFa": "تالار افتخارات کارخانه",
     "pillar": "master-investigation",
     "xpReward": 150,
@@ -1182,7 +1280,7 @@ export const A1_WRITING_CASES: WritingStageCase[] = [
     "round2": {
       "id": "w-a1-10-r2",
       "roundTitleFa": "پیوند دو افتخار بزرگ",
-      "contextFa": "ربات آموزش را تمام کرده و آماده مأموریت بعدی است:",
+      "contextFa": "اتمام دوره و گرفتن کلید طلایی را به هم ربط بده.",
       "sentenceA": "I completed my training",
       "sentenceB": "now I hold the golden key.",
       "targetSlot": "I completed my training, [___] now I hold the golden key.",
@@ -1239,6 +1337,17 @@ export const A1_WRITING_CASES: WritingStageCase[] = [
         "pride",
         "speed"
       ]
+    },
+    "mainWritingTask": {
+      "scenarioFa": "از زبان اسپارکی در روز فارغ‌التحصیلی بنویس. خودت را معرفی کن، از یک مهارت و یک خاطره بگو و برای آینده قولی بده.",
+      "suggestedWords": [
+        "robot",
+        "training",
+        "ready",
+        "key",
+        "proud",
+        "write"
+      ]
     }
   }
 ];
@@ -1263,10 +1372,10 @@ export const A2_WRITING_CASES: WritingStageCase[] = [
     "round1": {
       "id": "w-a2-1-r1",
       "roundTitleFa": "چیدمان گزارش گذشته",
-      "promptFa": "کارت‌ها را بچین تا بگویی دیشب چه کسی وارد کارخانه شد:",
+      "promptFa": "رسیدن یک بازدیدکننده به دروازه را در زمان گذشته گزارش کن.",
       "promptEn": "Form the past simple report statement:",
-      "hintFa": "در گذشته ساده، فعل به حالت گذشته می‌رود (visited / arrived).",
-      "goldenRuleFa": "نکته طلایی: A mysterious visitor arrived at midnight.",
+      "hintFa": "پس از فاعل A visitor، فعل گذشتهٔ arrived و سپس مکان را بیاور.",
+      "goldenRuleFa": "پس از فاعل A visitor، فعل گذشتهٔ arrived و سپس مکان را بیاور.",
       "scrambledChips": [
         {
           "id": "c1",
@@ -1367,6 +1476,17 @@ export const A2_WRITING_CASES: WritingStageCase[] = [
         "tonight",
         "soon"
       ]
+    },
+    "mainWritingTask": {
+      "scenarioFa": "در دفتر نگهبانی بنویس بازرس دیروز چه زمانی رسید، پیش از ورود چه کرد و بعد از بازدید چه اتفاقی افتاد. فعل‌ها را در گذشته بنویس.",
+      "suggestedWords": [
+        "visitor",
+        "gate",
+        "arrived",
+        "before",
+        "inspection",
+        "yesterday"
+      ]
     }
   },
   {
@@ -1387,8 +1507,8 @@ export const A2_WRITING_CASES: WritingStageCase[] = [
       "roundTitleFa": "چیدمان برنامه آینده",
       "promptFa": "کارت‌ها را طوری بچین که نشان دهد قصد ساخت چه چیزی را دارند:",
       "promptEn": "Assemble the intended future project sentence:",
-      "hintFa": "فرمول: فاعل + be (am/is/are) + going to + فعل ساده.",
-      "goldenRuleFa": "نکته طلایی: We are going to build a smart robot.",
+      "hintFa": "پس از We are going to شکل سادهٔ فعل build می‌آید.",
+      "goldenRuleFa": "پس از We are going to شکل سادهٔ فعل build می‌آید.",
       "scrambledChips": [
         {
           "id": "c1",
@@ -1494,6 +1614,17 @@ export const A2_WRITING_CASES: WritingStageCase[] = [
         "later",
         "daily"
       ]
+    },
+    "mainWritingTask": {
+      "scenarioFa": "برای جلسهٔ فردا برنامهٔ ساخت پهپاد را معرفی کن. بگو چه می‌سازید، چه وقت آن را آزمایش می‌کنید و قرار است چه مشکلی را حل کند.",
+      "suggestedWords": [
+        "drone",
+        "build",
+        "launch",
+        "packages",
+        "tomorrow",
+        "going to"
+      ]
     }
   },
   {
@@ -1567,9 +1698,9 @@ export const A2_WRITING_CASES: WritingStageCase[] = [
       "id": "w-a2-3-r2",
       "roundTitleFa": "تضاد در مقایسه",
       "contextFa": "مدل A سریع‌تر است اما مدل B باتری بادوام‌تری دارد:",
-      "sentenceA": "Model A is faster",
-      "sentenceB": "Model B lasts longer.",
-      "targetSlot": "Model A is faster, [___] Model B lasts longer.",
+      "sentenceA": "Model A is faster;",
+      "sentenceB": ", Model B lasts longer.",
+      "targetSlot": "Model A is faster; [___], Model B lasts longer.",
       "connectorOptions": [
         {
           "text": "however",
@@ -1621,6 +1752,17 @@ export const A2_WRITING_CASES: WritingStageCase[] = [
         "faster",
         "best"
       ]
+    },
+    "mainWritingTask": {
+      "scenarioFa": "در کاتالوگ کارخانه سرعت، قدرت و عمر باتری دو مدل را مقایسه کن. برای تحویل بسته‌های سنگین یک مدل را با دلیل پیشنهاد بده.",
+      "suggestedWords": [
+        "model",
+        "faster",
+        "battery",
+        "longer",
+        "however",
+        "strongest"
+      ]
     }
   },
   {
@@ -1639,7 +1781,7 @@ export const A2_WRITING_CASES: WritingStageCase[] = [
     "round1": {
       "id": "w-a2-4-r1",
       "roundTitleFa": "چیدمان تقاضای محترمانه",
-      "promptFa": "کارت‌ها را بچین تا درخواستی محترمانه برای ارسال کاتالوگ بسازی:",
+      "promptFa": "مؤدبانه درخواست کن گزارش را بفرستند.",
       "promptEn": "Form a polite request using modal 'Could':",
       "hintFa": "Could you please + فعل ساده + مفعول؟",
       "goldenRuleFa": "نکته طلایی: Could you please send the report?",
@@ -1743,6 +1885,17 @@ export const A2_WRITING_CASES: WritingStageCase[] = [
         "time",
         "return"
       ]
+    },
+    "mainWritingTask": {
+      "scenarioFa": "به بازرس ایمیل بزن و گزارش را بخواه. زمانی برای بازدید دوباره پیشنهاد بده و در پایان مؤدبانه تشکر کن.",
+      "suggestedWords": [
+        "report",
+        "please",
+        "visit",
+        "could",
+        "if",
+        "advance"
+      ]
     }
   },
   {
@@ -1761,10 +1914,10 @@ export const A2_WRITING_CASES: WritingStageCase[] = [
     "round1": {
       "id": "w-a2-5-r1",
       "roundTitleFa": "چیدمان جهت دادن",
-      "promptFa": "کارت‌ها را بچین تا بگویی مستقیم برو و بعد به راست بپیچ:",
+      "promptFa": "به مهندس بگو مستقیم برود و در راهرو به چپ بپیچد.",
       "promptEn": "Assemble the direction instruction:",
-      "hintFa": "فعل‌های امری: Go straight, then turn right.",
-      "goldenRuleFa": "نکته طلایی: Go straight and turn right at the corner.",
+      "hintFa": "دو دستور را با and به هم وصل کن. مسیر به چپ می‌پیچد.",
+      "goldenRuleFa": "دو دستور را با and به هم وصل کن. مسیر به چپ می‌پیچد.",
       "scrambledChips": [
         {
           "id": "c1",
@@ -1820,10 +1973,10 @@ export const A2_WRITING_CASES: WritingStageCase[] = [
     "round2": {
       "id": "w-a2-5-r2",
       "roundTitleFa": "ترتیب گام دوم",
-      "contextFa": "وقتی به آسانسور رسیدی، دکمه طبقه دوم را بزن:",
-      "sentenceA": "Walk past the elevator",
+      "contextFa": "ابتدا به سمت آسانسور حرکت کن و سپس بالاترین دکمه را بزن.",
+      "sentenceA": "Walk to the elevator",
       "sentenceB": "press the top button.",
-      "targetSlot": "Walk past the elevator [___] press the top button.",
+      "targetSlot": "Walk to the elevator [___] press the top button.",
       "connectorOptions": [
         {
           "text": "and then",
@@ -1876,6 +2029,17 @@ export const A2_WRITING_CASES: WritingStageCase[] = [
         "back",
         "away"
       ]
+    },
+    "mainWritingTask": {
+      "scenarioFa": "از ورودی تا اتاق سرور را برای مهندس تازه‌وارد توضیح بده. از آسانسور و در آبی به عنوان نشانه استفاده کن و ترتیب مسیر را روشن بنویس.",
+      "suggestedWords": [
+        "straight",
+        "left",
+        "hall",
+        "elevator",
+        "then",
+        "door"
+      ]
     }
   },
   {
@@ -1896,8 +2060,8 @@ export const A2_WRITING_CASES: WritingStageCase[] = [
       "roundTitleFa": "چیدمان نظر شخصی",
       "promptFa": "کارت‌ها را بچین تا نظرت را با In my opinion بیان کنی:",
       "promptEn": "Form the opinion opening clause:",
-      "hintFa": "In my opinion, + جمله کامل.",
-      "goldenRuleFa": "نکته طلایی: In my opinion, this device is very useful.",
+      "hintFa": "پس از عبارت In my opinion و ویرگول، فاعل it را بیاور.",
+      "goldenRuleFa": "پس از عبارت In my opinion و ویرگول، فاعل it را بیاور.",
       "scrambledChips": [
         {
           "id": "c1",
@@ -2004,6 +2168,17 @@ export const A2_WRITING_CASES: WritingStageCase[] = [
         "suggest",
         "order"
       ]
+    },
+    "mainWritingTask": {
+      "scenarioFa": "برای یک دانش‌آموز نقد کوتاهی از ربات خانگی بنویس. یک مزیت و یک مشکل را مثال بزن و بگو خرید آن را توصیه می‌کنی یا نه.",
+      "suggestedWords": [
+        "device",
+        "useful",
+        "smoothly",
+        "expensive",
+        "however",
+        "recommend"
+      ]
     }
   },
   {
@@ -2024,8 +2199,8 @@ export const A2_WRITING_CASES: WritingStageCase[] = [
       "roundTitleFa": "چیدمان علت توقف",
       "promptFa": "کارت‌ها را بچین تا علت خاموشی موتور را توضیح دهی:",
       "promptEn": "Assemble the machine stoppage statement:",
-      "hintFa": "The motor stopped because it got too hot.",
-      "goldenRuleFa": "نکته طلایی: The motor stopped because it overheated.",
+      "hintFa": "بعد از because یک جملهٔ کامل دربارهٔ گرم شدن موتور بیاور.",
+      "goldenRuleFa": "بعد از because یک جملهٔ کامل دربارهٔ گرم شدن موتور بیاور.",
       "scrambledChips": [
         {
           "id": "c1",
@@ -2132,6 +2307,17 @@ export const A2_WRITING_CASES: WritingStageCase[] = [
         "clean",
         "open"
       ]
+    },
+    "mainWritingTask": {
+      "scenarioFa": "برای شیفت بعدی گزارش بنویس. توضیح بده چرا موتور بازوی ربات ایستاد، تیم چه کرد و چطور مطمئن شد که کارگاه امن است.",
+      "suggestedWords": [
+        "motor",
+        "hot",
+        "power",
+        "stopped",
+        "repair",
+        "safe"
+      ]
     }
   },
   {
@@ -2152,8 +2338,8 @@ export const A2_WRITING_CASES: WritingStageCase[] = [
       "roundTitleFa": "چیدمان دعوت رسمی",
       "promptFa": "کارت‌ها را بچین تا جمله خوش‌آمدگویی و دعوت را بسازی:",
       "promptEn": "Form the formal invitation sentence:",
-      "hintFa": "We are pleased to invite you to + نام رویداد.",
-      "goldenRuleFa": "نکته طلایی: We invite you to our annual exhibition.",
+      "hintFa": "قید cordially بین فاعل We و فعل invite قرار می‌گیرد.",
+      "goldenRuleFa": "قید cordially بین فاعل We و فعل invite قرار می‌گیرد.",
       "scrambledChips": [
         {
           "id": "c1",
@@ -2209,7 +2395,7 @@ export const A2_WRITING_CASES: WritingStageCase[] = [
     "round2": {
       "id": "w-a2-8-r2",
       "roundTitleFa": "شرط ثبت‌نام",
-      "contextFa": "ورود رایگان است به شرطی که از قبل ثبت‌نام کرده باشید:",
+      "contextFa": "بر تضاد میان رایگان بودن ورود و الزامی بودن ثبت‌نام تأکید کن.",
       "sentenceA": "Admission is completely free",
       "sentenceB": "you must register online.",
       "targetSlot": "Admission is completely free; [___], you must register online.",
@@ -2250,7 +2436,7 @@ export const A2_WRITING_CASES: WritingStageCase[] = [
     "round3": {
       "id": "w-a2-8-r3",
       "roundTitleFa": "تایپ مهلت ثبت‌نام",
-      "briefFa": "حرف اضافه به معنی «تا قبل از» تاریخ را تایپ کن:",
+      "briefFa": "برای تعیین آخرین مهلت پاسخ تا صبح جمعه، حرف اضافهٔ مناسب را بنویس.",
       "briefEn": "Type the deadline preposition:",
       "templateSentence": "Please reply [___] Friday morning.",
       "targetBlank": "by",
@@ -2264,6 +2450,17 @@ export const A2_WRITING_CASES: WritingStageCase[] = [
         "by",
         "at",
         "on"
+      ]
+    },
+    "mainWritingTask": {
+      "scenarioFa": "دانش‌آموزان را به نمایشگاه علمی دعوت کن. زمان، مکان، برنامه و مهلت ثبت‌نام را در دعوت‌نامه بیاور.",
+      "suggestedWords": [
+        "invite",
+        "fair",
+        "free",
+        "register",
+        "Friday",
+        "reply"
       ]
     }
   },
@@ -2285,8 +2482,8 @@ export const A2_WRITING_CASES: WritingStageCase[] = [
       "roundTitleFa": "چیدمان یادداشت روزانه",
       "promptFa": "کارت‌ها را بچین تا شروع یادداشت راز شبانه را بنویسی:",
       "promptEn": "Form the diary reflection opening sentence:",
-      "hintFa": "While I was working, I heard a strange sound.",
-      "goldenRuleFa": "نکته طلایی: While I was walking, I found a hidden key.",
+      "hintFa": "عمل در حال انجام را با While I was walking شروع کن، سپس رخداد کوتاه را در گذشتهٔ ساده بیاور.",
+      "goldenRuleFa": "عمل در حال انجام را با While I was walking شروع کن، سپس رخداد کوتاه را در گذشتهٔ ساده بیاور.",
       "scrambledChips": [
         {
           "id": "c1",
@@ -2398,6 +2595,17 @@ export const A2_WRITING_CASES: WritingStageCase[] = [
         "Suddenly",
         "Always"
       ]
+    },
+    "mainWritingTask": {
+      "scenarioFa": "خاطرهٔ شیفت شب را با صدای انبار شروع کن. توضیح بده هنگام پیدا کردن کلید چه می‌کردی و سرانجام چه اختراعی را دیدی.",
+      "suggestedWords": [
+        "while",
+        "walking",
+        "key",
+        "nervous",
+        "finally",
+        "mystery"
+      ]
     }
   },
   {
@@ -2408,7 +2616,7 @@ export const A2_WRITING_CASES: WritingStageCase[] = [
     "caseCode": "BOT-A2-10",
     "stageTitleEn": "Master Case: Patent Application Dossier",
     "stageTitleFa": "غول مرحله آخر: ثبت اختراع نهایی ربات هوشمند",
-    "scenarioFa": "پرونده ثبت اختراع بین‌المللی آماده ارسال است! با نوشتن شرح کامل نوآوری، برنده جام طلایی A2 شو و مجوز ورود به سازمان بازرسان نوآر B1 را دریافت کن!",
+    "scenarioFa": "اختراع پیدا شده در انبار یک سامانهٔ انرژی پاک است. گزارش پایانی‌ات را برای دفتر ثبت اختراع آماده کن.",
     "locationFa": "دفتر ثبت اختراعات و حقوق نوآوری",
     "pillar": "master-investigation",
     "xpReward": 180,
@@ -2471,7 +2679,7 @@ export const A2_WRITING_CASES: WritingStageCase[] = [
     "round2": {
       "id": "w-a2-10-r2",
       "roundTitleFa": "نتیجه اقتصادی و صنعتی",
-      "contextFa": "این سیستم انرژی پاک تولید می‌کند بنابراین هزینه‌ها را نصف می‌کند:",
+      "contextFa": "به مزیت صرفه‌جویی در باتری، مزیت دوم یعنی نصف شدن هزینه‌ها را اضافه کن.",
       "sentenceA": "The device saves battery life",
       "sentenceB": "it cuts operating costs in half.",
       "targetSlot": "The device saves battery life; [___], it cuts operating costs in half.",
@@ -2494,12 +2702,12 @@ export const A2_WRITING_CASES: WritingStageCase[] = [
       ],
       "lexicalUpgrade": {
         "originalWord": "great idea",
-        "promptFa": "عبارت اداری و آکادمیک‌تر برای دستاورد انتخاب کن:",
+        "promptFa": "برای یک پیشرفت مهم در فناوری کدام واژه مناسب است؟",
         "upgrades": [
           {
-            "text": "groundbreaking breakthrough",
+            "text": "breakthrough",
             "isCorrect": true,
-            "explanationFa": "groundbreaking breakthrough یعنی پیشرفت چشمگیر و انقلابی."
+            "explanationFa": "Breakthrough به پیشرفتی مهم اشاره دارد."
           },
           {
             "text": "simple trick",
@@ -2528,6 +2736,17 @@ export const A2_WRITING_CASES: WritingStageCase[] = [
         "closed",
         "signed"
       ]
+    },
+    "mainWritingTask": {
+      "scenarioFa": "برای پروندهٔ ثبت اختراع، سامانهٔ انرژی را معرفی کن. مشکل قبلی، عملکرد دستگاه، دو مزیت و نتیجهٔ درخواست را توضیح بده.",
+      "suggestedWords": [
+        "system",
+        "energy",
+        "battery",
+        "costs",
+        "patent",
+        "approved"
+      ]
     }
   }
 ];
@@ -2544,7 +2763,7 @@ export const B1_WRITING_CASES: WritingStageCase[] = [
     "caseCode": "CASE-B1-01",
     "stageTitleEn": "The Midnight Alibi: Narrative Sequencing",
     "stageTitleFa": "شاهد نیمه‌شب: توالی زمانی و کلمات ربط روایی",
-    "scenarioFa": "ساعت ۱۲ شب از موزه جواهرات سرقت شده. برای اثبات دروغ مظنون، باید توالی کارهای شب گذشته را با کلمات ربط زمانی مثل Meanwhile و Afterward به هم بدوزی.",
+    "scenarioFa": "در نیمه‌شب جواهرات موزه ناپدید شده‌اند. باید روایت مظنون را با زمان ثبت تصاویر دوربین تطبیق بدهی.",
     "locationFa": "اتاق بازجویی اداره پلیس",
     "pillar": "connectors-cohesion",
     "xpReward": 100,
@@ -2552,10 +2771,10 @@ export const B1_WRITING_CASES: WritingStageCase[] = [
     "round1": {
       "id": "w-b1-1-r1",
       "roundTitleFa": "اتصال شواهد با نخ قرمز",
-      "promptFa": "کارت‌های شواهد را طوری بچین که توالی زمانی دقیق خروج مظنون مشخص شود:",
+      "promptFa": "بنویس که مظنون ابتدا حضور در موزه را انکار کرد.",
       "promptEn": "Link the evidence fragments in chronological sequence:",
-      "hintFa": "ابتدا قید زمان Initially یا First می‌آید و سپس فاعل و فعل گذشته.",
-      "goldenRuleFa": "نکته طلایی: Initially, the suspect claimed he was asleep at home.",
+      "hintFa": "ابتدا قید Initially و بعد فاعل را بیاور. پس از denied، شکل ing فعل be می‌آید.",
+      "goldenRuleFa": "ابتدا قید Initially و بعد فاعل را بیاور. پس از denied، شکل ing فعل be می‌آید.",
       "scrambledChips": [
         {
           "id": "c1",
@@ -2668,6 +2887,17 @@ export const B1_WRITING_CASES: WritingStageCase[] = [
         "defense",
         "truth"
       ]
+    },
+    "mainWritingTask": {
+      "scenarioFa": "برای بازرس موزه خط زمانی شب سرقت را در دو بند بنویس. گفتهٔ مظنون را با تصویر دوربین مقایسه کن و بگو چه چیزی هنوز روشن نیست.",
+      "suggestedWords": [
+        "museum",
+        "suspect",
+        "cameras",
+        "vehicle",
+        "alibi",
+        "however"
+      ]
     }
   },
   {
@@ -2686,10 +2916,10 @@ export const B1_WRITING_CASES: WritingStageCase[] = [
     "round1": {
       "id": "w-b1-2-r1",
       "roundTitleFa": "چیدمان علت سرقت",
-      "promptFa": "کارت‌ها را بچین تا علت نفوذ سارقین را به علت نقص سیستم زنگ خطر بنویسی:",
+      "promptFa": "با بیان علت شروع کن و بنویس چرا دزدگیر از کار افتاد.",
       "promptEn": "Assemble the cause-and-effect opening:",
-      "hintFa": "Due to a technical failure, the alarm remained silent.",
-      "goldenRuleFa": "نکته طلایی: Due to a power cut, the cameras shut down.",
+      "hintFa": "بعد از Due to یک گروه اسمی می‌آید. بعد از ویرگول بگو چه اتفاقی برای دزدگیر افتاد.",
+      "goldenRuleFa": "بعد از Due to یک گروه اسمی می‌آید. بعد از ویرگول بگو چه اتفاقی برای دزدگیر افتاد.",
       "scrambledChips": [
         {
           "id": "c1",
@@ -2745,7 +2975,7 @@ export const B1_WRITING_CASES: WritingStageCase[] = [
     "round2": {
       "id": "w-b1-2-r2",
       "roundTitleFa": "گره زدن معلول به علت",
-      "contextFa": "زنگ خطر از کار افتاد، بنابراین سارقان ۱۰ دقیقه وقت داشتند:",
+      "contextFa": "از کار افتادن دزدگیر چه نتیجه‌ای برای سارقان داشت؟",
       "sentenceA": "The alarm remained inactive",
       "sentenceB": "the thieves operated undisturbed.",
       "targetSlot": "The alarm remained inactive; [___], the thieves operated undisturbed.",
@@ -2802,6 +3032,17 @@ export const B1_WRITING_CASES: WritingStageCase[] = [
         "However",
         "Instead"
       ]
+    },
+    "mainWritingTask": {
+      "scenarioFa": "در گزارش فنی توضیح بده قطع برق چه اثری بر دزدگیر و دسترسی به گاوصندوق داشت. در بند دوم راهی برای پیشگیری پیشنهاد بده.",
+      "suggestedWords": [
+        "alarm",
+        "power",
+        "failure",
+        "thieves",
+        "consequently",
+        "security"
+      ]
     }
   },
   {
@@ -2820,7 +3061,7 @@ export const B1_WRITING_CASES: WritingStageCase[] = [
     "round1": {
       "id": "w-b1-3-r1",
       "roundTitleFa": "پیوند شاهد و مظنون",
-      "promptFa": "کارت‌ها را طوری بچین که بگویی راننده‌ای که بارانی پوشیده بود گریخت:",
+      "promptFa": "با یک جملهٔ موصولی بگو مردی که کلاه سیاه به سر داشت فرار کرد.",
       "promptEn": "Assemble the relative clause sentence:",
       "hintFa": "The driver who wore a trench coat fled the scene.",
       "goldenRuleFa": "نکته طلایی: برای انسان از ضمیر موصولی who استفاده می‌کنیم نه which.",
@@ -2935,6 +3176,17 @@ export const B1_WRITING_CASES: WritingStageCase[] = [
         "which",
         "when"
       ]
+    },
+    "mainWritingTask": {
+      "scenarioFa": "گفته‌های شاهدان را کنار هم بگذار. مرد، خودرو و محل پیدا شدن کیف را با جمله‌های موصولی توصیف کن و یک اختلاف روایت را نشان بده.",
+      "suggestedWords": [
+        "witness",
+        "hat",
+        "sedan",
+        "whose",
+        "where",
+        "bag"
+      ]
     }
   },
   {
@@ -2955,8 +3207,8 @@ export const B1_WRITING_CASES: WritingStageCase[] = [
       "roundTitleFa": "چیدمان افتتاحیه گزارش رسمی",
       "promptFa": "کارت‌ها را بچین تا افتتاحیه اداری گزارش را بنویسی:",
       "promptEn": "Assemble the formal administrative opening statement:",
-      "hintFa": "I am writing to report the findings of our inquiry.",
-      "goldenRuleFa": "نکته طلایی: I am writing to submit the preliminary investigative report.",
+      "hintFa": "برای بیان هدف نامه، پس از I am writing مصدر با to بیاور.",
+      "goldenRuleFa": "برای بیان هدف نامه، پس از I am writing مصدر با to بیاور.",
       "scrambledChips": [
         {
           "id": "c1",
@@ -3012,7 +3264,7 @@ export const B1_WRITING_CASES: WritingStageCase[] = [
     "round2": {
       "id": "w-b1-4-r2",
       "roundTitleFa": "افزودن ضمیمه رسمی",
-      "contextFa": "گزارش اصلی حاضر است علاوه بر این شواهد صوتی نیز پیوست گردیده:",
+      "contextFa": "ضبط‌های صوتی را به فهرست پیوست‌ها اضافه کن.",
       "sentenceA": "The transcript is enclosed",
       "sentenceB": "audio recordings are attached.",
       "targetSlot": "The transcript is enclosed; [___], audio recordings are attached.",
@@ -3068,6 +3320,17 @@ export const B1_WRITING_CASES: WritingStageCase[] = [
         "truly",
         "warmly"
       ]
+    },
+    "mainWritingTask": {
+      "scenarioFa": "به دادستان نامه بنویس. یافته‌های موزه را خلاصه کن، متن پیاده‌شده و فایل صوتی پیوست را معرفی کن و با یک درخواست رسمی پایان بده.",
+      "suggestedWords": [
+        "findings",
+        "transcript",
+        "attached",
+        "recordings",
+        "investigate",
+        "sincerely"
+      ]
     }
   },
   {
@@ -3078,7 +3341,7 @@ export const B1_WRITING_CASES: WritingStageCase[] = [
     "caseCode": "CASE-B1-05",
     "stageTitleEn": "Conflicting Clues: 'Although' & 'In Spite Of'",
     "stageTitleFa": "سرنخ‌های متناقض: تضاد پیچیده با Although و In spite of",
-    "scenarioFa": "علیرغم وجود باران شدید، ردپای خشکی در راهرو به جا مانده! این معما را با ساختارهای تضاد پیشرفته بنویس.",
+    "scenarioFa": "با وجود باران شدید، کف راهرو خشک مانده و در پشتی باز بوده است. گزارش شاهد را با این دو نشانه مقایسه کن.",
     "locationFa": "عمارت قدیمی بارون ثروتمند",
     "pillar": "connectors-cohesion",
     "xpReward": 120,
@@ -3086,7 +3349,7 @@ export const B1_WRITING_CASES: WritingStageCase[] = [
     "round1": {
       "id": "w-b1-5-r1",
       "roundTitleFa": "چیدمان تضاد صحنه جرم",
-      "promptFa": "کارت‌ها را بچین تا بگویی گرچه باران می‌بارید، ردپاها کاملاً خشک بودند:",
+      "promptFa": "با وجود بارش باران در بیرون، کف راهرو خشک ماند. جمله را با تضاد شروع کن.",
       "promptEn": "Form the complex concession clause using Although:",
       "hintFa": "Although it was raining, the footprints remained dry.",
       "goldenRuleFa": "نکته طلایی: بعد از Although جمله کامل (فاعل + فعل) می‌آید، اما بعد از In spite of اسم یا فعل ing دار.",
@@ -3200,6 +3463,17 @@ export const B1_WRITING_CASES: WritingStageCase[] = [
         "Because",
         "Unless"
       ]
+    },
+    "mainWritingTask": {
+      "scenarioFa": "تضاد بین باران شدید و کف خشک راهرو را گزارش کن. برای باز ماندن در پشتی دو توضیح احتمالی بده و از گفتهٔ شاهد کمک بگیر.",
+      "suggestedWords": [
+        "although",
+        "rain",
+        "floor",
+        "dry",
+        "door",
+        "despite"
+      ]
     }
   },
   {
@@ -3218,10 +3492,10 @@ export const B1_WRITING_CASES: WritingStageCase[] = [
     "round1": {
       "id": "w-b1-6-r1",
       "roundTitleFa": "چیدمان مجهول پلیسی",
-      "promptFa": "کارت‌ها را بچین تا بگویی جواهرات در یک انباری متروکه پیدا شدند:",
+      "promptFa": "به شکل مجهول بنویس که جواهرات در زیرزمین پیدا شدند.",
       "promptEn": "Construct the formal passive crime report sentence:",
-      "hintFa": "The diamonds were discovered in an abandoned warehouse.",
-      "goldenRuleFa": "نکته طلایی: ساختار مجهول: فاعل مجهول + were/was + شکل سوم فعل (past participle).",
+      "hintFa": "برای جواهرات از فعل جمع were و شکل سوم discover استفاده کن.",
+      "goldenRuleFa": "برای جواهرات از فعل جمع were و شکل سوم discover استفاده کن.",
       "scrambledChips": [
         {
           "id": "c1",
@@ -3272,15 +3546,15 @@ export const B1_WRITING_CASES: WritingStageCase[] = [
     "round2": {
       "id": "w-b1-6-r2",
       "roundTitleFa": "ادعای بی‌طرفانه",
-      "contextFa": "گزارش شده است که مظنون از مرز خارج شده:",
+      "contextFa": "خبر فرار قریب‌الوقوع مظنون را به عنوان علت اقدام پلیس بیان کن.",
       "sentenceA": "The police secured the border",
-      "sentenceB": "it was reported that the suspect fled.",
-      "targetSlot": "The police secured the border, [___] it was reported that the suspect fled.",
+      "sentenceB": "they had received reports that the suspect was about to flee.",
+      "targetSlot": "The police secured the border [___] they had received reports that the suspect was about to flee.",
       "connectorOptions": [
         {
           "text": "as",
           "isCorrect": true,
-          "explanationFa": "as برای بیان همزمانی و تشریح بستر رخدادها به کار می‌رود (چنان‌که گزارش شد)."
+          "explanationFa": "در این جمله as علت اقدام پلیس را توضیح می‌دهد و به معنی because است."
         },
         {
           "text": "unless",
@@ -3327,6 +3601,17 @@ export const B1_WRITING_CASES: WritingStageCase[] = [
         "lost",
         "broken"
       ]
+    },
+    "mainWritingTask": {
+      "scenarioFa": "گزارشی از پیدا شدن جواهرات و ناپدید شدن اسناد بنویس. وقتی عامل یک کار معلوم نیست از ساختار مجهول استفاده کن و گام بعدی را بگو.",
+      "suggestedWords": [
+        "jewels",
+        "discovered",
+        "cellar",
+        "documents",
+        "stolen",
+        "police"
+      ]
     }
   },
   {
@@ -3337,7 +3622,7 @@ export const B1_WRITING_CASES: WritingStageCase[] = [
     "caseCode": "CASE-B1-07",
     "stageTitleEn": "Forensic Deduction: Modals of Deduction",
     "stageTitleFa": "استنتاج جنایی: نگارش با must have been و could not have",
-    "scenarioFa": "شیشه پنجره از داخل شکسته شده است! کارآگاه باید با استدلال قاطع ثابت کند که سارق از بیرون نیامده بلکه کسی از داخل خانه پنجره را شکسته است.",
+    "scenarioFa": "خرده‌شیشه‌ها بیرون پنجرهٔ موزه ریخته‌اند. بررسی کن این سرنخ کدام فرضیه را تقویت می‌کند.",
     "locationFa": "آزمایشگاه پزشکی قانونی و جرم‌شناسی",
     "pillar": "connectors-cohesion",
     "xpReward": 130,
@@ -3404,10 +3689,10 @@ export const B1_WRITING_CASES: WritingStageCase[] = [
     "round2": {
       "id": "w-b1-7-r2",
       "roundTitleFa": "رد فرضیه اشتباه",
-      "contextFa": "پنجره از داخل شکسته شده بود بنابراین نمی‌توانست نفوذ از بیرون باشد:",
-      "sentenceA": "The glass fell outward",
-      "sentenceB": "the burglar could not have entered from outside.",
-      "targetSlot": "The glass fell outward; [___], the burglar could not have entered from outside.",
+      "contextFa": "از جهت ریختن شیشه‌ها نتیجه بگیر که باید احتمال دخالت فردی از داخل را بررسی کرد.",
+      "sentenceA": "The glass fell outward;",
+      "sentenceB": ", we need to investigate the possibility of an inside job.",
+      "targetSlot": "The glass fell outward; [___], we need to investigate the possibility of an inside job.",
       "connectorOptions": [
         {
           "text": "clearly",
@@ -3445,13 +3730,13 @@ export const B1_WRITING_CASES: WritingStageCase[] = [
     "round3": {
       "id": "w-b1-7-r3",
       "roundTitleFa": "تایپ قطعیت منفی",
-      "briefFa": "کلمه وجهی منفی برای غیرممکن بودن در گذشته را تایپ کن:",
+      "briefFa": "برای استنتاج اینکه او نمی‌توانسته به تنهایی عمل کرده باشد، یک فعل وجهی پیش از not بنویس.",
       "briefEn": "Type the modal expressing impossibility in deduction:",
       "templateSentence": "He [___] not have acted alone.",
       "targetBlank": "could",
       "acceptableAnswers": [
         "could",
-        "might"
+        "can"
       ],
       "typingHintFa": "کلمه ۵ حرفی could به معنای می‌توانست (c-o-u-l-d).",
       "explanationFa": "could not have acted alone یعنی امکان ندارد تنهایی عمل کرده باشد.",
@@ -3459,6 +3744,17 @@ export const B1_WRITING_CASES: WritingStageCase[] = [
         "could",
         "would",
         "should"
+      ]
+    },
+    "mainWritingTask": {
+      "scenarioFa": "با توجه به جهت ریختن شیشه‌ها و دسترسی به کلید اصلی دو فرضیه بساز. میزان اطمینانت به هر فرضیه را توضیح بده.",
+      "suggestedWords": [
+        "glass",
+        "window",
+        "inside",
+        "key",
+        "must have",
+        "could"
       ]
     }
   },
@@ -3470,7 +3766,7 @@ export const B1_WRITING_CASES: WritingStageCase[] = [
     "caseCode": "CASE-B1-08",
     "stageTitleEn": "The Blackmail Letter: Cohesive Paragraph Craft",
     "stageTitleFa": "نامه باج‌خواهی: معماری پاراگراف استاندارد با جمله موضوعی",
-    "scenarioFa": "سندی پیدا شده که نشان می‌دهد باج‌گیر چطور برنامه‌ریزی کرده است. یک پاراگراف کامل با رعایت جمله موضوعی (Topic Sentence) و شواهد کمکی بساز.",
+    "scenarioFa": "نامه‌ای در دفتر حسابدار موزه پیدا شده است. ترتیب رخدادها را بررسی کن تا معلوم شود آیا سرقت از قبل برنامه‌ریزی شده بود.",
     "locationFa": "اتاق مطالعه مخفی در زیرزمین عمارت",
     "pillar": "paragraph-register",
     "xpReward": 135,
@@ -3538,9 +3834,9 @@ export const B1_WRITING_CASES: WritingStageCase[] = [
       "id": "w-b1-8-r2",
       "roundTitleFa": "اتصال شاهد به نتیجه",
       "contextFa": "ابتدا پاکت خریداری شد و سپس نامه با ماشین تحریر تایپ شد:",
-      "sentenceA": "The envelope was bought on Monday",
-      "sentenceB": "the letter was drafted on the same typewriter.",
-      "targetSlot": "The envelope was bought on Monday; [___], the letter was drafted on the same typewriter.",
+      "sentenceA": "The envelope was bought on Monday;",
+      "sentenceB": ", the letter was typed in the office.",
+      "targetSlot": "The envelope was bought on Monday; [___], the letter was typed in the office.",
       "connectorOptions": [
         {
           "text": "subsequently",
@@ -3587,12 +3883,23 @@ export const B1_WRITING_CASES: WritingStageCase[] = [
         "In summary",
         "Overall"
       ],
-      "typingHintFa": "عبارت ۷ حرفی In short (به طور خلاصه).",
+      "typingHintFa": "عبارت ۸ حرفی In short (به طور خلاصه).",
       "explanationFa": "In short برای جمع‌بندی پاراگراف تحلیلی عالی است.",
       "quickChips": [
         "In short",
         "For example",
         "First of all"
+      ]
+    },
+    "mainWritingTask": {
+      "scenarioFa": "گزارش را با فرضیه‌ای دربارهٔ برنامه‌ریزی قبلی آغاز کن. زمان خرید پاکت و نگارش نامه را به هم ربط بده و نقش حسابدار را جمع‌بندی کن.",
+      "suggestedWords": [
+        "envelope",
+        "letter",
+        "evidence",
+        "subsequently",
+        "accountant",
+        "plot"
       ]
     }
   },
@@ -3604,7 +3911,7 @@ export const B1_WRITING_CASES: WritingStageCase[] = [
     "caseCode": "CASE-B1-09",
     "stageTitleEn": "Crime Scene Log: Lexical Collocations",
     "stageTitleFa": "دفترچه صحنه جرم: همایندها و کالوکیشن‌های تخصصی نگارش جنایی",
-    "scenarioFa": "دادستان پرونده روی واژگان دقیق حساس است: نباید بگویی «مظنون اصلی» به شکل غلط! باید کالوکیشن‌های اصیل انگلیسی مثل prime suspect و solid alibi را به کار ببری.",
+    "scenarioFa": "دادستان موزه می‌خواهد گزارش بازجویی را با ترکیب‌های رایج انگلیسی بنویسی تا قدرت شواهد روشن باشد.",
     "locationFa": "میز کار بازپرس در نیمه‌شب بارانی",
     "pillar": "word-order-punctuation",
     "xpReward": 140,
@@ -3612,10 +3919,10 @@ export const B1_WRITING_CASES: WritingStageCase[] = [
     "round1": {
       "id": "w-b1-9-r1",
       "roundTitleFa": "چیدمان کالوکیشن مظنون اصلی",
-      "promptFa": "کارت‌ها را بچین تا بگویی بازرس به مظنون اصلی پرونده مشکوک شده:",
+      "promptFa": "بازجویی کارآگاه از مظنون اصلی را گزارش کن و زمان را در پایان جمله بیاور.",
       "promptEn": "Assemble the sentence using the collocation 'prime suspect':",
-      "hintFa": "The detective identified the prime suspect.",
-      "goldenRuleFa": "نکته طلایی: کالوکیشن ثابت برای مظنون اصلی: prime suspect (نه first suspect یا main suspect).",
+      "hintFa": "در ترکیب prime suspect، صفت prime پیش از اسم می‌آید. زمان بازجویی را در پایان بیاور.",
+      "goldenRuleFa": "در ترکیب prime suspect، صفت prime پیش از اسم می‌آید. زمان بازجویی را در پایان بیاور.",
       "scrambledChips": [
         {
           "id": "c1",
@@ -3707,7 +4014,7 @@ export const B1_WRITING_CASES: WritingStageCase[] = [
     "round3": {
       "id": "w-b1-9-r3",
       "roundTitleFa": "تایپ کالوکیشن مدرک محکم",
-      "briefFa": "صفت همایند با evidence به معنی «مدرک غیرقابل انکار و قاطع» را تایپ کن:",
+      "briefFa": "برای توصیف مدرک قاطع، صفت مناسب پیش از proof را بنویس.",
       "briefEn": "Type the collocation adjective meaning indisputable proof:",
       "templateSentence": "We discovered [___] proof of his guilt.",
       "targetBlank": "conclusive",
@@ -3723,6 +4030,17 @@ export const B1_WRITING_CASES: WritingStageCase[] = [
         "weak",
         "simple"
       ]
+    },
+    "mainWritingTask": {
+      "scenarioFa": "گزارش بازجویی را با واژه‌های دقیق بازنویسی کن. بین ادعای متهم، شواهد غیرمستقیم و مدرک قطعی تفاوت بگذار.",
+      "suggestedWords": [
+        "prime suspect",
+        "alibi",
+        "denied",
+        "evidence",
+        "proof",
+        "guilt"
+      ]
     }
   },
   {
@@ -3733,7 +4051,7 @@ export const B1_WRITING_CASES: WritingStageCase[] = [
     "caseCode": "CASE-B1-10",
     "stageTitleEn": "Boss Case: The Grand Court Indictment",
     "stageTitleFa": "غول مرحله آخر: کیفرخواست نهایی دادگاه و محکومیت مجرم",
-    "scenarioFa": "پرونده بزرگ قرن به دادگاه رسیده است! با نگارش لایحه اتهامی کامل و استدلال منسجم، مجرم را محکوم کن و جام طلایی B1 را ببر تا مجوز باز شدن مدارک B2 را دریافت کنی!",
+    "scenarioFa": "پروندهٔ موزه به دادگاه رسیده است. گزارش‌های قبلی را برای نگارش لایحهٔ پایانی کنار هم بگذار.",
     "locationFa": "دادگاه عالی جنایی شهر نوآر",
     "pillar": "master-investigation",
     "xpReward": 200,
@@ -3856,6 +4174,17 @@ export const B1_WRITING_CASES: WritingStageCase[] = [
         "innocent",
         "free"
       ]
+    },
+    "mainWritingTask": {
+      "scenarioFa": "برای دادگاه موزه لایحه بنویس. انگیزه و دسترسی متهم را به شواهد وصل کن، به یک دفاع احتمالی پاسخ بده و رأی دادگاه را گزارش کن.",
+      "suggestedWords": [
+        "motive",
+        "vault",
+        "access",
+        "financial",
+        "court",
+        "guilty"
+      ]
     }
   }
 ];
@@ -3939,7 +4268,7 @@ export const B2_WRITING_CASES: WritingStageCase[] = [
     "round2": {
       "id": "w-b2-1-r2",
       "roundTitleFa": "اتصال به وجه متقابل",
-      "contextFa": "از سوی دیگر، شواهد نشان از مکاتبات مخفیانه قبل از ماجرا دارد:",
+      "contextFa": "ادعای رفتار ناگهانی را با سابقهٔ جست‌وجو و آمادگی چندماهه مقایسه کن.",
       "sentenceA": "He claimed he acted impulsively",
       "sentenceB": "his search history demonstrates months of preparation.",
       "targetSlot": "He claimed he acted impulsively; [___], his search history demonstrates months of preparation.",
@@ -3994,6 +4323,17 @@ export const B2_WRITING_CASES: WritingStageCase[] = [
         "whereas",
         "because",
         "unless"
+      ]
+    },
+    "mainWritingTask": {
+      "scenarioFa": "برای بازجویی از اعضای کارتل، ادعای فراموشی و رفتار ناگهانی را با سابقهٔ آماده‌سازی مقایسه کن. توضیح بده روایت همدست چه تغییری در نتیجه می‌دهد.",
+      "suggestedWords": [
+        "amnesia",
+        "claimed",
+        "impulsively",
+        "preparation",
+        "accomplice",
+        "whereas"
       ]
     }
   },
@@ -4121,12 +4461,23 @@ export const B2_WRITING_CASES: WritingStageCase[] = [
         "nonetheless",
         "nevertheless"
       ],
-      "typingHintFa": "کلمه ۱۲ حرفی پیوسته (n-o-n-e-t-h-e-l-e-s-s).",
+      "typingHintFa": "کلمه ۱۱ حرفی پیوسته (n-o-n-e-t-h-e-l-e-s-s).",
       "explanationFa": "nonetheless یکی از شاخص‌ترین ترانزیشن‌های تضاد در متون آکادمیک و قضایی است.",
       "quickChips": [
         "nonetheless",
         "therefore",
         "meanwhile"
+      ]
+    },
+    "mainWritingTask": {
+      "scenarioFa": "نتیجهٔ اولیهٔ پزشکی قانونی را با یافته‌های تازه مقایسه کن. توضیح بده شواهد دی‌ان‌ای کدام ادعا را زیر سؤال می‌برد و چه ابهامی باقی است.",
+      "suggestedWords": [
+        "alibi",
+        "DNA",
+        "findings",
+        "contrast",
+        "nonetheless",
+        "discrepancy"
       ]
     }
   },
@@ -4138,7 +4489,7 @@ export const B2_WRITING_CASES: WritingStageCase[] = [
     "caseCode": "CASE-B2-03",
     "stageTitleEn": "Internal Affairs: Impersonal Reporting",
     "stageTitleFa": "بازرسی ویژه: ساختارهای گزارش خنثی با It is claimed that",
-    "scenarioFa": "بازرسی ویژه مشغول تحقیق درباره رشوه‌خواری است. در این گزارش‌ها باید از قضاوت مستقیم پرهیز کنی و از ساختارهای بی‌طرفانه اداری استفاده کنی.",
+    "scenarioFa": "پرونده‌های محرمانهٔ تحقیق دربارهٔ کارتل منتشر شده‌اند. بازرسی داخلی هنوز مسئولیت هیچ‌کس را تأیید نکرده است.",
     "locationFa": "دفتر بازرسی کل نیروهای انتظامی",
     "pillar": "paragraph-register",
     "xpReward": 150,
@@ -4146,7 +4497,7 @@ export const B2_WRITING_CASES: WritingStageCase[] = [
     "round1": {
       "id": "w-b2-3-r1",
       "roundTitleFa": "چیدمان گزارش مجهول خنثی",
-      "promptFa": "کارت‌ها را بچین تا بگویی ادعا شده است که افسر پرونده وجوهی را دریافت کرده:",
+      "promptFa": "ادعای افشای پرونده‌های محرمانه را بدون نسبت دادن آن به شخص مشخصی بنویس.",
       "promptEn": "Assemble the impersonal reporting passive sentence:",
       "hintFa": "It is widely alleged that the officer accepted improper funds.",
       "goldenRuleFa": "نکته طلایی: ساختار گزارش اداری بی‌طرفانه: It is believed / alleged / claimed that...",
@@ -4246,7 +4597,7 @@ export const B2_WRITING_CASES: WritingStageCase[] = [
     "round3": {
       "id": "w-b2-3-r3",
       "roundTitleFa": "تایپ ساختار مجهول شخصی",
-      "briefFa": "فعل مصدر کامل به معنی «دست داشتن در ماجرا» را تایپ کن:",
+      "briefFa": "جمله را با مصدر مناسب کامل کن تا دخالت احتمالی افسر را بدون قضاوت قطعی گزارش کنی.",
       "briefEn": "Type the infinitive phrase used in personal passive reporting:",
       "templateSentence": "The captain is purported [___] involved.",
       "targetBlank": "to be",
@@ -4260,6 +4611,17 @@ export const B2_WRITING_CASES: WritingStageCase[] = [
         "to be",
         "being",
         "been"
+      ]
+    },
+    "mainWritingTask": {
+      "scenarioFa": "برای بازرسی داخلی دربارهٔ افشای اسناد گزارشی بی‌طرفانه بنویس. ادعا، یافتهٔ تأییدشده و دلیل تعویق تصمیم دربارهٔ افسر را جدا کن.",
+      "suggestedWords": [
+        "alleged",
+        "confidential",
+        "files",
+        "investigation",
+        "captain",
+        "hence"
       ]
     }
   },
@@ -4281,8 +4643,8 @@ export const B2_WRITING_CASES: WritingStageCase[] = [
       "roundTitleFa": "چیدمان اعتراض رسمی",
       "promptFa": "کارت‌ها را بچین تا جمله گشایش نامه شکایت رسمی را تنظیم کنی:",
       "promptEn": "Assemble the assertive complaint letter opening:",
-      "hintFa": "I am writing to express my profound dissatisfaction regarding the delays.",
-      "goldenRuleFa": "نکته طلایی: I am writing to express my profound concern regarding this oversight.",
+      "hintFa": "بعد از I am writing to فعل سادهٔ voice به معنای بیان کردن می‌آید.",
+      "goldenRuleFa": "بعد از I am writing to فعل سادهٔ voice به معنای بیان کردن می‌آید.",
       "scrambledChips": [
         {
           "id": "c1",
@@ -4339,9 +4701,9 @@ export const B2_WRITING_CASES: WritingStageCase[] = [
       "id": "w-b2-4-r2",
       "roundTitleFa": "تعیین ضرب‌الاجل با کلمه ربط",
       "contextFa": "پاسخ فوری مورد انتظار است وگرنه موضوع به بازرسی کل ارجاع داده خواهد شد:",
-      "sentenceA": "We expect an immediate rectification",
-      "sentenceB": "we will be forced to escalate the matter.",
-      "targetSlot": "We expect an immediate rectification; [___], we will be forced to escalate the matter.",
+      "sentenceA": "We require a response within seven days,",
+      "sentenceB": "we will escalate the matter.",
+      "targetSlot": "We require a response within seven days, [___] we will escalate the matter.",
       "connectorOptions": [
         {
           "text": "failing which",
@@ -4394,6 +4756,17 @@ export const B2_WRITING_CASES: WritingStageCase[] = [
         "prompt",
         "slow",
         "late"
+      ]
+    },
+    "mainWritingTask": {
+      "scenarioFa": "از طرف شهردار نامهٔ اعتراض رسمی بنویس. یک نقص مشخص در روند تحقیق، اصلاح مورد انتظار، مهلت پاسخ و پیامد بی‌پاسخ ماندن را توضیح بده.",
+      "suggestedWords": [
+        "concerns",
+        "rectify",
+        "reply",
+        "prompt",
+        "deadline",
+        "failing which"
       ]
     }
   },
@@ -4533,6 +4906,17 @@ export const B2_WRITING_CASES: WritingStageCase[] = [
         "Much",
         "Each"
       ]
+    },
+    "mainWritingTask": {
+      "scenarioFa": "دو نسخهٔ وصیت‌نامه را به‌ترتیب معرفی کن. با ارجاع به نسخهٔ اول و دوم، جوهر و امضا را مقایسه کن و اعتبار نتیجه را بسنج.",
+      "suggestedWords": [
+        "former",
+        "latter",
+        "ink",
+        "signature",
+        "forged",
+        "anomalies"
+      ]
     }
   },
   {
@@ -4615,25 +4999,25 @@ export const B2_WRITING_CASES: WritingStageCase[] = [
     "round2": {
       "id": "w-b2-6-r2",
       "roundTitleFa": "نتیجه هم‌زمان با عبارت وصفی",
-      "contextFa": "او با آگاهی از حضور نگهبانان، سریعاً از شفت تهویه گریخت:",
-      "sentenceA": "He realized the guards were near",
-      "sentenceB": "he escaped through the rooftop vent.",
-      "targetSlot": "Realizing the guards were closing in, [___] he escaped through the rooftop vent.",
+      "contextFa": "جمله را با شکل وصفی فعل realize آغاز کن تا آگاهی سارق از نزدیک شدن نگهبانان را نشان بدهی.",
+      "sentenceA": "",
+      "sentenceB": "the guards were closing in, he escaped through the rooftop vent.",
+      "targetSlot": "[___] the guards were closing in, he escaped through the rooftop vent.",
       "connectorOptions": [
         {
-          "text": "",
+          "text": "Realizing",
           "isCorrect": true,
-          "explanationFa": "در جمله‌واره‌های وصفی، بعد از کاما بلافاصله فاعل اصلی می‌آید و نیازی به کلمه ربط اضافه نیست."
+          "explanationFa": "فاعل هر دو بخش یک شخص است. عبارت آغازین با Realizing دلیل فرار او را نشان می‌دهد."
         },
         {
-          "text": "so",
+          "text": "Realized",
           "isCorrect": false,
-          "explanationFa": "آوردن so بعد از کامای عبارت وصفی غلط گرامری است."
+          "explanationFa": "سارق خودش متوجه خطر می‌شود. عبارت آغازین به شکل فعال با پسوند ing نیاز دارد."
         },
         {
-          "text": "because",
+          "text": "To realizing",
           "isCorrect": false,
-          "explanationFa": "خود Realizing مفهوم علت را درون خود دارد."
+          "explanationFa": "سارق خودش متوجه خطر می‌شود. عبارت آغازین به شکل فعال با پسوند ing نیاز دارد."
         }
       ],
       "lexicalUpgrade": {
@@ -4670,6 +5054,17 @@ export const B2_WRITING_CASES: WritingStageCase[] = [
         "Known",
         "Knew"
       ]
+    },
+    "mainWritingTask": {
+      "scenarioFa": "صحنهٔ سرقت را از خاموش شدن دوربین‌ها تا فرار بازسازی کن. برای تفکیک کارهای پیشین و هم‌زمان از عبارت‌های وصفی استفاده کن.",
+      "suggestedWords": [
+        "having",
+        "cameras",
+        "thief",
+        "safe",
+        "guards",
+        "escaped"
+      ]
     }
   },
   {
@@ -4689,9 +5084,9 @@ export const B2_WRITING_CASES: WritingStageCase[] = [
       "id": "w-b2-7-r1",
       "roundTitleFa": "چیدمان شرطی وارونه نوع سوم",
       "promptFa": "کارت‌ها را بچین تا بگویی اگر نگهبانان هوشیار بودند، سرقت رخ نمی‌داد:",
-      "promptEn": "Assemble the inverted third conditional sentence (omitting 'if'):",
-      "hintFa": "Had the guards remained alert, the breach would have been averted.",
-      "goldenRuleFa": "نکته طلایی: فرمول شرطی وارونه نوع ۳: Had + فاعل + شکل سوم فعل (p.p).",
+      "promptEn": "Arrange the tiles to form the sentence described above.",
+      "hintFa": "شرط را با Had شروع کن و نتیجه را در گذشته بنویس.",
+      "goldenRuleFa": "پس از شرط وارونهٔ گذشته، نتیجه با would have و شکل سوم فعل می‌آید.",
       "scrambledChips": [
         {
           "id": "c1",
@@ -4727,7 +5122,11 @@ export const B2_WRITING_CASES: WritingStageCase[] = [
         },
         {
           "id": "c9",
-          "text": "fail."
+          "text": "have"
+        },
+        {
+          "id": "c10",
+          "text": "failed."
         },
         {
           "id": "d1",
@@ -4745,22 +5144,23 @@ export const B2_WRITING_CASES: WritingStageCase[] = [
         "the",
         "heist",
         "would",
-        "fail."
+        "have",
+        "failed."
       ],
-      "assembledSentence": "Had the guards been alert, the heist would fail."
+      "assembledSentence": "Had the guards been alert, the heist would have failed."
     },
     "round2": {
       "id": "w-b2-7-r2",
       "roundTitleFa": "شرطی نوع دوم با Were",
-      "contextFa": "اگر متهم بی‌پناه و فقیر بود، چنین وکلای گران‌قیمتی استخدام نمی‌کرد:",
-      "sentenceA": "The suspect claims indigence",
-      "sentenceB": "were he truly penniless, he could not afford senior counsel.",
-      "targetSlot": "The suspect claims indigence; [___], were he truly penniless, he could not afford senior counsel.",
+      "contextFa": "تضاد میان ادعای بی‌پولی و توانایی پرداخت هزینهٔ وکیل گران‌قیمت را نشان بده.",
+      "sentenceA": "The suspect claims to be penniless,",
+      "sentenceB": "he can afford an expensive lawyer.",
+      "targetSlot": "The suspect claims to be penniless, [___] he can afford an expensive lawyer.",
       "connectorOptions": [
         {
           "text": "yet",
           "isCorrect": true,
-          "explanationFa": "yet تضاد ظریف را در کنار شرطی وارونه به زیبایی نشان می‌دهد."
+          "explanationFa": "کلمهٔ yet تضاد میان ادعا و توان مالی مظنون را نشان می‌دهد."
         },
         {
           "text": "because",
@@ -4793,7 +5193,7 @@ export const B2_WRITING_CASES: WritingStageCase[] = [
     "round3": {
       "id": "w-b2-7-r3",
       "roundTitleFa": "تایپ وارونگی شرطی زمان حال",
-      "briefFa": "کلمه Should را برای ساختار شرطی وارونه رسمی نوع اول تایپ کن:",
+      "briefFa": "جملهٔ شرطی وارونه را با فعل کمکی مناسب برای «چنانچه» آغاز کن.",
       "briefEn": "Type the inverted conditional word replacing 'if':",
       "templateSentence": "[___] you discover any further records, notify headquarters.",
       "targetBlank": "Should",
@@ -4806,6 +5206,17 @@ export const B2_WRITING_CASES: WritingStageCase[] = [
         "Should",
         "Could",
         "Would"
+      ]
+    },
+    "mainWritingTask": {
+      "scenarioFa": "یادداشتی دربارهٔ دفتر مالی کارتل بنویس. ادعای بی‌پولی را بسنج، با شرط وارونه یک نتیجهٔ فرضی در گذشته بساز و برای مدارک تازه دستور بده.",
+      "suggestedWords": [
+        "had",
+        "guards",
+        "heist",
+        "records",
+        "should",
+        "counsel"
       ]
     }
   },
@@ -4826,17 +5237,17 @@ export const B2_WRITING_CASES: WritingStageCase[] = [
       "id": "w-b2-8-r1",
       "roundTitleFa": "چیدمان بیانیه محتاطانه",
       "promptFa": "کارت‌ها را بچین تا بگویی شواهد مقدماتی نشان می‌دهد که فرضیه تبانی محتمل است:",
-      "promptEn": "Assemble the carefully hedged press statement:",
-      "hintFa": "Preliminary findings suggest that collusion appears likely.",
-      "goldenRuleFa": "نکته طلایی: استفاده از افعالی مانند suggest / appear به جای proves برای تعدیل لحن ضروری است.",
+      "promptEn": "Arrange the tiles to form the sentence described above.",
+      "hintFa": "با شواهد اولیه آغاز کن.",
+      "goldenRuleFa": "فعل suggests و صفت possible قطعیت ادعا را کاهش می‌دهند.",
       "scrambledChips": [
         {
           "id": "c1",
-          "text": "Available"
+          "text": "Preliminary"
         },
         {
           "id": "c2",
-          "text": "data"
+          "text": "evidence"
         },
         {
           "id": "c3",
@@ -4848,15 +5259,19 @@ export const B2_WRITING_CASES: WritingStageCase[] = [
         },
         {
           "id": "c5",
-          "text": "conspiracy"
+          "text": "a"
         },
         {
           "id": "c6",
-          "text": "appears"
+          "text": "conspiracy"
         },
         {
           "id": "c7",
-          "text": "plausible."
+          "text": "is"
+        },
+        {
+          "id": "c8",
+          "text": "possible."
         },
         {
           "id": "d1",
@@ -4866,20 +5281,21 @@ export const B2_WRITING_CASES: WritingStageCase[] = [
         }
       ],
       "correctSequence": [
-        "Available",
-        "data",
+        "Preliminary",
+        "evidence",
         "suggests",
         "that",
+        "a",
         "conspiracy",
-        "appears",
-        "plausible."
+        "is",
+        "possible."
       ],
-      "assembledSentence": "Available data suggests that conspiracy appears plausible."
+      "assembledSentence": "Preliminary evidence suggests that a conspiracy is possible."
     },
     "round2": {
       "id": "w-b2-8-r2",
       "roundTitleFa": "مدیریت انتظارات عمومی",
-      "contextFa": "پیشرفت خوبی حاصل شده اما شهروندان باید تا اتمام تحقیقات صبور باشند:",
+      "contextFa": "با وجود پیشرفت تحقیق، برای نتیجه‌گیری قطعی هنوز زود است.",
       "sentenceA": "Substantial progress has been achieved",
       "sentenceB": "conclusive statements remain premature at this juncture.",
       "targetSlot": "Substantial progress has been achieved; [___], conclusive statements remain premature at this juncture.",
@@ -4934,6 +5350,17 @@ export const B2_WRITING_CASES: WritingStageCase[] = [
         "appears",
         "is",
         "must"
+      ]
+    },
+    "mainWritingTask": {
+      "scenarioFa": "برای نشست خبری متنی تنظیم کن که پیشرفت پرونده و محدودیت شواهد را توضیح دهد. دربارهٔ احتمال همکاری چند نفر با احتیاط نتیجه بگیر.",
+      "suggestedWords": [
+        "evidence",
+        "appears",
+        "progress",
+        "nevertheless",
+        "assistance",
+        "preliminary"
       ]
     }
   },
@@ -5013,9 +5440,9 @@ export const B2_WRITING_CASES: WritingStageCase[] = [
       "id": "w-b2-9-r2",
       "roundTitleFa": "نتیجه‌گیری فلسفی",
       "contextFa": "سال‌ها سپری شد اما عدالت بالاخره مسیر خود را پیدا کرد:",
-      "sentenceA": "Decades elapsed without resolution",
-      "sentenceB": "retribution eventually caught up with the perpetrators.",
-      "targetSlot": "Decades elapsed without resolution; [___], retribution eventually caught up with the perpetrators.",
+      "sentenceA": "Decades elapsed without resolution;",
+      "sentenceB": ", the investigation brought the perpetrators to justice.",
+      "targetSlot": "Decades elapsed without resolution; [___], the investigation brought the perpetrators to justice.",
       "connectorOptions": [
         {
           "text": "ultimately",
@@ -5068,6 +5495,17 @@ export const B2_WRITING_CASES: WritingStageCase[] = [
         "unsolved",
         "simple",
         "closed"
+      ]
+    },
+    "mainWritingTask": {
+      "scenarioFa": "از زبان بازرس سالخورده بنویس. یک صحنهٔ مهم را روایت کن و توضیح بده چرا پرونده سال‌ها باز ماند و چه چیزی آن را به نتیجه رساند.",
+      "suggestedWords": [
+        "years",
+        "unsolved",
+        "truth",
+        "ultimately",
+        "justice",
+        "case"
       ]
     }
   },
@@ -5195,18 +5633,28 @@ export const B2_WRITING_CASES: WritingStageCase[] = [
       "roundTitleFa": "تایپ کلمه حکم قطعی",
       "briefFa": "کلمه حقوقی به معنی «محکومیت قطعی کیفری» را تایپ کن:",
       "briefEn": "Type the formal criminal conviction noun:",
-      "templateSentence": "The verdict secured an absolute [___].",
+      "templateSentence": "The prosecution secured a [___] on all charges.",
       "targetBlank": "conviction",
       "acceptableAnswers": [
-        "conviction",
-        "judgment"
+        "conviction"
       ],
       "typingHintFa": "کلمه ۱۰ حرفی محکومیت (c-o-n-v-i-c-t-i-o-n).",
-      "explanationFa": "secured an absolute conviction یعنی محکومیت قطعی و کامل را به همراه آورد.",
+      "explanationFa": "ترکیب secure a conviction یعنی در دادگاه حکم محکومیت گرفتن.",
       "quickChips": [
         "conviction",
         "release",
         "bail"
+      ]
+    },
+    "mainWritingTask": {
+      "scenarioFa": "لایحهٔ پایانی کارتل را بنویس. شواهد علیه رهبر را به هم پیوند بده، به ایراد دفاع دربارهٔ نگهداری مدارک پاسخ بده و نتیجهٔ محاکمه را روشن کن.",
+      "suggestedWords": [
+        "defense",
+        "evidence",
+        "custody",
+        "conviction",
+        "verdict",
+        "leader"
       ]
     }
   }
@@ -5224,7 +5672,7 @@ export const C1_WRITING_CASES: WritingStageCase[] = [
     "caseCode": "DOSSIER-C1-01",
     "stageTitleEn": "Breach Protocol: Syntactic Inversion",
     "stageTitleFa": "نفوذ سایبری: ساختارهای وارونگی نحوی با Seldom و Rarely",
-    "scenarioFa": "سیستم‌های رمزگذاری دولتی هدف حمله‌ای ناشناخته قرار گرفته‌اند. برای گزارش اضطراری به شورای امنیت ملی، از وارونگی نحوی برای تاکید حداکثری بر وخامت اوضاع استفاده کن.",
+    "scenarioFa": "گروه نظارت با رخدادی غیرعادی روبه‌رو شده است. یک گزارش فوری بنویس و مشاهدات را از حدس‌ها جدا کن.",
     "locationFa": "مرکز عملیات امنیت سایبری (SOC) - سطح فوق‌محرمانه",
     "pillar": "academic-inversion",
     "xpReward": 180,
@@ -5291,15 +5739,15 @@ export const C1_WRITING_CASES: WritingStageCase[] = [
     "round2": {
       "id": "w-c1-1-r2",
       "roundTitleFa": "پیوند دو تهدید با Not only",
-      "contextFa": "هکرها نه تنها فایروال را دور زدند، بلکه ردهای دیجیتالی را نیز پاک کردند:",
-      "sentenceA": "Not only did the intruders bypass the perimeter",
-      "sentenceB": "they systematically eradicated audit logs.",
-      "targetSlot": "Not only did the intruders bypass the perimeter, [___] they systematically eradicated audit logs.",
+      "contextFa": "بخش دوم ساختار «نه‌تنها ... بلکه ...» را با فاعل مناسب کامل کن.",
+      "sentenceA": "Not only did the intruders bypass the perimeter,",
+      "sentenceB": "also erased the audit logs.",
+      "targetSlot": "Not only did the intruders bypass the perimeter, [___] also erased the audit logs.",
       "connectorOptions": [
         {
-          "text": "but also",
+          "text": "but they",
           "isCorrect": true,
-          "explanationFa": "Not only حتماً با but also در بند دوم همراه می‌شود تا تقارن نحوی C1 رعایت شود."
+          "explanationFa": "پس از Not only و وارونگی در بخش اول، بخش دوم با but they also و ترتیب عادی ادامه پیدا می‌کند."
         },
         {
           "text": "and yet",
@@ -5313,18 +5761,18 @@ export const C1_WRITING_CASES: WritingStageCase[] = [
         }
       ],
       "lexicalUpgrade": {
-        "originalWord": "very smart hack",
-        "promptFa": "اصطلاح فنی عالی برای نفوذ پیچیده و چندلایه انتخاب کن:",
+        "originalWord": "organized spying",
+        "promptFa": "برای توصیف یک فعالیت سازمان‌یافته با هدف جاسوسی دیجیتال کدام عبارت مناسب‌تر است؟",
         "upgrades": [
           {
-            "text": "highly sophisticated cyber-espionage campaign",
+            "text": "a coordinated espionage campaign",
             "isCorrect": true,
-            "explanationFa": "اصطلاحی دقیق، آکادمیک و متناسب با گزارش‌های اطلاعاتی."
+            "explanationFa": "عبارت a coordinated espionage campaign به جاسوسی اشاره دارد."
           },
           {
-            "text": "clever computer trick",
+            "text": "a coordinated recovery effort",
             "isCorrect": false,
-            "explanationFa": "clever computer trick لحنی کاملاً عامیانه دارد."
+            "explanationFa": "عبارت a coordinated recovery effort به بازیابی اشاره دارد. در این سؤال دنبال مفهوم «جاسوسی» هستیم."
           }
         ]
       }
@@ -5348,6 +5796,17 @@ export const C1_WRITING_CASES: WritingStageCase[] = [
         "Often",
         "Always"
       ]
+    },
+    "mainWritingTask": {
+      "scenarioFa": "برای هیئت نظارت گزارشی از رخداد شبکه بنویس. نشانه‌های غیرعادی، سوابق ازدست‌رفته و محدودیت داده‌ها را شرح بده. یک‌بار برای تأکید از وارونگی استفاده کن.",
+      "suggestedWords": [
+        "seldom",
+        "network",
+        "logs",
+        "telemetry",
+        "rarely",
+        "anomalies"
+      ]
     }
   },
   {
@@ -5358,7 +5817,7 @@ export const C1_WRITING_CASES: WritingStageCase[] = [
     "caseCode": "DOSSIER-C1-02",
     "stageTitleEn": "The Redacted Cable: Cleft Sentences",
     "stageTitleFa": "سند سیاه شده: جملات شکافته تاکیدی با It was... that",
-    "scenarioFa": "بخشی از سند تلگراف دیپلماتیک با جوهر سیاه پوشانده شده. با ساخت جملات تاکیدی Cleft، دقیقا روی عاملی که امنیت را به خطر انداخته تمرکز کن.",
+    "scenarioFa": "بخش‌هایی از گزارش محرمانه پوشانده شده است. بررسی کن زمان ثبت رخداد و مدت حضور فرد ناشناس چه سرنخی به دست می‌دهند.",
     "locationFa": "اتاق تاریک پردازش اسناد دیپلماتیک",
     "pillar": "word-order-punctuation",
     "xpReward": 185,
@@ -5366,7 +5825,7 @@ export const C1_WRITING_CASES: WritingStageCase[] = [
     "round1": {
       "id": "w-c1-2-r1",
       "roundTitleFa": "چیدمان جمله تاکیدی Cleft",
-      "promptFa": "کارت‌ها را بچین تا تاکید کنی که دقیقا فاکتور زمان افشا مایه نگرانی بوده است:",
+      "promptFa": "با یک جملهٔ تأکیدی نشان بده که زمان ثبت رویداد، عامل نفوذی را لو داد.",
       "promptEn": "Assemble the emphatic 'It-cleft' sentence:",
       "hintFa": "It was the specific timestamp that exposed the mole's identity.",
       "goldenRuleFa": "نکته طلایی: ساختار It was [X] that/who... برای متمرکز کردن نورافکن توجه بر یک عنصر حیاتی است.",
@@ -5447,18 +5906,18 @@ export const C1_WRITING_CASES: WritingStageCase[] = [
         }
       ],
       "lexicalUpgrade": {
-        "originalWord": "long stay",
-        "promptFa": "اصطلاح فنی امنیت سایبری برای حضور مداوم و خاموش در شبکه انتخاب کن:",
+        "originalWord": "a long time undetected",
+        "promptFa": "برای اشاره به مدت طولانی حضور شناسایی‌نشده در سامانه کدام عبارت مناسب است؟",
         "upgrades": [
           {
-            "text": "protracted dwell time",
+            "text": "prolonged dwell time",
             "isCorrect": true,
-            "explanationFa": "protracted dwell time اصطلاحی فوق‌العاده تخصصی برای مدت زمان ماندگاری نفوذگر در سیستم است."
+            "explanationFa": "عبارت prolonged dwell time به حضور پیش از شناسایی اشاره دارد."
           },
           {
-            "text": "big camping",
+            "text": "prolonged recovery time",
             "isCorrect": false,
-            "explanationFa": "camping مناسب بازی‌های ویدیویی است نه گزارش اطلاعاتی!"
+            "explanationFa": "عبارت prolonged recovery time به بازگشت به حالت عادی اشاره دارد. در این سؤال دنبال مفهوم «حضور پیش از شناسایی» هستیم."
           }
         ]
       }
@@ -5481,6 +5940,17 @@ export const C1_WRITING_CASES: WritingStageCase[] = [
         "That",
         "When"
       ]
+    },
+    "mainWritingTask": {
+      "scenarioFa": "در یادداشت بررسی داخلی، اهمیت زمان ثبت رخداد و طول حضور فرد ناشناس را مقایسه کن. با جملهٔ تأکیدی توضیح بده چرا مدیر نسخهٔ کامل گزارش را خواست.",
+      "suggestedWords": [
+        "timestamp",
+        "intrusion",
+        "analysts",
+        "what",
+        "director",
+        "unredacted"
+      ]
     }
   },
   {
@@ -5491,7 +5961,7 @@ export const C1_WRITING_CASES: WritingStageCase[] = [
     "caseCode": "DOSSIER-C1-03",
     "stageTitleEn": "National Security Brief: Advanced Nominalization",
     "stageTitleFa": "گزارش امنیت ملی: اسم‌سازی آکادمیک (Nominalization)",
-    "scenarioFa": "گزارش‌های طولانی و فعل‌محور برای جلسات سران خسته‌کننده‌اند. با تبدیل جملات فعلی به ساختارهای اسمی فشرده، بیانیه نهایی را مقتدرانه کن.",
+    "scenarioFa": "پس از توقف تراکنش‌ها، مدیران مالی خلاصه‌ای دقیق از اثر اختلال بر فعالیت بانک‌ها می‌خواهند.",
     "locationFa": "اتاق توجیهی شورای عالی امنیت ملی",
     "pillar": "academic-inversion",
     "xpReward": 190,
@@ -5558,15 +6028,15 @@ export const C1_WRITING_CASES: WritingStageCase[] = [
     "round2": {
       "id": "w-c1-3-r2",
       "roundTitleFa": "پیوند علت و معلول با ساختار اسمی",
-      "contextFa": "نابودی داده‌ها منجر به توقف کامل سرویس‌های بانکی شد:",
-      "sentenceA": "The deliberate deletion of primary databases occurred",
-      "sentenceB": "an unprecedented cessation of financial transactions ensued.",
-      "targetSlot": "The deliberate deletion of primary databases occurred, [___] an unprecedented cessation of financial transactions ensued.",
+      "contextFa": "زیان بانک‌ها را به عنوان پیامد توقف تراکنش‌ها معرفی کن.",
+      "sentenceA": "The deletion of the databases halted financial transactions;",
+      "sentenceB": ", several banks reported losses.",
+      "targetSlot": "The deletion of the databases halted financial transactions; [___], several banks reported losses.",
       "connectorOptions": [
         {
-          "text": "whereby",
+          "text": "as a result",
           "isCorrect": true,
-          "explanationFa": "whereby یعنی «که به موجب آن / که در پی آن» و پیوندی منسجم و رسمی بین دو رخداد ایجاد می‌کند."
+          "explanationFa": "عبارت as a result پیامد توقف تراکنش‌ها را معرفی می‌کند."
         },
         {
           "text": "because",
@@ -5580,18 +6050,18 @@ export const C1_WRITING_CASES: WritingStageCase[] = [
         }
       ],
       "lexicalUpgrade": {
-        "originalWord": "bad stop",
-        "promptFa": "اصطلاح آکادمیک برای توقف کامل عملیات انتخاب کن:",
+        "originalWord": "everything stopped",
+        "promptFa": "کدام عبارت توقف کامل عملیات را می‌رساند؟",
         "upgrades": [
           {
-            "text": "catastrophic operational paralysis",
+            "text": "a complete operational shutdown",
             "isCorrect": true,
-            "explanationFa": "catastrophic operational paralysis یعنی فلج کامل و فاجعه‌بار عملیاتی."
+            "explanationFa": "عبارت a complete operational shutdown به توقف کامل اشاره دارد."
           },
           {
-            "text": "big pause",
+            "text": "a partial service disruption",
             "isCorrect": false,
-            "explanationFa": "big pause یعنی مکث بزرگ که نامناسب است."
+            "explanationFa": "عبارت a partial service disruption به اختلال جزئی اشاره دارد. در این سؤال دنبال مفهوم «توقف کامل» هستیم."
           }
         ]
       }
@@ -5613,6 +6083,17 @@ export const C1_WRITING_CASES: WritingStageCase[] = [
         "escalation",
         "drop",
         "ending"
+      ]
+    },
+    "mainWritingTask": {
+      "scenarioFa": "برای مدیران مالی، توقف تراکنش‌ها و پیامدهای آن را تحلیل کن. از اسم‌سازی برای خلاصه کردن رویدادها استفاده کن و هم‌زمانی را از علت قطعی جدا نگه دار.",
+      "suggestedWords": [
+        "containment",
+        "deletion",
+        "transactions",
+        "disruption",
+        "escalation",
+        "impact"
       ]
     }
   },
@@ -5713,18 +6194,18 @@ export const C1_WRITING_CASES: WritingStageCase[] = [
         }
       ],
       "lexicalUpgrade": {
-        "originalWord": "bad danger",
-        "promptFa": "اصطلاح دیپلماتیک برای تهدید خطیر حاکمیت ملی انتخاب کن:",
+        "originalWord": "danger to national independence",
+        "promptFa": "کدام عبارت خطری جدی برای استقلال تصمیم‌گیری یک کشور را می‌رساند؟",
         "upgrades": [
           {
-            "text": "grave peril to sovereignty",
+            "text": "a threat to national sovereignty",
             "isCorrect": true,
-            "explanationFa": "grave peril to sovereignty یعنی خطری مبرم و هولناک علیه حاکمیت ملی."
+            "explanationFa": "عبارت a threat to national sovereignty به تهدید حاکمیت ملی اشاره دارد."
           },
           {
-            "text": "rough situation",
+            "text": "a setback for diplomatic relations",
             "isCorrect": false,
-            "explanationFa": "rough situation محاوره‌ای و ضعیف است."
+            "explanationFa": "عبارت a setback for diplomatic relations به آسیب به روابط دیپلماتیک اشاره دارد. در این سؤال دنبال مفهوم «تهدید حاکمیت ملی» هستیم."
           }
         ]
       }
@@ -5747,6 +6228,17 @@ export const C1_WRITING_CASES: WritingStageCase[] = [
         "later",
         "never"
       ]
+    },
+    "mainWritingTask": {
+      "scenarioFa": "از طرف هیئت مذاکره یادداشتی بنویس که هم شرط ادامهٔ گفت‌وگو و هم خطر اقدام یک‌جانبه برای آتش‌بس را روشن کند. راهی برای ارزیابی پایبندی پیشنهاد بده.",
+      "suggestedWords": [
+        "truce",
+        "delegation",
+        "dialogue",
+        "provided that",
+        "cease",
+        "unilateral"
+      ]
     }
   },
   {
@@ -5756,7 +6248,7 @@ export const C1_WRITING_CASES: WritingStageCase[] = [
     "themeTitleFa": "اتاق ضداطلاعات و پروتکل سایبری",
     "caseCode": "DOSSIER-C1-05",
     "stageTitleEn": "Counter-Disinformation: Concession & Rebuttal",
-    "stageTitleFa": "ضدجنگ روانی: ساختار پذیرش اولیه و رد قاطع با Acknowledging that",
+    "stageTitleFa": "پاسخ به شایعه با پذیرش بخشی از ادعا و بررسی شواهد",
     "scenarioFa": "حریف در رسانه‌ها متنی جعلی منتشر کرده که بخشی از آن حقیقت دارد اما نتیجه‌گیری‌اش فریبکارانه است. با تکنیک Concession & Rebuttal دروغ را خنثی کن.",
     "locationFa": "ستاد فرماندهی مبارزه با جنگ شناختی",
     "pillar": "connectors-cohesion",
@@ -5766,9 +6258,9 @@ export const C1_WRITING_CASES: WritingStageCase[] = [
       "id": "w-c1-5-r1",
       "roundTitleFa": "چیدمان تکنیک تسلیم و رد",
       "promptFa": "کارت‌ها را بچین تا گزاره پذیرش بخشی از داده‌ها و رد ادعای نهایی را بسازی:",
-      "promptEn": "Assemble the sophisticated concession and rebuttal sentence:",
-      "hintFa": "Acknowledging that minor breaches occurred, the integrity of the core vault remains uncompromised.",
-      "goldenRuleFa": "نکته طلایی: فرمول Acknowledging that [A], [B] remains intact برای خلع سلاح روانی حریف معجزه می‌کند.",
+      "promptEn": "Arrange the tiles to form the sentence described above.",
+      "hintFa": "پس از ویرگول، فاعلی را بیاور که نشت را پذیرفته است.",
+      "goldenRuleFa": "فاعل we هم نشت را می‌پذیرد و هم سالم بودن زیرساخت را تأیید می‌کند.",
       "scrambledChips": [
         {
           "id": "c1",
@@ -5784,22 +6276,34 @@ export const C1_WRITING_CASES: WritingStageCase[] = [
         },
         {
           "id": "c4",
-          "text": "the"
+          "text": "we"
         },
         {
           "id": "c5",
-          "text": "core"
+          "text": "confirmed"
         },
         {
           "id": "c6",
-          "text": "infrastructure"
+          "text": "that"
         },
         {
           "id": "c7",
-          "text": "remains"
+          "text": "the"
         },
         {
           "id": "c8",
+          "text": "core"
+        },
+        {
+          "id": "c9",
+          "text": "infrastructure"
+        },
+        {
+          "id": "c10",
+          "text": "remained"
+        },
+        {
+          "id": "c11",
           "text": "intact."
         },
         {
@@ -5813,13 +6317,16 @@ export const C1_WRITING_CASES: WritingStageCase[] = [
         "Acknowledging",
         "the",
         "leak,",
+        "we",
+        "confirmed",
+        "that",
         "the",
         "core",
         "infrastructure",
-        "remains",
+        "remained",
         "intact."
       ],
-      "assembledSentence": "Acknowledging the leak, the core infrastructure remains intact."
+      "assembledSentence": "Acknowledging the leak, we confirmed that the core infrastructure remained intact."
     },
     "round2": {
       "id": "w-c1-5-r2",
@@ -5846,18 +6353,18 @@ export const C1_WRITING_CASES: WritingStageCase[] = [
         }
       ],
       "lexicalUpgrade": {
-        "originalWord": "fake news",
-        "promptFa": "اصطلاح فنی‌تر در حوزه امنیت روانی به جای fake news انتخاب کن:",
+        "originalWord": "planned false reports",
+        "promptFa": "کدام عبارت به انتشار برنامه‌ریزی‌شدهٔ اطلاعات گمراه‌کننده اشاره دارد؟",
         "upgrades": [
           {
-            "text": "orchestrated disinformation narrative",
+            "text": "an organized disinformation campaign",
             "isCorrect": true,
-            "explanationFa": "orchestrated disinformation narrative یعنی روایت هدفمند و سازمان‌یافته اطلاعات گمراه‌کننده."
+            "explanationFa": "عبارت an organized disinformation campaign به انتشار عمدی اطلاعات گمراه‌کننده اشاره دارد."
           },
           {
-            "text": "funny rumor",
+            "text": "an unintentional reporting error",
             "isCorrect": false,
-            "explanationFa": "funny rumor یعنی شایعه بامزه!"
+            "explanationFa": "عبارت an unintentional reporting error به خطای سهوی در گزارش اشاره دارد. در این سؤال دنبال مفهوم «انتشار عمدی اطلاعات گمراه‌کننده» هستیم."
           }
         ]
       }
@@ -5880,6 +6387,17 @@ export const C1_WRITING_CASES: WritingStageCase[] = [
         "facts",
         "truth"
       ]
+    },
+    "mainWritingTask": {
+      "scenarioFa": "در پاسخ به شایعهٔ فروپاشی، نشت تأییدشده را بپذیر. با داده‌های قابل انتشار دامنهٔ واقعی خسارت را نشان بده و یک محدودیت را صریح بیان کن.",
+      "suggestedWords": [
+        "leak",
+        "infrastructure",
+        "intact",
+        "claims",
+        "metrics",
+        "nevertheless"
+      ]
     }
   },
   {
@@ -5888,20 +6406,20 @@ export const C1_WRITING_CASES: WritingStageCase[] = [
     "theme": "cyber-intel-dossier",
     "themeTitleFa": "اتاق ضداطلاعات و پروتکل سایبری",
     "caseCode": "DOSSIER-C1-06",
-    "stageTitleEn": "The Quantum Exploit: Advanced Discourse Markers",
-    "stageTitleFa": "نفوذ کوانتومی: نشانگرهای پیشرفته گفتمان با Inasmuch as و Paradoxically",
-    "scenarioFa": "دانشمندان پروژه کوانتومی الگوریتمی یافته‌اند که پارادوکسیکال است: هر چه رمز پیچیده‌تر باشد، هوش مصنوعی سریع‌تر آن را می‌شکند. تحلیلی فلسفی-فنی بنویس.",
-    "locationFa": "آزمایشگاه محاسبات کوانتومی سرن",
+    "stageTitleEn": "Revisiting Assumptions",
+    "stageTitleFa": "بازبینی فرضیه‌ها با Paradoxically و Inasmuch as",
+    "scenarioFa": "کمیتهٔ علمی از گزارش پیچیدهٔ گروه دو برداشت متفاوت دارد. علت ابهام را بررسی کن و به یک تفسیر دیگر هم فرصت بده.",
+    "locationFa": "نشست کمیتهٔ علمی",
     "pillar": "connectors-cohesion",
     "xpReward": 205,
     "timeLimitSeconds": 100,
     "round1": {
       "id": "w-c1-6-r1",
       "roundTitleFa": "چیدمان تحلیل پارادوکسیکال",
-      "promptFa": "کارت‌ها را بچین تا گزاره متناقض‌نما با قید Paradoxically را تدوین کنی:",
-      "promptEn": "Assemble the high-tier analytical paradox sentence:",
-      "hintFa": "Paradoxically, increasing encryption entropy accelerated the algorithm's deciphering throughput.",
-      "goldenRuleFa": "نکته طلایی: قید Paradoxically برای توصیف پدیده‌هایی است که با عقل سلیم در تضادند اما رخ می‌دهند.",
+      "promptFa": "جمله‌ای بساز که نشان دهد افزودن جزئیات برخلاف انتظار از وضوح گزارش کاسته است.",
+      "promptEn": "Arrange the tiles to form the sentence described above.",
+      "hintFa": "قید آغازین را پیش از گروه اسمی adding detail بگذار.",
+      "goldenRuleFa": "قید Paradoxically نتیجه‌ای خلاف انتظار را معرفی می‌کند.",
       "scrambledChips": [
         {
           "id": "c1",
@@ -5909,15 +6427,15 @@ export const C1_WRITING_CASES: WritingStageCase[] = [
         },
         {
           "id": "c2",
-          "text": "added"
+          "text": "adding"
         },
         {
           "id": "c3",
-          "text": "complexity"
+          "text": "detail"
         },
         {
           "id": "c4",
-          "text": "rendered"
+          "text": "made"
         },
         {
           "id": "c5",
@@ -5925,15 +6443,15 @@ export const C1_WRITING_CASES: WritingStageCase[] = [
         },
         {
           "id": "c6",
-          "text": "cipher"
+          "text": "report"
         },
         {
           "id": "c7",
-          "text": "more"
+          "text": "less"
         },
         {
           "id": "c8",
-          "text": "vulnerable."
+          "text": "clear."
         },
         {
           "id": "d1",
@@ -5944,23 +6462,23 @@ export const C1_WRITING_CASES: WritingStageCase[] = [
       ],
       "correctSequence": [
         "Paradoxically,",
-        "added",
-        "complexity",
-        "rendered",
+        "adding",
+        "detail",
+        "made",
         "the",
-        "cipher",
-        "more",
-        "vulnerable."
+        "report",
+        "less",
+        "clear."
       ],
-      "assembledSentence": "Paradoxically, added complexity rendered the cipher more vulnerable."
+      "assembledSentence": "Paradoxically, adding detail made the report less clear."
     },
     "round2": {
       "id": "w-c1-6-r2",
       "roundTitleFa": "ربط با Inasmuch as",
-      "contextFa": "از آنجا که پروتکل‌های سنتی ناکارآمد گشته‌اند، بازنگری در کل مبانی الزامی است:",
-      "sentenceA": "Fundamental assumptions must be dismantled",
-      "sentenceB": "classical mechanics can no longer account for these anomalies.",
-      "targetSlot": "Fundamental assumptions must be dismantled, [___] classical mechanics can no longer account for these anomalies.",
+      "contextFa": "دلیل لزوم بازبینی فرض‌ها را با یک پیونددهندهٔ رسمی بیان کن.",
+      "sentenceA": "Our assumptions need revision",
+      "sentenceB": "they fail to explain the observations.",
+      "targetSlot": "Our assumptions need revision [___] they fail to explain the observations.",
       "connectorOptions": [
         {
           "text": "inasmuch as",
@@ -5979,18 +6497,18 @@ export const C1_WRITING_CASES: WritingStageCase[] = [
         }
       ],
       "lexicalUpgrade": {
-        "originalWord": "big change",
-        "promptFa": "اصطلاح فلسفی-علمی برای دگرگونی بنیادین در پارادایم فکری انتخاب کن:",
+        "originalWord": "a major change in thinking",
+        "promptFa": "کدام عبارت از تغییر بنیادین چارچوب فکری خبر می‌دهد؟",
         "upgrades": [
           {
-            "text": "seismic paradigm shift",
+            "text": "a paradigm shift",
             "isCorrect": true,
-            "explanationFa": "seismic paradigm shift یعنی تحول شگرف و زلزله‌مانند در مبانی فکری."
+            "explanationFa": "عبارت a paradigm shift به دگرگونی چارچوب فکری اشاره دارد."
           },
           {
-            "text": "new style",
+            "text": "a procedural adjustment",
             "isCorrect": false,
-            "explanationFa": "new style یعنی سبک جدید!"
+            "explanationFa": "عبارت a procedural adjustment به تغییری در شیوهٔ کار اشاره دارد. در این سؤال دنبال مفهوم «دگرگونی چارچوب فکری» هستیم."
           }
         ]
       }
@@ -5998,7 +6516,7 @@ export const C1_WRITING_CASES: WritingStageCase[] = [
     "round3": {
       "id": "w-c1-6-r3",
       "roundTitleFa": "تایپ عبارت اصطلاحی تضاد فلسفی",
-      "briefFa": "عبارت ۴ کلمه‌ای رسمی به معنی «با این همه / هر چه باشد» را تایپ کن:",
+      "briefFa": "عبارت رسمی به معنی «با این همه» را بنویس.",
       "briefEn": "Type the formal idiom meaning nevertheless:",
       "templateSentence": "[___], the discovery opens uncharted technological horizons.",
       "targetBlank": "Be that as it may",
@@ -6013,6 +6531,17 @@ export const C1_WRITING_CASES: WritingStageCase[] = [
         "As a result",
         "In other words"
       ]
+    },
+    "mainWritingTask": {
+      "scenarioFa": "برای کمیتهٔ علمی توضیح بده چرا پیچیدگی بیشتر گزارش به ابهام انجامید. فرض اولیه را با مشاهدات مقایسه کن و اهمیت یک تفسیر جایگزین را بسنج.",
+      "suggestedWords": [
+        "complexity",
+        "assumptions",
+        "observations",
+        "paradoxically",
+        "inasmuch as",
+        "discovery"
+      ]
     }
   },
   {
@@ -6023,7 +6552,7 @@ export const C1_WRITING_CASES: WritingStageCase[] = [
     "caseCode": "DOSSIER-C1-07",
     "stageTitleEn": "Forensic Linguistic Profiling: Stylistic Elevation",
     "stageTitleFa": "گونه‌شناسی زبانی مجرم: ارتقای سبک با کالوکیشن‌های فاخر C1",
-    "scenarioFa": "دست‌نوشته‌های هکر تحلیل شده است. تحلیل‌گر زبان‌شناسی قانونی باید متنی با دامنه واژگان غنی و ترکیب‌های نادر (rare collocations) جهت شناسایی خاستگاه نویسنده بنویسد.",
+    "scenarioFa": "دو نوشته با امضاهای متفاوت به گروه بررسی رسیده است. مشخص کن سبک نوشتار چه اطلاعاتی دربارهٔ نویسندگان می‌دهد.",
     "locationFa": "بخش رمزگشایی متون ناشناخته - اینترپل",
     "pillar": "academic-inversion",
     "xpReward": 210,
@@ -6031,10 +6560,10 @@ export const C1_WRITING_CASES: WritingStageCase[] = [
     "round1": {
       "id": "w-c1-7-r1",
       "roundTitleFa": "چیدمان پروفایل زبان‌شناختی",
-      "promptFa": "کارت‌ها را بچین تا گزاره تحلیل نحوی ساختار متن هکر را تدوین کنی:",
+      "promptFa": "بنویس چگونه آهنگ کلام نشانی از سبک خاص نویسنده را آشکار می‌کند.",
       "promptEn": "Assemble the forensic linguistic evaluation sentence:",
-      "hintFa": "The stylistic cadence strongly indicates an idiosyncratic non-native register.",
-      "goldenRuleFa": "نکته طلایی: استفاده از اصطلاحات تخصصی سبک‌شناسی مانند stylistic cadence و idiosyncratic.",
+      "hintFa": "فاعل مفرد The cadence با فعل reveals می‌آید. صفت‌ها را پیش از footprint قرار بده.",
+      "goldenRuleFa": "فاعل مفرد The cadence با فعل reveals می‌آید. صفت‌ها را پیش از footprint قرار بده.",
       "scrambledChips": [
         {
           "id": "c1",
@@ -6085,7 +6614,7 @@ export const C1_WRITING_CASES: WritingStageCase[] = [
     "round2": {
       "id": "w-c1-7-r2",
       "roundTitleFa": "انطباق واژگانی با سرنخ‌ها",
-      "contextFa": "کاربرد واژگان عهد عتیق نشانه بارز آموزش در مکاتب سنتی است علاوه بر این چینش حروف کاملاً یکدست است:",
+      "contextFa": "به مشاهدهٔ اول دربارهٔ واژه‌های کهن، شواهد املایی مرتبط با گویش محلی را اضافه کن.",
       "sentenceA": "The text displays deliberate archaisms",
       "sentenceB": "orthographic irregularities mirror regional vernacular.",
       "targetSlot": "The text displays deliberate archaisms; [___], orthographic irregularities mirror regional vernacular.",
@@ -6107,18 +6636,18 @@ export const C1_WRITING_CASES: WritingStageCase[] = [
         }
       ],
       "lexicalUpgrade": {
-        "originalWord": "bad mistake",
-        "promptFa": "اصطلاح زبانی برای لغزش‌های زبانی ناخودآگاه انتخاب کن:",
+        "originalWord": "an accidental language mistake",
+        "promptFa": "برای لغزش زبانی ناخواسته کدام عبارت دقیق‌تر است؟",
         "upgrades": [
           {
-            "text": "inadvertent linguistic slip",
+            "text": "an inadvertent linguistic slip",
             "isCorrect": true,
-            "explanationFa": "inadvertent linguistic slip یعنی لغزش سهوی و ناخواسته کلامی که ریشه فرد را لو می‌دهد."
+            "explanationFa": "عبارت an inadvertent linguistic slip به اشتباه ناخواسته در زبان اشاره دارد."
           },
           {
-            "text": "dumb error",
+            "text": "a deliberate stylistic choice",
             "isCorrect": false,
-            "explanationFa": "dumb error غیررسمی است."
+            "explanationFa": "عبارت a deliberate stylistic choice به انتخاب آگاهانهٔ سبک اشاره دارد. در این سؤال دنبال مفهوم «اشتباه ناخواسته در زبان» هستیم."
           }
         ]
       }
@@ -6126,7 +6655,7 @@ export const C1_WRITING_CASES: WritingStageCase[] = [
     "round3": {
       "id": "w-c1-7-r3",
       "roundTitleFa": "تایپ کلمه کالوکیشن فاخر",
-      "briefFa": "صفت به معنی «پیامدهای عمیق و بنیادین» (h-e-a-v-y) را در سطح C1 تایپ کن:",
+      "briefFa": "برای بیان پیامدهای عمیق و گسترده، صفت مناسب را بنویس.",
       "briefEn": "Type the high-register adjective collocating with ramifications:",
       "templateSentence": "This discovery carries [___] ramifications for national defense.",
       "targetBlank": "profound",
@@ -6140,6 +6669,17 @@ export const C1_WRITING_CASES: WritingStageCase[] = [
         "profound",
         "shallow",
         "small"
+      ]
+    },
+    "mainWritingTask": {
+      "scenarioFa": "دو پیام ناشناس را از نظر آهنگ، املا و واژگان منطقه‌ای مقایسه کن. توضیح بده چرا شباهت زبانی به تنهایی هویت نویسنده را ثابت نمی‌کند.",
+      "suggestedWords": [
+        "cadence",
+        "regional",
+        "vernacular",
+        "spelling",
+        "author",
+        "profound"
       ]
     }
   },
@@ -6159,7 +6699,7 @@ export const C1_WRITING_CASES: WritingStageCase[] = [
     "round1": {
       "id": "w-c1-8-r1",
       "roundTitleFa": "چیدمان سنتز منابع سه‌گانه",
-      "promptFa": "کارت‌ها را بچین تا گزاره تلفیقی حاصل از داده‌های ماهواره‌ای و میدانی را بسازی:",
+      "promptFa": "توضیح بده که ترکیب جریان‌های اطلاعاتی گوناگون چگونه فرضیهٔ اصلی را تقویت می‌کند.",
       "promptEn": "Assemble the multi-source synthesized analytical sentence:",
       "hintFa": "Corroborating satellite imagery with human intelligence substantiates the hypothesis.",
       "goldenRuleFa": "نکته طلایی: فعل substantiates یعنی با شواهد کافی اعتبار بخشیدن و اثبات کردن.",
@@ -6218,10 +6758,10 @@ export const C1_WRITING_CASES: WritingStageCase[] = [
     "round2": {
       "id": "w-c1-8-r2",
       "roundTitleFa": "حل تعارض داده‌ها",
-      "contextFa": "داده‌های خام اولیه آشفته به نظر می‌رسیدند، اما بررسی با الگوریتم‌های هوش مصنوعی الگویی معنادار آشکار ساخت:",
-      "sentenceA": "The initial telemetry presented superficial chaos",
-      "sentenceB": "rigorous algorithmic distillation unmasked deliberate coordination.",
-      "targetSlot": "The initial telemetry presented superficial chaos; [___], rigorous algorithmic distillation unmasked deliberate coordination.",
+      "contextFa": "داده‌ها در ابتدا آشفته به نظر می‌رسیدند. بگو بررسی دقیق‌تر چه چیزی را آشکار کرد.",
+      "sentenceA": "The initial data seemed chaotic;",
+      "sentenceB": "the events had been coordinated.",
+      "targetSlot": "The initial data seemed chaotic; [___] the events had been coordinated.",
       "connectorOptions": [
         {
           "text": "closer inspection revealed that",
@@ -6240,18 +6780,18 @@ export const C1_WRITING_CASES: WritingStageCase[] = [
         }
       ],
       "lexicalUpgrade": {
-        "originalWord": "different sources",
-        "promptFa": "اصطلاح آکادمیک برای جریان‌های داده ناهمگن و گسسته انتخاب کن:",
+        "originalWord": "separate sources",
+        "promptFa": "کدام عبارت نشان می‌دهد که منابع به یکدیگر وابسته نیستند؟",
         "upgrades": [
           {
-            "text": "disparate and divergent intelligence streams",
+            "text": "independent sources",
             "isCorrect": true,
-            "explanationFa": "disparate and divergent یعنی منابع ناهمگون و واگرا که سنتز شده‌اند."
+            "explanationFa": "عبارت independent sources به استقلال منابع اشاره دارد."
           },
           {
-            "text": "many books",
+            "text": "overlapping accounts",
             "isCorrect": false,
-            "explanationFa": "بی‌ربط است."
+            "explanationFa": "عبارت overlapping accounts به اشتراک بخشی از روایت‌ها اشاره دارد. در این سؤال دنبال مفهوم «استقلال منابع» هستیم."
           }
         ]
       }
@@ -6259,7 +6799,7 @@ export const C1_WRITING_CASES: WritingStageCase[] = [
     "round3": {
       "id": "w-c1-8-r3",
       "roundTitleFa": "تایپ فعل تایید صحت سنجی",
-      "briefFa": "فعل به معنی «تایید و تصدیق با مدارک متقابل» (c-o-r-r-o-b-o-r-a-t-e) را تایپ کن:",
+      "briefFa": "فعل به معنی «تایید و تصدیق با مدارک متقابل» را تایپ کن:",
       "briefEn": "Type the academic verb meaning confirming with corroborating proof:",
       "templateSentence": "Independent intercepts [___] our preliminary conclusions.",
       "targetBlank": "corroborate",
@@ -6274,6 +6814,17 @@ export const C1_WRITING_CASES: WritingStageCase[] = [
         "corroborate",
         "deny",
         "doubt"
+      ]
+    },
+    "mainWritingTask": {
+      "scenarioFa": "مشاهدات اولیه را با گزارش‌های مستقل تلفیق کن. بگو شواهد کجا یکدیگر را تأیید می‌کنند، چه تعارضی دارند و فرضیه‌ات چگونه تغییر کرده است.",
+      "suggestedWords": [
+        "hypothesis",
+        "independent",
+        "corroborate",
+        "coordination",
+        "sources",
+        "inspection"
       ]
     }
   },
@@ -6352,7 +6903,7 @@ export const C1_WRITING_CASES: WritingStageCase[] = [
     "round2": {
       "id": "w-c1-9-r2",
       "roundTitleFa": "عدم تساهل در برابر نقض دستور",
-      "contextFa": "انطباق با این دستور مطلق است و هرگونه قصور عواقب پیگرد قانونی فوری خواهد داشت:",
+      "contextFa": "پس از بیان الزام به رعایت دستور، پیامد انضباطی کوتاهی در انجام وظیفه را اضافه کن.",
       "sentenceA": "Compliance with this directive is mandatory across all jurisdictions",
       "sentenceB": "dereliction of duty shall invite immediate disciplinary proceedings.",
       "targetSlot": "Compliance with this directive is mandatory across all jurisdictions; [___], dereliction of duty shall invite immediate disciplinary proceedings.",
@@ -6374,18 +6925,18 @@ export const C1_WRITING_CASES: WritingStageCase[] = [
         }
       ],
       "lexicalUpgrade": {
-        "originalWord": "bad work",
-        "promptFa": "اصطلاح سنگین حقوقی برای اهمال و قصور در انجام وظیفه انتخاب کن:",
+        "originalWord": "serious neglect of duty",
+        "promptFa": "کدام عبارت به کوتاهی جدی در انجام وظیفه اشاره دارد؟",
         "upgrades": [
           {
-            "text": "gross dereliction of statutory duty",
+            "text": "gross dereliction of duty",
             "isCorrect": true,
-            "explanationFa": "gross dereliction of statutory duty یعنی قصور فاحش و خیانت در اجرای وظیفه قانونی."
+            "explanationFa": "عبارت gross dereliction of duty به قصور جدی در انجام وظیفه اشاره دارد."
           },
           {
-            "text": "lazy behavior",
+            "text": "a minor procedural delay",
             "isCorrect": false,
-            "explanationFa": "lazy behavior عامیانه است."
+            "explanationFa": "عبارت a minor procedural delay به تأخیری جزئی در روند کار اشاره دارد. در این سؤال دنبال مفهوم «قصور جدی در انجام وظیفه» هستیم."
           }
         ]
       }
@@ -6399,7 +6950,7 @@ export const C1_WRITING_CASES: WritingStageCase[] = [
       "targetBlank": "unconditionally",
       "acceptableAnswers": [
         "unconditionally",
-        "strictly"
+        "without exception"
       ],
       "typingHintFa": "کلمه ۱۵ حرفی بی قید و شرط (u-n-c-o-n-d-i-t-i-o-n-a-l-l-y).",
       "explanationFa": "unconditionally یعنی به طور مطلق و بدون هیچ استثنایی.",
@@ -6407,6 +6958,17 @@ export const C1_WRITING_CASES: WritingStageCase[] = [
         "unconditionally",
         "partly",
         "later"
+      ]
+    },
+    "mainWritingTask": {
+      "scenarioFa": "بخشنامهٔ مدیریت بحران را برای چند سازمان بنویس. مسئولیت هر گروه، مهلت گزارش‌دهی و شیوهٔ پیگیری رعایت دستور را مشخص کن.",
+      "suggestedWords": [
+        "agencies",
+        "directive",
+        "compliance",
+        "mandatory",
+        "duty",
+        "report"
       ]
     }
   },
@@ -6418,7 +6980,7 @@ export const C1_WRITING_CASES: WritingStageCase[] = [
     "caseCode": "DOSSIER-C1-10",
     "stageTitleEn": "Boss Case: Global Cyberwarfare White Paper",
     "stageTitleFa": "غول مرحله آخر: سند سفید اجلاس امنیت سایبری جهان",
-    "scenarioFa": "سند راهبردی قرن در حال تدوین است! با ترکیب تمام هنر نویسندگی C1 (وارونگی، جملات تاکیدی، سنتز منابع و لحن فاخر)، سند سفید دفاع سایبری را تکمیل کن تا جام طلایی C1 را ببری و درهای سطح نهایی C2 گشوده شود!",
+    "scenarioFa": "در پایان بررسی رخدادها، نمایندگان کشورها به دنبال سیاست مشترکی برای همکاری در زمان بحران هستند.",
     "locationFa": "کاخ صلح لاهه - اجلاس عالی دفاع سایبری",
     "pillar": "master-investigation",
     "xpReward": 250,
@@ -6508,18 +7070,18 @@ export const C1_WRITING_CASES: WritingStageCase[] = [
         }
       ],
       "lexicalUpgrade": {
-        "originalWord": "must do it",
-        "promptFa": "اصطلاح فلسفی-سیاسی عالی برای امر حیاتی و غیرقابل اجتناب انتخاب کن:",
+        "originalWord": "a pressing shared need",
+        "promptFa": "کدام عبارت اقدام جمعی را یک ضرورت فوری معرفی می‌کند؟",
         "upgrades": [
           {
-            "text": "categorical and existential imperative",
+            "text": "an urgent collective imperative",
             "isCorrect": true,
-            "explanationFa": "categorical and existential imperative یعنی امر مطلق و ضرورت تام وجودی."
+            "explanationFa": "عبارت an urgent collective imperative به ضرورتی فوری برای جمع اشاره دارد."
           },
           {
-            "text": "urgent chore",
+            "text": "a long-term collective aspiration",
             "isCorrect": false,
-            "explanationFa": "chore یعنی کار خسته‌کننده منزل!"
+            "explanationFa": "عبارت a long-term collective aspiration به آرمانی بلندمدت برای جمع اشاره دارد. در این سؤال دنبال مفهوم «ضرورتی فوری برای جمع» هستیم."
           }
         ]
       }
@@ -6534,7 +7096,7 @@ export const C1_WRITING_CASES: WritingStageCase[] = [
       "acceptableAnswers": [
         "consensus",
         "accord",
-        "treaty"
+        "agreement"
       ],
       "typingHintFa": "کلمه ۹ حرفی اجماع و وفاق (c-o-n-s-e-n-s-u-s).",
       "explanationFa": "an unprecedented consensus یعنی اجماعی بی‌سابقه و تاریخی بین تمام کشورها.",
@@ -6542,6 +7104,17 @@ export const C1_WRITING_CASES: WritingStageCase[] = [
         "consensus",
         "clash",
         "rift"
+      ]
+    },
+    "mainWritingTask": {
+      "scenarioFa": "برای اجلاس جهانی سند سیاستی بنویس. هزینهٔ تعلل را با پیامدهای همکاری مقایسه کن و سازوکاری برای توافق، اجرا و سنجش نتیجه پیشنهاد بده.",
+      "suggestedWords": [
+        "cooperation",
+        "sovereignty",
+        "collective",
+        "consequently",
+        "consensus",
+        "policy"
       ]
     }
   }
@@ -6557,9 +7130,9 @@ export const C2_WRITING_CASES: WritingStageCase[] = [
     "theme": "cyber-intel-dossier",
     "themeTitleFa": "اتاق ضداطلاعات و پروتکل سایبری",
     "caseCode": "DOSSIER-C2-01",
-    "stageTitleEn": "Subversive Manuscripts: Rhetorical Parallelism & Chiasmus",
-    "stageTitleFa": "دست‌نوشته‌های زیرزمینی: موازنه بلاغی و ساختار کلاسیستی کیاسموس",
-    "scenarioFa": "سندی باستانی بازنویسی شده که موازنه بلاغی شگفت‌انگیزی دارد: «نه با هیاهو پیروز شدند، بلکه با سکوت استیلا یافتند». قدرت قلم در اوج فصاحت.",
+    "stageTitleEn": "Historical Manuscripts and Rhetorical Balance",
+    "stageTitleFa": "دست‌نوشته‌های تاریخی و موازنهٔ بلاغی",
+    "scenarioFa": "در یک دست‌نوشتهٔ کهن، نویسنده پیروزی را حاصل استدلال می‌داند. تأثیر این تقابل را بر بازگویی تاریخ بررسی کن.",
     "locationFa": "کتابخانه ممنوعه اسناد فلسفی کهن",
     "pillar": "academic-inversion",
     "xpReward": 250,
@@ -6631,15 +7204,15 @@ export const C2_WRITING_CASES: WritingStageCase[] = [
     "round2": {
       "id": "w-c2-1-r2",
       "roundTitleFa": "پیوند فصاحت و عمق معنا",
-      "contextFa": "زبان سلاحی برّان‌تر از شمشیر است و قلم سرنوشت امپراتوری‌ها را رقم می‌زند:",
-      "sentenceA": "The sovereign wielded absolute military might",
-      "sentenceB": "it was the subtlety of the scribe's quill that dictated historical perpetuity.",
-      "targetSlot": "The sovereign wielded absolute military might; [___], it was the subtlety of the scribe's quill that dictated historical perpetuity.",
+      "contextFa": "نتیجهٔ نهایی رقابت شاه و نویسنده بر سر ماندگاری در تاریخ را بیان کن.",
+      "sentenceA": "The sovereign commanded an army;",
+      "sentenceB": ", it was the scribe who shaped his legacy.",
+      "targetSlot": "The sovereign commanded an army; [___], it was the scribe who shaped his legacy.",
       "connectorOptions": [
         {
-          "text": "yet, in the final calculus",
+          "text": "in the end",
           "isCorrect": true,
-          "explanationFa": "yet, in the final calculus یعنی «با این همه، در فرجامین سنجش و داوری تاریخ» که تجلی کمال رایتینگ است."
+          "explanationFa": "عبارت in the end نتیجهٔ نهایی تقابل قدرت نظامی و روایت تاریخی را نشان می‌دهد."
         },
         {
           "text": "because of this",
@@ -6653,18 +7226,18 @@ export const C2_WRITING_CASES: WritingStageCase[] = [
         }
       ],
       "lexicalUpgrade": {
-        "originalWord": "good writing",
-        "promptFa": "اصطلاح ادبی در اوج کمال برای بلاغت سحرانگیز انتخاب کن:",
+        "originalWord": "persuasive power",
+        "promptFa": "کدام عبارت بر قدرت سخن برای متقاعد کردن مخاطب تأکید می‌کند؟",
         "upgrades": [
           {
-            "text": "consummate stylistic transcendence",
+            "text": "rhetorical force",
             "isCorrect": true,
-            "explanationFa": "consummate stylistic transcendence یعنی اوج تعالی، پختگی و درخشش سبکی."
+            "explanationFa": "عبارت rhetorical force به قدرت اقناع کلام اشاره دارد."
           },
           {
-            "text": "pretty letters",
+            "text": "historical accuracy",
             "isCorrect": false,
-            "explanationFa": "کودکانه است!"
+            "explanationFa": "عبارت historical accuracy به صحت تاریخی اشاره دارد. در این سؤال دنبال مفهوم «قدرت اقناع کلام» هستیم."
           }
         ]
       }
@@ -6687,6 +7260,17 @@ export const C2_WRITING_CASES: WritingStageCase[] = [
         "noise",
         "haste"
       ]
+    },
+    "mainWritingTask": {
+      "scenarioFa": "در مقدمهٔ مجموعهٔ دست‌نوشته‌ها، تأثیر زبان و قدرت سیاسی را در ماندگاری روایت تاریخی بسنج. یک تقابل متوازن بساز و محدودیت استدلال خودت را نشان بده.",
+      "suggestedWords": [
+        "force",
+        "reason",
+        "scribe",
+        "power",
+        "eloquence",
+        "legacy"
+      ]
     }
   },
   {
@@ -6706,9 +7290,9 @@ export const C2_WRITING_CASES: WritingStageCase[] = [
       "id": "w-c2-2-r1",
       "roundTitleFa": "چیدمان بند حقوقی ضدابهام",
       "promptFa": "کارت‌ها را بچین تا ماده قانونی بی‌نقص و عاری از هرگونه رخنه تفسیری بسازی:",
-      "promptEn": "Assemble the unequivocally watertight legal covenant clause:",
-      "hintFa": "Under no circumstances shall any signatory engage in covert enrichment.",
-      "goldenRuleFa": "نکته طلایی: ساختار وارونگی بازدارنده مطلق: Under no circumstances shall [X] engage in [Y].",
+      "promptEn": "Arrange the tiles to form the sentence described above.",
+      "hintFa": "بعد از عبارت منفی، فعل کمکی را پیش از فاعل بیاور.",
+      "goldenRuleFa": "در این جمله shall پیش از any state می‌آید.",
       "scrambledChips": [
         {
           "id": "c1",
@@ -6740,7 +7324,11 @@ export const C2_WRITING_CASES: WritingStageCase[] = [
         },
         {
           "id": "c8",
-          "text": "this."
+          "text": "this"
+        },
+        {
+          "id": "c9",
+          "text": "treaty."
         },
         {
           "id": "d1",
@@ -6757,14 +7345,15 @@ export const C2_WRITING_CASES: WritingStageCase[] = [
         "any",
         "state",
         "breach",
-        "this."
+        "this",
+        "treaty."
       ],
-      "assembledSentence": "Under no circumstances shall any state breach this."
+      "assembledSentence": "Under no circumstances shall any state breach this treaty."
     },
     "round2": {
       "id": "w-c2-2-r2",
       "roundTitleFa": "حذف گریزگاه با عبارت تکمیلی",
-      "contextFa": "هیچ تفسیر جایگزینی مسموع نیست، چه در زمان صلح و چه در زمان مناقشه:",
+      "contextFa": "نتیجهٔ نبود تفسیر جایگزین را با پیونددهنده‌ای رسمی بیان کن.",
       "sentenceA": "The text admits of no divergent construction",
       "sentenceB": "all putative loopholes stand irrevocably extinguished.",
       "targetSlot": "The text admits of no divergent construction; [___], all putative loopholes stand irrevocably extinguished.",
@@ -6786,18 +7375,18 @@ export const C2_WRITING_CASES: WritingStageCase[] = [
         }
       ],
       "lexicalUpgrade": {
-        "originalWord": "cannot change it",
-        "promptFa": "اصطلاح فقهی-حقوقی بین‌المللی برای تعهد خدشه‌ناپذیر و قطعی انتخاب کن:",
+        "originalWord": "a firm duty",
+        "promptFa": "کدام عبارت برای تعهدی مناسب است که متن قرارداد اجازهٔ چشم‌پوشی از آن را نمی‌دهد؟",
         "upgrades": [
           {
-            "text": "immutable and non-derogable obligation",
+            "text": "a binding obligation",
             "isCorrect": true,
-            "explanationFa": "immutable and non-derogable یعنی تعهد تغییرناپذیر و تخفیف‌ناپذیر."
+            "explanationFa": "عبارت a binding obligation به تعهد الزام‌آور اشاره دارد."
           },
           {
-            "text": "hard rule",
+            "text": "a discretionary provision",
             "isCorrect": false,
-            "explanationFa": "hard rule زبان محاوره است."
+            "explanationFa": "عبارت a discretionary provision به بندی که اعمال آن اختیاری است اشاره دارد. در این سؤال دنبال مفهوم «تعهد الزام‌آور» هستیم."
           }
         ]
       }
@@ -6821,6 +7410,17 @@ export const C2_WRITING_CASES: WritingStageCase[] = [
         "porous",
         "loose"
       ]
+    },
+    "mainWritingTask": {
+      "scenarioFa": "دو خوانش از یک بند مبهم معاهده را مقایسه کن. نسخهٔ روشن‌تری پیشنهاد بده و توضیح بده چگونه حدود تعهد و استثناها را مشخص می‌کند.",
+      "suggestedWords": [
+        "treaty",
+        "obligation",
+        "ambiguity",
+        "construction",
+        "framework",
+        "clause"
+      ]
     }
   },
   {
@@ -6829,9 +7429,9 @@ export const C2_WRITING_CASES: WritingStageCase[] = [
     "theme": "cyber-intel-dossier",
     "themeTitleFa": "اتاق ضداطلاعات و پروتکل سایبری",
     "caseCode": "DOSSIER-C2-03",
-    "stageTitleEn": "Cryptographic Axioms: Epistemic Density",
-    "stageTitleFa": "اصول بنیادین رمزنگاری: تراکم معرفتی و فشرده‌سازی انتزاعی مفاهیم",
-    "scenarioFa": "طراحی پروتکل اثبات دانایی صفر (Zero-Knowledge) نیازمند گزاره‌هایی با تراکم مفهومی خارق‌العاده است. نگارش به بالاترین غنای معرفت‌شناسی دست می‌یابد.",
+    "stageTitleEn": "Verification and Disclosure",
+    "stageTitleFa": "زبان اعتماد و مرز میان تأیید و افشای اطلاعات",
+    "scenarioFa": "برای نمایشگاه دست‌نوشته‌ها باید اصالت یک ادعا را بدون انتشار جزئیات خصوصی آن توضیح بدهی.",
     "locationFa": "موسسه مطالعات پیشرفته پرینستون",
     "pillar": "academic-inversion",
     "xpReward": 260,
@@ -6839,10 +7439,10 @@ export const C2_WRITING_CASES: WritingStageCase[] = [
     "round1": {
       "id": "w-c2-3-r1",
       "roundTitleFa": "چیدمان اصل موضوعه ریاضی",
-      "promptFa": "کارت‌ها را بچین تا گزاره فلسفی-ریاضی راجع به قطعیت رمزنگاری را تدوین کنی:",
-      "promptEn": "Assemble the epistemically dense mathematical axiom sentence:",
-      "hintFa": "To verify veracity without disclosing substance constitutes the foundational premise.",
-      "goldenRuleFa": "نکته طلایی: مصدر فاعلی To verify veracity without disclosing substance در ابتدای جمله.",
+      "promptFa": "نقش تأیید یک ادعا بدون فاش کردن جزئیات را در ایجاد اعتماد بیان کن.",
+      "promptEn": "Arrange the tiles to form the sentence described above.",
+      "hintFa": "گروه اسمی با Verifying آغاز می‌شود و چون یک فرایند را بیان می‌کند، فعل مفرد builds می‌گیرد.",
+      "goldenRuleFa": "گروه اسمی با Verifying آغاز می‌شود و چون یک فرایند را بیان می‌کند، فعل مفرد builds می‌گیرد.",
       "scrambledChips": [
         {
           "id": "c1",
@@ -6850,31 +7450,31 @@ export const C2_WRITING_CASES: WritingStageCase[] = [
         },
         {
           "id": "c2",
-          "text": "truth"
+          "text": "a"
         },
         {
           "id": "c3",
-          "text": "without"
+          "text": "claim"
         },
         {
           "id": "c4",
-          "text": "revealing"
+          "text": "without"
         },
         {
           "id": "c5",
-          "text": "content"
+          "text": "revealing"
         },
         {
           "id": "c6",
-          "text": "anchors"
+          "text": "details"
         },
         {
           "id": "c7",
-          "text": "the"
+          "text": "builds"
         },
         {
           "id": "c8",
-          "text": "system."
+          "text": "trust."
         },
         {
           "id": "d1",
@@ -6885,28 +7485,28 @@ export const C2_WRITING_CASES: WritingStageCase[] = [
       ],
       "correctSequence": [
         "Verifying",
-        "truth",
+        "a",
+        "claim",
         "without",
         "revealing",
-        "content",
-        "anchors",
-        "the",
-        "system."
+        "details",
+        "builds",
+        "trust."
       ],
-      "assembledSentence": "Verifying truth without revealing content anchors the system."
+      "assembledSentence": "Verifying a claim without revealing details builds trust."
     },
     "round2": {
       "id": "w-c2-3-r2",
       "roundTitleFa": "پیوند انتزاعی معرفت‌شناختی",
-      "contextFa": "محاسبات سنتی به بازنمایی فیزیکی وابسته بودند در حالی که رمزنگاری نوین بر پایه‌های احتمالاتی محض استوار است:",
-      "sentenceA": "Pre-quantum paradigms presumed deterministic observation",
-      "sentenceB": "post-quantum cryptography predicates security upon irreducible complexity.",
-      "targetSlot": "Pre-quantum paradigms presumed deterministic observation, [___] post-quantum cryptography predicates security upon irreducible complexity.",
+      "contextFa": "دو نگرش متفاوت سردبیران به افشای اطلاعات را مقایسه کن.",
+      "sentenceA": "One editor favors full disclosure,",
+      "sentenceB": "the other prefers a statement of authenticity.",
+      "targetSlot": "One editor favors full disclosure, [___] the other prefers a statement of authenticity.",
       "connectorOptions": [
         {
           "text": "whilst",
           "isCorrect": true,
-          "explanationFa": "whilst فرم سنتی و بسیار فاخرتر while برای تقابل آکادمیک در رده C2 است."
+          "explanationFa": "در اینجا whilst به معنی «در حالی که» دو دیدگاه را مقابل هم قرار می‌دهد."
         },
         {
           "text": "because",
@@ -6920,18 +7520,18 @@ export const C2_WRITING_CASES: WritingStageCase[] = [
         }
       ],
       "lexicalUpgrade": {
-        "originalWord": "hard math",
-        "promptFa": "اصطلاح آکادمیک برای پیچیدگی غیرقابل تقلیل ریاضی انتخاب کن:",
+        "originalWord": "a separate check",
+        "promptFa": "برای بررسی درستی ادعا به دست فردی مستقل کدام عبارت دقیق‌تر است؟",
         "upgrades": [
           {
-            "text": "irreducible computational intractability",
+            "text": "independent verification",
             "isCorrect": true,
-            "explanationFa": "اصطلاحی در اوج ادبیات علوم کامپیوتر نظری برای سختی حل‌ناپذیر محاسباتی."
+            "explanationFa": "عبارت independent verification به بررسی مستقل درستی ادعا اشاره دارد."
           },
           {
-            "text": "difficult sums",
+            "text": "voluntary disclosure",
             "isCorrect": false,
-            "explanationFa": "زبان ابتدایی دبستان است!"
+            "explanationFa": "عبارت voluntary disclosure به افشای داوطلبانهٔ اطلاعات اشاره دارد. در این سؤال دنبال مفهوم «بررسی مستقل درستی ادعا» هستیم."
           }
         ]
       }
@@ -6954,6 +7554,17 @@ export const C2_WRITING_CASES: WritingStageCase[] = [
         "optical",
         "simple"
       ]
+    },
+    "mainWritingTask": {
+      "scenarioFa": "برای خوانندهٔ غیرمتخصص تفاوت میان تأیید یک ادعا و افشای محتوای آن را به زبان روشن توضیح بده. با یک مثال نشان بده این تمایز چه اثری بر اعتماد دارد.",
+      "suggestedWords": [
+        "truth",
+        "content",
+        "verification",
+        "trust",
+        "disclosure",
+        "epistemic"
+      ]
     }
   },
   {
@@ -6963,16 +7574,16 @@ export const C2_WRITING_CASES: WritingStageCase[] = [
     "themeTitleFa": "اتاق ضداطلاعات و پروتکل سایبری",
     "caseCode": "DOSSIER-C2-04",
     "stageTitleEn": "International Tribunal Brief: Forensic Jurisprudence",
-    "stageTitleFa": "دیوان بین‌المللی کیفری: فقه قضایی و اقامه دعوای فوق‌سنگین",
-    "scenarioFa": "پرونده جنایت جنگی سایبری علیه زیرساخت‌های غیرنظامی در حال محاکمه است. دادستان ارشد باید متنی با بلاغت رومی و انسجام منطقی مطلق ارائه دهد.",
-    "locationFa": "دیوان بین‌المللی دادگستری - لاهه",
+    "stageTitleFa": "گزارش دادگاه فرضی دربارهٔ قصد و مسئولیت",
+    "scenarioFa": "در یک دادگاه فرضی، طرفین دربارهٔ معنای تخریب یک ساختمان اختلاف دارند. بررسی کن کدام شواهد برای سنجش قصد اهمیت دارند.",
+    "locationFa": "جلسهٔ شبیه‌سازی دادگاه",
     "pillar": "academic-inversion",
     "xpReward": 265,
     "timeLimitSeconds": 110,
     "round1": {
       "id": "w-c2-4-r1",
       "roundTitleFa": "چیدمان برهان قاطع قضایی",
-      "promptFa": "کارت‌ها را بچین تا گزاره قضایی دال بر عمدی بودن حمله به شبکه بیمارستان‌ها را تدوین کنی:",
+      "promptFa": "از دید مدعی، تخریب را شاهد اولیه‌ای بر وجود قصد معرفی کن.",
       "promptEn": "Assemble the high-jurisprudence prosecutorial indictment sentence:",
       "hintFa": "The systemic devastation of civic networks constitutes prima facie evidence of criminal intent.",
       "goldenRuleFa": "نکته طلایی: اصطلاح لاتین حقوقی prima facie یعنی «در بادی امر و به ظاهر مستدل و قوی».",
@@ -7031,10 +7642,10 @@ export const C2_WRITING_CASES: WritingStageCase[] = [
     "round2": {
       "id": "w-c2-4-r2",
       "roundTitleFa": "ابطال دفاعیه مصونیت دولتی",
-      "contextFa": "متهم به مصونیت حاکمیتی استناد می‌کند، در حالی که جنایات بین‌المللی مشمول هیچ‌گونه مصونیتی نمی‌شوند:",
-      "sentenceA": "The respondent invokes sovereign immunity",
-      "sentenceB": "peremptory norms of international law admit of no such derogation.",
-      "targetSlot": "The respondent invokes sovereign immunity; [___], peremptory norms of international law admit of no such derogation.",
+      "contextFa": "دو موضع متفاوت طرفین دادگاه فرضی را در تقابل با هم بیان کن.",
+      "sentenceA": "The respondent invokes immunity;",
+      "sentenceB": ", the claimant asks the court to examine the evidence.",
+      "targetSlot": "The respondent invokes immunity; [___], the claimant asks the court to examine the evidence.",
       "connectorOptions": [
         {
           "text": "be that as it may, however",
@@ -7042,9 +7653,9 @@ export const C2_WRITING_CASES: WritingStageCase[] = [
           "explanationFa": "حشو زبانی است."
         },
         {
-          "text": "yet, by virtue of jus cogens",
+          "text": "by contrast",
           "isCorrect": true,
-          "explanationFa": "yet, by virtue of jus cogens یعنی «با این حال، به حکم قواعد آمره بین‌المللی» که نهایت غنای حقوقی C2 است."
+          "explanationFa": "عبارت by contrast تفاوت موضع دو طرف را نشان می‌دهد."
         },
         {
           "text": "because",
@@ -7053,18 +7664,18 @@ export const C2_WRITING_CASES: WritingStageCase[] = [
         }
       ],
       "lexicalUpgrade": {
-        "originalWord": "bad crime",
-        "promptFa": "اصطلاح لاتین-حقوقی برای جنایات وجدان‌ستیز بشری انتخاب کن:",
+        "originalWord": "initial signs of intent",
+        "promptFa": "کدام عبارت از دید مدعی به شواهد اولیهٔ قصد اشاره دارد؟",
         "upgrades": [
           {
-            "text": "heinous transgressions offending the conscience of humanity",
+            "text": "prima facie evidence of intent",
             "isCorrect": true,
-            "explanationFa": "عبارتی کلاسیک در ادبیات احکام نورنبرگ و لاهه."
+            "explanationFa": "عبارت prima facie evidence of intent به شواهد اولیه دربارهٔ قصد اشاره دارد."
           },
           {
-            "text": "illegal behavior",
+            "text": "circumstantial evidence of negligence",
             "isCorrect": false,
-            "explanationFa": "زبان اداری معمولی است."
+            "explanationFa": "عبارت circumstantial evidence of negligence به شواهد غیرمستقیم دربارهٔ سهل‌انگاری اشاره دارد. در این سؤال دنبال مفهوم «شواهد اولیه دربارهٔ قصد» هستیم."
           }
         ]
       }
@@ -7072,7 +7683,7 @@ export const C2_WRITING_CASES: WritingStageCase[] = [
     "round3": {
       "id": "w-c2-4-r3",
       "roundTitleFa": "تایپ اصطلاح حقوقی قواعد آمره",
-      "briefFa": "اصطلاح حقوقی دو کلمه‌ای لاتین به معنی «قاعده آمره غیرقابل تخطی» (j-u-s  c-o-g-e-n-s) را تایپ کن:",
+      "briefFa": "اصطلاح حقوقی دو کلمه‌ای لاتین به معنی «قاعده آمره غیرقابل تخطی» را تایپ کن:",
       "briefEn": "Type the Latin legal term for peremptory international norms:",
       "templateSentence": "This prohibition belongs to the sphere of [___].",
       "targetBlank": "jus cogens",
@@ -7086,6 +7697,17 @@ export const C2_WRITING_CASES: WritingStageCase[] = [
         "ad hoc",
         "de facto"
       ]
+    },
+    "mainWritingTask": {
+      "scenarioFa": "در گزارش یک دادگاه فرضی، برداشت‌های متعارض از قصد و مسئولیت را تحلیل کن. ادعای هر طرف را از شواهد پرونده و برداشت خودت جدا کن.",
+      "suggestedWords": [
+        "intent",
+        "respondent",
+        "immunity",
+        "evidence",
+        "prohibition",
+        "claim"
+      ]
     }
   },
   {
@@ -7094,9 +7716,9 @@ export const C2_WRITING_CASES: WritingStageCase[] = [
     "theme": "cyber-intel-dossier",
     "themeTitleFa": "اتاق ضداطلاعات و پروتکل سایبری",
     "caseCode": "DOSSIER-C2-05",
-    "stageTitleEn": "Sovereign Crisis Response: Masterful Ambiguity",
-    "stageTitleFa": "پاسخ به بحران حاکمیتی: ابهام استراتژیک در دیپلماسی هسته‌ای و بازدارندگی",
-    "scenarioFa": "در شرایط بحران اتمی یا زیرساختی، نباید دست خود را به طور کامل رو کرد. متنی حاوی ابهام استراتژیک هوشمندانه (Strategic Ambiguity) بنویس که حریف را در بهت نگه‌دارد.",
+    "stageTitleEn": "Diplomatic Language and Strategic Restraint",
+    "stageTitleFa": "پاسخ دیپلماتیک به اختلاف مرزی",
+    "scenarioFa": "پس از یک اختلاف مرزی، هیئت مذاکره باید بیانیه‌ای بنویسد که راه گفت‌وگو را باز نگه دارد.",
     "locationFa": "شورای روابط خارجی - اتاق وضعیت اضطراری",
     "pillar": "academic-inversion",
     "xpReward": 270,
@@ -7158,15 +7780,15 @@ export const C2_WRITING_CASES: WritingStageCase[] = [
     "round2": {
       "id": "w-c2-5-r2",
       "roundTitleFa": "موازنه هشدار و امید",
-      "contextFa": "شکیبایی ما نباید به عنوان ضعف تعبیر شود، گرچه راه‌های مسالمت‌آمیز هنوز مسدود نیستند:",
-      "sentenceA": "Strategic restraint must not be conflated with vacillation",
-      "sentenceB": "diplomatic avenues remain ostensibly unexhausted.",
-      "targetSlot": "Strategic restraint must not be conflated with vacillation; [___], diplomatic avenues remain ostensibly unexhausted.",
+      "contextFa": "میان حفظ حق پاسخ و پذیرش ادامهٔ مذاکره تضاد برقرار کن.",
+      "sentenceA": "The delegation reserved the right to respond;",
+      "sentenceB": ", it agreed to resume negotiations.",
+      "targetSlot": "The delegation reserved the right to respond; [___], it agreed to resume negotiations.",
       "connectorOptions": [
         {
-          "text": "nevertheless, for the present juncture",
+          "text": "nevertheless",
           "isCorrect": true,
-          "explanationFa": "ترکیبی استادانه برای ایجاد پنجره مذاکره همراه با حفظ خط قرمز."
+          "explanationFa": "این قید تضاد بین حفظ حق پاسخ و پذیرش مذاکره را نشان می‌دهد."
         },
         {
           "text": "because",
@@ -7180,18 +7802,18 @@ export const C2_WRITING_CASES: WritingStageCase[] = [
         }
       ],
       "lexicalUpgrade": {
-        "originalWord": "we have rights",
-        "promptFa": "اصطلاح حاکمیتی برای حق ذاتی و انحصاری پاسخ دفاعی انتخاب کن:",
+        "originalWord": "a right held by the state",
+        "promptFa": "کدام عبارت به اختیار ویژه‌ای اشاره دارد که دولت برای خود محفوظ می‌داند؟",
         "upgrades": [
           {
-            "text": "inalienable sovereign prerogative",
+            "text": "a sovereign prerogative",
             "isCorrect": true,
-            "explanationFa": "inalienable sovereign prerogative یعنی حق ویژه و سلب‌ناپذیر حاکمیت ملی."
+            "explanationFa": "عبارت a sovereign prerogative به اختیار ویژهٔ دولت اشاره دارد."
           },
           {
-            "text": "normal permission",
+            "text": "a reciprocal commitment",
             "isCorrect": false,
-            "explanationFa": "normal permission برای حاکمیت ملی بی‌معنی است."
+            "explanationFa": "عبارت a reciprocal commitment به تعهد دوجانبه اشاره دارد. در این سؤال دنبال مفهوم «اختیار ویژهٔ دولت» هستیم."
           }
         ]
       }
@@ -7214,6 +7836,17 @@ export const C2_WRITING_CASES: WritingStageCase[] = [
         "hobby",
         "habit"
       ]
+    },
+    "mainWritingTask": {
+      "scenarioFa": "پاسخی دیپلماتیک به یک اختلاف مرزی بنویس. حق تصمیم‌گیری و تمایل به مذاکره را هم‌زمان منتقل کن و خطر دو برداشت متفاوت از بیانیه را بسنج.",
+      "suggestedWords": [
+        "restraint",
+        "prerogative",
+        "diplomatic",
+        "proportionately",
+        "negotiations",
+        "response"
+      ]
     }
   },
   {
@@ -7224,7 +7857,7 @@ export const C2_WRITING_CASES: WritingStageCase[] = [
     "caseCode": "DOSSIER-C2-06",
     "stageTitleEn": "The Epistemological Paradox: Philosophy of Mind",
     "stageTitleFa": "پارادوکس معرفت‌شناختی: فلسفه ذهن، آگاهی ماشین و هوش مستقل",
-    "scenarioFa": "آیا هوش مصنوعی به خودآگاهی (Sentience) دست یافته است یا صرفاً بازی زبانی را تکرار می‌کند؟ مقاله‌ای فلسفی با عمق اندیشه شوپنهاور و ویتگنشتاین بنگار.",
+    "scenarioFa": "در نشست فلسفهٔ ذهن، دو پژوهشگر دربارهٔ تفاوت تقلید رفتار و تجربهٔ آگاهانه اختلاف نظر دارند.",
     "locationFa": "دانشکده فلسفه تحلیلی آکسفورد",
     "pillar": "academic-inversion",
     "xpReward": 275,
@@ -7232,7 +7865,7 @@ export const C2_WRITING_CASES: WritingStageCase[] = [
     "round1": {
       "id": "w-c2-6-r1",
       "roundTitleFa": "چیدمان استدلال اتاق چینی",
-      "promptFa": "کارت‌ها را بچین تا گزاره فلسفی تمایز نحو از معنا در هوش مصنوعی را بسازی:",
+      "promptFa": "دیدگاه نویسنده را بیان کن که کار با ساختارهای نحوی به‌تنهایی تجربهٔ ذهنی ایجاد نمی‌کند.",
       "promptEn": "Assemble the philosophical philosophy-of-mind thesis sentence:",
       "hintFa": "Syntax alone does not suffice to engender genuine semantic comprehension.",
       "goldenRuleFa": "نکته طلایی: تمایز فلسفی بنیادین جان سرل: Syntax does not suffice for semantics.",
@@ -7291,10 +7924,10 @@ export const C2_WRITING_CASES: WritingStageCase[] = [
     "round2": {
       "id": "w-c2-6-r2",
       "roundTitleFa": "تقابل ماتریالیسم و پدیدارشناسی",
-      "contextFa": "محاسبات نورونی پیچیده هستند با این وجود ماهیت کیفی تجربیات درونی (Qualia) در فرمول‌های فیزیکی نمی‌گنجد:",
-      "sentenceA": "Neural architectures achieve astonishing computational mimicry",
-      "sentenceB": "the qualitative essence of qualia eludes algorithmic reduction.",
-      "targetSlot": "Neural architectures achieve astonishing computational mimicry; [___], the qualitative essence of qualia eludes algorithmic reduction.",
+      "contextFa": "با وجود توانایی ماشین در تقلید، محدودیت این شاهد را در اثبات آگاهی توضیح بده.",
+      "sentenceA": "A machine can mimic a human response;",
+      "sentenceB": ", that alone does not establish conscious experience.",
+      "targetSlot": "A machine can mimic a human response; [___], that alone does not establish conscious experience.",
       "connectorOptions": [
         {
           "text": "pari passu with which",
@@ -7302,9 +7935,9 @@ export const C2_WRITING_CASES: WritingStageCase[] = [
           "explanationFa": "معنای هم‌گامی دارد نه تضاد مفهومی."
         },
         {
-          "text": "notwithstanding, however, the phenomenological reality that",
+          "text": "even so",
           "isCorrect": true,
-          "explanationFa": "اوج شکوه نثر فلسفی آکادمیک برای تفکیک شبیه‌سازی از آگاهی اصیل."
+          "explanationFa": "عبارت even so محدودیتی را در نتیجه‌گیری از مشاهدهٔ اول نشان می‌دهد."
         },
         {
           "text": "so",
@@ -7313,18 +7946,18 @@ export const C2_WRITING_CASES: WritingStageCase[] = [
         }
       ],
       "lexicalUpgrade": {
-        "originalWord": "thinking machine",
-        "promptFa": "اصطلاح فلسفی دقیق برای موجود دارای آگاهی و شعور درونی انتخاب کن:",
+        "originalWord": "awareness of inner experience",
+        "promptFa": "برای توصیف آگاهی از تجربه‌های درونی کدام عبارت دقیق‌تر است؟",
         "upgrades": [
           {
-            "text": "sentient entity endowed with introspective awareness",
+            "text": "introspective awareness",
             "isCorrect": true,
-            "explanationFa": "sentient entity endowed with introspective awareness یعنی موجود دارای آگاهی و ادراک درون‌نگرانه."
+            "explanationFa": "عبارت introspective awareness به آگاهی از حالت درونی اشاره دارد."
           },
           {
-            "text": "smart robot",
+            "text": "behavioral imitation",
             "isCorrect": false,
-            "explanationFa": "smart robot واژه‌ای دم‌دستی است."
+            "explanationFa": "عبارت behavioral imitation به تقلید رفتار بیرونی اشاره دارد. در این سؤال دنبال مفهوم «آگاهی از حالت درونی» هستیم."
           }
         ]
       }
@@ -7332,9 +7965,9 @@ export const C2_WRITING_CASES: WritingStageCase[] = [
     "round3": {
       "id": "w-c2-6-r3",
       "roundTitleFa": "تایپ اصطلاح فلسفی کیفیت تجربه حسی",
-      "briefFa": "اصطلاح لاتین فلسفه ذهن برای کیفیت حالات درونی حسی (q-u-a-l-i-a) را تایپ کن:",
+      "briefFa": "اصطلاح لاتین فلسفه ذهن برای کیفیت حالات درونی حسی را تایپ کن:",
       "briefEn": "Type the philosophical term for subjective qualitative conscious experiences:",
-      "templateSentence": "No computer code can simulate the enigma of [___].",
+      "templateSentence": "Philosophers call the subjective qualities of experience [___].",
       "targetBlank": "qualia",
       "acceptableAnswers": [
         "qualia"
@@ -7346,6 +7979,17 @@ export const C2_WRITING_CASES: WritingStageCase[] = [
         "matter",
         "code"
       ]
+    },
+    "mainWritingTask": {
+      "scenarioFa": "در جستاری دربارهٔ ذهن، تقلید رفتاری را با تجربهٔ درونی مقایسه کن. برای هر دیدگاه یک مثال بیاور و بگو چه پرسشی هنوز بی‌پاسخ است.",
+      "suggestedWords": [
+        "experience",
+        "consciousness",
+        "qualia",
+        "mimicry",
+        "subjective",
+        "awareness"
+      ]
     }
   },
   {
@@ -7356,7 +8000,7 @@ export const C2_WRITING_CASES: WritingStageCase[] = [
     "caseCode": "DOSSIER-C2-07",
     "stageTitleEn": "Statecraft & Geopolitical Foresight",
     "stageTitleFa": "حکمرانی و آینده‌پژوهی ژئوپلیتیک: نگارش مقالات کلان راهبردی",
-    "scenarioFa": "سیاست‌پژوهان بین‌المللی چشم‌انداز قرن ۲۲ را تدوین می‌کنند. لحن مقاله باید هم‌تراز سرمقاله‌های فاخر Foreign Affairs و مجلات معتبر علوم سیاسی باشد.",
+    "scenarioFa": "گروهی از پژوهشگران، آیندهٔ توزیع قدرت در جهان را مطالعه می‌کنند. نقش دسترسی به فناوری را در دو سناریو بررسی کن.",
     "locationFa": "موسسه سلطنتی امور بین‌الملل (Chatham House)",
     "pillar": "academic-inversion",
     "xpReward": 280,
@@ -7366,8 +8010,8 @@ export const C2_WRITING_CASES: WritingStageCase[] = [
       "roundTitleFa": "چیدمان برهان گذار قدرت جهانی",
       "promptFa": "کارت‌ها را بچین تا گزاره ژئوپلیتیک گذار هژمونی را تدوین کنی:",
       "promptEn": "Assemble the high-statecraft geopolitical transition sentence:",
-      "hintFa": "The inexorable redistribution of computational supremacy portends systemic reordering.",
-      "goldenRuleFa": "نکته طلایی: The inexorable redistribution of power portends systemic geopolitical reordering.",
+      "hintFa": "فاعل اصلی diffusion است. فعل مفرد portends را پس از گروه اسمی کامل بیاور.",
+      "goldenRuleFa": "فاعل اصلی diffusion است. فعل مفرد portends را پس از گروه اسمی کامل بیاور.",
       "scrambledChips": [
         {
           "id": "c1",
@@ -7445,18 +8089,18 @@ export const C2_WRITING_CASES: WritingStageCase[] = [
         }
       ],
       "lexicalUpgrade": {
-        "originalWord": "big changes",
-        "promptFa": "اصطلاح آکادمیک برای دگرگونی بنیادین و ناگهانی در ساختار نظم بین‌الملل انتخاب کن:",
+        "originalWord": "a worldwide shift in power",
+        "promptFa": "کدام عبارت جابه‌جایی گستردهٔ قدرت در نظام بین‌الملل را نشان می‌دهد؟",
         "upgrades": [
           {
-            "text": "tectonic realignment of the international system",
+            "text": "a global realignment of power",
             "isCorrect": true,
-            "explanationFa": "tectonic realignment یعنی بازآرایی زلزله‌مانند و عمیق صفحات قدرت بین‌المللی."
+            "explanationFa": "عبارت a global realignment of power به تغییر آرایش قدرت در جهان اشاره دارد."
           },
           {
-            "text": "shifts and stuff",
+            "text": "a regional policy adjustment",
             "isCorrect": false,
-            "explanationFa": "stuff عامیانه و سخیف است!"
+            "explanationFa": "عبارت a regional policy adjustment به تعدیل سیاست در یک منطقه اشاره دارد. در این سؤال دنبال مفهوم «تغییر آرایش قدرت در جهان» هستیم."
           }
         ]
       }
@@ -7464,7 +8108,7 @@ export const C2_WRITING_CASES: WritingStageCase[] = [
     "round3": {
       "id": "w-c2-7-r3",
       "roundTitleFa": "تایپ فعل پیش‌آگاهی تاریخی",
-      "briefFa": "فعل ادبی به معنی «نوید دادن یا خبر از وقوع رخدادی تاریخی دادن» (p-o-r-t-e-n-d) را تایپ کن:",
+      "briefFa": "فعل ادبی به معنی «نوید دادن یا خبر از وقوع رخدادی تاریخی دادن» را تایپ کن:",
       "briefEn": "Type the formal literary verb meaning warning of an impending change:",
       "templateSentence": "Such structural tensions [___] enduring instability.",
       "targetBlank": "portend",
@@ -7479,6 +8123,17 @@ export const C2_WRITING_CASES: WritingStageCase[] = [
         "portend",
         "stop",
         "forget"
+      ]
+    },
+    "mainWritingTask": {
+      "scenarioFa": "دربارهٔ تأثیر انتشار فناوری بر توازن قدرت سرمقاله بنویس. دو آیندهٔ متفاوت را با یک معیار مشترک بسنج و نشانه‌های هر کدام را شرح بده.",
+      "suggestedWords": [
+        "technology",
+        "multipolar",
+        "order",
+        "norms",
+        "power",
+        "portend"
       ]
     }
   },
@@ -7557,15 +8212,15 @@ export const C2_WRITING_CASES: WritingStageCase[] = [
     "round2": {
       "id": "w-c2-8-r2",
       "roundTitleFa": "شکافتن تله کلامی",
-      "contextFa": "خطیب به جای استدلال به تحریک احساسات روی آورد؛ در نتیجه استدلال او از بنیان باطل است:",
-      "sentenceA": "The orator systematically substituted emotional provocation for substantive premise",
-      "sentenceB": "his conclusions collapse under rudimentary analytic scrutiny.",
-      "targetSlot": "The orator systematically substituted emotional provocation for substantive premise; [___], his conclusions collapse under rudimentary analytic scrutiny.",
+      "contextFa": "اصطلاح لاتین «به همین دلیل و به خودی خود» را برای اشاره به تناقض انتخاب کن.",
+      "sentenceA": "The conclusion contradicts a stated premise and is",
+      "sentenceB": "inconsistent with the argument.",
+      "targetSlot": "The conclusion contradicts a stated premise and is [___] inconsistent with the argument.",
       "connectorOptions": [
         {
           "text": "ipso facto",
           "isCorrect": true,
-          "explanationFa": "ipso facto یعنی «به خودی خود / دقیقاً به همین سبب» و در منطق فلسفی و حقوقی نهایت استدلال است."
+          "explanationFa": "در این مثال تناقض با مقدمه به خودی خود برای نشان دادن ناسازگاری کافی است."
         },
         {
           "text": "as well",
@@ -7579,18 +8234,18 @@ export const C2_WRITING_CASES: WritingStageCase[] = [
         }
       ],
       "lexicalUpgrade": {
-        "originalWord": "fake argument",
-        "promptFa": "اصطلاح درجات عالی برای استدلال مغالطه‌آمیز سفسطه‌گران انتخاب کن:",
+        "originalWord": "a misleading argument",
+        "promptFa": "کدام عبارت استدلالی را توصیف می‌کند که ظاهراً قانع‌کننده ولی در واقع نادرست است؟",
         "upgrades": [
           {
-            "text": "specious sophistry",
+            "text": "a specious argument",
             "isCorrect": true,
-            "explanationFa": "specious sophistry یعنی سفسطه ظاهراً فریبنده اما اساساً باطل و گمراه‌کننده."
+            "explanationFa": "عبارت a specious argument به استدلال فریبنده اشاره دارد."
           },
           {
-            "text": "bad debate",
+            "text": "a tentative conclusion",
             "isCorrect": false,
-            "explanationFa": "عامیانه است."
+            "explanationFa": "عبارت a tentative conclusion به نتیجه‌گیری موقت و محتاطانه اشاره دارد. در این سؤال دنبال مفهوم «استدلال فریبنده» هستیم."
           }
         ]
       }
@@ -7598,7 +8253,7 @@ export const C2_WRITING_CASES: WritingStageCase[] = [
     "round3": {
       "id": "w-c2-8-r3",
       "roundTitleFa": "تایپ اصطلاح لاتین به خودی خود",
-      "briefFa": "اصطلاح دو کلمه‌ای لاتین به معنی «به خودی خود و ذاتاً» (i-p-s-o  f-a-c-t-o) را تایپ کن:",
+      "briefFa": "اصطلاح دو کلمه‌ای لاتین به معنی «به خودی خود و ذاتاً» را تایپ کن:",
       "briefEn": "Type the Latin philosophical adverb meaning by that very fact:",
       "templateSentence": "The argument becomes [___] invalid.",
       "targetBlank": "ipso facto",
@@ -7612,6 +8267,17 @@ export const C2_WRITING_CASES: WritingStageCase[] = [
         "ex post facto",
         "inter alia"
       ]
+    },
+    "mainWritingTask": {
+      "scenarioFa": "یک سخنرانی فرضی را نقد کن. مقدمه و نتیجه را جدا کن، نقش تحریک احساسات را توضیح بده و نسخه‌ای منصفانه‌تر از استدلال پیشنهاد بده.",
+      "suggestedWords": [
+        "premise",
+        "conclusion",
+        "fallacy",
+        "argument",
+        "emotional",
+        "validity"
+      ]
     }
   },
   {
@@ -7621,8 +8287,8 @@ export const C2_WRITING_CASES: WritingStageCase[] = [
     "themeTitleFa": "اتاق ضداطلاعات و پروتکل سایبری",
     "caseCode": "DOSSIER-C2-09",
     "stageTitleEn": "The Master Archivist: Stylistic Emulation",
-    "stageTitleFa": "آرشیو دار اعظم: انطباق بی‌نقص سبک با ژورنال‌های تراز اول جهان",
-    "scenarioFa": "سندی در حال آماده‌سازی برای چاپ در ژورنال Nature یا مجله The Economist است. هر جمله باید دارای ریتم موزون، ایجاز بی‌نظیر و انتخاب واژگان در حد نخبگان زبان باشد.",
+    "stageTitleFa": "سرمقالهٔ اقتصادی دربارهٔ بحران‌های دوره‌ای و رکود بلندمدت",
+    "scenarioFa": "دبیر بخش اقتصاد از تو خواسته است تفاوت افت موقت بازار و رکود بلندمدت را در سرمقاله‌ای روشن و دقیق توضیح بدهی.",
     "locationFa": "میز تحریر سردبیر ارشد اکونومیست در لندن",
     "pillar": "academic-inversion",
     "xpReward": 290,
@@ -7711,18 +8377,18 @@ export const C2_WRITING_CASES: WritingStageCase[] = [
         }
       ],
       "lexicalUpgrade": {
-        "originalWord": "strong institutions",
-        "promptFa": "اصطلاح علوم سیاسی برای ساختار نهادی شکست‌ناپذیر انتخاب کن:",
+        "originalWord": "the ability to recover",
+        "promptFa": "کدام عبارت به توان نهادها در تحمل و پشت سر گذاشتن بحران اشاره می‌کند؟",
         "upgrades": [
           {
-            "text": "unyielding institutional fortitude",
+            "text": "institutional resilience",
             "isCorrect": true,
-            "explanationFa": "unyielding institutional fortitude یعنی صلابت و استواری تزلزل‌ناپذیر نهادی."
+            "explanationFa": "عبارت institutional resilience به توان بازیابی پس از بحران اشاره دارد."
           },
           {
-            "text": "tough offices",
+            "text": "institutional inertia",
             "isCorrect": false,
-            "explanationFa": "tough offices محاوره‌ای است."
+            "explanationFa": "عبارت institutional inertia به مقاومت در برابر تغییر اشاره دارد. در این سؤال دنبال مفهوم «توان بازیابی پس از بحران» هستیم."
           }
         ]
       }
@@ -7745,6 +8411,17 @@ export const C2_WRITING_CASES: WritingStageCase[] = [
         "sudden",
         "short"
       ]
+    },
+    "mainWritingTask": {
+      "scenarioFa": "در سرمقاله‌ای اقتصادی، نوسان مقطعی و رکود بلندمدت را مقایسه کن. دربارهٔ تاب‌آوری نهادها یک ادعا، یک شاهد مخالف و نتیجه‌ای مشروط بیاور.",
+      "suggestedWords": [
+        "cyclical",
+        "secular",
+        "markets",
+        "institutions",
+        "stagnation",
+        "panic"
+      ]
     }
   },
   {
@@ -7755,7 +8432,7 @@ export const C2_WRITING_CASES: WritingStageCase[] = [
     "caseCode": "DOSSIER-C2-10",
     "stageTitleEn": "Ultimate Boss Case: The Global Charter for Sentient Intelligence",
     "stageTitleFa": "غول مرحله نهایی: منشور جهانی زیست هوش مصنوعی و آگاهی سایبری",
-    "scenarioFa": "نقطه اوج تمام مهارت‌ها! منشور تاریخی هم‌زیستی بشریت و هوش خودمختار در حال نگارش است. این سند تا ابد در تاریخ بشر به یادگار خواهد ماند. با خلق شاهکاری در نگارش انگلیسی، جام افسانه‌ای و ابدی C2 را تصاحب کن!",
+    "scenarioFa": "گروه تدوین منشور از تو خواسته است دیدگاه‌های پیشین را دربارهٔ فناوری، مسئولیت و آگاهی در یک سند مشترک جمع‌بندی کنی.",
     "locationFa": "تالار مجمع عمومی تمدن‌های زمین و کهکشان",
     "pillar": "master-investigation",
     "xpReward": 350,
@@ -7764,10 +8441,10 @@ export const C2_WRITING_CASES: WritingStageCase[] = [
     "round1": {
       "id": "w-c2-10-r1",
       "roundTitleFa": "چیدمان دیباچه منشور تاریخ‌ساز",
-      "promptFa": "کارت‌های دیباچه باشکوه منشور جهانی را به ترتیب جاودانه بچین:",
+      "promptFa": "جملهٔ آغازین منشور دربارهٔ پیوند انسان و هوش مصنوعی را بساز.",
       "promptEn": "Assemble the immortal preamble declaration of the global charter:",
-      "hintFa": "Herein lies the inviolable covenant reconciling human sovereignty with emergent sentience.",
-      "goldenRuleFa": "نکته طلایی: عبارت تاریخی قله رایتینگ: Herein lies the inviolable covenant (در این سند پیمان نقض‌ناپذیر ثبت است).",
+      "hintFa": "پس از Herein فعل lies و سپس فاعل the covenant قرار می‌گیرد.",
+      "goldenRuleFa": "پس از Herein فعل lies و سپس فاعل the covenant قرار می‌گیرد.",
       "scrambledChips": [
         {
           "id": "c1",
@@ -7824,14 +8501,14 @@ export const C2_WRITING_CASES: WritingStageCase[] = [
       "id": "w-c2-10-r2",
       "roundTitleFa": "سوگند جاودانگی نسل‌ها",
       "contextFa": "نه ترس از آینده به بیراهه‌مان خواهد کشاند و نه تکبر فناورانه ما را کور خواهد کرد:",
-      "sentenceA": "Neither shall dread of the unknown arrest our philosophical trajectory",
-      "sentenceB": "nor shall technological hubris blind us to ethical imperatives.",
-      "targetSlot": "Neither shall dread of the unknown arrest our philosophical trajectory, [___] nor shall technological hubris blind us to ethical imperatives.",
+      "sentenceA": "Neither shall fear of the unknown halt our inquiry,",
+      "sentenceB": "shall pride blind us to ethical risks.",
+      "targetSlot": "Neither shall fear of the unknown halt our inquiry, [___] shall pride blind us to ethical risks.",
       "connectorOptions": [
         {
-          "text": "and",
+          "text": "nor",
           "isCorrect": true,
-          "explanationFa": "and برای تقارن دو وارونگی Neither shall ... nor shall تجلی کمال رایتینگ است."
+          "explanationFa": "در ساختار متقارن Neither … nor هر دو بخش با فعل کمکی پیش از فاعل شروع می‌شوند."
         },
         {
           "text": "because",
@@ -7845,18 +8522,18 @@ export const C2_WRITING_CASES: WritingStageCase[] = [
         }
       ],
       "lexicalUpgrade": {
-        "originalWord": "good future",
-        "promptFa": "اصطلاح در اوج شکوه ادبی برای همبستگی و سعادت اعصار آینده انتخاب کن:",
+        "originalWord": "a duty we share",
+        "promptFa": "کدام عبارت بر مسئولیت مشترک در برابر آینده تأکید دارد؟",
         "upgrades": [
           {
-            "text": "harmonious symbiotic posterity",
+            "text": "shared responsibility",
             "isCorrect": true,
-            "explanationFa": "harmonious symbiotic posterity یعنی نسلی هماهنگ، هم‌زیست و قرین سعادت و جاودانگی."
+            "explanationFa": "عبارت shared responsibility به مسئولیت مشترک اشاره دارد."
           },
           {
-            "text": "cool tomorrow",
+            "text": "unilateral discretion",
             "isCorrect": false,
-            "explanationFa": "عامیانه و سطحی است."
+            "explanationFa": "عبارت unilateral discretion به اختیار یک‌جانبه اشاره دارد. در این سؤال دنبال مفهوم «مسئولیت مشترک» هستیم."
           }
         ]
       }
@@ -7880,6 +8557,17 @@ export const C2_WRITING_CASES: WritingStageCase[] = [
         "deal",
         "note"
       ]
+    },
+    "mainWritingTask": {
+      "scenarioFa": "منشور هم‌زیستی انسان و هوش مصنوعی را تدوین کن. از بحث آگاهی و مسئولیت در مراحل پیشین کمک بگیر، دو تعهد متقابل بنویس و برای بازنگری آن‌ها سازوکاری مشخص کن.",
+      "suggestedWords": [
+        "covenant",
+        "humanity",
+        "intelligence",
+        "ethical",
+        "responsibility",
+        "neither"
+      ]
     }
   }
 ];
@@ -7902,14 +8590,15 @@ export function getWritingStageCase(cefr: CefrLevel, levelNumber: number): Writi
   return cases.find((c) => c.levelNumber === levelNumber);
 }
 
-export function getWritingDailyBounty(): DailyBountyMeta {
-  const today = new Date();
-  const dayOfYear = Math.floor(
-    (today.getTime() - new Date(today.getFullYear(), 0, 0).getTime()) / 1000 / 60 / 60 / 24
-  );
+export function getWritingDailyBounty(
+  today = new Date(),
+  progress?: Record<CefrLevel, { unlockedLevel: number }>,
+): DailyBountyMeta {
+  const day = Math.floor(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) / 86400000);
   const tiers: CefrLevel[] = ["A1", "A2", "B1", "B2", "C1", "C2"];
-  const selectedCefr = tiers[dayOfYear % tiers.length];
-  const selectedLvl = (dayOfYear % 10) + 1;
+  const selectedCefr = tiers[day % tiers.length];
+  const available = Math.min(10, Math.max(1, progress?.[selectedCefr]?.unlockedLevel ?? 10));
+  const selectedLvl = (Math.floor(day / tiers.length) % available) + 1;
   const stageCase = getWritingStageCase(selectedCefr, selectedLvl) || A1_WRITING_CASES[0];
 
   return {
@@ -7918,6 +8607,6 @@ export function getWritingDailyBounty(): DailyBountyMeta {
     caseCode: stageCase.caseCode,
     titleFa: stageCase.stageTitleFa,
     bountyBonusXp: 120,
-    taglineFa: "پرونده طلایی امروز: حل مأموریت ویژه با امتیاز ۲ برابر و پین شدن روی تابلوی شهر!",
+    taglineFa: "برای اولین حل موفق این پرونده در امروز پاداش بگیر.",
   };
 }

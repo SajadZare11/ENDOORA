@@ -154,15 +154,15 @@ export const A2_SHERLOCK_CASE: DetectiveStage[] = [
           id: "choice-1a",
           labelEn: "Choice 1A: Run into Room 404 to save the burning papers",
           labelFa: "گزینه ۱الف: دویدن داخل اتاق ۴۰۴ و نجات دادن مدارک از آتش",
-          descriptionFa: "مدارک و نقشه را از آتش نجات می‌دهید، اما مظنون ممکن است فرار کند.",
-          pointsDelta: 150,
+          descriptionFa: "کد روی نقشه راه سریع قفل کردن شیر اضطراری را نشان می‌دهد، اما مظنون ممکن است فرار کند.",
+          pointsDelta: 20,
         },
         {
           id: "choice-1b",
           labelEn: "Choice 1B: Stop the limping man near the medicine cabinet",
           labelFa: "گزینه ۱ب: پریدن به داخل راهرو و دستگیری مرد لنگان",
           descriptionFa: "مرد را مهار می‌کنید و کیت پادزهر را از او می‌گیرید، اما مدارک داخل اتاق ۴۰۴ خاکستر می‌شوند.",
-          pointsDelta: 150,
+          pointsDelta: 0,
         },
       ],
     },
@@ -256,7 +256,7 @@ export const A2_SHERLOCK_CASE: DetectiveStage[] = [
         cutscene: {
           titleFa: "نجات نقشه نیم‌سوخته و روبرو شدن با واتسون",
           titleEn: "Half-Burned Map Saved & Watson Confronted",
-          imageSrc: "/images/skills/speaking/a2_scene_burned_map.jpg",
+          imageSrc: "/images/skills/speaking/a2_scene_rescued_map.jpg",
           dialogues: [
             {
               speakerId: "sherlock",
@@ -317,7 +317,7 @@ export const A2_SHERLOCK_CASE: DetectiveStage[] = [
         conditionChoiceId: "choice-1b",
         titleFa: "پیامد ۱ب: به چنگ آوردن کیت پادزهر",
         titleEn: "Consequence 1B: The Antidote Kit Secured",
-        storyIntroFa: "شما به سمت مرد شیرجه می‌روید و جعبه پادزهر را از دستش خارج می‌کنید. کاغذهای اتاق ۴۰۴ می‌سوزند، اما پادزهر را در دست دارید.",
+        storyIntroFa: "شما به سمت مرد شیرجه می‌روید و جعبه پادزهر را از دستش خارج می‌کنید. روی جعبه نام گالری بلک‌فرایرز را می‌بینید، اما نقشه و کد شیر اضطراری در آتش می‌سوزند.",
         cutscene: {
           titleFa: "پادزهر در دستان هلمز و سوختن اتاق ۴۰۴",
           titleEn: "The Antidote Kit in Holmes's Hands",
@@ -454,8 +454,8 @@ export const A2_SHERLOCK_CASE: DetectiveStage[] = [
           speakerNameFa: "پروفسور جیمز موریارتی",
           speakerRoleFa: "نابغه‌ی جنایت",
           speakerAvatar: "♟️",
-          textEn: "In three minutes, two gas bombs will open: one in the basement, one on the train!",
-          textFa: "تا سه دقیقه دیگر، دو بمب گازی فعال می‌شود: یکی در زیرزمین، یکی در قطار!",
+          textEn: "The basement gas will start in three minutes. The train is next!",
+          textFa: "سه دقیقه تا آزاد شدن گاز زیرزمین مانده. بعد نوبت قطار است!",
           bubblePosition: "right",
         },
       ],
@@ -510,7 +510,7 @@ export const A2_SHERLOCK_CASE: DetectiveStage[] = [
     cutscene: {
       titleFa: "آزمون اعتماد: دادن کلید به واتسون یا حفظ آن؟",
       titleEn: "The Test of Trust: Handing the Key to Watson?",
-      imageSrc: "/images/skills/speaking/a2_scene_trust_watson.jpg",
+      imageSrc: "/images/skills/speaking/a2_scene_dual_stairs.jpg",
       dialogues: [
         {
           speakerId: "watson",
@@ -542,14 +542,14 @@ export const A2_SHERLOCK_CASE: DetectiveStage[] = [
           labelEn: "Choice 2A: Trust Watson and give him the brass key",
           labelFa: "گزینه ۲الف: اعتماد به واتسون و سپردن کلید برنجی به او",
           descriptionFa: "کلید را به واتسون می‌دهید تا شیر گاز را قفل کند؛ این کار اعتماد متقابل عمیقی ایجاد می‌کند.",
-          pointsDelta: 150,
+          pointsDelta: 10,
         },
         {
           id: "choice-2b",
           labelEn: "Choice 2B: Keep the key and go together",
           labelFa: "گزینه ۲ب: نگه داشتن کلید و رفتن با همدیگر",
           descriptionFa: "احتیاط می‌کنید و با هم به سمت شیر گاز حرکت می‌کنید.",
-          pointsDelta: 100,
+          pointsDelta: 0,
         },
       ],
     },
@@ -603,7 +603,7 @@ export const A2_SHERLOCK_CASE: DetectiveStage[] = [
     cutscene: {
       titleFa: "شیر گاز مهار شد و پیوند برادری بسته شد",
       titleEn: "Gas Valve Locked & Brotherhood Forged",
-      imageSrc: "/images/skills/speaking/a2_scene_valve_locked.jpg",
+      imageSrc: "/images/skills/speaking/a2_scene_radio_found.jpg",
       dialogues: [
         {
           speakerId: "sherlock",
@@ -695,11 +695,11 @@ export const A2_SHERLOCK_CASE: DetectiveStage[] = [
         conditionChoiceId: "choice-2b",
         titleFa: "پیامد ۲ب: درگیری تن به تن و فداکاری واتسون",
         titleEn: "Consequence 2B: Close Combat & Watson's Heroic Move",
-        storyIntroFa: "شما با هم رفتید. نگهبان با چاقو به سمت شما پرید، اما واتسون با شجاعت او را به زمین کوبید و جان شما را نجات داد.",
+        storyIntroFa: "شما با هم رفتید. نگهبان با چاقو به سمت شما پرید، اما واتسون با شجاعت او را به زمین کوبید و جان شما را نجات داد. تا شیر گاز را بستید، زمان زیادی از دست رفت.",
         cutscene: {
           titleFa: "درگیری تن‌به‌تن در تاریکی زیرزمین",
           titleEn: "Close Combat in the Dark Basement",
-          imageSrc: "/images/skills/speaking/a2_scene_watson_fight.jpg",
+          imageSrc: "/images/skills/speaking/a2_scene_watson_saves_holmes.jpg",
           dialogues: [
             {
               speakerId: "sherlock",
@@ -727,7 +727,7 @@ export const A2_SHERLOCK_CASE: DetectiveStage[] = [
             titleFa: "تقدیر از شجاعت دکتر واتسون و تحکیم رفاقت",
             speakerPromptEn: "Watson catches his breath after locking the heavy valve.",
             speakerPromptFa: "واتسون پس از قفل کردن شیر سنگین گاز نفس تازه می‌کند.",
-            speakerRoleFa: "دکتر جان واتسون (با بی‌سیم در دست)",
+            speakerRoleFa: "دکتر جان واتسون",
             speakerAvatar: "🩺",
             taskInstructionFa: "به واتسون بگو: «آفرین واتسون! ما یک تیم عالی هستیم!»",
             targetKeywords: [
@@ -803,7 +803,7 @@ export const A2_SHERLOCK_CASE: DetectiveStage[] = [
     titleEn: "DECISION 3: The Dying Judge vs. Paddington Station",
     locationFa: "زیرزمین گالری بلک‌فرایرز، در کنار قاضی نیمه‌هوش",
     locationEn: "Basement Vault, Beside Semi-Conscious Judge",
-    storyIntroFa: "صدای موریارتی از بلندگوی بی‌سیم پخش می‌شود: «بمب اصلی در قطار سلطنتی ایستگاه پدینگتون است و دقیقاً بیست دقیقه دیگر منفجر می‌شود!» قاضی نیمه‌جان زمزمه می‌کند: «هلمز... سیم‌ها... موریارتی سیم‌ها را تغییر داده... به من کمک کن...»",
+    storyIntroFa: "صدای موریارتی از بلندگوی زیرزمین پخش می‌شود: «بمب اصلی در قطار سلطنتی ایستگاه پدینگتون است و دقیقاً بیست دقیقه دیگر منفجر می‌شود!» قاضی نیمه‌جان زمزمه می‌کند: «هلمز... سیم‌ها... موریارتی سیم‌ها را تغییر داده... به من کمک کن...»",
     cutscene: {
       titleFa: "هشدار بمب قطار پدینگتون و وضعیت بحرانی قاضی",
       titleEn: "Paddington Train Bomb Warning & The Collapsing Judge",
@@ -848,14 +848,14 @@ export const A2_SHERLOCK_CASE: DetectiveStage[] = [
           labelEn: "Choice 3A: Stay to revive Judge Miller and learn the wire secret",
           labelFa: "گزینه ۳الف: ماندن برای احیای قاضی و کشف راز سیم‌های بمب",
           descriptionFa: "قاضی را نجات می‌دهید و راز سیم سیاه را از او می‌شنوید، اما زمان به شدت کم می‌شود.",
-          pointsDelta: 150,
+          pointsDelta: 30,
         },
         {
           id: "choice-3b",
           labelEn: "Choice 3B: Call an ambulance for the Judge and rush straight to Paddington",
           labelFa: "گزینه ۳ب: تماس با آمبولانس برای قاضی و حرکت فوری به پدینگتون",
           descriptionFa: "وقت بیشتری برای رسیدن به ایستگاه ذخیره می‌کنید، اما نمی‌دانید کدام سیم تله است.",
-          pointsDelta: 100,
+          pointsDelta: 0,
         },
       ],
     },
@@ -1001,9 +1001,9 @@ export const A2_SHERLOCK_CASE: DetectiveStage[] = [
         conditionChoiceId: "choice-3b",
         titleFa: "پیامد ۳ب: تخلیه سکو با ۶ دقیقه وقت و تاریکی سرنخ‌ها",
         titleEn: "Consequence 3B: Evacuating the Platform with No Wire Clue",
-        storyIntroFa: "شما مستقیم به پدینگتون دویدید و با ۶ دقیقه فرصت رسیدید! سکو تخلیه شد، اما نمی‌دانید سیم سیاه تله است یا سیم سفید!",
+        storyIntroFa: "شما مستقیم به پدینگتون دویدید و با ۶ دقیقه فرصت رسیدید، اما نمی‌دانید سیم سیاه تله است یا سیم سفید!",
         cutscene: {
-          titleFa: "سکو تخلیه شد اما معما بدون سرنخ باقی ماند",
+          titleFa: "تخلیهٔ سکو بدون سرنخ سیم‌ها",
           titleEn: "Platform Cleared with Zero Wire Clues",
           imageSrc: "/images/skills/speaking/a2_scene_empty_platform.jpg",
           dialogues: [
@@ -1109,7 +1109,7 @@ export const A2_SHERLOCK_CASE: DetectiveStage[] = [
     titleEn: "DECISION 4: Black or White Wire? Moriarty's Final Trial",
     locationFa: "داخل واگن قطار سلطنتی، خط ۹ پدینگتون",
     locationEn: "Inside Royal Carriage, Track 9, Paddington",
-    storyIntroFa: "شما و دکتر واتسون به داخل واگن قطار می‌پرید. دستگاه شیشه‌ای حاوی گاز سفید روی زمین قرار دارد. نمایشگر دیجیتال روی عدد ۰۰:۴۰ ثانیه می‌درخشد! داخل جعبه دو سیم ضخیم قرار دارد: یکی سیاه و دیگری سفید. صدای خنده موریارتی از بلندگو پخش می‌شود: «سیاه یا سفید شرلوک؟ یک سیم را ببر—من تماشا می‌کنم!» دکتر واتسون انبر سیم‌چین را در دست دارد: «هلمز! در ارتش ما همیشه سیم سفید را می‌بریدیم! کدام را ببرم؟!»",
+    storyIntroFa: "شما و دکتر واتسون به داخل واگن قطار می‌پرید. دستگاه شیشه‌ای حاوی گاز سفید روی زمین قرار دارد. پس از تخلیهٔ سکو فقط ۴۰ ثانیه فرصت دارید! داخل جعبه دو سیم ضخیم قرار دارد: یکی سیاه و دیگری سفید. صدای خنده موریارتی از بلندگو پخش می‌شود: «سیاه یا سفید شرلوک؟ یک سیم را ببر—من تماشا می‌کنم!» دکتر واتسون انبر سیم‌چین را در دست دارد: «هلمز! در ارتش ما همیشه سیم سفید را می‌بریدیم! کدام را ببرم؟!»",
     cutscene: {
       titleFa: "بمب گاز خواب سفید در واگن سلطنتی و دوراهی سیم‌ها",
       titleEn: "The White Sleep Device & The Two Wires",
@@ -1145,14 +1145,14 @@ export const A2_SHERLOCK_CASE: DetectiveStage[] = [
           labelEn: "Choice 4A: Cut the BLACK wire (Moriarty reversed standard rules)",
           labelFa: "گزینه الف: بریدن سیم سیاه",
           descriptionFa: "به واتسون می‌گویید موریارتی قوانین ارتش را معکوس کرده است؛ سیم سیاه را می‌برید.",
-          pointsDelta: 200,
+          pointsDelta: 40,
         },
         {
           id: "choice-4b",
           labelEn: "Choice 4B: Cut the WHITE wire (Standard British Army protocol)",
           labelFa: "گزینه ب: بریدن سیم سفید",
           descriptionFa: "به قانون استاندارد بمب‌های ارتش که واتسون می‌گوید اعتماد می‌کنید و دستور قطع سیم سفید را می‌دهید.",
-          pointsDelta: 100,
+          pointsDelta: 0,
         },
       ],
     },
@@ -1270,8 +1270,8 @@ export const A2_SHERLOCK_CASE: DetectiveStage[] = [
         titleEn: "ENDING 1: CASE SOLVED — The Partnership Triumphs!",
         badgeTitleFa: "🎖️ پرونده با موفقیت حل شد: شاهکار مشترک هلمز و واتسون",
         imageSrc: "/images/skills/speaking/a2_scene_case_solved.jpg",
-        climaxStoryFa: "«سیم سیاه را ببر جان!» واتسون سیم سیاه را قطع می‌کند و شیر اضطراری را قفل می‌کنید. تایمر روی ثانیه ۰۰:۰۲ متوقف می‌شود! جمعیت در بیرون هورا می‌کشند. شما جان صدها انسان را نجات دادید.",
-        climaxStoryEn: "'Cut the Black wire, John!' Watson cuts the Black wire. The timer freezes at 00:02! Outside, the crowd cheers. You saved hundreds of lives!",
+        climaxStoryFa: "«سیم سیاه را ببر جان!» واتسون سیم سیاه را قطع می‌کند و شما با کد ۷۷ شیر اضطراری را قفل می‌کنید. تایمر روی ثانیه ۰۰:۰۲ متوقف می‌شود! جمعیت در بیرون هورا می‌کشند. سکو در امان است.",
+        climaxStoryEn: "'Cut the Black wire, John!' Watson cuts the Black wire. The timer freezes at 00:02! Outside, the crowd cheers. Code 77 locks the valve. The platform is safe!",
         revealDialogueFa: `ذره‌ای از پودر سفید روی زمین را می‌چشید... این سم نیست! فقط شکر و دود بی‌خطر تئاتر است!
 ناگهان صدایی از پشت دیوار خط ۹ به گوش می‌رسد: یک سوراخ بزرگ در دیوار حفر شده است!
 پشت خط ۹، گاوصندوق اسناد محرمانه MI6 قرار داشت. در حالی که همه سرگرم بمب جعلی قطار بودند، افراد موریارتی چهار پوشه محرمانه را ربوده‌اند. روی میز، موریارتی نامه‌ای به جا گذاشته است:
@@ -1287,7 +1287,7 @@ export const A2_SHERLOCK_CASE: DetectiveStage[] = [
 به دوست جدیدتان نگاه می‌کنید، نیمه پایینی نامه را در جیب پنهان می‌کنید و آرام می‌گویید:
 «هیچ چیز جان... کار واقعی ما تازه شروع شده است.»`,
         revealDialogueEn: "THE BIG PLOT TWIST: The bomb was harmless sugar and smoke! Moriarty breached the MI6 Vault and stole four secret files. He wrote: 'I gave you Dr. Watson... he will be your weakness.' Sherlock conceals the letter and smiles at his new friend.",
-        nextTierHintFa: "پرونده سطح A2 با موفقیت بسته شد! اما موریارتی ۴ پرونده محرمانه MI6 را ربوده است. در سطح B1 (پرونده The Glass Jury)، موریارتی شما را به دادگاه شیشه‌ای می‌کشاند!",
+        nextTierHintFa: "پرونده سطح A2 با موفقیت بسته شد! اما موریارتی ۴ پرونده محرمانه MI6 را ربوده است. در سطح B1 برای پیدا کردن پوشهٔ آبی سوار قطار شبانهٔ اسکاتلند می‌شوید.",
       },
       ending2: {
         endingType: "ending-2-case-failed",
@@ -1301,7 +1301,7 @@ export const A2_SHERLOCK_CASE: DetectiveStage[] = [
 در پشت خط ۹، سوراخی در دیوار گاوصندوق MI6 کنده شده است. موریارتی با یک بمب فیک همه را سر کار گذاشت تا چهار پرونده سری را بدزدد! روی میز نامه‌ای به جا مانده است که نشان می‌دهد موریارتی عمداً دوست واتسون را مسموم کرده بود تا او و شرلوک با هم آشنا شوند.
 نامه را در جیب می‌گذارید و می‌گویید: «هیچ چیز جان... بازی تازه آغاز شده است.»`,
         revealDialogueEn: "THE BIG PLOT TWIST: The bomb was harmless sugar! Moriarty stole the MI6 files while everyone was distracted. He reveals he orchestrated Watson and Sherlock's meeting.",
-        nextTierHintFa: "اگرچه بمب فیک بود، اما ۴ پرونده سرقت شد! در سطح B1 (The Glass Jury)، شرلوک و واتسون برای بازپس‌گیری اسناد وارد دادگاه مرگبار شیشه‌ای خواهند شد!",
+        nextTierHintFa: "برای مهار دود، مسیر را از اولین تصمیم اشتباه دوباره طی کن.",
       },
     },
   },

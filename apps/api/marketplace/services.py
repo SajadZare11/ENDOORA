@@ -719,6 +719,17 @@ def cancel_session_booking(user: User, booking_id: str, reason: str = "") -> Ses
     escrow = getattr(booking, "escrow", None)
     if escrow and escrow.status == EscrowStatus.HELD:
         refund_booking_escrow(booking, refund_percentage=100, reason=f"لغو جلسه: {reason}")
+
+    # Anti-abuse 0% first-session waiver cancellation rule:
+    # Only teacher-initiated cancel before start restores the waiver (up to cap);
+    # learner cancel consumes it so it cannot be abused.
+    try:
+        from ledger.payouts import handle_first_session_waiver_on_cancel
+        cancelled_by = "teacher" if status == BookingStatus.CANCELLED_BY_TEACHER else "learner"
+        handle_first_session_waiver_on_cancel(booking, cancelled_by=cancelled_by)
+    except Exception as exc:
+        import logging
+        logging.getLogger(__name__).warning("Failed to update first-session waiver on cancel for booking %s: %s", booking.id, exc)
     return booking
 
 
@@ -774,6 +785,15 @@ def complete_session_booking(user: User, booking_id: str, session_notes: str = "
     if session_notes:
         booking.session_notes = session_notes
     booking.save(update_fields=["status", "completed_at", "session_notes", "updated_at"])
+
+    # Record immutable teacher payable ledger entry (honors locked escrow rate & admin dispute window)
+    try:
+        from ledger.payouts import process_session_completion_ledger
+        process_session_completion_ledger(booking)
+    except Exception as exc:
+        import logging
+        logging.getLogger(__name__).warning("Failed to record completion ledger entry for booking %s: %s", booking.id, exc)
+
     # Auto-release escrow to teacher wallet if held
     try:
         escrow = getattr(booking, "escrow", None)
@@ -2084,18 +2104,57 @@ def refund_to_wallet(
 def create_booking_escrow(
     booking: SessionBooking,
     commission_rate: Optional[Decimal] = None,
+    product_type: str = "session_1on1",
 ) -> BookingEscrow:
-    """Create or return an active escrow hold for a paid booking session."""
+    """
+    Create or return an active escrow hold for a paid booking session.
+    Locks commission rate dynamically using Endoora's commission engine:
+      1. 0% first-session waiver per unique (teacher, learner) pair (atomic anti-abuse lock)
+      2. Teacher custom override
+      3. Product-type CommissionRule
+      4. General CommissionRule
+      5. PlatformCommissionConfig default (5%)
+    """
     existing = BookingEscrow.objects.filter(booking=booking).first()
     if existing:
         return existing
 
-    rate = Decimal(str(commission_rate or getattr(settings, "MARKETPLACE_COMMISSION_RATE", Decimal("0.15"))))
     total_amount = Decimal(str(booking.rate_toman))
-    commission = (total_amount * rate).quantize(Decimal("1"))
-    if commission > total_amount:
-        commission = total_amount
-    teacher_net = total_amount - commission
+
+    if commission_rate is not None:
+        from ledger.payouts import build_split_payment_metadata
+        rate = Decimal(str(commission_rate))
+        commission = (total_amount * rate).quantize(Decimal("1"))
+        if commission > total_amount:
+            commission = total_amount
+        teacher_net = total_amount - commission
+        source = "explicit_override"
+        rule_snapshot_id = None
+        is_waiver = False
+        split_meta = build_split_payment_metadata(
+            teacher=booking.teacher,
+            gross_amount_toman=total_amount,
+            commission_toman=commission,
+            teacher_net_toman=teacher_net,
+        )
+    else:
+        from ledger.payouts import resolve_commission_for_booking
+        resolved = resolve_commission_for_booking(
+            teacher=booking.teacher,
+            learner=booking.learner,
+            product_type=product_type,
+            gross_amount_toman=total_amount,
+            at_time=timezone.now(),
+            claim_first_session_waiver=True,
+            booking=booking,
+        )
+        rate = resolved["rate_decimal"]
+        commission = resolved["commission_toman"]
+        teacher_net = resolved["teacher_net_toman"]
+        source = resolved["commission_source"]
+        rule_snapshot_id = resolved["rule_snapshot_id"]
+        is_waiver = resolved["is_first_session_waiver"]
+        split_meta = resolved["split_payment_metadata"]
 
     escrow = BookingEscrow.objects.create(
         booking=booking,
@@ -2103,6 +2162,10 @@ def create_booking_escrow(
         platform_commission_rate=rate,
         platform_commission_toman=commission,
         teacher_net_toman=teacher_net,
+        commission_source=source,
+        commission_rule_id_snapshot=rule_snapshot_id,
+        is_first_session_waiver=is_waiver,
+        split_payment_metadata=split_meta,
         status=EscrowStatus.HELD,
     )
     return escrow

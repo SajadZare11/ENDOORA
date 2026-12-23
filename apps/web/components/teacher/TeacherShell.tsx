@@ -37,6 +37,8 @@ type TeacherIconName =
   | "planning"
   | "resources"
   | "marketplace"
+  | "verification"
+  | "learning"
   | "account"
   | "logout";
 
@@ -67,6 +69,9 @@ const labels = {
     planning: "طرح درس و محتوا (AI)",
     resources: "کتابخانه منابع",
     marketplace: "بازارچه تدریس",
+    verification: "تأیید ۳ مرحله‌ای",
+    learning: "بخش یادگیری",
+    learningLocked: "بخش یادگیری (قفل)",
     account: "تنظیمات و حساب",
     logout: "خروج از حساب",
     loggingOut: "در حال خروج…",
@@ -77,8 +82,8 @@ const labels = {
     quotaTooltip: "اعتبار روزانه تولید با هوش مصنوعی: ۲۵ از ۳۰ باقی‌مانده",
     switch: "English",
     workspace: "TeacherOS · پنل مدرس",
-    verified: "مدرس تأییدشده ✓",
-    unverified: "احراز هویت در انتظار تکمیل",
+    verified: "تأیید ۳ مرحله‌ای ✓",
+    unverified: "تکمیل تأیید ۳ مرحله‌ای",
     localeError: "تنظیمات زبان ذخیره نشد. دوباره تلاش کنید.",
     offline: "اتصال قطع است؛ اطلاعات بارگیری‌شده قبلی در دسترس است.",
     navigation: "ناوبری مدرس",
@@ -104,6 +109,9 @@ const labels = {
     planning: "Lesson Planner (AI)",
     resources: "Resources Library",
     marketplace: "Tutoring Requests",
+    verification: "3-Stage Verification",
+    learning: "Learning Hub",
+    learningLocked: "Learning Hub (Locked)",
     account: "Account Settings",
     logout: "Log out",
     loggingOut: "Logging out…",
@@ -114,8 +122,8 @@ const labels = {
     quotaTooltip: "Daily AI generation allowance: 25 of 30 remaining",
     switch: "فارسی",
     workspace: "TeacherOS · Educator Hub",
-    verified: "Verified Teacher ✓",
-    unverified: "Verification Pending",
+    verified: "3-Stage Verified ✓",
+    unverified: "Complete 3-Stage Verification",
     localeError: "Your language preference could not be saved. Try again.",
     offline: "You are offline; already-loaded information remains available.",
     navigation: "Teacher navigation",
@@ -186,6 +194,18 @@ const iconPaths: Record<TeacherIconName, ReactNode> = {
       <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
       <path d="M3 6h18" />
       <path d="M16 10a4 4 0 0 1-8 0" />
+    </>
+  ),
+  verification: (
+    <>
+      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+      <path d="m9 12 2 2 4-4" />
+    </>
+  ),
+  learning: (
+    <>
+      <path d="M2 10l10-5 10 5-10 5z" />
+      <path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5" />
     </>
   ),
   account: (
@@ -484,11 +504,14 @@ export function TeacherShell({ children }: { children: ReactNode }) {
 
   const t = labels[locale];
 
+  const verified = data.capabilities.teacher_verified;
+
   const navGroups = [
     {
       title: t.sectionWorkspace,
       items: [
         { href: "/teacher", label: t.home, icon: "home" as const },
+        { href: "/teacher/verification", label: t.verification, icon: "verification" as const },
         { href: "/teacher/classes", label: t.classes, icon: "classes" as const },
         { href: "/teacher/grading", label: t.grading, icon: "grading" as const },
       ],
@@ -504,6 +527,11 @@ export function TeacherShell({ children }: { children: ReactNode }) {
     {
       title: t.sectionGrowth,
       items: [
+        {
+          href: verified ? "/learn" : "/teacher/verification",
+          label: verified ? t.learning : t.learningLocked,
+          icon: "learning" as const,
+        },
         { href: "/teacher/resources", label: t.resources, icon: "resources" as const },
         { href: "/marketplace/requests", label: t.marketplace, icon: "marketplace" as const },
         { href: "/teacher/account", label: t.account, icon: "account" as const },
@@ -513,13 +541,16 @@ export function TeacherShell({ children }: { children: ReactNode }) {
 
   const bottomNav = [
     { href: "/teacher", label: t.home, icon: "home" as const },
+    { href: "/teacher/verification", label: t.verification, icon: "verification" as const },
     { href: "/teacher/classes", label: t.classes, icon: "classes" as const },
-    { href: "/teacher/grading", label: t.grading, icon: "grading" as const },
-    { href: "/teacher/online-exams", label: t.onlineExams, icon: "onlineExams" as const },
+    {
+      href: verified ? "/learn" : "/teacher/verification",
+      label: t.learning,
+      icon: "learning" as const,
+    },
     { href: "/teacher/account", label: t.account, icon: "account" as const },
   ];
 
-  const verified = data.capabilities.teacher_verified;
   const userInitials = (data.greeting_name || "م")[0]?.toUpperCase() || "T";
   const teacherShortId = data.user_id ? `EN-T${data.user_id.slice(-5).toUpperCase()}` : "EN-T10482";
 
@@ -573,10 +604,14 @@ export function TeacherShell({ children }: { children: ReactNode }) {
             </div>
 
             <div className="teacher-profile-card__chips">
-              <span className={`teacher-profile-chip ${verified ? "teacher-profile-chip--verified" : "teacher-profile-chip--warning"}`}>
+              <Link
+                href="/teacher/verification"
+                className={`teacher-profile-chip ${verified ? "teacher-profile-chip--verified" : "teacher-profile-chip--warning"}`}
+                style={{ textDecoration: "none" }}
+              >
                 <span className="teacher-profile-chip__dot" aria-hidden="true" />
                 {verified ? t.verified : t.unverified}
-              </span>
+              </Link>
               <span className="teacher-profile-chip teacher-profile-chip--role">
                 {t.teacherPanel}
               </span>

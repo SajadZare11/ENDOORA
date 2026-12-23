@@ -17,7 +17,7 @@ type Question = {
 };
 type Section = {
   skill: string; instructions: string; audio: string;
-  tasks: { id: string; part: number; title: string; text: string; image: string; questions: Question[] }[];
+  tasks: { id: string; part: number; audio?: string; title: string; text: string; image: string; questions: Question[] }[];
 };
 type Objective = { correct: number; total: number; band: number };
 type Base = { id: string; title: string; recorded: number[] };
@@ -241,6 +241,8 @@ function Exam({ attempt, onNext, reload }: {
       {section.tasks.map(task => <section key={task.id}>
         <h2 lang="en" dir="ltr">{task.title}</h2>
         <p lang="en" dir="ltr" style={{ whiteSpace: "pre-wrap" }}>{task.text}</p>
+        {task.audio && <audio controls preload="metadata" src={task.audio} aria-label={"Listening part " + task.part}
+          onError={() => setMessage("صدای این قسمت در دسترس نیست. اتصال را بررسی کنید.")} />}
         {task.image && (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={task.image} alt={task.title} style={{ maxWidth: "100%" }} />

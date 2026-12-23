@@ -77,12 +77,7 @@ export type PublicHeaderProps = {
   extraActions?: ReactNode;
 };
 
-export function PublicHeader({
-  locale,
-  currentPath,
-  onLocaleChange,
-  extraActions,
-}: PublicHeaderProps) {
+export function PublicHeader({ locale, currentPath, extraActions }: PublicHeaderProps) {
   const isFa = locale === "fa";
   const sectionTheme = getHeaderSectionTheme(currentPath);
 

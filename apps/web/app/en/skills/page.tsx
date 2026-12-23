@@ -27,7 +27,6 @@ const EN_SKILL_LINKS: EnSkillLink[] = [
   { href: "/skills/vocabulary", title: "Vocabulary", sub: "Lexicon & Collocations", icon: "📚" },
   { href: "/skills/grammar", title: "Grammar", sub: "Structures & Syntax", icon: "⚡" },
   { href: "/skills/culture", title: "Culture & Society", sub: "Global Communication", icon: "🌐" },
-  { href: "/skills/school", title: "School & Exams", sub: "Curriculum Prep", icon: "🎓" },
 ];
 
 export default function EnglishSkillsHubPage() {

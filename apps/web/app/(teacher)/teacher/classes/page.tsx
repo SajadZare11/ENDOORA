@@ -53,8 +53,19 @@ function ClassRoute() {
 
 function ClassWorkspace({ initial, learner }: { initial: TabKey; learner: string }) {
   const router = useRouter();
-  const { locale, activeClass } = useTeacherHome();
+  const { data: teacherHome, locale, activeClass } = useTeacherHome();
   const isFa = locale === "fa";
+
+  const isThreeStageVerified = Boolean(teacherHome?.capabilities?.teacher_verified);
+  const approvedLevels = teacherHome?.approved_levels && teacherHome.approved_levels.length > 0
+    ? teacherHome.approved_levels
+    : ["A1", "A2", "B1", "B2", "C1", "C2"];
+  const approvedAgeGroups = teacherHome?.approved_age_groups && teacherHome.approved_age_groups.length > 0
+    ? teacherHome.approved_age_groups
+    : ["kids", "teens", "adults"];
+  const ageCodeToOptionValue: Record<string, string> = { kids: "yl", teens: "teen", adults: "adult" };
+  const defaultApprovedLevel = approvedLevels[0] || "B1";
+  const defaultApprovedAgeOption = ageCodeToOptionValue[approvedAgeGroups[0]] || "adult";
 
   const [activeTab, setActiveTab] = useState<TabKey>(initial);
   const [classes, setClasses] = useState<TeacherClass[]>([]);
@@ -83,10 +94,10 @@ function ClassWorkspace({ initial, learner }: { initial: TabKey; learner: string
   // Form states
   const [newClassTitle, setNewClassTitle] = useState("");
   const [newClassSubject, setNewClassSubject] = useState("");
-  const [newClassLevel, setNewClassLevel] = useState("B1");
+  const [newClassLevel, setNewClassLevel] = useState(defaultApprovedLevel);
   const [newClassCapacity, setNewClassCapacity] = useState(5);
   const [newClassCoursebook, setNewClassCoursebook] = useState("");
-  const [newClassAgeGroup, setNewClassAgeGroup] = useState("adult");
+  const [newClassAgeGroup, setNewClassAgeGroup] = useState(defaultApprovedAgeOption);
   const [newClassGoal, setNewClassGoal] = useState("general");
   const [newClassDuration, setNewClassDuration] = useState(60);
   const [newClassObjectives, setNewClassObjectives] = useState("");
@@ -94,6 +105,8 @@ function ClassWorkspace({ initial, learner }: { initial: TabKey; learner: string
   const [newClassDays, setNewClassDays] = useState<string[]>(["شنبه", "دوشنبه"]);
   const [newClassTimeStart, setNewClassTimeStart] = useState("18:00");
   const [newClassTimeEnd, setNewClassTimeEnd] = useState("19:30");
+  const [newClassProvider, setNewClassProvider] = useState<"livekit" | "bigbluebutton">("livekit");
+  const [newClassBbbRecord, setNewClassBbbRecord] = useState<boolean>(true);
   const [newClassMeetingUrl, setNewClassMeetingUrl] = useState("");
 
   const [inviteEmail, setInviteEmail] = useState("");
@@ -357,6 +370,8 @@ function ClassWorkspace({ initial, learner }: { initial: TabKey; learner: string
         schedule_days: newClassDays,
         schedule_time_start: newClassTimeStart,
         schedule_time_end: newClassTimeEnd,
+        classroom_provider: newClassProvider,
+        bbb_record_enabled: newClassBbbRecord,
         meeting_url: newClassMeetingUrl,
       });
 
@@ -369,6 +384,8 @@ function ClassWorkspace({ initial, learner }: { initial: TabKey; learner: string
       setNewClassDays(["شنبه", "دوشنبه"]);
       setNewClassTimeStart("18:00");
       setNewClassTimeEnd("19:30");
+      setNewClassProvider("livekit");
+      setNewClassBbbRecord(true);
       setNewClassMeetingUrl("");
       await loadClasses();
       setSelectedClassId(created.id);
@@ -520,17 +537,27 @@ function ClassWorkspace({ initial, learner }: { initial: TabKey; learner: string
           </div>
 
           <div className={styles.headerActions}>
-            <button
-              type="button"
-              className={styles.actionButtonPrimary}
-              onClick={() => setShowCreateClassModal(true)}
-            >
-              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <line x1="12" y1="5" x2="12" y2="19" />
-                <line x1="5" y1="12" x2="19" y2="12" />
-              </svg>
-              <span>{isFa ? "ایجاد کلاس جدید" : "Create New Class"}</span>
-            </button>
+            {isThreeStageVerified ? (
+              <button
+                type="button"
+                className={styles.actionButtonPrimary}
+                onClick={() => {
+                  setNewClassLevel(defaultApprovedLevel);
+                  setNewClassAgeGroup(defaultApprovedAgeOption);
+                  setShowCreateClassModal(true);
+                }}
+              >
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <line x1="12" y1="5" x2="12" y2="19" />
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+                <span>{isFa ? "ایجاد کلاس جدید" : "Create New Class"}</span>
+              </button>
+            ) : (
+              <Link href="/teacher/verification" className={styles.actionButtonPrimary} style={{ textDecoration: "none" }}>
+                <span>{isFa ? "🔒 تکمیل تأیید ۳ مرحله‌ای برای ساخت کلاس" : "🔒 Complete 3-Stage Verification"}</span>
+              </Link>
+            )}
 
             <button
               type="button"
@@ -723,26 +750,83 @@ function ClassWorkspace({ initial, learner }: { initial: TabKey; learner: string
                 {isFa ? "پاک کردن فیلتر" : "Clear Filter"}
               </Button>
             )}
-            <Button
-              type="button"
-              className={styles.actionButton}
-              onClick={() => setShowCreateClassModal(true)}
-            >
-              {isFa ? "+ ایجاد کلاس جدید" : "+ Create New Class"}
-            </Button>
+            {isThreeStageVerified ? (
+              <Button
+                type="button"
+                className={styles.actionButton}
+                onClick={() => {
+                  setNewClassLevel(defaultApprovedLevel);
+                  setNewClassAgeGroup(defaultApprovedAgeOption);
+                  setShowCreateClassModal(true);
+                }}
+              >
+                {isFa ? "+ ایجاد کلاس جدید" : "+ Create New Class"}
+              </Button>
+            ) : (
+              <Link href="/teacher/verification" className={styles.actionButton} style={{ textDecoration: "none" }}>
+                {isFa ? "🔒 تکمیل تأیید ۳ مرحله‌ای" : "🔒 Complete 3-Stage Verification"}
+              </Link>
+            )}
           </div>
+
+          {!isThreeStageVerified && (
+            <div
+              style={{
+                padding: "var(--space-4)",
+                marginBlockEnd: "var(--space-4)",
+                borderRadius: "var(--radius-lg)",
+                border: "1px solid var(--color-warning)",
+                background: "var(--color-warning-subtle)",
+                display: "flex",
+                flexWrap: "wrap",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: "var(--space-3)",
+              }}
+            >
+              <div>
+                <strong>
+                  {isFa
+                    ? "برای ایجاد کلاس جدید، ابتدا تأیید ۳ مرحله‌ای را تکمیل کنید."
+                    : "Complete 3-stage verification before creating classes."}
+                </strong>
+                <p style={{ margin: "0.25rem 0 0", fontSize: "var(--font-size-xs)" }}>
+                  {isFa
+                    ? "پس از تأیید ویدیوی انگلیسی، کارت ملی و مصاحبه آنلاین، سطوح و رده‌های سنی مجاز شما فعال شده و هم امکان ساخت کلاس و هم بخش «یادگیری» باز می‌شود."
+                    : "After English video, National ID, and online interview approval, class creation and the Learning Hub unlock."}
+                </p>
+              </div>
+              <Link href="/teacher/verification" className={styles.actionButtonPrimary} style={{ textDecoration: "none" }}>
+                {isFa ? "شروع / پیگیری تأیید ۳ مرحله‌ای" : "Continue 3-Stage Verification"}
+              </Link>
+            </div>
+          )}
 
           {classes.length === 0 && !loading ? (
             <div className={styles.emptyState}>
               <p>{isFa ? "هنوز کلاسی ایجاد نکرده‌اید." : "No classes created yet."}</p>
-              <Button
-                type="button"
-                className={styles.actionButton}
-                onClick={() => setShowCreateClassModal(true)}
-                style={{ marginBlockStart: "var(--space-3)" }}
-              >
-                {isFa ? "اولین کلاس خود را ایجاد کنید" : "Create Your First Class"}
-              </Button>
+              {isThreeStageVerified ? (
+                <Button
+                  type="button"
+                  className={styles.actionButton}
+                  onClick={() => {
+                    setNewClassLevel(defaultApprovedLevel);
+                    setNewClassAgeGroup(defaultApprovedAgeOption);
+                    setShowCreateClassModal(true);
+                  }}
+                  style={{ marginBlockStart: "var(--space-3)" }}
+                >
+                  {isFa ? "اولین کلاس خود را ایجاد کنید" : "Create Your First Class"}
+                </Button>
+              ) : (
+                <Link
+                  href="/teacher/verification"
+                  className={styles.actionButton}
+                  style={{ marginBlockStart: "var(--space-3)", textDecoration: "none", display: "inline-flex" }}
+                >
+                  {isFa ? "تکمیل تأیید ۳ مرحله‌ای برای ساخت کلاس" : "Complete Verification to Create Class"}
+                </Link>
+              )}
             </div>
           ) : filteredClasses.length === 0 && !loading ? (
             <div className={styles.emptyState}>
@@ -885,7 +969,9 @@ function ClassWorkspace({ initial, learner }: { initial: TabKey; learner: string
                         setLauncherClass(cls);
                       }}
                     >
-                      🎥 {isFa ? "ادوبی کانکت (Adobe Connect)" : "Adobe Connect"}
+                      🎥 {cls.classroom_provider === "bigbluebutton"
+                        ? (isFa ? "اتاق BigBlueButton / تنظیمات" : "BigBlueButton / Room")
+                        : (isFa ? "اتاق کلاس (LiveKit / BBB)" : "Classroom (LiveKit / BBB)")}
                     </button>
                   </div>
                 </article>
@@ -969,7 +1055,7 @@ function ClassWorkspace({ initial, learner }: { initial: TabKey; learner: string
                 </div>
               </div>
 
-              {/* Class Schedule & Adobe Connect Online Classroom Entry */}
+              {/* Class Schedule & Online Classroom Entry (LiveKit + BigBlueButton) */}
               <div
                 style={{
                   background: "linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%)",
@@ -1007,14 +1093,15 @@ function ClassWorkspace({ initial, learner }: { initial: TabKey; learner: string
                   <div style={{ marginBlockStart: "var(--space-1)", fontSize: "0.8125rem", color: "#0284c7" }}>
                     ⚡ {isFa ? "ورود به کلاس از ۱۵ دقیقه قبل از زمان برگزاری فعال می‌شود." : "Classroom gate opens 15 minutes prior to scheduled start time."}
                   </div>
-                  <div style={{ marginBlockStart: "var(--space-2)", fontSize: "0.8125rem", color: "#0369a1" }}>
+                  <div style={{ marginBlockStart: "var(--space-2)", fontSize: "0.8125rem", color: "#0369a1", display: "flex", gap: "8px", flexWrap: "wrap", alignItems: "center" }}>
+                    <span style={{ color: selectedClass.classroom_provider === "bigbluebutton" ? "#0369a1" : "#3730a3", background: selectedClass.classroom_provider === "bigbluebutton" ? "#e0f2fe" : "#eef2ff", padding: "2px 8px", borderRadius: "4px", fontWeight: 600 }}>
+                      {selectedClass.classroom_provider === "bigbluebutton"
+                        ? (isFa ? "📘 بستر اصلی: BigBlueButton اختصاصی" : "📘 Primary: Dedicated BigBlueButton")
+                        : (isFa ? "🎥 بستر اصلی: استودیوی زنده ایندورا (LiveKit)" : "🎥 Primary: Endoora LiveKit Studio")}
+                    </span>
                     {selectedClass.meeting_url && /^https?:\/\//i.test(selectedClass.meeting_url) && !selectedClass.meeting_url.includes("live.endoora.com") ? (
-                      <span>🔗 <strong>{isFa ? "آدرس اتاق خارجی:" : "Custom Room URL:"}</strong> <span style={{ direction: "ltr", display: "inline-block" }}>{selectedClass.meeting_url}</span></span>
-                    ) : (
-                      <span style={{ color: "#0369a1", background: "#e0f2fe", padding: "2px 8px", borderRadius: "4px" }}>
-                        🎥 {isFa ? "برگزاری مستقیم در استودیوی زنده ایندورا (LiveKit)" : "Native Endoora LiveKit Studio active"}
-                      </span>
-                    )}
+                      <span>🔗 <strong>{isFa ? "لینک خارجی:" : "External URL:"}</strong> <span style={{ direction: "ltr", display: "inline-block" }}>{selectedClass.meeting_url}</span></span>
+                    ) : null}
                   </div>
                 </div>
 
@@ -1053,7 +1140,7 @@ function ClassWorkspace({ initial, learner }: { initial: TabKey; learner: string
                     }}
                     onClick={() => setLauncherClass(selectedClass)}
                   >
-                    🎥 {isFa ? "اتصال به Adobe Connect" : "Join Adobe Connect"}
+                    📘 {isFa ? "ورود به BigBlueButton / مدیریت اتاق" : "BigBlueButton / Classroom Options"}
                   </button>
                   <button
                     type="button"
@@ -1071,7 +1158,7 @@ function ClassWorkspace({ initial, learner }: { initial: TabKey; learner: string
                       gap: "4px",
                     }}
                     onClick={() => setLauncherClass(selectedClass)}
-                    title={isFa ? "تنظیم یا ویرایش لینک ادوبی کانکت" : "Configure Room Link"}
+                    title={isFa ? "تنظیم بستر کلاس و لینک خارجی" : "Configure Classroom Provider & Link"}
                   >
                     ⚙️ {isFa ? "تنظیم لینک ادوبی" : "Config Link"}
                   </button>
@@ -1688,12 +1775,14 @@ function ClassWorkspace({ initial, learner }: { initial: TabKey; learner: string
                     value={newClassLevel}
                     onChange={(e) => setNewClassLevel(e.target.value)}
                   >
-                    <option value="A1">A1</option>
-                    <option value="A2">A2</option>
-                    <option value="B1">B1</option>
-                    <option value="B2">B2</option>
-                    <option value="C1">C1</option>
-                    <option value="C2">C2</option>
+                    {(["A1", "A2", "B1", "B2", "C1", "C2"] as const).map((lvl) => {
+                      const allowed = approvedLevels.includes(lvl);
+                      return (
+                        <option key={lvl} value={lvl} disabled={!allowed}>
+                          {allowed ? lvl : `${lvl} (${isFa ? "خارج از مجوز فعلی" : "Not approved"})`}
+                        </option>
+                      );
+                    })}
                   </select>
                 </div>
                 <div className={styles.formGroup}>
@@ -1733,12 +1822,37 @@ function ClassWorkspace({ initial, learner }: { initial: TabKey; learner: string
                     value={newClassAgeGroup}
                     onChange={(e) => setNewClassAgeGroup(e.target.value)}
                   >
-                    <option value="yl">{isFa ? "کودکان (Young Learners)" : "Young Learners"}</option>
-                    <option value="teen">{isFa ? "نوجوانان (Teens)" : "Teens"}</option>
-                    <option value="adult">{isFa ? "بزرگسالان (Adults)" : "Adults"}</option>
-                    <option value="mixed">{isFa ? "سنین مختلف (Mixed)" : "Mixed"}</option>
+                    <option value="yl" disabled={!approvedAgeGroups.includes("kids")}>
+                      {isFa ? "کودکان (Young Learners)" : "Young Learners"}
+                      {!approvedAgeGroups.includes("kids") ? (isFa ? " — خارج از مجوز" : " — Not approved") : ""}
+                    </option>
+                    <option value="teen" disabled={!approvedAgeGroups.includes("teens")}>
+                      {isFa ? "نوجوانان (Teens)" : "Teens"}
+                      {!approvedAgeGroups.includes("teens") ? (isFa ? " — خارج از مجوز" : " — Not approved") : ""}
+                    </option>
+                    <option value="adult" disabled={!approvedAgeGroups.includes("adults")}>
+                      {isFa ? "بزرگسالان (Adults)" : "Adults"}
+                      {!approvedAgeGroups.includes("adults") ? (isFa ? " — خارج از مجوز" : " — Not approved") : ""}
+                    </option>
                   </select>
                 </div>
+              </div>
+              <div style={{ marginBlockStart: "var(--space-2)", fontSize: "var(--font-size-xs)", color: "var(--color-text-secondary)" }}>
+                {isFa ? (
+                  <>
+                    سطوح مجاز شما: <strong>{approvedLevels.join("، ")}</strong> |{" "}
+                    <Link href="/teacher/verification" style={{ color: "var(--color-primary)", fontWeight: 700 }}>
+                      درخواست ارتقای سطح یا رده سنی
+                    </Link>
+                  </>
+                ) : (
+                  <>
+                    Approved levels: <strong>{approvedLevels.join(", ")}</strong> |{" "}
+                    <Link href="/teacher/verification" style={{ color: "var(--color-primary)", fontWeight: 700 }}>
+                      Request scope upgrade
+                    </Link>
+                  </>
+                )}
               </div>
               <div className={styles.formRow} style={{ marginBlockStart: "var(--space-3)" }}>
                 <div className={styles.formGroup}>
@@ -1840,17 +1954,70 @@ function ClassWorkspace({ initial, learner }: { initial: TabKey; learner: string
                 </div>
               </div>
 
-              {/* Adobe Connect Meeting URL */}
+              {/* Classroom Provider Selection (LiveKit vs BigBlueButton) */}
               <div className={styles.formGroup} style={{ marginBlockStart: "var(--space-3)" }}>
                 <label className={styles.formLabel}>
-                  {isFa ? "لینک اختصاصی اتاق Adobe Connect (اختیاری)" : "Custom Adobe Connect Room URL (Optional)"}
+                  {isFa ? "بستر برگزاری کلاس آنلاین (هر دو کاملاً رایگان)" : "Online Classroom Platform"}
+                </label>
+                <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+                  <button
+                    type="button"
+                    onClick={() => setNewClassProvider("livekit")}
+                    style={{
+                      flex: "1 1 180px",
+                      padding: "10px 12px",
+                      borderRadius: "8px",
+                      border: newClassProvider === "livekit" ? "2px solid #4f46e5" : "1px solid #cbd5e1",
+                      background: newClassProvider === "livekit" ? "#eef2ff" : "#ffffff",
+                      color: newClassProvider === "livekit" ? "#3730a3" : "#334155",
+                      fontWeight: 700,
+                      fontSize: "0.85rem",
+                      cursor: "pointer",
+                    }}
+                  >
+                    🎥 {isFa ? "استودیوی داخلی اندورا (LiveKit)" : "Endoora LiveKit Studio"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setNewClassProvider("bigbluebutton")}
+                    style={{
+                      flex: "1 1 180px",
+                      padding: "10px 12px",
+                      borderRadius: "8px",
+                      border: newClassProvider === "bigbluebutton" ? "2px solid #0284c7" : "1px solid #cbd5e1",
+                      background: newClassProvider === "bigbluebutton" ? "#e0f2fe" : "#ffffff",
+                      color: newClassProvider === "bigbluebutton" ? "#0369a1" : "#334155",
+                      fontWeight: 700,
+                      fontSize: "0.85rem",
+                      cursor: "pointer",
+                    }}
+                  >
+                    📘 {isFa ? "BigBlueButton اختصاصی" : "Dedicated BigBlueButton"}
+                  </button>
+                </div>
+                {newClassProvider === "bigbluebutton" && (
+                  <label style={{ display: "flex", alignItems: "center", gap: "8px", marginTop: "8px", fontSize: "0.8125rem", color: "#334155", cursor: "pointer" }}>
+                    <input
+                      type="checkbox"
+                      checked={newClassBbbRecord}
+                      onChange={(e) => setNewClassBbbRecord(e.target.checked)}
+                    />
+                    <span>{isFa ? "فعال بودن ضبط جلسات در BigBlueButton" : "Enable BigBlueButton session recording"}</span>
+                  </label>
+                )}
+              </div>
+
+              {/* Optional External Meeting URL */}
+              <div className={styles.formGroup} style={{ marginBlockStart: "var(--space-3)" }}>
+                <label className={styles.formLabel}>
+                  {isFa ? "لینک اتاق خارجی دلخواه (اختیاری)" : "Custom External Room URL (Optional)"}
                 </label>
                 <Input
                   className={styles.formInput}
                   type="url"
                   value={newClassMeetingUrl}
                   onChange={(e) => setNewClassMeetingUrl(e.target.value)}
-                  placeholder={isFa ? "در صورت خالی بودن، لینک استاندارد ایندورا تولید می‌شود" : "Leave empty to use Endoora default room"}
+                  placeholder={isFa ? "در صورت خالی بودن، مستقیم از LiveKit یا BigBlueButton استفاده می‌شود" : "Leave empty to use LiveKit or BigBlueButton"}
                 />
               </div>
 
@@ -2615,7 +2782,7 @@ function ClassWorkspace({ initial, learner }: { initial: TabKey; learner: string
         </div>
       ) : null}
 
-      {/* Adobe Connect Launcher Modal */}
+      {/* Online Classroom Launcher Modal (LiveKit + BigBlueButton + Optional Custom Link) */}
       {launcherClass ? (
         <AdobeConnectLauncherModal
           isOpen={Boolean(launcherClass)}
@@ -2625,11 +2792,36 @@ function ClassWorkspace({ initial, learner }: { initial: TabKey; learner: string
           scheduleDays={launcherClass.schedule_days}
           scheduleTimeStart={launcherClass.schedule_time_start}
           scheduleTimeEnd={launcherClass.schedule_time_end}
+          classroomProvider={launcherClass.classroom_provider}
+          bbbRecordEnabled={launcherClass.bbb_record_enabled}
           meetingUrl={launcherClass.meeting_url}
           adobeConnectUrl={launcherClass.adobe_connect_url}
           adobeConnectAppUrl={launcherClass.adobe_connect_app_url}
           isTeacher={true}
           locale={locale === "en" ? "en" : "fa"}
+          onProviderUpdated={(provider, recordEnabled) => {
+            setClasses((prev) =>
+              prev.map((c) =>
+                c.id === launcherClass.id
+                  ? { ...c, classroom_provider: provider, bbb_record_enabled: recordEnabled }
+                  : c
+              )
+            );
+            if (selectedClass && selectedClass.id === launcherClass.id) {
+              setSelectedClassDetail((prev) =>
+                prev
+                  ? {
+                      ...prev,
+                      class: {
+                        ...prev.class,
+                        classroom_provider: provider,
+                        bbb_record_enabled: recordEnabled,
+                      },
+                    }
+                  : null
+              );
+            }
+          }}
           onMeetingUrlUpdated={(newUrl) => {
             setClasses((prev) =>
               prev.map((c) =>

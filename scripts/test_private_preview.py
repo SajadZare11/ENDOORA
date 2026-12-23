@@ -79,6 +79,21 @@ class PreviewTests(unittest.TestCase):
                 preview.start(run)
             self.assertFalse(any("migrate" in op or "nginx" in op for op in operations[1:]))
 
+    @patch.object(preview, "restore_check")
+    def test_checkpoint_restores_the_exact_new_receipt(self, restore):
+        image = state()["images"]["postgres"]
+        run = Mock(return_value="a" * 64 + " " + "b" * 64 + "\n")
+        preview.checkpoint(run, image)
+        self.assertIn("create_repository_backup(verify=True", run.call_args.args[-1])
+        restore.assert_called_once_with(run, image, "a" * 64, "b" * 64)
+
+    @patch.object(preview, "restore_check")
+    def test_failed_checkpoint_never_falls_back_to_an_older_archive(self, restore):
+        run = Mock(side_effect=RuntimeError("backup failed"))
+        with self.assertRaisesRegex(RuntimeError, "backup failed"):
+            preview.checkpoint(run, state()["images"]["postgres"])
+        restore.assert_not_called()
+
     @patch.object(preview.subprocess, "Popen")
     def test_restore_refuses_unrecognized_receipt(self, popen):
         for snapshot, digest in (("latest", "a" * 64), ("a" * 64, "")):

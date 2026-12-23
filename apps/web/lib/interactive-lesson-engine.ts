@@ -1,4 +1,5 @@
 import { PathNode, PathUnit } from "./learning-path-storage";
+import { playEnglishSpeech } from "./speech";
 
 export interface InteractiveLessonContent {
   conceptTipTitleFa: string;
@@ -14,32 +15,12 @@ export interface InteractiveLessonContent {
   explanationFa: string;
 }
 
-// Play natural native English speech using browser SpeechSynthesis
+// Play natural native English speech via Endoora's Kokoro-82M speech service
 export function playEnglishAudio(text: string) {
-  if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-  try {
-    window.speechSynthesis.cancel();
-    const cleanText = text.replace(/[_—]+/g, " blank ").trim();
-    const utterance = new SpeechSynthesisUtterance(cleanText);
-    utterance.lang = "en-US";
-    utterance.rate = 0.88;
-
-    const voices = window.speechSynthesis.getVoices();
-    const enVoice = voices.find(
-      (v) =>
-        v.lang.startsWith("en") &&
-        (v.name.includes("Natural") ||
-          v.name.includes("Google") ||
-          v.name.includes("Samantha") ||
-          v.name.includes("US"))
-    );
-    if (enVoice) {
-      utterance.voice = enVoice;
-    }
-    window.speechSynthesis.speak(utterance);
-  } catch (err) {
-    console.warn("Speech synthesis error:", err);
-  }
+  if (typeof window === "undefined") return;
+  const cleanText = text.replace(/[_—]+/g, " blank ").trim();
+  if (!cleanText) return;
+  playEnglishSpeech(cleanText, { accent: "en-US", rate: 0.92 });
 }
 
 // Curated lessons for core units with pedagogical depth
@@ -209,7 +190,7 @@ const CURATED_LESSONS: Record<string, InteractiveLessonContent> = {
 // Fallback high quality dynamic lesson generator for any node
 export function getInteractiveLessonForNode(
   node: PathNode,
-  unit: PathUnit
+  _unit: PathUnit
 ): InteractiveLessonContent {
   if (CURATED_LESSONS[node.id]) {
     return CURATED_LESSONS[node.id];

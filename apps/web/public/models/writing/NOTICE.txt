@@ -1,0 +1,10 @@
+sentence-transformers/all-MiniLM-L6-v2
+https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/tree/1110a243fdf4706b3f48f1d95db1a4f5529b4d41
+Apache License 2.0, see LICENSE.txt.
+Endoora converted the encoder to ONNX, added mean pooling and normalization, and quantized weights to int8. The English vocabulary is unchanged.
+
+Alireza1044/mobilebert_mnli
+https://huggingface.co/Alireza1044/mobilebert_mnli/tree/17d50a149c9e472c9ae6e79005ef0ea0f81c8f7e
+Apache License 2.0, see LICENSE.txt.
+Endoora exported the classifier with softmax to ONNX and quantized its weights to int8.
+Both classifiers share the same unchanged vocabulary.

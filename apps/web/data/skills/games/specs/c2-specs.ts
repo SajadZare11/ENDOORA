@@ -1752,7 +1752,7 @@ export const C2_SPECS: TierSpecMap = {
     },
     {
       "prompt": "Suffice it",
-      "trans": "کافی است بگوییم که این تجربه چیزهای زیادی به ما آموخت.",
+      "trans": "همین بس که دیروز از آن اشتباه درس ارزشمندی گرفتیم.",
       "steps": [
         {
           "corr": "to say that",
@@ -3796,7 +3796,7 @@ export const C2_SPECS: TierSpecMap = {
     },
     {
       "prompt": "Fast though",
-      "trans": "هر چند قطار پرسرعت بود، مسافران دیر به فرودگاه رسیدند.",
+      "trans": "با اینکه قطار سریع بود، مسافران دیروز باز هم دیرتر از برنامه رسیدند.",
       "steps": [
         {
           "corr": "the train was,",
@@ -5177,7 +5177,7 @@ export const C2_SPECS: TierSpecMap = {
     },
     {
       "prompt": "At no time",
-      "trans": "شاهدان در هیچ مقطعی از بازجویی اظهارات خود را تغییر ندادند.",
+      "trans": "شاهدان هیچ‌گاه اظهارات اولیه‌شان را که دیروز به مقامات ارائه دادند تغییر ندادند.",
       "steps": [
         {
           "corr": "did the witnesses",
@@ -6148,7 +6148,7 @@ export const C2_SPECS: TierSpecMap = {
   "7": [
     {
       "prompt": "Her sudden",
-      "trans": "خروج ناگهانی او از شرکت همه همکاران را شگفت‌زده کرد.",
+      "trans": "دیروز خروج ناگهانی او از شرکت همهٔ همکارانش در تیم اجرایی را غافلگیر کرد.",
       "steps": [
         {
           "corr": "departure from the",
@@ -7170,7 +7170,7 @@ export const C2_SPECS: TierSpecMap = {
   "8": [
     {
       "prompt": "Despite feeling",
-      "trans": "علیرغم احساس خستگی شدید، او تا اتمام کامل گزارش پشت میز نشست.",
+      "trans": "با وجود خستگی شدید، تا زمانی که خلاصهٔ مالی را کامل نکرد از پشت میزش بلند نشد.",
       "steps": [
         {
           "corr": "exhausted, she remained",
@@ -7191,7 +7191,7 @@ export const C2_SPECS: TierSpecMap = {
           ]
         },
         {
-          "corr": "she had completed",
+          "corr": "until she had completed",
           "dist": [
             "she completed",
             "she has completed",
@@ -8447,7 +8447,7 @@ export const C2_SPECS: TierSpecMap = {
     },
     {
       "prompt": "The painting is",
-      "trans": "فرض بر این است که این اثر گرانبها در جنگ جهانی دوم به غارت رفته است.",
+      "trans": "گمان می‌رود تابلو در عقب‌نشینی آشفتهٔ نیروهای اشغالگر در سال ۱۹۴۴ غارت شده باشد.",
       "steps": [
         {
           "corr": "presumed to have",

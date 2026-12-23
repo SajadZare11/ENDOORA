@@ -1,4 +1,3 @@
-import type { CefrLevel } from "./types";
 
 export type WiretapAccent = "en-GB" | "en-US" | "en-AU" | "en-IE";
 

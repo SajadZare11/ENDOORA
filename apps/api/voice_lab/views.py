@@ -58,7 +58,14 @@ class RecordingListCreateView(APIView):
         return Response(serializer.data, status=status.HTTP_200_OK)
 
     def post(self, request):
+        from security.malware import UploadSecurityError, scan_uploaded_file
+
         audio_file = request.FILES.get("audio_file")
+        if audio_file is not None:
+            try:
+                scan_uploaded_file(audio_file, max_bytes=25 * 1024 * 1024)
+            except UploadSecurityError as exc:
+                return Response(exc.to_dict(), status=status.HTTP_400_BAD_REQUEST)
         try:
             duration = float(request.data.get("duration_seconds", 0.0))
         except (TypeError, ValueError):
@@ -103,7 +110,14 @@ class RecordingUploadAudioView(APIView):
     parser_classes = [MultiPartParser, FormParser]
 
     def post(self, request, recording_id):
+        from security.malware import UploadSecurityError, scan_uploaded_file
+
         audio_file = request.FILES.get("audio_file")
+        if audio_file is not None:
+            try:
+                scan_uploaded_file(audio_file, max_bytes=25 * 1024 * 1024)
+            except UploadSecurityError as exc:
+                return Response(exc.to_dict(), status=status.HTTP_400_BAD_REQUEST)
         try:
             duration = float(request.data.get("duration_seconds", 0.0))
         except (TypeError, ValueError):

@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import { useEffectEvent } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import styles from "./speaking-escape-room.module.css";
 import { GameLevel } from "../../../data/skills/games/types";
 import {
@@ -11,6 +12,7 @@ import {
 import { recordSpeakingMissionCompletion } from "../../../lib/skills/game-storage";
 import { soundSynth } from "../../../lib/skills/game-audio";
 import { playEnglishSpeech, stopEnglishSpeech } from "../../../lib/speech";
+import { getSpeechRecognitionCtor } from "../../../lib/speech-recognition";
 import { SkillStageBriefingModal, BriefingTriggerButton } from "./SkillStageBriefingModal";
 
 interface Props {
@@ -78,19 +80,28 @@ export function SpeakingEscapeRoomArena({
   }, []);
 
   // Main Escape Room countdown and elapsed timer
+
+
+  const handleTimeOut = () => {
+    soundSynth.playWrong();
+    setIsGameOver(true);
+  };
+
+  const onCountdownTick = useEffectEvent(() => {
+    if (timeLeft <= 1) {
+      clearInterval(timerRef.current!);
+      setTimeLeft(0);
+      handleTimeOut();
+    } else {
+      setTimeLeft(timeLeft - 1);
+    }
+  });
   useEffect(() => {
     if (isGameOver || isVictory || isBriefingOpen) return;
 
     timerRef.current = setInterval(() => {
       setElapsedSeconds((prev) => prev + 1);
-      setTimeLeft((prev) => {
-        if (prev <= 1) {
-          clearInterval(timerRef.current!);
-          handleTimeOut();
-          return 0;
-        }
-        return prev - 1;
-      });
+      onCountdownTick();
     }, 1000);
 
     return () => {
@@ -98,19 +109,10 @@ export function SpeakingEscapeRoomArena({
         clearInterval(timerRef.current);
       }
     };
-  }, [isGameOver, isVictory]);
-
-  const handleTimeOut = () => {
-    soundSynth.playWrong();
-    setIsGameOver(true);
-  };
+  }, [isGameOver, isVictory, isBriefingOpen]);
 
   // Check victory condition whenever solved objects change
-  useEffect(() => {
-    if (stage.objects.length > 0 && solvedObjectIds.length >= stage.objects.length && !isVictory) {
-      triggerVictory();
-    }
-  }, [solvedObjectIds, stage.objects.length, isVictory]);
+
 
   const triggerVictory = () => {
     setIsVictory(true);
@@ -143,6 +145,13 @@ export function SpeakingEscapeRoomArena({
       beatGhost,
       xpEarned: outcome.xpEarned || 140,
     });
+  };
+
+  const markSolved = (id: string) => {
+    if (isVictory || solvedObjectIds.includes(id)) return;
+    const next = [...solvedObjectIds, id];
+    setSolvedObjectIds(next);
+    if (stage.objects.length > 0 && next.length >= stage.objects.length) triggerVictory();
   };
 
   // Reset stage
@@ -185,7 +194,7 @@ export function SpeakingEscapeRoomArena({
   };
 
   // Handle Speech Recognition toggle
-  const handleToggleListening = useCallback(() => {
+  const handleToggleListening = () => {
     if (!selectedObject) return;
 
     if (isListening) {
@@ -200,11 +209,10 @@ export function SpeakingEscapeRoomArena({
 
     if (typeof window === "undefined") return;
 
-    // @ts-expect-error Webkit SpeechRecognition fallback
-    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const SpeechRec = getSpeechRecognitionCtor();
 
     if (!SpeechRec) {
-      // Browser doesn't support Web Speech API - fallback simulated voice check
+      // Browser doesn't support MediaRecorder - fallback simulated voice check
       setTranscript("Checking microphone...");
       setIsListening(true);
       setTimeout(() => {
@@ -226,8 +234,7 @@ export function SpeakingEscapeRoomArena({
         setTranscript("در حال شنیدن صدای قشنگت... به انگلیسی بگو!");
       };
 
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      recognition.onresult = (event: any) => {
+      recognition.onresult = (event) => {
         let currentTranscript = "";
         for (let i = event.resultIndex; i < event.results.length; i++) {
           currentTranscript += event.results[i][0].transcript;
@@ -239,10 +246,12 @@ export function SpeakingEscapeRoomArena({
         }
       };
 
-      recognition.onerror = () => {
+      recognition.onerror = (err) => {
         setIsListening(false);
         setFeedbackMsg({
-          text: "میکروفون صداتو نگرفت رفیق! یه بار دیگه واضح‌تر بگو یا از گزینه‌های پایین کمک بگیر.",
+          text:
+            err.message ||
+            "میکروفون صداتو نگرفت رفیق! یه بار دیگه واضح‌تر بگو یا از گزینه‌های پایین کمک بگیر.",
           isError: true,
         });
       };
@@ -260,7 +269,7 @@ export function SpeakingEscapeRoomArena({
         isError: true,
       });
     }
-  }, [isListening, selectedObject]);
+  };
 
   // Validate the player's voice answer
   const handleValidateSpokenText = (spokenText: string) => {
@@ -291,7 +300,7 @@ export function SpeakingEscapeRoomArena({
       });
 
       if (!solvedObjectIds.includes(selectedObject.id)) {
-        setSolvedObjectIds((prev) => [...prev, selectedObject.id]);
+        markSolved(selectedObject.id);
       }
 
       setTimeout(() => {
@@ -332,7 +341,7 @@ export function SpeakingEscapeRoomArena({
       });
 
       if (!solvedObjectIds.includes(selectedObject.id)) {
-        setSolvedObjectIds((prev) => [...prev, selectedObject.id]);
+        markSolved(selectedObject.id);
       }
 
       setTimeout(() => {

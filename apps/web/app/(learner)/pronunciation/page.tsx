@@ -1,5 +1,6 @@
 "use client";
 
+import { videoCefrLevel } from "@/lib/video-cefr";
 import Link from "next/link";
 import React, { useEffect, useRef, useState } from "react";
 import { Button, Input } from "@endoora/ui";
@@ -7,6 +8,11 @@ import { endooraWithCsrf } from "@/lib/endoora-api";
 import { useLearnerHome } from "../../../components/learner/LearnerShell";
 import styles from "./pronunciation.module.css";
 import { SpectrogramPronunciationLab } from "@/components/phonetics/SpectrogramPronunciationLab";
+import {
+  getSpeechRecognitionCtor,
+  type SpeechRecognitionLike,
+} from "@/lib/speech-recognition";
+import { playEnglishSpeech } from "@/lib/speech";
 
 export interface PronunciationItem {
   id: string;
@@ -207,28 +213,6 @@ const CURATED_SEED_ITEMS: PronunciationItem[] = [
   },
 ];
 
-interface SpeechRecognitionEvent {
-  results: {
-    length: number;
-    [index: number]: {
-      [index: number]: {
-        transcript: string;
-      };
-    };
-  };
-}
-
-interface WebSpeechRecognition {
-  lang: string;
-  continuous: boolean;
-  interimResults: boolean;
-  onresult: ((event: SpeechRecognitionEvent) => void) | null;
-  onerror: (() => void) | null;
-  onend: (() => void) | null;
-  start: () => void;
-  stop: () => void;
-}
-
 type CategoryFilter = "all" | "minimal_pairs" | "stress_shifts" | "consonant_clusters" | "connected_speech";
 
 export default function PronunciationLabPage() {
@@ -255,7 +239,7 @@ export default function PronunciationLabPage() {
     Array.from({ length: 24 }, () => 6)
   );
 
-  const recognitionRef = useRef<WebSpeechRecognition | null>(null);
+  const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const visualizerIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -284,21 +268,16 @@ export default function PronunciationLabPage() {
     return item.category === selectedCategory;
   });
 
-  // Play audio reference using SpeechSynthesis
+  // Play audio reference using Kokoro-82M speech service
   function handlePlayAudio(textToSpeak: string) {
     setActiveAudioWord(textToSpeak);
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-      const primaryText = textToSpeak.includes(" vs ") ? textToSpeak.split(" vs ")[0] : textToSpeak;
-      const utterance = new SpeechSynthesisUtterance(primaryText);
-      utterance.lang = accent;
-      utterance.rate = playbackRate;
-      utterance.onend = () => setActiveAudioWord(null);
-      utterance.onerror = () => setActiveAudioWord(null);
-      window.speechSynthesis.speak(utterance);
-    } else {
-      setTimeout(() => setActiveAudioWord(null), 1400);
-    }
+    const primaryText = textToSpeak.includes(" vs ") ? textToSpeak.split(" vs ")[0] : textToSpeak;
+    playEnglishSpeech(primaryText, {
+      accent,
+      rate: playbackRate,
+      onEnd: () => setActiveAudioWord(null),
+      onError: () => setActiveAudioWord(null),
+    });
   }
 
   // Handle live visualizer animation during recording
@@ -339,43 +318,35 @@ export default function PronunciationLabPage() {
       setRecordingSeconds((prev) => prev + 1);
     }, 1000);
 
-    // Initialize Web Speech API if supported
-    if (typeof window !== "undefined") {
-      const windowWithSpeech = window as unknown as {
-        SpeechRecognition?: new () => WebSpeechRecognition;
-        webkitSpeechRecognition?: new () => WebSpeechRecognition;
-      };
-      const SpeechRecognitionClass =
-        windowWithSpeech.SpeechRecognition || windowWithSpeech.webkitSpeechRecognition;
+    // Initialize domestic faster-whisper STT
+    const SpeechRecognitionClass = getSpeechRecognitionCtor();
+    if (SpeechRecognitionClass) {
+      try {
+        const recognition = new SpeechRecognitionClass();
+        recognition.lang = accent;
+        recognition.continuous = true;
+        recognition.interimResults = true;
 
-      if (SpeechRecognitionClass) {
-        try {
-          const recognition = new SpeechRecognitionClass();
-          recognition.lang = accent;
-          recognition.continuous = false;
-          recognition.interimResults = true;
+        recognition.onresult = (event) => {
+          let fullTranscript = "";
+          for (let i = 0; i < event.results.length; i++) {
+            fullTranscript += event.results[i][0].transcript;
+          }
+          setTranscriptInput(fullTranscript);
+        };
 
-          recognition.onresult = (event: SpeechRecognitionEvent) => {
-            let fullTranscript = "";
-            for (let i = 0; i < event.results.length; i++) {
-              fullTranscript += event.results[i][0].transcript;
-            }
-            setTranscriptInput(fullTranscript);
-          };
+        recognition.onerror = () => {
+          // Graceful fallback; keep existing manual input
+        };
 
-          recognition.onerror = () => {
-            // Graceful fallback; keep existing manual/simulated input
-          };
+        recognition.onend = () => {
+          // Speech ended naturally
+        };
 
-          recognition.onend = () => {
-            // Speech ended naturally
-          };
-
-          recognition.start();
-          recognitionRef.current = recognition;
-        } catch {
-          // Web speech not available or blocked
-        }
+        recognition.start();
+        recognitionRef.current = recognition;
+      } catch {
+        // Microphone not available or blocked
       }
     }
   }
@@ -388,18 +359,25 @@ export default function PronunciationLabPage() {
       timerRef.current = null;
     }
 
+    let finalTranscript = transcriptInput;
     if (recognitionRef.current) {
+      const rec = recognitionRef.current;
+      recognitionRef.current = null;
       try {
-        recognitionRef.current.stop();
+        rec.stop();
+        const awaited = await rec.waitForResult?.();
+        if (awaited && awaited.trim()) {
+          finalTranscript = awaited.trim();
+          setTranscriptInput(finalTranscript);
+        }
       } catch {
         // Ignored
       }
-      recognitionRef.current = null;
     }
 
     const duration = Math.max(recordingSeconds, 1.5);
     // Execute backend evaluation
-    await analyzeSpeech(transcriptInput || activeItem.target_text.split(" vs ")[0], duration);
+    await analyzeSpeech(finalTranscript || activeItem.target_text.split(" vs ")[0], duration);
   }
 
   async function analyzeSpeech(spokenText: string, duration: number) {
@@ -741,7 +719,7 @@ export default function PronunciationLabPage() {
                 <SpectrogramPronunciationLab
                   sentenceId={activeItem.id || activeItem.item_id}
                   sentenceText={activeItem.context_sentence || activeItem.target_text}
-                  cefrLevel={(activeItem.difficulty_level as any) || "B1"}
+                  cefrLevel={videoCefrLevel(activeItem.difficulty_level)}
                   moduleSource="Phonetics_Lab"
                 />
               </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { deferSetup } from "@/lib/defer-setup";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import styles from "./promo-announcement-bar.module.css";
@@ -28,7 +29,7 @@ export function PromoAnnouncementBar({
 
   const isFa = locale === "fa";
 
-  useEffect(() => {
+  useEffect(() => deferSetup(() => {
     if (!banner || !banner.enabled) {
       setIsDismissed(true);
       return;
@@ -54,12 +55,14 @@ export function PromoAnnouncementBar({
     }
 
     setIsDismissed(false);
+    setTimeLeft(null);
 
     // Setup countdown timer if countdownEnd is present
     if (banner.countdownEnd) {
       const updateTimer = () => {
         const diff = new Date(banner.countdownEnd!).getTime() - Date.now();
         if (diff <= 0) {
+          setIsDismissed(true);
           setTimeLeft(null);
         } else {
           const hours = Math.floor(diff / (1000 * 60 * 60));
@@ -73,9 +76,9 @@ export function PromoAnnouncementBar({
       const interval = setInterval(updateTimer, 1000);
       return () => clearInterval(interval);
     }
-  }, [banner, currentPath]);
+  }), [banner, currentPath]);
 
-  if (isDismissed || !banner || !banner.enabled || !banner.type || banner.type === "sale" || (banner.countdownEnd && Date.parse(banner.countdownEnd) <= Date.now())) {
+  if (isDismissed || !banner || !banner.enabled || !banner.type || banner.type === "sale") {
     return null;
   }
 

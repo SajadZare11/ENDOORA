@@ -27,7 +27,7 @@ const nodes: NodeDraft[] = [
       options: ["A golden puppy", "A green parrot", "A big black cat"],
       correctIndex: 0,
       hintSnippet: "Sunny is a golden puppy with floppy ears.",
-      clueFa: "خط سوم را ببین دوست من! سانی یک توله‌سگ طلایی با گوش‌های آویزان است.",
+      clueFa: "سانی یک توله‌سگ طلایی با گوش‌های آویزان است.",
     },
     choiceA: {
       labelEn: "Walk to the wet rocks with a small yellow bucket!",
@@ -46,7 +46,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 2,
     pathCode: "A",
     passageEn:
-      "Ben walks across the warm sand with his yellow bucket. Sunny walks beside him, wagging his tail. They reach the wet rocks. The tiny baby turtle is green with brown spots. It blinks its small eyes. Ben smiles kindly. 'Hello little friend! I name you Shelly,' whispers Ben.",
+      "Ben walks across the warm sand with his yellow bucket. Sunny walks beside him, wagging his tail. They reach the wet rocks. The tiny baby turtle is green with brown spots. It blinks its small eyes. Ben smiles kindly. 'Hello little friend! I name you Shelly,' whispers Ben. A rescue worker comes to help Ben.",
     keywords: [
       { word: "bucket", meaningFa: "سطل آب", phonetic: "/ˈbʌkɪt/" },
       { word: "wagging", meaningFa: "تکان دادن دم از خوشحالی", phonetic: "/ˈwæɡɪŋ/" },
@@ -58,7 +58,7 @@ const nodes: NodeDraft[] = [
       options: ["Yellow", "Purple", "Black"],
       correctIndex: 0,
       hintSnippet: "with his yellow bucket",
-      clueFa: "خط اول را بخوان! سطل بن زرد رنگ است.",
+      clueFa: "سطل بن زرد رنگ است.",
     },
     choiceA: {
       labelEn: "Gently untangle Shelly from the green seaweed!",
@@ -75,7 +75,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 2,
     pathCode: "B",
     passageEn:
-      "Ben calls Captain Amy near the wooden pier. Captain Amy is standing by her white motorboat. She wears a sailor cap and smiles. 'Hello Ben! What is happening?' she asks. Ben points at the rocks. 'A baby turtle needs our help!' shouted Ben.",
+      "Ben calls Captain Amy near the wooden pier. Captain Amy is standing by her white motorboat. She wears a sailor cap and smiles. 'Hello Ben! What is happening?' she asks. Ben points at the rocks. 'A baby turtle needs our help!' says Ben. 'Can we call her Shelly?'",
     keywords: [
       { word: "pier", meaningFa: "اسکله چوبی", phonetic: "/pɪər/" },
       { word: "motorboat", meaningFa: "قایق موتوری", phonetic: "/ˈməʊtəbəʊt/" },
@@ -87,7 +87,7 @@ const nodes: NodeDraft[] = [
       options: ["Near her white motorboat", "On a red bus", "Inside the kitchen"],
       correctIndex: 0,
       hintSnippet: "standing by her white motorboat",
-      clueFa: "خط دوم را ببین دوست من! کنار قایق موتوری سفیدش ایستاده است.",
+      clueFa: "کنار قایق موتوری سفیدش ایستاده است.",
     },
     choiceA: {
       labelEn: "Step into Captain Amy's white boat!",
@@ -106,7 +106,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 3,
     pathCode: "AA",
     passageEn:
-      "Ben gently removes the green seaweed with his fingers. Shelly kicks her small flippers happily. Ben lifts Shelly and places her inside the yellow bucket with clean seawater. Sunny licks Ben's cheek. 'Good boy, Sunny!' smiles Ben.",
+      "With her help, Ben gently removes the green seaweed with his fingers. Shelly kicks her small flippers happily. Ben lifts Shelly and places her inside the yellow bucket with clean seawater. Sunny licks Ben's cheek. 'Good boy, Sunny!' smiles Ben.",
     keywords: [
       { word: "removes", meaningFa: "جدا می‌کند / برمی‌دارد", phonetic: "/rɪˈmuːvz/" },
       { word: "flippers", meaningFa: "باله‌های شنا", phonetic: "/ˈflɪpəz/" },
@@ -118,7 +118,7 @@ const nodes: NodeDraft[] = [
       options: ["Inside the yellow bucket", "In his coat pocket", "On a dry rock"],
       correctIndex: 0,
       hintSnippet: "places her inside the yellow bucket",
-      clueFa: "خط سوم را بخوان! داخل سطل زرد با آب تمیز دریا می‌گذارد.",
+      clueFa: "داخل سطل زرد با آب تمیز دریا می‌گذارد.",
     },
     choiceA: {
       labelEn: "Carry Shelly to the shallow baby turtle pool!",
@@ -135,7 +135,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 3,
     pathCode: "AB",
     passageEn:
-      "Ben scoops cool seawater in his hands and pours it gently on Shelly's shell. The green shell shines like an emerald in the sunlight. Shelly crawls forward onto the clean wet sand. Sunny watches quietly.",
+      "Ben scoops cool seawater in his hands and pours it gently on Shelly's shell. The green shell shines like an emerald in the sunlight. The rescue worker takes off the last bit of seaweed. Shelly crawls forward onto the clean wet sand. Sunny watches quietly.",
     keywords: [
       { word: "scoops", meaningFa: "با دست آب برمی‌دارد", phonetic: "/skuːps/" },
       { word: "emerald", meaningFa: "زمرد درخشان سبز", phonetic: "/ˈemərəld/" },
@@ -147,7 +147,7 @@ const nodes: NodeDraft[] = [
       options: ["The green shell", "A silver coin", "A yellow hat"],
       correctIndex: 0,
       hintSnippet: "The green shell shines like an emerald",
-      clueFa: "خط دوم را نگاه کن! لاک سبز شلی می‌درخشد.",
+      clueFa: "لاک سبز شلی می‌درخشد.",
     },
     choiceA: {
       labelEn: "Guide Shelly down to the gentle waves!",
@@ -164,7 +164,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 3,
     pathCode: "BA",
     passageEn:
-      "Ben and Sunny step into Captain Amy's boat. Captain Amy turns the key and the motor hums: chug-chug! The boat glides across the water to the rocks. Captain Amy reaches down and lifts Shelly safely aboard.",
+      "Ben and Sunny step into Captain Amy's boat. Captain Amy turns the key and the motor hums: chug-chug! The boat glides across the water to the rocks. Captain Amy reaches down, frees the turtle from the seaweed and lifts Shelly safely aboard.",
     keywords: [
       { word: "hums", meaningFa: "صدای ملایم کار کردن موتور", phonetic: "/hʌmz/" },
       { word: "aboard", meaningFa: "روی عرشه قایق", phonetic: "/əˈbɔːd/" },
@@ -176,7 +176,7 @@ const nodes: NodeDraft[] = [
       options: ["Chug-chug", "Beep-beep", "Ring-ring"],
       correctIndex: 0,
       hintSnippet: "the motor hums: chug-chug!",
-      clueFa: "خط دوم را ببین! صدای چاگ-چاگ می‌دهد.",
+      clueFa: "صدای چاگ-چاگ می‌دهد.",
     },
     choiceA: {
       labelEn: "Wrap Shelly in a soft blue towel!",
@@ -193,7 +193,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 3,
     pathCode: "BB",
     passageEn:
-      "Ben holds the soft green rescue net. He walks to the wet rocks. Carefully, he slips the net under Shelly and lifts her up. Shelly is safe! Captain Amy claps her hands. 'Excellent rescue, Ben!' she cheers.",
+      "Ben holds the soft green rescue net. He walks to the wet rocks. Carefully, he slips the net under Shelly and lifts her up. Captain Amy removes the seaweed. Shelly is safe! Captain Amy claps her hands. 'Excellent rescue, Ben!' she cheers.",
     keywords: [
       { word: "slips", meaningFa: "آهسته سر می‌دهد و می‌گذارد", phonetic: "/slɪps/" },
       { word: "safe", meaningFa: "امن و در امان", phonetic: "/seɪf/" },
@@ -205,7 +205,7 @@ const nodes: NodeDraft[] = [
       options: ["Soft green", "Dark red", "Bright pink"],
       correctIndex: 0,
       hintSnippet: "the soft green rescue net",
-      clueFa: "خط اول را بخوان دوست من! تور نرم سبز رنگ است.",
+      clueFa: "تور نرم سبز رنگ است.",
     },
     choiceA: {
       labelEn: "Walk Shelly back to the soft sand beach!",
@@ -236,7 +236,7 @@ const nodes: NodeDraft[] = [
       options: ["Three other turtles", "Twenty turtles", "Zero turtles"],
       correctIndex: 0,
       hintSnippet: "Three other tiny turtles are swimming there.",
-      clueFa: "خط سوم را نگاه کن! سه لاک‌پشت کوچک دیگر آنجا هستند.",
+      clueFa: "سه لاک‌پشت کوچک دیگر آنجا هستند.",
     },
     choiceA: {
       labelEn: "Watch the four baby turtles swim happily!",
@@ -253,7 +253,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "AAB",
     passageEn:
-      "Ben shows Shelly to the beach lifeguard named Jack. Jack checks Shelly's shell and smiles warmly. 'She is completely healthy, Ben! You are a real hero,' Jack says.",
+      "Ben shows Shelly to the beach lifeguard named Jack. Jack checks Shelly's shell and smiles warmly. 'She is completely healthy, Ben! You are a real hero,' Jack says. Jack takes Shelly to the turtle pool. He sees a small scratch on Ben's hand.",
     keywords: [
       { word: "lifeguard", meaningFa: "نجات‌غریق ساحل", phonetic: "/ˈlaɪfɡɑːd/" },
       { word: "hero", meaningFa: "قهرمان مهربان", phonetic: "/ˈhɪərəʊ/" },
@@ -265,7 +265,7 @@ const nodes: NodeDraft[] = [
       options: ["Jack", "Tom", "Leo"],
       correctIndex: 0,
       hintSnippet: "the beach lifeguard named Jack",
-      clueFa: "خط اول را بخوان! اسمش جک است.",
+      clueFa: "اسمش جک است.",
     },
     choiceA: {
       labelEn: "Receive a junior lifeguard badge from Jack!",
@@ -294,7 +294,7 @@ const nodes: NodeDraft[] = [
       options: ["Sunny", "A big horse", "A yellow duck"],
       correctIndex: 0,
       hintSnippet: "Sunny walks beside Shelly like a little guard dog.",
-      clueFa: "خط اول را ببین! سانی کنار شلی راه می‌رود.",
+      clueFa: "سانی کنار شلی راه می‌رود.",
     },
     choiceA: {
       labelEn: "Wave goodbye to Shelly as she swims!",
@@ -323,7 +323,7 @@ const nodes: NodeDraft[] = [
       options: ["Palm leaves", "Oak leaves", "Rose petals"],
       correctIndex: 0,
       hintSnippet: "with palm leaves on top",
-      clueFa: "خط اول را نگاه کن! برگ‌های درخت نخل است.",
+      clueFa: "برگ‌های درخت نخل است.",
     },
     choiceA: {
       labelEn: "Decorate the sand castle with pretty seashells!",
@@ -352,7 +352,7 @@ const nodes: NodeDraft[] = [
       options: ["Shelly's shell", "A motor wheel", "A piece of cheese"],
       correctIndex: 0,
       hintSnippet: "Sunny sniffs Shelly's shell gently.",
-      clueFa: "خط دوم را بخوان! لاک شلی را بو می‌کشد.",
+      clueFa: "لاک شلی را بو می‌کشد.",
     },
     choiceA: {
       labelEn: "Steer the boat back to the harbor dock!",
@@ -381,7 +381,7 @@ const nodes: NodeDraft[] = [
       options: ["Strong and clean", "Hurt and dirty", "Cold and broken"],
       correctIndex: 0,
       hintSnippet: "Every flipper is strong and clean.",
-      clueFa: "خط اول را ببین! قوی و کاملاً تمیز هستند.",
+      clueFa: "قوی و کاملاً تمیز هستند.",
     },
     choiceA: {
       labelEn: "Lower Shelly into the calm bay water!",
@@ -410,7 +410,7 @@ const nodes: NodeDraft[] = [
       options: ["A group of school children", "Three sailors", "Nobody"],
       correctIndex: 0,
       hintSnippet: "A group of school children gather around.",
-      clueFa: "خط اول را بخوان! گروهی از دانش‌آموزان جمع می‌شوند.",
+      clueFa: "گروهی از دانش‌آموزان جمع می‌شوند.",
     },
     choiceA: {
       labelEn: "Teach the kids how to keep the beach clean!",
@@ -427,7 +427,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "BBB",
     passageEn:
-      "Ben feeds Sunny a bone-shaped biscuit. Crunch! Sunny wags his golden tail and jumps with joy. Captain Amy smiles. 'Sunny is the best rescue puppy on the coast!' she says.",
+      "Captain Amy helps Shelly back into the water. Ben feeds Sunny a bone-shaped biscuit. Crunch! Sunny wags his golden tail and jumps with joy. Captain Amy smiles. 'Sunny is the best rescue puppy on the coast!' she says.",
     keywords: [
       { word: "biscuit", meaningFa: "بیسکویت استخوانی ترد", phonetic: "/ˈbɪskɪt/" },
       { word: "crunch", meaningFa: "صدای خرد شدن بیسکویت", phonetic: "/krʌntʃ/" },
@@ -439,7 +439,7 @@ const nodes: NodeDraft[] = [
       options: ["Bone-shaped", "Star-shaped", "Round"],
       correctIndex: 0,
       hintSnippet: "a bone-shaped biscuit",
-      clueFa: "خط اول را ببین! به شکل استخوان است.",
+      clueFa: "به شکل استخوان است.",
     },
     choiceA: {
       labelEn: "Give Sunny a clean bowl of fresh water!",
@@ -533,7 +533,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "AABB",
     passageEn:
-      "Jack covers the scratch with a dolphin-patterned bandage. Ben smiles. 'It does not hurt at all now!' he says.",
+      "Jack covers the scratch with a white dolphin-patterned bandage. Ben smiles. 'It does not hurt at all now!' he says.",
     keywords: [{ word: "bandage", meaningFa: "چسب‌زخم قشنگ", phonetic: "/ˈbændɪdʒ/" }],
     question: {
       promptEn: "What pattern is on the bandage?",
@@ -608,7 +608,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "ABBA",
     passageEn:
-      "Ben presses pink and white seashells into the walls of the sand castle. Shelly rests under the palm shade, cool and comfortable.",
+      "Ben presses pink and white seashells into the walls of the sand castle. Shelly rests under the palm shade, cool and comfortable. Soon Shelly wakes up and swims out to sea.",
     keywords: [{ word: "shade", meaningFa: "سایه خنک", phonetic: "/ʃeɪd/" }],
     question: {
       promptEn: "What color seashells does Ben press into the walls?",
@@ -658,7 +658,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "BAAA",
     passageEn:
-      "Captain Amy docks the boat smoothly. Other fishermen wave their caps. 'Three cheers for Ben and Sunny!' they shout in unison.",
+      "Captain Amy docks the boat smoothly. A rescue worker takes Shelly to the turtle pool. The fishermen wave their caps. 'Three cheers for Ben and Sunny!' they shout in unison.",
     keywords: [{ word: "unison", meaningFa: "با هم و یک‌صدا", phonetic: "/ˈjuːnɪsn/" }],
     question: {
       promptEn: "What do the fishermen shout?",
@@ -683,7 +683,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "BAAB",
     passageEn:
-      "Shelly eats two tiny shrimp from Ben's hand. She licks her lips and wiggles her feet. Captain Amy laughs warmly.",
+      "Shelly eats two tiny shrimp from Ben's hand. She wiggles her flippers. Captain Amy weighs her at the rescue center. Captain Amy laughs warmly.",
     keywords: [{ word: "wiggles", meaningFa: "تکان تکان دادن", phonetic: "/ˈwɪɡlz/" }],
     question: {
       promptEn: "What does Shelly eat from Ben's hand?",
@@ -733,7 +733,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "BABB",
     passageEn:
-      "Captain Amy pulls the boat horn: Toot! Toot! The joyful sound echoes across the cliffs. White seagulls take flight and circle overhead.",
+      "Captain Amy lets Shelly swim away. They return to the dock. Captain Amy pulls the boat horn: Toot! Toot! The joyful sound echoes across the cliffs. White seagulls take flight and circle overhead.",
     keywords: [{ word: "echoes", meaningFa: "می‌پیچد در هوا", phonetic: "/ˈekəʊz/" }],
     question: {
       promptEn: "What takes flight when the horn blows?",
@@ -758,7 +758,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "BBAA",
     passageEn:
-      "Ben tells the children: 'Always put your plastic wrappers in the trash can, so the turtles stay safe!' The children cheer and agree.",
+      "Captain Amy lets Shelly swim away. Ben tells the children: 'Always put your plastic wrappers in the trash can, so the turtles stay safe!' The children cheer and agree.",
     keywords: [{ word: "wrappers", meaningFa: "جلد‌های پلاستیکی خوراکی", phonetic: "/ˈræpəz/" }],
     question: {
       promptEn: "Where should children put plastic wrappers?",
@@ -863,7 +863,7 @@ const endings: EndingDraft[] = [
   { pathCode: "AAABA", titleEn: "Daily Morning Feeders", titleFa: "دوستان صبحگاهی لاک‌پشت‌ها", badgeCategory: "heroic", badgeIcon: "🥗", badgeNameFa: "پایان مراقبت", climaxEn: "Ben brings fresh seaweed every morning, greeted by happy flapping flippers.", climaxFa: "بن هر روز صبح جلبک تازه می‌آورد و لاک‌پشت‌ها با بال‌بال زدن به او خوش‌آمد می‌گفتند.", xpReward: 190 },
   { pathCode: "AAABB", titleEn: "The Green Pool Garden", titleFa: "باغچه سبز حوضچه", badgeCategory: "scholar", badgeIcon: "🌱", badgeNameFa: "پایان سرسبز", climaxEn: "Healthy sea grass grows around the pool, creating a cool shady paradise.", climaxFa: "علف‌های دریایی دور حوضچه رشد کردند و بهشتی خنک و زیبا ساختند.", xpReward: 180 },
   { pathCode: "AABAA", titleEn: "Junior Lifeguard on Patrol", titleFa: "گشت نجات‌غریق نوجوان", badgeCategory: "heroic", badgeIcon: "🎖️", badgeNameFa: "پایان افتخارآمیز", climaxEn: "Ben wears his badge on the weekend patrol, keeping swimmers and wildlife safe.", climaxFa: "بن با نشان نجات‌غریقش آخر هفته‌ها در ساحل مراقب سلامت شناگران و حیوانات بود.", xpReward: 185 },
-  { pathCode: "AABBB", titleEn: "The Hero of the Classroom", titleFa: "قهرمان دوست‌داشتنی کلاس", badgeCategory: "funny", badgeIcon: "🏫", badgeNameFa: "پایان محبوبیت", climaxEn: "All the students applaud Ben's courage and ask to hear the turtle story.", climaxFa: "تمام دانش‌آموزان برای بن دست زدند و مشتاقانه داستان نجات لاک‌پشت را شنیدند.", xpReward: 165 },
+  { pathCode: "AABAB", titleEn: "The Hero of the Classroom", titleFa: "قهرمان دوست‌داشتنی کلاس", badgeCategory: "funny", badgeIcon: "🏫", badgeNameFa: "پایان محبوبیت", climaxEn: "All the students applaud Ben's courage and ask to hear the turtle story.", climaxFa: "تمام دانش‌آموزان برای بن دست زدند و مشتاقانه داستان نجات لاک‌پشت را شنیدند.", xpReward: 165 },
   { pathCode: "AABBA", titleEn: "The Dolphin Bandage Smile", titleFa: "لبخند چسب‌زخم دلفینی", badgeCategory: "explorer", badgeIcon: "🐬", badgeNameFa: "پایان مهربانی", climaxEn: "With a dolphin sticker and a happy heart, Ben celebrates a joyful rescue.", climaxFa: "با یک چسب‌زخم دلفینی و قلبی شاد، بن روز نجات پرخاطره‌اش را جشن گرفت.", xpReward: 170 },
   { pathCode: "AABBB", titleEn: "First-Aid Kit Master", titleFa: "یادگیری جعبه امداد", badgeCategory: "scholar", badgeIcon: "🩹", badgeNameFa: "پایان امدادگری", climaxEn: "Ben learns basic safety skills that help him care for friends on the beach.", climaxFa: "بن مهارت‌های اولیه امداد را یاد گرفت و توانست در ساحل همیشه مراقب دوستانش باشد.", xpReward: 180 },
   { pathCode: "ABAAA", titleEn: "The Sunset Farewell", titleFa: "خداحافظی در غروب آفتاب", badgeCategory: "legendary", badgeIcon: "🌅", badgeNameFa: "پایان رویایی", climaxEn: "Shelly swims peacefully toward the golden horizon under the warm evening glow.", climaxFa: "شلی با آرامش به سمت افق زرین دریا و نور گرم غروب شنا کرد و دور شد.", xpReward: 200 },
@@ -877,7 +877,7 @@ const endings: EndingDraft[] = [
   { pathCode: "BAAAA", titleEn: "Three Cheers on the Dock", titleFa: "هورا در اسکله بندرگاه", badgeCategory: "legendary", badgeIcon: "⚓", badgeNameFa: "پایان افتخار ملی", climaxEn: "The harbor fishermen celebrate the brave rescue with cheerful whistles.", climaxFa: "ماهیگیران بندرگاه نجات شجاعانه را با سوت و هورا جشن گرفتند.", xpReward: 200 },
   { pathCode: "BAAAB", titleEn: "Fruit Picnic on the Boat", titleFa: "پیک‌نیک میوه روی قایق", badgeCategory: "scholar", badgeIcon: "🍎", badgeNameFa: "پایان صمیمی", climaxEn: "Juicy apples and sweet oranges taste wonderful after a successful mission.", climaxFa: "سیب‌های آبدار و پرتقال‌های شیرین بعد از یک ماموریت موفقیت‌آمیز چسبیدند.", xpReward: 195 },
   { pathCode: "BAABA", titleEn: "The Marine Sanctuary Star", titleFa: "ستاره پناهگاه دریایی", badgeCategory: "heroic", badgeIcon: "🌊", badgeNameFa: "پایان حفاظت", climaxEn: "Shelly thrives in the safe sanctuary waters, growing into a strong swimmer.", climaxFa: "شلی در آب‌های امن پناهگاه رشد کرد و به شناگری قوی و شاداب تبدیل شد.", xpReward: 175 },
-  { pathCode: "BAABB", titleEn: "The Official Rescue Log", titleFa: "ثبت در دفترچه رسمی امداد", badgeCategory: "legendary", badgeIcon: "📖", badgeNameFa: "پایان علمی", climaxEn: "Ben's notes are saved in the harbor archives as a shining example of care.", climaxFa: "یادداشت‌های بن در بایگانی بندرگاه به عنوان نمونه‌ای عالی از مراقبت ثبت شد.", xpReward: 200 },
+  { pathCode: "BAABB", titleEn: "The Official Rescue Log", titleFa: "ثبت در دفترچه رسمی امداد", badgeCategory: "legendary", badgeIcon: "📖", badgeNameFa: "پایان علمی", climaxEn: "Ben writes down Shelly's weight. His notes are saved in the harbor archives as a shining example of care.", climaxFa: "یادداشت‌های بن در بایگانی بندرگاه به عنوان نمونه‌ای عالی از مراقبت ثبت شد.", xpReward: 200 },
   { pathCode: "BABAA", titleEn: "Swimming with Silver Fish", titleFa: "شنا با ماهی‌های نقره‌ای", badgeCategory: "heroic", badgeIcon: "🐟", badgeNameFa: "پایان زیبای دریا", climaxEn: "Shelly glides alongside hundreds of shimmering fish in turquoise waters.", climaxFa: "شلی در کنار صدها ماهی درخشان در آب‌های فیروزه‌ای خلیج شنا کرد.", xpReward: 190 },
   { pathCode: "BABAB", titleEn: "Prayer for the Oceans", titleFa: "دعای خیر برای اقیانوس‌ها", badgeCategory: "scholar", badgeIcon: "🙏", badgeNameFa: "پایان معنوی", climaxEn: "Ben hopes that all sea animals find clean waters and gentle friends.", climaxFa: "بن آرزو کرد تمام موجودات دریا آب‌های پاکیزه و دوستانی مهربان داشته باشند.", xpReward: 185 },
   { pathCode: "BABBA", titleEn: "Seagulls Flying High", titleFa: "پرواز مرغان دریایی", badgeCategory: "legendary", badgeIcon: "🕊️", badgeNameFa: "پایان باصفا", climaxEn: "Dozens of white gulls swoop down to share crumbs on the sunlit dock.", climaxFa: "ده‌ها مرغ دریایی فرود آمدند تا تکه‌های نان را روی اسکله آفتابی نوش جان کنند.", xpReward: 200 },
@@ -885,7 +885,7 @@ const endings: EndingDraft[] = [
   { pathCode: "BBAAA", titleEn: "The Ten-Minute Clean Beach", titleFa: "ساحل تمیز ده‌دقیقه‌ای", badgeCategory: "legendary", badgeIcon: "🏖️", badgeNameFa: "پایان محیط‌زیستی", climaxEn: "The children fill two big bags of litter, leaving the beach sparkling clean.", climaxFa: "بچه‌ها دو کیسه بزرگ زباله جمع کردند و ساحل را مثل الماس تمیز و درخشان ساختند.", xpReward: 200 },
   { pathCode: "BBAAB", titleEn: "The Ocean Sticker Club", titleFa: "باشگاه برچسب‌های دریایی", badgeCategory: "explorer", badgeIcon: "🐬", badgeNameFa: "پایان دوستی", climaxEn: "Every child sticks a turtle badge on their hat, promising to protect nature.", climaxFa: "همه بچه‌ها یک برچسب لاک‌پشت به کلاهشان زدند و قول دادند دوستدار طبیعت باشند.", xpReward: 190 },
   { pathCode: "BBABA", titleEn: "Escort to the Water", titleFa: "بدرقه تا لبه آب", badgeCategory: "scholar", badgeIcon: "🌊", badgeNameFa: "پایان همبستگی", climaxEn: "Twenty smiling children cheer as Shelly paddles out to sea safely.", climaxFa: "بیست کودک خندان با هورا و شادی شلی را تا ورود به آب بدرقه کردند.", xpReward: 175 },
-  { pathCode: "BBABB", titleEn: "Big Beach Group Photo", titleFa: "عکس یادگاری بزرگ ساحل", badgeCategory: "scholar", badgeIcon: "📸", badgeNameFa: "پایان خاطره‌انگیز", climaxEn: "A bright group picture shows children, puppy, and the sparkling blue sea.", climaxFa: "یک عکس پر از لبخند بچه‌ها، سانی و دریای آبی درخشان را برای همیشه ثبت کرد.", xpReward: 185 },
+  { pathCode: "BBABB", titleEn: "Big Beach Group Photo", titleFa: "عکس یادگاری بزرگ ساحل", badgeCategory: "scholar", badgeIcon: "📸", badgeNameFa: "پایان خاطره‌انگیز", climaxEn: "Shelly swims away as the children wave. A bright group picture shows children, puppy, and the sparkling blue sea.", climaxFa: "یک عکس پر از لبخند بچه‌ها، سانی و دریای آبی درخشان را برای همیشه ثبت کرد.", xpReward: 185 },
   { pathCode: "BBBAA", titleEn: "The Golden Coat Grooming", titleFa: "شانه زدن موهای طلایی", badgeCategory: "legendary", badgeIcon: "🐕", badgeNameFa: "پایان محبت به حیوانات", climaxEn: "Sunny rests happily as his coat is brushed clean of beach sand.", climaxFa: "سانی در حالی که موهای طلایی‌اش از شن‌های ساحل پاک می‌شد با آرامش خندید.", xpReward: 200 },
   { pathCode: "BBBAB", titleEn: "The Sand Tennis Game", titleFa: "بازی با توپ تنیس", badgeCategory: "heroic", badgeIcon: "🎾", badgeNameFa: "پایان بازی و سرگرمی", climaxEn: "Sunny chases the green ball across the wet sand, barking with delight.", climaxFa: "سانی دنبال توپ سبز روی شن‌های خیس دوید و از ته دل پارس شادمانه سر داد.", xpReward: 195 },
   { pathCode: "BBBBA", titleEn: "The Bandana Pup Portrait", titleFa: "عکس پرتره سگ امدادگر", badgeCategory: "funny", badgeIcon: "🧣", badgeNameFa: "پایان خوش‌تیپ", climaxEn: "Sunny's red bandana photo wins the town photo contest as Cutest Lifeguard.", climaxFa: "عکس سانی با دستمال‌گردن قرمز برنده مسابقه بانمک‌ترین غریق‌نجات شهر شد.", xpReward: 170 },

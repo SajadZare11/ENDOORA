@@ -19,7 +19,7 @@ const nodes: NodeDraft[] = [
       { word: "umbilical", meaningFa: "کابل مادری نافی (تامین‌کننده برق، گاز تنفسی، گرما و ارتباط کپسول غواصی)", phonetic: "/ʌmˈbɪlɪkl/" },
       { word: "heliox", meaningFa: "هلیوکس (مخلوط تنفسی هلیوم و اکسیژن برای غواصی در اعماق بسیار زیاد)", phonetic: "/ˈhiːliɒks/" },
       { word: "saturation", meaningFa: "غواصی اشباع (اقامت چند هفته‌ای غواصان در فشار بالا برای کار در کف دریا)", phonetic: "/ˌsætʃəˈreɪʃn/" },
-      { word: "hydrostatic", meaningFa: "فشار هیدرواستاتیک خردکننده ستون آب در عمق ۴۰۰ متری", phonetic: "/ˌhaɪdrəʊˈstætɪk/" },
+      { word: "hydrostatic", meaningFa: "فشار هیدرواستاتیک خردکننده ستون آب در عمق ۴۲۰ متری", phonetic: "/ˌhaɪdrəʊˈstætɪk/" },
     ],
     question: {
       promptEn: "What critical time limit did the team face before hypothermia would prove fatal to the trapped divers?",
@@ -31,7 +31,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "divers would succumb to hypothermic cardiac arrest in less than ninety minutes",
-      clueFa: "خط ماقبل آخر رو ببین دوست من؛ دمای بدن غواصان در کمتر از ۹۰ دقیقه دچار ایست قلبی ناشی از سرمای ۴ درجه می‌شد.",
+      clueFa: "دمای بدن غواصان در کمتر از ۹۰ دقیقه دچار ایست قلبی ناشی از سرمای ۴ درجه می‌شد.",
     },
     choiceA: {
       labelEn: "Deploy the heavy rescue submersible 'Triton' on an emergency high-speed free-fall descent!",
@@ -50,7 +50,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 2,
     pathCode: "A",
     passageEn:
-      "Triton sliced down through the black water at four knots, its four-thousand-lumen forward halogen clusters piercing the abyssal gloom. At four hundred meters, pilot Lars leveled the thrusters. The crippled saturation bell lay tilted at thirty-five degrees against a jagged granite ridge, surrounded by unstable mud drifts. Internal pressure sensors inside the bell revealed an alarming development: the severed gas manifold was leaking gas into the ocean, causing interior cabin pressure to fluctuate wildly. If Kelly could not mate the rescue submersible’s transfer lock onto the bell within eighteen minutes, the pressure drop would trigger explosive decompression sickness inside the divers' bloodstream.",
+      "Triton sliced down through the black water at four knots, its four-thousand-lumen forward halogen clusters piercing the abyssal gloom. At four hundred and twenty meters, pilot Lars leveled the thrusters. The crippled saturation bell lay tilted at thirty-five degrees against a jagged granite ridge, surrounded by unstable mud drifts. Internal pressure sensors inside the bell revealed an alarming development: the severed gas manifold was leaking gas into the ocean, causing interior cabin pressure to fluctuate wildly. If Kelly could not mate the rescue submersible’s transfer lock onto the bell within eighteen minutes, the pressure drop would trigger explosive decompression sickness inside the divers' bloodstream.",
     keywords: [
       { word: "crippled", meaningFa: "آسیب‌دیده، از کار افتاده و زمین‌گیرشده", phonetic: "/ˈkrɪpld/" },
       { word: "decompression", meaningFa: "برداشت فشار (خطرات کشنده تشکیل حباب‌های نیتروژن و هلیوم در خون)", phonetic: "/ˌdiːkəmˈpreʃn/" },
@@ -67,7 +67,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "the pressure drop would trigger explosive decompression sickness inside the divers' bloodstream",
-      clueFa: "خط آخر رو نگاه کن رفیق؛ افت فشار می‌توانست باعث جوشش گاز در رگ‌ها و بیماری کشنده کاهش ناگهانی فشار شود.",
+      clueFa: "افت فشار می‌توانست باعث جوشش گاز در رگ‌ها و بیماری کشنده کاهش ناگهانی فشار شود.",
     },
     choiceA: {
       labelEn: "Engage dynamic thruster docking to lock Triton's hyperbaric mating collar directly onto the bell hatch!",
@@ -84,7 +84,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 2,
     pathCode: "B",
     passageEn:
-      "The heavy winch crane lowered the armored emergency hot-water umbilical through raging thirty-foot surface swells. Guided by a remote acoustic transponder beacon, the umbilical coupler reached the seabed sixty meters from the bell. Nathan donned his specialized atmospheric diving suit (ADS)—an armored titanium exoskeleton rated to six hundred meters depth—and stepped out into the freezing water. Propelled by twin back-mounted thrusters, Nathan hauled the sixty-kilogram braided umbilical hose through the mud toward the bell’s emergency thermal port.",
+      "The heavy winch crane lowered the armored emergency hot-water umbilical through raging thirty-foot surface swells. Guided by a remote acoustic transponder beacon, the umbilical coupler reached the seabed sixty meters from the bell. Nathan donned his specialized atmospheric diving suit (ADS)—an armored titanium exoskeleton rated to six hundred meters depth—and stepped out into the freezing water. Propelled by twin back-mounted thrusters, Nathan hauled the sixty-kilogram braided umbilical hose through the mud toward the bell’s emergency thermal port. Lars followed in Triton, keeping its lights on Nathan as he crossed the seabed.",
     keywords: [
       { word: "exoskeleton", meaningFa: "اسکلت بیرونی زره‌پوش تیتانیومی غواصی جوی", phonetic: "/ˈeksəʊskelɪtn/" },
       { word: "transponder", meaningFa: "فرستنده-پاسخ‌دهنده خودکار سونار در زیر آب", phonetic: "/trænˈspɒndər/" },
@@ -101,12 +101,12 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "donned his specialized atmospheric diving suit (ADS)—an armored titanium exoskeleton rated to six hundred meters depth",
-      clueFa: "خط سوم رو ببین؛ لباس زرهی جوی تیتانیومی مجهز به موتورهای پیشران که فشار ۶۰۰ متری را مهار می‌کند.",
+      clueFa: "لباس زرهی جوی تیتانیومی مجهز به موتورهای پیشران که فشار ۶۰۰ متری را مهار می‌کند.",
     },
     choiceA: {
       labelEn: "Lock the hot-water connector into the bell manifold and initiate high-pressure warm saline heating!",
       labelFa: "کوپلر آب گرم را به مجرای کپسول قفل کن و تزریق پرفشار حرارتی را آغاز کن!",
-      descriptionFa: "بازگرداندن فوری دمای کپسول به ۳۷ درجه برای نجات غواصان از مرگ حتمی ناشی از سرما.",
+      descriptionFa: "بازگرداندن فوری دمای کپسول به ۲۶ درجه برای نجات غواصان از مرگ حتمی ناشی از سرما.",
     },
     choiceB: {
       labelEn: "Rig a heavy-lift secondary hoist cable to right the tilted bell and pull it clear of the unstable mud ledge!",
@@ -136,8 +136,8 @@ const nodes: NodeDraft[] = [
         "Administering pure sleeping gas",
       ],
       correctIndex: 0,
-      hintSnippet: "Kelly matched Triton’s cabin to the bell’s exact forty-three point two atmospheres of pressure... infusing warmed intravenous fluids while wrapping them in electric heating blankets",
-      clueFa: "خطوط دوم و سوم رو نگاه کن؛ هم‌فشار کردن اتاقک در ۴۳.۲ اتمسفر، سرم گرم و پتوهای برقی حرارتی.",
+      hintSnippet: "Kelly matched Triton’s cabin to the bell’s exact forty-three point two atmospheres of pressure. Cracking the lower hatch, she was greeted by three exhausted, shivering divers wrapped in aluminum survival bags. Divers Henderson, Walsh, and Miller were severely hypothermic but conscious. Kelly immediately began infusing warmed intravenous fluids while wrapping them in electric heating blankets",
+      clueFa: "هم‌فشار کردن اتاقک در ۴۳.۲ اتمسفر، سرم گرم و پتوهای برقی حرارتی.",
     },
     choiceA: {
       labelEn: "Ascend Triton smoothly at controlled ascent rates directly to Ocean Titan's hyperbaric reception chamber!",
@@ -171,7 +171,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "Through the thick quartz viewport, diver Henderson flashed a faint, grateful thumbs-up",
-      clueFa: "خط سوم رو ببین دوست من؛ با دستش علامت تایید و شکرگزاری نشان داد که زنده و پایدار هستند.",
+      clueFa: "با دستش علامت تایید و شکرگزاری نشان داد که زنده و پایدار هستند.",
     },
     choiceA: {
       labelEn: "Transfer all three divers into Triton's warm medical pod and lock the transfer hatch!",
@@ -205,7 +205,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "internal cabin temperatures rose from near-freezing to a comfortable twenty-six degrees",
-      clueFa: "خط دوم رو ببین؛ دما از نزدیکی نقطه انجماد به ۲۶ درجه سانتی‌گراد گرم و مطبوع رسید.",
+      clueFa: "دما از نزدیکی نقطه انجماد به ۲۶ درجه سانتی‌گراد گرم و مطبوع رسید.",
     },
     choiceA: {
       labelEn: "Hook the heavy crane hoist directly to the bell's primary lift bail and initiate recovery to surface!",
@@ -222,7 +222,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 3,
     pathCode: "BB",
     passageEn:
-      "Nathan secured two ultra-high-tensile Dyneema lifting strops beneath the bell’s tubular titanium frame. Using the ADS suit’s hydraulic winch, he hoisted the bell four meters off the mud shelf, clearing it from the collapsing fault line just as three hundred tons of silt and shale slid into the trench below. The bell swung cleanly into open water, perfectly level and stable. Lars radioed down from Triton: 'Nathan, that was a masterclass in deep-water rigging under fire. The bell is clear and ready for the main hoist.'",
+      "Nathan secured two ultra-high-tensile Dyneema lifting strops beneath the bell’s tubular titanium frame. Using the ADS suit’s hydraulic winch, he hoisted the bell four meters off the mud shelf, clearing it from the collapsing fault line just as three hundred tons of silt and shale slid into the trench below. The bell swung cleanly into open water, perfectly level and stable. Nathan connected the heating line before signaling to Lars. Lars radioed down from Triton: 'Nathan, that was a masterclass in deep-water rigging under fire. The bell is clear and ready for the main hoist.'",
     keywords: [
       { word: "strops", meaningFa: "تسمه‌های فوق‌العاده قوی و پهن بالابر صنعتی", phonetic: "/strɒps/" },
       { word: "tubular", meaningFa: "لوله‌ای، ساخته‌شده از لوله‌های توخالی اما مستحکم", phonetic: "/ˈtjuːbjələr/" },
@@ -239,7 +239,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "clearing it from the collapsing fault line just as three hundred tons of silt and shale slid into the trench below",
-      clueFa: "خط دوم رو بخون رفیق؛ ۳۰۰ تن سنگ و گل درست همان لحظه به قعر دره ریخت و اگر جابجا نمی‌شد کپسول دفن می‌شد.",
+      clueFa: "۳۰۰ تن سنگ و گل درست همان لحظه به قعر دره ریخت و اگر جابجا نمی‌شد کپسول دفن می‌شد.",
     },
     choiceA: {
       labelEn: "Signal Ocean Titan’s bridge to begin hoisting the stabilized bell at twelve meters per minute!",
@@ -275,7 +275,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "it would take eighteen days of slow decompression to safely desaturate their tissues, but their lives were completely secure",
-      clueFa: "خط آخر رو نگاه کن دوست من؛ هجده روز کاهش فشار مداوم و کنترل‌شده در اتاقک فشار روی کشتی.",
+      clueFa: "هجده روز کاهش فشار مداوم و کنترل‌شده در اتاقک فشار روی کشتی.",
     },
     choiceA: {
       labelEn: "Manage the eighteen-day hyperbaric decompression schedule with round-the-clock medical monitoring!",
@@ -309,7 +309,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "completely eliminated early signs of high-pressure nervous syndrome (HPNS)",
-      clueFa: "خط دوم رو ببین؛ علائم اولیه سندرم عصبی فشار بالا (HPNS) که باعث لرزش اندام‌ها می‌شود.",
+      clueFa: "علائم اولیه سندرم عصبی فشار بالا (HPNS) که باعث لرزش اندام‌ها می‌شود.",
     },
     choiceA: {
       labelEn: "Publish a landmark hyperbaric medicine case study on acute subsea neuro-stabilization!",
@@ -343,7 +343,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "Nathan announced to the anxious control room: 'All three divers are in the pod, stable, warm, and heading home.'",
-      clueFa: "خط سوم رو نگاه کن؛ با افتخار گفت: هر سه نفر داخل اتاقک هستند، علائمشان پایدار است، گرم شدند و داریم می‌آییم خانه!",
+      clueFa: "با افتخار گفت: هر سه نفر داخل اتاقک هستند، علائمشان پایدار است، گرم شدند و داریم می‌آییم خانه!",
     },
     choiceA: {
       labelEn: "Award Lars the Subsea Aviation Cross for flawless submersible navigation under fire!",
@@ -377,7 +377,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "The divers' environmental monitors glowed reassuring green across all parameters",
-      clueFa: "خط سوم رو ببین دوست من؛ تمام شاخص‌ها با رنگ سبز آرامش‌بخش نشان دادند که اکسیژن و فشار کاملاً طبیعی است.",
+      clueFa: "تمام شاخص‌ها با رنگ سبز آرامش‌بخش نشان دادند که اکسیژن و فشار کاملاً طبیعی است.",
     },
     choiceA: {
       labelEn: "Establish the redundant life support protocol as standard international offshore diving safety policy!",
@@ -394,7 +394,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "BAA",
     passageEn:
-      "Tensioning the main hoist winch smoothly at twelve meters per minute, the heavy steel cables hauled the warm bell upward through the North Sea darkness. Nathan, riding inside his ADS exoskeleton right alongside the bell, monitored the rigging lines to ensure no twist or snag occurred. At fifty meters depth, they entered the green sunlight filtering through surface swells. As the bell breached the foam-crested surface and swung into Ocean Titan’s moonpool, fifty engineers erupted in triumphant applause.",
+      "Tensioning the main hoist winch smoothly at twelve meters per minute, the heavy steel cables hauled the warm bell upward through the North Sea darkness. Nathan, riding inside his ADS exoskeleton right alongside the bell, monitored the rigging lines to ensure no twist or snag occurred. At fifty meters depth, they entered the green light from the ship filtering through surface swells. As the bell breached the foam-crested surface and swung into Ocean Titan’s moonpool, fifty engineers erupted in triumphant applause.",
     keywords: [
       { word: "snag", meaningFa: "گیر کردن، پیچ خوردن یا قفل شدن کابل", phonetic: "/snæɡ/" },
       { word: "filtering", meaningFa: "پالایش یافتن و گذر کردن نور از میان آب", phonetic: "/ˈfɪltərɪŋ/" },
@@ -411,7 +411,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "As the bell breached the foam-crested surface and swung into Ocean Titan’s moonpool, fifty engineers erupted in triumphant applause",
-      clueFa: "خط آخر رو نگاه کن؛ با چرخش آرام جرثقیل مستقیماً وارد حوضچه مرکزی امن درون کشتی شد.",
+      clueFa: "با چرخش آرام جرثقیل مستقیماً وارد حوضچه مرکزی امن درون کشتی شد.",
     },
     choiceA: {
       labelEn: "Connect the bell directly to the living chambers to begin the controlled decompression cycle!",
@@ -479,7 +479,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "the medical team took custody of the divers, declaring them completely free from hypothermic tissue damage",
-      clueFa: "خط آخر رو ببین؛ اعلام کردند خوشبختانه هیچ بافتی از بدنشان دچار آسیب ناشی از سرمازدگی نشده است.",
+      clueFa: "اعلام کردند خوشبختانه هیچ بافتی از بدنشان دچار آسیب ناشی از سرمازدگی نشده است.",
     },
     choiceA: {
       labelEn: "Escort the divers into the luxury saturation living quarters for a feast of hot broth and steaks!",
@@ -496,7 +496,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "BBB",
     passageEn:
-      "Locked securely onto Triton's exterior transport rig, Nathan and the ADS suit ascended alongside the diving bell in a disciplined three-tier formation. The synchronized convoy reached Ocean Titan’s moonpool with zero incidents. As Nathan stepped out of the heavy titanium suit, diver Henderson clapped him on the shoulder through the chamber viewport with tears of profound relief. The North Sea storm had thrown its worst fury at the team, and human engineering, discipline, and loyalty had won completely.",
+      "Locked securely onto Triton's exterior transport rig, Nathan and the ADS suit ascended alongside the diving bell in a disciplined three-tier formation. The synchronized convoy reached Ocean Titan’s moonpool with zero incidents. As Nathan stepped out of the heavy titanium suit, diver Henderson pressed a hand against the chamber viewport with tears of profound relief. The North Sea storm had thrown its worst fury at the team, and human engineering, discipline, and loyalty had won completely.",
     keywords: [
       { word: "three-tier", meaningFa: "سه‌سطحی، آرایش سه‌گانه منظم", phonetic: "/θriː tɪər/" },
       { word: "disciplined", meaningFa: "منظم، باانضباط و طبق پروتکل‌های دقیق", phonetic: "/ˈdɪsəplɪnd/" },
@@ -513,7 +513,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "ascended alongside the diving bell in a disciplined three-tier formation. The synchronized convoy reached Ocean Titan’s moonpool with zero incidents",
-      clueFa: "خطوط اول و دوم رو بخون؛ کاروانی منظم و سه‌گانه که با مهندسی، انضباط و وفاداری بر طوفان غلبه کرد.",
+      clueFa: "کاروانی منظم و سه‌گانه که با مهندسی، انضباط و وفاداری بر طوفان غلبه کرد.",
     },
     choiceA: {
       labelEn: "Sign the vessel's official logbook recording the most daring deep-sea rescue in North Sea history!",
@@ -549,7 +549,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "The heavy brass hatch swung open, and divers Henderson, Walsh, and Miller stepped out into the bright Aberdeen sunlight to roaring cheers from their families",
-      clueFa: "خط دوم رو ببین؛ دریچه باز شد و هر سه غواص سالم زیر نور آفتاب در آغوش گرم خانواده‌هایشان قرار گرفتند.",
+      clueFa: "دریچه باز شد و هر سه غواص سالم زیر نور آفتاب در آغوش گرم خانواده‌هایشان قرار گرفتند.",
     },
     choiceA: {
       labelEn: "Celebrate the reunion with a grand family banquet on the Aberdeen pier!",
@@ -566,12 +566,12 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "AAAB",
     passageEn:
-      "The mess hall of Ocean Titan resounded with laughter, accordion music, and clinking mugs of hot cider as sixty engineers and divers celebrated. Outside, the autumn gale had blown itself out, leaving gentle starlight mirrored on the swell. Nathan toasted Kelly and Lars: 'The North Sea will test your metal and your nerve, but when you stand with people who refuse to yield, there is no depth you cannot conquer.'",
+      "The mess hall of Ocean Titan resounded with laughter, accordion music, and clinking mugs of hot cider as sixty engineers and divers celebrated. Outside, the autumn gale had blown itself out, leaving gentle starlight mirrored on the swell. Nathan toasted Kelly and Lars: 'The North Sea will test your mettle and your nerve, but when you stand with people who refuse to yield, there is no depth you cannot conquer.'",
     keywords: [
       { word: "accordion", meaningFa: "آکاردئون (ساز موسیقی سنتی دریانوردان اروپایی)", phonetic: "/əˈkɔːrdiən/" },
       { word: "yield", meaningFa: "تسلیم شدن، کوتاه آمدن در برابر سختی‌ها", phonetic: "/jiːld/" },
       { word: "conquer", meaningFa: "فتح کردن، چیره شدن بر موانع", phonetic: "/ˈkɒŋkər/" },
-      { word: "metal", meaningFa: "جوهر وجود، عیار شجاعت و اصالت درونی", phonetic: "/ˈmetl/" },
+      { word: "mettle", meaningFa: "جوهر وجود، عیار شجاعت و اصالت درونی", phonetic: "/ˈmetl/" },
     ],
     question: {
       promptEn: "What truth about standing with unyielding teammates did Nathan share in his toast?",
@@ -617,7 +617,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "Kelly was awarded the prestigious Undersea and Hyperbaric Medical Society Pioneer Medal",
-      clueFa: "خط سوم رو ببین دوست من؛ مدال پیشگامان پزشکی پرفشار و اعماق دریا (Pioneer Medal).",
+      clueFa: "مدال پیشگامان پزشکی پرفشار و اعماق دریا (Pioneer Medal).",
     },
     choiceA: {
       labelEn: "Deliver the keynote address at the World Congress on Diving and Hyperbaric Medicine in Oslo!",
@@ -634,7 +634,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "AABB",
     passageEn:
-      "As Triton docked into the moonpool, morning sunlight illuminated the calm harbor of Stavanger. The three divers sat wrapped in blankets inside the living complex, eating warm oatmeal and watching the peaceful fjord waters through the portholes. Nathan and Kelly clinked enamel mugs of hot coffee on the deck: against forty-three atmospheres of crushing pressure, human dedication had triumphed completely, proving that no soul is ever beyond the reach of courage.",
+      "Triton docked into the moonpool at the rescue site. Hours later, morning sunlight illuminated the calm harbor of Stavanger. The three divers sat wrapped in blankets inside the living complex, eating warm oatmeal and watching the peaceful fjord waters through the portholes. Nathan and Kelly clinked enamel mugs of hot coffee on the deck: against forty-three atmospheres of crushing pressure, human dedication had triumphed completely, proving that no soul is ever beyond the reach of courage.",
     keywords: [
       { word: "portholes", meaningFa: "پنجره‌های گرد و ضخیم کشتی‌ها و اتاقک‌های فشار", phonetic: "/ˈpɔːrthəʊlz/" },
       { word: "enamel", meaningFa: "لیوان‌های لعابی سنتی ملوانان و کوهنوردان", phonetic: "/ɪˈnæml/" },
@@ -668,7 +668,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "ABAA",
     passageEn:
-      "The Subsea Aviation Cross was pinned onto Lars's uniform in a formal naval ceremony at Portsmouth. The citation praised his millimeter-precise robotic arm maneuvering in sub-zero currents, which had plugged the lethal gas leak under extreme tidal forces. Flanked by his crewmates, Lars smiled modestly: 'I just flew the boat; it was the bravery of the divers and Kelly's medical brilliance that brought everyone home alive.'",
+      "The Subsea Aviation Cross was pinned onto Lars's uniform in a formal naval ceremony at Portsmouth. The citation praised his millimeter-precise robotic arm maneuvering in freezing currents, which had plugged the lethal gas leak under extreme tidal forces. Flanked by his crewmates, Lars smiled modestly: 'I just flew the boat; it was the bravery of the divers and Kelly's medical brilliance that brought everyone home alive.'",
     keywords: [
       { word: "citation", meaningFa: "بیانیه رسمی تقدیرنامه شجاعت و افتخار", phonetic: "/saɪˈteɪʃn/" },
       { word: "flanked", meaningFa: "احاطه‌شده، در کنار یاران در دو سو ایستاده", phonetic: "/flæŋkt/" },
@@ -685,7 +685,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "it was the bravery of the divers and Kelly's medical brilliance that brought everyone home alive",
-      clueFa: "خط آخر رو بخون؛ گفت من فقط زیردریایی را هدایت کردم؛ این شجاعت خود غواصان و نبوغ پزشکی کلی بود که همه را نجات داد.",
+      clueFa: "گفت من فقط زیردریایی را هدایت کردم؛ این شجاعت خود غواصان و نبوغ پزشکی کلی بود که همه را نجات داد.",
     },
     choiceA: {
       labelEn: "Celebrate the medal with the engineering battalion in a Portsmouth naval gala dinner!",
@@ -719,7 +719,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "held up a handmade drawing of a yellow submarine rescuing three divers with the words: 'Thank you for giving me my dad back.'",
-      clueFa: "خط سوم رو ببین دوست من؛ نقاشی کودکانه‌ای از یک زیردریایی زرد با این نوشته: ممنونم که بابایم را به من برگرداندید.",
+      clueFa: "نقاشی کودکانه‌ای از یک زیردریایی زرد با این نوشته: ممنونم که بابایم را به من برگرداندید.",
     },
     choiceA: {
       labelEn: "Frame Sophie's drawing and hang it in Ocean Titan's control room as the vessel's permanent guardian angel!",
@@ -753,7 +753,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "all saturation diving bells operating below two hundred meters worldwide were legally required to carry autonomous triple-redundant gas scrubbers",
-      clueFa: "خط دوم رو بخون؛ تجهیز اجباری تمام کپسول‌های اعماق به سیستم‌های تصفیه پشتیبان سه‌گانه خودکار.",
+      clueFa: "تجهیز اجباری تمام کپسول‌های اعماق به سیستم‌های تصفیه پشتیبان سه‌گانه خودکار.",
     },
     choiceA: {
       labelEn: "Sign the International Maritime Safety Charter alongside European energy ministers in Brussels!",
@@ -770,7 +770,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "ABBB",
     passageEn:
-      "Under blazing deck floodlights, the recovered diving bell was swung onto the cradle of Ocean Titan’s hangar. The entire crew cheered as technicians connected the primary umbilical umbilical umbilical conduits, stabilizing the divers in five-star comfort. Inside, the three divers raised mugs of steaming soup to the viewing window, saluting their rescuers with broad smiles. Nathan, standing beside Kelly, clinked his cup against the titanium viewport: 'Good work, team. We gave the sea a fight, and we brought our brothers home.'",
+      "Under blazing deck floodlights, the recovered diving bell was swung onto the cradle of Ocean Titan’s hangar. The entire crew cheered as technicians connected the primary umbilical conduits, stabilizing the divers in five-star comfort. Inside, the three divers raised mugs of steaming soup to the viewing window, saluting their rescuers with broad smiles. Nathan, standing beside Kelly, clinked his cup against the titanium viewport: 'Good work, team. We gave the sea a fight, and we brought our brothers home.'",
     keywords: [
       { word: "cradle", meaningFa: "بستر یا نشیمنگاه فولادی نگهداری کپسول روی عرشه", phonetic: "/ˈkreɪdl/" },
       { word: "conduits", meaningFa: "کانال‌ها، لوله‌ها و خطوط اتصالات فنی", phonetic: "/ˈkɒndjuːɪts/" },
@@ -787,7 +787,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "the three divers raised mugs of steaming soup to the viewing window, saluting their rescuers with broad smiles",
-      clueFa: "خط سوم رو ببین؛ لیوان‌های سوپ داغ را به نشانه سلامتی بالا بردند و با لبخندی پهن به امدادگران ادای احترام کردند.",
+      clueFa: "لیوان‌های سوپ داغ را به نشانه سلامتی بالا بردند و با لبخندی پهن به امدادگران ادای احترام کردند.",
     },
     choiceA: {
       labelEn: "Celebrate the successful recovery with a lavish captain's dinner in the officers' wardroom!",
@@ -821,7 +821,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "Medical scans confirmed zero pulmonary barotrauma and complete cardiac recovery",
-      clueFa: "خط دوم رو بخون؛ بدون کوچک‌ترین آسیب ریوی و با بهبود کامل کارکرد قلب.",
+      clueFa: "بدون کوچک‌ترین آسیب ریوی و با بهبود کامل کارکرد قلب.",
     },
     choiceA: {
       labelEn: "Host an emotional family celebration outside the saturation chamber partition!",
@@ -855,7 +855,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "This star belongs to the mechanics who checked the winches, the doctors who watched the monitors, and the divers who never gave up hope",
-      clueFa: "خط آخر رو نگاه کن دوست من؛ به تکنسین‌هایی که کابل‌ها را چک کردند، پزشکانی که مانیتورها را پاییدند و غواصانی که هرگز امید را از دست ندادند.",
+      clueFa: "به تکنسین‌هایی که کابل‌ها را چک کردند، پزشکانی که مانیتورها را پاییدند و غواصانی که هرگز امید را از دست ندادند.",
     },
     choiceA: {
       labelEn: "Hang the Lifesaving Star in the vessel's mess hall to inspire every future crew member!",
@@ -889,7 +889,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "challenged Lars to a virtual chess match. Nathan sat back in his leather chair, watching his crew with deep, quiet pride",
-      clueFa: "خط سوم رو ببین؛ یک مسابقه شطرنج مجازی دوستانه از پشت مانیتورهای اتاقک فشار.",
+      clueFa: "یک مسابقه شطرنج مجازی دوستانه از پشت مانیتورهای اتاقک فشار.",
     },
     choiceA: {
       labelEn: "Play out the virtual chess match amid cheers and laughter from the entire night watch!",
@@ -923,7 +923,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "Over eighty million viewers watched the footage of the atmospheric diving suit braving deep mud currents",
-      clueFa: "خط دوم رو بخون؛ بیش از ۸۰ میلیون بیننده در ۵۰ شبکه تلویزیونی مبهوت شجاعت امدادگران شدند.",
+      clueFa: "بیش از ۸۰ میلیون بیننده در ۵۰ شبکه تلویزیونی مبهوت شجاعت امدادگران شدند.",
     },
     choiceA: {
       labelEn: "Host an international press conference aboard Ocean Titan to advocate for subsea worker safety!",
@@ -957,7 +957,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "the divers laughed as Walsh strummed his acoustic guitar inside the chamber",
-      clueFa: "خط سوم رو ببین دوست من؛ با گیتار آکوستیک خود آهنگ‌های دلنشینی نواخت و شادی را به اتاقک آورد.",
+      clueFa: "با گیتار آکوستیک خود آهنگ‌های دلنشینی نواخت و شادی را به اتاقک آورد.",
     },
     choiceA: {
       labelEn: "Sing along with Walsh over the ship's intercom in a chorus of joyous survival!",
@@ -991,7 +991,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "the courage of these men and women proved that human resolve is stronger than any storm",
-      clueFa: "خط آخر رو نگاه کن؛ شجاعت این زنان و مردان ثابت کرد که عزم راسخ انسان از هر طوفانی نیرومندتر است.",
+      clueFa: "شجاعت این زنان و مردان ثابت کرد که عزم راسخ انسان از هر طوفانی نیرومندتر است.",
     },
     choiceA: {
       labelEn: "Celebrate the royal commendation with a formal piping ceremony at Edinburgh Castle!",
@@ -1008,7 +1008,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "BBBA",
     passageEn:
-      "In the mahogany-paneled chartroom of Ocean Titan, Captain Henderson and Nathan Vance signed the official voyage logbook, officially closing 'Operation Abyssal Chamber'. The entry recorded seventy-four minutes from acoustic distress signal to complete thermal stabilization, setting a world record for deep-water saturation rescue. Closing the leather cover, Nathan looked up at his officers with a smile: 'A ship is just welded steel, gentlemen; it’s the heart of the crew that makes it legendary.'",
+      "In the mahogany-paneled chartroom of Ocean Titan, the captain and Nathan Vance signed the official voyage logbook, officially closing 'Operation Abyssal Chamber'. The entry recorded seventy-four minutes from acoustic distress signal to complete thermal stabilization, setting a world record for deep-water saturation rescue. Closing the leather cover, Nathan looked up at his officers with a smile: 'A ship is just welded steel, gentlemen; it’s the heart of the crew that makes it legendary.'",
     keywords: [
       { word: "chartroom", meaningFa: "اتاق نقشه‌ها و اسناد ناوبری در پل فرماندهی", phonetic: "/ˈtʃɑːrtruːm/" },
       { word: "welded", meaningFa: "جوشکاری‌شده با صفحات فولادی", phonetic: "/ˈweldɪd/" },
@@ -1025,7 +1025,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "The entry recorded seventy-four minutes from acoustic distress signal to complete thermal stabilization",
-      clueFa: "خط دوم رو ببین دوست من؛ درست ۷۴ دقیقه که رکوردی بی‌سابقه در نجات آب‌های عمیق جهان برپا کرد.",
+      clueFa: "درست ۷۴ دقیقه که رکوردی بی‌سابقه در نجات آب‌های عمیق جهان برپا کرد.",
     },
     choiceA: {
       labelEn: "Enshrine the signed logbook in the National Maritime Museum in Greenwich!",
@@ -1042,7 +1042,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "BBBB",
     passageEn:
-      "As dawn crested the horizon, the golden sunlight transformed the North Sea from a cauldron of gray foam into a sparkling sheet of aquamarine glass. On the open helicopter deck of Ocean Titan, sixty crew members, divers, and engineers stood shoulder to shoulder, raising crystal champagne flutes toward the rising sun. Beside Nathan, Kelly laughed freely, her face warmed by the morning rays. They had descended into the black abyss of death, and together, through unyielding courage and brotherhood, they had brought life back into the light.",
+      "The divers joined the celebration by video from the pressurized chamber. As dawn crested the horizon, the golden sunlight transformed the North Sea from a cauldron of gray foam into a sparkling sheet of aquamarine glass. On the open helicopter deck of Ocean Titan, sixty crew members, divers, and engineers stood shoulder to shoulder, raising crystal champagne flutes toward the rising sun. Beside Nathan, Kelly laughed freely, her face warmed by the morning rays. They had descended into the black abyss of death, and together, through unyielding courage and brotherhood, they had brought life back into the light.",
     keywords: [
       { word: "cauldron", meaningFa: "دیگ جوشان و خروشان امواج کف‌آلود", phonetic: "/ˈkɔːldrən/" },
       { word: "aquamarine", meaningFa: "آبی زمردین و درخشان دریا", phonetic: "/ˌækwəməˈriːn/" },
@@ -1058,8 +1058,8 @@ const nodes: NodeDraft[] = [
         "A layer of frozen snow covering the waves",
       ],
       correctIndex: 0,
-      hintSnippet: "As dawn crested the horizon, the golden sunlight transformed the North Sea from a cauldron of gray foam into a sparkling sheet of aquamarine glass",
-      clueFa: "خط اول رو نگاه کن؛ تابش زرین آفتاب سپیده‌دم با آرام گرفتن طوفان دریا را به تابلویی از زمرد و آرامش بدل کرد.",
+      hintSnippet: "The divers joined the celebration by video from the pressurized chamber. As dawn crested the horizon, the golden sunlight transformed the North Sea from a cauldron of gray foam into a sparkling sheet of aquamarine glass",
+      clueFa: "تابش زرین آفتاب سپیده‌دم با آرام گرفتن طوفان دریا را به تابلویی از زمرد و آرامش بدل کرد.",
     },
     choiceA: {
       labelEn: "Clink champagne flutes in eternal gratitude for the brotherhood that conquered the abyss!",
@@ -1085,26 +1085,28 @@ const endings: EndingDraft[] = [
   { pathCode: "AABBB", titleEn: "The Sunlit Hull of Hope", titleFa: "بدنه درخشان امید بر آب", badgeCategory: "legendary", badgeIcon: "📸", badgeNameFa: "پایان نمادین و تاریخی", climaxEn: "The iconic photograph of Triton resting in golden morning water becomes the global emblem of courage in extreme engineering.", climaxFa: "عکس خیره‌کننده زیردریایی تریتون در آب‌های زرین صبحگاه به نماد جهانی شجاعت در مهندسی شرایط حاد تبدیل شد.", xpReward: 270 },
   { pathCode: "ABAAA", titleEn: "The Portsmouth Naval Laurels", titleFa: "مدال افتخار دریانوردی پورتسموث", badgeCategory: "heroic", badgeIcon: "🎖️", badgeNameFa: "پایان پرشکوه نظامی", climaxEn: "Admirals salute Lars as the Subsea Aviation Cross is pinned to his chest, honoring the most precise robotic intervention in deep-water history.", climaxFa: "دریاداران به لارس ادای احترام کردند و صلیب ناوبری اعماق را بر سینه‌اش نشاندند؛ به پاس دقیق‌ترین مانور روباتیک تاریخ در اعماق.", xpReward: 275 },
   { pathCode: "ABAAB", titleEn: "The Viking Simulator Academy", titleFa: "آکادمی شبیه‌ساز وایکینگ", badgeCategory: "scholar", badgeIcon: "🖥️", badgeNameFa: "پایان فناوری و مهارت", climaxEn: "The new training simulator prepares two hundred robotic submersible pilots each year, eliminating deep-water accidents worldwide.", climaxFa: "شبیه‌ساز نوین تمرینی سالانه ۲۰۰ خلبان زیردریایی تربیت می‌کند و حوادث آب‌های عمیق را در جهان به صفر نزدیک می‌سازد.", xpReward: 270 },
-  { pathCode: "ABABA", titleEn: "Sophie's Yellow Submarine", titleFa: "زیردریایی زرد کوچک سوفی", badgeCategory: "legendary", badgeIcon: "🎨", badgeNameFa: "پایان پرمهر و معصومانه", climaxEn: "Sophie's handmade drawing hangs permanently in Ocean Titan's bridge, reminding every sailor that love is the greatest compass.", climaxFa: "نقاشی کودکانه سوفی برای همیشه بر دیوار اتاق فرماندهی نصب شد تا به ملوانان یادآوری کند عشق قطب‌نمای واقعی زندگی است.", xpReward: 275 },
+  { pathCode: "ABABA", titleEn: "Sophie's Yellow Submarine", titleFa: "زیردریایی زرد کوچک سوفی", badgeCategory: "legendary", badgeIcon: "🎨", badgeNameFa: "پایان پرمهر و معصومانه", climaxEn: "Sophie's handmade drawing hangs permanently in Ocean Titan's control room, reminding every sailor that love is the greatest compass.", climaxFa: "نقاشی کودکانه سوفی برای همیشه بر دیوار اتاق فرماندهی نصب شد تا به ملوانان یادآوری کند عشق قطب‌نمای واقعی زندگی است.", xpReward: 275 },
   { pathCode: "ABABB", titleEn: "The Shipyard Harvest Banquet", titleFa: "ضیافت پیوند خانواده‌ها در اسکله", badgeCategory: "funny", badgeIcon: "🍗", badgeNameFa: "پایان گرم و خانوادگی", climaxEn: "Sixty sailors and their families feast under the stars, laughing with the divers who cheated forty-three atmospheres of doom.", climaxFa: "شصت ملوان و خانواده‌هایشان زیر آسمان جشن گرفتند و در کنار غواصانی که مرگ را شکست دادند از ته دل خندیدند.", xpReward: 260 },
   { pathCode: "ABBAA", titleEn: "The Brussels Safety Charter", titleFa: "منشور ایمنی اروپا در بروکسل", badgeCategory: "legendary", badgeIcon: "📜", badgeNameFa: "پایان تاریخی قانون‌گذاری", climaxEn: "European energy ministers ratify the Vance-Zhang Protocol, mandating autonomous safety scrubbers on every diving bell on the planet.", climaxFa: "وزیران انرژی اروپا معاهده ناتان و کلی را تصویب کردند و سیستم‌های پشتیبان خودکار را در تمام کپسول‌های جهان اجباری ساختند.", xpReward: 280 },
   { pathCode: "ABBAB", titleEn: "The Offshore Safety Summit", titleFa: "همایش جهانی ایمنی فراساحل", badgeCategory: "scholar", badgeIcon: "🏛️", badgeNameFa: "پایان تخصصی و صنعتی", climaxEn: "Industry leaders gather on Ocean Titan to study the North Sea rescue, adopting military-grade redundant life support across all rigs.", climaxFa: "رهبران صنعت نفت و گاز در کشتی اوشن تایتان گرد آمدند و سیستم‌های پشتیبان نوین نجات را برای تمام سکوهای جهان تصویب کردند.", xpReward: 270 },
   { pathCode: "ABBBA", titleEn: "The Captain's Wardroom Toast", titleFa: "ضیافت شاهانه کاپیتان", badgeCategory: "legendary", badgeIcon: "🥂", badgeNameFa: "پایان اشرافی دریانوردی", climaxEn: "Raising crystal flutes of champagne, the ship's officers salute the courage that brought three brothers safely home through the storm.", climaxFa: "با بالا بردن جام‌های بلورین، افسران کشتی به شجاعتی درود فرستادند که سه برادر را از دل طوفان سهمگین به خانه بازگرداند.", xpReward: 275 },
   { pathCode: "ABBBB", titleEn: "The Blueprint of Resilience", titleFa: "نقشه پایداری در برابر زلزله", badgeCategory: "scholar", badgeIcon: "📐", badgeNameFa: "پایان مهندسی سازه", climaxEn: "The engineering analysis of the recovered bell inspires seismic-resistant submarine habitats capable of withstanding ocean slides.", climaxFa: "بررسی‌های مهندسی کپسول الهام‌بخش ساخت زیستگاه‌های زیردریایی مقاوم به زلزله شد که در برابر رانش کف اقیانوس نفوذناپذیرند.", xpReward: 270 },
   { pathCode: "BAAAA", titleEn: "The Warmth Through the Glass", titleFa: "گرما از ورای پنجره شیشه‌ای", badgeCategory: "legendary", badgeIcon: "❤️", badgeNameFa: "پایان عاشقانه و پرامید", climaxEn: "Henderson presses his hand against the glass to meet Sarah's palm, knowing that love and courage pulled him from the frozen deep.", climaxFa: "هندرسون دستش را بر شیشه گذاشت تا دست سارا را لمس کند؛ با این یقین که عشق و شجاعت او را از اعماق یخ‌زده به زندگی بازگرداند.", xpReward: 280 },
-  { pathCode: "BAAAB", titleEn: "The Aberdeen Civic Distinction", titleFa: "مدال افتخار شهروندی آبردین", badgeCategory: "heroic", badgeIcon: "🗝️", badgeNameFa: "پایان حماسی شهری", climaxEn: "The Lord Provost of Aberdeen presents Nathan with the Golden Key to the Port, celebrating forty years of fearless subsea service.", climaxFa: "شهردار آبردین کلید طلایی بندر را به پاس ۴۰ سال خدمت دلاورانه در اعماق دریاها به ناخدا ناتان اهدا کرد.", xpReward: 275 },
-  { pathCode: "BAABA", titleEn: "The Star in the Mess Hall", titleFa: "ستاره نجات بر دیوار دل‌ها", badgeCategory: "legendary", badgeIcon: "⭐", badgeNameFa: "پایان نمادین الهام‌بخش", climaxEn: "The Subsea Lifesaving Star shines in the ship's galley, an eternal reminder that courage and teamwork overcome any ocean crisis.", climaxFa: "ستاره نجات اعماق بر دیوار غذاخوری کشتی نشست تا یادآور جاودان پیروزی کار تیمی و شجاعت بر خشم اقیانوس‌ها باشد.", xpReward: 275 },
+  { pathCode: "BAAAB", titleEn: "The Aberdeen Civic Distinction", titleFa: "مدال افتخار شهروندی آبردین", badgeCategory: "heroic", badgeIcon: "🗝️", badgeNameFa: "پایان حماسی شهری", climaxEn: "The Lord Provost of Aberdeen presents Nathan with the Lifetime Maritime Distinction Medal, celebrating forty years of fearless subsea service.", climaxFa: "شهردار آبردین مدال یک عمر خدمت دریایی را به پاس ۴۰ سال خدمت دلاورانه در اعماق دریاها به ناخدا ناتان اهدا کرد.", xpReward: 275 },
+  { pathCode: "BAABA", titleEn: "The Star in the Mess Hall", titleFa: "ستاره نجات بر دیوار دل‌ها", badgeCategory: "legendary", badgeIcon: "⭐", badgeNameFa: "پایان نمادین الهام‌بخش", climaxEn: "The Subsea Lifesaving Star shines in the ship's mess hall, an eternal reminder that courage and teamwork overcome any ocean crisis.", climaxFa: "ستاره نجات اعماق بر دیوار غذاخوری کشتی نشست تا یادآور جاودان پیروزی کار تیمی و شجاعت بر خشم اقیانوس‌ها باشد.", xpReward: 275 },
   { pathCode: "BAABB", titleEn: "The Horns of Aberdeen Bay", titleFa: "غرش شیپورهای پیروزی در خلیج", badgeCategory: "heroic", badgeIcon: "🎺", badgeNameFa: "پایان باصلابت و حماسی", climaxEn: "A hundred ship horns blare in unison as Ocean Titan enters harbor, saluting the crew that rewrote maritime rescue history.", climaxFa: "صد کشتی یک‌صدا بوق‌های خود را در خلیج به صدا درآوردند و به تیمی درود فرستادند که تاریخ نجات دریانوردی را بازنویسی کرد.", xpReward: 275 },
-  { pathCode: "BABAA", titleEn: "The Virtual Checkmate of Champions", titleFa: "کیش و مات مجازی قهرمانان", badgeCategory: "funny", badgeIcon: "♟️", badgeNameFa: "پایان پرخنده و رفاقتی", climaxEn: "Lars checkmates Henderson through the intercom, filling the ship with uproarious laughter that chases away all memories of the dark.", climaxFa: "لارس از پشت مانیتور هندرسون را کیش‌ومات کرد و کشتی را از خنده‌های شادی پر ساخت؛ خنده‌هایی که یاد تاریکی را شست.", xpReward: 260 },
+  { pathCode: "BABAA", titleEn: "The Virtual Checkmate of Champions", titleFa: "کیش و مات مجازی قهرمانان", badgeCategory: "funny", badgeIcon: "♟️", badgeNameFa: "پایان پرخنده و رفاقتی", climaxEn: "Lars checkmates Miller and Walsh through the intercom, filling the ship with uproarious laughter that chases away all memories of the dark.", climaxFa: "لارس از پشت مانیتور میلر و والش را کیش‌ومات کرد و کشتی را از خنده‌های شادی پر ساخت؛ خنده‌هایی که یاد تاریکی را شست.", xpReward: 260 },
   { pathCode: "BABAB", titleEn: "The Autumn Highland Pact", titleFa: "پیمان همیشگی پاییز اسکاتلند", badgeCategory: "legendary", badgeIcon: "🤝", badgeNameFa: "پایان رفاقت مادام‌العمر", climaxEn: "Every October, sixty crew members gather in the Scottish Highlands, toasting the unbreakable bond forged in the black water.", climaxFa: "هر سال در ماه اکتبر، شصت خدمه در کوهستان‌های اسکاتلند گرد هم می‌آیند و به سلامتی پیوند ناگسستنی اعماق دریا جام می‌نوشند.", xpReward: 275 },
-  { pathCode: "BABBA", titleEn: "The Voice of the Abyss", titleFa: "صدای حقیقت در پارلمان اروپا", badgeCategory: "heroic", badgeIcon: "🏛️", badgeNameFa: "پایان حامیان کارگران دریا", climaxEn: "Standing before European legislators, Nathan secures higher wages and safety protections for fifty thousand offshore energy divers.", climaxFa: "ناتان در برابر قانون‌گذاران اروپا ایستاد و حقوق عادلانه و حمایت‌های ایمنی را برای ۵۰ هزار غواص فراساحلی تضمین کرد.", xpReward: 275 },
-  { pathCode: "BABBB", titleEn: "The Strasbourg Heroism Ribbon", titleFa: "روبان قهرمانی استراسبورگ", badgeCategory: "legendary", badgeIcon: "🎖️", badgeNameFa: "پایان پرشکوه بین‌المللی", climaxEn: "The European Parliament awards its Grand Medal of Honor to Nathan, Kelly, and Lars for selfless valor in extreme conditions.", climaxFa: "پارلمان اروپا مدال عالی افتخار خود را برای فداکاری بی‌همتا در شرایط بحرانی به ناتان، کلی و لارس اهدا کرد.", xpReward: 280 },
+  { pathCode: "BABBA", titleEn: "The Voice of the Abyss", titleFa: "صدای غواصان در نشست خبری", badgeCategory: "heroic", badgeIcon: "🏛️", badgeNameFa: "پایان حامیان کارگران دریا", climaxEn: "Speaking to the press aboard Ocean Titan, Nathan secures higher wages and safety protections for fifty thousand offshore energy divers.", climaxFa: "ناتان در کنفرانس خبری روی عرشهٔ اوشن تایتان ایستاد و حقوق عادلانه و حمایت‌های ایمنی را برای ۵۰ هزار غواص فراساحلی تضمین کرد.", xpReward: 275 },
+  { pathCode: "BABBB", titleEn: "The Strasbourg Heroism Ribbon", titleFa: "روبان قهرمانی استراسبورگ", badgeCategory: "legendary", badgeIcon: "🎖️", badgeNameFa: "پایان پرشکوه بین‌المللی", climaxEn: "The European Parliament awards its World Maritime Heroism Ribbon to Nathan, Kelly, and Lars for selfless valor in extreme conditions.", climaxFa: "پارلمان اروپا نشان قهرمانی دریایی خود را برای فداکاری بی‌همتا در شرایط بحرانی به ناتان، کلی و لارس اهدا کرد.", xpReward: 280 },
   { pathCode: "BBAAA", titleEn: "The Intercom Concert of Hope", titleFa: "کنسرت امید از پشت میکروفون", badgeCategory: "funny", badgeIcon: "🎸", badgeNameFa: "پایان موزیکال و شاداب", climaxEn: "Walsh's guitar melodies echo across the ship, celebrated with singing and clapping as the crew toasts life's precious triumph.", climaxFa: "نغمه‌های گیتار والش در سراسر کشتی پیچید و ملوانان با دست زدن و ترانه‌خوانی پیروزی ارزشمند زندگی را جشن گرفتند.", xpReward: 260 },
   { pathCode: "BBAAB", titleEn: "The Offshore Nutrition Manifesto", titleFa: "مانیفست تغذیه درمانی اعماق", badgeCategory: "scholar", badgeIcon: "🥗", badgeNameFa: "پایان علمی و درمانی", climaxEn: "The specialized nutritional recovery regimen becomes standard practice in deep-sea saturation medicine worldwide.", climaxFa: "رژیم غذایی مقوی درمانی این ماموریت به استاندارد رسمی و جهانی مراقبت‌های پزشکی غواصی اشباع بدل شد.", xpReward: 270 },
-  { pathCode: "BBBAA", titleEn: "The Edinburgh Castle Fanfare", titleFa: "نوای نی‌انبان در قلعه ادینبرو", badgeCategory: "legendary", badgeIcon: "🏰", badgeNameFa: "پایان کهن و باشکوه", climaxEn: "Under the stone battlements of Edinburgh Castle, royal pipers play an ancient salute to the heroes who defeated the North Sea storm.", climaxFa: "زیر برج‌های باستانی قلعه ادینبرو، نوازندگان سازهای سنتی نغمه افتخار را برای قهرمانان فاتح طوفان نواختند.", xpReward: 275 },
-  { pathCode: "BBBAB", titleEn: "The Diver Relief Foundation", titleFa: "بنیاد امداد و رفاه غواصان", badgeCategory: "heroic", badgeIcon: "🌱", badgeNameFa: "پایان نیکوکارانه ماندگار", climaxEn: "The new foundation raises five million pounds, providing lifelong medical security and education grants for commercial divers' children.", climaxFa: "بنیاد نوبنیاد ۵ میلیون پوند کمک مالی جمع‌آوری کرد تا بیمه درمانی و بورسیه تحصیلی فرزندان غواصان را برای ابد تامین کند.", xpReward: 275 },
-  { pathCode: "BBBBA", titleEn: "The Greenwich Logbook Memorial", titleFa: "دفترچه افتخارات گرینویچ", badgeCategory: "scholar", badgeIcon: "📘", badgeNameFa: "پایان جاودانه در موزه ملی", climaxEn: "The signed logbook of Operation Abyssal Chamber is permanently enshrined at Greenwich, inspiring generations of maritime pioneers.", climaxFa: "دفترچه وقایع امضاشده عملیات نجات در موزه ملی گرینویچ لندن نصب شد تا الهام‌بخش نسل‌های آینده دریانوردان باشد.", xpReward: 275 },
-  { pathCode: "BBBBB", titleEn: "The Toast to the Rising Sun", titleFa: "سلامتی به خورشید بامدادی و برادری", badgeCategory: "legendary", badgeIcon: "🌅", badgeNameFa: "پایان ابدی و حماسی", climaxEn: "Clinking crystal flutes under the golden sunrise, sixty companions celebrate the eternal truth that human courage can conquer any storm.", climaxFa: "با بالا بردن جام‌ها در سپیده‌دم زرین دریا، شصت یار باوفا حقیقت جاودان را جشن گرفتند: شجاعت و فداکاری بر هر طوفانی پیروز است.", xpReward: 280 },
+  { pathCode: "BBABA", titleEn: "The Edinburgh Castle Fanfare", titleFa: "نوای نی‌انبان در قلعه ادینبرو", badgeCategory: "legendary", badgeIcon: "🏰", badgeNameFa: "پایان کهن و باشکوه", climaxEn: "Under the stone battlements of Edinburgh Castle, royal pipers play an ancient salute to the heroes who defeated the North Sea storm.", climaxFa: "زیر برج‌های باستانی قلعه ادینبرو، نوازندگان سازهای سنتی نغمه افتخار را برای قهرمانان فاتح طوفان نواختند.", xpReward: 275 },
+  { pathCode: "BBABB", titleEn: "The Diver Relief Foundation", titleFa: "بنیاد امداد و رفاه غواصان", badgeCategory: "heroic", badgeIcon: "🌱", badgeNameFa: "پایان نیکوکارانه ماندگار", climaxEn: "The new foundation raises five million pounds, providing lifelong medical security and education grants for commercial divers' children.", climaxFa: "بنیاد نوبنیاد ۵ میلیون پوند کمک مالی جمع‌آوری کرد تا بیمه درمانی و بورسیه تحصیلی فرزندان غواصان را برای ابد تامین کند.", xpReward: 275 },
+  { pathCode: "BBBAA", titleEn: "The Greenwich Logbook Memorial", titleFa: "دفترچه افتخارات گرینویچ", badgeCategory: "scholar", badgeIcon: "📘", badgeNameFa: "پایان جاودانه در موزه ملی", climaxEn: "The signed logbook of Operation Abyssal Chamber is permanently enshrined at Greenwich, inspiring generations of maritime pioneers.", climaxFa: "دفترچه وقایع امضاشده عملیات نجات در موزه ملی گرینویچ لندن نصب شد تا الهام‌بخش نسل‌های آینده دریانوردان باشد.", xpReward: 275 },
+  { pathCode: "BBBAB", titleEn: "Seventy-Four Minutes", titleFa: "هفتاد و چهار دقیقه", badgeCategory: "explorer", badgeIcon: "🌟", badgeNameFa: "هفتاد و چهار دقیقه", climaxEn: "As the harbour lights drift past the windows, the crew raise their mugs of cocoa to the seventy-four minutes they will never forget.", climaxFa: "در حالی که چراغ‌های بندر از پشت پنجره‌ها می‌گذرند، خدمه لیوان‌های کاکائویشان را به یاد آن هفتاد و چهار دقیقهٔ فراموش‌نشدنی بالا می‌برند.", xpReward: 270 },
+  { pathCode: "BBBBA", titleEn: "The Toast to the Rising Sun", titleFa: "سلامتی به خورشید بامدادی و برادری", badgeCategory: "legendary", badgeIcon: "🌅", badgeNameFa: "پایان ابدی و حماسی", climaxEn: "Clinking crystal flutes under the golden sunrise, sixty companions celebrate the eternal truth that human courage can conquer any storm.", climaxFa: "با بالا بردن جام‌ها در سپیده‌دم زرین دریا، شصت یار باوفا حقیقت جاودان را جشن گرفتند: شجاعت و فداکاری بر هر طوفانی پیروز است.", xpReward: 280 },
+  { pathCode: "BBBBB", titleEn: "The Watch Continues", titleFa: "کشیک ادامه دارد", badgeCategory: "explorer", badgeIcon: "🌟", badgeNameFa: "کشیک ادامه دارد", climaxEn: "The divers pledge to answer the next distress call. Back in their chamber, each writes a name on the volunteer watch list.", climaxFa: "غواصان قول می‌دهند به درخواست کمک بعدی پاسخ دهند. پیش از ترک عرشه هر کدام نامش را در فهرست داوطلبان کشیک می‌نویسد.", xpReward: 270 },
 ];
 
 export const story5HyperbaricRescue: AdventureStory = buildAdventureStory({
@@ -1117,7 +1119,7 @@ export const story5HyperbaricRescue: AdventureStory = buildAdventureStory({
   genreLabelFa: "❄️ هیجان و نجات‌بخشی",
   genreIcon: "❄️",
   synopsisEn:
-    "When a deep-saturation diving capsule suffers catastrophic ballast failure and a heliox gas leak four hundred meters below the storm-tossed North Sea, commander Nathan Vance and hyperbaric physiologist Kelly Zhang mount a high-stakes decompression extraction across 32 white-knuckle endings.",
+    "When a deep-saturation diving capsule suffers catastrophic ballast failure and a heliox gas leak four hundred and twenty meters below the storm-tossed North Sea, commander Nathan Vance and hyperbaric physiologist Kelly Zhang mount a high-stakes decompression extraction across 32 white-knuckle endings.",
   synopsisFa:
     "هنگامی که یک کپسول غواصی اشباع در عمق ۴۲۰ متری دریای خروشان شمال دچار نقص فنی سیستم توازن و نشتی گاز هلیوکس می‌شود، ناخدا ناتان ونس و متخصص فیزیولوژی غواصی کلی ژانگ برای نجات جان سه غواص گرفتار، عملیات فوق‌سریع و خطرناک بارومتریک را در دل امواج سهمگین آغاز می‌کنند. ۳۲ پایان پر از آدرنالین، فداکاری، مهارت فنی و پیروزی انسان در انتظارته!",
   coverImage: "/images/skills/reading/c1-hyperbaric-rescue.webp",

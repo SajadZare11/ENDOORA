@@ -1,5 +1,6 @@
 "use client";
 
+import { deferSetup } from "@/lib/defer-setup";
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -18,7 +19,7 @@ function FormPage({ slug }: { slug: string }) {
   const [error, setError] = useState<string | null>(null);
 
   // Form responses state: fieldId -> value
-  const [answers, setAnswers] = useState<Record<string, any>>({});
+  const [answers, setAnswers] = useState<Record<string, string | number | string[]>>({});
   const [submitting, setSubmitting] = useState(false);
   const [submittedSuccess, setSubmittedSuccess] = useState<string | null>(null);
 
@@ -28,7 +29,7 @@ function FormPage({ slug }: { slug: string }) {
   >({});
   const mediaRecorderRef = useRef<Record<string, MediaRecorder | null>>({});
   const audioChunksRef = useRef<Record<string, Blob[]>>({});
-  const timerIntervalRef = useRef<Record<string, any>>({});
+  const timerIntervalRef = useRef<Record<string, ReturnType<typeof setInterval>>>({});
 
   const attachments = useRef<Record<string, File>>({});
   const requestId = useRef("");
@@ -54,16 +55,18 @@ function FormPage({ slug }: { slug: string }) {
   }, []);
 
   // Fetch form data
-  useEffect(() => {
+  useEffect(() => deferSetup(() => {
     if (!slug) return;
+    const controller = new AbortController();
     setLoading(true);
-    fetch(`/api/public/forms/${slug}`)
+    setError("");
+    fetch(`/api/public/forms/${slug}`, { signal: controller.signal })
       .then((res) => res.json())
       .then((data) => {
         if (data.success && data.form) {
           setForm(data.form);
           // initialize default values
-          const initialAnswers: Record<string, any> = {};
+          const initialAnswers: Record<string, string | number | string[]> = {};
           data.form.fields.forEach((field: FormField) => {
             if (field.defaultValue !== undefined) {
               initialAnswers[field.id] = field.defaultValue;
@@ -74,9 +77,10 @@ function FormPage({ slug }: { slug: string }) {
           setError(data.error || "فرم مورد نظر یافت نشد یا در دسترس نیست.");
         }
       })
-      .catch(() => setError("خطا در برقراری ارتباط با سرور."))
-      .finally(() => setLoading(false));
-  }, [slug]);
+      .catch(() => { if (!controller.signal.aborted) setError("خطا در برقراری ارتباط با سرور."); })
+      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
+    return () => controller.abort();
+  }), [slug]);
 
   // Voice recording handlers
   const startRecording = async (fieldId: string, seconds = 120) => {
@@ -143,7 +147,7 @@ function FormPage({ slug }: { slug: string }) {
     }
   };
 
-  const handleInputChange = (fieldId: string, value: any) => {
+  const handleInputChange = (fieldId: string, value: string | number | string[]) => {
     setAnswers((prev) => ({ ...prev, [fieldId]: value }));
   };
 

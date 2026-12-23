@@ -62,7 +62,7 @@ function ExamRoom({ examId, skillQuery, owner }: {
   const activeModule = exam?.modules.find(module => module.skill === skillQuery)
     ?? exam?.modules.find(module => module.skill === "reading") ?? exam?.modules[0];
   const activeSkill = activeModule?.skill ?? "reading";
-  const storageAttemptKey = `ielts_room_draft_${examId}_${activeSkill}`;
+  const storageAttemptKey = `ielts_room_v2_${examId}_${activeSkill}`;
   const [draft] = useState(() => {
     try {
       const stored = owner && scopedLocalStorage.getItem(storageAttemptKey, owner);
@@ -152,6 +152,12 @@ function ExamRoom({ examId, skillQuery, owner }: {
     }
     const payload = getAdaptiveQuestionForIelts(activeSkill, q.question_number, "B2");
     if (!payload) return null;
+    // Question numbers recur across different passages. Validate the candidate before assembly.
+    const expected = q.options?.find(opt => q.accepted_answers.includes(
+      typeof opt === "string" ? opt.split(")")[0].trim() : opt.id
+    ));
+    const correctText = typeof expected === "string" ? expected.replace(/^[A-Z]\)\s*/, "") : expected?.text;
+    if (payload.prompt !== q.prompt || payload.correctAnswer !== correctText) return null;
 
     const latency = timing.latencies[q.question_number] || 1500;
     const telemetry = buildExamCognitiveTelemetry(
@@ -279,9 +285,11 @@ function ExamRoom({ examId, skillQuery, owner }: {
     };
   }, [isDraggingResizer]);
 
-  // Guaranteed authentic audio source based on module or exam fallback
+  // A part-specific recording takes precedence over the shared module track.
   const computedAudioUrl = useMemo(() => {
     if (activeSkill !== "listening") return null;
+    const recording = activeModule?.sections[activeSectionIdx]?.audio_url;
+    if (recording) return recording;
     if (activeModule?.audio_url && activeModule.audio_url.startsWith("/audio/ielts/")) {
       return activeModule.audio_url;
     }
@@ -295,7 +303,7 @@ function ExamRoom({ examId, skillQuery, owner }: {
     if (idLower.includes("13")) return "/audio/ielts/c13_test1_listening.mp3";
     if (idLower.includes("12")) return "/audio/ielts/c12_test1_listening.mp3";
     return "/audio/ielts/c18_test1_listening.mp3";
-  }, [activeSkill, activeModule, examId]);
+  }, [activeSkill, activeModule, examId, activeSectionIdx]);
 
   // Audio Playback with Automatic Multi-Source Fallback (Local + GitHub Releases / CDN)
   const togglePlayAudio = () => {
@@ -393,7 +401,7 @@ function ExamRoom({ examId, skillQuery, owner }: {
   // Count answered
   const answeredCount = useMemo(() => {
     return Object.keys(answers).filter(
-      (k) => answers[Number(k)] !== undefined && answers[Number(k)] !== ""
+      (k) => Boolean(String(answers[Number(k)] ?? "").trim())
     ).length;
   }, [answers]);
 
@@ -594,7 +602,7 @@ function ExamRoom({ examId, skillQuery, owner }: {
           آزمون آیلتس مورد نظر یافت نشد
         </h2>
         <p style={{ color: "#64748b", maxWidth: "480px", marginBottom: "1.5rem", lineHeight: 1.6 }}>
-          شناسه آزمون &quot;{examId}&quot; در بانک آزمون‌های رسمی ایندورا یافت نشد یا ممکن است تغییر یافته باشد.
+          شناسه آزمون &quot;{examId}&quot; در بانک تمرین‌های ایندورا یافت نشد یا ممکن است تغییر یافته باشد.
         </p>
         <Link
           href="/ielts"
@@ -657,7 +665,7 @@ function ExamRoom({ examId, skillQuery, owner }: {
       {/* Top Header */}
       <header className={styles.examHeader}>
         <div className={styles.headerLeft}>
-          <span className={styles.ieltsBrandBadge}>IELTS CD</span>
+          <span className={styles.ieltsBrandBadge}>IELTS practice</span>
           <span className={styles.examTitleText} title={exam.title}>
             {exam.title}
           </span>
@@ -751,6 +759,15 @@ function ExamRoom({ examId, skillQuery, owner }: {
           {audioError && <p role="alert">{audioError}</p>}
           <audio
             ref={audioRef}
+            key={currentSection.id}
+            onLoadStart={() => {
+              setAudioCurrentTime(0);
+              setAudioDuration(0);
+              setAudioPlaying(false);
+              setAudioLoading(false);
+              setAudioError(null);
+              if (audioRef.current) audioRef.current.volume = audioVolume;
+            }}
             src={computedAudioUrl || activeModule.audio_url || "/audio/ielts/c18_test1_listening.mp3"}
             preload="metadata"
             onTimeUpdate={() => {
@@ -807,7 +824,7 @@ function ExamRoom({ examId, skillQuery, owner }: {
             </button>
 
             <span className={styles.audioTimeText}>
-              {formatTime(Math.floor(audioCurrentTime))} / {formatTime(Math.floor(audioDuration || 1800))}
+              {formatTime(Math.floor(audioCurrentTime))} / {formatTime(Math.floor(audioDuration))}
             </span>
 
             <label style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "0.8rem" }}>
@@ -825,7 +842,7 @@ function ExamRoom({ examId, skillQuery, owner }: {
           </div>
 
           <span className={styles.audioNote}>
-            📢 Notice: In official IELTS Listening, audio is played once only. Adjust volume before starting.
+            Synthetic audio · Play each part separately.
           </span>
         </section>
       )}
@@ -854,7 +871,7 @@ function ExamRoom({ examId, skillQuery, owner }: {
       </nav>
 
       {/* Resizable Split-Screen Workspace */}
-      <div className={styles.splitScreenArea} style={{ fontSize: fontSizeClass }}>
+      <div key={currentSection.id} className={styles.splitScreenArea} style={{ fontSize: fontSizeClass }}>
         {/* Left Pane: Reading Passage or Listening Context */}
         <div
           className={styles.passagePane}
@@ -1136,8 +1153,7 @@ function ExamRoom({ examId, skillQuery, owner }: {
         <div className={styles.footerCenter}>
           {allQuestions.map((q: IeltsQuestion) => {
             const hasAns =
-              answers[q.question_number] !== undefined &&
-              answers[q.question_number] !== "";
+              Boolean(String(answers[q.question_number] ?? "").trim());
             const isFlag = flagged.includes(q.question_number);
             const isActive = activeQuestionNum === q.question_number;
 

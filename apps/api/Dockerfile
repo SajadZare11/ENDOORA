@@ -38,5 +38,8 @@ RUN set -eu; \
 USER django
 EXPOSE 8000
 ENV DJANGO_SETTINGS_MODULE=endoora_api.settings.production \
-    WEB_CONCURRENCY=4
-CMD ["sh", "-ec", "cp -R /app/static-bundle/. \"$ENDOORA_STATIC_ROOT/\" && exec gunicorn --preload --no-control-socket endoora_api.wsgi:application --bind 0.0.0.0:8000 --timeout 60"]
+    WEB_CONCURRENCY=4 \
+    GUNICORN_THREADS=4 \
+    GUNICORN_MAX_REQUESTS=1000 \
+    GUNICORN_MAX_REQUESTS_JITTER=100
+CMD ["sh", "-ec", "cp -R /app/static-bundle/. \"$ENDOORA_STATIC_ROOT/\" && exec gunicorn --preload --no-control-socket --worker-class gthread --threads \"${GUNICORN_THREADS:-4}\" --max-requests \"${GUNICORN_MAX_REQUESTS:-1000}\" --max-requests-jitter \"${GUNICORN_MAX_REQUESTS_JITTER:-100}\" --keep-alive 5 --timeout 60 endoora_api.wsgi:application --bind 0.0.0.0:8000"]

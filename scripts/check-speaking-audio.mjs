@@ -25,6 +25,12 @@ async function main() {
 
   const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
   const errors = [];
+  const expectedFiles = new Set(["manifest.json"]);
+  const ids = new Set(sessions.map(session => session.id));
+  if (!sessions.length || ids.size !== sessions.length) errors.push("Empty or duplicated speaking catalogue");
+  for (const id of Object.keys(manifest)) {
+    if (!ids.has(id)) errors.push(`Unknown speaking session: ${id}`);
+  }
   let totalMp3Bytes = 0;
   let totalTracks = 0;
   let totalSegments = 0;
@@ -59,7 +65,13 @@ async function main() {
           errors.push(`Missing track "${trackKey}" for ${session.id} (${accent})`);
           continue;
         }
-        const filePath = path.join(webDir, "public", track.url.replace(/^\/+/, ""));
+        const name = `${session.id}.${accent === "en-US" ? "us" : "uk"}.${trackKey}.mp3`;
+        if (!/^[a-z0-9-]+$/.test(session.id) || track.url !== `/audio/skills/speaking/${name}`) {
+          errors.push(`Unexpected speaking track URL for ${name}`);
+          continue;
+        }
+        expectedFiles.add(name);
+        const filePath = path.join(audioDir, name);
         if (!fs.existsSync(filePath)) {
           errors.push(`Missing MP3 file: ${filePath}`);
           continue;
@@ -83,7 +95,8 @@ async function main() {
         let prevEnd = 0;
         for (let i = 0; i < track.segments.length; i++) {
           const seg = track.segments[i];
-          if (seg.startSeconds < prevEnd - 0.01 || seg.endSeconds <= seg.startSeconds) {
+          if (!Number.isFinite(seg.startSeconds) || !Number.isFinite(seg.endSeconds) ||
+              seg.startSeconds < 0 || seg.startSeconds < prevEnd - 0.01 || seg.endSeconds <= seg.startSeconds) {
             errors.push(
               `Invalid timestamps at ${session.id} (${accent}/${trackKey}[${i}]): ${seg.startSeconds}..${seg.endSeconds}`
             );
@@ -92,6 +105,12 @@ async function main() {
           totalSegments += 1;
         }
       }
+    }
+  }
+
+  if (process.argv.includes("--filtered")) {
+    for (const file of fs.readdirSync(audioDir, { withFileTypes: true })) {
+      if (!file.isFile() || !expectedFiles.has(file.name)) errors.push(`Unexpected release file: ${file.name}`);
     }
   }
 

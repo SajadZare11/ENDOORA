@@ -1,0 +1,50 @@
+# =============================================================================
+# Endoora Dedicated Speech Microservice Node (Kokoro-82M TTS + faster-whisper)
+# =============================================================================
+# Deploy this file on a separate CPU/GPU host so heavy speech inference never
+# contends with PostgreSQL, Redis, Django API, or Next.js on the main server.
+# Restrict host port 8001 via ufw/WireGuard to ONLY your app node IP(s).
+#
+# Usage on dedicated Speech server:
+#   docker compose -f infra/docker-compose.speech-node.yml up -d
+# =============================================================================
+
+services:
+  speech:
+    build:
+      context: ..
+      dockerfile: apps/speech/Dockerfile
+    container_name: endoora-dedicated-speech
+    restart: always
+    ports:
+      - "${ENDOORA_SPEECH_BIND_IP:-127.0.0.1}:8001:8001"
+    environment:
+      ENDOORA_KOKORO_CACHE_DIR: /data/kokoro
+      ENDOORA_WHISPER_CACHE_DIR: /data/whisper
+      ENDOORA_TTS_CACHE_DIR: /data/tts-cache
+      ENDOORA_WHISPER_MODEL: ${ENDOORA_WHISPER_MODEL:-small.en}
+      ENDOORA_WHISPER_DEVICE: ${ENDOORA_WHISPER_DEVICE:-auto}
+      ENDOORA_WHISPER_COMPUTE_TYPE: ${ENDOORA_WHISPER_COMPUTE_TYPE:-int8}
+      ENDOORA_WHISPER_LOCAL_ONLY: ${ENDOORA_WHISPER_LOCAL_ONLY:-1}
+      ENDOORA_TTS_CACHE_MAX_MB: ${ENDOORA_TTS_CACHE_MAX_MB:-4096}
+      ENDOORA_SPEECH_MAX_CONCURRENT_TTS: "${ENDOORA_SPEECH_MAX_CONCURRENT_TTS:-8}"
+      ENDOORA_SPEECH_MAX_CONCURRENT_STT: "${ENDOORA_SPEECH_MAX_CONCURRENT_STT:-4}"
+      ENDOORA_SPEECH_QUEUE_TIMEOUT_SECONDS: "${ENDOORA_SPEECH_QUEUE_TIMEOUT_SECONDS:-15}"
+    volumes:
+      - endoora_dedicated_speech_data:/data
+    deploy:
+      resources:
+        limits:
+          cpus: "${ENDOORA_DEDICATED_SPEECH_CPUS:-6.0}"
+          memory: "${ENDOORA_DEDICATED_SPEECH_MEMORY:-10G}"
+    # Uncomment below on an NVIDIA GPU host with nvidia-container-toolkit:
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]
+
+volumes:
+  endoora_dedicated_speech_data:

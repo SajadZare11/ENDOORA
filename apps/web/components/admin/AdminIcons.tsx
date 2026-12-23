@@ -330,3 +330,22 @@ export function IconCheckCircle({ size = 16, ...props }: IconProps) {
     </svg>
   );
 }
+
+export function IconLiveDispatcher({ size = 18, ...props }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" {...props}>
+      <path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5" />
+      <rect x="2" y="6" width="14" height="12" rx="2" />
+      <circle cx="9" cy="12" r="2" />
+    </svg>
+  );
+}
+
+export function IconMediaDrm({ size = 18, ...props }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" {...props}>
+      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+      <polygon points="10 8 16 12 10 16 10 8" />
+    </svg>
+  );
+}

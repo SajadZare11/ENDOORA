@@ -1,104 +1,94 @@
 import type { CefrLevel } from "../../data/skills/games/types";
-import type { LevelAdventureProgress } from "../../data/skills/games/reading-adventure-types";
+import type { AdventureStory, LevelAdventureProgress } from "../../data/skills/games/reading-adventure-types";
+import { getActiveUserId, scopedLocalStorage } from "../client-storage.ts";
+import { CEFR_ORDER, loadAllSkillsProgress, saveAllSkillsProgress, saveLevelDailyHighScore,
+  saveStageBestPoints, saveStageBestTime } from "./game-storage.ts";
+import { readingScore } from "./reading-adventure.ts";
 
 const ADVENTURE_STORAGE_KEY_PREFIX = "endoora_reading_adventure_v2_";
 
-const DEFAULT_ADVENTURE_PROGRESS: LevelAdventureProgress = {
-  completedStoryIds: [],
-  discoveredEndingsByStory: {},
-  storyBestTimes: {},
-  storyBestScores: {},
-};
-
 export function getDefaultAdventureProgress(): LevelAdventureProgress {
-  return {
-    completedStoryIds: [],
-    discoveredEndingsByStory: {},
-    storyBestTimes: {},
-    storyBestScores: {},
-  };
+  return { completedStoryIds: [], discoveredEndingsByStory: {}, storyBestTimes: {}, storyBestScores: {} };
 }
 
 export function getAdventureProgress(cefr: CefrLevel): LevelAdventureProgress {
-  if (typeof window === "undefined") {
-    return getDefaultAdventureProgress();
-  }
+  if (typeof window === "undefined") return getDefaultAdventureProgress();
   try {
-    const raw = window.localStorage.getItem(`${ADVENTURE_STORAGE_KEY_PREFIX}${cefr}`);
+    const key = ADVENTURE_STORAGE_KEY_PREFIX + cefr;
+    // The old device-wide key has no owner. Never copy it into a signed-in account.
+    const raw = scopedLocalStorage.getItem(key) ?? (getActiveUserId() ? null : window.localStorage.getItem(key));
     if (!raw) return getDefaultAdventureProgress();
-    const parsed = JSON.parse(raw);
-    return {
-      completedStoryIds: Array.isArray(parsed.completedStoryIds) ? parsed.completedStoryIds : [],
-      discoveredEndingsByStory: parsed.discoveredEndingsByStory || {},
-      storyBestTimes: parsed.storyBestTimes || {},
-      storyBestScores: parsed.storyBestScores || {},
-    };
+    const parsed: LevelAdventureProgress = JSON.parse(raw);
+    const progress = getDefaultAdventureProgress();
+    for (const id of new Set(parsed.completedStoryIds ?? [])) {
+      if (typeof id !== "string" || !id.startsWith(cefr.toLowerCase() + "-")) continue;
+      const endings = parsed.discoveredEndingsByStory?.[id];
+      if (!Array.isArray(endings)) continue;
+      const paths = [...new Set(endings.filter(e => /^ending-[AB]{5}$/.test(e)))];
+      if (!paths.length) continue;
+      progress.completedStoryIds.push(id);
+      progress.discoveredEndingsByStory[id] = paths;
+      if (parsed.storyBestTimes?.[id] > 0) progress.storyBestTimes[id] = parsed.storyBestTimes[id];
+      if (parsed.storyBestScores?.[id] > 0) progress.storyBestScores[id] = parsed.storyBestScores[id];
+    }
+    return progress;
   } catch {
     return getDefaultAdventureProgress();
   }
 }
 
-export function saveAdventureProgress(cefr: CefrLevel, data: LevelAdventureProgress): void {
-  if (typeof window === "undefined") return;
+export function saveAdventureProgress(cefr: CefrLevel, data: LevelAdventureProgress) {
+  const key = ADVENTURE_STORAGE_KEY_PREFIX + cefr;
+  const raw = JSON.stringify(data);
   try {
-    window.localStorage.setItem(
-      `${ADVENTURE_STORAGE_KEY_PREFIX}${cefr}`,
-      JSON.stringify(data)
-    );
-  } catch (err) {
-    console.error("Failed to save adventure progress", err);
+    scopedLocalStorage.setItem(key, raw);
+    return scopedLocalStorage.getItem(key) === raw;
+  } catch {
+    return false;
   }
 }
 
-export function recordAdventureCompletion(
-  cefr: CefrLevel,
-  storyId: string,
-  endingId: string,
-  timeSeconds: number,
-  score: number
-): { isNewEnding: boolean; totalStoryEndings: number; isLevelPassed: boolean } {
+export function recordAdventureCompletion(story: AdventureStory, endingId: string, hearts: number, seconds: number) {
+  const { cefr, id, storyIndex } = story;
+  const result = readingScore(story, endingId, hearts, seconds);
   const current = getAdventureProgress(cefr);
+  const wasPassed = current.completedStoryIds.length >= 2;
+  if (!current.completedStoryIds.includes(id)) current.completedStoryIds.push(id);
+  const paths = current.discoveredEndingsByStory[id] ??= [];
+  const isNewEnding = !paths.includes(endingId);
+  if (isNewEnding) paths.push(endingId);
+  current.storyBestTimes[id] = Math.min(current.storyBestTimes[id] || Infinity, result.elapsed);
+  current.storyBestScores[id] = Math.max(current.storyBestScores[id] || 0, result.score);
 
-  // 1. Mark completed story
-  if (!current.completedStoryIds.includes(storyId)) {
-    current.completedStoryIds.push(storyId);
+  const isLevelPassed = current.completedStoryIds.length >= 2;
+  const saved = saveAdventureProgress(cefr, current);
+  const xpEarned = saved && isNewEnding ? story.endings[endingId].xpReward : 0;
+  if (saved) {
+    const all = loadAllSkillsProgress();
+    const tier = all.reading[cefr];
+    tier.totalXp += xpEarned;
+    tier.stars[storyIndex] = Math.max(tier.stars[storyIndex] ?? 0, result.stars);
+    tier.highScores[storyIndex] = Math.max(tier.highScores[storyIndex] ?? 0, result.accuracy);
+    tier.bestPoints ??= {};
+    tier.bestPoints[storyIndex] = Math.max(tier.bestPoints[storyIndex] ?? 0, result.score);
+    // Stories are freely selectable. Only two distinct stories complete the tier.
+    const next = CEFR_ORDER[CEFR_ORDER.indexOf(cefr) + 1];
+    if (isLevelPassed && next && all.reading[next]) {
+      all.reading[next].unlockedLevel = Math.max(1, all.reading[next].unlockedLevel);
+    }
+    saveAllSkillsProgress(all);
+    saveStageBestPoints("reading", cefr, storyIndex, result.score);
+    saveStageBestTime("reading", cefr, storyIndex, result.elapsed);
+    saveLevelDailyHighScore("reading", cefr, result.score);
   }
-
-  // 2. Add ending
-  const endingsList = current.discoveredEndingsByStory[storyId] || [];
-  const isNewEnding = !endingsList.includes(endingId);
-  if (isNewEnding) {
-    endingsList.push(endingId);
-    current.discoveredEndingsByStory[storyId] = endingsList;
-  }
-
-  // 3. Best time
-  const existingBestTime = current.storyBestTimes[storyId];
-  if (!existingBestTime || timeSeconds < existingBestTime) {
-    current.storyBestTimes[storyId] = timeSeconds;
-  }
-
-  // 4. Best score
-  const existingBestScore = current.storyBestScores[storyId] || 0;
-  if (score > existingBestScore) {
-    current.storyBestScores[storyId] = score;
-  }
-
-  saveAdventureProgress(cefr, current);
-
-  return {
-    isNewEnding,
-    totalStoryEndings: endingsList.length,
-    isLevelPassed: current.completedStoryIds.length >= 2,
-  };
+  return { ...result, saved, xpEarned, isNewEnding, totalStoryEndings: paths.length,
+    isLevelPassed, newlyPassed: saved && isLevelPassed && !wasPassed };
 }
 
 export function isLevelAdventurePassed(cefr: CefrLevel): boolean {
-  const progress = getAdventureProgress(cefr);
-  return progress.completedStoryIds.length >= 2;
+  return getAdventureProgress(cefr).completedStoryIds.length >= 2;
 }
 
 export function getStoryDiscoveredEndingsCount(cefr: CefrLevel, storyId: string): number {
-  const progress = getAdventureProgress(cefr);
-  return (progress.discoveredEndingsByStory[storyId] || []).length;
+  return getAdventureProgress(cefr).discoveredEndingsByStory[storyId]?.length ?? 0;
 }

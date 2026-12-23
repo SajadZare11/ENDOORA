@@ -186,9 +186,9 @@ export const A2_SPECS: TierSpecMap = {
       { corr: "eaten spicy Mexican food", dist: ["ate spicy Mexican food", "eat spicy Mexican food", "eating spicy food", "to eat Mexican food"], trap: { text: "ate spicy Mexican food", exp: "قسمت سوم فعل eat کلمه eaten است نه ate." } },
       { corr: "at an authentic bistro?", dist: ["in authentic bistro?", "on bistro authentic?", "to authentic bistro?", "by bistro authentic?"] }
     ]},
-    { prompt: "I have never", trans: "من هرگز نهنگ آبی را در اقیانوس آزاد از نزدیک ندیده‌ام.", steps: [
+    { prompt: "I have never", trans: "تا به حال نهنگ آبی را در حال شنا در آب‌های آزاد ندیده‌ام.", steps: [
       { corr: "seen a blue whale", dist: ["saw a blue whale", "see a blue whale", "seeing a blue whale", "to see blue whale"], trap: { text: "saw a blue whale", exp: "بعد از have never شکل سوم seen صحیح است نه saw." } },
-      { corr: "swimming in open waters.", dist: ["swim in open waters.", "swam in open waters.", "to swim in waters.", "swimming on waters."] }
+      { corr: "swimming in open waters.", dist: ["swims in open waters.", "swam in open waters.", "to swim in waters.", "swimming on waters."] }
     ]},
     { prompt: "Has David ever", trans: "آیا دیوید تا به حال به قله یک کوه برفی صعود کرده است؟", steps: [
       { corr: "climbed a snow-capped peak", dist: ["climb a snow-capped peak", "climbs snow-capped peak", "climbing peak", "to climb peak"], trap: { text: "climb a snow-capped peak", exp: "بعد از Has ever شکل سوم climbed می‌آید." } },
@@ -326,7 +326,7 @@ export const A2_SPECS: TierSpecMap = {
       { corr: "far colder than in France", dist: ["more colder than in France", "far cold as in France", "colder as in France", "more cold than France"], trap: { text: "more colder than in France", exp: "آوردن more قبل از colder اشتباه است." } },
       { corr: "with heavy snowstorms.", dist: ["by snowstorms heavy.", "from heavy snowstorms.", "of snowstorms heavy.", "with snowstorms heavy."] }
     ]},
-    { prompt: "This hotel is", trans: "این هتل ارزان‌تر از هتلی است که دیشب در آن ماندیم.", steps: [
+    { prompt: "This hotel is", trans: "این هتل از هتلی که دیروز در آن ماندیم ارزان‌تر است.", steps: [
       { corr: "cheaper than the one", dist: ["more cheap than the one", "cheap than the one", "cheaper as the one", "more cheaper than one"], trap: { text: "more cheap than the one", exp: "تفضیلی cheap کلمه cheaper است." } },
       { corr: "where we stayed yesterday.", dist: ["which we stayed yesterday.", "who we stayed yesterday.", "that we stayed there.", "where we stayed there."] }
     ]},
@@ -358,7 +358,7 @@ export const A2_SPECS: TierSpecMap = {
       { corr: "has to show a boarding pass", dist: ["have to show boarding pass", "must to show boarding pass", "has to shows boarding pass", "having to show pass"], trap: { text: "have to show boarding pass", exp: "فاعل Every passenger مفرد است و has to می‌گیرد." } },
       { corr: "at the departure gate.", dist: ["in departure gate.", "on gate departure.", "to departure gate.", "by gate departure."] }
     ]},
-    { prompt: "You", trans: "برای امتحان فردا نیازی نیست فرهنگ لغت بخرید؛ مدرسه آن را می‌دهد.", steps: [
+    { prompt: "You", trans: "لازم نیست واژه‌نامهٔ گران‌قیمتی بخری.", steps: [
       { corr: "do not have to purchase", dist: ["must not purchase", "haven't to purchase", "not have to purchase", "don't must purchase"], trap: { text: "must not purchase", exp: "برای عدم نیاز do not have to به کار می‌رود." } },
       { corr: "an expensive dictionary.", dist: ["dictionary expensive an.", "an dictionary expensive.", "to expensive dictionary.", "with expensive dictionary."] }
     ]},
@@ -437,7 +437,7 @@ export const A2_SPECS: TierSpecMap = {
       { corr: "you will miss the flight", dist: ["you miss the flight", "you would miss the flight", "you will to miss flight", "you missed flight"], trap: { text: "you would miss the flight", exp: "جواب شرط با will miss می‌آید." } },
       { corr: "to the international summit.", dist: ["in international summit.", "at summit international.", "for international summit.", "by international summit."] }
     ]},
-    { prompt: "If she arrives early,", trans: "اگر او زود برسد، ما با هم یک فنجان قهوه داغ خواهیم نوشید.", steps: [
+    { prompt: "If she arrives early,", trans: "اگر زود برسد، با هم در کافهٔ دنج قهوه می‌نوشیم.", steps: [
       { corr: "we will drink coffee together", dist: ["we drink coffee together", "we would drink coffee", "we will to drink coffee", "we drank coffee"], trap: { text: "we would drink coffee", exp: "با شرطی نوع اول will drink می‌آید." } },
       { corr: "at the cozy cafe.", dist: ["in cozy cafe.", "on cozy cafe.", "to cafe cozy.", "by cozy cafe."] }
     ]},
@@ -607,7 +607,7 @@ export const A2_SPECS: TierSpecMap = {
       { corr: "are sent globally", dist: ["is sent globally", "are send globally", "sent globally", "be sent globally"], trap: { text: "is sent globally", exp: "فاعل emails جمع است و are sent می‌خواهد." } },
       { corr: "every single day.", dist: ["in every single day.", "at every single day.", "on single day every.", "by single day."] }
     ]},
-    { prompt: "The golden ring", trans: "انگشتر طلا دیروز در باغچه خانه پیدا شد.", steps: [
+    { prompt: "The golden ring", trans: "انگشتر طلا سالم در باغچهٔ حیاط پشتی پیدا شد.", steps: [
       { corr: "was found safely", dist: ["is found safely", "was find safely", "found safely", "were found safely"], trap: { text: "was find safely", exp: "قسمت سوم find کلمه found است." } },
       { corr: "in the backyard garden.", dist: ["at garden backyard.", "on backyard garden.", "to backyard garden.", "by backyard garden."] }
     ]},
@@ -647,7 +647,7 @@ export const A2_SPECS: TierSpecMap = {
       { corr: "are grown and harvested", dist: ["is grown and harvested", "are grow and harvest", "grown and harvested", "be grown"], trap: { text: "is grown and harvested", exp: "فاعل beans جمع است و are grown می‌گیرد." } },
       { corr: "in tropical climates.", dist: ["at tropical climates.", "on climates tropical.", "to tropical climates.", "by climates."] }
     ]},
-    { prompt: "The broken window", trans: "پنجره شکسته دیروز توسط یک شیشه‌بر ماهر تعویض شد.", steps: [
+    { prompt: "The broken window", trans: "شیشه‌بر باتجربه‌ای فوراً پنجرهٔ شکسته را عوض کرد.", steps: [
       { corr: "was replaced immediately", dist: ["were replaced immediately", "is replaced immediately", "was replace", "replaced immediately"], trap: { text: "were replaced immediately", exp: "پنجره مفرد است و was replaced می‌گیرد." } },
       { corr: "by an experienced glazier.", dist: ["from glazier.", "with glazier.", "of glazier.", "to glazier."] }
     ]},
@@ -781,7 +781,7 @@ export const A2_SPECS: TierSpecMap = {
       { corr: "must not light campfires", dist: ["don't have to light fires", "haven't to light fires", "must not to light fires", "not must light fires"], trap: { text: "don't have to light fires", exp: "ممنوعیت با must not بیان می‌شود." } },
       { corr: "in the national sanctuary.", dist: ["at national sanctuary.", "on national sanctuary.", "to sanctuary national.", "by sanctuary national."] }
     ]},
-    { prompt: "If the weather remains clear,", trans: "اگر هوا صاف بماند، ما فردا به کوهنوردی خواهیم رفت.", steps: [
+    { prompt: "If the weather remains clear,", trans: "اگر هوا صاف بماند، پیش از سپیده‌دم از کوه بالا می‌رویم.", steps: [
       { corr: "we will hike up the mountain", dist: ["we hike up the mountain", "we would hike up mountain", "we will to hike", "we hiked up mountain"], trap: { text: "we would hike up mountain", exp: "در شرطی نوع اول will hike می‌آید." } },
       { corr: "before dawn breaks.", dist: ["before of dawn.", "since dawn breaks.", "at dawn break.", "to dawn breaks."] }
     ]},

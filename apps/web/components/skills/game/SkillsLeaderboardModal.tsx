@@ -1,5 +1,7 @@
 "use client";
 
+import { deferSetup } from "@/lib/defer-setup";
+import { useEffectEvent } from "react";
 import React, { useState, useEffect } from "react";
 import styles from "./skills-game.module.css";
 import {
@@ -122,14 +124,14 @@ export function SkillsLeaderboardModal({
   const [userProfile, setUserProfile] = useState<LocalUserProfile>(getLocalUserProfile());
 
   // Synchronize initialCefr & initialSkill when modal opens or props change
-  useEffect(() => {
+  useEffect(() => deferSetup(() => {
     if (initialCefr) {
       setSelectedCefr(initialCefr);
     }
     if (initialSkill) {
       setSelectedSkill(initialSkill);
     }
-  }, [initialCefr, initialSkill, isOpen]);
+  }), [initialCefr, initialSkill, isOpen]);
 
   // Refresh leaderboard data sets
   const refreshData = () => {
@@ -140,12 +142,16 @@ export function SkillsLeaderboardModal({
     }
   };
 
-  useEffect(() => {
+  const onLoadScores = useEffectEvent(() => {
     if (isOpen) {
       setUserProfile(getLocalUserProfile());
       refreshData();
     }
-  }, [isOpen, scope, selectedSkill, selectedCefr, period]);
+  });
+
+  useEffect(() => deferSetup(() => {
+    onLoadScores();
+  }), [isOpen, scope, selectedSkill, selectedCefr, period]);
 
   const handleSaveProfile = (e: React.FormEvent) => {
     e.preventDefault();

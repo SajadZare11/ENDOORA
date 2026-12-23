@@ -1,15 +1,17 @@
 "use client";
 
-import React, { useState, useEffect, useMemo, useCallback } from "react";
+import { useEffectEvent } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import styles from "./grammar-hex.module.css";
-import type { GameLevel, HexEdgeOption, HexCircuitNode, GrammarCircuitRound } from "../../../data/skills/games/types";
+import { initialGrammarRun, advanceGrammar, grammarResult, selectGrammarCircuit, grammarFeedback } from "../../../lib/skills/grammar-hex-game";
+import type { GrammarStageData, GameLevel, HexEdgeOption, HexCircuitNode, GrammarCircuitRound } from "../../../data/skills/games/types";
 import { getGrammarStageData } from "../../../data/skills/games/grammar-aef-curriculum";
 import { recordGrammarHexCompletion, formatStopwatchTime } from "../../../lib/skills/game-storage";
 import { soundSynth } from "../../../lib/skills/game-audio";
 import { SkillStageBriefingModal, BriefingTriggerButton } from "./SkillStageBriefingModal";
 import { useDktAdaptive } from "../../../lib/dkt-engine/useDktAdaptive";
 import { DiagnosticMemoryRadar } from "./DiagnosticMemoryRadar";
-import { useAdaptiveQuestion, renderAdaptiveHexQuestion } from "../../../lib/ai/useAdaptiveQuestion";
+import { useAdaptiveQuestion } from "../../../lib/ai/useAdaptiveQuestion";
 import { EnDooraLinUCBBandit } from "../../../lib/ai/linucb-bandit-engine";
 import type { AdaptiveQuestionPayload, RawAdaptiveQuestionPayload } from "../../../lib/ai/types";
 import { NeuralCdmEngine } from "../../../lib/ai/neural-cdm-engine.ts";
@@ -70,8 +72,8 @@ function getMiniHexCoord(index: number): { cx: number; cy: number } {
 }
 
 // Helper to format text neatly inside mini-hexagons without overflowing
-function renderMiniHexText(word: string, cx: number, cy: number) {
-  const trimmed = word.trim();
+function renderMiniHexText(word: string, cx: number, _cy: number) {
+  const trimmed = word.length > 17 ? word.slice(0, 14).trimEnd() + "…" : word.trim();
   const spaceIdx = trimmed.indexOf(" ");
   if (spaceIdx !== -1 && trimmed.length > 7) {
     const half = Math.floor(trimmed.length / 2);
@@ -112,53 +114,76 @@ function getMiniHexEdge(cx: number, cy: number, edgeIndex: number, r = MINI_HEX_
   };
 }
 
-export function GrammarHexArena({
-  level,
-  onClose,
-  onNextLevel,
-  onOpenLeaderboard,
-  adaptivePayload,
-  useAdaptiveEngine,
-}: Props) {
-  const stageData = getGrammarStageData(level.cefr, level.levelNumber);
+export function GrammarHexArena(props: Props) {
+  const { cefr, levelNumber } = props.level;
+  const stage = useMemo(() => getGrammarStageData(cefr, levelNumber), [cefr, levelNumber]);
+  if (!stage?.circuits.length) return <button onClick={props.onClose}>مرحله پیدا نشد. بازگشت به نقشه</button>;
+  return <GrammarStage key={cefr + levelNumber} {...props} stageData={stage} />;
+}
 
-  // Stage Time Limit (50s for A1/A2, 60s for B1/B2, 85s for C1/C2)
-  const stageTimeLimit =
-    level.cefr === "A1" || level.cefr === "A2" ? 50 : level.cefr === "C1" || level.cefr === "C2" ? 85 : 60;
+type StageProps = Props & { stageData: GrammarStageData };
 
-  const [roundIndex, setRoundIndex] = useState(0);
-  const [restartKey, setRestartKey] = useState(0);
-  const [sessionOffset] = useState(() => Math.floor(Math.random() * 20));
+function GrammarStage(props: StageProps) {
+  const [retry, setRetry] = useState({ previous: "", count: 0, same: false });
+  return <GrammarAttempt {...props} key={retry.count} previous={retry.previous} same={retry.same}
+    onRetry={(previous, same) => setRetry({ previous, same, count: retry.count + 1 })} />;
+}
+
+function GrammarAttempt({ level, stageData, onClose, onNextLevel, onOpenLeaderboard, adaptivePayload, previous, same, onRetry }:
+  StageProps & { previous: string; same: boolean; onRetry: (id: string, same: boolean) => void }) {
+  const stageTimeLimit = level.cefr.startsWith("A") ? 50 : level.cefr.startsWith("C") ? 85 : 60;
   const { recordInteraction, pickCircuit } = useDktAdaptive();
+  const adaptiveHook = useAdaptiveQuestion({
+    question: adaptivePayload,
+    conceptId: `${level.cefr.toLowerCase()}-${String(level.levelNumber).padStart(2, "0")}`,
+  });
+  const { assembledQuestion, renderHexOptions } = adaptiveHook;
+  const [activeCircuit] = useState<GrammarCircuitRound>(() => {
+    const repeat = same && stageData.circuits.find(c => c.id === previous);
+    const circuit = repeat || selectGrammarCircuit(stageData.circuits, previous,
+      pool => pickCircuit(pool, level.cefr, level.levelNumber, 0).selectedCircuit);
+    if (adaptivePayload && assembledQuestion) {
+      const options = renderHexOptions({ nextNodeId: "n_goal" });
+      if (options.length <= 6 && options.some(o => o.isCorrect)) {
+        return {
+          ...circuit, id: assembledQuestion.questionId, startingPrompt: assembledQuestion.prompt,
+          translationFa: assembledQuestion.promptFa || "", branchTranslationFa: undefined,
+          nodes: [
+            { id: "n0", stepIndex: 0, options },
+            { id: "n_goal", stepIndex: 1, isGoal: true, options: [] },
+          ],
+        };
+      }
+    }
+    return circuit;
+  });
+  const adaptive = !!adaptivePayload && assembledQuestion?.questionId === activeCircuit.id;
+  const [currentNodeId, setCurrentNodeId] = useState("n0");
+  const [run, setRun] = useState(initialGrammarRun);
+  const runRef = React.useRef(initialGrammarRun);
+  const busy = React.useRef(false);
+  const [earnedXp, setEarnedXp] = useState(0);
+  const [feedback, setFeedback] = useState("");
+  const [showPattern, setShowPattern] = useState(false);
+  const { streak: cleanStreak, bestStreak: maxCleanStreak, score, multiplier: comboMultiplier } = run;
+  const { passed: stagePassed, stars, accuracy } = grammarResult(run);
+  const honoraryTitle = stars === 3 ? "مدار بی‌خطا ⚡" : stars === 2 ? "مهندس مدار" : "سازندهٔ جمله";
+  const [completedSteps, setCompletedSteps] = useState<CompletedMiniStep[]>(() => {
+    const { cx, cy } = getMiniHexCoord(0);
+    return [{ stepIndex: 0, word: activeCircuit.startingPrompt, edgeIndex: -1, cx, cy, pointsStr: getMiniHexPoints(cx, cy) }];
+  });
+  const accumulatedWords = completedSteps.map(step => step.word);
+  const translation = run.branched && activeCircuit.branchTranslationFa
+    ? activeCircuit.branchTranslationFa : activeCircuit.translationFa;
   // Edge Cognitive Load & Saccade Tracking (MobileNetV3 + BiLSTM)
-  const { cognitiveLoadIndex, isHighCognitiveLoad } = useGazeCognitive({
+  useGazeCognitive({
     autoStart: true,
     useMouseFallback: true,
   });
   const [showRadarModal, setShowRadarModal] = useState(false);
   const [showCdmReviewModal, setShowCdmReviewModal] = useState(false);
-  const nodeEntryTimeRef = React.useRef<number>(Date.now());
+  const nodeEntryTimeRef = React.useRef<number>(0);
   const twinPredictionRef=React.useRef<TwinPrediction|undefined>(undefined);
-
-  const activeCircuit: GrammarCircuitRound | null = useMemo(() => {
-    if (!stageData?.circuits?.length) return null;
-    const pool = stageData.circuits;
-    const fallbackIdx = (roundIndex + restartKey + sessionOffset) % pool.length;
-    try {
-      const adaptive = pickCircuit(pool, level.cefr, level.levelNumber, fallbackIdx);
-      return adaptive.selectedCircuit || pool[fallbackIdx] || pool[0];
-    } catch {
-      return pool[fallbackIdx] || pool[0];
-    }
-  }, [stageData, roundIndex, restartKey, sessionOffset, level.cefr, level.levelNumber, pickCircuit]);
-
-  const [currentNodeId, setCurrentNodeId] = useState<string>("n0");
-
-  useEffect(() => {
-    nodeEntryTimeRef.current = performance.now();
-  }, [currentNodeId, roundIndex]);
-  const [accumulatedWords, setAccumulatedWords] = useState<string[]>([]);
-  const [completedSteps, setCompletedSteps] = useState<CompletedMiniStep[]>([]);
 
   // Transition & Laser States
   const [isWarping, setIsWarping] = useState(false);
@@ -173,22 +198,14 @@ export function GrammarHexArena({
   const [isFrozen, setIsFrozen] = useState(false);
   const [freezeSeconds, setFreezeSeconds] = useState(0);
 
-  // Streak & Scoring
-  const [cleanStreak, setCleanStreak] = useState(0);
-  const [maxCleanStreak, setMaxCleanStreak] = useState(0);
-  const [score, setScore] = useState(0);
-  const [comboMultiplier, setComboMultiplier] = useState(1.0);
-
   // Countdown Timer & Energy Bar
   const [timeLeft, setTimeLeft] = useState(stageTimeLimit);
-  const [isTimerRunning, setIsTimerRunning] = useState(false);
-  const [isBriefingOpen, setIsBriefingOpen] = useState(true);
+  const [isTimerRunning, setIsTimerRunning] = useState(!!previous);
+  const [isBriefingOpen, setIsBriefingOpen] = useState(!previous);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
 
   // Results & Stage Completion (Vocabulary-style Modal)
   const [isGameOver, setIsGameOver] = useState(false);
-  const [stagePassed, setStagePassed] = useState(false);
-  const [honoraryTitle, setHonoraryTitle] = useState("معمار سازه نحو");
   const [lastCdmDiagnosis, setLastCdmDiagnosis] = useState<CdmDiagnosticResult | null>(null);
 
   const activeNode: HexCircuitNode | undefined = activeCircuit?.nodes.find((n) => n.id === currentNodeId);
@@ -199,24 +216,18 @@ export function GrammarHexArena({
     twinPredictionRef.current=id===undefined?undefined:getLearnerTwin()?.predictOutcomeBeforeInteraction([id],floor);
   },[activeNode,level.cefr,level.levelNumber]);
 
-  // Engine 6 LinUCB Adaptive Question Hook
-  const adaptiveHook = useAdaptiveQuestion({
-    question: adaptivePayload,
-    conceptId: `${level.cefr.toLowerCase()}-${String(level.levelNumber).padStart(2, "0")}`,
-  });
+  const nodeOptions = activeNode?.options;
+  const randomizedOptions = useMemo(() => {
+    if (!nodeOptions) return [];
+    return adaptive ? nodeOptions : shuffleArray(nodeOptions);
+  }, [nodeOptions, adaptive]);
 
-  // Randomize edge assignment order on each node entry to prevent position memorization
-  const randomizedOptions = useMemo<HexEdgeOption[]>(() => {
-    if (adaptivePayload && adaptiveHook.assembledQuestion) {
-      return adaptiveHook.renderHexOptions({ nextNodeId: "n_goal" });
-    }
-    if (!activeNode?.options) return [];
-    return shuffleArray(activeNode.options);
-  }, [adaptivePayload, adaptiveHook.assembledQuestion, adaptiveHook.renderHexOptions, activeNode?.options, roundIndex, restartKey]);
+  useEffect(() => {
+    if (!isBriefingOpen && !showRadarModal && !showCdmReviewModal) nodeEntryTimeRef.current = performance.now();
+  }, [currentNodeId, isBriefingOpen, showRadarModal, showCdmReviewModal]);
 
   // --------------------------------------------------------------------------
   // Main Active Hexagon Geometry:
-  // Center (cx, cy) = (620, 310), Radius R = 195px
   // Perfectly positioned to give breathing room to the left Mini-Hex Trail
   // --------------------------------------------------------------------------
   const hexConfig = useMemo(() => {
@@ -275,312 +286,143 @@ export function GrammarHexArena({
     };
   }, []);
 
-  // Initialize round state
+  const paused = !isTimerRunning || isBriefingOpen || showRadarModal || showCdmReviewModal
+    || isGameOver || isAtGoalTerminal || !!energizedEdge?.isCorrect;
+
+  // Commit only the visual transition here. The accepted answer and its reward
+  // are already final even if the user closes the arena before the animation.
   useEffect(() => {
-    if (activeCircuit) {
-      setCurrentNodeId("n0");
-      setAccumulatedWords([activeCircuit.startingPrompt]);
-
-      // Seed step 0 (prompt node) into the left mini-trail
-      const startCoord = getMiniHexCoord(0);
-      setCompletedSteps([
-        {
-          stepIndex: 0,
-          word: activeCircuit.startingPrompt,
-          edgeIndex: -1,
-          cx: startCoord.cx,
-          cy: startCoord.cy,
-          pointsStr: getMiniHexPoints(startCoord.cx, startCoord.cy),
-        },
-      ]);
-
-      setIsAtGoalTerminal(false);
+    if (!energizedEdge) return;
+    if (!energizedEdge.isCorrect) {
+      const shock = setTimeout(() => setEnergizedEdge(null), 500);
+      return () => clearTimeout(shock);
+    }
+    const warp = setTimeout(() => setIsWarping(true), 420);
+    const complete = setTimeout(() => {
+      setCompletedSteps(prev => {
+        const index = prev.length;
+        const { cx, cy } = getMiniHexCoord(index);
+        return [...prev, { stepIndex: index, word: energizedEdge.option.text, edgeIndex: energizedEdge.geom.index,
+          cx, cy, pointsStr: getMiniHexPoints(cx, cy) }];
+      });
+      setIsAtGoalTerminal(run.status === "won");
+      setCurrentNodeId(run.nodeId);
       setEnergizedEdge(null);
       setIsWarping(false);
-    }
-  }, [roundIndex, activeCircuit, restartKey]);
+      busy.current = false;
+    }, 740);
+    return () => { clearTimeout(warp); clearTimeout(complete); };
+  }, [energizedEdge, run]);
 
-  // Reset game & modal state when level advances
-  useEffect(() => {
-    setIsGameOver(false);
-    setIsAtGoalTerminal(false);
-    setIsBriefingOpen(true);
-    setIsTimerRunning(false);
-    setRoundIndex(0);
-    setScore(0);
-    setCleanStreak(0);
-    setMaxCleanStreak(0);
-    setElapsedSeconds(0);
-    setTimeLeft(stageTimeLimit);
-    setIsFrozen(false);
-    setFreezeSeconds(0);
-    setLastCdmDiagnosis(null);
-  }, [level.cefr, level.levelNumber, stageTimeLimit]);
-
-  // Main Countdown Timer & Elapsed Stopwatch
-  useEffect(() => {
-    if (!isTimerRunning || isBriefingOpen || isGameOver || isAtGoalTerminal) return;
-    const interval = setInterval(() => {
-      setElapsedSeconds((prev) => Number((prev + 0.1).toFixed(1)));
-      setTimeLeft((prev) => {
-        if (prev <= 0.1) {
-          handleTimeExpired();
-          return 0;
-        }
-        return Number((prev - 0.1).toFixed(1));
-      });
-    }, 100);
-    return () => clearInterval(interval);
-  }, [isTimerRunning, isGameOver, isAtGoalTerminal]);
-
-  // Freeze countdown timer
-  useEffect(() => {
-    if (!isFrozen) return;
-    const interval = setInterval(() => {
-      setFreezeSeconds((prev) => {
-        if (prev <= 0.1) {
-          setIsFrozen(false);
-          return 0;
-        }
-        return Number((prev - 0.1).toFixed(1));
-      });
-    }, 100);
-    return () => clearInterval(interval);
-  }, [isFrozen]);
-
-  // Time ran out handler
-  const handleTimeExpired = () => {
-    if (isAtGoalTerminal || isGameOver) return;
-    setIsTimerRunning(false);
-    setIsGameOver(true);
-    setStagePassed(false);
-    soundSynth.playWrong();
+  const diagnose = (latencyMs: number) => {
     try {
-      const cId = `${level.cefr.toLowerCase()}-${String(level.levelNumber).padStart(2, "0")}`;
-      const cdm = NeuralCdmEngine.getInstance();
-      const diag = cdm.diagnoseFailure({
-        itemId: `hex_primary_${cId.replace(/-/g, "_")}`,
-        conceptId: cId,
-        latencyMs: stageTimeLimit * 1000,
-      });
-      setLastCdmDiagnosis(diag);
-    } catch {
-      // Safe fallback
-    }
+      const conceptId = `${level.cefr.toLowerCase()}-${String(level.levelNumber).padStart(2, "0")}`;
+      setLastCdmDiagnosis(NeuralCdmEngine.getInstance().diagnoseFailure({
+        itemId: "hex_primary_" + conceptId.replace(/-/g, "_"), conceptId, latencyMs,
+      }));
+    } catch { /* Optional diagnostic engine. */ }
   };
 
-  // Handle Edge Click: Animate laser line directly along the edge
-  const handleEdgeClick = (edgeGeom: HexEdgeGeom, option: HexEdgeOption) => {
-    if (isFrozen || isGameOver || energizedEdge || isWarping || isAtGoalTerminal) return;
-
-    // Record interaction in DKT-Forget Neural Engine & LinUCB Bandit
-    const latencyMs = Math.max(120, Math.round(performance.now() - nodeEntryTimeRef.current));
-    const conceptId = `${level.cefr.toLowerCase()}-${String(level.levelNumber).padStart(2, "0")}`;
-
-    if (adaptivePayload && adaptiveHook.assembledQuestion) {
-      const optIdx = randomizedOptions.findIndex((o) => o.id === option.id);
-      if (optIdx !== -1) {
-        adaptiveHook.selectOption(optIdx, latencyMs);
-      }
-    } else {
-      recordInteraction({
-        conceptId,
-        isCorrect: option.isCorrect,
-        isTrap: !!option.isTrap,
-        latencyMs,
-        twinContext:{prediction:twinPredictionRef.current,itemId:activeCircuit?.id,guessingFloor:(activeNode?.options.filter(o=>o.isCorrect).length??1)/(activeNode?.options.length||4)},
-      });
-
-      // Defensively record telemetry to LinUCBBandit for static circuit traps
-      try {
-        const bandit = EnDooraLinUCBBandit.getInstance();
-        if (option.isTrap) {
-          bandit.recordInteractionFeedback({
-            category: "l1_persian",
-            features: [0.35, 0.35, 0.35, 0.79],
-            trapTriggered: true,
-            latencyMs,
-          });
-        }
-      } catch {
-        // Safe fallback
-      }
-    }
-
-    if (option.isCorrect) {
-      soundSynth.playCorrect();
-      setEnergizedEdge({ geom: edgeGeom, option, isCorrect: true });
-
-      const newStreak = cleanStreak + 1;
-      setCleanStreak(newStreak);
-      if (newStreak > maxCleanStreak) setMaxCleanStreak(newStreak);
-
-      // Multiplier logic
-      let nextMultiplier = 1.0;
-      if (option.isBranchingClause) {
-        nextMultiplier = option.comboBoost || 2.0;
-      } else if (newStreak >= 8) {
-        nextMultiplier = 2.5;
-      } else if (newStreak >= 5) {
-        nextMultiplier = 2.0;
-      } else if (newStreak >= 3) {
-        nextMultiplier = 1.5;
-      }
-      setComboMultiplier(nextMultiplier);
-
-      const earnedPoints = Math.round((140 + (option.isBranchingClause ? 200 : 0)) * nextMultiplier);
-      setScore((prev) => prev + earnedPoints);
-
-      const nextNode = activeCircuit?.nodes.find((n) => n.id === option.nextNodeId);
-      const isGoalStep = nextNode?.isGoal || !option.nextNodeId || nextNode?.options.length === 0;
-
-      // Stop timer immediately on goal step so countdown never depletes while viewing final laser
-      if (isGoalStep) {
-        setIsTimerRunning(false);
-      }
-
-      // 1. Let the green laser complete its transit on the edge (420ms)
-      setTimeout(() => {
-        // Record completed step into the left mini-trail
-        const stepNum = completedSteps.length;
-        const miniCoord = getMiniHexCoord(stepNum);
-        setCompletedSteps((prev) => [
-          ...prev,
-          {
-            stepIndex: stepNum,
-            word: option.text,
-            edgeIndex: edgeGeom.index,
-            cx: miniCoord.cx,
-            cy: miniCoord.cy,
-            pointsStr: getMiniHexPoints(miniCoord.cx, miniCoord.cy),
-          },
-        ]);
-
-        // 2. Start the 3D forward warp transition
-        setIsWarping(true);
-
-        setTimeout(() => {
-          setAccumulatedWords((prev) => [...prev, option.text]);
-          setEnergizedEdge(null);
-
-          if (isGoalStep) {
-            // Reached Goal Terminal!
-            setIsTimerRunning(false);
-            setIsAtGoalTerminal(true);
-            setIsWarping(false);
-            soundSynth.playFanfare();
-          } else {
-            // Spawn next hexagon
-            if (option.nextNodeId) {
-              setCurrentNodeId(option.nextNodeId);
-            }
-            setIsWarping(false);
-          }
-        }, 320);
-      }, 420);
-    } else {
-      // Short Circuit Shock & Freeze
+  const onCountdownTick = useEffectEvent(() => {
+    if (paused || runRef.current.status !== "playing") return;
+    setElapsedSeconds(prev => Number((prev + 0.1).toFixed(1)));
+    setTimeLeft(Math.max(0, Number((timeLeft - 0.1).toFixed(1))));
+    if (timeLeft <= 0.1) {
+      runRef.current = advanceGrammar(activeCircuit, runRef.current, { type: "timeout" });
+      setRun(runRef.current);
+      setIsFrozen(false);
+      setIsGameOver(true);
+      setIsTimerRunning(false);
       soundSynth.playWrong();
-      setEnergizedEdge({ geom: edgeGeom, option, isCorrect: false });
-      setCleanStreak(0);
-      setComboMultiplier(1.0);
+      diagnose(stageTimeLimit * 1000);
+    } else if (isFrozen) {
+      setFreezeSeconds(Math.max(0, Number((freezeSeconds - 0.1).toFixed(1))));
+      if (freezeSeconds <= 0.1) {
+        busy.current = false;
+        setIsFrozen(false);
+      }
+    }
+  });
+  useEffect(() => {
+    if (paused) return;
+    const timer = setInterval(onCountdownTick, 100);
+    return () => clearInterval(timer);
+  }, [paused]);
+
+  const handleEdgeClick = (edgeGeom: HexEdgeGeom, option: HexEdgeOption, answeredAt: number) => {
+    if (paused || busy.current || isFrozen || energizedEdge || isWarping || timeLeft <= 0) return;
+    const next = advanceGrammar(activeCircuit, runRef.current, { type: "choose", nodeId: currentNodeId, optionId: option.id });
+    if (next === runRef.current) return;
+    busy.current = true;
+    runRef.current = next;
+    setRun(next);
+    setEnergizedEdge({ geom: edgeGeom, option, isCorrect: option.isCorrect });
+    const latencyMs = Math.max(120, Math.round(answeredAt - nodeEntryTimeRef.current));
+    if (!option.isCorrect) {
+      setFeedback(grammarFeedback(option, "این عبارت با جملهٔ هدف هماهنگ نیست. به الگوی واژه‌ها دقت کن."));
+      setShowPattern(true);
       setIsFrozen(true);
-      setFreezeSeconds(2.0);
-      try {
-        const cdm = NeuralCdmEngine.getInstance();
-        const diag = cdm.diagnoseFailure({
-          itemId: `hex_primary_${conceptId.replace(/-/g, "_")}`,
+      setFreezeSeconds(2);
+      soundSynth.playWrong();
+      diagnose(latencyMs);
+    } else {
+      setFeedback("");
+      setShowPattern(false);
+      if (next.status === "won") {
+        setIsTimerRunning(false);
+        const outcome = recordGrammarHexCompletion(level.cefr, level.levelNumber, {
+          ...grammarResult(next), speedrunSeconds: Math.max(0.1, elapsedSeconds),
+        }, level.xpReward || 150);
+        setEarnedXp(outcome.xpEarned);
+        soundSynth.playFanfare();
+      } else soundSynth.playCorrect();
+    }
+
+    try {
+      const conceptId = `${level.cefr.toLowerCase()}-${String(level.levelNumber).padStart(2, "0")}`;
+
+      if (adaptive) {
+        const optIdx = randomizedOptions.findIndex((o) => o.id === option.id);
+        if (optIdx !== -1) {
+          adaptiveHook.selectOption(optIdx, latencyMs);
+        }
+      } else {
+        recordInteraction({
           conceptId,
+          isCorrect: option.isCorrect,
+          isTrap: !!option.isTrap,
           latencyMs,
+          twinContext: {
+            prediction: twinPredictionRef.current,
+            itemId: activeCircuit.id,
+            guessingFloor: randomizedOptions.filter(o => o.isCorrect).length / randomizedOptions.length,
+          },
         });
-        setLastCdmDiagnosis(diag);
-      } catch {
-        // Safe fallback
+
+        // Defensively record telemetry to LinUCBBandit for static circuit traps
+        try {
+          const bandit = EnDooraLinUCBBandit.getInstance();
+          if (option.isTrap) {
+            bandit.recordInteractionFeedback({
+              category: "l1_persian",
+              features: [0.35, 0.35, 0.35, 0.79],
+              trapTriggered: true,
+              latencyMs,
+            });
+          }
+        } catch {
+          // Safe fallback
+        }
       }
 
-      setTimeout(() => {
-        setEnergizedEdge(null);
-      }, 500);
-    }
+    } catch { /* Telemetry must not interrupt an answer. */ }
   };
 
-  // When user clicks Next Level from Goal Terminal or Victory Modal
   const handleGoToNextLevel = () => {
-    setIsGameOver(false);
-    setIsAtGoalTerminal(false);
-
-    recordGrammarHexCompletion(
-      level.cefr,
-      level.levelNumber,
-      {
-        finalScore: score + 500,
-        cleanStreak: maxCleanStreak,
-        speedrunSeconds: elapsedSeconds,
-        trapsDisarmed: 0,
-        wonDualRace: true,
-        accuracy: Math.min(100, Math.round((maxCleanStreak / Math.max(1, maxCleanStreak + (isFrozen ? 2 : 0))) * 100)),
-        stars: maxCleanStreak >= 6 ? 3 : maxCleanStreak >= 3 ? 2 : 1,
-      },
-      level.xpReward || 150
-    );
-
-    soundSynth.playFanfare();
-
-    if (onNextLevel) {
-      onNextLevel();
-    }
+    if (runRef.current.status === "won" && level.levelNumber < 10) onNextLevel();
   };
-
-
-  const handleStageVictory = () => {
-    setIsTimerRunning(false);
-    setIsGameOver(true);
-    setStagePassed(true);
-    soundSynth.playFanfare();
-
-    let title = "معمار سازه نحو";
-    if (maxCleanStreak >= 8) {
-      title = "استاد اعظم سیم‌کشی جملات ⚡";
-    } else if (maxCleanStreak >= 5) {
-      title = "مهندس ارشد مدار گرامری 🚀";
-    }
-    setHonoraryTitle(title);
-
-    // Save result to persistent storage & leaderboard
-    recordGrammarHexCompletion(
-      level.cefr,
-      level.levelNumber,
-      {
-        finalScore: score + 500,
-        cleanStreak: maxCleanStreak,
-        speedrunSeconds: elapsedSeconds,
-        trapsDisarmed: 0,
-        wonDualRace: true,
-        accuracy: Math.min(100, Math.round((maxCleanStreak / Math.max(1, maxCleanStreak + (isFrozen ? 2 : 0))) * 100)),
-        stars: maxCleanStreak >= 6 ? 3 : maxCleanStreak >= 3 ? 2 : 1,
-      },
-      level.xpReward || 150
-    );
-  };
-
-  const handleRestart = () => {
-    setRestartKey((prev) => prev + 1);
-    setRoundIndex(0);
-    setTimeLeft(stageTimeLimit);
-    setElapsedSeconds(0);
-    setScore(0);
-    setCleanStreak(0);
-    setMaxCleanStreak(0);
-    setComboMultiplier(1.0);
-    setIsGameOver(false);
-    setStagePassed(false);
-    setIsTimerRunning(true);
-    setIsFrozen(false);
-    setFreezeSeconds(0);
-    setIsAtGoalTerminal(false);
-    setEnergizedEdge(null);
-    setIsWarping(false);
-  };
+  const handleStageVictory = () => setIsGameOver(true);
+  const handleRestart = () => onRetry(activeCircuit.id, false);
 
   const energyPercent = Math.max(0, Math.min(100, (timeLeft / stageTimeLimit) * 100));
   const isDangerTime = timeLeft <= 15;
@@ -719,7 +561,7 @@ export function GrammarHexArena({
         </div>
       )}
 
-      <div className={styles.arenaCard}>
+      <div className={styles.arenaCard} inert={isBriefingOpen || showCdmReviewModal || showRadarModal}>
         {/* HUD Top Bar */}
         <div className={styles.hudBar}>
           <div className={styles.stageMeta}>
@@ -749,7 +591,7 @@ export function GrammarHexArena({
               ⏳ {Math.ceil(timeLeft)}s
             </div>
             <div className={`${styles.metricBadge} ${styles.streakFire}`}>
-              🔥 {cleanStreak}x استریک {comboMultiplier > 1 && `(${comboMultiplier}x)`}
+              🔥 {cleanStreak} پاسخ پیاپی {comboMultiplier > 1 && `(${comboMultiplier}x)`}
             </div>
             <div className={`${styles.metricBadge} ${styles.scoreGlow}`}>
               ⚡ {score.toLocaleString("fa-IR")} pts
@@ -802,19 +644,35 @@ export function GrammarHexArena({
           />
         </div>
 
+        {feedback && !isGameOver && (
+          <div className={styles.feedback} role="status">{feedback}</div>
+        )}
         {/* Prompt Banner */}
         <div className={styles.circuitPromptBanner}>
-          <div className={styles.accumulatedSentence}>
+          <div className={styles.accumulatedSentence} dir="ltr" lang="en">
             {accumulatedWords.map((word, idx) => (
               <span key={idx} className={styles.sentenceFragment}>
                 {word}
               </span>
             ))}
-            {!isAtGoalTerminal && <span className={styles.activeTargetSlot}>[ انتخاب ضلع بعدی ]</span>}
+            {!isAtGoalTerminal && <span className={styles.activeTargetSlot}>…</span>}
           </div>
-          {activeCircuit && (
+          {translation && (
             <div className={styles.sentenceTranslation}>
-              معنی مقصد: «{activeCircuit.translationFa}»
+              {activeCircuit.branchTranslationFa && !run.branched && !stagePassed
+                ? <>مسیر اصلی «{translation}» · مسیر امتیازی «{activeCircuit.branchTranslationFa}»</>
+                : <>{activeCircuit.branchTranslationFa ? "معنی" : "سرنخ فارسی"} «{translation}»</>}
+            </div>
+          )}
+          {!isGameOver && !stagePassed && !adaptive && (
+            <div className={styles.hintRow}>
+              <button type="button" onClick={() => setShowPattern(value => !value)} aria-expanded={showPattern}>
+                {showPattern ? "بستن راهنما" : "الگوی عبارت بعدی"}
+              </button>
+              {showPattern && (
+                <span dir="ltr" lang="en">{nodeOptions?.filter(o => o.isCorrect)
+                  .map(o => o.text.replace(/[a-z]+/gi, word => word[0] + "·".repeat(word.length - 1))).join(" / ")}</span>
+              )}
             </div>
           )}
         </div>
@@ -988,9 +846,7 @@ export function GrammarHexArena({
                 {!isAtGoalTerminal && (
                   <g>
                     <text x={hexConfig.cx} y={hexConfig.cy} className={styles.coreCurrentPrompt}>
-                      {adaptivePayload && adaptiveHook.assembledQuestion
-                        ? (adaptiveHook.assembledQuestion.promptFa || adaptiveHook.assembledQuestion.prompt)
-                        : accumulatedWords[accumulatedWords.length - 1] || activeCircuit?.startingPrompt}
+                      {renderMiniHexText(accumulatedWords[accumulatedWords.length - 1], hexConfig.cx, hexConfig.cy)}
                     </text>
                   </g>
                 )}
@@ -1000,7 +856,7 @@ export function GrammarHexArena({
             {/* ================================================================
                 6 Edge Capsule Buttons Situated Directly ON the Hexagon Edges
                 ================================================================ */}
-            {!isAtGoalTerminal && (
+            {!isGameOver && !isAtGoalTerminal && (
               <div className={`${styles.edgePillsOverlay} ${isWarping ? styles.warpingOut : styles.warpingIn}`}>
                 {hexConfig.edges.map((edgeGeom) => {
                   const optionIdx = EDGE_SLOT_ORDER.indexOf(edgeGeom.index);
@@ -1023,11 +879,11 @@ export function GrammarHexArena({
                         left: `${(edgeGeom.midX / hexConfig.viewWidth) * 100}%`,
                         top: `${(edgeGeom.midY / hexConfig.viewHeight) * 100}%`,
                       }}
-                      disabled={isFrozen || isWarping}
-                      onClick={() => handleEdgeClick(edgeGeom, option)}
+                      disabled={paused || isFrozen || !!energizedEdge || isWarping}
+                      onClick={(event) => handleEdgeClick(edgeGeom, option, event.timeStamp)}
                       type="button"
                     >
-                      <span>{option.text}</span>
+                      <span lang="en">{option.text}</span>
                     </button>
                   );
                 })}
@@ -1037,24 +893,27 @@ export function GrammarHexArena({
             {/* ================================================================
                 Glorious Goal Hexagon Terminal Card (When Sentence is Complete)
                 ================================================================ */}
-            {isAtGoalTerminal && (
-              <div className={styles.goalTerminalCard}>
-                <div className={styles.goalTerminalIcon}>🏁 ⚡ 🎉</div>
-                <h3 className={styles.goalTerminalTitle}>پایانه مدار با موفقیت متصل شد!</h3>
-                <div className={styles.goalCompletedSentence}>
-                  &quot;{accumulatedWords.join(" ")}&quot;
+            {isAtGoalTerminal && !isGameOver && (
+              <div className={styles.goalTerminalCard} role="status">
+
+                <h3 className={styles.goalTerminalTitle}>جمله کامل شد!</h3>
+                <div dir="ltr" lang="en" className={styles.goalCompletedSentence}>
+                  {adaptive
+                    ? activeCircuit.startingPrompt.replace(/_{2,}|\[\s*\]/, () => accumulatedWords[1] ?? "") +
+                      (/_{2,}|\[\s*\]/.test(activeCircuit.startingPrompt) ? "" : " " + accumulatedWords[1])
+                    : accumulatedWords.join(" ")}
                 </div>
-                {activeCircuit && (
+                {translation && (
                   <div className={styles.goalTranslation}>
-                    «{activeCircuit.translationFa}»
+                    «{translation}»
                   </div>
                 )}
                 <div className={styles.goalBadgeRewards}>
-                  <span className={styles.goalRewardPill}>⚡ +140 امتیاز مدار</span>
+                  <span className={styles.goalRewardPill}>⚡ {score} امتیاز • {accuracy}٪ دقت • {earnedXp} XP</span>
                   {comboMultiplier > 1 && (
                     <span className={styles.goalRewardPillBonus}>🔥 {comboMultiplier}x ضریب کامبو</span>
                   )}
-                  <span className={styles.goalRewardPill}>⭐ استریک {cleanStreak}x</span>
+                  <span className={styles.goalRewardPill}>{"⭐".repeat(stars)} • {cleanStreak} پاسخ درست پیاپی</span>
                 </div>
                 {/* Primary Action Buttons: Go to Next Level above View Scorecard */}
                 {level.levelNumber < 10 ? (
@@ -1118,20 +977,7 @@ export function GrammarHexArena({
           {/* Frozen Short-Circuit Notice */}
           {isFrozen && (
             <div className={styles.freezeBanner}>
-              <div>❄️ اتصال کوتاه قرمز! مدار برای {freezeSeconds} ثانیه قفل است...</div>
-              {lastCdmDiagnosis && (
-                <div style={{ fontSize: "0.82rem", marginTop: "4px", opacity: 0.95, borderTop: "1px solid rgba(255,255,255,0.2)", paddingTop: "4px" }}>
-                  {lastCdmDiagnosis.diagnosis === "PREREQUISITE_DEFICIT" ? (
-                    <span>
-                      🎯 <strong>تحلیل علّی NeuralCDM:</strong> {lastCdmDiagnosis.remediationFa}
-                    </span>
-                  ) : (
-                    <span>
-                      ⚡ <strong>لغزش تصادفی:</strong> {lastCdmDiagnosis.remediationFa}
-                    </span>
-                  )}
-                </div>
-              )}
+              <div role="status">❄️ {freezeSeconds.toFixed(1)} ثانیه تا تلاش بعدی</div>
             </div>
           )}
         </div>
@@ -1144,7 +990,7 @@ export function GrammarHexArena({
             <div className={styles.victoryCard}>
               {/* Stars */}
               <div className={styles.victoryStars}>
-                {stagePassed ? (maxCleanStreak >= 6 ? "⭐⭐⭐" : maxCleanStreak >= 3 ? "⭐⭐" : "⭐") : "💔"}
+                {stagePassed ? ("⭐".repeat(stars)) : "💔"}
               </div>
 
               {/* Title & Desc */}
@@ -1156,7 +1002,7 @@ export function GrammarHexArena({
 
               <p className={styles.victoryDesc}>
                 {stagePassed
-                  ? `تبریک! توانستی تمامی گره‌های گرامری سطح ${level.cefr} را با تسلط بالا سیم‌کشی کنی.`
+                  ? `مدار مرحلهٔ ${level.levelNumber} از سطح ${level.cefr} را کامل کردی.`
                   : "برای عبور از این مرحله دوباره تلاش کن و مسیر درست رو با دقت سیم‌کشی کن!"}
               </p>
 
@@ -1193,15 +1039,19 @@ export function GrammarHexArena({
                   <span className={styles.victoryStatLbl}>امتیاز نهایی</span>
                 </div>
                 <div className={styles.victoryStatItem}>
-                  <span className={styles.victoryStatVal}>🔥 {maxCleanStreak}x</span>
-                  <span className={styles.victoryStatLbl}>بزرگترین استریک</span>
+                  <span className={styles.victoryStatVal}>{accuracy}٪</span>
+                  <span className={styles.victoryStatLbl}>{run.correct} درست، {run.mistakes} اشتباه</span>
                 </div>
                 <div className={styles.victoryStatItem}>
-                  <span className={styles.victoryStatVal}>⏱️ {formatStopwatchTime(elapsedSeconds)}</span>
+                  <span className={styles.victoryStatVal}>🔥 {maxCleanStreak}x</span>
+                  <span className={styles.victoryStatLbl}>بیشترین پاسخ درست پیاپی</span>
+                </div>
+                <div className={styles.victoryStatItem}>
+                  <span className={styles.victoryStatVal}>⏱️ {formatStopwatchTime(Math.max(0.1, elapsedSeconds))}</span>
                   <span className={styles.victoryStatLbl}>زمان ثبت‌شده</span>
                 </div>
                 <div className={styles.victoryStatItem}>
-                  <span className={styles.victoryStatVal}>+{stagePassed ? 150 : 30}</span>
+                  <span className={styles.victoryStatVal}>+{earnedXp}</span>
                   <span className={styles.victoryStatLbl}>XP کسب‌شده</span>
                 </div>
               </div>
@@ -1213,8 +1063,13 @@ export function GrammarHexArena({
                     🚀 رفتن به مرحله بعد
                   </button>
                 )}
+                {!stagePassed && !adaptive && (
+                  <button type="button" className={styles.secondaryBtn} onClick={() => onRetry(activeCircuit.id, true)}>
+                    تمرین دوبارهٔ همین جمله
+                  </button>
+                )}
                 <button className={styles.primaryBtn} onClick={handleRestart} type="button">
-                  🔄 بازی مجدد با جمله جدید
+                  🔄 {adaptive ? "تلاش دوباره" : "تمرین با جملهٔ جدید"}
                 </button>
                 {onOpenLeaderboard && (
                   <button className={styles.tabBtn} onClick={onOpenLeaderboard} type="button">

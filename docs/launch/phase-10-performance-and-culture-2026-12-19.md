@@ -51,13 +51,23 @@ Each new lesson has eight turns of English dialogue with Persian translations, t
 
 ## Web build
 
-The local production build passed TypeScript and generated 624 static pages, up from 603. All six earlier file tracing warnings were gone. There were no build warnings in the log. The build used the pinned local Node 24 base image and the filtered audio context. The manifest tests passed in both supported working directories. This test does not certify every production media asset or clear the separate ESLint backlog.
+The local production build passed TypeScript and generated 624 static pages, up from 603. All six earlier file tracing warnings were gone. There were no build warnings in the log. The build used the pinned local Node 24 base image and the filtered audio context. The manifest tests passed in both supported working directories. The separate [20 December ESLint review](web-lint-2026-12-20.md) found zero errors and 480 warnings in 138 of 878 files. All culture files and both manifest readers passed. The build alone cannot certify every production media asset.
 
 | Local image | Docker image ID |
 | --- | --- |
+| `endoora-p10p-web` | `sha256:d8122fc5e9504281649ac5a7a18b4c4b3bac81a14d2ba6ea36fea1439e6b092e` |
+| `endoora-p10o-web` | `sha256:fda6ce55abf147ca63a5918474732d85a85510154fdc76917d6b8a64f3a5d5e2` |
 | `endoora-p10o-api` | `sha256:85f049f2d2fa86c24a509e81b0920ccb9a3c012e7e6f0f033b27455f954a089b` |
 | `endoora-p10m-api` | `sha256:1b5c0377a13af615e9a927c23ff1970562580672b4bb50ef1cec23460ae0461b` |
 | `endoora-p10m-web` | `sha256:9b4536dc4c551acb6fa9eb32d4f8c105e42af5f5ef3fc7695a56513f6eabfbb7` |
+
+### Speaking audio follow-up on 20 December
+
+The p10o website included the revised C2 museum board wording and passed the 21 lesson walkthroughs. It still lacked the speaking audio index. A check against the first A1 page reproduced the missing US listening track. Both Docker context filters now include the speaking index and its MP3 files. Before building the website, Docker and CI run the [speaking catalogue check](../../scripts/check-speaking-audio.mjs) against those files. That check also rejected a wrong URL, missing recording, invalid timestamp and extra file in a temporary test.
+
+The p10p website includes 30 speaking sessions with US and UK recordings for listening, shadowing, vocabulary and questions. The build verified 240 tracks and 1,182 timestamped segments. It also checked 18 separate listening tracks and reference recordings for 13 pronunciation exercises. The image passed TypeScript and generated 624 static pages without build warnings. The p10p website includes the later skills navigation edits in the working tree. This PC build uses the local pinned Node base.
+
+On 20 December, the private preview switched to p10o API and p10p web with the existing data volumes. Six HTTPS checks passed and registration stayed closed. The worker verified the most recent encrypted archive against its receipt. A [browser and HTTP check](../../scripts/check-speaking-preview.py) found the track URLs on all 30 speaking pages and matched the size and 256 bytes from the middle of every track against its source. Chromium played and paused both accents on A1 at 390 px and C2 at 1,366 px. This measured media time and playback state. It did not assess pronunciation or listen to every recording. All 21 new culture lessons again passed their seven-step walkthroughs on p10p, including the revised C2 notebook value.
 
 ## Backend verification
 
@@ -91,8 +101,15 @@ The first two runs used the same earlier web image. Background activity differed
 | Previous API with earlier website | 1,671 ms | 469 ms | 641 ms | 14.6 s |
 | Revised API while building and testing | 2,312 ms | 680 ms | 969 ms | 29.5 s |
 | Revised API and 84 lessons during preview checks | 4,235 ms | 492 ms | 781 ms | 11.7 s |
+| Separate health limit, other checks paused for timings | 1,718 ms | 719 ms | 938 ms | 10.1 s |
+
+In the last run, signup took at most 1,406 ms in group one and 1,718 ms in group two. Restart time improved in this sample. Registration was close to the earlier 1,671 ms result and paired saves were slower. Do not treat the reduction in SQL statements as a guaranteed speedup. The [earlier run](phase-10-local-2026-12-19.md) reached 4.9 seconds for signup and 52.3 seconds for recovery. Check tail latency again on the intended host with an agreed workload.
+
+The last timed trial paired the p10o API with the p10m web image before the Persian wording correction and speaking media packaging change. The web rebuild started after recovery. In both 84-lesson trials, 32 simultaneous lesson submissions resulted in 16 completions and 16 awards. All 16 sessions, scores and private support tickets survived. The database held 32 consent records. The gateway logged 346 requests per run without server errors, rate limits or client disconnects. All 16 attempts to read another learner’s ticket were denied as expected. Audio traffic is excluded from gateway access logs. All ten mixed rounds passed. The slowest mixed request in the last run took 1,141 ms.
 
 ## Private browser checks
+
+A restore drill on 19 December verified the database archive checksum, 201 table names and 108 migration records in a disposable offline PostgreSQL container. The test image reported missing system locales and initialized with locale support disabled. This drill did not compare localized sorting, row contents or media and provides no off-host protection.
 
 The preview kept registration closed. Its worker was healthy and verified the latest encrypted archive against the saved receipt. Six HTTPS checks passed. The public route smoke test covered 58 public pages, three infrastructure routes, three action or support routes and a deliberate missing page.
 
@@ -105,10 +122,14 @@ Run from the Endoora repository with Docker Desktop, Node, Python and Playwright
 ```powershell
 node --experimental-strip-types scripts/check-culture-catalog.mjs
 node --experimental-strip-types scripts/test-audio-manifests.mjs
+node --experimental-strip-types scripts/check-speaking-audio.mjs --filtered
+python -u scripts/check-speaking-preview.py
 python scripts/private_preview.py routes
 python -u scripts/check-culture-preview.py
+# Leave the guest browsing window clear before the next browser run.
+Start-Sleep -Seconds 62
 python -u scripts/check-culture-preview.py --practice
-python -u scripts/check_learner_cohort.py --api-image endoora-p10m-api --web-image endoora-p10m-web
+python -u scripts/check_learner_cohort.py --api-image endoora-p10o-api --web-image endoora-p10p-web
 ```
 
 ## Remaining launch work

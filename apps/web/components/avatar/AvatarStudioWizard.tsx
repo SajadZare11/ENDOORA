@@ -1,5 +1,6 @@
 "use client";
 
+import { deferSetup } from "@/lib/defer-setup";
 import React, { useState, useEffect, useMemo } from "react";
 import styles from "./avatar-studio.module.css";
 import CartoonAvatar from "./CartoonAvatar";
@@ -29,7 +30,7 @@ export default function AvatarStudioWizard({
   studentName = "دانش‌آموز",
 }: AvatarStudioWizardProps) {
   const [config, setConfig] = useState<CartoonAvatarConfig>(getDefaultAvatarConfig());
-  const [currentStep, setCurrentStep] = useState<number>(1);
+  const [requestedStep, setCurrentStep] = useState<number>(1);
   const [saveToast, setSaveToast] = useState<string | null>(null);
   const [hairCategoryFilter, setHairCategoryFilter] = useState<"all" | "short" | "long">("all");
 
@@ -43,10 +44,10 @@ export default function AvatarStudioWizard({
     return ALL_HAIR_STYLES;
   }, [hairCategoryFilter]);
 
-  useEffect(() => {
+  useEffect(() => deferSetup(() => {
     const saved = getStoredCartoonAvatar();
     setConfig(saved);
-  }, []);
+  }), []);
 
   const steps = useMemo(() => {
     const list = [
@@ -65,11 +66,7 @@ export default function AvatarStudioWizard({
     return list;
   }, [config.gender]);
 
-  useEffect(() => {
-    if (config.gender === "female" && currentStep === 5) {
-      setCurrentStep(4);
-    }
-  }, [config.gender, currentStep]);
+  const currentStep = config.gender === "female" && requestedStep === 5 ? 4 : requestedStep;
 
   const updateConfig = (patch: Partial<CartoonAvatarConfig>) => {
     setConfig((prev) => ({ ...prev, ...patch }));

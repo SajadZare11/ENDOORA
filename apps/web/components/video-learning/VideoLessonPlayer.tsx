@@ -1,9 +1,13 @@
 "use client";
 
+import { deferSetup } from "@/lib/defer-setup";
+import { videoCefrLevel } from "@/lib/video-cefr";
 import React, { useState, useEffect, useRef } from "react";
 import { TranscriptLine } from "@/lib/video-learning";
 import styles from "./video-learning.module.css";
 import { SpectrogramPronunciationLab } from "@/components/phonetics/SpectrogramPronunciationLab";
+import { DynamicLearnerWatermark } from "@/components/media/DynamicLearnerWatermark";
+import { DEFAULT_MEDIA_DRM_POLICY, fetchPublicMediaDrmPolicy, type MediaDrmPolicy } from "@/lib/media-drm-client";
 
 export interface VideoLessonLike {
   id: string;
@@ -53,6 +57,17 @@ export default function VideoLessonPlayer({
   const [skipWarning, setSkipWarning] = useState(false);
   const [videoError, setVideoError] = useState(false);
   const [shadowingLine, setShadowingLine] = useState<TranscriptLine | null>(null);
+  const [drmPolicy, setDrmPolicy] = useState<MediaDrmPolicy>(DEFAULT_MEDIA_DRM_POLICY);
+
+  useEffect(() => {
+    let mounted = true;
+    void fetchPublicMediaDrmPolicy().then((loaded) => {
+      if (mounted) setDrmPolicy(loaded);
+    });
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   const videoElementRef = useRef<HTMLVideoElement | null>(null);
   const videoSectionRef = useRef<HTMLDivElement | null>(null);
@@ -126,7 +141,7 @@ export default function VideoLessonPlayer({
   }, [isPlaying, currentTime, playbackSpeed, lesson.durationSec, lesson.videoUrl, onTimeChange]);
 
   // Handle external seek requests (e.g. from quiz replay button)
-  useEffect(() => {
+  useEffect(() => deferSetup(() => {
     if (typeof seekTarget === "number") {
       onTimeChange(seekTarget);
       if (videoElementRef.current) {
@@ -135,7 +150,7 @@ export default function VideoLessonPlayer({
       setIsPlaying(true);
       if (onSeekHandled) onSeekHandled();
     }
-  }, [seekTarget, onTimeChange, onSeekHandled]);
+  }), [seekTarget, onTimeChange, onSeekHandled]);
 
   // Find active transcript line
   const activeTranscriptIndex = lesson.transcript.findIndex((line, idx) => {
@@ -264,7 +279,13 @@ export default function VideoLessonPlayer({
         )}
 
         {/* Screen Frame */}
-        <div className={styles.playerScreenWrapper}>
+        <div
+          className={styles.playerScreenWrapper}
+          onContextMenu={(e) => {
+            if (drmPolicy.block_context_menu) e.preventDefault();
+          }}
+        >
+        <DynamicLearnerWatermark surface="video" assetLabel={lesson.id} />
         {/* If Aparat embed */}
         {isAparat ? (
           <div style={{ position: "absolute", inset: 0, width: "100%", height: "100%", overflow: "hidden" }}>
@@ -283,6 +304,8 @@ export default function VideoLessonPlayer({
               src={lesson.videoUrl}
               playsInline
               preload="metadata"
+              controlsList={drmPolicy.block_download_controls ? "nodownload" : undefined}
+              disablePictureInPicture={drmPolicy.block_pip}
               style={{ width: "100%", height: "100%", objectFit: "contain", background: "#000000", cursor: "pointer", display: "block" }}
               onClick={togglePlayPause}
               onTimeUpdate={(e) => {
@@ -628,7 +651,7 @@ export default function VideoLessonPlayer({
             </div>
             <SpectrogramPronunciationLab
               sentenceText={shadowingLine.textEn}
-              cefrLevel={(lesson.cefr as any) || "B1"}
+              cefrLevel={videoCefrLevel(lesson.cefr)}
               moduleSource={lesson.seriesTitleFa?.includes("Speakout") ? "Speakout_BBC" : "AEF_Practical_English"}
             />
           </div>

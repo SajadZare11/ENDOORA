@@ -1,5 +1,6 @@
 import type { CefrLevel, GrammarCircuitRound, HexEdgeOption, HexCircuitNode } from "./types.ts";
 import type { TierSpecMap, GrammarSentenceSpec } from "./specs/spec-types.ts";
+import { TIME_INVERSIONS, MANDATIVES, ABSOLUTES } from "./specs/advanced-circuits.ts";
 import { A1_SPECS } from "./specs/a1-specs.ts";
 import { A2_SPECS } from "./specs/a2-specs.ts";
 import { B1_SPECS } from "./specs/b1-specs.ts";
@@ -9,7 +10,7 @@ import { C2_SPECS } from "./specs/c2-specs.ts";
 
 /**
  * American English File (Starter to Level 5) - Authentic Grammar Sentence Corpus Bank.
- * Generates and provides 20 authentic sentences for EVERY one of the 60 CEFR micro-levels (1,200 total circuits).
+ * Generates and provides at least 20 sentences for each of the 60 CEFR stages.
  * Features granular 2-4 node routing and authentic Persian translations with zero placeholders.
  */
 
@@ -18,8 +19,16 @@ const TIER_SPECS: Record<CefrLevel, TierSpecMap> = {
   A2: A2_SPECS,
   B1: B1_SPECS,
   B2: B2_SPECS,
-  C1: C1_SPECS,
-  C2: C2_SPECS,
+  // The original files group several advanced sets by source order.
+  // Match the concept taught on the map while retaining cross-topic review.
+  C1: {
+    ...C1_SPECS, 2: C1_SPECS[6], 6: C1_SPECS[2], 8: TIME_INVERSIONS,
+  },
+  C2: {
+    1: MANDATIVES, 2: C2_SPECS[6], 3: ABSOLUTES, 4: C2_SPECS[1],
+    5: C2_SPECS[2], 6: C2_SPECS[3], 7: C2_SPECS[7], 8: C1_SPECS[8],
+    9: C2_SPECS[5], 10: [...C2_SPECS[10], ...C2_SPECS[4], ...C2_SPECS[8], ...C2_SPECS[9]],
+  },
 };
 
 // Stage metadata covering all 60 CEFR micro-levels based on American English File
@@ -80,13 +89,13 @@ const STAGE_METADATA: Record<CefrLevel, Record<number, { titleFa: string; titleE
     5: { titleFa: "قیود موضع‌گیری و نشانگرهای گفتمان", titleEn: "Advanced Discourse Markers", concept: "Truth be told, Paradoxically enough, As far as... is concerned", aefRef: "AEF Level 4 Unit 5" },
     6: { titleFa: "ساختارهای همبسته مقدم و وارونگی", titleEn: "Fronted Correlatives with Inversion", concept: "Not only... but also, Scarcely... when, No sooner... than", aefRef: "AEF Level 4 Unit 6" },
     7: { titleFa: "حذف و جایگزینی نحوی", titleEn: "Ellipsis & Syntactic Substitution", concept: "If any, Whenever possible, Do so, As requested", aefRef: "AEF Level 4 Unit 7" },
-    8: { titleFa: "قیود حصر زمانی و وارونگی", titleEn: "Limiting Time Inversions", concept: "Only after, Only when, Only by, Not until", aefRef: "AEF Level 4 Unit 8" },
+    8: { titleFa: "قیود حصر زمانی و وارونگی", titleEn: "Limiting Time Inversions", concept: "No sooner ... than / Hardly ... when / Scarcely ... when", aefRef: "AEF Level 4 Unit 8" },
     9: { titleFa: "شروط خلاف واقع با But for و Were it not for", titleEn: "Counterfactual Prepositions", concept: "But for, Were it not for, Had it not been for", aefRef: "AEF Level 4 Unit 9" },
     10: { titleFa: "مدار جامع و کلان سطح C1", titleEn: "C1 Grand Master Synthesis", concept: "Advanced Academic Syntax & Rhetorical Packaging", aefRef: "AEF Level 4 Unit 10" },
   },
   C2: {
     1: { titleFa: "وجه التزامی امری و رسمی", titleEn: "The Mandative Subjunctive", concept: "Demand that he do, Imperative that she be, Insist that they submit", aefRef: "AEF Level 5 Unit 1" },
-    2: { titleFa: "وارونگی زمانی با بندهای دوگانه", titleEn: "Dual-Clause Temporal Inversions", concept: "Not until X happened did Y occur / Not since... has...", aefRef: "AEF Level 5 Unit 2" },
+    2: { titleFa: "وارونگی زمانی با بندهای دوگانه", titleEn: "Dual-Clause Temporal Inversions", concept: "Restrictive adverbials followed by auxiliary–subject inversion", aefRef: "AEF Level 5 Unit 2" },
     3: { titleFa: "جمله‌واره‌های مطلق نحوی", titleEn: "Absolute Clauses (Nominative Absolute)", concept: "The crisis having deepened, Weather permitting, Her hands trembling", aefRef: "AEF Level 5 Unit 3" },
     4: { titleFa: "وارونگی مکانی و جهتی در نگارش ادبی", titleEn: "Locative & Directional Inversion", concept: "At the summit stood..., Down the slope rolled...", aefRef: "AEF Level 5 Unit 4" },
     5: { titleFa: "وجه التزامی قالبی و اصطلاحات کهن", titleEn: "Formulaic Subjunctive & Archaic Inversion", concept: "Be that as it may, Come what may, Suffice it to say that, Far be it", aefRef: "AEF Level 5 Unit 5" },
@@ -163,27 +172,8 @@ function buildCircuitFromSteps(
       }
     }
 
-    // 5. If still less than 6 options, pad with natural grammatical variants
-    const naturalFallbacks = [
-      `not ${step.corr}`,
-      `always ${step.corr}`,
-      `to ${step.corr}`,
-      `never ${step.corr}`,
-      `being ${step.corr}`,
-    ];
-    let fbIndex = 0;
-    while (options.length < 6) {
-      const fbText = naturalFallbacks[fbIndex % naturalFallbacks.length];
-      fbIndex++;
-      if (!options.some((o) => o.text.trim().toLowerCase() === fbText.trim().toLowerCase())) {
-        options.push({
-          id: `${circuitId}-s${s}-pad-${options.length}`,
-          text: fbText,
-          isCorrect: false,
-        });
-      }
-    }
-
+    // Leave unused sides empty. Adding "not" or "always" can produce
+    // a perfectly grammatical answer that would incorrectly lose points.
     nodes.push({
       id: nodeId,
       stepIndex: s,
@@ -250,7 +240,7 @@ export function generate20CircuitsForStage(cefr: CefrLevel, stageNum: number): G
   return circuits;
 }
 
-// Pre-generated map of 20 circuits for all 60 stages (1,200 total circuits)
+// Pre-generated map of practice circuits for all 60 stages
 export const GRAMMAR_EXPANDED_BANK: Record<CefrLevel, Record<number, GrammarCircuitRound[]>> = {
   A1: {},
   A2: {},

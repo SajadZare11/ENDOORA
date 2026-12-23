@@ -9,11 +9,13 @@ import {
   fetchTeacherStatement,
   fetchTeacherLedgerPayouts,
   fetchTeacherTaxIdentity,
+  fetchTeacherCommissionPreview,
   updateTeacherTaxIdentity,
   submitLedgerPayoutRequest,
   TeacherLedgerBalance,
   TeacherStatement,
   TeacherTaxIdentity,
+  TeacherCommissionPreview,
   LedgerPayoutRequestItem,
   formatTehranDateOnly,
   formatTehranTimeOnly,
@@ -26,6 +28,9 @@ export default function TeacherEarningsPage() {
   const [statement, setStatement] = useState<TeacherStatement | null>(null);
   const [payouts, setPayouts] = useState<LedgerPayoutRequestItem[]>([]);
   const [taxIdentity, setTaxIdentity] = useState<TeacherTaxIdentity | null>(null);
+  const [commissionPreview, setCommissionPreview] = useState<TeacherCommissionPreview | null>(null);
+  const [calcPrice, setCalcPrice] = useState<number>(500000);
+  const [calcIsFirstSession, setCalcIsFirstSession] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
@@ -53,17 +58,19 @@ export default function TeacherEarningsPage() {
     setLoading(true);
     setError(null);
     try {
-      const [balRes, stmtRes, payRes, taxRes] = await Promise.all([
+      const [balRes, stmtRes, payRes, taxRes, commRes] = await Promise.all([
         fetchTeacherLedgerBalances(),
         fetchTeacherStatement(),
         fetchTeacherLedgerPayouts(),
         fetchTeacherTaxIdentity(),
+        fetchTeacherCommissionPreview({ gross_toman: 500000 }).catch(() => null),
       ]);
 
       setBalances(balRes);
       setStatement(stmtRes);
       setPayouts(payRes);
       setTaxIdentity(taxRes);
+      if (commRes) setCommissionPreview(commRes);
 
       if (balRes.available_toman >= 50000) {
         setPayoutAmount(balRes.available_toman);
@@ -87,13 +94,15 @@ export default function TeacherEarningsPage() {
       fetchTeacherStatement(),
       fetchTeacherLedgerPayouts(),
       fetchTeacherTaxIdentity(),
+      fetchTeacherCommissionPreview({ gross_toman: 500000 }).catch(() => null),
     ])
-      .then(([balRes, stmtRes, payRes, taxRes]) => {
+      .then(([balRes, stmtRes, payRes, taxRes, commRes]) => {
         if (!ignore) {
           setBalances(balRes);
           setStatement(stmtRes);
           setPayouts(payRes);
           setTaxIdentity(taxRes);
+          if (commRes) setCommissionPreview(commRes);
 
           if (balRes.available_toman >= 50000) {
             setPayoutAmount(balRes.available_toman);
@@ -283,7 +292,7 @@ export default function TeacherEarningsPage() {
             <span className={styles.unit}>تومان</span>
           </p>
           <span className={styles.metricHint}>
-            حداقل تسویه: ۵۰,۰۰۰ تومان
+            حداقل تسویه: {(balances?.minimum_payout_toman ?? 50000).toLocaleString("fa-IR")} تومان
           </span>
         </div>
 
@@ -298,7 +307,9 @@ export default function TeacherEarningsPage() {
             <span className={styles.unit}>تومان</span>
           </p>
           <span className={styles.metricHint}>
-            پس از ۲۴ ساعت از اتمام جلسه قطعی می‌شود
+            {commissionPreview && commissionPreview.dispute_window_hours === 0
+              ? "آزادسازی آنی پس از پایان جلسه"
+              : `پس از ${commissionPreview?.dispute_window_hours ?? 24} ساعت از اتمام جلسه قطعی می‌شود`}
           </span>
         </div>
 
@@ -332,6 +343,146 @@ export default function TeacherEarningsPage() {
           </span>
         </div>
       </div>
+
+      {/* Live Transparent Commission & Net-Earnings Calculator */}
+      {commissionPreview && (
+        <section
+          style={{
+            marginBlock: "1.25rem",
+            padding: "1.2rem 1.35rem",
+            borderRadius: "16px",
+            background: "linear-gradient(135deg, #f0fdf4 0%, #eff6ff 100%)",
+            border: "1px solid #bbf7d0",
+            display: "flex",
+            flexDirection: "column",
+            gap: "0.9rem",
+          }}
+        >
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              flexWrap: "wrap",
+              gap: "0.75rem",
+            }}
+          >
+            <div>
+              <h2 style={{ margin: 0, fontSize: "1.02rem", fontWeight: 800, color: "#0f172a" }}>
+                شفافیت کارمزد و ماشین‌حساب درآمد خالص تدریس
+              </h2>
+              <p style={{ margin: "0.25rem 0 0", fontSize: "0.84rem", color: "#334155" }}>
+                نرخ فعال شما: <strong>{commissionPreview.standard_rate_percentage}٪</strong> ({commissionPreview.commission_source_label})
+                {commissionPreview.first_session_waiver_enabled
+                  ? " — و اولین جلسه شما با هر زبان‌آموز جدید با کارمزد ۰٪ (دریافتی ۱۰۰٪) محاسبه می‌شود."
+                  : ""}
+              </p>
+            </div>
+            <span
+              style={{
+                padding: "0.3rem 0.75rem",
+                borderRadius: "999px",
+                fontSize: "0.78rem",
+                fontWeight: 700,
+                background: commissionPreview.split_payment_metadata.teacher_shaba_verified ? "#dcfce7" : "#fef3c7",
+                color: commissionPreview.split_payment_metadata.teacher_shaba_verified ? "#166534" : "#92400e",
+              }}
+            >
+              {commissionPreview.split_payment_metadata.teacher_shaba_verified
+                ? `شبا تأییدشده برای تسویه/تسهیم (${commissionPreview.split_payment_metadata.teacher_shaba_masked})`
+                : "شبا هنوز تأیید نشده (در تب اطلاعات مالیاتی ثبت کنید)"}
+            </span>
+          </div>
+
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(175px, 1fr))",
+              gap: "0.75rem",
+              alignItems: "center",
+            }}
+          >
+            <div style={{ display: "flex", flexDirection: "column", gap: "0.3rem" }}>
+              <label style={{ fontSize: "0.8rem", fontWeight: 700, color: "#334155" }}>
+                قیمت هر جلسه شما (تومان)
+              </label>
+              <Input
+                type="number"
+                min={0}
+                step={50000}
+                value={calcPrice}
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                  setCalcPrice(Math.max(0, Number(e.target.value) || 0))
+                }
+              />
+            </div>
+
+            {commissionPreview.first_session_waiver_enabled && (
+              <label
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "0.5rem",
+                  fontSize: "0.84rem",
+                  fontWeight: 700,
+                  color: "#065f46",
+                  cursor: "pointer",
+                  padding: "0.65rem 0.85rem",
+                  background: "#ffffff",
+                  borderRadius: "10px",
+                  border: "1px solid #a7f3d0",
+                }}
+              >
+                <input
+                  type="checkbox"
+                  checked={calcIsFirstSession}
+                  onChange={(e) => setCalcIsFirstSession(e.target.checked)}
+                />
+                شبیه‌سازی جلسه اول با شاگرد جدید (۰٪)
+              </label>
+            )}
+
+            {(() => {
+              const effectivePct = calcIsFirstSession ? 0 : commissionPreview.standard_rate_percentage;
+              const fee = Math.min(
+                calcPrice,
+                Math.round((calcPrice * effectivePct) / 100 + (calcIsFirstSession ? 0 : commissionPreview.fixed_fee_toman))
+              );
+              const net = Math.max(0, calcPrice - fee);
+              return (
+                <>
+                  <div
+                    style={{
+                      padding: "0.65rem 0.85rem",
+                      borderRadius: "10px",
+                      background: "#ffffff",
+                      border: "1px solid #e2e8f0",
+                    }}
+                  >
+                    <div style={{ fontSize: "0.76rem", color: "#64748b" }}>کارمزد پلتفرم ({effectivePct}٪)</div>
+                    <div style={{ fontSize: "1rem", fontWeight: 800, color: "#b45309" }}>
+                      {fee.toLocaleString("fa-IR")} تومان
+                    </div>
+                  </div>
+                  <div
+                    style={{
+                      padding: "0.65rem 0.85rem",
+                      borderRadius: "10px",
+                      background: "#ffffff",
+                      border: "1px solid #bbf7d0",
+                    }}
+                  >
+                    <div style={{ fontSize: "0.76rem", color: "#065f46" }}>دریافتی خالص شما</div>
+                    <div style={{ fontSize: "1.05rem", fontWeight: 900, color: "#047857" }}>
+                      {net.toLocaleString("fa-IR")} تومان
+                    </div>
+                  </div>
+                </>
+              );
+            })()}
+          </div>
+        </section>
+      )}
 
       {/* Summary Banner */}
       <div className={styles.summaryBanner}>

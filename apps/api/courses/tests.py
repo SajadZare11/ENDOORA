@@ -166,6 +166,30 @@ class CoursesAppTests(TestCase):
         self.assertIsNone(self.client.get("/api/dashboard/home/").data["active_course"])
         self.assertFalse(self.client.get(f"/api/courses/{self.course.slug}/").data["modules"][0]["lessons"][0]["is_completed"])
 
+    def test_retry_avoids_writes_and_still_accounts_for_course_edits(self):
+        from django.db import connection
+        from django.test.utils import CaptureQueriesContext
+        from courses.services import CourseService
+        from gamification.models import XPTransaction
+
+        def submit(answer):
+            return CourseService.complete_lesson(self.course.slug, self.lesson1_preview.pk, [answer], self.learner)
+
+        with CaptureQueriesContext(connection) as initial:
+            self.assertEqual(submit(1)["awarded_xp"], 25)
+        self.assertFalse(any('UPDATE "courses_learnerlessonprogress"' in q["sql"] for q in initial))
+        with CaptureQueriesContext(connection) as repeated:
+            self.assertEqual(submit(1)["progress_percent"], 50)
+        statements = [q["sql"].split()[0] for q in repeated]
+        self.assertEqual(statements.count("SELECT"), 4)
+        self.assertFalse({"INSERT", "UPDATE", "DELETE"}.intersection(statements))
+        self.module.lessons.create(order=3)
+        improved = submit(0)
+        self.assertEqual((improved["progress_percent"], improved["quiz_score"], improved["awarded_xp"]), (33, 100, 0))
+        LearnerLessonProgress.objects.filter(learner=self.learner).update(is_completed=False)
+        self.assertEqual(submit(0)["awarded_xp"], 0)
+        self.assertEqual(XPTransaction.objects.filter(learner=self.learner, source_event__startswith="lesson_completed_").count(), 1)
+
     def test_override_is_scoped_validated_and_updates_course_progress(self):
         enrollment = LearnerCourseEnrollment.objects.create(learner=self.learner, course=self.course)
         other = Course.objects.create(slug="another-course")

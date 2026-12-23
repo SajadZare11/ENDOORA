@@ -1,5 +1,6 @@
 "use client";
 
+import { deferSetup } from "@/lib/defer-setup";
 import React, { useState, useEffect, useCallback } from "react";
 import styles from "./gamification-affiliates.module.css";
 import {
@@ -41,7 +42,7 @@ export function GamificationAffiliatesHub() {
   // Affiliates State
   const [affiliates, setAffiliates] = useState<AffiliatePartner[]>(INITIAL_AFFILIATES);
   const [payoutRequests, setPayoutRequests] = useState<AffiliatePayoutRequest[]>(INITIAL_PAYOUT_REQUESTS);
-  const [conversionLogs, setConversionLogs] = useState<ReferralConversionLog[]>(INITIAL_CONVERSION_LOGS);
+  const [, setConversionLogs] = useState<ReferralConversionLog[]>(INITIAL_CONVERSION_LOGS);
   const [showNewAffiliateModal, setShowNewAffiliateModal] = useState<boolean>(false);
   const [newAffiliateForm, setNewAffiliateForm] = useState({
     partnerName: "",
@@ -89,10 +90,10 @@ export function GamificationAffiliatesHub() {
     }
   }, []);
 
-  useEffect(() => {
+  useEffect(() => deferSetup(() => {
     fetchLeaderboard();
     fetchAffiliates();
-  }, [fetchLeaderboard, fetchAffiliates]);
+  }), [fetchLeaderboard, fetchAffiliates]);
 
   // Submit XP Adjustment
   const handleAdjustXpSubmit = async (e: React.FormEvent) => {

@@ -1,5 +1,6 @@
 "use client";
 
+import { deferSetup } from "@/lib/defer-setup";
 import React, { useState, useEffect } from "react";
 import { NeuralCdmEngine } from "@/lib/ai/neural-cdm-engine";
 import type { CdmDiagnosticResult, CdmExamDiagnosticSummary } from "@/lib/ai/neural-cdm-types";
@@ -32,7 +33,7 @@ export function NeuralCdmDiagnosticPanel({
   const [history, setHistory] = useState<CdmDiagnosticResult[]>([]);
   const [latestExam, setLatestExam] = useState<CdmExamDiagnosticSummary | null>(null);
 
-  useEffect(() => {
+  useEffect(() => deferSetup(() => {
     try {
       const engine = NeuralCdmEngine.getInstance();
       setStats(engine.getStats());
@@ -41,7 +42,7 @@ export function NeuralCdmDiagnosticPanel({
     } catch {
       // Safe fallback
     }
-  }, [activeDiagnosis]);
+  }), [activeDiagnosis]);
 
   // Clean Victory State: learner passed with zero errors
   if (stagePassed && !activeDiagnosis && stats.totalEvaluations === 0) {

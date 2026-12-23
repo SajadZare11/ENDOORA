@@ -529,6 +529,7 @@ class IELTSWritingSubmission(models.Model):
         db_index=True,
     )
     # Task 1 details
+    practice_set = models.SlugField(max_length=100, blank=True, default="")
     task1_prompt_title = models.CharField(max_length=255, blank=True, default="")
     task1_prompt_text = models.TextField(blank=True, default="")
     task1_image_url = models.URLField(blank=True, default="")
@@ -660,6 +661,7 @@ class IELTSSpeakingSubmission(models.Model):
     )
 
     # Part 1: Familiar Topics & Introduction
+    practice_set = models.SlugField(max_length=100, blank=True, default="")
     part1_prompt_title = models.CharField(max_length=255, blank=True, default="")
     part1_questions = models.JSONField(default=list, blank=True, help_text="فهرست سوالات پارت ۱")
     part1_recording_url = models.URLField(blank=True, default="")

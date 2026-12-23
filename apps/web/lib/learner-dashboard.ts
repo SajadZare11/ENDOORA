@@ -27,6 +27,8 @@ export interface LearnerActivity {
 
 export type LearnerHome = {
   user_id: string;
+  viewer_role?: string;
+  is_verified_teacher?: boolean;
   greeting_name: string;
   preferred_locale: Locale;
   dashboard_state: "first_time" | "returning" | "assignment_due" | "mission_ready";

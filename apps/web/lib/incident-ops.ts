@@ -297,8 +297,8 @@ export const MOCK_RUNBOOKS: RunbookDefinition[] = [
       },
       {
         step: 2,
-        title: "سوئیچ خودکار مدل به موتور پشتیبان / کلید ثانویه",
-        command: "python manage.py rotate_ai_upstream_key --provider=gemini --fallback-to-local",
+        title: "سوئیچ خودکار مدل به موتور پشتیبان لوکال / بانک بازبینی‌شده",
+        command: "python manage.py reset_local_llm_queue --provider=local_llm --fallback-to-bank",
         verification: "بازگشت زمان پاسخ‌دهی به زیر ۸۰۰ میلی‌ثانیه",
       },
       {

@@ -11,7 +11,7 @@ from django.http import FileResponse
 from django.shortcuts import get_object_or_404
 from django.urls import reverse
 from rest_framework.exceptions import NotFound, PermissionDenied, ValidationError
-from rest_framework.parsers import JSONParser
+from rest_framework.parsers import FormParser, JSONParser
 from permissions.base import IsVerifiedTeacher
 from .access import classroom_role
 from django.contrib.auth import get_user_model
@@ -29,6 +29,8 @@ from .models import (
 )
 from .serializers import (
     AttendanceRecordSerializer,
+    BigBlueButtonEndInputSerializer,
+    BigBlueButtonJoinInputSerializer,
     ClaimCohortInputSerializer,
     ClassEnrollmentRequestInputSerializer,
     GenerateAiRecapInputSerializer,
@@ -38,6 +40,17 @@ from .serializers import (
     TeacherAttendanceOverrideInputSerializer,
     TeacherSessionLogInputSerializer,
     WhiteboardPdfUploadSerializer,
+)
+from .bbb import (
+    BigBlueButtonApiError,
+    BigBlueButtonConfigError,
+    create_and_join_bbb_room,
+    end_bbb_room,
+    extract_bbb_webhook_events,
+    is_bbb_configured,
+    list_bbb_recordings,
+    process_bbb_webhook_events,
+    verify_bbb_webhook_request,
 )
 from .services import (
     build_whiteboard_pdf,
@@ -155,6 +168,8 @@ class TeacherClaimCohortView(APIView):
                 meeting_url=data.get("meeting_url", ""),
                 schedule_summary=data.get("schedule_summary", ""),
                 next_session_at=data.get("next_session_at"),
+                classroom_provider=data.get("classroom_provider", "livekit"),
+                bbb_record_enabled=data.get("bbb_record_enabled", True),
             )
             return Response(
                 {
@@ -491,9 +506,16 @@ class SessionWhiteboardExportView(APIView):
         })
 
     def post(self, request, session_id):
+        from security.malware import UploadSecurityError, scan_uploaded_file
+
         classroom_role(request.user, session_id, teacher_only=True)
         slides = request.FILES.getlist("slides")
         if slides:
+            for slide in slides:
+                try:
+                    scan_uploaded_file(slide, allowed_extensions={"png", "jpg", "jpeg", "webp"}, max_bytes=10 * 1024 * 1024)
+                except UploadSecurityError as exc:
+                    raise ValidationError({"slides": exc.message_en}) from exc
             pdf_file = build_whiteboard_pdf(slides)
             page_count = len(slides)
         else:
@@ -504,6 +526,10 @@ class SessionWhiteboardExportView(APIView):
             if pdf_file.size > 10 * 1024 * 1024 or pdf_file.read(5) != b"%PDF-":
                 raise ValidationError({"pdf_file": "A PDF of up to 10 MB is required."})
             pdf_file.seek(0)
+            try:
+                scan_uploaded_file(pdf_file, allowed_extensions={"pdf"}, max_bytes=10 * 1024 * 1024)
+            except UploadSecurityError as exc:
+                raise ValidationError({"pdf_file": exc.message_en}) from exc
             page_count = serializer.validated_data["page_count"]
         export = save_whiteboard_export(
             session_id=str(session_id),
@@ -520,14 +546,14 @@ class SessionWhiteboardExportView(APIView):
 
 
 # ==============================================================================
-# Gemini AI Session Recap View
+# Local AI Session Recap View
 # ==============================================================================
 
 class SessionAiRecapView(APIView):
     """
     GET /api/live-classes/<session_id>/recap/
     POST /api/live-classes/<session_id>/recap/
-    Retrieves or triggers intelligent session recap via Gemini AI.
+    Retrieves or triggers intelligent session recap via the self-hosted local AI engine.
     """
     permission_classes = [IsAuthenticated]
 
@@ -571,4 +597,125 @@ class SessionAiRecapView(APIView):
             "raw_markdown": recap.raw_markdown,
             "generated_at": recap.generated_at.isoformat(),
         }, status=status.HTTP_201_CREATED)
+
+
+# ==============================================================================
+# Classroom Providers Capabilities & Self-Hosted BigBlueButton (BBB) Views
+# ==============================================================================
+
+class ClassroomProvidersStatusView(APIView):
+    """
+    GET /api/live-classes/providers/
+    Reports which free self-hosted classroom providers are currently configured.
+    """
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        livekit_configured = all(
+            bool((os.getenv(key) or "").strip())
+            for key in ("LIVEKIT_API_KEY", "LIVEKIT_API_SECRET", "LIVEKIT_URL")
+        )
+        return Response({
+            "livekit_configured": livekit_configured,
+            "bbb_configured": is_bbb_configured(),
+        }, status=status.HTTP_200_OK)
+
+
+class BigBlueButtonJoinView(APIView):
+    """
+    POST /api/live-classes/bbb/join/
+    Ensures the dedicated BBB room exists and returns a signed join URL for the
+    authenticated teacher (MODERATOR) or enrolled learner (VIEWER).
+    """
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        serializer = BigBlueButtonJoinInputSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        session_id = serializer.validated_data["session_id"]
+        record_override = serializer.validated_data.get("record")
+
+        role = classroom_role(request.user, session_id)
+        is_teacher = role == "teacher"
+        # Only verified teacher may override the recording flag at join time.
+        effective_record = record_override if is_teacher else None
+
+        try:
+            payload = create_and_join_bbb_room(
+                session_id=session_id,
+                user=request.user,
+                is_teacher=is_teacher,
+                record_override=effective_record,
+            )
+            return Response(payload, status=status.HTTP_200_OK)
+        except BigBlueButtonConfigError as exc:
+            return Response({"detail": str(exc), "code": "bbb_unconfigured"}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+        except BigBlueButtonApiError as exc:
+            return Response({"detail": str(exc), "code": "bbb_upstream_error"}, status=status.HTTP_502_BAD_GATEWAY)
+
+
+class BigBlueButtonEndView(APIView):
+    """
+    POST /api/live-classes/bbb/end/
+    Allows the class teacher to end an active BigBlueButton room and finalize attendance.
+    """
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        serializer = BigBlueButtonEndInputSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        session_id = serializer.validated_data["session_id"]
+        classroom_role(request.user, session_id, teacher_only=True)
+
+        try:
+            result = end_bbb_room(session_id)
+            return Response(result, status=status.HTTP_200_OK)
+        except BigBlueButtonConfigError as exc:
+            return Response({"detail": str(exc), "code": "bbb_unconfigured"}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+        except BigBlueButtonApiError as exc:
+            return Response({"detail": str(exc), "code": "bbb_upstream_error"}, status=status.HTTP_502_BAD_GATEWAY)
+
+
+class BigBlueButtonRecordingsView(APIView):
+    """
+    GET /api/live-classes/<session_id>/bbb/recordings/
+    Returns recorded BigBlueButton sessions strictly for the class teacher and enrolled learners.
+    """
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, session_id):
+        role = classroom_role(request.user, session_id)
+        if not is_bbb_configured():
+            return Response({"configured": False, "recordings": []}, status=status.HTTP_200_OK)
+        try:
+            recordings = list_bbb_recordings(session_id, include_unpublished=(role == "teacher"))
+            return Response({"configured": True, "recordings": recordings}, status=status.HTTP_200_OK)
+        except BigBlueButtonApiError as exc:
+            return Response(
+                {"configured": True, "recordings": [], "detail": str(exc)},
+                status=status.HTTP_502_BAD_GATEWAY,
+            )
+
+
+class BigBlueButtonWebhookView(APIView):
+    """
+    POST /api/live-classes/webhooks/bbb/
+    Receives signed bbb-webhooks events (user-joined, user-left, meeting-ended)
+    and updates Endoora's 70% automatic AttendanceRecord.
+    """
+    authentication_classes = []
+    permission_classes = [AllowAny]
+    parser_classes = [JSONParser, FormParser]
+
+    def post(self, request):
+        secret = (os.getenv("BBB_SHARED_SECRET") or "").strip()
+        if not secret:
+            return Response({"detail": "BigBlueButton provider unavailable."}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+        verify_bbb_webhook_request(request, secret)
+        try:
+            events = extract_bbb_webhook_events(request)
+        except (ValueError, TypeError):
+            return Response({"detail": "Invalid webhook event payload."}, status=status.HTTP_400_BAD_REQUEST)
+        result = process_bbb_webhook_events(events)
+        return Response(result, status=status.HTTP_200_OK)
 

@@ -74,7 +74,22 @@ node scripts/sync-listening-audio-manifest.mjs
 .\.venv\Scripts\python.exe scripts\generate_speaking_audio.py --force
 ```
 
-### هـ) استفاده در هر ماژول یا صفحه جدید در آینده
+### هـ) سرویس زنده داخلی صوت (Kokoro-82M TTS + faster-whisper STT)
+برای تلفظ پویا (فلش‌کارت‌ها، بازی‌ها و پیام‌های پویا) و رونویسی گفتار زبان‌آموز (STT بدون ارسال صدا به گوگل و کاملاً مقاوم در برابر نت ملی):
+```powershell
+# اجرای محلی سرویس یکپارچه صوتی روی پورت 8001
+npm.cmd run dev:speech
+```
+- متغیرهای محیطی: `ENDOORA_TTS_SERVICE_URL=http://127.0.0.1:8001`، `ENDOORA_STT_SERVICE_URL=http://127.0.0.1:8001`، `ENDOORA_WHISPER_MODEL=small.en` (یا `large-v3-turbo` روی سرور GPU) و `NEXT_PUBLIC_SERVER_TTS_ENABLED=1`.
+- مسیرهای Next.js: `GET /api/speech/synthesize` (با کش دائمی دیسکی SHA-256) و `POST /api/speech/transcribe`.
+
+### و) اسکریپت اختیاری Chatterbox TTS برای دیالوگ‌های شاخص (نیازمند GPU)
+```powershell
+# فقط روی سرور/محیط دارای CUDA GPU (حداقل 6GB VRAM) پس از نصب chatterbox-tts
+python scripts/generate_chatterbox_dialogues.py --module speaking --only a1-1-introducing-yourself --accent en-US
+```
+
+### ز) استفاده در هر ماژول یا صفحه جدید در آینده
 در هر اسکریپت پایتون جدید، کافیست `NativeAudioEngine` را ایمپورت کنید:
 
 ```python

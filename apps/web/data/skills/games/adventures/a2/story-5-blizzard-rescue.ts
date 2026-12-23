@@ -14,7 +14,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 1,
     pathCode: "root",
     passageEn:
-      "A fierce winter blizzard hit Eagle Mountain on Saturday afternoon. Inside the wooden rescue station, the wood stove crackled warmly. Eleven-year-old junior rescuer Ben was brushing his loyal Saint Bernard dog, Barney. Barney had thick brown-and-white fur, kind brown eyes, and wore a red rescue collar with a silver bell. Suddenly, the emergency radio crackled with static: 'Mayday! This is Captain Mark at Base Camp. A hiker named Lisa and her father are stranded near Frosty Ridge. The snow is falling fast!'",
+      "A fierce winter blizzard hit Eagle Mountain on Saturday afternoon. Inside the wooden rescue station, the wood stove crackled warmly. Eleven-year-old junior rescuer Ben was brushing his loyal Saint Bernard dog, Barney. Barney had thick brown-and-white fur, kind brown eyes, and wore a red rescue collar with a silver bell. Suddenly, the emergency radio crackled with static: 'Mayday! This is Captain Mark at Base Camp. A hiker named Lisa and her father are stranded near Frosty Ridge. The snow is falling fast!' Rescue leader Anna called her team together. 'Ben, stay with me and look after Barney.'",
     keywords: [
       { word: "blizzard", meaningFa: "کولاک شدید و طوفان برف", phonetic: "/ˈblɪzəd/" },
       { word: "rescuer", meaningFa: "امدادگر کوهستان", phonetic: "/ˈreskjuːər/" },
@@ -27,7 +27,7 @@ const nodes: NodeDraft[] = [
       options: ["A hiker named Lisa and her father", "Three skiers", "A bus driver"],
       correctIndex: 0,
       hintSnippet: "A hiker named Lisa and her father are stranded near Frosty Ridge",
-      clueFa: "خط آخر رو ببین دوست من! کوهنوردی به نام لیزا و پدرش بودند.",
+      clueFa: "کوهنوردی به نام لیزا و پدرش بودند.",
     },
     choiceA: {
       labelEn: "Strap on snowshoes and take the protected Pine Forest trail!",
@@ -58,7 +58,7 @@ const nodes: NodeDraft[] = [
       options: ["The pine trees", "A metal bridge", "A stone tunnel"],
       correctIndex: 0,
       hintSnippet: "The pine trees formed a natural roof",
-      clueFa: "خط سوم رو بخون! درختان بلند کاج مثل یک سقف طبیعی بودند.",
+      clueFa: "درختان بلند کاج مثل یک سقف طبیعی بودند.",
     },
     choiceA: {
       labelEn: "Follow Barney's nose toward the sheltered rocky crevice!",
@@ -75,7 +75,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 2,
     pathCode: "B",
     passageEn:
-      "Ben pulled the starter cord of the yellow rescue snowmobile: Vrooom! The engine roared to life with powerful treads. Barney jumped into the sidecar, wearing custom dog goggles and a warm thermal vest. The snowmobile glided over the frozen powder like a boat on water. The dual halogen headlights pierced through the blinding whiteout.",
+      "Anna took the controls. Ben pulled the starter cord of the yellow rescue snowmobile: Vrooom! The engine roared to life with powerful treads. Barney jumped into the sidecar, wearing custom dog goggles and a warm thermal vest. The snowmobile glided over the frozen powder like a boat on water. The dual halogen headlights pierced through the blinding whiteout.",
     keywords: [
       { word: "treads", meaningFa: "شنی‌ها و زنجیرچرخ اسنوموبیل", phonetic: "/tredz/" },
       { word: "sidecar", meaningFa: "اتاقک جانبی متصل به موتور", phonetic: "/ˈsaɪdkɑːr/" },
@@ -87,7 +87,7 @@ const nodes: NodeDraft[] = [
       options: ["Yellow", "Black", "Green"],
       correctIndex: 0,
       hintSnippet: "the yellow rescue snowmobile",
-      clueFa: "خط اول رو ببین! زرد رنگ بود تا در برف به راحتی دیده بشه.",
+      clueFa: "زرد رنگ بود تا در برف به راحتی دیده بشه.",
     },
     choiceA: {
       labelEn: "Follow the faint GPS distress beacon signal on your dashboard!",
@@ -118,7 +118,7 @@ const nodes: NodeDraft[] = [
       options: ["Lisa and her father", "Two park rangers", "Tourists from a hotel"],
       correctIndex: 0,
       hintSnippet: "It was Lisa and her father!",
-      clueFa: "خط سوم رو بخون! لیزا و پدرش بودند.",
+      clueFa: "لیزا و پدرش بودند.",
     },
     choiceA: {
       labelEn: "Wrap Lisa and her father in thick thermal fleece blankets!",
@@ -135,7 +135,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 3,
     pathCode: "AB",
     passageEn:
-      "Psssssh-boom! The orange flare shot high into the stormy sky, blooming into a bright star that drifted under a tiny parachute. A few seconds later, three loud whistle blasts echoed through the wind from three hundred meters to the north: Tweet! Tweet! Tweet! 'They heard us!' Ben shouted with joy.",
+      "Anna fired the flare. Psssssh-boom! The orange flare shot high into the stormy sky, blooming into a bright star that drifted under a tiny parachute. A few seconds later, three loud whistle blasts echoed through the wind from three hundred meters to the north: Tweet! Tweet! Tweet! 'They saw us!' Ben shouted with joy.",
     keywords: [
       { word: "parachute", meaningFa: "چتر نجات کوچک منور", phonetic: "/ˈpærəʃuːt/" },
       { word: "blasts", meaningFa: "صدای سوت ممتد و قوی", phonetic: "/blɑːsts/" },
@@ -147,7 +147,7 @@ const nodes: NodeDraft[] = [
       options: ["Three loud whistle blasts", "One blast", "Fifty blasts"],
       correctIndex: 0,
       hintSnippet: "three loud whistle blasts echoed through the wind",
-      clueFa: "خط دوم رو ببین! سه صدای سوت پی‌درپی علامت استاندارد امداده.",
+      clueFa: "سه صدای سوت پی‌درپی علامت استاندارد امداده.",
     },
     choiceA: {
       labelEn: "Navigate toward the whistle sound with Barney leading the way!",
@@ -176,7 +176,7 @@ const nodes: NodeDraft[] = [
       options: ["A red emergency tent", "An umbrella", "A car cover"],
       correctIndex: 0,
       hintSnippet: "a red emergency tent flapping violently in the blizzard",
-      clueFa: "خط دوم رو بخون! چادر قرمز اضطراری در باد تکان می‌خورد.",
+      clueFa: "چادر قرمز اضطراری در باد تکان می‌خورد.",
     },
     choiceA: {
       labelEn: "Anchor the tent with heavy snowmobile tie-down ropes!",
@@ -193,7 +193,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 3,
     pathCode: "BB",
     passageEn:
-      "Ben honked the dual horn: Honk! Honk! Lisa heard the sound and flashed her high-beam lantern in three rhythmic pulses. Barney leaped from the snowmobile, bounding through waist-deep snow like a dolphin in waves. Within moments, Barney stood beside Lisa, who hugged the big furry dog with tears of gratitude.",
+      "Ben honked the dual horn: Honk! Honk! Lisa heard the sound and flashed her high-beam lantern in three rhythmic pulses. Barney leaped from the snowmobile, bounding through waist-deep snow like a dolphin in waves. Within moments, Barney stood beside Lisa, who hugged the big furry dog with tears of gratitude. Her father sat next to her, holding his sore ankle.",
     keywords: [
       { word: "pulses", meaningFa: "پالس‌های نوری متناوب", phonetic: "/ˈpʌlsɪz/" },
       { word: "bounding", meaningFa: "جهش‌های بلند در برف عمیق", phonetic: "/ˈbaʊndɪŋ/" },
@@ -205,7 +205,7 @@ const nodes: NodeDraft[] = [
       options: ["Barney the Saint Bernard", "A tree", "A snowman"],
       correctIndex: 0,
       hintSnippet: "hugged the big furry dog with tears of gratitude",
-      clueFa: "خط آخر رو ببین! سگ پشمالوی مهربان بارنی رو بغل کرد.",
+      clueFa: "سگ پشمالوی مهربان بارنی رو بغل کرد.",
     },
     choiceA: {
       labelEn: "Give Lisa a warm wool beanie and dry ski mittens!",
@@ -224,7 +224,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "AAA",
     passageEn:
-      "Wrapped in thick fleece blankets with Barney lying warm against their feet, color returned to Lisa and her father's cheeks. 'You saved our lives, young man,' Lisa's father whispered with a strong handshake. Ben smiled modestly: 'Teamwork between humans and dogs makes miracles happen.'",
+      "Lisa and her father warmed up under the fleece blankets, with Barney lying warm against their feet. Color returned to their cheeks. 'You saved our lives, young man,' Lisa's father whispered with a strong handshake. Ben smiled modestly: 'Teamwork between humans and dogs makes miracles happen.'",
     keywords: [
       { word: "miracles", meaningFa: "معجزه‌های بزرگ نجات", phonetic: "/ˈmɪrəklz/" },
       { word: "modestly", meaningFa: "با فروتنی و مهربانی", phonetic: "/ˈmɒdɪstli/" },
@@ -236,7 +236,7 @@ const nodes: NodeDraft[] = [
       options: ["Barney", "A cat", "Nobody"],
       correctIndex: 0,
       hintSnippet: "with Barney lying warm against their feet",
-      clueFa: "خط اول رو بخون! سگ مهربان بارنی.",
+      clueFa: "سگ مهربان بارنی.",
     },
     choiceA: {
       labelEn: "Trek back slowly through the forest to the warm rescue station!",
@@ -256,7 +256,7 @@ const nodes: NodeDraft[] = [
       "Steam rose from the stainless thermos as Ben poured rich, creamy cocoa into metal mugs. The hot sweet drink warmed Lisa from the inside out. She smiled, her eyes sparkling: 'This is the most delicious hot chocolate on planet Earth!'",
     keywords: [
       { word: "mugs", meaningFa: "ماگ‌های فلزی کوهنوردی", phonetic: "/mʌɡz/" },
-      { word: "steaming", meaningFa: "بخارآلود و داغ", phonetic: "/ˈstiːmɪŋ/" },
+      { word: "steam", meaningFa: "بخار" },
       { word: "creamy", meaningFa: "شکلات خامه‌ای و غلیظ", phonetic: "/ˈkriːmi/" },
     ],
     question: {
@@ -265,7 +265,7 @@ const nodes: NodeDraft[] = [
       options: ["Rich, creamy cocoa", "Cold tea", "Plain water"],
       correctIndex: 0,
       hintSnippet: "poured rich, creamy cocoa into metal mugs",
-      clueFa: "خط اول رو ببین! شکلات داغ خامه‌ای و لذیذ ریخت.",
+      clueFa: "شکلات داغ خامه‌ای و لذیذ ریخت.",
     },
     choiceA: {
       labelEn: "Award Barney a big piece of dried beef jerky for his heroism!",
@@ -294,7 +294,7 @@ const nodes: NodeDraft[] = [
       options: ["Like a friendly polar bear", "Like a tiny bird", "Like a slow turtle"],
       correctIndex: 0,
       hintSnippet: "plowed through the snow like a friendly polar bear",
-      clueFa: "خط اول رو بخون! مثل یک خرس قطبی مهربان راه باز می‌کرد.",
+      clueFa: "مثل یک خرس قطبی مهربان راه باز می‌کرد.",
     },
     choiceA: {
       labelEn: "Lead the party toward the mountain rescue hut for the night!",
@@ -302,7 +302,7 @@ const nodes: NodeDraft[] = [
       descriptionFa: "کلبه چوبی با شومینه و تختهای گرم.",
     },
     choiceB: {
-      labelEn: "Send a digital tracking update to regional coast guard radar!",
+      labelEn: "Send a digital tracking update to the mountain rescue station!",
       labelFa: "موقعیت زنده نجات‌یافتگان رو به رادار امداد بفرست!",
       descriptionFa: "پایگاه از سلامت تمام اعضا مطمئن می‌شه.",
     },
@@ -311,7 +311,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "ABB",
     passageEn:
-      "Ben spoke clearly into his radio mic: 'Base Camp, this is Junior Rescuer Ben. Both hikers located at coordinates 45-North. No serious injuries. Beginning descent.' Captain Mark's voice came back cheering: 'Copy that, Ben! You and Barney are true heroes!'",
+      "Anna followed the whistles and found both hikers. She checked them before Ben called the base. Ben spoke clearly into his radio mic: 'Base Camp, this is Junior Rescuer Ben. Both hikers located north of the trail marker. No serious injuries. Beginning descent.' Captain Mark's voice came back cheering: 'Copy that, Ben! You and Barney are true heroes!'",
     keywords: [
       { word: "descent", meaningFa: "پایین آمدن و فرود از کوهستان", phonetic: "/dɪˈsent/" },
       { word: "injuries", meaningFa: "جراحات و آسیب‌های جدی", phonetic: "/ˈɪndʒəriz/" },
@@ -323,7 +323,7 @@ const nodes: NodeDraft[] = [
       options: ["True heroes", "Tourists", "Late helpers"],
       correctIndex: 0,
       hintSnippet: "You and Barney are true heroes!",
-      clueFa: "خط آخر رو ببین! آنها رو قهرمانان واقعی نامید.",
+      clueFa: "آنها رو قهرمانان واقعی نامید.",
     },
     choiceA: {
       labelEn: "Begin the safe march home under clearing starry skies!",
@@ -340,7 +340,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "BAA",
     passageEn:
-      "Ben secured the steel winch cable from the snowmobile to the tent's main anchor. The sturdy tension held the tent rock-steady against the fifty-knot blizzard gusts. Inside, the wind stopped howling, and the hikers rested in safety.",
+      "Anna and Ben secured the steel winch cable from the snowmobile to the tent's main anchor. The sturdy tension held the tent rock-steady against the fifty-knot blizzard gusts. Inside, the wind stopped howling, and the hikers rested in safety.",
     keywords: [
       { word: "winch", meaningFa: "قرقره و سیم‌بکسل اسنوموبیل", phonetic: "/wɪntʃ/" },
       { word: "gusts", meaningFa: "تندبادهای ناگهانی شدید", phonetic: "/ɡʌsts/" },
@@ -352,7 +352,7 @@ const nodes: NodeDraft[] = [
       options: ["The steel winch cable from the snowmobile", "A wooden stick", "A snowball"],
       correctIndex: 0,
       hintSnippet: "secured the steel winch cable from the snowmobile",
-      clueFa: "خط اول رو بخون! کابل فولادی اسنوموبیل مهارش کرد.",
+      clueFa: "کابل فولادی اسنوموبیل مهارش کرد.",
     },
     choiceA: {
       labelEn: "Wait out the peak of the storm inside the anchored tent!",
@@ -360,7 +360,7 @@ const nodes: NodeDraft[] = [
       descriptionFa: "گاهی صبر کردن هوشمندانه‌ترین کار در کوهستانه.",
     },
     choiceB: {
-      labelEn: "Evacuate the hikers directly onto the snowmobile sidecar!",
+      labelEn: "Evacuate the hikers directly onto the heated cabin!",
       labelFa: "کوهنوردان رو به اتاقک گرم اسنوموبیل منتقل کنید!",
       descriptionFa: "حرکت سریع به سمت دره گرم.",
     },
@@ -369,7 +369,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "BAB",
     passageEn:
-      "Lisa and her father settled into the heated seats of the snowmobile, wrapping in thermal blankets. The windshield protected them from the bitter wind. 'I thought we were going to freeze,' Lisa whispered, hugging Barney, 'until your golden headlights appeared.'",
+      "Lisa and her father settled into the heated seats of the snowmobile, wrapped in thermal blankets. The windshield protected them from the bitter wind. 'I thought we were going to freeze,' Lisa whispered, hugging Barney, 'until your golden headlights appeared.'",
     keywords: [
       { word: "heated", meaningFa: "گرم‌کن‌دار و مطبوع", phonetic: "/ˈhiːtɪd/" },
       { word: "windshield", meaningFa: "شیشه جلو محافظ در برابر باد", phonetic: "/ˈwɪndʃiːld/" },
@@ -381,7 +381,7 @@ const nodes: NodeDraft[] = [
       options: ["The snowmobile windshield and blankets", "A paper bag", "A light umbrella"],
       correctIndex: 0,
       hintSnippet: "The windshield protected them from the bitter wind",
-      clueFa: "خط اول رو ببین! شیشه جلو و پتوهای حرارتی.",
+      clueFa: "شیشه جلو و پتوهای حرارتی.",
     },
     choiceA: {
       labelEn: "Drive the snowmobile smoothly down the groomed valley trail!",
@@ -398,7 +398,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "BBA",
     passageEn:
-      "Ben gently slipped a warm wool beanie onto Lisa's head and wrapped her freezing fingers in dry, fleece-lined ski mittens. Lisa wiggled her fingers with a joyful grin: 'My hands are warm again! Thank you, Ben!'",
+      "Ben gently slipped a warm wool beanie onto Lisa's head and wrapped her freezing fingers in dry, fleece-lined ski mittens. Lisa wiggled her fingers with a joyful grin: 'My hands are warm again! Thank you, Ben!' Anna checked her father's ankle and called the medical chalet.",
     keywords: [
       { word: "beanie", meaningFa: "کلاه بافتنی گرم", phonetic: "/ˈbiːni/" },
       { word: "fleece-lined", meaningFa: "دارای آستر پشمی نرم", phonetic: "/fliːs laɪnd/" },
@@ -410,7 +410,7 @@ const nodes: NodeDraft[] = [
       options: ["Fleece-lined ski mittens", "A plastic cup", "Cold snow"],
       correctIndex: 0,
       hintSnippet: "dry, fleece-lined ski mittens",
-      clueFa: "خط اول رو بخون! دستکش‌های اسکی آستردار پشمی داد.",
+      clueFa: "دستکش‌های اسکی آستردار پشمی داد.",
     },
     choiceA: {
       labelEn: "Transport Lisa safely to the valley medical chalet!",
@@ -427,7 +427,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "BBB",
     passageEn:
-      "Ben applied a flexible splint and wrapped Lisa's father's swollen ankle with an elastic bandage. The father stood up with the help of a walking pole, testing his weight. 'You have expert medical hands, young man,' the father thanked him warmly.",
+      "With Anna guiding him, Ben applied a flexible splint and wrapped Lisa's father's swollen ankle with an elastic bandage. The father stood up with the help of a walking pole, testing his weight. 'You have expert medical hands, young man,' the father thanked him warmly.",
     keywords: [
       { word: "splint", meaningFa: "آتل و تخته‌بندی پزشکی", phonetic: "/splɪnt/" },
       { word: "swollen", meaningFa: "متورم و ورم‌کرده", phonetic: "/ˈswəʊlən/" },
@@ -439,7 +439,7 @@ const nodes: NodeDraft[] = [
       options: ["A flexible splint and elastic bandage", "A heavy iron bar", "A piece of rope"],
       correctIndex: 0,
       hintSnippet: "applied a flexible splint and wrapped Lisa's father's swollen ankle",
-      clueFa: "خط اول رو ببین! آتل انعطاف‌پذیر و باند کشی بست.",
+      clueFa: "آتل انعطاف‌پذیر و باند کشی بست.",
     },
     choiceA: {
       labelEn: "Assist the father gently into the rescue sled behind the snowmobile!",
@@ -458,7 +458,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "AAAA",
     passageEn:
-      "Arriving at the warm rescue station, the wood stove radiated cozy heat. Captain Mark wrapped everyone in oversized flannel robes. Lisa smiled gratefully: 'Today I saw what true courage and kindness look like.'",
+      "When the team reached the rescue station, the wood stove radiated cozy heat. Captain Mark wrapped everyone in oversized flannel robes. Lisa smiled gratefully: 'Today I saw what true courage and kindness look like.'",
     keywords: [{ word: "flannel", meaningFa: "پارچه نرم و گرم فلانل", phonetic: "/ˈflænl/" }],
     question: {
       promptEn: "What was waiting inside the rescue station?",
@@ -483,7 +483,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "AAAB",
     passageEn:
-      "The rescue helicopter landed smoothly on the cleared helipad. Flight medics whisked the hikers aboard for a routine health check. The chief paramedic saluted Ben and Barney: 'Remarkable job, rescuers!'",
+      "When the storm cleared, Anna led the team to a nearby landing site. The rescue helicopter landed smoothly on the cleared helipad. Flight medics whisked the hikers aboard for a routine health check. The chief paramedic saluted Ben and Barney: 'Remarkable job, rescuers!'",
     keywords: [{ word: "helipad", meaningFa: "سکوی فرود بالگرد", phonetic: "/ˈhelipæd/" }],
     question: {
       promptEn: "What vehicle landed on the cleared helipad?",
@@ -508,7 +508,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "AABA",
     passageEn:
-      "Barney gnawed happily on the delicious beef jerky, wagging his massive bushy tail. Lisa sat beside him, gently stroking his ears: 'Barney, you are my guardian angel in the snow.'",
+      "Anna took everyone back to the station. Barney gnawed happily on the delicious beef jerky, wagging his massive bushy tail. Lisa sat beside him, gently stroking his ears: 'Barney, you are my guardian angel in the snow.'",
     keywords: [{ word: "gnawed", meaningFa: "با لذت گاز زد و جوید", phonetic: "/nɔːd/" }],
     question: {
       promptEn: "What did Lisa call Barney?",
@@ -533,7 +533,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "AABB",
     passageEn:
-      "Walking down the mountain under clearing skies, the stars shone like diamonds over the snowy peaks. The danger was over, replaced by the profound peace of a successful mission.",
+      "As they walked down the mountain, the stars shone like diamonds over the snowy peaks. The danger was over, replaced by the profound peace of a successful mission.",
     keywords: [{ word: "profound", meaningFa: "عمیق، ماندگار و آرامش‌بخش", phonetic: "/prəˈfaʊnd/" }],
     question: {
       promptEn: "What shone like diamonds over the snowy peaks?",
@@ -583,7 +583,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "ABAB",
     passageEn:
-      "Coast guard radar confirmed that all mountain sectors were clear of danger. Captain Mark officially declared Operation Blizzard Shield a complete success, saluting Ben over the airwaves.",
+      "Teams from two mountain sectors followed the signal and brought everyone back to the station. Captain Mark officially declared Operation Blizzard Shield a complete success, saluting Ben over the airwaves.",
     keywords: [{ word: "sectors", meaningFa: "بخش‌ها و نواحی کوهستان", phonetic: "/ˈsektəz/" }],
     question: {
       promptEn: "What operation was declared a complete success?",
@@ -674,8 +674,8 @@ const nodes: NodeDraft[] = [
       descriptionFa: "پایان شماره ۱۷",
     },
     choiceB: {
-      labelEn: "Lead the skiers safely back down to the resort lodge!",
-      labelFa: "اسکی‌بازان را با آرامش به سمت هتل استراحتگاه راهنمایی کنید!",
+      labelEn: "Lead the hikers safely back down to the resort lodge!",
+      labelFa: "کوهنوردان را با آرامش به سمت هتل استراحتگاه راهنمایی کنید!",
       descriptionFa: "پایان شماره ۱۸",
     },
   },
@@ -708,7 +708,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "BABA",
     passageEn:
-      "The snowmobile reached the highway where an ambulance was waiting. Emergency doctors quickly examined Lisa and her father, declaring them in excellent health thanks to the rapid rescue.",
+      "They waited for the road to clear overnight. Anna drove the team down at dawn. The snowmobile reached the highway where an ambulance was waiting. Emergency doctors quickly examined Lisa and her father, declaring them in excellent health thanks to the rapid rescue.",
     keywords: [{ word: "rapid", meaningFa: "سریع و به موقع", phonetic: "/ˈræpɪd/" }],
     question: {
       promptEn: "Where was the ambulance waiting?",
@@ -733,7 +733,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "BABB",
     passageEn:
-      "The rescue convoy of four snow vehicles formed an escort down the winding mountain pass. Sirens gave cheerful blips of victory, echoing through the pine valley as dawn broke.",
+      "After a night at the shelter, Ben flashed the headlights. The rescue convoy of four snow vehicles formed an escort down the winding mountain pass. Sirens gave cheerful blips of victory, echoing through the pine valley as dawn broke.",
     keywords: [{ word: "convoy", meaningFa: "کاروان خودروهای امدادی", phonetic: "/ˈkɒnvɔɪ/" }],
     question: {
       promptEn: "What formed an escort down the mountain pass?",
@@ -783,7 +783,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "BBAB",
     passageEn:
-      "Sitting before the chalet fire, Lisa and Ben sipped hot spiced apple cider. The sweet aroma of cinnamon filled the room as they shared stories about school, hobbies, and animal training.",
+      "After a ride to the chalet, the doctors said both hikers could go home. Sitting before the chalet fire, Lisa and Ben sipped hot spiced apple cider. The sweet aroma of cinnamon filled the room as they shared stories about school, hobbies, and animal training.",
     keywords: [{ word: "spiced", meaningFa: "معطر با دارچین و ادویه‌جات خوشبو", phonetic: "/spaɪst/" }],
     question: {
       promptEn: "What filled the room as they sipped hot cider?",
@@ -833,7 +833,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "BBBB",
     passageEn:
-      "The State Medical Board awarded Ben the Mountain First-Aid Gold Star, while Barney received a medal of valor. Standing side-by-side under the morning sun, boy and dog symbolized the best of courage.",
+      "Once both hikers were safe at the clinic, Anna put Ben forward for an award. The State Medical Board awarded Ben the Mountain First-Aid Gold Star, while Barney received a medal of valor. Standing side-by-side under the morning sun, boy and dog symbolized the best of courage.",
     keywords: [{ word: "valor", meaningFa: "دلاوری، شجاعت و فداکاری", phonetic: "/ˈvælər/" }],
     question: {
       promptEn: "What medal did Barney receive from the State Medical Board?",
@@ -875,11 +875,11 @@ const endings: EndingDraft[] = [
   { pathCode: "ABBBA", titleEn: "The Annual Blizzard Gathering", titleFa: "دیدار سالانه یادبود طوفان", badgeCategory: "legendary", badgeIcon: "🤝", badgeNameFa: "پایان خانوادگی", climaxEn: "Every December, Lisa's family returns to the station to bake cookies and celebrate life with Ben.", climaxFa: "هر آذرماه خانواده لیزا به ایستگاه می‌آیند تا کلوچه بپزند و نجات جانشان را جشن بگیرند.", xpReward: 190 },
   { pathCode: "ABBBB", titleEn: "Barney's Giant Beef Cake", titleFa: "کیک گوشت غول‌پیکر بارنی", badgeCategory: "funny", badgeIcon: "🥩", badgeNameFa: "پایان بامزه و لذیذ", climaxEn: "Barney wags his tail so hard he knocks over a chair, devouring his savory birthday meat cake.", climaxFa: "بارنی از ذوق کیک تولد گوشتی‌اش دمش را چنان تکان داد که همه از خنده غش کردند.", xpReward: 160 },
   { pathCode: "BAAAA", titleEn: "The Winter Wonder Panorama", titleFa: "تصویر پانورامای شگفتی زمستان", badgeCategory: "legendary", badgeIcon: "📷", badgeNameFa: "پایان عکاسی باشکوه", climaxEn: "The rescue photo of Ben, dog, and snowmobile wins the National Geographic Youth Photo Award.", climaxFa: "عکس پرشکوه بن، بارنی و اسنوموبیل برنده جایزه عکاسی نوجوانان نشنال جئوگرافیک شد.", xpReward: 200 },
-  { pathCode: "BAAAB", titleEn: "The Ski Lodge Safe Escort", titleFa: "راهنمای امن هتل کوهستان", badgeCategory: "heroic", badgeIcon: "🎿", badgeNameFa: "پایان یاری‌رسان", climaxEn: "Tourists cheer wildly as Ben guides fifty stranded skiers to warm hearths and hot cocoa.", climaxFa: "گردشگران با هلهله بن را تشویق کردند که پنجاه اسکی‌باز را به گرمای هتل رساند.", xpReward: 185 },
-  { pathCode: "BAABA", titleEn: "The Alpine Resort Lifetime Pass", titleFa: "کارت طلایی مادام‌العمر پیست", badgeCategory: "legendary", badgeIcon: "🎫", badgeNameFa: "پایان پاداش بزرگ", climaxEn: "Ben and his family enjoy free winter ski chalets for life, honored as the valley's guardian.", climaxFa: "بن و خانواده‌اش کارت اقامت طلایی رایگان مادام‌العمر در پیست اسکی را هدیه گرفتند.", xpReward: 195 },
-  { pathCode: "BAABB", titleEn: "The Tribute to Mountain Volunteers", titleFa: "یادبود فرشتگان داوطلب کوه", badgeCategory: "scholar", badgeIcon: "🏔️", badgeNameFa: "پایان احترام و قدردانی", climaxEn: "Ben donates his prize to buy rescue snowmobiles for mountain volunteer crews statewide.", climaxFa: "بن جایزه‌اش را برای خرید اسنوموبیل برای تیم‌های داوطلب امداد کوهستان اهدا کرد.", xpReward: 180 },
-  { pathCode: "BABA", titleEn: "The Handshake of Healing", titleFa: "دست در دست فرشتگان نجات", badgeCategory: "heroic", badgeIcon: "🚑", badgeNameFa: "پایان باوقار", climaxEn: "Paramedics praise the timely rescue that saved two hikers from severe frostbite and hypothermia.", climaxFa: "پزشکان اورژانس از سرعت عمل نجات که مانع هرگونه سرمازدگی شد تقدیر کردند.", xpReward: 185 },
-  { pathCode: "BABB", titleEn: "Sunrise over the Snowfields", titleFa: "طلوع آفتاب بر دشت‌های برفی", badgeCategory: "explorer", badgeIcon: "🌅", badgeNameFa: "پایان درخشان", climaxEn: "Driving the snowmobile into the golden dawn, Ben feels the warmth of a completed mission.", climaxFa: "با راندن اسنوموبیل در طلوع طلایی آفتاب، بن گرمای یک مأموریت موفق را حس کرد.", xpReward: 175 },
+  { pathCode: "BAAAB", titleEn: "The Ski Lodge Safe Escort", titleFa: "راهنمای امن هتل کوهستان", badgeCategory: "heroic", badgeIcon: "🎿", badgeNameFa: "پایان یاری‌رسان", climaxEn: "Tourists cheer wildly as Ben guides Lisa and her father to warm hearths and hot cocoa.", climaxFa: "گردشگران با هلهله بن را تشویق کردند که لیزا و پدرش را به گرمای هتل رساند.", xpReward: 185 },
+  { pathCode: "BAABA", titleEn: "The Alpine Resort Lifetime Pass", titleFa: "کارت طلایی مادام‌العمر پیست", badgeCategory: "legendary", badgeIcon: "🎫", badgeNameFa: "پایان پاداش بزرگ", climaxEn: "On each free stay, Ben helps Anna teach young visitors about mountain safety.", climaxFa: "بن در هر اقامت رایگان به آنا کمک می‌کند تا نکات ایمنی کوهستان را به نوجوانان آموزش دهد.", xpReward: 195 },
+  { pathCode: "BAABB", titleEn: "The Tribute to Mountain Volunteers", titleFa: "یادبود فرشتگان داوطلب کوه", badgeCategory: "scholar", badgeIcon: "🏔️", badgeNameFa: "پایان احترام و قدردانی", climaxEn: "Ben dedicates his lifetime pass to the volunteers who made the rescue possible.", climaxFa: "بن کارت اقامت مادام‌العمر خود را به داوطلبانی تقدیم کرد که در نجات کوهنوردان سهم داشتند.", xpReward: 180 },
+  { pathCode: "BABAA", titleEn: "The Handshake of Healing", titleFa: "دست در دست فرشتگان نجات", badgeCategory: "heroic", badgeIcon: "🚑", badgeNameFa: "پایان باوقار", climaxEn: "Paramedics praise the timely rescue that saved two hikers from severe frostbite and hypothermia.", climaxFa: "پزشکان اورژانس از سرعت عمل نجات که مانع هرگونه سرمازدگی شد تقدیر کردند.", xpReward: 185 },
+  { pathCode: "BABAB", titleEn: "Sunrise over the Snowfields", titleFa: "طلوع آفتاب بر دشت‌های برفی", badgeCategory: "explorer", badgeIcon: "🌅", badgeNameFa: "پایان درخشان", climaxEn: "Riding in the snowmobile into the golden dawn, Ben feels the warmth of a completed mission.", climaxFa: "با راندن اسنوموبیل در طلوع طلایی آفتاب، بن گرمای یک مأموریت موفق را حس کرد.", xpReward: 175 },
   { pathCode: "BABBA", titleEn: "The Escort of Victory", titleFa: "رژه پیروزی کاروان امداد", badgeCategory: "heroic", badgeIcon: "🚨", badgeNameFa: "پایان پرشور", climaxEn: "Sirens chirp happily as citizens line the streets waving flags to welcome the brave rescuers.", climaxFa: "مردم با پرچم در خیابان‌ها ایستادند و با سوت و دست به کاروان نجات خوش‌آمد گفتند.", xpReward: 185 },
   { pathCode: "BABBB", titleEn: "Always Prepared for Tomorrow", titleFa: "همیشه آماده برای فداکاری", badgeCategory: "scholar", badgeIcon: "🔧", badgeNameFa: "پایان باانضباط", climaxEn: "The snowmobile rests fueled, cleaned, and polished in the bay, ready whenever the radio calls.", climaxFa: "اسنوموبیل تمیز، پربنزین و براق در گاراژ پارک شد، آماده برای ندای امداد بعدی.", xpReward: 170 },
   { pathCode: "BBAAA", titleEn: "The Alpine Safety Council Seat", titleFa: "کرسی دائمی شورای ایمنی", badgeCategory: "legendary", badgeIcon: "🏛️", badgeNameFa: "پایان خدمت ملی", climaxEn: "Ben advises regional authorities on implementing smarter avalanche warning networks.", climaxFa: "بن به مشاور رسمی مدیریت بحران برای نصب سیستم‌های هوشمند هشدار بهمن بدل شد.", xpReward: 200 },

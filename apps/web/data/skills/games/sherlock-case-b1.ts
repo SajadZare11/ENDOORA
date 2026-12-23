@@ -130,7 +130,7 @@ export const B1_SHERLOCK_CASE: DetectiveStage[] = [
     },
     decisionPoint: {
       id: "decision-b1-1",
-      promptFa: "یک دوراهی حیثیتی: آیا به برادر و همکار جدیدتان اعتماد می‌کنید یا به بازرس اجازه بازداشت او را می‌دهید؟",
+      promptFa: "یک دوراهی حیثیتی: آیا به برادر و همکار جدیدتان اعتماد می‌کنید یا خودتان از او بازجویی می‌کنید؟",
       promptEn: "Critical Choice: Defend Dr. Watson against the murder charge, or question him alone?",
       choices: [
         {
@@ -138,14 +138,14 @@ export const B1_SHERLOCK_CASE: DetectiveStage[] = [
           labelEn: "Choice 1A: Defend Dr. Watson and prove the signature is fake",
           labelFa: "گزینه ۱الف: اعلام قاطعانه اعتماد به دکتر واتسون و اثبات ساختگی بودن امضا",
           descriptionFa: "با قدرت پای واتسون می‌ایستید، امضا را جعلی اعلام می‌کنید و واتسون بی‌درنگ نوع سم را در ۳۰ ثانیه تشخیص می‌دهد.",
-          pointsDelta: 150,
+          pointsDelta: 10,
         },
         {
           id: "choice-1b",
           labelEn: "Choice 1B: Take Watson's medical bag and question him alone",
           labelFa: "گزینه ۱ب: ضبط کیف پزشکی واتسون و بازجویی محرمانه از او به تنهایی",
           descriptionFa: "دچار تردید می‌شوید؛ کیف پزشکی واتسون را می‌گیرید و ۱۰ دقیقه باارزش را در بحث تلف می‌کنید در حالی که قاتل می‌گریزد.",
-          pointsDelta: 50,
+          pointsDelta: 0,
         },
       ],
     },
@@ -291,7 +291,7 @@ export const B1_SHERLOCK_CASE: DetectiveStage[] = [
         conditionChoiceId: "choice-1b",
         titleFa: "پیامد ۱ب: اتلاف وقت در بازجویی و فرار مظنون به واگن بار",
         titleEn: "Consequence 1B: The Dispute & The Escaping Shadow",
-        storyIntroFa: "شما کیف واتسون را می‌گردید و ۱۰ دقیقه حیاتی در مشاجره تلخ تلف می‌شود. واتسون با چشمان اندوهگین می‌گوید: «هلمز، موریارتی دقیقا همین شک را می‌خواست!» ناگهان صدای دویدن پای کسی از راهرو به گوش می‌رسد! به راهرو می‌دوید و سایه مردی با پالتوی سیاه را می‌بینید که درب واگن بار را از پشت قفل می‌کند.",
+        storyIntroFa: "شما کیف واتسون را می‌گردید و ۱۰ دقیقه حیاتی در مشاجره تلخ تلف می‌شود. واتسون با چشمان اندوهگین می‌گوید: «هلمز، موریارتی دقیقا همین شک را می‌خواست!» ناگهان صدای دویدن پای کسی از راهرو به گوش می‌رسد! به راهرو می‌دوید و سایه مردی با پالتوی سیاه را می‌بینید که به سمت واگن غذاخوری می‌دود.",
         cutscene: {
           titleFa: "فرار سایه سیاه و تلخی بی‌اعتمادی",
           titleEn: "The Fleeing Shadow & The Lost Minutes",
@@ -507,14 +507,14 @@ export const B1_SHERLOCK_CASE: DetectiveStage[] = [
           labelEn: "Choice 2A: Pull the handbrake together to save passenger lives",
           labelFa: "گزینه ۲الف: اولویت نجات مسافران — کشیدن ترمز دستی با کمک واتسون",
           descriptionFa: "جان صدها انسان بی‌گناه را نجات می‌دهید، قطار مهار می‌شود اما سارق به واگن شیشه‌ای پناه می‌برد.",
-          pointsDelta: 150,
+          pointsDelta: 30,
         },
         {
           id: "choice-2b",
           labelEn: "Choice 2B: Chase the thief alone to get the MI6 Blue Folder",
           labelFa: "گزینه ۲ب: تعقیب سارق برای پس گرفتن پوشه آبی MI6 و نادیده گرفتن ترمز",
           descriptionFa: "به سمت سارق می‌دوید؛ قطار به شدت روی پیچ پل تاب می‌خورد، مسافران جیغ می‌کشند و لرزش شدید تعادلتان را بر هم می‌زند.",
-          pointsDelta: 50,
+          pointsDelta: 0,
         },
       ],
     },
@@ -637,7 +637,7 @@ export const B1_SHERLOCK_CASE: DetectiveStage[] = [
             idealVoiceResponseEn: "Although the train is slowing down, the thief has locked the door.",
             alternativeResponsesEn: [
               { phraseEn: "The train is safe now, but the thief locked the door.", translationFa: "قطار حالا در امان است، اما سارق در را قفل کرد." },
-              { phraseEn: "Even though the train stopped, the iron door is locked.", translationFa: "حتی با اینکه قطار متوقف شد، در آهنی قفل است." },
+              { phraseEn: "Even though the train slowed down, the iron door is locked.", translationFa: "حتی با اینکه قطار کند شد، در آهنی قفل است." },
             ],
             whiteHintFa: "از حرف ربط تضاد Although the train is slowing down و عبارت the thief has locked the door استفاده کن!",
             fallbackChoices: [
@@ -702,7 +702,7 @@ export const B1_SHERLOCK_CASE: DetectiveStage[] = [
             idealVoiceResponseEn: "Although the train is slowing down, the thief has locked the door.",
             alternativeResponsesEn: [
               { phraseEn: "The train is safe now, but the thief locked the door.", translationFa: "قطار حالا در امان است، اما سارق در را قفل کرد." },
-              { phraseEn: "Even though the train stopped, the iron door is locked.", translationFa: "حتی با اینکه قطار متوقف شد، در آهنی قفل است." },
+              { phraseEn: "Even though the train slowed down, the iron door is locked.", translationFa: "حتی با اینکه قطار کند شد، در آهنی قفل است." },
             ],
             whiteHintFa: "از حرف ربط تضاد Although the train is slowing down و عبارت the thief has locked the door استفاده کن!",
             fallbackChoices: [
@@ -738,7 +738,7 @@ export const B1_SHERLOCK_CASE: DetectiveStage[] = [
         idealVoiceResponseEn: "Although the train is slowing down, the thief has locked the door.",
         alternativeResponsesEn: [
           { phraseEn: "The train is safe now, but the thief locked the door.", translationFa: "قطار حالا در امان است، اما سارق در را قفل کرد." },
-          { phraseEn: "Even though the train stopped, the iron door is locked.", translationFa: "حتی با اینکه قطار متوقف شد، در آهنی قفل است." },
+          { phraseEn: "Even though the train slowed down, the iron door is locked.", translationFa: "حتی با اینکه قطار کند شد، در آهنی قفل است." },
         ],
         whiteHintFa: "از حرف ربط تضاد Although the train is slowing down و عبارت the thief has locked the door استفاده کن!",
         fallbackChoices: [
@@ -804,14 +804,14 @@ export const B1_SHERLOCK_CASE: DetectiveStage[] = [
           labelEn: "Choice 3A: Give the medicine immediately to save the young diplomat",
           labelFa: "گزینه ۳الف: تزریق سریع پادزهر به دیپلمات گروگان و نجات جان او",
           descriptionFa: "جان دیپلمات بی‌گناه را نجات می‌دهید؛ او به هوش می‌آید و رمز باز کردن درب سقف را به شما می‌گوید.",
-          pointsDelta: 150,
+          pointsDelta: 20,
         },
         {
           id: "choice-3b",
           labelEn: "Choice 3B: Cut the red wire to stop the train from crashing",
           labelFa: "گزینه ۳ب: شکستن جعبه فیوز و قطع سیم قرمز سیگنال سوزنبان",
           descriptionFa: "سوزنبان برقی را از کار می‌اندازید تا ریل آزاد شود؛ دیپلمات بیهوش می‌شود اما ریل مستقیم باقی می‌ماند.",
-          pointsDelta: 100,
+          pointsDelta: 0,
         },
       ],
     },
@@ -969,14 +969,14 @@ export const B1_SHERLOCK_CASE: DetectiveStage[] = [
           labelEn: "Choice 4A: Pull the lever to steer the train into the deep snow",
           labelFa: "گزینه الف: تغییر اهرم سوزنبان به سمت دپوی برف برای توقف امن در کوهستان",
           descriptionFa: "قطار به کوهستان برف نرم هدایت می‌شود؛ برخورد مهار می‌شود، تمام مسافران سالم می‌مانند و پوشه آبی از آتش نجات می‌یابد.",
-          pointsDelta: 150,
+          pointsDelta: 40,
         },
         {
           id: "choice-4b",
           labelEn: "Choice 4B: Disconnect the passenger carriages and let the engine go",
           labelFa: "گزینه ب: باز کردن اهرم کوپلینگ برای رهاسازی واگن‌ها و پرتاب لوکوموتیو به دره",
-          descriptionFa: "واگن‌های مسافران جدا شده و می‌ایستند، اما لوکوموتیو به دره سقوط می‌کند و پوشه آبی در آتش کوره از بین می‌رود.",
-          pointsDelta: 100,
+          descriptionFa: "واگن‌های مسافران را جدا می‌کنید تا متوقف شوند، اما لوکوموتیو با پوشهٔ آبی به سمت دره می‌رود.",
+          pointsDelta: 0,
         },
       ],
     },

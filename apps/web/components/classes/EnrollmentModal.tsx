@@ -1,5 +1,6 @@
 "use client";
 
+import { deferSetup } from "@/lib/defer-setup";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import styles from "./classes.module.css";
@@ -25,11 +26,11 @@ export function EnrollmentModal({ cohort, onClose, onSuccess }: EnrollmentModalP
   const [successRecord, setSuccessRecord] = useState<EnrolledClassRecord | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  useEffect(() => {
+  useEffect(() => deferSetup(() => {
     setMounted(true);
     const level = getUserPlacementLevel();
     setUserLevel(level);
-  }, []);
+  }), []);
 
   if (!cohort) return null;
 

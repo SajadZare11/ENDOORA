@@ -1,15 +1,16 @@
 /**
- * Multi-Provider High-Performance Audio Engine for Listening Mastery
+ * High-Performance Native Audio Engine for Listening Mastery (Kokoro-82M)
  * Supports:
- * - HTML5 Audio playback for real audio assets
- * - Web Speech API synthesis fallback for universal zero-broken-audio guarantee
+ * - HTML5 Audio playback for studio pre-generated Kokoro-82M MP3 lessons
+ * - Domestic Kokoro-82M TTS stream fallback (`/api/speech/synthesize`) for individual sentences
  * - Sentence-level precision jumping and synchronization
  * - "-5s replay" and "replay current sentence"
  * - Variable playback speeds (0.75x, 1x, 1.25x, 1.5x, 2x)
+ * - Zero robotic browser SpeechSynthesis
  */
 
 import type { TranscriptSentence } from "@endoora/contracts";
-import { getBestNaturalVoice } from "../speech";
+import { playEnglishSpeech, stopEnglishSpeech } from "../speech";
 
 export interface AudioEngineState {
   isPlaying: boolean;
@@ -28,9 +29,7 @@ export type AudioEngineListener = (state: AudioEngineState) => void;
 
 export class ListeningAudioEngine {
   private audioElement: HTMLAudioElement | null = null;
-  private synthesisUtterance: SpeechSynthesisUtterance | null = null;
   private sentences: TranscriptSentence[] = [];
-  private synthesisFullText: string = "";
   private listeners: Set<AudioEngineListener> = new Set();
 
   private isPlaying = false;
@@ -43,7 +42,6 @@ export class ListeningAudioEngine {
   private isUsingSynthesis = false;
   private isLoading = false;
   private error: string | null = null;
-  private synthesisTimer: NodeJS.Timeout | null = null;
   private hasAudioFileError = false;
   private segmentEndSeconds: number | null = null;
   private savedPlaybackRateBeforeSegment: number | null = null;
@@ -94,28 +92,28 @@ export class ListeningAudioEngine {
     });
 
     this.audioElement.addEventListener("error", () => {
-      console.warn("Native audio asset failed or unavailable. Falling back to SpeechSynthesis Engine.");
       this.hasAudioFileError = true;
-      this.isUsingSynthesis = true;
       this.isLoading = false;
+      this.isPlaying = false;
+      this.error = "فایل صوتی این درس بارگذاری نشد. لطفاً دوباره تلاش کنید.";
       this.notify();
     });
   }
 
   public loadLesson(
     audioUrl: string,
-    fallbackText: string,
+    _fallbackText: string,
     sentences: TranscriptSentence[],
     expectedDuration: number
   ) {
     this.stop();
     this.sentences = sentences;
-    this.synthesisFullText = fallbackText;
     this.duration = expectedDuration || 120;
     this.currentTime = 0;
     this.currentSentenceIndex = 0;
     this.hasAudioFileError = false;
     this.isUsingSynthesis = false;
+    this.error = null;
 
     if (this.audioElement) {
       this.isLoading = true;
@@ -123,8 +121,6 @@ export class ListeningAudioEngine {
       this.audioElement.playbackRate = this.playbackRate;
       this.audioElement.volume = this.isMuted ? 0 : this.volume;
       this.audioElement.load();
-    } else {
-      this.isUsingSynthesis = true;
     }
 
     this.notify();
@@ -139,21 +135,25 @@ export class ListeningAudioEngine {
       }
       this.savedPlaybackRateBeforeSegment = null;
     }
-    if (this.isUsingSynthesis || this.hasAudioFileError || !this.audioElement) {
-      this.playSynthesis();
-    } else {
-      this.audioElement
-        .play()
-        .then(() => {
-          this.isPlaying = true;
-          this.notify();
-        })
-        .catch((err) => {
-          console.warn("Audio element play error, falling back to synthesis:", err);
-          this.isUsingSynthesis = true;
-          this.playSynthesis();
-        });
+    if (!this.audioElement || this.hasAudioFileError) {
+      this.error = "فایل صوتی این درس در دسترس نیست. لطفاً صفحه را رفرش کنید.";
+      this.isPlaying = false;
+      this.notify();
+      return;
     }
+
+    this.audioElement
+      .play()
+      .then(() => {
+        this.error = null;
+        this.isPlaying = true;
+        this.notify();
+      })
+      .catch(() => {
+        this.error = "پخش فایل صوتی با خطا مواجه شد. لطفاً دوباره روی دکمه پخش کلیک کنید.";
+        this.isPlaying = false;
+        this.notify();
+      });
   }
 
   public pause() {
@@ -166,16 +166,10 @@ export class ListeningAudioEngine {
       }
       this.savedPlaybackRateBeforeSegment = null;
     }
-    if (this.audioElement && !this.isUsingSynthesis) {
+    if (this.audioElement) {
       this.audioElement.pause();
     }
-    if (typeof window !== "undefined" && window.speechSynthesis) {
-      window.speechSynthesis.pause();
-    }
-    if (this.synthesisTimer) {
-      clearInterval(this.synthesisTimer);
-      this.synthesisTimer = null;
-    }
+    stopEnglishSpeech();
     this.notify();
   }
 
@@ -194,11 +188,9 @@ export class ListeningAudioEngine {
     if (this.audioElement) {
       try {
         this.audioElement.currentTime = 0;
-      } catch (_) {}
+      } catch {}
     }
-    if (typeof window !== "undefined" && window.speechSynthesis) {
-      window.speechSynthesis.cancel();
-    }
+    stopEnglishSpeech();
     this.notify();
   }
 
@@ -206,19 +198,14 @@ export class ListeningAudioEngine {
     const clamped = Math.max(0, Math.min(seconds, this.duration || 1));
     this.currentTime = clamped;
 
-    if (this.audioElement && !this.isUsingSynthesis) {
+    if (this.audioElement) {
       try {
         this.audioElement.currentTime = clamped;
-      } catch (_) {}
+      } catch {}
     }
 
     this.updateActiveSentenceIndex();
     this.notify();
-
-    if (this.isUsingSynthesis && this.isPlaying) {
-      // Re-trigger synthesis from new sentence position
-      this.playSynthesis();
-    }
   }
 
   public replaySeconds(deltaSeconds: number = 5) {
@@ -257,7 +244,7 @@ export class ListeningAudioEngine {
     const target = this.sentences[index];
     this.currentSentenceIndex = index;
 
-    if (this.audioElement && !this.isUsingSynthesis && !this.hasAudioFileError) {
+    if (this.audioElement && !this.hasAudioFileError) {
       if (typeof overrideRate === "number") {
         if (this.savedPlaybackRateBeforeSegment === null) {
           this.savedPlaybackRateBeforeSegment = this.playbackRate;
@@ -267,7 +254,7 @@ export class ListeningAudioEngine {
       this.segmentEndSeconds = target.endSeconds + 0.08;
       try {
         this.audioElement.currentTime = Math.max(0, target.startSeconds);
-      } catch (_) {}
+      } catch {}
       this.currentTime = target.startSeconds;
       this.audioElement
         .play()
@@ -276,34 +263,23 @@ export class ListeningAudioEngine {
           this.notify();
         })
         .catch(() => {
-          this.isUsingSynthesis = true;
-          this.playSingleSentenceSynthesis(target.textEn, overrideRate);
+          playEnglishSpeech(target.textEn, {
+            accent: "en-US",
+            rate: overrideRate ?? this.playbackRate,
+          });
         });
     } else {
-      this.playSingleSentenceSynthesis(target.textEn, overrideRate);
+      playEnglishSpeech(target.textEn, {
+        accent: "en-US",
+        rate: overrideRate ?? this.playbackRate,
+      });
     }
-  }
-
-  private playSingleSentenceSynthesis(text: string, overrideRate?: number) {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = "en-US";
-    utterance.rate = overrideRate ?? this.playbackRate;
-    const englishVoice = getBestNaturalVoice("en-US");
-    if (englishVoice) {
-      utterance.voice = englishVoice;
-    }
-    window.speechSynthesis.speak(utterance);
   }
 
   public setPlaybackRate(rate: number) {
     this.playbackRate = rate;
     if (this.audioElement) {
       this.audioElement.playbackRate = rate;
-    }
-    if (this.isUsingSynthesis && this.isPlaying) {
-      this.playSynthesis();
     }
     this.notify();
   }
@@ -322,72 +298,6 @@ export class ListeningAudioEngine {
       this.audioElement.volume = this.isMuted ? 0 : this.volume;
     }
     this.notify();
-  }
-
-  private playSynthesis() {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) {
-      this.error = "مرورگر شما از پخش صدا یا SpeechSynthesis پشتیبانی نمی‌کند.";
-      this.notify();
-      return;
-    }
-
-    window.speechSynthesis.cancel();
-    if (this.synthesisTimer) clearInterval(this.synthesisTimer);
-
-    // Determine starting sentence or text slice (never speak speaker labels)
-    const remainingSentences = this.sentences.slice(this.currentSentenceIndex);
-    const textToSpeak =
-      remainingSentences.length > 0
-        ? remainingSentences.map((s) => s.textEn).join(" ")
-        : this.synthesisFullText;
-
-    const utterance = new SpeechSynthesisUtterance(textToSpeak || "Audio playback simulation.");
-    utterance.lang = "en-US";
-    utterance.rate = Math.max(0.7, Math.min(this.playbackRate * 0.95, 1.8));
-
-    // Choose guaranteed natural English voice
-    const englishVoice = getBestNaturalVoice("en-US");
-    if (englishVoice) {
-      utterance.voice = englishVoice;
-    }
-
-    utterance.onstart = () => {
-      this.isPlaying = true;
-      this.isUsingSynthesis = true;
-      this.notify();
-
-      // Simulated timeline ticker
-      this.synthesisTimer = setInterval(() => {
-        if (!this.isPlaying) return;
-        this.currentTime += 0.25 * this.playbackRate;
-        if (this.currentTime >= this.duration) {
-          this.pause();
-          this.currentTime = 0;
-          this.currentSentenceIndex = 0;
-        } else {
-          this.updateActiveSentenceIndex();
-        }
-        this.notify();
-      }, 250);
-    };
-
-    utterance.onend = () => {
-      this.isPlaying = false;
-      if (this.synthesisTimer) clearInterval(this.synthesisTimer);
-      this.currentTime = 0;
-      this.currentSentenceIndex = 0;
-      this.notify();
-    };
-
-    utterance.onerror = (e) => {
-      console.warn("SpeechSynthesis error:", e);
-      this.isPlaying = false;
-      if (this.synthesisTimer) clearInterval(this.synthesisTimer);
-      this.notify();
-    };
-
-    this.synthesisUtterance = utterance;
-    window.speechSynthesis.speak(utterance);
   }
 
   private updateActiveSentenceIndex() {

@@ -1,9 +1,5 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { alternatePath, hasEnglishPage } from "../../lib/public-site";
-import styles from "./language-switcher.module.css";
 
 export interface LanguageSwitcherProps {
   /**
@@ -26,7 +22,7 @@ export interface LanguageSwitcherProps {
  * - Styled with font-weight 600, letter-spacing -0.01em, rounded corners (var(--radius-control)),
  *   and minimum touch target of 44px (var(--target-min)).
  */
-export function LanguageSwitcher({ pinned = false, className = "", variant = "toggle" }: LanguageSwitcherProps) {
+export function LanguageSwitcher(_props: LanguageSwitcherProps) {
   // Completely disabled per user requirement: English language toggle button is removed from header and all pages
   return null;
 

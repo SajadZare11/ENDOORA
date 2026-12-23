@@ -448,7 +448,7 @@ export default function MyTeachersPage() {
                     }}
                     onClick={() => setSelectedClassForLauncher(item)}
                   >
-                    🎥 {isFa ? "ورود به کلاس (Adobe Connect)" : "Join Adobe Connect Room"}
+                    🎥 {isFa ? "ورود به کلاس آنلاین (LiveKit / BBB)" : "Join Online Classroom (LiveKit / BBB)"}
                   </button>
 
                   <div style={{ fontSize: "0.75rem", color: "var(--color-muted)", borderBlockStart: "1px solid var(--color-border)", paddingBlockStart: "var(--space-2)" }}>
@@ -465,7 +465,7 @@ export default function MyTeachersPage() {
         )}
       </section>
 
-      {/* Adobe Connect Launcher Modal */}
+      {/* Online Classroom Launcher Modal */}
       {selectedClassForLauncher ? (
         <AdobeConnectLauncherModal
           isOpen={Boolean(selectedClassForLauncher)}
@@ -475,6 +475,8 @@ export default function MyTeachersPage() {
           scheduleDays={selectedClassForLauncher.schedule_days}
           scheduleTimeStart={selectedClassForLauncher.schedule_time_start}
           scheduleTimeEnd={selectedClassForLauncher.schedule_time_end}
+          classroomProvider={selectedClassForLauncher.classroom_provider}
+          bbbRecordEnabled={selectedClassForLauncher.bbb_record_enabled}
           meetingUrl={selectedClassForLauncher.meeting_url}
           adobeConnectUrl={selectedClassForLauncher.adobe_connect_url}
           adobeConnectAppUrl={selectedClassForLauncher.adobe_connect_app_url}

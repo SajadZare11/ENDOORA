@@ -644,6 +644,12 @@ class AdminMediaListView(APIView):
         if uploaded_file.size > 10 * 1024 * 1024:
             return Response({"success": False, "error": "حداکثر حجم مجاز فایل ۱۰ مگابایت است."}, status=status.HTTP_400_BAD_REQUEST)
 
+        from security.malware import UploadSecurityError, scan_uploaded_file
+        try:
+            scan_uploaded_file(uploaded_file, max_bytes=10 * 1024 * 1024)
+        except UploadSecurityError as exc:
+            return Response({"success": False, **exc.to_dict()}, status=status.HTTP_400_BAD_REQUEST)
+
         title = request.data.get("title") or uploaded_file.name
         content_type = getattr(uploaded_file, "content_type", "image/png")
 

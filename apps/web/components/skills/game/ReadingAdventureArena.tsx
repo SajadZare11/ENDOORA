@@ -6,23 +6,34 @@ import type { CefrLevel } from "../../../data/skills/games/types";
 import type {
   AdventureStory,
   AdventureNode,
+  AdventureChoice,
   AdventureEnding,
   AdventureKeyword,
 } from "../../../data/skills/games/reading-adventure-types";
 import { recordAdventureCompletion } from "../../../lib/skills/reading-adventure-storage";
+import { readingOptions, readingTokens } from "../../../lib/skills/reading-adventure";
+import { useRoundTimers } from "./useRoundTimers";
 import { soundSynth } from "../../../lib/skills/game-audio";
+import { playEnglishSpeech, stopEnglishSpeech } from "../../../lib/speech";
 
 interface Props {
   story: AdventureStory;
+  discoveredEndings?: string[];
   cefr: CefrLevel;
   onClose: () => void;
   onCompleted?: (result: { storyId: string; endingId: string; isLevelPassed: boolean }) => void;
 }
 
-export function ReadingAdventureArena({ story, cefr, onClose, onCompleted }: Props) {
+export function ReadingAdventureArena({ story, cefr, onClose, onCompleted, discoveredEndings = [] }: Props) {
   // Navigation / Node state
   const [currentNodeId, setCurrentNodeId] = useState<string>(story.rootNodeId);
-  const currentNode: AdventureNode = story.nodes[currentNodeId] || story.nodes[story.rootNodeId];
+  const currentNode: AdventureNode = story.nodes[currentNodeId];
+  const [optionOrder, setOptionOrder] = useState(() => readingOptions(currentNode));
+  const { delay, clear } = useRoundTimers();
+  const answered = useRef(false);
+  const moved = useRef(false);
+  const scrollBox = useRef<HTMLDivElement>(null);
+  const choicesBox = useRef<HTMLDivElement>(null);
 
   // Gameplay state
   const [hearts, setHearts] = useState<number>(5);
@@ -32,6 +43,7 @@ export function ReadingAdventureArena({ story, cefr, onClose, onCompleted }: Pro
   // Question & Choice state
   const [selectedOptionIdx, setSelectedOptionIdx] = useState<number | null>(null);
   const [isAnswerCorrect, setIsAnswerCorrect] = useState<boolean | null>(null);
+  const [needsClue, setNeedsClue] = useState(false);
   const [showChoices, setShowChoices] = useState<boolean>(false);
 
   // Vocabulary & Tooltip state
@@ -40,11 +52,22 @@ export function ReadingAdventureArena({ story, cefr, onClose, onCompleted }: Pro
 
   // Climax & Ending state
   const [currentEnding, setCurrentEnding] = useState<AdventureEnding | null>(null);
-  const [endingResult, setEndingResult] = useState<{
-    isNewEnding: boolean;
-    totalStoryEndings: number;
-    isLevelPassed: boolean;
-  } | null>(null);
+  const [endingResult, setEndingResult] = useState<ReturnType<typeof recordAdventureCompletion> | null>(null);
+
+  useEffect(() => {
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = overflow;
+      stopEnglishSpeech();
+    };
+  }, []);
+  useEffect(() => {
+    if (scrollBox.current) scrollBox.current.scrollTop = 0;
+  }, [currentNodeId, isGameOver, currentEnding]);
+  useEffect(() => {
+    if (showChoices && !currentEnding) choicesBox.current?.scrollIntoView?.({ block: "nearest" });
+  }, [showChoices, currentEnding]);
 
   // Stopwatch timer
   const timerRef = useRef<NodeJS.Timeout | null>(null);
@@ -64,74 +87,66 @@ export function ReadingAdventureArena({ story, cefr, onClose, onCompleted }: Pro
     };
   }, [isGameOver, currentEnding]);
 
-  // Pronunciation speech synthesis
+  // Pronunciation via Kokoro-82M speech service
   const playWordAudio = (word: string, e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(word);
-      utterance.lang = "en-US";
-      utterance.rate = 0.85; // gently measured pace for Iranian learners
-      window.speechSynthesis.speak(utterance);
-    }
+    playEnglishSpeech(word, { accent: "en-US", rate: 0.9 });
   };
 
-  // Option selection
   const handleSelectOption = (idx: number) => {
-    if (selectedOptionIdx !== null || isGameOver) return;
+    if (answered.current || isGameOver || currentEnding || selectedOptionIdx !== null) return;
+    answered.current = true;
     setSelectedOptionIdx(idx);
-
     if (idx === currentNode.question.correctIndex) {
-      soundSynth.playCorrect();
+      moved.current = false;
       setIsAnswerCorrect(true);
       setShowChoices(true);
+      soundSynth.playCorrect();
     } else {
-      soundSynth.playWrong();
       setIsAnswerCorrect(false);
-      setHearts((prev) => {
-        const next = Math.max(0, prev - 1);
-        if (next === 0) {
-          setIsGameOver(true);
-        }
-        return next;
-      });
-      // Allow re-answering on next attempt after wrong answer feedback
-      setTimeout(() => {
+      setNeedsClue(true);
+      setHearts(hearts - 1);
+      if (hearts === 1) setIsGameOver(true);
+      else delay(() => {
+        answered.current = false;
         setSelectedOptionIdx(null);
         setIsAnswerCorrect(null);
       }, 1200);
+      soundSynth.playWrong();
     }
   };
 
-  // Choice selection (branching to next step or reaching ending)
-  const handleSelectChoice = (choice: { nextNodeId?: string; endingId?: string }) => {
+  const handleSelectChoice = (choice: AdventureChoice) => {
+    if (moved.current || !showChoices || isGameOver || currentEnding || !currentNode.choices.includes(choice)) return;
+    moved.current = true;
+    stopEnglishSpeech();
     if (choice.endingId) {
-      // Reached 1 of the 32 endings!
-      const ending = story.endings[choice.endingId] || Object.values(story.endings)[0];
-      const speedBonus = Math.max(10, Math.min(50, Math.round(55 - elapsedSeconds * 0.5)));
-      const score = ending.xpReward + hearts * 10 + speedBonus;
-
-      const outcome = recordAdventureCompletion(cefr, story.id, ending.id, elapsedSeconds, score);
-      soundSynth.playFanfare();
-
+      const ending = story.endings[choice.endingId];
+      const outcome = recordAdventureCompletion(story, ending.id, hearts, elapsedSeconds);
       setCurrentEnding(ending);
       setEndingResult(outcome);
-      if (onCompleted) {
-        onCompleted({ storyId: story.id, endingId: ending.id, isLevelPassed: outcome.isLevelPassed });
-      }
+      onCompleted?.({ storyId: story.id, endingId: ending.id, isLevelPassed: outcome.isLevelPassed });
+      soundSynth.playFanfare();
     } else if (choice.nextNodeId) {
-      // Proceed to next step in this branch
-      setCurrentNodeId(choice.nextNodeId);
+      const next = story.nodes[choice.nextNodeId];
+      setCurrentNodeId(next.id);
+      setOptionOrder(readingOptions(next));
+      answered.current = false;
       setSelectedOptionIdx(null);
       setIsAnswerCorrect(null);
       setShowChoices(false);
+      setNeedsClue(false);
       setActiveTooltipWord(null);
     }
   };
 
-  // Restart after game over
   const handleRestart = () => {
+    clear();
+    stopEnglishSpeech();
+    answered.current = false;
+    moved.current = false;
     setCurrentNodeId(story.rootNodeId);
+    setOptionOrder(readingOptions(story.nodes[story.rootNodeId]));
     setHearts(5);
     setElapsedSeconds(0);
     setIsGameOver(false);
@@ -139,6 +154,8 @@ export function ReadingAdventureArena({ story, cefr, onClose, onCompleted }: Pro
     setIsAnswerCorrect(null);
     setShowChoices(false);
     setCurrentEnding(null);
+    setNeedsClue(false);
+    setEndingResult(null);
     setActiveTooltipWord(null);
   };
 
@@ -158,83 +175,25 @@ export function ReadingAdventureArena({ story, cefr, onClose, onCompleted }: Pro
     return map;
   }, [currentNode.keywords]);
 
-  const tooltipTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const activeKeyword = activeTooltipWord ? keywordMap.get(activeTooltipWord) : undefined;
+  const tokens = useMemo(() => readingTokens(currentNode), [currentNode]);
 
-  const handleWordMouseEnter = (clean: string) => {
-    if (!vocabActive) return;
-    if (tooltipTimeoutRef.current) clearTimeout(tooltipTimeoutRef.current);
-    setActiveTooltipWord(clean);
-  };
-
-  const handleWordMouseLeave = () => {
-    if (tooltipTimeoutRef.current) clearTimeout(tooltipTimeoutRef.current);
-    tooltipTimeoutRef.current = setTimeout(() => {
-      setActiveTooltipWord(null);
-    }, 350);
-  };
-
-  const handleTooltipMouseEnter = () => {
-    if (tooltipTimeoutRef.current) clearTimeout(tooltipTimeoutRef.current);
-  };
-
-  const handleTooltipMouseLeave = () => {
-    if (tooltipTimeoutRef.current) clearTimeout(tooltipTimeoutRef.current);
-    tooltipTimeoutRef.current = setTimeout(() => {
-      setActiveTooltipWord(null);
-    }, 200);
-  };
-
-  // Render passage tokens with vocabulary interaction
-  const renderPassageTokens = () => {
-    const text = currentNode.passageEn;
-    const tokens = text.split(/(\s+|[.,!?:;"'()]+)/);
-
-    return tokens.map((token, i) => {
-      const clean = token.toLowerCase().trim();
-      const kw = keywordMap.get(clean);
-
-      if (kw) {
-        const isTooltipOpen = activeTooltipWord === clean;
-        return (
-          <span
-            key={i}
-            className={`${styles.annotatedWord} ${vocabActive ? styles.annotatedActive : ""}`}
-            onMouseEnter={() => handleWordMouseEnter(clean)}
-            onMouseLeave={handleWordMouseLeave}
-            onClick={() => setActiveTooltipWord(isTooltipOpen ? null : clean)}
-          >
-            {token}
-            {isTooltipOpen && (
-              <div
-                className={styles.wordTooltip}
-                onMouseEnter={handleTooltipMouseEnter}
-                onMouseLeave={handleTooltipMouseLeave}
-                onClick={(e) => e.stopPropagation()}
-              >
-                <button
-                  type="button"
-                  className={styles.audioSpeakerBtn}
-                  onClick={(e) => playWordAudio(kw.word, e)}
-                  title="شنیدن تلفظ کلمه"
-                  aria-label="پخش تلفظ انگلیسی"
-                >
-                  🔊
-                </button>
-                <span>
-                  <strong>{kw.word}</strong> {kw.phonetic ? `[${kw.phonetic}]` : ""}: {kw.meaningFa}
-                </span>
-              </div>
-            )}
-          </span>
-        );
-      }
-      return <span key={i}>{token}</span>;
-    });
-  };
+  const renderPassageTokens = () => tokens.map((token, i) => {
+    const key = token.toLowerCase();
+    if (!vocabActive || !keywordMap.has(key)) return token;
+    return (
+      <button key={i} type="button" lang="en" aria-pressed={key === activeTooltipWord}
+        className={styles.annotatedWord + " " + styles.annotatedActive}
+        onMouseEnter={() => setActiveTooltipWord(key)}
+        onClick={() => setActiveTooltipWord(key)}>
+        {token}
+      </button>
+    );
+  });
 
   return (
     <div className={styles.modalBackdrop}>
-      <div className={styles.arenaCard}>
+      <div className={styles.arenaCard} ref={scrollBox} role="dialog" aria-modal="true" aria-label={story.titleFa}>
         {/* HEADER & HUD */}
         <div className={styles.arenaHeader}>
           <div className={styles.headerLeft}>
@@ -266,7 +225,7 @@ export function ReadingAdventureArena({ story, cefr, onClose, onCompleted }: Pro
 
             {/* Stopwatch Timer */}
             <div className={styles.timerPill} title="زمان صرف‌شده">
-              ⏱️ {formatTime(elapsedSeconds)}
+              ⏱️ {formatTime(endingResult?.elapsed ?? elapsedSeconds)}
             </div>
 
             {/* Close Button */}
@@ -290,10 +249,12 @@ export function ReadingAdventureArena({ story, cefr, onClose, onCompleted }: Pro
               قلب‌ها تمام شد
             </div>
             <h3 className={styles.endingTitleFa} style={{ color: "#b91c1c" }}>
-              اشکالی نداره قهرمانِ من!
+              این بار قلب‌هایت تمام شد.
             </h3>
             <p className={styles.endingClimaxText} style={{ borderColor: "#fca5a5" }}>
-              قهرمان‌های بزرگ هم گاهی وقت‌ها زمین می‌خورند تا قوی‌تر بلند بشن! با دقت بیشتر و خوندن آروم متن، مطمئنم این دفعه خیلی راحت تا پایان داستان پیش می‌ری.
+              پاسخ درست مرحلهٔ {currentNode.stepNumber}
+              <strong lang="en" dir="ltr" style={{ display: "block" }}>{currentNode.question.options[currentNode.question.correctIndex]}</strong>
+              <span lang="en" dir="ltr" style={{ display: "block" }}>{currentNode.question.hintSnippet}</span>
             </p>
             <div style={{ display: "flex", gap: "1rem" }}>
               <button type="button" className={styles.returnBtn} onClick={handleRestart}>
@@ -318,7 +279,7 @@ export function ReadingAdventureArena({ story, cefr, onClose, onCompleted }: Pro
 
             <div className={styles.endingClimaxText}>
               <p style={{ margin: "0 0 0.5rem", fontWeight: 700, color: "#1e1b4b", direction: "ltr", textAlign: "left" }}>
-                {currentEnding.climaxEn}
+                {currentEnding.climaxEn.replace(/\*([^*]+)\*/g, "$1")}
               </p>
               <p style={{ margin: 0, color: "#64748b", fontWeight: 600 }}>
                 {currentEnding.climaxFa}
@@ -327,20 +288,22 @@ export function ReadingAdventureArena({ story, cefr, onClose, onCompleted }: Pro
 
             <div className={styles.endingStatsRow}>
               <div className={styles.statPill} style={{ color: "#d97706" }}>
-                ⭐ {hearts === 5 ? "⭐⭐⭐ بی‌نقص" : hearts >= 3 ? "⭐⭐ عالی" : "⭐ خوب"}
+                {hearts === 5 ? "⭐⭐⭐ بی‌نقص" : hearts >= 3 ? "⭐⭐ عالی" : "⭐ خوب"}
               </div>
               <div className={styles.statPill} style={{ color: "#8b5cf6" }}>
-                ⚡ +{currentEnding.xpReward} XP پاداش
+                {endingResult?.score} امتیاز · {endingResult?.xpEarned ? "+" + endingResult.xpEarned + " XP" : "بدون پاداش تازه"}
               </div>
               <div className={styles.statPill} style={{ color: "#0284c7" }}>
-                ⏱️ زمان: {formatTime(elapsedSeconds)}
+                ⏱️ {formatTime(endingResult?.elapsed ?? elapsedSeconds)}
               </div>
               <div className={styles.statPill} style={{ color: "#10b981" }}>
-                🏆 {endingResult?.totalStoryEndings || 1} از ۳۲ پایان کشف شد!
+                {!endingResult?.saved ? "ذخیرهٔ نتیجه انجام نشد" : <>
+                  {endingResult.isNewEnding ? "پایان تازه" : "پایان تکراری"} · {endingResult.totalStoryEndings} از ۳۲
+                </>}
               </div>
             </div>
 
-            {endingResult?.isLevelPassed && (
+            {endingResult?.newlyPassed && (
               <div
                 style={{
                   background: "#d1fae5",
@@ -352,7 +315,7 @@ export function ReadingAdventureArena({ story, cefr, onClose, onCompleted }: Pro
                   fontSize: "0.95rem",
                 }}
               >
-                🎉 تبریک! با تکمیل این داستان، سطح {cefr} را با موفقیت فتح کردی!
+                🎉 دو داستان متفاوت را کامل کردی و سطح {cefr} را گذراندی!
               </div>
             )}
 
@@ -386,23 +349,32 @@ export function ReadingAdventureArena({ story, cefr, onClose, onCompleted }: Pro
                 </button>
 
                 <span style={{ fontSize: "0.82rem", color: "#64748b", fontWeight: 700 }}>
-                  {vocabActive ? "💡 موس را روی کلمات زیرخط‌دار ببر یا لمس کن تا معنی و صدای 🔊 آن را بشنوی!" : "متن رو بخون و به سوال پاسخ بده:"}
+                  {vocabActive ? "واژهٔ مشخص‌شده را لمس کن تا معنی و دکمهٔ پخش تلفظ را زیر متن ببینی." : "متن رو بخون و به سوال پاسخ بده:"}
                 </span>
               </div>
 
-              <div className={styles.passageContent}>{renderPassageTokens()}</div>
+              <div className={styles.passageContent} lang="en">{renderPassageTokens()}</div>
+              {vocabActive && activeKeyword && (
+                <div className={styles.wordTooltip} aria-live="polite">
+                  <button type="button" className={styles.audioSpeakerBtn}
+                    onClick={(event) => playWordAudio(activeKeyword.word, event)} aria-label="پخش تلفظ انگلیسی">
+                    🔊
+                  </button>
+                  <span><bdi dir="ltr">{activeKeyword.word} {activeKeyword.phonetic}</bdi> · {activeKeyword.meaningFa}</span>
+                </div>
+              )}
             </div>
 
-            {/* GENTLE CLUE BOX (Shown if hearts <= 2) */}
-            {hearts <= 2 && (
-              <div className={styles.clueBox}>
-                <span style={{ fontSize: "1.3rem" }}>💡</span>
+            {/* Cite the passage itself. Line numbers depend on the screen width. */}
+            {(needsClue || hearts <= 2) && (
+              <div className={styles.clueBox} role="status">
+                <span aria-hidden="true">💡</span>
                 <div>
-                  <strong>راهنمایی مهربان: </strong>
-                  {currentNode.question.clueFa}
-                  <div style={{ marginTop: "0.4rem", fontSize: "0.85rem", fontStyle: "italic", direction: "ltr", textAlign: "left" }}>
-                    Clue in text: &ldquo;<span className={styles.hintHighlighted}>{currentNode.question.hintSnippet}</span>&rdquo;
+                  <strong>{showChoices ? "شاهد پاسخ در متن" : "این بخش از متن را دوباره بخوان."}</strong>
+                  <div lang="en" style={{ marginTop: "0.4rem", direction: "ltr", textAlign: "left" }}>
+                    <span className={styles.hintHighlighted}>{currentNode.question.hintSnippet}</span>
                   </div>
+                  {showChoices && <p>{currentNode.question.clueFa.replace(/^[^!؛؟.]{0,20}خط(?:وط)? [^!؛؟.]{1,60}[!؛؟.]\s*(?=.)/u, "")}</p>}
                 </div>
               </div>
             )}
@@ -415,7 +387,8 @@ export function ReadingAdventureArena({ story, cefr, onClose, onCompleted }: Pro
               </div>
 
               <div className={styles.optionsGrid}>
-                {currentNode.question.options.map((opt, idx) => {
+                {optionOrder.map(idx => {
+                  const opt = currentNode.question.options[idx];
                   const isSelected = selectedOptionIdx === idx;
                   let optClass = styles.optionBtn;
                   if (isSelected && isAnswerCorrect === true) {
@@ -429,7 +402,7 @@ export function ReadingAdventureArena({ story, cefr, onClose, onCompleted }: Pro
                       key={idx}
                       type="button"
                       className={optClass}
-                      disabled={showChoices}
+                      disabled={selectedOptionIdx !== null}
                       onClick={() => handleSelectOption(idx)}
                     >
                       <span>{opt}</span>
@@ -443,18 +416,27 @@ export function ReadingAdventureArena({ story, cefr, onClose, onCompleted }: Pro
 
             {/* CYOA BRANCH DECISION SECTION (Revealed after correct answer) */}
             {showChoices && (
-              <div className={styles.choicesSection}>
+              <div className={styles.choicesSection} ref={choicesBox}>
                 <div className={styles.choicesHeader}>
                   <h3>✨ مسیر ادامه داستانت رو انتخاب کن!</h3>
-                  <p>انتخاب تو تعیین می‌کنه که در مرحله بعد چه ماجرایی برات رقم بخوره:</p>
+                  <p>{currentNode.stepNumber === 5 ? "با این انتخاب به پایان داستان می‌رسی." : "هر انتخاب، مسیر متفاوتی را باز می‌کند."}</p>
                 </div>
 
                 <div className={styles.choicesCardsGrid}>
-                  {currentNode.choices.map((choice) => (
+                  {currentNode.choices.map((choice) => {
+                    const prefix = (currentNode.pathCode === "root" ? "" : currentNode.pathCode) + choice.id;
+                    const seen = discoveredEndings.filter(id => id.startsWith("ending-" + prefix)).length;
+                    return (
                     <div
                       key={choice.id}
                       className={styles.choiceCard}
                       onClick={() => handleSelectChoice(choice)}
+                      onKeyDown={event => {
+                        if (!event.repeat && (event.key === "Enter" || event.key === " ")) {
+                          event.preventDefault();
+                          handleSelectChoice(choice);
+                        }
+                      }}
                       role="button"
                       tabIndex={0}
                     >
@@ -466,8 +448,14 @@ export function ReadingAdventureArena({ story, cefr, onClose, onCompleted }: Pro
                         {choice.labelEn}
                       </p>
                       <p>{choice.descriptionFa}</p>
+                      {discoveredEndings.length > 0 && (
+                        <small>{seen === 0 ? "مسیر تازه" : currentNode.stepNumber === 5
+                          ? "این پایان را قبلاً دیده‌ای"
+                          : <>{seen} از {2 ** (5 - currentNode.stepNumber)} پایان این مسیر را دیده‌ای</>}</small>
+                      )}
                     </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             )}

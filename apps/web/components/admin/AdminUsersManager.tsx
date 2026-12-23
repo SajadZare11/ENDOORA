@@ -1,5 +1,6 @@
 "use client";
 
+import { deferSetup } from "@/lib/defer-setup";
 import React, { useEffect, useState, useMemo } from "react";
 import Image from "next/image";
 import styles from "./admin-users.module.css";
@@ -17,7 +18,7 @@ import {
 export function AdminUsersManager() {
   const [users, setUsers] = useState<AdminUser360Record[]>([]);
   const [stats, setStats] = useState<UserOperationsStats | null>(null);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [, setLoading] = useState<boolean>(true);
   const [search, setSearch] = useState<string>("");
   const [roleFilter, setRoleFilter] = useState<string>("all");
   const [statusFilter, setStatusFilter] = useState<string>("all");
@@ -82,9 +83,9 @@ export function AdminUsersManager() {
     }
   };
 
-  useEffect(() => {
+  useEffect(() => deferSetup(() => {
     loadUsers();
-  }, []);
+  }), []);
 
   const handleResetSeed = async () => {
     if (!confirm("آیا از بازنشانی داده‌های کاربران به مقادیر پیش‌فرض کارخانه اطمینان دارید؟")) {

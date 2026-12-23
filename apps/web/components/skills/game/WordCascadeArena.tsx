@@ -1,9 +1,16 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import { deferSetup } from "@/lib/defer-setup";
+import { getVocabStageTimeLimit, getVocabStagePassThreshold, vocabularyResult } from "../../../lib/skills/vocabulary-rules";
+import { vocabularyStage } from "../../../data/skills/games/vocabulary-game";
+import { useRoundTimers } from "./useRoundTimers";
+
+import React, { useEffectEvent, useState, useEffect, useRef, useCallback } from "react";
 import styles from "./skills-game.module.css";
 import { GameLevel, VocabRushResult } from "../../../data/skills/games/types";
 import {
+  shuffleVocabulary as shuffleArray,
+  refillCascade,
   getShuffledCascadePairs,
   CascadePair,
   WEBSITE_BOOKS_VOCAB_BANK,
@@ -47,50 +54,18 @@ interface FloatingToast {
 
 const COLS = 4;
 const ROWS = 4;
-const TOTAL_CELLS = COLS * ROWS; // 16 tiles = 8 pairs active at a time
 
-// Fisher-Yates shuffle helper
-function shuffleArray<T>(array: T[]): T[] {
-  const arr = [...array];
-  for (let i = arr.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [arr[i], arr[j]] = [arr[j], arr[i]];
-  }
-  return arr;
-}
-
-/**
- * Stage-by-stage progressive time limits for Word Cascade:
- * Stage 1: 40s
- * Stage 2: 35s
- * Stage 3: 30s
- * Stages 4 - 10: 40s
- */
-export function getVocabStageTimeLimit(stageNumber: number): number {
-  if (stageNumber === 1) return 40;
-  if (stageNumber === 2) return 35;
-  if (stageNumber === 3) return 30;
-  return 40; // Stages 4 to 10
-}
-
-/**
- * Minimum correct matches required to pass/advance to the next stage:
- * Stages 1-2: 5
- * Stages 3-10: 6
- */
-export function getVocabStagePassThreshold(stageNumber: number): number {
-  if (stageNumber <= 2) return 5;
-  return 6;
-}
+export { getVocabStageTimeLimit, getVocabStagePassThreshold };
 
 export function WordCascadeArena({ level, onClose, onNextLevel, onOpenLeaderboard }: Props) {
+  const { delay, clear } = useRoundTimers();
+  const finished = useRef(false);
+  const resolving = useRef(false);
+  const stage = vocabularyStage(level.cefr, level.levelNumber);
   const isB1B2 = level.cefr === "B1" || level.cefr === "B2";
   const stageTimeLimit = getVocabStageTimeLimit(level.levelNumber);
   const requiredMatches = getVocabStagePassThreshold(level.levelNumber);
 
-  const defaultTeacherTip = isB1B2
-    ? "🔍 Find synonyms. Match the words on the left with their synonyms on the right!"
-    : "روی کلمه انگلیسی (آبی) و ترجمه فارسی (کهربایی) کلیک کن تا انفجار رخ بده! 💥";
 
   const isA1A2 = level.cefr === "A1" || level.cefr === "A2";
 
@@ -99,15 +74,15 @@ export function WordCascadeArena({ level, onClose, onNextLevel, onOpenLeaderboar
   const [isTimerFrozen, setIsTimerFrozen] = useState(false);
   const [isScreenShaking, setIsScreenShaking] = useState(false);
   const [score, setScore] = useState(0);
-  const [combo, setCombo] = useState(1);
-  const [maxCombo, setMaxCombo] = useState(1);
+  const [combo, setCombo] = useState(0);
+  const [maxCombo, setMaxCombo] = useState(0);
   const [correctMatches, setCorrectMatches] = useState(0);
   const [totalAttempts, setTotalAttempts] = useState(0);
   const [isGameOver, setIsGameOver] = useState(false);
   const [isBriefingOpen, setIsBriefingOpen] = useState(true);
   const [isMuted, setIsMuted] = useState(false);
   const canAdvance = correctMatches >= requiredMatches;
-  const [teacherTip, setTeacherTip] = useState(defaultTeacherTip);
+
 
   // Grid & pair reserves
   const [tiles, setTiles] = useState<ActiveTile[]>([]);
@@ -121,7 +96,6 @@ export function WordCascadeArena({ level, onClose, onNextLevel, onOpenLeaderboar
   // Results & Daily Best
   const [result, setResult] = useState<VocabRushResult | null>(null);
   const previousDailyBest = useRef<number>(0);
-  const timerIntervalRef = useRef<NodeJS.Timeout | null>(null);
   const freezeTimerTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const floatingIdCounter = useRef(0);
   const tileIdCounter = useRef(0);
@@ -220,13 +194,16 @@ export function WordCascadeArena({ level, onClose, onNextLevel, onOpenLeaderboar
   const triggerFloatingBadge = useCallback((text: string, color: string) => {
     const id = ++floatingIdCounter.current;
     setFloatingList((prev) => [...prev, { id, text, color }]);
-    setTimeout(() => {
+    delay(() => {
       setFloatingList((prev) => prev.filter((item) => item.id !== id));
     }, 850);
-  }, []);
+  }, [delay]);
 
   // Initialize board and reserves
   const initializeGame = useCallback(() => {
+    clear();
+    finished.current = resolving.current = false;
+    setFloatingList([]);
     previousDailyBest.current = getLevelDailyHighScore(level.skill, level.cefr);
     if (freezeTimerTimeoutRef.current) clearTimeout(freezeTimerTimeoutRef.current);
 
@@ -262,7 +239,7 @@ export function WordCascadeArena({ level, onClose, onNextLevel, onOpenLeaderboar
         audioText: matchText,
         category: pair.category,
         contextFa: pair.contextFa,
-        powerUp: pair.powerUp,
+        powerUp: undefined,
         col: 0,
         row: 0,
         isFalling: false,
@@ -279,257 +256,147 @@ export function WordCascadeArena({ level, onClose, onNextLevel, onOpenLeaderboar
     setIsTimerFrozen(false);
     setIsScreenShaking(false);
     setScore(0);
-    setCombo(1);
-    setMaxCombo(1);
+    setCombo(0);
+    setMaxCombo(0);
     setCorrectMatches(0);
     setTotalAttempts(0);
     setIsGameOver(false);
     setIsBriefingOpen(true);
     setMissedPairs([]);
     setResult(null);
-    setTeacherTip(defaultTeacherTip);
-  }, [level, isB1B2, defaultTeacherTip, scrambleTilePositions]);
 
-  useEffect(() => {
-    initializeGame();
-  }, [initializeGame]);
+  }, [level, isB1B2, scrambleTilePositions, clear]);
+
+  useEffect(() => deferSetup(initializeGame), [initializeGame]);
 
   // Dynamic teacher encouraging messages
-  useEffect(() => {
+  const teacherTip = (() => {
     if (isB1B2) {
       if (combo >= 5) {
-        setTeacherTip("🔥 Supernova Active! Double points, keep the momentum going! 💥");
+        return "🔥 Supernova Active! Double points, keep the momentum going! 💥";
       } else if (combo >= 3) {
-        setTeacherTip("⚡ Excellent combo! Fast synonym matching!");
+        return "⚡ Excellent combo! Fast synonym matching!";
       } else if (timeLeft <= 15) {
-        setTeacherTip("⏳ Time is running low! Focus and match the remaining synonyms!");
+        return "⏳ Time is running low! Focus and match the remaining synonyms!";
       } else {
-        setTeacherTip("🔍 Find synonyms. Match the words on the left with their synonyms on the right!");
+        return "🔍 Find synonyms. Match the words on the left with their synonyms on the right!";
       }
     } else {
       if (combo >= 5) {
-        setTeacherTip("🔥 حالت سوپرنوا فعاله! امتیازها دو برابر میشن، همین فرمون برو جلو!");
+        return "🔥 حالت سوپرنوا فعاله! امتیازها دو برابر میشن، همین فرمون برو جلو!";
       } else if (combo >= 3) {
-        setTeacherTip("⚡ کمبوی عالی! سرعتت فوق‌العاده‌ست!");
+        return "⚡ کمبوی عالی! سرعتت فوق‌العاده‌ست!";
       } else if (timeLeft <= 15) {
-        setTeacherTip("⏳ نفس عمیق بکش و تمرکز کن، هنوز وقت داری رکورد بزنی!");
+        return "⏳ نفس عمیق بکش و تمرکز کن، هنوز وقت داری رکورد بزنی!";
       } else {
-        setTeacherTip("روی کلمه انگلیسی (آبی) و ترجمه فارسی (کهربایی) کلیک کن تا انفجار رخ بده! 💥");
+        return "روی کلمه انگلیسی (آبی) و ترجمه فارسی (سبزآبی) کلیک کن تا انفجار رخ بده! 💥";
       }
     }
-  }, [combo, timeLeft, isB1B2]);
+  })();
 
-  // Round completion logic
-  const handleFinishRound = useCallback(() => {
-    setIsGameOver(true);
-    if (timerIntervalRef.current) clearInterval(timerIntervalRef.current);
-
-    setScore((finalScore) => {
-      setCorrectMatches((matches) => {
-        setTotalAttempts((attempts) => {
-          setMaxCombo((peakCombo) => {
-            const required = getVocabStagePassThreshold(level.levelNumber);
-            const accuracy = attempts > 0 ? Math.round((matches / attempts) * 100) : 0;
-            const passed = matches >= required;
-
-            let stars = 0;
-            if (accuracy >= 95 && finalScore >= 1000) stars = 3;
-            else if (accuracy >= 85 || finalScore >= 600) stars = 2;
-            else if (passed) stars = 1;
-
-            if (passed && !isMuted) {
-              soundSynth.playFanfare();
-            } else if (!isMuted) {
-              soundSynth.playWrong();
-            }
-
-            // Save in system game storage
-            const outcome = recordVocabRushCompletion(
-              level.skill,
-              level.cefr,
-              level.levelNumber,
-              finalScore,
-              accuracy,
-              matches,
-              attempts,
-              level.xpReward
-            );
-
-            // Populate Game Questions format for result compatibility
-            const missedQuestionsFormatted = missedPairs.map((p) => ({
-              id: p.id,
-              prompt: p.english,
-              promptFa: p.contextFa || "واژگان و مکالمات کتاب‌های معتبر",
-              options: [p.match, "گزینه نادرست ۱", "گزینه نادرست ۲", "گزینه نادرست ۳"],
-              correctAnswer: 0,
-              explanationFa: `معنی و کاربرد در کتاب: «${p.match}» (${p.contextFa || "منبع اصلی"})`,
-              audioText: p.match,
-            }));
-
-            setResult({
-              levelNumber: level.levelNumber,
-              cefr: level.cefr,
-              skill: level.skill,
-              finalScore,
-              accuracy,
-              correctCount: matches,
-              totalAnswered: attempts,
-              maxStreak: peakCombo,
-              timeSurvivedSeconds: Math.max(0, stageTimeLimit - timeLeft),
-              passed,
-              stars,
-              xpEarned: outcome.xpEarned,
-              isDailyRecord: outcome.isDailyRecord,
-              missedQuestions: missedQuestionsFormatted,
-            });
-
-            return peakCombo;
-          });
-          return attempts;
-        });
-        return matches;
-      });
-      return finalScore;
-    });
-  }, [level, isMuted, missedPairs, timeLeft]);
-
-  // Live stage advance triggered by clicking "رفتن به مرحله بعد"
-  const handleAdvanceNextStage = useCallback(() => {
-    if (isGameOver) return;
-    if (timerIntervalRef.current) clearInterval(timerIntervalRef.current);
-    setIsGameOver(true);
-
-    const required = getVocabStagePassThreshold(level.levelNumber);
-    const accuracy = totalAttempts > 0 ? Math.round((correctMatches / totalAttempts) * 100) : 100;
-
-    let stars = 1;
-    if (accuracy >= 95 && score >= 1000) stars = 3;
-    else if (accuracy >= 85 || score >= 600) stars = 2;
-
+  const finish = (advance: boolean) => {
+    if (finished.current || (advance && !canAdvance)) return;
+    finished.current = true;
+    clear();
+    setFloatingList([]);
+    stopEnglishSpeech();
+    const verdict = vocabularyResult(level.cefr, level.levelNumber, correctMatches, totalAttempts);
+    const outcome = recordVocabRushCompletion(level.skill, level.cefr, level.levelNumber, score,
+      verdict.accuracy, correctMatches, totalAttempts, level.xpReward, verdict);
     if (!isMuted) {
-      soundSynth.playFanfare();
+      if (verdict.passed) soundSynth.playFanfare();
+      else soundSynth.playWrong();
     }
-
-    recordVocabRushCompletion(
-      level.skill,
-      level.cefr,
-      level.levelNumber,
-      score,
-      accuracy,
-      correctMatches,
-      totalAttempts,
-      level.xpReward
-    );
-
-    if (onNextLevel) {
-      onNextLevel();
-    }
-  }, [
-    isGameOver,
-    level,
-    totalAttempts,
-    correctMatches,
-    score,
-    isMuted,
-    onNextLevel,
-  ]);
-
-  // Countdown timer effect with Freeze mechanic
+    setIsGameOver(true);
+    setResult({
+      levelNumber: level.levelNumber, cefr: level.cefr, skill: level.skill,
+      finalScore: score, ...verdict, correctCount: correctMatches,
+      totalAnswered: totalAttempts, maxStreak: maxCombo,
+      timeSurvivedSeconds: Math.max(0, stageTimeLimit - timeLeft),
+      xpEarned: outcome.xpEarned, isDailyRecord: outcome.isDailyRecord,
+      missedQuestions: missedPairs.map(p => ({
+        id: p.id, prompt: p.english, promptFa: p.contextFa ?? p.match,
+        options: [p.match], correctAnswer: 0, explanationFa: p.match, audioText: p.audioText,
+      })),
+    });
+    if (advance && verdict.passed) onNextLevel?.();
+  };
+  const handleAdvanceNextStage = () => finish(true);
+  const onExpired = useEffectEvent(() => finish(false));
   useEffect(() => {
-    if (isGameOver || isBriefingOpen) return;
+    if (!isGameOver && !isBriefingOpen && timeLeft <= 0) onExpired();
+  }, [timeLeft, isGameOver, isBriefingOpen]);
 
-    timerIntervalRef.current = setInterval(() => {
-      setTimeLeft((prev) => {
-        if (isTimerFrozen) return prev; // Freeze active!
-        if (prev <= 1) {
-          clearInterval(timerIntervalRef.current!);
-          handleFinishRound();
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-
-    return () => {
-      if (timerIntervalRef.current) clearInterval(timerIntervalRef.current);
-    };
-  }, [isGameOver, isBriefingOpen, isTimerFrozen, handleFinishRound]);
+  useEffect(() => {
+    if (isGameOver || isBriefingOpen || isTimerFrozen) return;
+    const timer = setInterval(() => setTimeLeft(t => Math.max(0, t - 1)), 1000);
+    return () => clearInterval(timer);
+  }, [isGameOver, isBriefingOpen, isTimerFrozen]);
 
   // Execute match replacement and scramble ALL 16 tiles across the board on CORRECT MATCH
   const executeMatchAndScramble = (tileId1: string, tileId2: string, hasBomb: boolean = false) => {
-    setTiles((prevTiles) => {
-      const tile1 = prevTiles.find((t) => t.tileId === tileId1);
-      const tile2 = prevTiles.find((t) => t.tileId === tileId2);
-      if (!tile1 || !tile2) return prevTiles;
+    const prevTiles = tiles;
+    const tile1 = prevTiles.find((t) => t.tileId === tileId1);
+    const tile2 = prevTiles.find((t) => t.tileId === tileId2);
+    if (!tile1 || !tile2) return;
 
-      const removedIds = new Set([tileId1, tileId2]);
+    const removedIds = new Set([tileId1, tileId2]);
 
-      // If bomb power-up: also clear another unsolved pair!
-      let extraPairsCount = 0;
-      if (hasBomb) {
-        const otherPair = prevTiles.find(
-          (t) => !removedIds.has(t.tileId) && t.pairId !== tile1.pairId
-        );
-        if (otherPair) {
-          const matchingPairTiles = prevTiles.filter((t) => t.pairId === otherPair.pairId);
-          matchingPairTiles.forEach((t) => removedIds.add(t.tileId));
-          extraPairsCount = 1;
-        }
+    // If bomb power-up: also clear another unsolved pair!
+    let extraPairsCount = 0;
+    if (hasBomb) {
+      const otherPair = prevTiles.find(
+        (t) => !removedIds.has(t.tileId) && t.pairId !== tile1.pairId
+      );
+      if (otherPair) {
+        const matchingPairTiles = prevTiles.filter((t) => t.pairId === otherPair.pairId);
+        matchingPairTiles.forEach((t) => removedIds.add(t.tileId));
+        extraPairsCount = 1;
       }
+    }
 
-      const surviving = prevTiles.filter((t) => !removedIds.has(t.tileId));
+    const surviving = prevTiles.filter((t) => !removedIds.has(t.tileId));
 
-      // Need new tiles from reserve
-      let currentReserve = [...pairReserve];
-      const newTilesToAdd: ActiveTile[] = [];
-      const totalPairsNeeded = 1 + extraPairsCount;
+    // Need new tiles from reserve
+    const { reserve, replacements } = refillCascade(level.cefr, level.levelNumber,
+      prevTiles.map(t => t.pairId), pairReserve, 1 + extraPairsCount);
+    const newTilesToAdd: ActiveTile[] = [];
+    for (const newPair of replacements) {
+      newTilesToAdd.push({
+        tileId: `t-${++tileIdCounter.current}`,
+        pairId: newPair.id,
+        side: "english",
+        text: newPair.english,
+        audioText: newPair.english,
+        category: newPair.category,
+        contextFa: newPair.contextFa,
+        powerUp: newPair.powerUp,
+        col: 0,
+        row: 0,
+        isFalling: true,
+      });
 
-      for (let i = 0; i < totalPairsNeeded; i++) {
-        if (currentReserve.length < 1) {
-          currentReserve = [
-            ...currentReserve,
-            ...getShuffledCascadePairs(level.cefr, level.levelNumber),
-          ];
-        }
-        const newPair = currentReserve.shift();
-        if (!newPair) break;
+      const matchText = isB1B2 && newPair.synonym ? newPair.synonym : newPair.match;
+      newTilesToAdd.push({
+        tileId: `t-${++tileIdCounter.current}`,
+        pairId: newPair.id,
+        side: "match",
+        text: matchText,
+        audioText: matchText,
+        category: newPair.category,
+        contextFa: newPair.contextFa,
+        powerUp: undefined,
+        col: 0,
+        row: 0,
+        isFalling: true,
+      });
+    }
 
-        newTilesToAdd.push({
-          tileId: `t-${++tileIdCounter.current}`,
-          pairId: newPair.id,
-          side: "english",
-          text: newPair.english,
-          audioText: newPair.english,
-          category: newPair.category,
-          contextFa: newPair.contextFa,
-          powerUp: newPair.powerUp,
-          col: 0,
-          row: 0,
-          isFalling: true,
-        });
+    setPairReserve(reserve);
+    setTiles(scrambleTilePositions([...surviving, ...newTilesToAdd]));
+    resolving.current = false;
 
-        const matchText = isB1B2 && newPair.synonym ? newPair.synonym : newPair.match;
-        newTilesToAdd.push({
-          tileId: `t-${++tileIdCounter.current}`,
-          pairId: newPair.id,
-          side: "match",
-          text: matchText,
-          audioText: matchText,
-          category: newPair.category,
-          contextFa: newPair.contextFa,
-          powerUp: newPair.powerUp,
-          col: 0,
-          row: 0,
-          isFalling: true,
-        });
-      }
-
-      setPairReserve(currentReserve);
-      const combined = [...surviving, ...newTilesToAdd];
-      return scrambleTilePositions(combined);
-    });
-
-    setTimeout(() => {
+    delay(() => {
       setTiles((prev) => prev.map((t) => (t.isFalling ? { ...t, isFalling: false } : t)));
     }, 300);
   };
@@ -537,7 +404,7 @@ export function WordCascadeArena({ level, onClose, onNextLevel, onOpenLeaderboar
   // Handle tile click
   const handleTileClick = (clicked: ActiveTile) => {
     if (
-      isGameOver ||
+      isGameOver || isBriefingOpen || finished.current || resolving.current || timeLeft <= 0 ||
       clicked.isExploding ||
       clicked.isShaking
     ) {
@@ -568,6 +435,7 @@ export function WordCascadeArena({ level, onClose, onNextLevel, onOpenLeaderboar
     // Second tile selected (from opposite side) - check match!
     const isMatch = selectedTile.pairId === clicked.pairId;
 
+    resolving.current = true;
     setTotalAttempts((prev) => prev + 1);
 
     if (isMatch) {
@@ -576,17 +444,16 @@ export function WordCascadeArena({ level, onClose, onNextLevel, onOpenLeaderboar
       const hasFreeze = selectedTile.powerUp === "freeze" || clicked.powerUp === "freeze";
       const hasBomb = selectedTile.powerUp === "bomb" || clicked.powerUp === "bomb";
 
-      const isSupernova = combo >= 5;
+      const isSupernova = combo + 1 >= 5;
       let multiplier = isSupernova ? 2 : 1;
       if (hasStar) multiplier *= 2;
 
       const basePoints = 120;
-      const comboBonus = combo * 35;
+      const comboBonus = (combo + 1) * 35;
       const ptsEarned = (basePoints + comboBonus) * multiplier + (hasBomb ? 150 : 0);
 
       setScore((prev) => prev + ptsEarned);
-      const addedMatches = 1 + (hasBomb ? 1 : 0);
-      setCorrectMatches((prev) => prev + addedMatches);
+      setCorrectMatches((prev) => prev + 1);
 
       const nextCombo = combo + 1;
       setCombo(nextCombo);
@@ -626,7 +493,7 @@ export function WordCascadeArena({ level, onClose, onNextLevel, onOpenLeaderboar
 
       if (isA1A2) {
         setIsScreenShaking(true);
-        setTimeout(() => setIsScreenShaking(false), 420);
+        delay(() => setIsScreenShaking(false), 420);
       }
 
       // Audio: sound effects only
@@ -652,13 +519,13 @@ export function WordCascadeArena({ level, onClose, onNextLevel, onOpenLeaderboar
       setSelectedTile(null);
 
       // Execute replacement AND SHUFFLE whole board on correct match!
-      setTimeout(() => {
+      delay(() => {
         executeMatchAndScramble(t1Id, t2Id, hasBomb);
       }, 250);
     } else {
       // MISMATCH
       if (!isMuted) soundSynth.playWrong();
-      setCombo(1);
+      setCombo(0);
       setTimeLeft((prev) => Math.max(0, prev - 2.0));
       triggerFloatingBadge(`-2s ⚠️`, "#ef4444");
 
@@ -683,7 +550,8 @@ export function WordCascadeArena({ level, onClose, onNextLevel, onOpenLeaderboar
       );
 
       // Reset selection and shaking after mistake without shuffling board
-      setTimeout(() => {
+      delay(() => {
+        resolving.current = false;
         setSelectedTile(null);
         setTiles((prev) =>
           prev.map((t) => (t.isShaking ? { ...t, isShaking: false } : t))
@@ -718,12 +586,12 @@ export function WordCascadeArena({ level, onClose, onNextLevel, onOpenLeaderboar
             <h2 className={styles.victoryTitle}>
               {result.passed
                 ? "آفرین رفیق! این مرحله رو با اقتدار پشت سر گذاشتی 🎉"
-                : "خیلی نزدیک بودی رفیق! نیاز به تمرین بیشتر داری 💪"}
+                : "هنوز به تعداد جفت‌های لازم نرسیدی."}
             </h2>
 
             {!result.passed && (
               <p className={styles.victoryDesc}>
-                دقتت {result.accuracy}٪ شد. برای عبور از این استیج دوباره امتحان کن، این بار رکورد می‌زنی!
+                از {requiredMatches} جفت لازم، {correctMatches} جفت پیدا کردی. دوباره تلاش کن.
               </p>
             )}
 
@@ -791,7 +659,7 @@ export function WordCascadeArena({ level, onClose, onNextLevel, onOpenLeaderboar
             >
               {result.passed && onNextLevel && (
                 <button className={styles.victoryActionBtn} onClick={onNextLevel}>
-                  🚀 رفتن به مرحله بعد
+                  {level.levelNumber === 10 ? "پایان سطح و بازگشت به نقشه" : "🚀 رفتن به مرحله بعد"}
                 </button>
               )}
               <button
@@ -974,6 +842,15 @@ export function WordCascadeArena({ level, onClose, onNextLevel, onOpenLeaderboar
         } ${tile.isExploding ? styles.tileExploding : ""} ${
           tile.isShaking ? styles.tileShaking : ""
         } ${tile.isFalling ? styles.tileShuffling : ""}`}
+        tabIndex={0}
+        role="button"
+        aria-pressed={isSelected}
+        onKeyDown={e => {
+          if (e.target === e.currentTarget && !e.repeat && (e.key === "Enter" || e.key === " ")) {
+            e.preventDefault();
+            handleTileClick(tile);
+          }
+        }}
         onClick={() => handleTileClick(tile)}
       >
         {/* Subtle category or language chip */}
@@ -1036,23 +913,6 @@ export function WordCascadeArena({ level, onClose, onNextLevel, onOpenLeaderboar
           </button>
         )}
 
-        {/* Context badge if available */}
-        {tile.contextFa && !isB1B2 && (
-          <span
-            style={{
-              position: "absolute",
-              bottom: "4px",
-              left: "6px",
-              fontSize: "0.6rem",
-              opacity: isSelected ? 0.9 : 0.65,
-              fontWeight: 600,
-              color: isSelected ? "#b45309" : "#64748b",
-            }}
-          >
-            {tile.contextFa}
-          </span>
-        )}
-
         {/* Power-Up Special Tile Badge */}
         {tile.powerUp === "bomb" && (
           <span className={`${styles.tilePowerUpBadge} ${styles.powerUpBomb}`} title="کاشی بمب: انفجار یک جفت دیگر را پاک می‌کند!">
@@ -1066,7 +926,7 @@ export function WordCascadeArena({ level, onClose, onNextLevel, onOpenLeaderboar
         )}
         {tile.powerUp === "star" && (
           <span className={`${styles.tilePowerUpBadge} ${styles.powerUpStar}`} title="کاشی ستاره: امتیاز دوبل می‌دهد!">
-            ⭐ 2X XP
+            ⭐ 2X PTS
           </span>
         )}
 
@@ -1105,8 +965,8 @@ export function WordCascadeArena({ level, onClose, onNextLevel, onOpenLeaderboar
         levelNumber={level.levelNumber}
         isOpen={isBriefingOpen}
         onStart={() => setIsBriefingOpen(false)}
-        titleFa={level.titleFa}
-        titleEn={level.titleEn}
+        titleFa={stage.titleFa}
+        titleEn={stage.titleEn}
       />
 
       <div
@@ -1126,7 +986,7 @@ export function WordCascadeArena({ level, onClose, onNextLevel, onOpenLeaderboar
           <div className={styles.cascadeMetaGroup}>
             <span className={styles.cascadeCefrBadge}>{level.cefr}</span>
             <span className={styles.cascadeStageBadge}>
-              استیج {level.levelNumber} از ۱۰ ({level.titleFa})
+              استیج {level.levelNumber} از ۱۰ ({stage.titleFa})
             </span>
             <span className={styles.quotaPill}>
               🎯 {correctMatches} / {requiredMatches} جفت
@@ -1146,10 +1006,10 @@ export function WordCascadeArena({ level, onClose, onNextLevel, onOpenLeaderboar
                 type="button"
                 className={styles.headerAdvanceBtn}
                 onClick={handleAdvanceNextStage}
-                title="حد نصاب مرحله کسب شد! کلیک کنید تا به مرحله بعد بروید"
+                title="ثبت نتیجه و پایان مرحله"
               >
                 <span>🚀</span>
-                <span>رفتن به مرحله بعد</span>
+                <span>{level.levelNumber === 10 ? "پایان سطح" : "رفتن به مرحله بعد"}</span>
               </button>
             )}
 
@@ -1225,7 +1085,7 @@ export function WordCascadeArena({ level, onClose, onNextLevel, onOpenLeaderboar
                   حد نصاب این مرحله کسب شد ({correctMatches} از {requiredMatches} تطابق صحیح)!
                 </div>
                 <div className={styles.stagePassedSubtext}>
-                  می‌توانید به مرحله بعد بروید، یا برای شکستن رکورد به بازی ادامه دهید.
+                  می‌توانی نتیجه را ثبت کنی یا برای شکستن رکورد به بازی ادامه بدهی.
                 </div>
               </div>
             </div>
@@ -1234,7 +1094,7 @@ export function WordCascadeArena({ level, onClose, onNextLevel, onOpenLeaderboar
               className={styles.stagePassedActionBtn}
               onClick={handleAdvanceNextStage}
             >
-              🚀 رفتن به مرحله بعد
+              {level.levelNumber === 10 ? "پایان سطح و بازگشت به نقشه" : "🚀 رفتن به مرحله بعد"}
             </button>
           </div>
         )}

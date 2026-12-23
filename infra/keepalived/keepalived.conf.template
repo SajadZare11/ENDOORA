@@ -1,0 +1,42 @@
+# =============================================================================
+# Endoora Phase 3 Keepalived VRRP Active/Passive High-Availability Template
+# =============================================================================
+# Deploy on LB-Node-1 (STATE=MASTER, PRIORITY=101) and LB-Node-2
+# (STATE=BACKUP, PRIORITY=100) to eliminate the load balancer as a single point
+# of failure. Replace __INTERFACE__, __VIP_CIDR__, and __VRRP_PASS__.
+# =============================================================================
+
+global_defs {
+    router_id ENDOORA_LB_1
+    enable_script_security
+    script_user root
+}
+
+vrrp_script chk_haproxy {
+    script "/usr/bin/curl -fsS --max-time 2 http://127.0.0.1:8405/metrics >/dev/null"
+    interval 2
+    weight 20
+    fall 2
+    rise 2
+}
+
+vrrp_instance VI_ENDOORA_EDGE {
+    state MASTER                  # Set to BACKUP on secondary LB node
+    interface __INTERFACE__       # e.g., eth0 or ens18
+    virtual_router_id 51
+    priority 101                  # Set to 100 on secondary LB node
+    advert_int 1
+
+    authentication {
+        auth_type PASS
+        auth_pass __VRRP_PASS__   # Max 8 chars; identical on both nodes
+    }
+
+    virtual_ipaddress {
+        __VIP_CIDR__              # e.g., 10.20.0.10/24 or floating public VIP
+    }
+
+    track_script {
+        chk_haproxy
+    }
+}

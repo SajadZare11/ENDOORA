@@ -1,18 +1,15 @@
+import { vocabularyResult } from "./vocabulary-rules.ts";
 import type {
   WordMasteryRecord,
   WordMasteryLevel,
-  MatchTurnLog,
   MatchPayload,
   MatchValidationResult,
   WeeklyLeagueTier,
   GhostRivalProfile,
-  StreetVibeLocationId,
 } from "../../data/skills/games/street-vibe-types.ts";
-import { WEEKLY_LEAGUES } from "../../data/skills/games/street-vibe-data.ts";
 
 const MASTERY_STORAGE_KEY = "endoora_streetvibe_mastery_v1";
 const MISSED_WORDS_STORAGE_KEY = "endoora_streetvibe_missed_v1";
-const LEAGUE_STORAGE_KEY = "endoora_streetvibe_league_v1";
 
 // ============================================================================
 // 1. WORD MASTERY & SPACED REPETITION (COMEBACK BOUNTY SYSTEM)
@@ -456,23 +453,10 @@ export function validateMatchSubmission(payload: MatchPayload): MatchValidationR
     };
   }
 
-  // 3. Mathematical score consistency
-  let computedTurnsScore = 0;
-  turns.forEach((t) => {
-    computedTurnsScore += t.earnedPoints;
-  });
 
-  // Calculate stars (1-3)
-  const accuracy = payload.accuracyPct;
-  let starsEarned = 1;
-  if (accuracy >= 90 && finalScore >= 1800) {
-    starsEarned = 3;
-  } else if (accuracy >= 75 || finalScore >= 1200) {
-    starsEarned = 2;
-  }
-
-  // Award XP based on performance
-  const xpAwarded = Math.round(50 + finalScore / 25);
+  const correct = turns.filter(t => t.isCorrect).length;
+  const { stars: starsEarned, passed } = vocabularyResult("A1", payload.stageNumber, correct, 13);
+  const xpAwarded = passed ? Math.round(50 + finalScore / 25) : 0;
 
   const leagueState = getWeeklyLeagueState(finalScore);
 

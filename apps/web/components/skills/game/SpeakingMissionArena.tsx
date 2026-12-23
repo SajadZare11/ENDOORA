@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffectEvent } from "react";
+import { deferSetup } from "@/lib/defer-setup";
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import styles from "./speaking-mission.module.css";
 import type {
@@ -16,40 +18,17 @@ import {
 } from "../../../lib/skills/game-storage";
 import { soundSynth } from "../../../lib/skills/game-audio";
 import { playEnglishSpeech, stopEnglishSpeech } from "../../../lib/speech";
+import {
+  getSpeechRecognitionCtor,
+  type SpeechRecognitionLike,
+  type SpeechRecognitionResultEventLike,
+} from "../../../lib/speech-recognition";
 
 interface Props {
   level: GameLevel;
   onClose: () => void;
   onNextLevel?: () => void;
   onOpenLeaderboard?: () => void;
-}
-
-// Web Speech API interface definitions
-interface SpeechRecognitionEvent {
-  resultIndex: number;
-  results: {
-    length: number;
-    [index: number]: {
-      isFinal: boolean;
-      [index: number]: {
-        transcript: string;
-        confidence: number;
-      };
-    };
-  };
-}
-
-interface WebSpeechRecognition {
-  lang: string;
-  continuous: boolean;
-  interimResults: boolean;
-  onresult: ((event: SpeechRecognitionEvent) => void) | null;
-  onerror: ((error: unknown) => void) | null;
-  onend: (() => void) | null;
-  onstart: (() => void) | null;
-  start: () => void;
-  stop: () => void;
-  abort: () => void;
 }
 
 export function SpeakingMissionArena({
@@ -118,7 +97,7 @@ export function SpeakingMissionArena({
   const [awardedBadges, setAwardedBadges] = useState<string[]>([]);
 
   // Refs
-  const recognitionRef = useRef<WebSpeechRecognition | null>(null);
+  const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const pressureTimerRef = useRef<NodeJS.Timeout | null>(null);
   const ghostTimerRef = useRef<NodeJS.Timeout | null>(null);
   const lastSpeechTimestamp = useRef<number | null>(null);
@@ -142,15 +121,10 @@ export function SpeakingMissionArena({
   );
 
   // -------------------------------------------------------------
-  // WEB SPEECH API INITIALIZATION
+  // DOMESTIC FASTER-WHISPER STT INITIALIZATION
   // -------------------------------------------------------------
   const initSpeechRecognition = useCallback(() => {
-    if (typeof window === "undefined") return null;
-    const windowWithSpeech = window as unknown as {
-      SpeechRecognition?: new () => WebSpeechRecognition;
-      webkitSpeechRecognition?: new () => WebSpeechRecognition;
-    };
-    const SpeechRec = windowWithSpeech.SpeechRecognition || windowWithSpeech.webkitSpeechRecognition;
+    const SpeechRec = getSpeechRecognitionCtor();
 
     if (!SpeechRec) {
       setIsEmergencyFallback(true);
@@ -180,7 +154,7 @@ export function SpeakingMissionArena({
         setIsListening(false);
       };
 
-      rec.onresult = (event: SpeechRecognitionEvent) => {
+      rec.onresult = (event: SpeechRecognitionResultEventLike) => {
         let currentFullTranscript = "";
         for (let i = 0; i < event.results.length; i++) {
           currentFullTranscript += event.results[i][0].transcript + " ";
@@ -264,7 +238,7 @@ export function SpeakingMissionArena({
   );
 
   // Initial mount: setup Turn 1
-  useEffect(() => {
+  useEffect(() => deferSetup(() => {
     if (mission.turns.length > 0) {
       setupTurn(0);
     }
@@ -274,28 +248,10 @@ export function SpeakingMissionArena({
       if (pressureTimerRef.current) clearInterval(pressureTimerRef.current);
       if (ghostTimerRef.current) clearInterval(ghostTimerRef.current);
     };
-  }, [mission.turns.length, setupTurn]);
+  }), [mission.turns.length, setupTurn]);
 
   // Pressure Clock Interval
-  useEffect(() => {
-    if (isCompleted || isSpeakingCharacter) return;
 
-    pressureTimerRef.current = setInterval(() => {
-      setTurnSecondsLeft((prev: number) => {
-        if (prev <= 1) {
-          // Time expired for this turn -> automatically evaluate and submit turn
-          handleTurnSubmit(true);
-          return 0;
-        }
-        return prev - 1;
-      });
-      setTotalSpeakingDurationSec((prev: number) => prev + 1);
-    }, 1000);
-
-    return () => {
-      if (pressureTimerRef.current) clearInterval(pressureTimerRef.current);
-    };
-  }, [isCompleted, isSpeakingCharacter, currentTurnIdx]);
 
   // Ghost Runner simulation ticker
   useEffect(() => {
@@ -315,56 +271,6 @@ export function SpeakingMissionArena({
 
   // -------------------------------------------------------------
   // TURN SUBMISSION & EVALUATION
-  // -------------------------------------------------------------
-  const handleTurnSubmit = (isTimeExpired = false) => {
-    recognitionRef.current?.stop();
-    setIsListening(false);
-
-    if (!currentTurn) return;
-
-    // Calculate reaction time (seconds between character speech and user start)
-    const reactTime = speechStartTime
-      ? Math.max(0.5, Number(((Date.now() - speechStartTime) / 1000).toFixed(1)))
-      : isEmergencyFallback
-      ? 2.5
-      : maxTurnTime;
-    setReactionTimes((prev: number[]) => [...prev, reactTime]);
-
-    // Calculate turn score
-    const turnPoints = 200; // Base points per turn
-    const timeBonus = Math.max(0, turnSecondsLeft * 15);
-    let keywordBonus = 0;
-
-    currentTurn.keywords.forEach((kw: SpeakingKeywordObjective) => {
-      if (turnKeywordStatus[kw.id]) {
-        keywordBonus += kw.weight * 5;
-      }
-    });
-
-    // Fallback penalty if user bypassed mic
-    const micMultiplier = isEmergencyFallback ? 0.7 : 1.0;
-    const totalTurnPts = Math.round((turnPoints + timeBonus + keywordBonus) * micMultiplier);
-    setTurnScores((prev) => [...prev, totalTurnPts]);
-
-    // Update user runner track
-    const newProgress = Math.min(100, Math.round(((currentTurnIdx + 1) / mission.turns.length) * 100));
-    setUserProgressPct(newProgress);
-
-    soundSynth.playCorrect();
-
-    // Check if more turns exist
-    if (currentTurnIdx + 1 < mission.turns.length) {
-      const nextIdx = currentTurnIdx + 1;
-      setCurrentTurnIdx(nextIdx);
-      setupTurn(nextIdx);
-    } else {
-      // Mission Complete! Generate Victory Scorecard
-      finalizeMission();
-    }
-  };
-
-  // -------------------------------------------------------------
-  // FINALIZE MISSION & SCORECARD
   // -------------------------------------------------------------
   const finalizeMission = () => {
     setIsCompleted(true);
@@ -419,6 +325,79 @@ export function SpeakingMissionArena({
     );
     setXpWon(outcome.xpEarned || mission.xpReward);
   };
+
+  const handleTurnSubmit = (_isTimeExpired = false) => {
+    recognitionRef.current?.stop();
+    setIsListening(false);
+
+    if (!currentTurn) return;
+
+    // Calculate reaction time (seconds between character speech and user start)
+    const reactTime = speechStartTime
+      ? Math.max(0.5, Number(((Date.now() - speechStartTime) / 1000).toFixed(1)))
+      : isEmergencyFallback
+      ? 2.5
+      : maxTurnTime;
+    setReactionTimes((prev: number[]) => [...prev, reactTime]);
+
+    // Calculate turn score
+    const turnPoints = 200; // Base points per turn
+    const timeBonus = Math.max(0, turnSecondsLeft * 15);
+    let keywordBonus = 0;
+
+    currentTurn.keywords.forEach((kw: SpeakingKeywordObjective) => {
+      if (turnKeywordStatus[kw.id]) {
+        keywordBonus += kw.weight * 5;
+      }
+    });
+
+    // Fallback penalty if user bypassed mic
+    const micMultiplier = isEmergencyFallback ? 0.7 : 1.0;
+    const totalTurnPts = Math.round((turnPoints + timeBonus + keywordBonus) * micMultiplier);
+    setTurnScores((prev) => [...prev, totalTurnPts]);
+
+    // Update user runner track
+    const newProgress = Math.min(100, Math.round(((currentTurnIdx + 1) / mission.turns.length) * 100));
+    setUserProgressPct(newProgress);
+
+    soundSynth.playCorrect();
+
+    // Check if more turns exist
+    if (currentTurnIdx + 1 < mission.turns.length) {
+      const nextIdx = currentTurnIdx + 1;
+      setCurrentTurnIdx(nextIdx);
+      setupTurn(nextIdx);
+    } else {
+      // Mission Complete! Generate Victory Scorecard
+      finalizeMission();
+    }
+  };
+
+  const onCountdownTick = useEffectEvent(() => {
+    if (turnSecondsLeft <= 1) {
+      setTurnSecondsLeft(0);
+      handleTurnSubmit(true);
+    } else {
+      setTurnSecondsLeft(turnSecondsLeft - 1);
+    }
+  });
+  useEffect(() => {
+    if (isCompleted || isSpeakingCharacter) return;
+
+    pressureTimerRef.current = setInterval(() => {
+      onCountdownTick();
+      setTotalSpeakingDurationSec((prev: number) => prev + 1);
+    }, 1000);
+
+    return () => {
+      if (pressureTimerRef.current) clearInterval(pressureTimerRef.current);
+    };
+  }, [isCompleted, isSpeakingCharacter, currentTurnIdx]);
+
+  // -------------------------------------------------------------
+  // FINALIZE MISSION & SCORECARD
+  // -------------------------------------------------------------
+
 
   // Helper to play native upgrade audio in scorecard
   const playNativeUpgradeAudio = (text: string) => {

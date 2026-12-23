@@ -6,6 +6,7 @@ import { Button, Input } from "@endoora/ui";
 import { endooraWithCsrf } from "@/lib/endoora-api";
 import { useLearnerHome } from "../../../../components/learner/LearnerShell";
 import { VoiceRecorder } from "../../../../components/voice-recorder/VoiceRecorder";
+import { playEnglishSpeech, stopEnglishSpeech } from "@/lib/speech";
 import styles from "./voice-roleplay.module.css";
 
 interface CharacterInfo {
@@ -558,12 +559,10 @@ export default function VoiceRoleplayPage() {
     setIsSubmittingTurn(false);
   };
 
-  // Play Character Audio via TTS endpoint or Web Speech Synthesis
+  // Play Character Audio via domestic Kokoro-82M TTS service
   const handlePlayTts = async (text: string, msgIndex: number) => {
     if (isPlayingTts && currentPlayingIndex === msgIndex) {
-      if (typeof window !== "undefined" && window.speechSynthesis) {
-        window.speechSynthesis.cancel();
-      }
+      stopEnglishSpeech();
       setIsPlayingTts(false);
       setCurrentPlayingIndex(null);
       return;
@@ -573,7 +572,6 @@ export default function VoiceRoleplayPage() {
     setCurrentPlayingIndex(msgIndex);
 
     try {
-      // Call TTS endpoint
       const res = await endooraWithCsrf("/api/voice/tts/", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -586,7 +584,6 @@ export default function VoiceRoleplayPage() {
 
       if (res.ok) {
         const data = await res.json();
-        // If data contains audio_url or synthesis flag
         if (data.audio_url) {
           const audio = new Audio(data.audio_url);
           audio.playbackRate = speed;
@@ -602,32 +599,25 @@ export default function VoiceRoleplayPage() {
         }
       }
     } catch {
-      // Fallback
+      // Fall through to direct Kokoro-82M synthesize proxy
     }
 
-    // Fallback to Web Speech Synthesis in browser
     playClientSpeech(text);
   };
 
   const playClientSpeech = (text: string) => {
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = accent === "en-GB" ? "en-GB" : "en-US";
-      utterance.rate = speed;
-      utterance.onend = () => {
+    playEnglishSpeech(text, {
+      accent: accent === "en-GB" ? "en-GB" : "en-US",
+      rate: speed,
+      onEnd: () => {
         setIsPlayingTts(false);
         setCurrentPlayingIndex(null);
-      };
-      utterance.onerror = () => {
+      },
+      onError: () => {
         setIsPlayingTts(false);
         setCurrentPlayingIndex(null);
-      };
-      window.speechSynthesis.speak(utterance);
-    } else {
-      setIsPlayingTts(false);
-      setCurrentPlayingIndex(null);
-    }
+      },
+    });
   };
 
   // Pedagogy Hint

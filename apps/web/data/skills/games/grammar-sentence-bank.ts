@@ -16,7 +16,8 @@ export const GRAMMAR_SENTENCE_BANK: Record<CefrLevel, Record<number, GrammarCirc
         targetConcept: "Subject-Verb Agreement (He / is)",
         aefReference: "AEF Starter 1A",
         startingPrompt: "He",
-        translationFa: "او یک معمار برجسته در این شرکت بزرگ است.",
+        translationFa: "او معمار است.",
+        branchTranslationFa: "او معمار مشهوری است که ساختمان‌های مدرن طراحی می‌کند.",
         nodes: [
           {
             id: "n0",
@@ -36,7 +37,7 @@ export const GRAMMAR_SENTENCE_BANK: Record<CefrLevel, Record<number, GrammarCirc
             stepIndex: 1,
             label: "He is",
             options: [
-              { id: "b1-e1-1", text: "an architect", isCorrect: true, nextNodeId: "n_goal" },
+              { id: "b1-e1-1", text: "an architect.", isCorrect: true, nextNodeId: "n_goal" },
               { id: "b1-e1-2", text: "a famous architect who designs", isCorrect: true, isBranchingClause: true, comboBoost: 2, nextNodeId: "n2_branch" },
               { id: "b1-e1-3", text: "a architect", isCorrect: false, isTrap: true, trapExplanationFa: "قبل از کلماتی که با حرف صدادار مثل a شروع می‌شوند باید an بیاید." },
               { id: "b1-e1-4", text: "architect", isCorrect: false },
@@ -67,7 +68,8 @@ export const GRAMMAR_SENTENCE_BANK: Record<CefrLevel, Record<number, GrammarCirc
         targetConcept: "Plural Pronouns & are",
         aefReference: "AEF Starter 1B",
         startingPrompt: "We",
-        translationFa: "ما امروز برای مطالعه در کتابخانه دانشگاه هستیم.",
+        translationFa: "ما در کتابخانه هستیم.",
+        branchTranslationFa: "ما در کتابخانهٔ مرکزی برای امتحانات پایانی آماده می‌شویم.",
         nodes: [
           {
             id: "n0",
@@ -87,7 +89,7 @@ export const GRAMMAR_SENTENCE_BANK: Record<CefrLevel, Record<number, GrammarCirc
             stepIndex: 1,
             label: "We are",
             options: [
-              { id: "b2-e1-1", text: "at the library", isCorrect: true, nextNodeId: "n_goal" },
+              { id: "b2-e1-1", text: "at the library.", isCorrect: true, nextNodeId: "n_goal" },
               { id: "b2-e1-2", text: "at the central library preparing", isCorrect: true, isBranchingClause: true, comboBoost: 2, nextNodeId: "n2_branch" },
               { id: "b2-e1-3", text: "on the library", isCorrect: false, isTrap: true, trapExplanationFa: "برای قرار داشتن در مکان مشخص عمومی از حرف اضافه at استفاده می‌شود نه on." },
               { id: "b2-e1-4", text: "to library", isCorrect: false },
@@ -118,7 +120,8 @@ export const GRAMMAR_SENTENCE_BANK: Record<CefrLevel, Record<number, GrammarCirc
         targetConcept: "First Person Negative (I am not)",
         aefReference: "AEF Starter 1B",
         startingPrompt: "I",
-        translationFa: "من بعد از این سفر طولانی خسته نیستم.",
+        translationFa: "من امروز خسته نیستم.",
+        branchTranslationFa: "با اینکه پنج مایل پیاده رفتم، از پا نیفتاده‌ام.",
         nodes: [
           {
             id: "n0",
@@ -171,7 +174,8 @@ export const GRAMMAR_SENTENCE_BANK: Record<CefrLevel, Record<number, GrammarCirc
         targetConcept: "Present Simple Negative (doesn't + base verb)",
         aefReference: "AEF 1 Unit 2A",
         startingPrompt: "He",
-        translationFa: "او شب‌ها قبل از خواب قهوه نمی‌نوشد.",
+        translationFa: "او قهوه نمی‌نوشد.",
+        branchTranslationFa: "او آخر شب قهوه نمی‌نوشد چون بیدار نگهش می‌دارد.",
         nodes: [
           {
             id: "n0",
@@ -191,7 +195,7 @@ export const GRAMMAR_SENTENCE_BANK: Record<CefrLevel, Record<number, GrammarCirc
             stepIndex: 1,
             label: "He doesn't",
             options: [
-              { id: "a12b-e1-1", text: "drink coffee", isCorrect: true, nextNodeId: "n_goal" },
+              { id: "a12b-e1-1", text: "drink coffee.", isCorrect: true, nextNodeId: "n_goal" },
               { id: "a12b-e1-2", text: "drink coffee late at night because", isCorrect: true, isBranchingClause: true, comboBoost: 2, nextNodeId: "n2_branch" },
               { id: "a12b-e1-3", text: "drinks coffee", isCorrect: false, isTrap: true, trapExplanationFa: "بعد از فعل کمکی doesn't، فعل اصلی به شکل ساده (بدون s) می‌آید." },
               { id: "a12b-e1-4", text: "drinking coffee", isCorrect: false },
@@ -226,7 +230,8 @@ export const GRAMMAR_SENTENCE_BANK: Record<CefrLevel, Record<number, GrammarCirc
         targetConcept: "Past Continuous + when + Past Simple",
         aefReference: "AEF 2 Unit 2B",
         startingPrompt: "I was cooking",
-        translationFa: "داشتم شام می‌پختم که ناگهان تلفن زنگ زد.",
+        translationFa: "مشغول آشپزی بودم که تلفن زنگ زد.",
+        branchTranslationFa: "مشغول آشپزی بودم که ناگهان صدای هشدار در تمام خانه پیچید.",
         nodes: [
           {
             id: "n0",
@@ -268,7 +273,8 @@ export const GRAMMAR_SENTENCE_BANK: Record<CefrLevel, Record<number, GrammarCirc
         targetConcept: "Second Conditional (If + past simple, would)",
         aefReference: "AEF 3 Unit 7B",
         startingPrompt: "If I lived in Tokyo,",
-        translationFa: "اگر در توکیو زندگی می‌کردم، زبان ژاپنی را خیلی سریع یاد می‌گرفتم.",
+        translationFa: "اگر در توکیو زندگی می‌کردم، ژاپنی را سریع یاد می‌گرفتم.",
+        branchTranslationFa: "اگر در توکیو زندگی می‌کردم، با تمرین روزانه با مردم محلی به زبان ژاپنی مسلط می‌شدم.",
         nodes: [
           {
             id: "n0",
@@ -310,7 +316,8 @@ export const GRAMMAR_SENTENCE_BANK: Record<CefrLevel, Record<number, GrammarCirc
         targetConcept: "Third Conditional (had done -> would have done)",
         aefReference: "AEF 4 Unit 6B",
         startingPrompt: "If we had checked the weather forecast,",
-        translationFa: "اگر پیش‌بینی هواشناسی را بررسی کرده بودیم، چترمان را فراموش نمی‌کردیم.",
+        translationFa: "اگر پیش‌بینی هوا را بررسی کرده بودیم، چترهایمان را فراموش نمی‌کردیم.",
+        branchTranslationFa: "اگر پیش‌بینی هوا را بررسی کرده بودیم، در باران شدید کاملاً خیس نمی‌شدیم.",
         nodes: [
           {
             id: "n0",
@@ -352,7 +359,8 @@ export const GRAMMAR_SENTENCE_BANK: Record<CefrLevel, Record<number, GrammarCirc
         targetConcept: "Negative Inversion with Rarely",
         aefReference: "AEF 5 Unit 4B",
         startingPrompt: "Rarely",
-        translationFa: "به ندرت دانشمندان چنین شواهد قانع‌کننده‌ای در فضا یافته‌اند.",
+        translationFa: "دانشمندان به‌ندرت چنین شواهد قانع‌کننده‌ای یافته‌اند.",
+        branchTranslationFa: "دانشمندان به‌ندرت در اخترفیزیک شواهدی با چنین اهمیت فوق‌العاده‌ای یافته‌اند.",
         nodes: [
           {
             id: "n0",
@@ -394,7 +402,8 @@ export const GRAMMAR_SENTENCE_BANK: Record<CefrLevel, Record<number, GrammarCirc
         targetConcept: "Mandative Subjunctive with Base Form",
         aefReference: "AEF 5 Unit 8B",
         startingPrompt: "It is crucial that the committee",
-        translationFa: "بسیار حیاتی است که کمیته در تمام مراحل کاملاً بی‌طرف بماند.",
+        translationFa: "ضروری است کمیته کاملاً بی‌طرف بماند.",
+        branchTranslationFa: "ضروری است کمیته در تمام مدت تحقیق رسمی بی‌طرف و شفاف بماند.",
         nodes: [
           {
             id: "n0",

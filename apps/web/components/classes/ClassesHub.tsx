@@ -1,5 +1,6 @@
 "use client";
 
+import { deferSetup } from "@/lib/defer-setup";
 import React, { useState, useEffect, useMemo } from "react";
 import styles from "./classes.module.css";
 import {
@@ -69,7 +70,7 @@ const HERO_FEATURES = [
 ];
 
 export function ClassesHub() {
-  const [mounted, setMounted] = useState(false);
+  const [, setMounted] = useState(false);
   const [cohorts, setCohorts] = useState<LiveClassCohort[]>(getLiveCohorts);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedFormat, setSelectedFormat] = useState<"all" | CohortFormat>("all");
@@ -77,10 +78,10 @@ export function ClassesHub() {
   const [activeModalCohort, setActiveModalCohort] = useState<LiveClassCohort | null>(null);
   const [refreshCounter, setRefreshCounter] = useState(0);
 
-  useEffect(() => {
+  useEffect(() => deferSetup(() => {
     setMounted(true);
     setCohorts(getLiveCohorts());
-  }, [refreshCounter]);
+  }), [refreshCounter]);
 
   const filteredCohorts = useMemo(() => {
     return cohorts.filter((cohort) => {

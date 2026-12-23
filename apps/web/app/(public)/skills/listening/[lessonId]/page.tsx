@@ -2,16 +2,14 @@
 
 import React, { useState, useEffect, useMemo, use } from "react";
 import Link from "next/link";
-import { notFound, useRouter } from "next/navigation";
+import { notFound } from "next/navigation";
 import { PublicShell } from "@/components/marketing/PublicShell";
 import {
-  ALL_LISTENING_LESSONS,
   getListeningLessonById,
 } from "@/data/listening";
 import { ListeningAudioEngine } from "@/lib/listening/audio-engine";
 import {
   recordLessonAttempt,
-  loadListeningProgress,
 } from "@/lib/listening/progress";
 import { ListeningAudioPlayer } from "@/components/listening/ListeningAudioPlayer";
 import { ListeningExerciseEngine } from "@/components/listening/ListeningExerciseEngine";
@@ -28,7 +26,6 @@ interface LessonPageProps {
 
 export default function ListeningLessonPage({ params }: LessonPageProps) {
   const resolvedParams = use(params);
-  const router = useRouter();
 
   const lesson = useMemo(() => {
     return getListeningLessonById(resolvedParams.lessonId);

@@ -2723,7 +2723,7 @@ export const C1_SPECS: TierSpecMap = {
     },
     {
       "prompt": "Having saved",
-      "trans": "سارا پس از پس‌انداز کردن پول، یک لپ‌تاپ خرید.",
+      "trans": "سارا پس از پس‌انداز مقداری پول، دیروز لپ‌تاپی خرید.",
       "steps": [
         {
           "corr": "some money,",
@@ -5585,7 +5585,7 @@ export const C1_SPECS: TierSpecMap = {
     },
     {
       "prompt": "What made",
-      "trans": "آنچه او را عصبانی کرد، رفتار بی‌ادبانه راننده بود.",
+      "trans": "چیزی که او را عصبانی کرد رفتار بی‌ادبانهٔ راننده در روز گذشته بود.",
       "steps": [
         {
           "corr": "him angry",
@@ -7849,7 +7849,7 @@ export const C1_SPECS: TierSpecMap = {
     },
     {
       "prompt": "If only",
-      "trans": "کاش آن ایمیل را در حالت عصبانیت نفرستاده بودم.",
+      "trans": "کاش دیروز آن یادداشت عصبانی را با عجله نفرستاده بودم.",
       "steps": [
         {
           "corr": "I had not",
@@ -8104,7 +8104,7 @@ export const C1_SPECS: TierSpecMap = {
     },
     {
       "prompt": "I would",
-      "trans": "ترجیح می‌دهم فردا با قطار برویم تا ماشین.",
+      "trans": "ترجیح می‌دهم با قطار بروم تا اینکه تمام مسیر را در ترافیک رانندگی کنم.",
       "steps": [
         {
           "corr": "rather go",
@@ -8463,7 +8463,7 @@ export const C1_SPECS: TierSpecMap = {
     },
     {
       "prompt": "If she had",
-      "trans": "اگر او دیروز خواب کافی داشت، امروز اینقدر خسته نبود.",
+      "trans": "اگر خوب خوابیده بود، امروز این‌قدر خسته نبود.",
       "steps": [
         {
           "corr": "slept well,",
@@ -8973,7 +8973,7 @@ export const C1_SPECS: TierSpecMap = {
     },
     {
       "prompt": "If he were",
-      "trans": "اگر او فرد مسئولیت‌پذیری بود، دیروز پروژه را تحویل می‌داد.",
+      "trans": "اگر قابل‌اعتماد بود، گزارش را به‌موقع تحویل داده بود.",
       "steps": [
         {
           "corr": "reliable,",
@@ -9336,7 +9336,7 @@ export const C1_SPECS: TierSpecMap = {
     },
     {
       "prompt": "He was",
-      "trans": "گزارش شد که او بدون اطلاع قبلی از سمت خود استعفا داده است.",
+      "trans": "دیروز گزارش شد که او بدون اطلاع قبلی از سمتش استعفا داده است.",
       "steps": [
         {
           "corr": "reported",
@@ -10058,7 +10058,7 @@ export const C1_SPECS: TierSpecMap = {
     },
     {
       "prompt": "He was seen",
-      "trans": "او دیده شد که بدون خداحافظی جلسه را ترک کرد.",
+      "trans": "دیروز دیده شد که بدون گفتن کلمه‌ای به کسی از اتاق جلسه خارج شد.",
       "steps": [
         {
           "corr": "leaving",
@@ -10262,7 +10262,7 @@ export const C1_SPECS: TierSpecMap = {
     },
     {
       "prompt": "The roof",
-      "trans": "سقف خانه پس از طوفان دیشب نیاز به بازرسی دارد.",
+      "trans": "پس از باران شدید صبح دیروز باید سقف بررسی شود.",
       "steps": [
         {
           "corr": "needs",

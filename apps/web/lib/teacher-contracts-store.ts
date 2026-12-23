@@ -4,7 +4,6 @@ export * from "./teacher-contracts-content.ts";
 import {
   type CommissionTierKey,
   type ContractType,
-  type ContractStatus,
   type CommissionTierConfig,
   type TeacherCommissionProfile,
   type TeacherContractItem,

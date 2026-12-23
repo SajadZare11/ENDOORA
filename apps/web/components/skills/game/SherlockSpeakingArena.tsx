@@ -1,5 +1,7 @@
 "use client";
 
+import { getSpeechRecognitionCtor, type SpeechRecognitionLike } from "@/lib/speech-recognition";
+import { deferSetup } from "@/lib/defer-setup";
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import styles from "./sherlock-speaking.module.css";
 import { GameLevel } from "../../../data/skills/games/types";
@@ -7,18 +9,15 @@ import {
   getSherlockStage,
   DetectiveStage,
   DetectiveSpeakingTask,
-  DetectiveDecisionChoice,
-  calculateA1DecisionScore,
-  A1_WIN_THRESHOLD,
-  calculateB1DecisionScore,
-  B1_WIN_THRESHOLD,
-  calculateB2DecisionScore,
-  B2_WIN_THRESHOLD,
-  calculateC1DecisionScore,
-  C1_WIN_THRESHOLD,
-  calculateC2DecisionScore,
-  C2_WIN_THRESHOLD,
 } from "../../../data/skills/games/sherlock-detective-curriculum";
+import {
+  chooseSherlockPath,
+  matchSherlockSpeech,
+  resolveSherlockStage,
+  reviewSherlockCase,
+  SHERLOCK_WIN_SCORE,
+} from "../../../data/skills/games/sherlock-story";
+import { scopedLocalStorage } from "../../../lib/client-storage";
 import { recordSpeakingMissionCompletion } from "../../../lib/skills/game-storage";
 import { soundSynth } from "../../../lib/skills/game-audio";
 import { playEnglishSpeech, stopEnglishSpeech } from "../../../lib/speech";
@@ -28,6 +27,7 @@ import { beginTwinAssessment, finishTwinAssessment, type TwinAssessment } from '
 interface Props {
   level: GameLevel;
   onClose: () => void;
+  onGoToEpisode: (episode: number) => void;
   onNextLevel?: () => void;
   onOpenLeaderboard?: () => void;
 }
@@ -36,9 +36,10 @@ export function SherlockSpeakingArena({
   level,
   onClose,
   onNextLevel,
+  onGoToEpisode,
   onOpenLeaderboard,
 }: Props) {
-  // Load official Sherlock Detective Stage (1 to 10) for active CEFR level (A1 or A2)
+  // Load official Sherlock Detective Stage (1 to 10) for active CEFR level
   const stage: DetectiveStage = getSherlockStage(level.levelNumber, level.cefr);
 
   // Cognitive Gaze & Saccade Tracking for proactive Dr. Watson assistance
@@ -56,38 +57,24 @@ export function SherlockSpeakingArena({
   // Flow State
   const [isCutsceneOpen, setIsCutsceneOpen] = useState<boolean>(Boolean(stage.cutscene));
   const [currentTaskIndex, setCurrentTaskIndex] = useState<number>(0);
-  const [selectedDecision, setSelectedDecision] = useState<DetectiveDecisionChoice | null>(null);
-  const [storyDecisions, setStoryDecisions] = useState<Record<number, string>>(() => {
-    if (typeof window === "undefined") return {};
+  const [saved] = useState(() => {
     try {
-      const saved = sessionStorage.getItem(storageKey) || localStorage.getItem(storageKey);
-      return saved ? JSON.parse(saved) : {};
+      return reviewSherlockCase(level.cefr, JSON.parse(scopedLocalStorage.getItem(storageKey) ?? "{}")).decisions;
     } catch {
       return {};
     }
   });
-
-  // Dynamically resolve active stage variant based on branch decisions
-  const activeStage: DetectiveStage = useMemo(() => {
-    if (!stage.branchVariants || stage.branchVariants.length === 0) return stage;
-    const decisionIds = Object.values(storyDecisions);
-    const matchedVariant = stage.branchVariants.find((v) =>
-      decisionIds.includes(v.conditionChoiceId)
-    );
-    if (!matchedVariant) return stage;
-
-    return {
-      ...stage,
-      titleFa: matchedVariant.titleFa || stage.titleFa,
-      titleEn: matchedVariant.titleEn || stage.titleEn,
-      locationFa: matchedVariant.locationFa || stage.locationFa,
-      locationEn: matchedVariant.locationEn || stage.locationEn,
-      storyIntroFa: matchedVariant.storyIntroFa || stage.storyIntroFa,
-      cutscene: matchedVariant.cutscene || stage.cutscene,
-      decisionPoint: matchedVariant.decisionPoint || stage.decisionPoint,
-      tasks: matchedVariant.tasks || stage.tasks,
-    };
-  }, [stage, storyDecisions]);
+  const [choiceId, setChoiceId] = useState("");
+  const [started, setStarted] = useState(false);
+  const completed = useRef(false);
+  const decisions = useMemo(() => choiceId ? chooseSherlockPath(stage, saved, choiceId) : saved, [stage, saved, choiceId]);
+  const review = useMemo(() => reviewSherlockCase(level.cefr, decisions), [level.cefr, decisions]);
+  const activeStage = useMemo<ReturnType<typeof resolveSherlockStage>>(() => {
+    // Do not preview a previously played route before a fresh choice is made.
+    if (stage.decisionPoint && !choiceId) return stage;
+    return resolveSherlockStage(stage, decisions);
+  }, [stage, decisions, choiceId]);
+  const needsChoice = Boolean(stage.decisionPoint && !choiceId);
 
   const [hearts, setHearts] = useState<number>(3);
   const [score, setScore] = useState<number>(1000);
@@ -106,11 +93,9 @@ export function SherlockSpeakingArena({
   // Climax & Stage Victory State
   const [isStageComplete, setIsStageComplete] = useState<boolean>(false);
   const [isFinalClimaxRevealed, setIsFinalClimaxRevealed] = useState<boolean>(false);
-  const [activeEndingType, setActiveEndingType] = useState<"ending1" | "ending2">("ending2");
 
   // Recognition refs
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const recognitionRef = useRef<any>(null);
+  const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const accumulatedTranscriptRef = useRef<string>("");
   const silenceTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -130,14 +115,14 @@ export function SherlockSpeakingArena({
   }, []);
 
   // Reset task state when task changes
-  useEffect(() => {
+  useEffect(() => deferSetup(() => {
     setTranscript("");
     accumulatedTranscriptRef.current = "";
     setTaskHasMistake(false);
     setIsTaskSuccess(false);
     setLastUserSuccessfulSpeech("");
     setShowPromptTranslation(false);
-  }, [currentTaskIndex]);
+  }), [currentTaskIndex]);
 
   // Handle Speech Recognition toggle
   const handleToggleListening = () => {
@@ -155,9 +140,7 @@ export function SherlockSpeakingArena({
       return;
     }
 
-    const SpeechRec =
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    const SpeechRec = getSpeechRecognitionCtor();
 
     if (!SpeechRec) {
       setTaskHasMistake(true);
@@ -172,8 +155,7 @@ export function SherlockSpeakingArena({
       accumulatedTranscriptRef.current = "";
       setTranscript("");
 
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      recognition.onresult = (event: any) => {
+      recognition.onresult = (event) => {
         let interimText = "";
         for (let i = event.resultIndex; i < event.results.length; ++i) {
           if (event.results[i].isFinal) {
@@ -200,7 +182,6 @@ export function SherlockSpeakingArena({
         }, 2200);
       };
 
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       recognition.onerror = () => {
         if (silenceTimeoutRef.current) clearTimeout(silenceTimeoutRef.current);
         setIsListening(false);
@@ -228,29 +209,8 @@ export function SherlockSpeakingArena({
 
   // Evaluate user's spoken answer using majority keyword & synonym checking
   const evaluateSpokenText = (spoken: string) => {
-    const cleaned = spoken.toLowerCase().trim();
     const totalKeywords = currentTask.targetKeywords.length;
-
-    let matchedKeywordsCount = 0;
-
-    currentTask.targetKeywords.forEach((kw) => {
-      const phraseHit = cleaned.includes(kw.phrase.toLowerCase());
-      const synonymHit = kw.synonyms?.some((syn) => cleaned.includes(syn.toLowerCase()));
-      if (phraseHit || synonymHit) {
-        matchedKeywordsCount++;
-      }
-    });
-
-    // Check similarity with ideal response or alternatives
-    const isCloseToIdeal =
-      cleaned.includes(currentTask.idealVoiceResponseEn.toLowerCase().slice(0, 16)) ||
-      currentTask.alternativeResponsesEn.some((alt) =>
-        cleaned.includes(alt.phraseEn.toLowerCase().slice(0, 16))
-      );
-
-    // Rule: Must match the majority of keywords (or close to ideal response)
-    const requiredMajority = Math.ceil(totalKeywords * 0.5);
-    const isMajority = matchedKeywordsCount >= requiredMajority && matchedKeywordsCount >= 1;
+    const { matched: matchedKeywordsCount, accepted } = matchSherlockSpeech(currentTask, spoken);
     // This is keyword evidence from Sherlock; it is not a BERT semantic score.
     finishTwinAssessment(twinAssessmentRef.current,totalKeywords?matchedKeywordsCount/totalKeywords:0);
     twinAssessmentRef.current=null;
@@ -269,7 +229,7 @@ export function SherlockSpeakingArena({
     if (taskAccuracy > 100) taskAccuracy = 100;
     if (taskAccuracy < 30) taskAccuracy = 30;
 
-    if (isMajority || isCloseToIdeal) {
+    if (accepted) {
       setAccuracyHistory((prev) => [...prev, taskAccuracy]);
       triggerTaskSuccess(spoken);
     } else {
@@ -323,83 +283,21 @@ export function SherlockSpeakingArena({
   const handleCompleteStage = () => {
     const finalAccuracy = calculateFinalAccuracy();
 
-    if (activeStage.levelNumber === 10) {
-      if (level.cefr === "A2") {
-        // A2 Climax Evaluation: 16-Branch Consequence Matrix
-        // Decisions: Stage 2 (1A/1B), Stage 5 (2A/2B), Stage 7 (3A/3B), Stage 9 (4A/4B)
-        const d1 = storyDecisions[2]; // "choice-1a" (Code 77) or "choice-1b" (Antidote)
-        const d2 = storyDecisions[5]; // "choice-2a" (Trust Watson) or "choice-2b" (Handcuff Watson)
-        const d3 = storyDecisions[7]; // "choice-3a" (Treat Judge / Wire trick) or "choice-3b" (Rush to station)
-        const d4 = storyDecisions[9]; // "choice-4a" (Cut Black wire) or "choice-4b" (Cut White wire)
-
-        let isSuccess = false;
-        if (d4 === "choice-4a") {
-          // Cutting the black wire:
-          // Branches 1 to 7 succeed (Ending 1: Case Solved)
-          // Branch 9 (1B + 2B + 3B + 4A) fails without Code 77, without Judge, and without Watson's early bond
-          if (d1 === "choice-1b" && d2 === "choice-2b" && d3 === "choice-3b") {
-            isSuccess = false; // Branch 9 -> Ending 2
-          } else {
-            isSuccess = true; // Branches 1 to 7 -> Ending 1
-          }
-        } else {
-          // d4 === "choice-4b" (Cutting the white wire):
-          // Branch 8 (1A + 2A + 3A + 4B) succeeds because Code 77 + high trust locked the valve in advance!
-          if (d1 === "choice-1a" && d2 === "choice-2a" && d3 === "choice-3a") {
-            isSuccess = true; // Branch 8 -> Ending 1
-          } else {
-            isSuccess = false; // Branches 10 to 16 -> Ending 2
-          }
-        }
-
-        setActiveEndingType(isSuccess ? "ending1" : "ending2");
-        setIsFinalClimaxRevealed(true);
-        soundSynth.playFanfare();
-      } else if (level.cefr === "B1") {
-        // B1 Climax Evaluation: 600-point system, threshold 500 + Decision 4
-        const b1Score = calculateB1DecisionScore(storyDecisions);
-        const d4 = storyDecisions[9]; // "choice-4a" (Snow Depot) or "choice-4b" (Decoupling)
-        const isWin = b1Score >= B1_WIN_THRESHOLD && d4 === "choice-4a";
-        setActiveEndingType(isWin ? "ending1" : "ending2");
-        setIsFinalClimaxRevealed(true);
-        soundSynth.playFanfare();
-      } else if (level.cefr === "B2") {
-        // B2 Climax Evaluation: 600-point system, threshold 500 + Decision 4
-        const b2Score = calculateB2DecisionScore(storyDecisions);
-        const d4 = storyDecisions[9]; // "choice-4a" (Axle shot) or "choice-4b" (Direct shot)
-        const isWin = b2Score >= B2_WIN_THRESHOLD && d4 === "choice-4a";
-        setActiveEndingType(isWin ? "ending1" : "ending2");
-        setIsFinalClimaxRevealed(true);
-        soundSynth.playFanfare();
-      } else if (level.cefr === "C1") {
-        // C1 Climax Evaluation: 600-point system, threshold 500 + Decision 4
-        const c1Score = calculateC1DecisionScore(storyDecisions);
-        const d4 = storyDecisions[9]; // "choice-4a" (Escapement gear jammed) or "choice-4b" (Balcony combat)
-        const isWin = c1Score >= C1_WIN_THRESHOLD && d4 === "choice-4a";
-        setActiveEndingType(isWin ? "ending1" : "ending2");
-        setIsFinalClimaxRevealed(true);
-        soundSynth.playFanfare();
-      } else if (level.cefr === "C2") {
-        // C2 Climax Evaluation: 600-point system, threshold 500 + Decision 4
-        const c2Score = calculateC2DecisionScore(storyDecisions);
-        const d4 = storyDecisions[9]; // "choice-4a" (Baritsu) or "choice-4b" (Direct grapple)
-        const isWin = c2Score >= C2_WIN_THRESHOLD && d4 === "choice-4a";
-        setActiveEndingType(isWin ? "ending1" : "ending2");
-        setIsFinalClimaxRevealed(true);
-        soundSynth.playFanfare();
-      } else {
-        // Climax Evaluation for A1:
-        // Cumulative decision score from stages 3, 5, 6, 7, 9 must strictly exceed 610 threshold
-        const a1DecisionScore = calculateA1DecisionScore(storyDecisions);
-        const wonRescue = a1DecisionScore > A1_WIN_THRESHOLD;
-        setActiveEndingType(wonRescue ? "ending2" : "ending1");
-        setIsFinalClimaxRevealed(true);
-        soundSynth.playFanfare();
+    if (completed.current || needsChoice || (review.missing && review.missing < stage.levelNumber)) return;
+    completed.current = true;
+    if (stage.decisionPoint) {
+      scopedLocalStorage.setItem(storageKey, JSON.stringify(decisions));
+    }
+    if (activeStage.ending) {
+      setIsFinalClimaxRevealed(true);
+      if (!review.won) {
+        soundSynth.playWrong();
+        return;
       }
     } else {
       setIsStageComplete(true);
-      soundSynth.playFanfare();
     }
+    soundSynth.playFanfare();
 
     // Record progress
     recordSpeakingMissionCompletion(
@@ -413,37 +311,30 @@ export function SherlockSpeakingArena({
     );
   };
 
-  // Decision Choice Selection (NO SPOILERS)
-  const handleSelectDecision = (choice: DetectiveDecisionChoice) => {
-    setSelectedDecision(choice);
-    setCurrentTaskIndex(0);
-    setTaskHasMistake(false);
-    setIsTaskSuccess(false);
-    setTranscript("");
-    accumulatedTranscriptRef.current = "";
-    const updated = {
-      ...storyDecisions,
-      [activeStage.levelNumber]: choice.id,
-    };
-    setStoryDecisions(updated);
-    if (typeof window !== "undefined") {
-      try {
-        sessionStorage.setItem(storageKey, JSON.stringify(updated));
-        localStorage.setItem(storageKey, JSON.stringify(updated));
-      } catch {}
-    }
-    // In A1, the decision score is strictly secret during the story, so do NOT leak it into the visible episode score!
-    if (activeStage.cefr !== "A1") {
-      setScore((prev) => prev + choice.pointsDelta);
-    }
-  };
+  if (review.missing && review.missing < stage.levelNumber) {
+    const episode = review.missing;
+    return (
+      <div className={styles.arenaOverlay}>
+        <div className={styles.debriefModalContainer}>
+          <div className={styles.standaloneDebriefContainer}>
+            <h2>مسیر پرونده هنوز کامل نیست</h2>
+            <p>برای ادامه، ابتدا تصمیم و مکالمهٔ اپیزود {episode} را کامل کن.</p>
+            <button type="button" className={styles.advanceActionBtn} onClick={() => onGoToEpisode(episode)}>
+              بازگشت به اپیزود {episode}
+            </button>
+            <button type="button" className={styles.bubbleAudioBtn} onClick={onClose}>بستن</button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   // =========================================================================
   // VIEW 1: STANDALONE CLIMAX REVEAL (STAGE 10: ENDING 1 OR ENDING 2)
   // Background removed completely as requested by user!
   // =========================================================================
-  if (isFinalClimaxRevealed && activeStage.possibleEndings) {
-    const activeEnding = activeStage.possibleEndings[activeEndingType];
+  if (isFinalClimaxRevealed && activeStage.ending) {
+    const activeEnding = activeStage.ending;
     const finalAccuracy = calculateFinalAccuracy();
 
     return (
@@ -478,13 +369,13 @@ export function SherlockSpeakingArena({
 
             <div
               style={{
-                background: "#f0fdf4",
-                border: "1.5px solid #10b981",
+                background: review.won ? "#f0fdf4" : "#fff7ed",
+                border: review.won ? "1.5px solid #10b981" : "1.5px solid #c2410c",
                 borderRadius: 14,
                 padding: "1rem 1.5rem",
                 maxWidth: 820,
                 fontSize: "0.92rem",
-                color: "#065f46",
+                color: review.won ? "#065f46" : "#9a3412",
                 fontWeight: 700,
               }}
             >
@@ -493,7 +384,7 @@ export function SherlockSpeakingArena({
 
             <div style={{ display: "flex", gap: "2.5rem", margin: "0.5rem 0", flexWrap: "wrap", justifyContent: "center" }}>
               <div style={{ textAlign: "center" }}>
-                <span style={{ fontSize: "0.82rem", color: "#64748b" }}>امتیاز نهایی پرونده:</span>
+                <span style={{ fontSize: "0.82rem", color: "#64748b" }}>امتیاز مکالمهٔ این اپیزود:</span>
                 <div style={{ fontSize: "1.8rem", fontWeight: 900, color: "#b45309" }}>{score}</div>
               </div>
               <div style={{ textAlign: "center" }}>
@@ -502,105 +393,42 @@ export function SherlockSpeakingArena({
                   {finalAccuracy}%
                 </div>
               </div>
-              {level.cefr === "A1" && (
-                <div style={{ textAlign: "center" }}>
-                  <span style={{ fontSize: "0.82rem", color: "#64748b" }}>مجموع امتیاز تصمیمات (محرمانه):</span>
-                  <div
-                    style={{
-                      fontSize: "1.8rem",
-                      fontWeight: 900,
-                      color: calculateA1DecisionScore(storyDecisions) > A1_WIN_THRESHOLD ? "#10b981" : "#ef4444",
-                    }}
-                  >
-                    {calculateA1DecisionScore(storyDecisions)}{" "}
-                    <span style={{ fontSize: "0.85rem", color: "#64748b", fontWeight: 700 }}>
-                      (حد نصاب: {A1_WIN_THRESHOLD})
-                    </span>
-                  </div>
+              <div style={{ textAlign: "center" }}>
+                <span>امتیاز تصمیم‌های پرونده</span>
+                <div style={{ fontSize: "1.5rem", fontWeight: 900, color: review.won ? "#047857" : "#b91c1c" }}>
+                  {review.score} از {review.maxScore}
                 </div>
-              )}
-              {level.cefr === "B1" && (
-                <div style={{ textAlign: "center" }}>
-                  <span style={{ fontSize: "0.82rem", color: "#64748b" }}>مجموع امتیاز تصمیمات (محرمانه):</span>
-                  <div
-                    style={{
-                      fontSize: "1.8rem",
-                      fontWeight: 900,
-                      color: calculateB1DecisionScore(storyDecisions) >= B1_WIN_THRESHOLD ? "#10b981" : "#ef4444",
-                    }}
-                  >
-                    {calculateB1DecisionScore(storyDecisions)}{" "}
-                    <span style={{ fontSize: "0.85rem", color: "#64748b", fontWeight: 700 }}>
-                      (حد نصاب: {B1_WIN_THRESHOLD})
-                    </span>
-                  </div>
+              </div>
+            </div>
+
+            <div className={styles.endingDialogueRevealBox}>
+              <strong>حد نصاب پیروزی {SHERLOCK_WIN_SCORE} از {review.maxScore} امتیاز است.</strong>
+              {review.breakdown.map(({ episode, labelFa, points, weight }) => (
+                <div key={episode} style={{ display: "flex", justifyContent: "space-between", gap: "1rem", marginTop: "0.6rem" }}>
+                  <span>اپیزود {episode} — {labelFa}</span>
+                  <strong style={{ whiteSpace: "nowrap" }}>{points} از {weight}</strong>
                 </div>
-              )}
-              {level.cefr === "B2" && (
-                <div style={{ textAlign: "center" }}>
-                  <span style={{ fontSize: "0.82rem", color: "#64748b" }}>مجموع امتیاز تصمیمات (محرمانه):</span>
-                  <div
-                    style={{
-                      fontSize: "1.8rem",
-                      fontWeight: 900,
-                      color: calculateB2DecisionScore(storyDecisions) >= B2_WIN_THRESHOLD ? "#10b981" : "#ef4444",
-                    }}
-                  >
-                    {calculateB2DecisionScore(storyDecisions)}{" "}
-                    <span style={{ fontSize: "0.85rem", color: "#64748b", fontWeight: 700 }}>
-                      (حد نصاب: {B2_WIN_THRESHOLD})
-                    </span>
-                  </div>
-                </div>
-              )}
-              {level.cefr === "C1" && (
-                <div style={{ textAlign: "center" }}>
-                  <span style={{ fontSize: "0.82rem", color: "#64748b" }}>مجموع امتیاز تصمیمات (محرمانه):</span>
-                  <div
-                    style={{
-                      fontSize: "1.8rem",
-                      fontWeight: 900,
-                      color: calculateC1DecisionScore(storyDecisions) >= C1_WIN_THRESHOLD ? "#10b981" : "#ef4444",
-                    }}
-                  >
-                    {calculateC1DecisionScore(storyDecisions)}{" "}
-                    <span style={{ fontSize: "0.85rem", color: "#64748b", fontWeight: 700 }}>
-                      (حد نصاب: {C1_WIN_THRESHOLD})
-                    </span>
-                  </div>
-                </div>
-              )}
-              {level.cefr === "C2" && (
-                <div style={{ textAlign: "center" }}>
-                  <span style={{ fontSize: "0.82rem", color: "#64748b" }}>مجموع امتیاز تصمیمات (محرمانه):</span>
-                  <div
-                    style={{
-                      fontSize: "1.8rem",
-                      fontWeight: 900,
-                      color: calculateC2DecisionScore(storyDecisions) >= C2_WIN_THRESHOLD ? "#10b981" : "#ef4444",
-                    }}
-                  >
-                    {calculateC2DecisionScore(storyDecisions)}{" "}
-                    <span style={{ fontSize: "0.85rem", color: "#64748b", fontWeight: 700 }}>
-                      (حد نصاب: {C2_WIN_THRESHOLD})
-                    </span>
-                  </div>
-                </div>
-              )}
+              ))}
             </div>
 
             <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap", justifyContent: "center" }}>
-              <button
-                type="button"
-                className={styles.advanceActionBtn}
-                onClick={() => {
-                  setIsFinalClimaxRevealed(false);
-                  onClose();
-                  if (onOpenLeaderboard) onOpenLeaderboard();
-                }}
-              >
-                🏆 مشاهده کارنامه و رتبه در لیدربرد
-              </button>
+              {!review.won ? (
+                <button type="button" className={styles.advanceActionBtn} onClick={() => onGoToEpisode(review.mistakes[0])}>
+                  تلاش دوباره از اپیزود {review.mistakes[0]}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className={styles.advanceActionBtn}
+                  onClick={() => {
+                    setIsFinalClimaxRevealed(false);
+                    onClose();
+                    if (onOpenLeaderboard) onOpenLeaderboard();
+                  }}
+                >
+                  🏆 مشاهده کارنامه و رتبه در لیدربرد
+                </button>
+              )}
 
               <button
                 type="button"
@@ -630,7 +458,7 @@ export function SherlockSpeakingArena({
           <div className={styles.standaloneDebriefContainer}>
             <span className={styles.caseBadge} style={{ marginBottom: "0.25rem" }}>
               <span>🎖️</span>
-              <span>پرونده جنایی لندن ({activeStage.cefr}) • پایان موفق اپیزود {activeStage.levelNumber}</span>
+              <span>پروندهٔ شرلوک ({activeStage.cefr}) • پایان مکالمهٔ اپیزود {activeStage.levelNumber}</span>
             </span>
 
             <span style={{ fontSize: "4rem", filter: "drop-shadow(0 6px 16px rgba(217, 119, 6, 0.35))" }}>
@@ -638,18 +466,17 @@ export function SherlockSpeakingArena({
             </span>
 
             <h2 style={{ fontSize: "1.85rem", fontWeight: 900, color: "#10b981", margin: 0 }}>
-              احسنت کارآگاه! اپیزود {activeStage.levelNumber} با موفقیت حل شد!
+              مکالمهٔ اپیزود {activeStage.levelNumber} کامل شد!
             </h2>
 
             <p style={{ maxWidth: 580, color: "#475569", lineHeight: 1.7, margin: 0, fontSize: "1rem" }}>
-              {activeStage.cefr === "A2"
-                ? "مکالمه انگلیسی این بخش با موفقیت به پایان رسید و شواهد در پرونده اسکاتلندیارد ثبت شدند. دکتر جان واتسون در حال همراهی شما برای پیگیری سرنخ بعدی است."
-                : "مکالمه انگلیسی این بخش با موفقیت به پایان رسید و شواهد در پرونده اسکاتلندیارد ثبت شدند. کارآگاه وایت در حال همراهی شما برای پیگیری سرنخ بعدی است."}
+              {activeStage.decisionPoint?.choices.find(choice => choice.id === choiceId)?.labelFa}
+              {" "}نتیجهٔ پرونده در اپیزود آخر مشخص می‌شود.
             </p>
 
             <div className={styles.standaloneScoreCard}>
               <div style={{ textAlign: "center" }}>
-                <span style={{ fontSize: "0.82rem", color: "#64748b", display: "block", marginBottom: "0.25rem" }}>🏆 امتیاز کارآگاهی:</span>
+                <span style={{ fontSize: "0.82rem", color: "#64748b", display: "block", marginBottom: "0.25rem" }}>🏆 امتیاز مکالمهٔ این اپیزود:</span>
                 <div style={{ fontSize: "2.1rem", fontWeight: 900, color: "#b45309" }}>{score}</div>
               </div>
 
@@ -711,8 +538,8 @@ export function SherlockSpeakingArena({
         <header className={styles.hudTopBar}>
           <div style={{ display: "flex", alignItems: "center", gap: "0.85rem" }}>
             <span className={styles.caseBadge}>
-              <span>{activeStage.cefr === "A2" ? "🩺" : "🕵️‍♂️"}</span>
-              <span>پرونده جنایی لندن ({activeStage.cefr}) • مرحله {activeStage.levelNumber} از ۱۰</span>
+              <span>{activeStage.cefr !== "A1" ? "🩺" : "🕵️‍♂️"}</span>
+              <span>پروندهٔ شرلوک ({activeStage.cefr}) • مرحله {activeStage.levelNumber} از ۱۰</span>
             </span>
             <span style={{ fontSize: "0.95rem", fontWeight: 800 }}>
               {activeStage.titleFa}
@@ -739,6 +566,7 @@ export function SherlockSpeakingArena({
             <button
               type="button"
               className={styles.bubbleAudioBtn}
+              disabled={isListening}
               onClick={() => setIsCutsceneOpen(true)}
               title="مشاهده مجدد صحنه داستانی و دیالوگ‌ها"
             >
@@ -833,27 +661,29 @@ export function SherlockSpeakingArena({
               ))}
             </div>
 
-            {/* Interactive Decision Point (Stages 3, 6, 9, 10 - NO SPOILERS) */}
-            {activeStage.decisionPoint && (
+            {stage.decisionPoint && !started && (
               <div className={styles.decisionBox}>
                 <div className={styles.decisionPromptText}>
                   <span>⚖️</span>
-                  <span>{activeStage.decisionPoint.promptFa}</span>
+                  <span>
+                    {stage.decisionPoint.promptFa}
+                    <small style={{ display: "block", marginTop: "0.4rem" }}>
+                      این تصمیم {Math.max(...stage.decisionPoint.choices.map(choice => choice.pointsDelta))} امتیاز دارد.
+                      {" "}برای پیروزی باید از مجموع {review.maxScore} امتیاز تصمیم‌ها، حداقل {SHERLOCK_WIN_SCORE} امتیاز بگیری.
+                    </small>
+                  </span>
                 </div>
 
                 <div className={styles.decisionGrid}>
-                  {activeStage.decisionPoint.choices.map((choice) => {
-                    const isChosen =
-                      selectedDecision?.id === choice.id ||
-                      storyDecisions[activeStage.levelNumber] === choice.id;
-
+                  {stage.decisionPoint.choices.map((choice) => {
+                    const isChosen = choiceId === choice.id;
                     return (
-                      <div
+                      <button
+                        type="button"
+                        aria-pressed={isChosen}
                         key={choice.id}
                         className={`${styles.decisionCardOption} ${isChosen ? styles.selected : ""}`}
-                        onClick={() => handleSelectDecision(choice)}
-                        role="button"
-                        tabIndex={0}
+                        onClick={() => setChoiceId(choice.id)}
                       >
                         <div className={styles.decisionOptionTitle}>
                           {choice.labelFa}
@@ -869,7 +699,7 @@ export function SherlockSpeakingArena({
                             ✓ مسیر مورد نظر انتخاب شد
                           </div>
                         )}
-                      </div>
+                      </button>
                     );
                   })}
                 </div>
@@ -881,9 +711,14 @@ export function SherlockSpeakingArena({
               <button
                 type="button"
                 className={styles.advanceActionBtn}
-                onClick={() => setIsCutsceneOpen(false)}
+                disabled={needsChoice}
+                onClick={() => {
+                  if (needsChoice) return;
+                  setStarted(true);
+                  setIsCutsceneOpen(false);
+                }}
               >
-                <span>🔍 شروع تحقیقات و مکالمه</span>
+                <span>{needsChoice ? "ابتدا یک مسیر را انتخاب کن" : started ? "ادامهٔ مکالمه" : "🔍 شروع تحقیقات و مکالمه"}</span>
                 <span>➔</span>
               </button>
             </div>
@@ -1070,7 +905,7 @@ export function SherlockSpeakingArena({
                       <div style={{ display: "flex", flexDirection: "column", gap: "0.35rem", flex: 1 }}>
                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                           <span className={styles.whiteHintName} style={{ color: "#0369a1" }}>
-                            دکتر واتسون (راهنمای هوشمند شناختی):
+                            راهنمای مکالمه
                           </span>
                           <button
                             type="button"
@@ -1131,11 +966,11 @@ export function SherlockSpeakingArena({
                       {/* Detective White / Watson Guidance Banner */}
                       <div className={styles.whiteHintCard}>
                         <div style={{ fontSize: "2.2rem" }}>
-                          {activeStage.cefr === "A2" ? "🩺" : "🕵️‍♂️"}
+                          {activeStage.cefr !== "A1" ? "🩺" : "🕵️‍♂️"}
                         </div>
                         <div style={{ display: "flex", flexDirection: "column", gap: "0.35rem" }}>
                           <span className={styles.whiteHintName}>
-                            {activeStage.cefr === "A2" ? "دکتر واتسون:" : "کارآگاه وایت:"}
+                            {activeStage.cefr !== "A1" ? "دکتر واتسون:" : "کارآگاه وایت:"}
                           </span>
                           <span className={styles.whiteHintSpeech}>
                             {currentTask.whiteHintFa}

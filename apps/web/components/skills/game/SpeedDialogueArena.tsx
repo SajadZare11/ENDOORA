@@ -1,5 +1,10 @@
 "use client";
 
+import { useRoundTimers } from "./useRoundTimers";
+import { vocabularyResult } from "../../../lib/skills/vocabulary-rules";
+import { shuffleVocabulary } from "../../../data/skills/games/website-books-vocab";
+import { useEffectEvent } from "react";
+import { deferSetup } from "@/lib/defer-setup";
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import styles from "./skills-game.module.css";
 import { GameLevel } from "../../../data/skills/games/types";
@@ -7,12 +12,10 @@ import {
   ContinuousDialogueScenario,
   DialogueTurn,
   getScenarioForStage,
-  getScenariosForLevel,
 } from "../../../data/skills/games/continuous-dialogues";
 import {
   recordSpeedDialogueCompletion,
   formatStopwatchTime,
-  getStageBestTime,
 } from "../../../lib/skills/game-storage";
 import { soundSynth } from "../../../lib/skills/game-audio";
 import { playEnglishSpeech, stopEnglishSpeech } from "../../../lib/speech";
@@ -69,8 +72,8 @@ export function SpeedDialogueArena({
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [penaltySeconds, setPenaltySeconds] = useState(0);
   const [wrongAttempts, setWrongAttempts] = useState(0);
-  const [combo, setCombo] = useState(1);
-  const [maxCombo, setMaxCombo] = useState(1);
+  const [combo, setCombo] = useState(0);
+  const [maxCombo, setMaxCombo] = useState(0);
   const [isGameOver, setIsGameOver] = useState(false);
   const [isBriefingOpen, setIsBriefingOpen] = useState(true);
   const [isMuted, setIsMuted] = useState(false);
@@ -85,7 +88,9 @@ export function SpeedDialogueArena({
   const stopwatchTimerRef = useRef<NodeJS.Timeout | null>(null);
   const leftStreamRef = useRef<HTMLDivElement | null>(null);
   const toastCounter = useRef(0);
-  const personalBestTime = useRef(0);
+  const [result, setResult] = useState<ReturnType<typeof recordSpeedDialogueCompletion> | null>(null);
+  const { clear, delay } = useRoundTimers();
+  const busy = useRef(false);
 
   // Native audio speaker helper
   const speakDialogue = useCallback(
@@ -112,10 +117,14 @@ export function SpeedDialogueArena({
 
   // Initialize or Restart scenario session
   const startSession = useCallback(
-    (chosenScenario?: ContinuousDialogueScenario) => {
-      const activeScn = chosenScenario || getScenarioForStage(cefrKey, level.levelNumber);
+    () => {
+      clear();
+      busy.current = false;
+      stopEnglishSpeech();
+      setResult(null);
+      setPenaltyToast(null);
+      const activeScn = getScenarioForStage(cefrKey, level.levelNumber);
       setScenario(activeScn);
-      personalBestTime.current = getStageBestTime("vocabulary", activeScn.cefr, level.levelNumber);
 
       // Assemble all cards for right side: all scenario comebacks + 2 distractors
       const correctCards: DeckCardItem[] = activeScn.turns.map((t) => ({
@@ -136,7 +145,7 @@ export function SpeedDialogueArena({
       }));
 
       // Deeply shuffle all cards together
-      const fullDeck = [...correctCards, ...distractorCards].sort(() => 0.5 - Math.random());
+      const fullDeck = shuffleVocabulary([...correctCards, ...distractorCards]);
       setDeckCards(fullDeck);
 
       // Reset gameplay state
@@ -145,8 +154,8 @@ export function SpeedDialogueArena({
       setElapsedSeconds(0);
       setPenaltySeconds(0);
       setWrongAttempts(0);
-      setCombo(1);
-      setMaxCombo(1);
+      setCombo(0);
+      setMaxCombo(0);
       setIsGameOver(false);
       setIsBriefingOpen(true);
       setIsEvaluationLocked(false);
@@ -155,17 +164,17 @@ export function SpeedDialogueArena({
 
       // Start initial partner greeting (manual speech only upon clicking speaker icon)
       setIsPartnerTyping(true);
-      setTimeout(() => {
+      delay(() => {
         setIsPartnerTyping(false);
       }, 400);
     },
-    [cefrKey, level.levelNumber]
+    [cefrKey, level.levelNumber, clear, delay]
   );
 
   // Mount effect
-  useEffect(() => {
+  useEffect(() => deferSetup(() => {
     startSession();
-  }, [startSession]);
+  }), [startSession]);
 
   // Stopwatch timer interval (counts UP every 100ms)
   useEffect(() => {
@@ -181,7 +190,7 @@ export function SpeedDialogueArena({
     return () => {
       if (stopwatchTimerRef.current) clearInterval(stopwatchTimerRef.current);
     };
-  }, [isGameOver]);
+  }, [isGameOver, isBriefingOpen]);
 
   // Auto-scroll left stream to bottom
   useEffect(() => {
@@ -194,17 +203,19 @@ export function SpeedDialogueArena({
   const triggerPenaltyToast = (penalty: number) => {
     const id = ++toastCounter.current;
     setPenaltyToast({ id, text: `⚠️ +${penalty}s جریمه زمانی!` });
-    setTimeout(() => {
+    delay(() => {
       setPenaltyToast((prev) => (prev?.id === id ? null : prev));
     }, 1100);
   };
 
   // Handle player clicking an answer card on the right
   const handleSelectCard = (card: DeckCardItem) => {
-    if (isEvaluationLocked || isGameOver || card.isUsed || isPartnerTyping) return;
+    if (busy.current || isBriefingOpen || isEvaluationLocked || isGameOver || card.isUsed || isPartnerTyping) return;
 
     const currentTurn = scenario.turns[currentTurnIndex];
     if (!currentTurn) return;
+    busy.current = true;
+    stopEnglishSpeech();
 
     // Check if clicked card is the correct comeback for the active turn
     const isCorrect = !card.isDistractor && card.correspondingTurnIndex === currentTurnIndex;
@@ -230,32 +241,32 @@ export function SpeedDialogueArena({
       setPlacedTurns((prev) => [...prev, newPlaced]);
 
       // Boost combo
-      setCombo((prev) => {
-        const next = prev + 1;
-        if (next > maxCombo) setMaxCombo(next);
-        return next;
-      });
+      setCombo(combo + 1);
+      setMaxCombo(Math.max(maxCombo, combo + 1));
       setNuanceAlert(null);
 
       const nextTurnIdx = currentTurnIndex + 1;
 
       if (nextTurnIdx >= scenario.turns.length) {
-        // ENTIRE CONTINUOUS SCENARIO COMPLETED!
-        setTimeout(() => {
-          handleScenarioVictory();
-        }, 800);
+        handleScenarioVictory();
       } else {
         // Advance to next turn in the continuous storyline
         setCurrentTurnIndex(nextTurnIdx);
         setIsPartnerTyping(true);
-        setTimeout(() => {
+        delay(() => {
+          busy.current = false;
           setIsPartnerTyping(false);
         }, 500);
       }
     } else {
       // MISTAKE / WRONG COMEBACK FOR THIS TURN
       if (!isMuted) soundSynth.playWrong();
-      setCombo(1);
+      setCombo(0);
+      setIsEvaluationLocked(true);
+      delay(() => {
+        busy.current = false;
+        setIsEvaluationLocked(false);
+      }, 450);
       setWrongAttempts((prev) => prev + 1);
 
       // Apply 3-second penalty
@@ -277,52 +288,40 @@ export function SpeedDialogueArena({
   // Scenario Victory handler
   const handleScenarioVictory = () => {
     setIsGameOver(true);
-    if (!isMuted) soundSynth.playFanfare();
-
-    const totalTime = Number((elapsedSeconds + penaltySeconds).toFixed(1));
-    const totalTurns = scenario.turns.length;
-    const accuracy =
-      totalTurns + wrongAttempts > 0
-        ? Math.round((totalTurns / (totalTurns + wrongAttempts)) * 100)
-        : 100;
-
-    recordSpeedDialogueCompletion(
-      level.skill,
-      scenario.cefr,
-      level.levelNumber,
-      totalTime,
-      accuracy,
-      totalTurns,
-      totalTurns + wrongAttempts,
-      level.xpReward || 150
-    );
+    const totalTime = Math.max(0.1, Number((elapsedSeconds + penaltySeconds).toFixed(1)));
+    const count = scenario.turns.length;
+    const verdict = vocabularyResult(cefrKey, level.levelNumber, count, count + wrongAttempts);
+    if (!isMuted) {
+      if (verdict.passed) soundSynth.playFanfare();
+      else soundSynth.playWrong();
+    }
+    setResult(recordSpeedDialogueCompletion(level.skill, cefrKey, level.levelNumber, totalTime,
+      verdict.accuracy, count, count + wrongAttempts, level.xpReward || 150));
   };
 
   // Keyboard shortcut listener (1, 2, 3, 4, 5, 6)
+  const onKeyboardChoice = useEffectEvent(handleSelectCard);
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (isEvaluationLocked || isGameOver || isPartnerTyping) return;
+      if (e.repeat || e.ctrlKey || e.altKey || e.metaKey || isEvaluationLocked || isGameOver || isPartnerTyping) return;
       const num = parseInt(e.key, 10);
       if (!isNaN(num) && num >= 1) {
         // Map to available (unused) cards
         const availableCards = deckCards.filter((c) => !c.isUsed);
         const targetCard = availableCards[num - 1];
         if (targetCard) {
-          handleSelectCard(targetCard);
+          onKeyboardChoice(targetCard);
         }
       }
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isEvaluationLocked, isGameOver, isPartnerTyping, deckCards, handleSelectCard]);
+  }, [isEvaluationLocked, isGameOver, isPartnerTyping, deckCards]);
 
   // Calculations for display
   const totalOfficialTime = Number((elapsedSeconds + penaltySeconds).toFixed(1));
   const activePrompt = scenario.turns[currentTurnIndex];
-  const progressPercent = Math.round(
-    (placedTurns.length / scenario.turns.length) * 100
-  );
 
   // Available unused cards for right deck
   const unusedCards = deckCards.filter((c) => !c.isUsed);
@@ -330,24 +329,17 @@ export function SpeedDialogueArena({
   // =========================================================================
   // GAME OVER / VICTORY MODAL VIEW
   // =========================================================================
-  if (isGameOver) {
-    const accuracy =
-      scenario.turns.length + wrongAttempts > 0
-        ? Math.round(
-            (scenario.turns.length /
-              (scenario.turns.length + wrongAttempts)) *
-              100
-          )
-        : 100;
-    const isNewRecord =
-      personalBestTime.current === 0 || totalOfficialTime < personalBestTime.current;
+  if (isGameOver && result) {
+    const { accuracy, passed, stars } = vocabularyResult(cefrKey, level.levelNumber,
+      scenario.turns.length, scenario.turns.length + wrongAttempts);
+    const isNewRecord = result.isTimeRecord;
 
     return (
       <div className={styles.arenaOverlay}>
         <div className={styles.speedArenaModal}>
           <div style={{ textAlign: "center", padding: "1.5rem 1rem" }}>
             <span style={{ fontSize: "3.5rem" }}>
-              {isNewRecord ? "🏆" : "⚡"}
+              {passed ? "⭐".repeat(stars) : "🔄"}
             </span>
 
             <h2
@@ -358,13 +350,14 @@ export function SpeedDialogueArena({
                 margin: "0.5rem 0",
               }}
             >
-              {isNewRecord
+              {!passed ? "این مکالمه را با حداکثر یک اشتباه دوباره انجام بده."
+                : isNewRecord
                 ? "رکورد جدید سرعت ثبت شد!"
                 : "مکالمه پیوسته با موفقیت تکمیل شد!"}
             </h2>
 
             <p style={{ color: "#64748b", fontSize: "0.92rem", margin: "0 0 1.25rem" }}>
-              سناریو: {scenario.titleFa} ({scenario.topicEn})
+              {passed && <span>+{result.xpEarned} XP · </span>}سناریو: {scenario.titleFa} ({scenario.topicEn})
             </p>
 
             {/* Performance Metric Dashboard */}
@@ -397,7 +390,7 @@ export function SpeedDialogueArena({
                     direction: "ltr",
                   }}
                 >
-                  ⏱️ {formatStopwatchTime(totalOfficialTime)}
+                  ⏱️ {result.timeString}
                 </div>
                 {penaltySeconds > 0 && (
                   <div style={{ fontSize: "0.72rem", color: "#ef4444", marginTop: 2 }}>
@@ -536,16 +529,12 @@ export function SpeedDialogueArena({
                 type="button"
                 className={styles.cascadeMuteBtn}
                 style={{ borderRadius: "0.75rem", padding: "0.75rem 1.25rem", width: "auto" }}
-                onClick={() => {
-                  const scenarios = getScenariosForLevel(cefrKey);
-                  const nextScn = scenarios.find((s) => s.id !== scenario.id) || scenario;
-                  startSession(nextScn);
-                }}
+                onClick={startSession}
               >
-                🔄 سناریوی جدید و ارتقای رکورد
+                🔄 تکرار همین مکالمه
               </button>
 
-              {onNextLevel && (
+              {passed && onNextLevel && (
                 <button
                   type="button"
                   style={{
@@ -560,7 +549,7 @@ export function SpeedDialogueArena({
                   }}
                   onClick={onNextLevel}
                 >
-                  استیج بعدی ➔
+                  {level.levelNumber === 10 ? "پایان سطح و بازگشت به نقشه" : "مرحلهٔ بعدی ➔"}
                 </button>
               )}
 
@@ -701,7 +690,7 @@ export function SpeedDialogueArena({
             </div>
             <button
               type="button"
-              onClick={() => speakDialogue(nuanceAlert.text, "user")}
+              onClick={() => speakDialogue(activePrompt.correctComeback, "user")}
               className={styles.cardAudioBtn}
               title="تلفظ اصطلاح درست"
             >
@@ -816,7 +805,7 @@ export function SpeedDialogueArena({
           {/* ➡️ RIGHT COLUMN: Available Answer Cards Deck (بانک کارت‌های پاسخ) */}
           <div className={styles.rightDeckColumn}>
             <div className={styles.columnHeaderLabel}>
-              <span>🃏 بانک کارت‌های پاسخ (کلیدهای کیبورد ۱ تا ۴)</span>
+              <span>🃏 بانک کارت‌های پاسخ (کلیدهای ۱ تا {unusedCards.length})</span>
               <span style={{ fontSize: "0.75rem", color: "#059669", fontWeight: 700 }}>
                 {unusedCards.length} کارت باقیمانده
               </span>

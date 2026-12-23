@@ -178,6 +178,8 @@ class TeacherClassListCreateView(APIView):
             schedule_days=data.get("schedule_days"),
             schedule_time_start=data.get("schedule_time_start", "18:00"),
             schedule_time_end=data.get("schedule_time_end", "19:30"),
+            classroom_provider=data.get("classroom_provider", "livekit"),
+            bbb_record_enabled=data.get("bbb_record_enabled", True),
             meeting_url=data.get("meeting_url", ""),
         )
         return Response(TeacherClassSerializer(created_class).data, status=status.HTTP_201_CREATED)

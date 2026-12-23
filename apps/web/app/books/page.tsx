@@ -1,5 +1,6 @@
 "use client";
 
+import { deferSetup } from "@/lib/defer-setup";
 import { useState, useMemo, useEffect, useRef } from "react";
 import Link from "next/link";
 import styles from "./downloads.module.css";
@@ -8,8 +9,6 @@ import {
   DOWNLOAD_ITEMS,
   type DownloadItem,
   type DownloadCategory,
-  type CEFRLevel,
-  type FileFormat,
 } from "../../data/downloads";
 
 export default function DownloadsPage() {
@@ -66,7 +65,7 @@ function Catalogue() {
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   // Initialize Client State from localStorage
-  useEffect(() => {
+  useEffect(() => deferSetup(() => {
     try {
       const storedBookmarks = localStorage.getItem("endoora_bookmarked_downloads");
       if (storedBookmarks) {
@@ -80,8 +79,8 @@ function Catalogue() {
       if (storedViewMode === "grid" || storedViewMode === "list") {
         setViewMode(storedViewMode);
       }
-    } catch (_) {}
-  }, []);
+    } catch {}
+  }), []);
 
   // Keyboard shortcut listener: Ctrl+K or '/' to focus search
   useEffect(() => {
@@ -117,7 +116,7 @@ function Catalogue() {
     setBookmarks(updated);
     try {
       localStorage.setItem("endoora_bookmarked_downloads", JSON.stringify(updated));
-    } catch (_) {}
+    } catch {}
   };
 
   // Toggle Read Status (✅)
@@ -137,7 +136,7 @@ function Catalogue() {
     setReadBooks(updated);
     try {
       localStorage.setItem("endoora_read_books", JSON.stringify(updated));
-    } catch (_) {}
+    } catch {}
   };
 
   const copyDirectLink = (item: DownloadItem, e: React.MouseEvent) => {
@@ -149,7 +148,7 @@ function Catalogue() {
         : `${window.location.origin}${item.downloadUrl}`;
       navigator.clipboard.writeText(fullUrl);
       showToast("لینک دانلود مستقیم به کلیپ‌بورد کپی شد 📋");
-    } catch (_) {
+    } catch {
       showToast("خطا در کپی کردن لینک");
     }
   };
@@ -178,7 +177,7 @@ function Catalogue() {
     setViewMode(mode);
     try {
       localStorage.setItem("endoora_books_view_mode", mode);
-    } catch (_) {}
+    } catch {}
   };
 
   // Submit Book Request Form
@@ -196,7 +195,7 @@ function Catalogue() {
         createdAt: new Date().toISOString(),
       };
       localStorage.setItem("endoora_book_requests", JSON.stringify([...prevRequests, newRequest]));
-    } catch (_) {}
+    } catch {}
 
     showToast(`درخواست کتاب «${requestForm.title}» با موفقیت ثبت شد! 🎉`);
     setRequestForm({ title: "", author: "", category: "coursebooks", notes: "" });

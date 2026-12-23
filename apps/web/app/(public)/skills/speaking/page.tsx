@@ -1,5 +1,6 @@
 "use client";
 
+import { deferSetup } from "@/lib/defer-setup";
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { PublicShell } from "@/components/marketing/PublicShell";
@@ -33,7 +34,7 @@ export default function SpeakingProgramHubPage() {
   const [promptLevel, setPromptLevel] = useState<SpeakingCefrLevel>("A1");
   const [copiedPrompt, setCopiedPrompt] = useState(false);
 
-  useEffect(() => {
+  useEffect(() => deferSetup(() => {
     const loaded = loadSpeakingProgress();
     setStore(loaded);
     if (loaded.lastActiveLevel) {
@@ -47,7 +48,7 @@ export default function SpeakingProgramHubPage() {
     };
     window.addEventListener(SPEAKING_PROGRESS_EVENT, onUpdate);
     return () => window.removeEventListener(SPEAKING_PROGRESS_EVENT, onUpdate);
-  }, []);
+  }), []);
 
   const overall = useMemo(() => getOverallSpeakingStats(store), [store]);
   const activeLevelMeta = useMemo(

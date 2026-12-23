@@ -47,9 +47,14 @@ MIDDLEWARE = [
     m for m in MIDDLEWARE  # noqa: F405
     if m not in (
         "security.middleware.SecurityHeadersMiddleware",
+        "security.middleware.IPRateLimitMiddleware",
         "security.middleware.InputSanitizationMiddleware",
     )
 ]
+ENDOORA_POW_REQUIRED = False
+ENDOORA_STRICT_UPLOAD_MAGIC_BYTES = False
+ENDOORA_CLAMAV_ENABLED = False
+CELERY_TASK_ALWAYS_EAGER = True
 
 # Legacy operations fixtures deliberately exercise synthetic telemetry.
 ENDOORA_DEMO_OPERATIONS = True

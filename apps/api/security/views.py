@@ -30,6 +30,12 @@ class SecurityAuditView(APIView):
                 "csp_report_only": getattr(settings, "ENDOORA_CSP_REPORT_ONLY", True),
                 "hsts_enabled": getattr(settings, "ENDOORA_ENV", "development") != "development",
             },
+            "bot_protection": {
+                "pow_required": getattr(settings, "ENDOORA_POW_REQUIRED", False),
+                "pow_algorithm": "SHA-256",
+                "pow_max_number": getattr(settings, "ENDOORA_POW_MAX_NUMBER", 45000),
+                "trust_x_real_ip": getattr(settings, "ENDOORA_TRUST_X_REAL_IP", False),
+            },
             "cookie_security": {
                 "csrf_httponly": getattr(settings, "CSRF_COOKIE_HTTPONLY", False),
                 "csrf_samesite": getattr(settings, "CSRF_COOKIE_SAMESITE", "Lax"),
@@ -50,6 +56,21 @@ class SecurityHealthCheckView(APIView):
 
     def get(self, request):
         return Response({"status": "operational", "module": "endoora-security", "version": "1.0.0"})
+
+
+from security.pow import create_pow_challenge
+
+
+class SecurityPowChallengeView(APIView):
+    authentication_classes = []
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        challenge = create_pow_challenge()
+        return Response(
+            challenge,
+            headers={"Cache-Control": "no-store, no-cache, max-age=0"},
+        )
 
 from security.services.pen_test_runner import PenTestRunner
 

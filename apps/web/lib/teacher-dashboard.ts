@@ -22,11 +22,15 @@ export type TeacherHome = {
   greeting_name: string;
   preferred_locale: TeacherLocale;
   verification_status: "verified" | "unverified";
+  verification_stage?: number;
+  approved_levels?: string[];
+  approved_age_groups?: string[];
   profile_completeness_percent: number;
   capabilities: {
     teacher_verified: boolean;
     marketplace_eligible: boolean;
     paid_class_eligible: boolean;
+    learning_access?: boolean;
   };
   primary_action: {
     id: TeacherPrimaryActionId;

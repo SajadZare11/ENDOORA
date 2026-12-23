@@ -1,5 +1,6 @@
 "use client";
 
+import { deferSetup } from "@/lib/defer-setup";
 import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import styles from "./server-ops-godmode.module.css";
@@ -54,13 +55,13 @@ export default function ServerOperationsGodMode({ adminPin = "" }: { adminPin?: 
   // 2. Database Inspector State
   const [selectedTable, setSelectedTable] = useState<DatabaseTableId>("users");
   const [tableSearch, setTableSearch] = useState<string>("");
-  const [tableRows, setTableRows] = useState<any[]>([]);
+  const [tableRows, setTableRows] = useState<Record<string, unknown>[]>([]);
   const [tableMeta, setTableMeta] = useState<DatabaseTableMeta>(INITIAL_TABLES_META[0]);
   const [tableLoading, setTableLoading] = useState<boolean>(false);
 
   // Database Modals
-  const [inspectRowData, setInspectRowData] = useState<any | null>(null);
-  const [editRowData, setEditRowData] = useState<{ row: any; formState: Record<string, any>; reason: string } | null>(null);
+  const [inspectRowData, setInspectRowData] = useState<Record<string, unknown> | null>(null);
+  const [editRowData, setEditRowData] = useState<{ row: Record<string, unknown>; formState: Record<string, unknown>; reason: string } | null>(null);
   const [mutatingRow, setMutatingRow] = useState<boolean>(false);
 
   // 3. Cache & CDN State
@@ -124,7 +125,7 @@ export default function ServerOperationsGodMode({ adminPin = "" }: { adminPin?: 
   const [dictCategory, setDictCategory] = useState<string>("all");
   const [savingKey, setSavingKey] = useState<string | null>(null);
   const [showAddKeyModal, setShowAddKeyModal] = useState<boolean>(false);
-  const [newKeyForm, setNewKeyForm] = useState<{ key: string; category: any; faText: string; enText: string }>({
+  const [newKeyForm, setNewKeyForm] = useState<{ key: string; category: string; faText: string; enText: string }>({
     key: "",
     category: "general",
     faText: "",
@@ -265,7 +266,7 @@ export default function ServerOperationsGodMode({ adminPin = "" }: { adminPin?: 
   }, [dictSearch, dictCategory]);
 
   // Lifecycle Initialization
-  useEffect(() => {
+  useEffect(() => deferSetup(() => {
     fetchTelemetry();
     fetchCache();
     fetchApiVault();
@@ -273,7 +274,7 @@ export default function ServerOperationsGodMode({ adminPin = "" }: { adminPin?: 
     fetchIncidents();
     fetchTasks();
     fetchDictionary();
-  }, [fetchTelemetry, fetchCache, fetchApiVault, fetchBackups, fetchIncidents, fetchTasks, fetchDictionary]);
+  }), [fetchTelemetry, fetchCache, fetchApiVault, fetchBackups, fetchIncidents, fetchTasks, fetchDictionary]);
 
   // Auto-refresh 5-second ticker for telemetry
   useEffect(() => {
@@ -285,18 +286,18 @@ export default function ServerOperationsGodMode({ adminPin = "" }: { adminPin?: 
   }, [autoRefreshTelemetry, activeTab, fetchTelemetry]);
 
   // Refetch database rows on table change or search
-  useEffect(() => {
+  useEffect(() => deferSetup(() => {
     if (activeTab === "database") {
       fetchDatabaseRows();
     }
-  }, [activeTab, selectedTable, tableSearch, fetchDatabaseRows]);
+  }), [activeTab, selectedTable, tableSearch, fetchDatabaseRows]);
 
   // Refetch dictionary on search or category filter change
-  useEffect(() => {
+  useEffect(() => deferSetup(() => {
     if (activeTab === "dictionary") {
       fetchDictionary();
     }
-  }, [activeTab, dictSearch, dictCategory, fetchDictionary]);
+  }), [activeTab, dictSearch, dictCategory, fetchDictionary]);
 
   // ==============================================================================
   // Action Handlers
@@ -1427,7 +1428,7 @@ export default function ServerOperationsGodMode({ adminPin = "" }: { adminPin?: 
                         {expandedStackTraceId === inc.id ? "بستن استک‌تریس ▲" : "مشاهده استک‌تریس خطای کد ▼"}
                       </button>
 
-                      {inc.requestPayload && (
+                      {Boolean(inc.requestPayload) && (
                         <button
                           type="button"
                           className={styles.btnSecondary}
@@ -1449,7 +1450,7 @@ export default function ServerOperationsGodMode({ adminPin = "" }: { adminPin?: 
                       </div>
                     )}
 
-                    {expandedPayloadId === inc.id && inc.requestPayload && (
+                    {expandedPayloadId === inc.id && Boolean(inc.requestPayload) && (
                       <pre className={styles.jsonBox} style={{ marginTop: "0.5rem", maxHeight: "150px" }}>
                         {JSON.stringify(inc.requestPayload, null, 2)}
                       </pre>

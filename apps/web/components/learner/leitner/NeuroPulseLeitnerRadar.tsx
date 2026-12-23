@@ -1,5 +1,6 @@
 "use client";
 
+import { deferSetup } from "@/lib/defer-setup";
 import React, { useState, useEffect, useMemo, useCallback } from "react";
 import type { CEFRLevel } from "../../../data/cefr/types.ts";
 import {
@@ -31,14 +32,14 @@ export const NeuroPulseLeitnerRadar: React.FC<NeuroPulseLeitnerRadarProps> = ({
     setTelemetry(computeCefrVocabularyRetention());
   }, []);
 
-  useEffect(() => {
+  useEffect(() => deferSetup(() => {
     refreshData();
     const handleUpdate = () => {
       refreshData();
     };
     window.addEventListener("endoora:cefr-leitner-updated", handleUpdate);
     return () => window.removeEventListener("endoora:cefr-leitner-updated", handleUpdate);
-  }, [refreshData]);
+  }), [refreshData]);
 
   // Geometry for 6-axis CEFR Spider / Radar Chart
   const radarGeom = useMemo(() => {

@@ -1,5 +1,6 @@
 "use client";
 
+import { deferSetup } from "@/lib/defer-setup";
 import React, { useState, useEffect } from "react";
 import styles from "./exam-integrity.module.css";
 import {
@@ -87,9 +88,9 @@ export function ExamIntegrityConsole() {
     }
   };
 
-  useEffect(() => {
+  useEffect(() => deferSetup(() => {
     fetchData();
-  }, []);
+  }), []);
 
   const showToast = (msg: string) => {
     setActionFeedback(msg);

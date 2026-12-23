@@ -39,8 +39,10 @@ export function WiretapDossierModal({ stage, isOpen, onClose, onStart }: Props) 
         <div className={styles.coachCard}>
           <div className={styles.coachAvatar}>💡</div>
           <p className={styles.coachText}>
-            سلام دوست من! توی این تمرین، با تنظیم موج رادیو به یک فایل صوتی واضح گوش می‌دیم و کلمات
-            کلیدی اون رو تشخیص می‌دیم تا مهارت شنیداری‌مون تقویت بشه.
+            {stage.sherlockBriefingFa}
+            <br />
+            بعد از تنظیم موج، {stage.requiredInterceptCount} واژهٔ شنیده‌شده را انتخاب کن، جمله‌ها را کامل کن و به سؤال پرونده پاسخ بده.
+            تا وقتی زمان و سیگنال باقی است می‌توانی اشتباهت را جبران کنی.
           </p>
         </div>
 

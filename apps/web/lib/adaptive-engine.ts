@@ -110,7 +110,7 @@ export interface AdaptiveItem {
 /**
  * Normalizes any raw item from the item bank into a complete AdaptiveItem.
  */
-export function normalizeItem(item: any): AdaptiveItem {
+export function normalizeItem(item: Partial<AdaptiveItem> & Pick<AdaptiveItem, "id">): AdaptiveItem {
   const sec = String(item.section || "grammar").toLowerCase();
   const qType = item.question_type || (sec === "speaking" ? "speaking" : sec === "writing" ? "writing" : "single_choice");
   const promptEn = item.prompt_en || item.question || item.prompt || "";
@@ -455,7 +455,7 @@ export function calculatePlacementSummary(
   answers: Record<string, string>,
   sessionId?: string
 ): DiagnosticPlacementSummary {
-  const sectionsPayload: Record<string, any> = {};
+  const sectionsPayload: DiagnosticPlacementSummary["sections"] = {};
   const sectionScoresList: number[] = [];
 
   for (const sec of SECTIONS_ORDER) {

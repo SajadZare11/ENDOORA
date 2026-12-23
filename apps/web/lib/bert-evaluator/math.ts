@@ -1,4 +1,4 @@
-import { CriteriaBreakdown, ParagraphAnalysis, SentenceCohesion } from "./types";
+import { CriteriaBreakdown } from "./types";
 
 /**
  * Computes cosine similarity between two numeric vectors.

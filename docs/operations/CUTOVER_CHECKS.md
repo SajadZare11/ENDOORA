@@ -56,6 +56,8 @@ python scripts/check-pilot-recovery.py --api-image "$LOCAL_API_IMAGE"
 
 The drill restores a synthetic learner on a disposable second PostgreSQL server. It introduces a required field with no default, writes a value that the old application does not know about and checks that an incompatible lesson save fails without a partial record. It then sets a compatible default with a short lock timeout, retries the save once and verifies that both scores and the newer field value survive. Only the disposable restore receives the test schema. This illustrates one failure mode. It is not a migration for a real deployment.
 
+The recovery rehearsal also backs up two synthetic practice files to its temporary encrypted repository. It checks a separate restore against both file hashes and verifies that a later edit in the source directory survives. It has no access to real uploads. Verify the real storage provider, retention, permissions and an independent restore separately.
+
 For an actual incompatible change, pause affected writes, capture current records and identify the specific failing operation. Preserve new data. Rehearse a reviewed repair on a quarantined copy, including lock duration, old and new clients, idempotent retry and record counts. Stop if records disagree or locks exceed the approved window. Record the migration and its owner before any live application. Recheck the affected operation and reconcile failed attempts before resuming.
 
 ## Keep open tabs working across releases

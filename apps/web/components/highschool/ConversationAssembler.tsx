@@ -38,7 +38,7 @@ export const ConversationAssembler: React.FC<ConversationAssemblerProps> = ({
       }, 350);
       return () => clearTimeout(timer);
     }
-  }, [activeTab, currentLineIndex, isFinished]);
+  }, [activeTab, targetLine, isFinished]);
 
   // When puzzle completes
   useEffect(() => {

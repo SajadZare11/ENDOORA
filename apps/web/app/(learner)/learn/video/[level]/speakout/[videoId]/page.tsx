@@ -1,5 +1,6 @@
 "use client";
 
+import { deferSetup } from "@/lib/defer-setup";
 import React, { useState, useEffect, use } from "react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -7,7 +8,6 @@ import {
   getRealLifeLessonById,
   getRealLifeLevelMeta,
   getNextRealLifeLesson,
-  RealLifeVideoLesson,
 } from "@/lib/real-life-curriculum";
 import {
   getRealLifeLessonProgress,
@@ -48,14 +48,14 @@ export default function SpeakoutStudyPage({ params }: PageProps) {
   const baseUnlocked = isRealLifeLessonUnlocked(rawLevel, lesson.episodeNumber);
   const isUnlocked = baseUnlocked || forceUnlocked;
 
-  useEffect(() => {
+  useEffect(() => deferSetup(() => {
     try {
       const free = localStorage.getItem("endoora_free_video_access");
       if (free === "true" || free === null) {
         setForceUnlocked(true);
       }
-    } catch (e) {}
-  }, []);
+    } catch {}
+  }), []);
 
   // States
   const [currentTime, setCurrentTime] = useState(0);
@@ -65,16 +65,16 @@ export default function SpeakoutStudyPage({ params }: PageProps) {
 
   // Completion modal state
   const [modalOpen, setModalOpen] = useState(false);
-  const [quizResults, setQuizResults] = useState<any | null>(null);
+  const [quizResults, setQuizResults] = useState<SpeakingAssessmentResults | null>(null);
 
   // Load existing progress
-  useEffect(() => {
+  useEffect(() => deferSetup(() => {
     const prog = getRealLifeLessonProgress(lesson.id);
     if (prog) {
       setWatchPercentage(prog.watchPercentage || 0);
       setMaxWatchedSeconds(prog.maxWatchedSeconds || 0);
     }
-  }, [lesson.id]);
+  }), [lesson.id]);
 
   // Handle time update and track max watched seconds for anti-skipping
   const handleTimeChange = (sec: number) => {
@@ -100,7 +100,7 @@ export default function SpeakoutStudyPage({ params }: PageProps) {
       lesson.id,
       rawLevel,
       lesson.episodeNumber,
-      { speaking: results.totalScore } as any,
+      { speaking: results.totalScore },
       results.totalScore
     );
     setModalOpen(true);
@@ -258,7 +258,7 @@ export default function SpeakoutStudyPage({ params }: PageProps) {
 
       {/* Main Video Player with Anti-skipping & Subtitles */}
       <VideoLessonPlayer
-        lesson={lesson as any}
+        lesson={lesson}
         currentTime={currentTime}
         onTimeChange={handleTimeChange}
         seekTarget={seekTarget}
@@ -324,7 +324,7 @@ export default function SpeakoutStudyPage({ params }: PageProps) {
 
       {/* Speaking & Pronunciation Lab */}
       <VideoSpeakingTrainer
-        lesson={lesson as any}
+        lesson={lesson}
         onReplayTimestamp={handleReplayTimestamp}
         onComplete={handleQuizComplete}
       />

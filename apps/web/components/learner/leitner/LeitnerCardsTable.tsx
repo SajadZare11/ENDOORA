@@ -1,5 +1,6 @@
 "use client";
 
+import { deferSetup } from "@/lib/defer-setup";
 import React, { useState, useEffect, useMemo } from "react";
 import {
   getLeitnerDeck,
@@ -43,12 +44,12 @@ export const LeitnerCardsTable: React.FC = () => {
     setDeck(getLeitnerDeck());
   };
 
-  useEffect(() => {
+  useEffect(() => deferSetup(() => {
     refreshCards();
     const handleUpdate = () => refreshCards();
     window.addEventListener("endoora:leitner-updated", handleUpdate);
     return () => window.removeEventListener("endoora:leitner-updated", handleUpdate);
-  }, []);
+  }), []);
 
   // Filtered cards
   const filteredCards = useMemo(() => {

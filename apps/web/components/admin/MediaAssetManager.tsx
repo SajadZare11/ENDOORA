@@ -1,5 +1,8 @@
 "use client";
 
+import { deferSetup } from "@/lib/defer-setup";
+import { useEffectEvent } from "react";
+import Image from "next/image";
 import React, { useState, useEffect, useRef } from "react";
 import { endooraWithCsrf } from "@/lib/endoora-api";
 import styles from "./media-asset-manager.module.css";
@@ -45,9 +48,13 @@ export function MediaAssetManager({ onSelectAsset, selectionMode = false }: Medi
     }
   };
 
-  useEffect(() => {
+  const onSearchAssets = useEffectEvent(() => {
     fetchAssets();
-  }, [search]);
+  });
+
+  useEffect(() => deferSetup(() => {
+    onSearchAssets();
+  }), [search]);
 
   const handleFileUpload = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
@@ -165,7 +172,7 @@ export function MediaAssetManager({ onSelectAsset, selectionMode = false }: Medi
             >
               <div className={styles.cardImageWrapper}>
                 {asset.url ? (
-                  <img src={asset.url} alt={asset.title} className={styles.cardImage} />
+                  <Image unoptimized width={640} height={360} src={asset.url} alt={asset.title} className={styles.cardImage} />
                 ) : (
                   <div className={styles.cardPlaceholder}>🖼️</div>
                 )}

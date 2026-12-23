@@ -1,5 +1,6 @@
 "use client";
 
+import { deferSetup } from "@/lib/defer-setup";
 import React, { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import Link from "next/link";
 import { DOWNLOAD_ITEMS, type DownloadItem } from "../../../data/downloads";
@@ -10,6 +11,8 @@ import {
   type BookPage,
 } from "../../../data/bookContents";
 import { scopedLocalStorage } from "../../../lib/client-storage";
+import { playEnglishSpeech } from "@/lib/speech";
+import { DynamicLearnerWatermark } from "@/components/media/DynamicLearnerWatermark";
 import styles from "./reader.module.css";
 
 type ReadingTheme = "sepia" | "dark" | "light" | "sage";
@@ -69,12 +72,12 @@ export default function BookReader({ bookId }: { bookId: string }) {
   }, []);
 
   // Restore sidebar collapsed preference
-  useEffect(() => {
+  useEffect(() => deferSetup(() => {
     try {
       const saved = localStorage.getItem("endoora_reader_sidebar_collapsed");
       if (saved === "true") setIsSidebarCollapsed(true);
     } catch {}
-  }, []);
+  }), []);
 
   const toggleSidebarCollapsed = () => {
     setIsSidebarCollapsed((prev) => {
@@ -94,7 +97,7 @@ export default function BookReader({ bookId }: { bookId: string }) {
   };
 
   // Fetch full book chapters on-demand from /book-data/${bookId}.json
-  useEffect(() => {
+  useEffect(() => deferSetup(() => {
     if (!bookId) return;
 
     let isMounted = true;
@@ -139,7 +142,7 @@ export default function BookReader({ bookId }: { bookId: string }) {
     return () => {
       isMounted = false;
     };
-  }, [bookId]);
+  }), [bookId]);
 
   // Audio companion state
   const companionAudioUrl = useMemo(() => {
@@ -149,7 +152,7 @@ export default function BookReader({ bookId }: { bookId: string }) {
   }, [bookContent, bookMeta]);
 
   // Load preferences from localStorage
-  useEffect(() => {
+  useEffect(() => deferSetup(() => {
     try {
       const savedTheme = localStorage.getItem("endoora_reader_theme") as ReadingTheme | null;
       if (savedTheme && ["sepia", "dark", "light", "sage"].includes(savedTheme)) {
@@ -161,7 +164,7 @@ export default function BookReader({ bookId }: { bookId: string }) {
         setFontSize(savedFontSize);
       }
     } catch {}
-  }, []);
+  }), []);
 
   // Filtered chapters for sidebar search
   const filteredChapters = useMemo(() => {
@@ -369,20 +372,18 @@ export default function BookReader({ bookId }: { bookId: string }) {
     });
   };
 
-  // Text-to-speech pronunciation
+  // Text-to-speech pronunciation via Kokoro-82M speech service
   const pronounceWord = (word: string) => {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) {
-      showToast("مرورگر شما از تلفظ صوتی پشتیبانی نمی‌کند.");
-      return;
-    }
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(word);
-    utterance.lang = "en-US";
-    utterance.rate = 0.9;
     setIsPronouncing(true);
-    utterance.onend = () => setIsPronouncing(false);
-    utterance.onerror = () => setIsPronouncing(false);
-    window.speechSynthesis.speak(utterance);
+    playEnglishSpeech(word, {
+      accent: "en-US",
+      rate: 0.92,
+      onEnd: () => setIsPronouncing(false),
+      onError: () => {
+        setIsPronouncing(false);
+        showToast("سرویس تلفظ صوتی در دسترس نیست.");
+      },
+    });
   };
 
   // Copy word or text to clipboard
@@ -934,7 +935,8 @@ export default function BookReader({ bookId }: { bookId: string }) {
 
                 {/* Paginated Reading Canvas */}
                 {activeChapter && currentPage ? (
-                  <article className={styles.readingCanvas} ref={readingCanvasRef}>
+                  <article className={styles.readingCanvas} ref={readingCanvasRef} style={{ position: "relative" }}>
+                    <DynamicLearnerWatermark surface="book" assetLabel={bookId} />
                     {/* Chapter & Page Meta Header */}
                     <div className={styles.chapterHeaderBlock}>
                       <div className={styles.chapterHeaderTopRow}>

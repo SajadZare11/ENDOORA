@@ -727,3 +727,35 @@
   from { top: 40px; opacity: 0; }
   to { top: 60px; opacity: 1; }
 }
+
+.examContainer { height: 100dvh; width: 100%; }
+.headerLeft, .footerCenter, .questionsPane, .passagePane { min-width: 0; }
+.qNumBtn, .sectionTabBtn { flex-shrink: 0; }
+.examFooter, .examHeader, .sectionTabsBar { flex-shrink: 0; }
+@media (max-width: 1050px) {
+  .examTitleText, .timerLabel, .ieltsBrandBadge { display: none; }
+  .examHeader, .examFooter { padding: .5rem; gap: .45rem; height: auto; flex-wrap: wrap; }
+  .headerRight, .headerCenter { gap: .35rem; }
+  .footerCenter { order: 3; flex-basis: 100%; max-width: 100%; }
+  .audioBanner, .audioControlsGroup { flex-wrap: wrap; padding: .25rem; gap: .3rem; }
+  .passagePane, .questionsPane { padding: 1rem; }
+}
+@media (max-width: 760px) {
+  .headerLeft, .fontControls, .highlightToggleBtn, .resizerBar { display: none; }
+  .splitScreenArea { flex-direction: column; }
+  .passagePane { width: 100% !important; max-height: 38%; border-bottom: 2px solid #94a3b8; flex-shrink: 0; }
+  .passageTitle { font-size: 1rem; margin-bottom: .4rem; padding-bottom: .35rem; }
+  .questionsPane { padding: .7rem; }
+  .questionCard { padding: .8rem; }
+  .inlineBlankInput, .selectDropdown { max-width: 100%; }
+  .toggleThreeState { flex-wrap: wrap; }
+  .flagSummaryBadge { display: none; }
+  .navArrowBtn, .sectionTabBtn, .submitExamBtn, .pauseBtn { padding: .55rem; font-size: .8rem; }
+  .sectionTabsBar { padding: .25rem; gap: .25rem; }
+  .audioBanner + .sectionTabsBar + .splitScreenArea .passageBody { display: none; }
+  .audioBanner + .sectionTabsBar + .splitScreenArea .passagePane { padding: .35rem .8rem; }
+  .modalBox { width: min(90vw, 28rem); padding: 1rem; }
+}
+@media (max-height: 530px) {
+  .examContainer { min-height: 32rem; }
+}

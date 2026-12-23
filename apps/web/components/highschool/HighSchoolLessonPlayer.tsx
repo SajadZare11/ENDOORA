@@ -1,5 +1,6 @@
 "use client";
 
+import { deferSetup } from "@/lib/defer-setup";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import type { HighSchoolLessonModule, HighSchoolVocabItem } from "@endoora/contracts";
@@ -63,7 +64,7 @@ export const HighSchoolLessonPlayer: React.FC<HighSchoolLessonPlayerProps> = ({
   const nextLessonUrl = `/high-school/grade-${lesson.grade}/lesson-${lesson.lessonNumber + 1}`;
 
   // Load progress from localStorage on mount
-  useEffect(() => {
+  useEffect(() => deferSetup(() => {
     try {
       const saved = localStorage.getItem(`hs_progress_${lesson.id}`);
       if (saved) {
@@ -72,7 +73,7 @@ export const HighSchoolLessonPlayer: React.FC<HighSchoolLessonPlayerProps> = ({
     } catch {
       // Ignore storage errors
     }
-  }, [lesson.id]);
+  }), [lesson.id]);
 
   // Persist progress to localStorage
   const markSectionComplete = (key: SectionKey) => {

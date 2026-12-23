@@ -1,5 +1,7 @@
 "use client";
 
+import { deferSetup } from "@/lib/defer-setup";
+import { useEffectEvent } from "react";
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import styles from "./reading-adventure.module.css";
@@ -10,14 +12,16 @@ import {
   getAdventureProgress,
   getDefaultAdventureProgress,
 } from "../../../lib/skills/reading-adventure-storage";
+import { CEFR_ORDER } from "../../../lib/skills/game-storage";
 import { ReadingAdventureArena } from "./ReadingAdventureArena";
 
 interface Props {
   cefr: CefrLevel;
   onRefreshParent?: () => void;
+  onChangeLevel?: (level: CefrLevel) => void;
 }
 
-export function ReadingAdventureHub({ cefr, onRefreshParent }: Props) {
+export function ReadingAdventureHub({ cefr, onRefreshParent, onChangeLevel }: Props) {
   const [isMounted, setIsMounted] = useState<boolean>(false);
   const [progress, setProgress] = useState(getDefaultAdventureProgress());
   const [activeStory, setActiveStory] = useState<AdventureStory | null>(null);
@@ -29,13 +33,18 @@ export function ReadingAdventureHub({ cefr, onRefreshParent }: Props) {
     setProgress(current);
   };
 
-  useEffect(() => {
+  const onLoadProgress = useEffectEvent(() => {
     setIsMounted(true);
     refreshProgress();
-  }, [cefr]);
+  });
+
+  useEffect(() => deferSetup(() => {
+    onLoadProgress();
+  }), [cefr]);
 
   const effectiveProgress = isMounted ? progress : getDefaultAdventureProgress();
-  const completedCount = effectiveProgress.completedStoryIds.length;
+  const completedCount = stories.filter(s => effectiveProgress.completedStoryIds.includes(s.id)).length;
+  const nextLevel = CEFR_ORDER[CEFR_ORDER.indexOf(cefr) + 1];
   const isLevelPassed = completedCount >= 2;
 
   return (
@@ -51,9 +60,14 @@ export function ReadingAdventureHub({ cefr, onRefreshParent }: Props) {
             </h3>
             <p>
               {isLevelPassed
-                ? `آفرین قهرمان! تا الان ${completedCount} ماجراجویی از ${stories.length} داستان رو تموم کردی و سطح بعدی برات باز شد!`
-                : `با انتخاب و اتمام هر داستان، به یکی از ۳۲ پایان هیجان‌انگیز می‌رسی. برای فتح سطح، حداقل ۲ داستان رو تموم کن.`}
+                ? `تا اینجا ${completedCount} داستان از ${stories.length} داستان را تمام کردی. می‌توانی پایان‌های تازه را کشف کنی.`
+                : `پنج سؤال درک مطلب و پنج انتخاب داستانی داری. هر پاسخ اشتباه یک قلب کم می‌کند. برای عبور دو داستان متفاوت را کامل کن.`}
             </p>
+            {isLevelPassed && nextLevel && onChangeLevel && (
+              <button type="button" className={styles.startBtn} onClick={() => onChangeLevel(nextLevel)}>
+                ادامه در سطح {nextLevel}
+              </button>
+            )}
           </div>
         </div>
 
@@ -70,7 +84,7 @@ export function ReadingAdventureHub({ cefr, onRefreshParent }: Props) {
         </div>
       </div>
 
-      {/* 5 ADVENTURE CARDS GRID */}
+      {/* ADVENTURE CARDS GRID */}
       <div className={styles.cardsGrid}>
         {stories.map((story) => {
           const isDone = effectiveProgress.completedStoryIds.includes(story.id);
@@ -109,6 +123,12 @@ export function ReadingAdventureHub({ cefr, onRefreshParent }: Props) {
                 </div>
 
                 <p className={styles.synopsisText}>{story.synopsisFa}</p>
+                {isDone && (
+                  <small>
+                    بهترین امتیاز {effectiveProgress.storyBestScores[story.id] ?? "—"} ·
+                    بهترین زمان {effectiveProgress.storyBestTimes[story.id] ?? "—"} ثانیه
+                  </small>
+                )}
 
                 {/* FOOTER */}
                 <div className={styles.cardFooter}>
@@ -122,7 +142,7 @@ export function ReadingAdventureHub({ cefr, onRefreshParent }: Props) {
                     className={`${styles.startBtn} ${isDone ? styles.startBtnDone : ""}`}
                     onClick={() => setActiveStory(story)}
                   >
-                    {isDone ? "🔄 کشف پایان‌های دیگر" : "🚀 بزن بریم توی قصه!"}
+                    {isDone ? "🔄 تکرار داستان" : "🚀 بزن بریم توی قصه!"}
                   </button>
                 </div>
               </div>
@@ -134,7 +154,9 @@ export function ReadingAdventureHub({ cefr, onRefreshParent }: Props) {
       {/* ACTIVE ADVENTURE ARENA MODAL */}
       {activeStory && (
         <ReadingAdventureArena
+          key={activeStory.id}
           story={activeStory}
+          discoveredEndings={effectiveProgress.discoveredEndingsByStory[activeStory.id]}
           cefr={cefr}
           onClose={() => {
             setActiveStory(null);

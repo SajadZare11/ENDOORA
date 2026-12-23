@@ -1,5 +1,6 @@
 "use client";
 
+import { deferSetup } from "@/lib/defer-setup";
 import { errorMessage } from "../../lib/error-message.ts";
 import React, { useState, useEffect, useCallback } from "react";
 import styles from "./seo-metadata.module.css";
@@ -10,7 +11,6 @@ import {
   type SeoStudioStats,
   type RobotsDirective,
   type RedirectType,
-  ROBOTS_LABELS,
   REDIRECT_TYPE_LABELS,
 } from "@/lib/seo-metadata-content";
 
@@ -84,9 +84,9 @@ export function SeoMetadataConsole() {
     }
   }, [selectedPath, selectedSchemaId]);
 
-  useEffect(() => {
+  useEffect(() => deferSetup(() => {
     loadData();
-  }, [loadData]);
+  }), [loadData]);
 
   const handleSelectPage = (path: string) => {
     setSelectedPath(path);
@@ -216,7 +216,7 @@ export function SeoMetadataConsole() {
     try {
       navigator.clipboard.writeText(JSON.stringify(payload, null, 2));
       showToast("کد اسکیما JSON-LD در کلیپ‌بورد کپی شد.", "success");
-    } catch (err) {
+    } catch {
       showToast("امکان کپی در کلیپ‌بورد فراهم نشد.", "error");
     }
   };

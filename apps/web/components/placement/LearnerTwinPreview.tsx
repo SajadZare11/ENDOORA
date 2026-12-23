@@ -21,16 +21,7 @@ export interface LearnerTwinPreviewProps {
   level?: string; // Calibrated CEFR level tier: A1 to C2
 }
 
-export default function LearnerTwinPreview({
-  currentSection = "grammar",
-  currentIndex = 50,
-  totalQuestions = 50,
-  answeredCount = 50,
-  answers = {},
-  sectionsSummary = {},
-  locale = "fa",
-  level = "B1",
-}: LearnerTwinPreviewProps) {
+export default function LearnerTwinPreview({ answeredCount = 50, sectionsSummary = {}, locale = "fa", level = "B1" }: LearnerTwinPreviewProps) {
   const isFa = locale === "fa";
 
   // Connect to live Learner Twin

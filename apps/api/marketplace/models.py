@@ -687,12 +687,29 @@ class BookingDispute(models.Model):
         return f"Dispute {self.id} for Booking {self.booking_id} ({self.get_status_display()})"
 
 
+from marketplace.verification import (
+    get_private_verification_storage,
+    verification_id_card_upload_path,
+    verification_video_upload_path,
+)
+
+
 class TeacherOnboardingStatus(models.TextChoices):
     PENDING = "pending", _("در انتظار بررسی کارشناس")
-    IN_REVIEW = "in_review", _("در حال بررسی مدارک")
-    APPROVED = "approved", _("تأیید شده / فعال در بازارگاه")
+    IN_REVIEW = "in_review", _("در حال بررسی مراحل تأیید")
+    APPROVED = "approved", _("تأیید شده ۳ مرحله‌ای / فعال")
     REJECTED = "rejected", _("رد درخواست")
-    REVISION_REQUESTED = "revision_requested", _("نیازمند اصلاح یا بارگذاری مجدد مدارک")
+    REVISION_REQUESTED = "revision_requested", _("نیازمند اصلاح یا بارگذاری مجدد")
+    SUSPENDED = "suspended", _("تعلیق موقت")
+
+
+class VerificationStageStatus(models.TextChoices):
+    LOCKED = "locked", _("قفل شده")
+    NOT_STARTED = "not_started", _("در انتظار ارسال مدرس")
+    SUBMITTED = "submitted", _("ارسال شده / در صف بررسی")
+    REVISION_REQUESTED = "revision_requested", _("نیازمند اصلاح")
+    APPROVED = "approved", _("تأیید شده")
+    REJECTED = "rejected", _("رد شده")
 
 
 class TeacherOnboardingApplication(models.Model):
@@ -709,31 +726,138 @@ class TeacherOnboardingApplication(models.Model):
         default=TeacherOnboardingStatus.PENDING,
         db_index=True,
     )
+
+    # 3-Stage Verification State Machine
+    # Stage 1: English Intro/Demo Video -> Stage 2: National ID -> Stage 3: Online Live Interview & Scope
+    current_stage = models.PositiveSmallIntegerField(
+        default=1,
+        db_index=True,
+        help_text="مرحله فعلی (۱: ویدیوی انگلیسی، ۲: کارت ملی، ۳: مصاحبه آنلاین، ۴: تکمیل و تأیید نهایی)",
+    )
+    stage_1_status = models.CharField(
+        max_length=24,
+        choices=VerificationStageStatus.choices,
+        default=VerificationStageStatus.NOT_STARTED,
+        db_index=True,
+    )
+    stage_2_status = models.CharField(
+        max_length=24,
+        choices=VerificationStageStatus.choices,
+        default=VerificationStageStatus.LOCKED,
+        db_index=True,
+    )
+    stage_3_status = models.CharField(
+        max_length=24,
+        choices=VerificationStageStatus.choices,
+        default=VerificationStageStatus.LOCKED,
+        db_index=True,
+    )
+    stage_1_feedback = models.TextField(blank=True, default="")
+    stage_2_feedback = models.TextField(blank=True, default="")
+    stage_3_feedback = models.TextField(blank=True, default="")
+    stage_1_submitted_at = models.DateTimeField(null=True, blank=True)
+    stage_1_reviewed_at = models.DateTimeField(null=True, blank=True)
+    stage_2_submitted_at = models.DateTimeField(null=True, blank=True)
+    stage_2_reviewed_at = models.DateTimeField(null=True, blank=True)
+    stage_3_reviewed_at = models.DateTimeField(null=True, blank=True)
+
+    # Stage 1: English Intro & Teaching Demo Video + Optional Credentials
+    intro_video_file = models.FileField(
+        upload_to=verification_video_upload_path,
+        storage=get_private_verification_storage,
+        blank=True,
+        null=True,
+        help_text="فایل ویدیوی انگلیسی مدرس (ذخیره در فضای خصوصی)",
+    )
+    sample_teaching_url = models.URLField(
+        blank=True,
+        default="",
+        help_text="لینک اختیاری ویدیوی انگلیسی مدرس",
+    )
+    video_notes = models.TextField(
+        blank=True,
+        default="",
+        help_text="توضیحات کوتاه مدرس درباره سوابق و ویدیوی ارسالی",
+    )
+    degree_document_url = models.URLField(
+        blank=True,
+        default="",
+        help_text="لینک دانشنامه یا گواهی تحصیلی دانشگاهی (اختیاری)",
+    )
+    celta_tesol_document_url = models.URLField(
+        blank=True,
+        default="",
+        help_text="لینک مدارک بین‌المللی تدریس (TTC، CELTA، TESOL، DELTA - اختیاری)",
+    )
+
+    # Stage 2: National ID Verification (unlocked after Stage 1 approval)
     national_id_number = models.CharField(
         max_length=20,
         blank=True,
         default="",
         help_text="شماره ملی مدرس جهت احراز هویت",
     )
+    id_card_file = models.FileField(
+        upload_to=verification_id_card_upload_path,
+        storage=get_private_verification_storage,
+        blank=True,
+        null=True,
+        help_text="تصویر کارت ملی مدرس (ذخیره در فضای کاملاً خصوصی)",
+    )
     id_document_url = models.URLField(
         blank=True,
         default="",
-        help_text="لینک تصویر کارت ملی یا شناسنامه",
+        help_text="لینک تصویر کارت ملی یا شناسنامه (در صورت عدم آپلود مستقیم)",
     )
-    degree_document_url = models.URLField(
+
+    # Stage 3: Online Live Interview & Approved Teaching Scope
+    preferred_interview_slots = models.JSONField(
+        default=list,
+        blank=True,
+        help_text="بازه‌های زمانی پیشنهادی مدرس برای مصاحبه آنلاین",
+    )
+    interview_scheduled_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        help_text="تاریخ و ساعت قطعی مصاحبه آنلاین",
+    )
+    interview_meeting_url = models.URLField(
+        max_length=500,
         blank=True,
         default="",
-        help_text="لینک دانشنامه یا گواهی تحصیلی دانشگاهی",
+        help_text="لینک اتاق مصاحبه آنلاین (Google Meet / Adobe Connect / لینک داخلی)",
     )
-    celta_tesol_document_url = models.URLField(
+    interview_notes = models.TextField(
         blank=True,
         default="",
-        help_text="لینک مدارک بین‌المللی تدریس (TTC، CELTA، TESOL، DELTA)",
+        help_text="ارزیابی و یادداشت ادمین از مصاحبه آنلاین",
     )
-    sample_teaching_url = models.URLField(
+    approved_levels = models.JSONField(
+        default=list,
         blank=True,
-        default="",
-        help_text="لینک ویدیوی نمونه تدریس ۳ تا ۵ دقیقه‌ای",
+        help_text="سطوح CEFR تأییدشده توسط ادمین (A1, A2, B1, B2, C1, C2)",
+    )
+    approved_age_groups = models.JSONField(
+        default=list,
+        blank=True,
+        help_text="رده‌های سنی تأییدشده توسط ادمین (kids, teens, adults)",
+    )
+    assigned_badges = models.JSONField(
+        default=list,
+        blank=True,
+        help_text="نشان‌های رسمی اعطاشده توسط ادمین",
+    )
+    commission_rate_percent = models.PositiveSmallIntegerField(
+        default=5,
+        validators=[MinValueValidator(0), MaxValueValidator(100)],
+        help_text="درصد کارمزد پلتفرم (پیش‌فرض ۵ درصد)",
+    )
+
+    # Cooldown, Notes, and Audit Trail
+    reapply_available_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        help_text="تاریخ مجاز برای ارسال مجدد پس از رد شدن",
     )
     admin_notes = models.TextField(
         blank=True,
@@ -744,6 +868,11 @@ class TeacherOnboardingApplication(models.Model):
         blank=True,
         default="",
         help_text="دلیل رد یا موارد نیازمند اصلاح ارسالی برای مدرس",
+    )
+    review_history = models.JSONField(
+        default=list,
+        blank=True,
+        help_text="تاریخچه کامل تغییرات و بررسی مراحل توسط ادمین و مدرس",
     )
     reviewed_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -760,10 +889,63 @@ class TeacherOnboardingApplication(models.Model):
         ordering = ["-created_at"]
         indexes = [
             models.Index(fields=["status", "-created_at"]),
+            models.Index(fields=["current_stage", "stage_1_status"]),
+            models.Index(fields=["current_stage", "stage_2_status"]),
+            models.Index(fields=["current_stage", "stage_3_status"]),
         ]
 
     def __str__(self):
-        return f"Onboarding Application: {self.teacher.email} ({self.get_status_display()})"
+        return f"Onboarding Application: {self.teacher.email} (Stage {self.current_stage} - {self.get_status_display()})"
+
+
+class ScopeUpgradeStatus(models.TextChoices):
+    PENDING = "pending", _("در انتظار بررسی")
+    SCHEDULED = "scheduled", _("مصاحبه ارتقا زمان‌بندی شده")
+    APPROVED = "approved", _("تأیید و اعمال شده")
+    REJECTED = "rejected", _("رد شده")
+
+
+class TeacherScopeUpgradeRequest(models.Model):
+    """Allows a 3-stage verified teacher to request additional CEFR levels or age groups later."""
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    application = models.ForeignKey(
+        TeacherOnboardingApplication,
+        on_delete=models.CASCADE,
+        related_name="upgrade_requests",
+    )
+    teacher = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="scope_upgrade_requests",
+    )
+    requested_levels = models.JSONField(default=list, blank=True)
+    requested_age_groups = models.JSONField(default=list, blank=True)
+    reason = models.TextField(blank=True, default="")
+    status = models.CharField(
+        max_length=24,
+        choices=ScopeUpgradeStatus.choices,
+        default=ScopeUpgradeStatus.PENDING,
+        db_index=True,
+    )
+    interview_scheduled_at = models.DateTimeField(null=True, blank=True)
+    interview_meeting_url = models.URLField(max_length=500, blank=True, default="")
+    admin_notes = models.TextField(blank=True, default="")
+    reviewed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="reviewed_scope_upgrades",
+    )
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"Scope Upgrade ({self.teacher.email}): {self.requested_levels} / {self.requested_age_groups} [{self.status}]"
 
 
 class PlatformPricingPlan(models.Model):
@@ -1149,10 +1331,10 @@ class BookingEscrow(models.Model):
         help_text="کل مبلغ پرداختی زبان‌آموز به تومان",
     )
     platform_commission_rate = models.DecimalField(
-        max_digits=4,
-        decimal_places=2,
-        default=Decimal("0.15"),
-        help_text="نرخ کارمزد پلتفرم (پیش‌فرض ۰.۱۵ یعنی ۱۵ درصد)",
+        max_digits=5,
+        decimal_places=4,
+        default=Decimal("0.0500"),
+        help_text="نرخ کارمزد قفل‌شده پلتفرم در لحظه پرداخت (پیش‌فرض ۰.۰۵ یعنی ۵ درصد)",
     )
     platform_commission_toman = models.DecimalField(
         max_digits=12,
@@ -1164,7 +1346,29 @@ class BookingEscrow(models.Model):
         max_digits=12,
         decimal_places=0,
         default=0,
-        help_text="سهم خالص حق‌التدریس مدرس (۸۵ درصد کل)",
+        help_text="سهم خالص حق‌التدریس مدرس",
+    )
+    commission_source = models.CharField(
+        max_length=40,
+        blank=True,
+        default="platform_default",
+        db_index=True,
+        help_text="منبع محاسبه نرخ کارمزد (first_session_waiver, teacher_override, product_rule, general_rule, platform_default)",
+    )
+    commission_rule_id_snapshot = models.UUIDField(
+        null=True,
+        blank=True,
+        help_text="شناسه قانون کارمزد یا نرخ اختصاصی اعمال‌شده در لحظه پرداخت",
+    )
+    is_first_session_waiver = models.BooleanField(
+        default=False,
+        db_index=True,
+        help_text="آیا معافیت ۰٪ اولین جلسه زوج معلم-زبان‌آموز روی این جلسه اعمال شده است",
+    )
+    split_payment_metadata = models.JSONField(
+        default=dict,
+        blank=True,
+        help_text="متادیتای آماده‌سازی تسهیم خودکار درگاه (شبا تأییدشده معلم، سهم پلتفرم، سهم مدرس، درگاه)",
     )
     status = models.CharField(
         max_length=32,

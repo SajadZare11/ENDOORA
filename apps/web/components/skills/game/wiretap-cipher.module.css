@@ -945,3 +945,22 @@
   border-color: #94a3b8;
   color: #0f172a;
 }
+
+.deductionOptionItem {
+  width: 100%;
+  text-align: start;
+  font-family: inherit;
+}
+
+.deductionOptionItem:disabled,
+.gapOptionBtn:disabled {
+  opacity: 0.6;
+  text-decoration: line-through;
+  cursor: default;
+  transform: none;
+}
+
+.wordChip:disabled {
+  cursor: default;
+  transform: none;
+}

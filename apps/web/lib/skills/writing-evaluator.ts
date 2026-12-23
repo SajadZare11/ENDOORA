@@ -1,4 +1,5 @@
 import type { CefrLevel } from "../../data/skills/games/types";
+import { reviewWriting, type ReviewAnalysis, type ReviewVectors, type WritingReview } from "./writing-review.ts";
 
 export type ErrorCodeType =
   | "TENSE"
@@ -106,6 +107,7 @@ export interface DetectedErrorItem {
 }
 
 export interface WritingEvaluationOutput {
+  review: WritingReview;
   draftType: "draft1" | "draft2";
   score: number; // 0 to 100
   wordCount: number;
@@ -117,6 +119,7 @@ export interface WritingEvaluationOutput {
   missingSuggestedWords: string[];
   improvementBonusXp?: number;
   isReadyForNextLevel: boolean;
+  issues: string[];
 }
 
 // Level Requirements Base Map
@@ -161,7 +164,7 @@ export function getStageRequirements(
         stageNameFa:
           stage === 10
             ? "چالش غول مرحله کارخانه: نگارش کامل ۴ جمله با تمام جزئیات ربات"
-            : `نگارش ۳ جمله پایه با حروف بزرگ و نقطه پایان (مرحله ${stage})`,
+            : `نگارش ${minSentences} جملهٔ پایه با حروف بزرگ و نقطه پایان (مرحله ${stage})`,
       };
     }
     case "A2": {
@@ -182,7 +185,7 @@ export function getStageRequirements(
     case "B1": {
       // 2-3 paragraphs: 85 words (stage 1) to 135 words (stage 10)
       // Note: Stage 10 (135 words) is easier than B2 Stage 1 (145 words)
-      const minSentences = Math.round(7 + t * 4); // 7 -> 11
+      const minSentences = Math.round(7 + t * 3);
       const minWords = Math.round(85 + t * 50); // 85 -> 135
       return {
         minSentences,
@@ -197,7 +200,7 @@ export function getStageRequirements(
     case "B2": {
       // 2-3 formal paragraphs: 145 words (stage 1) to 200 words (stage 10)
       // Note: Stage 10 (200 words) is easier than C1 Stage 1 (210 words)
-      const minSentences = Math.round(10 + t * 4); // 10 -> 14
+      const minSentences = Math.round(10 + t * 3);
       const minWords = Math.round(145 + t * 55); // 145 -> 200
       return {
         minSentences,
@@ -212,7 +215,7 @@ export function getStageRequirements(
     case "C1": {
       // IELTS 6.5+ academic essay: 210 words (stage 1) to 250 words (stage 10)
       // Note: Stage 10 (250 words) is easier than C2 Stage 1 (260 words)
-      const minSentences = Math.round(13 + t * 4); // 13 -> 17
+      const minSentences = Math.round(13 + t * 3);
       const minWords = Math.round(210 + t * 40); // 210 -> 250
       return {
         minSentences,
@@ -241,43 +244,6 @@ export function getStageRequirements(
   }
 }
 
-/**
- * Generates clear, friendly, and non-crowded scenario prompts for any stage.
- */
-export function getStageScenarioPrompt(
-  activeCase: {
-    stageTitleFa?: string;
-    scenarioFa?: string;
-    locationFa?: string;
-    mainWritingTask?: { scenarioFa?: string };
-  },
-  cefr: CefrLevel,
-  levelNumber: number = 1
-): string {
-  if (activeCase.mainWritingTask?.scenarioFa) {
-    return activeCase.mainWritingTask.scenarioFa;
-  }
-
-  const req = getStageRequirements(cefr, levelNumber);
-  const title = activeCase.stageTitleFa || "این مرحله";
-  const scenario = activeCase.scenarioFa ? ` ${activeCase.scenarioFa}` : "";
-
-  switch (cefr) {
-    case "A1":
-      return `موضوع: «${title}».${scenario} اکنون با استفاده از کلمات پیشنهادی کادر زیر، ۳ جمله کوتاه به انگلیسی بنویسید (حداقل ${req.minWords} کلمه). دقت کنید که حروف اول جملات بزرگ و در پایان هر جمله نقطه قرار گیرد.`;
-    case "A2":
-      return `موضوع: «${title}».${scenario} یک پاراگراف منسجم انگلیسی (حداقل ${req.minWords} کلمه) بنویسید و ایده‌ها را با استفاده از کلمات ربط پیشنهادی کادر به هم پیوند دهید.`;
-    case "B1":
-      return `پرونده: «${title}».${scenario} گزارشی داستانی-تحلیلی در ۲ تا ۳ پاراگراف (حداقل ${req.minWords} کلمه) بنویسید و جزئیات صحنه و فرضیه‌ها را با کلمات کلیدی شرح دهید.`;
-    case "B2":
-      return `پرونده: «${title}».${scenario} یک متن استدلالی رسمی در ۲ تا ۳ پاراگراف (حداقل ${req.minWords} کلمه) با ساختار استاندارد، دلایل منطقی و لحن رسمی ارائه دهید.`;
-    case "C1":
-      return `پرونده استراتژیک: «${title}».${scenario} یک رایتینگ تحلیلی آکادمیک در سطح آیلتس ۶.۵ به بالا (حداقل ${req.minWords} کلمه) بنویسید و دیدگاه‌ها و نتایج را بررسی کنید.`;
-    case "C2":
-      return `پرونده عالی حاکمیتی: «${title}».${scenario} یک جستار تحلیلی عمیق و سرمقاله استراتژیک (حداقل ${req.minWords} کلمه) با بهره‌گیری از واژگان فاخر و ساختارهای نحوی فشرده بنویسید.`;
-  }
-}
-
 // Common Pattern Diagnostic Database
 interface PatternRule {
   regex: RegExp;
@@ -289,7 +255,7 @@ interface PatternRule {
 const COMMON_DIAGNOSTIC_RULES: PatternRule[] = [
   // AGREEMENT
   {
-    regex: /\b(he|she|it|this|that)\s+(have|are|do|were)\b/gi,
+    regex: /\b(he|she|it|this)\s+(have|are|do)\b/gi,
     code: "AGREEMENT",
     hintFa: "فاعل سوم شخص مفرد است؛ فعل را از نظر تطابق شمار بررسی کنید.",
     correctionTemplate: (m) => {
@@ -310,13 +276,13 @@ const COMMON_DIAGNOSTIC_RULES: PatternRule[] = [
   },
   // ARTICLE
   {
-    regex: /\ba\s+([aeiou]\w+)/gi,
+    regex: /\ba\s+(?!(?:uni(?:vers|t|f|q|on)|use|usu|user|euro|one|once|ewe|ufo))([aeiou]\w+)/gi,
     code: "ARTICLE",
     hintFa: "قبل از صداهای صدادار باید از حرف تعریف an استفاده شود.",
     correctionTemplate: (m) => m.replace(/^a\s+/i, "an "),
   },
   {
-    regex: /\ban\s+([bcdfghjklmnpqrstvwxyz]\w+)/gi,
+    regex: /\ban\s+(?!(?:hour|honest|honor|honour|heir))([bcdfghjklmnpqrstvwxyz]\w+)/gi,
     code: "ARTICLE",
     hintFa: "قبل از صامت‌ها از حرف تعریف a استفاده می‌شود نه an.",
     correctionTemplate: (m) => m.replace(/^an\s+/i, "a "),
@@ -329,7 +295,7 @@ const COMMON_DIAGNOSTIC_RULES: PatternRule[] = [
     correctionTemplate: () => "married to",
   },
   {
-    regex: /\binterested\s+(to|for|at)\b/gi,
+    regex: /\binterested\s+(for|at)\b/gi,
     code: "PREPOSITION",
     hintFa: "صفت interested با چه حرف اضافه‌ای به کار می‌رود؟",
     correctionTemplate: () => "interested in",
@@ -341,14 +307,14 @@ const COMMON_DIAGNOSTIC_RULES: PatternRule[] = [
     correctionTemplate: () => "depend on",
   },
   {
-    regex: /\blisten\s+([a-z]+)/gi,
+    regex: /\blisten\s+(the|a|my|our|your|his|her|their|music|radio|me|him|them|us)\b/gi,
     code: "PREPOSITION",
     hintFa: "فعل listen قبل از مفعول به حرف اضافه to نیاز دارد.",
     correctionTemplate: (m) => (m.toLowerCase().startsWith("listen to") ? m : m.replace(/^listen\s+/i, "listen to ")),
   },
   // TENSE
   {
-    regex: /\b(yesterday|last\s+(?:night|week|month|year)|ago)\s+.*?\b(go|see|come|buy|make|do|play|write|eat)\b/gi,
+    regex: /\b(yesterday|last\s+(?:night|week|month|year))\s*,?\s*(?:i|he|she|they|we|you)\s+(go|see|come|buy|make|do|play|write|eat)\b/gi,
     code: "TENSE",
     hintFa: "با وجود قید زمان گذشته، فعل جمله در چه زمانی باید بیاید؟",
     correctionTemplate: (m) => {
@@ -367,7 +333,7 @@ const COMMON_DIAGNOSTIC_RULES: PatternRule[] = [
     },
   },
   {
-    regex: /\bdid(?:n't)?\s+(went|saw|came|bought|made|wrote|played)\b/gi,
+    regex: /\bdid(?:n['’]t)?\s+(went|saw|came|bought|made|wrote|played)\b/gi,
     code: "TENSE",
     hintFa: "بعد از فعل کمکی did/didn't شکل پایه فعل می‌آید.",
     correctionTemplate: (m) => {
@@ -405,12 +371,6 @@ const COMMON_DIAGNOSTIC_RULES: PatternRule[] = [
   },
   // WORD CHOICE / L1
   {
-    regex: /\bvery\s+food\b/gi,
-    code: "WORD CHOICE",
-    hintFa: "ترکیب very food غیرطبیعی است؛ منظور اهمیت یا غنای مطلب است.",
-    correctionTemplate: () => "essential for our knowledge",
-  },
-  {
     regex: /\bdo\s+a\s+decision\b/gi,
     code: "WORD CHOICE",
     hintFa: "همنشین (Collocation) درست برای decision فعل make است نه do.",
@@ -424,7 +384,7 @@ const COMMON_DIAGNOSTIC_RULES: PatternRule[] = [
   },
   // LINK
   {
-    regex: /\balthough\s+.*?\bbut\b/gi,
+    regex: /\balthough\s+[^.!?\n]*?\bbut\b/gi,
     code: "LINK",
     hintFa: "وقتی جمله با although شروع می‌شود، در بخش دوم نباید but بیاید.",
     correctionTemplate: (m) => m.replace(/\bbut\b/i, ""),
@@ -478,12 +438,6 @@ const COMMON_DIAGNOSTIC_RULES: PatternRule[] = [
     correctionTemplate: () => "discuss",
   },
   {
-    regex: /\b(good\s+in)\b/gi,
-    code: "PREPOSITION",
-    hintFa: "برای بیان مهارت در کاری، بعد از good از حرف اضافه at استفاده می‌شود.",
-    correctionTemplate: () => "good at",
-  },
-  {
     regex: /\b(everybody|everyone|somebody|someone)\s+(are|have|were)\b/gi,
     code: "AGREEMENT",
     hintFa: "ضمایر نامعین مثل everyone از نظر گرامری مفرد تلقی شده و فعل مفرد می‌گیرند.",
@@ -506,56 +460,103 @@ const COMMON_DIAGNOSTIC_RULES: PatternRule[] = [
     hintFa: "حرف اول جمله پس از علامت نقطه یا پایان باید با حرف بزرگ شروع شود.",
     correctionTemplate: (m) => m.charAt(0).toUpperCase() + m.slice(1),
   },
-  {
-    regex: /\b(?:is|was|are|were)\s+very\s+important\s+that\b/gi,
-    code: "SENTENCE",
-    hintFa: "در زبان انگلیسی فاعل صوری (It is) نباید حذف شود.",
-    correctionTemplate: (m) => `It ${m}`,
-  },
 ];
 
 /**
  * Main Evaluation Function
  */
+export const WRITING_PASS_SCORE = 60;
+
+function englishWords(text: string) {
+  return text.toLowerCase().replace(/’/g, "'").match(/[a-z]+(?:['-][a-z]+)*/g) ?? [];
+}
+
+export function writingAnswerMatches(text: string, answers: string[]) {
+  const clean = (value: string) =>
+    value.trim().toLowerCase().replace(/’/g, "'").replace(/[.!?,;]+$/, "").trim().replace(/\s+/g, " ");
+  const input = clean(text);
+  return !!input && answers.some(answer => clean(answer) === input);
+}
+
+// The counters, both draft checklists and the final score share the same rules.
+export function inspectWriting(text: string, suggestedWords: string[], cefr: CefrLevel, stage: number) {
+  const req = getStageRequirements(cefr, stage);
+  const words = englishWords(text);
+  const sentences = text
+    .replace(/\b(Mr|Mrs|Ms|Dr|Prof|St)\.(?=\s+[A-Z])/g, "$1")
+    .replace(/(\d)\.(?=\d)/g, "$1")
+    .match(/[^.!?]+[.!?]+/g) ?? [];
+  const complete = sentences.map(englishWords).filter(parts => parts.length >= 2);
+  const distinctSentences = new Set(complete.map(parts => parts.join(" ")));
+  const wordCount = words.length;
+  const sentenceCount = complete.length;
+  const usedSuggestedWords = suggestedWords.filter(term => {
+    const phrase = englishWords(term).join(" ");
+    return phrase && complete.some(parts => (" " + parts.join(" ") + " ").includes(" " + phrase + " "));
+  });
+  const requiredTerms = Math.min(suggestedWords.length, cefr === "A1" ? 1 : 2);
+  const issues: string[] = [];
+  if (wordCount < req.minWords) issues.push("حداقل " + req.minWords + " کلمهٔ انگلیسی بنویس.");
+  if (sentenceCount < req.minSentences) issues.push("حداقل " + req.minSentences + " جملهٔ دوکلمه‌ای یا بلندتر با نقطه، علامت سؤال یا تعجب انگلیسی لازم است.");
+  if (wordCount && !/[.!?]["'”’)]*$/.test(text.trim())) issues.push("جملهٔ آخر را با علامت پایان جمله کامل کن.");
+  if (usedSuggestedWords.length < requiredTerms) issues.push("در جمله‌ها دست‌کم " + requiredTerms + " مورد از واژه‌ها یا عبارت‌های مرحله را به کار ببر.");
+  if (wordCount >= req.minWords) {
+    const letters = text.match(/\p{L}/gu)?.length ?? 0;
+    if (words.join("").length < letters * 0.8) issues.push("متن اصلی را به انگلیسی بنویس.");
+    if (distinctSentences.size < req.minSentences || new Set(words).size < Math.ceil(req.minWords * 0.25)
+        || complete.reduce((sum, parts) => sum + parts.length, 0) < req.minWords * 0.8) {
+      issues.push("جمله‌های تکراری و فهرست واژه‌ها را با جمله‌های متفاوت دربارهٔ موضوع جایگزین کن.");
+    }
+  }
+  return { wordCount, sentenceCount, usedSuggestedWords, requiredTerms, issues };
+}
+
+export function writingStars(score: number) {
+  return score >= 85 ? 3 : score >= 70 ? 2 : score >= WRITING_PASS_SCORE ? 1 : 0;
+}
+
 export function evaluateStudentWriting(
   text: string,
   cefr: CefrLevel,
   suggestedWords: string[],
   draftType: "draft1" | "draft2",
   previousDraftScore: number = 0,
-  stageNumber: number = 1
+  stageNumber: number = 1,
+  vectors?: ReviewVectors | ReviewAnalysis
 ): WritingEvaluationOutput {
-  const trimmed = text.trim();
-  const words = trimmed.length > 0 ? trimmed.split(/\s+/) : [];
-  const wordCount = words.length;
-
-  // Split into sentences (by . ! ?)
-  const rawSentences = trimmed.split(/[.!?]+/).filter((s) => s.trim().length > 0);
-  const sentenceCount = rawSentences.length;
-
   const req = getStageRequirements(cefr, stageNumber);
+  const { wordCount, sentenceCount, usedSuggestedWords, issues } = inspectWriting(text, suggestedWords, cefr, stageNumber);
+  const missingSuggestedWords = suggestedWords.filter(word => !usedSuggestedWords.includes(word));
 
-  // Match Suggested Words from warm-up
-  const lowerText = trimmed.toLowerCase();
-  const usedSuggestedWords: string[] = [];
-  const missingSuggestedWords: string[] = [];
+  const detectedErrors = detectWritingErrors(text);
+  const review = reviewWriting(text, cefr, stageNumber, vectors);
+  issues.push(...review.issues);
+  const accuracy = Math.max(0, 25 - detectedErrors.length * (cefr === "A1" ? 5 : 4));
+  const vocabulary = 10 * Math.min(1, usedSuggestedWords.length / Math.max(1, Math.min(4, suggestedWords.length)));
+  const length = 5 * (Math.min(1, sentenceCount / req.minSentences) + Math.min(1, wordCount / req.minWords));
+  const raw = Math.round(accuracy + vocabulary + length + 0.3 * review.relevance + 0.25 * review.coherence);
+  const score = !wordCount ? 0 : issues.length ? Math.min(WRITING_PASS_SCORE - 1, raw) : raw;
+  const isReadyForNextLevel = draftType === "draft2" && score >= WRITING_PASS_SCORE;
+  const improvementBonusXp = isReadyForNextLevel && previousDraftScore > 0
+    ? Math.min(50, Math.max(0, score - previousDraftScore) * 2) : 0;
 
-  for (const sw of suggestedWords) {
-    if (lowerText.includes(sw.toLowerCase())) {
-      usedSuggestedWords.push(sw);
-    } else {
-      missingSuggestedWords.push(sw);
-    }
-  }
+  return {
+    review, draftType, score, wordCount, sentenceCount,
+    requiredSentences: req.minSentences,
+    requiredWords: req.minWords,
+    detectedErrors, usedSuggestedWords, missingSuggestedWords,
+    improvementBonusXp, isReadyForNextLevel, issues,
+  };
+}
 
-  // Detect Errors via Taxonomy Rules
+export function detectWritingErrors(text: string) {
   const detectedErrors: DetectedErrorItem[] = [];
   let errorIdCounter = 1;
 
   for (const rule of COMMON_DIAGNOSTIC_RULES) {
     let match: RegExpExecArray | null;
     const rx = new RegExp(rule.regex.source, rule.regex.flags);
-    while ((match = rx.exec(trimmed)) !== null) {
+    while ((match = rx.exec(text)) !== null) {
       const matchText = match[0];
       const startIdx = match.index;
       const endIdx = startIdx + matchText.length;
@@ -565,7 +566,8 @@ export function evaluateStudentWriting(
         (e) => Math.max(e.startIndex, startIdx) < Math.min(e.endIndex, endIdx)
       );
 
-      if (!hasOverlap) {
+      if (rule.code === "ARTICLE" && /\b[A-Z]{2,}\b/.test(matchText)) continue;
+      if (!hasOverlap && rule.correctionTemplate(matchText) !== matchText) {
         detectedErrors.push({
           id: `err-${errorIdCounter++}`,
           code: rule.code,
@@ -579,47 +581,5 @@ export function evaluateStudentWriting(
     }
   }
 
-  // Calculate Scores
-  // 1. Accuracy Component (max 45)
-  const penaltyPerError = cefr === "A1" ? 4 : cefr === "A2" ? 3.5 : 3;
-  const accuracyScore = Math.max(10, Math.round(45 - detectedErrors.length * penaltyPerError));
-
-  // 2. Vocabulary Component (max 30)
-  const totalSuggested = Math.max(1, suggestedWords.length);
-  const vocabRatio = usedSuggestedWords.length / totalSuggested;
-  const vocabScore = Math.round(vocabRatio * 30);
-
-  // 3. Length & Structure Component (max 25)
-  const sentenceRatio = Math.min(1.2, sentenceCount / Math.max(1, req.minSentences));
-  const wordRatio = Math.min(1.2, wordCount / Math.max(1, req.minWords));
-  const lengthScore = Math.min(25, Math.round(((sentenceRatio + wordRatio) / 2) * 25));
-
-  const rawScore = accuracyScore + vocabScore + lengthScore;
-  const score = Math.max(15, Math.min(100, rawScore));
-
-  // Improvement Bonus for Draft 2
-  let improvementBonusXp = 0;
-  if (draftType === "draft2") {
-    if (score > previousDraftScore) {
-      const diff = score - previousDraftScore;
-      improvementBonusXp = Math.round(diff * 8); // e.g. +15 points diff = +120 XP!
-    }
-  }
-
-  // Progression pass threshold: score >= 60 for next level
-  const isReadyForNextLevel = draftType === "draft2" && score >= 60;
-
-  return {
-    draftType,
-    score,
-    wordCount,
-    sentenceCount,
-    requiredSentences: req.minSentences,
-    requiredWords: req.minWords,
-    detectedErrors,
-    usedSuggestedWords,
-    missingSuggestedWords,
-    improvementBonusXp,
-    isReadyForNextLevel,
-  };
+  return detectedErrors;
 }

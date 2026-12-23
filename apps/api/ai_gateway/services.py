@@ -22,7 +22,7 @@ from .client import (
     AIClientError,
     AIClientTimeoutError,
     BudgetExceededError,
-    OpenRouterClient,
+    LocalLLMClient,
 )
 from .models import (
     AIProviderConfig,
@@ -185,8 +185,8 @@ class StructuredExerciseService:
 
     MAX_RETRIES = 2
 
-    def __init__(self, client: OpenRouterClient | None = None):
-        self.client = client or OpenRouterClient()
+    def __init__(self, client: LocalLLMClient | None = None):
+        self.client = client or LocalLLMClient()
 
     def generate_exercise_set(
         self,
@@ -294,7 +294,7 @@ class StructuredExerciseService:
                         )
 
                 except (BudgetExceededError, AIClientTimeoutError, AIClientError) as exc:
-                    logger.warning("OpenRouter error on model %s attempt %d: %s", model, attempt, exc)
+                    logger.warning("Local LLM error on model %s attempt %d: %s", model, attempt, exc)
                     AIRequestLog.objects.create(
                         feature="exercise_generation",
                         prompt_id=prompt_id,

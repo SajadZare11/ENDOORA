@@ -8,17 +8,22 @@ from typing import Any, Dict, List, Optional
 
 from django.conf import settings
 from django.core.exceptions import PermissionDenied, ValidationError
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.db.models import Q, Sum
 from django.utils import timezone
 
 from accounts.models import User
 from ledger.models import (
+    CommissionAuditLog,
     CommissionProductType,
     CommissionRule,
+    FirstSessionCommissionWaiver,
+    FirstSessionWaiverStatus,
     LedgerEntryType,
     PayoutAuditAction,
     PayoutAuditLog,
+    PlatformCommissionConfig,
+    TeacherCommissionOverride,
     TeacherPayableLedgerEntry,
     TeacherTaxIdentity,
 )
@@ -71,39 +76,367 @@ def hash_national_id(nid: str) -> str:
     return hashlib.sha256(f"endoora_nid_{clean}".encode("utf-8")).hexdigest()
 
 
+def get_platform_commission_config() -> PlatformCommissionConfig:
+    return PlatformCommissionConfig.get_solo()
+
+
+def record_commission_audit(
+    actor: Optional[User],
+    target_type: str,
+    target_id: str,
+    action: str,
+    previous_value: Optional[Dict[str, Any]] = None,
+    new_value: Optional[Dict[str, Any]] = None,
+    reason: str = "",
+) -> CommissionAuditLog:
+    return CommissionAuditLog.objects.create(
+        actor=actor,
+        target_type=target_type,
+        target_id=str(target_id or ""),
+        action=action,
+        previous_value=previous_value or {},
+        new_value=new_value or {},
+        reason=reason or "",
+    )
+
+
+def build_split_payment_metadata(
+    teacher: User,
+    gross_amount_toman: Decimal,
+    commission_toman: Decimal,
+    teacher_net_toman: Decimal,
+    config: Optional[PlatformCommissionConfig] = None,
+) -> Dict[str, Any]:
+    cfg = config or get_platform_commission_config()
+    tax_identity = TeacherTaxIdentity.objects.filter(teacher=teacher).first()
+    has_shaba = bool(tax_identity and tax_identity.bank_shaba_number)
+    shaba_verified = bool(tax_identity and tax_identity.is_verified and has_shaba)
+    return {
+        "split_enabled": bool(cfg.split_payment_enabled),
+        "provider": cfg.split_payment_provider,
+        "teacher_shaba_verified": shaba_verified,
+        "teacher_shaba_masked": mask_sheba(tax_identity.bank_shaba_number) if has_shaba else "",
+        "teacher_bank_name": tax_identity.bank_name if tax_identity else "",
+        "gross_amount_toman": int(gross_amount_toman),
+        "platform_commission_toman": int(commission_toman),
+        "teacher_net_toman": int(teacher_net_toman),
+        "ready_for_auto_split": bool(cfg.split_payment_enabled and shaba_verified),
+    }
+
+
+def get_effective_teacher_override(
+    teacher: User,
+    at_time: Optional[timezone.datetime] = None,
+) -> Optional[TeacherCommissionOverride]:
+    ts = at_time or timezone.now()
+    return (
+        TeacherCommissionOverride.objects.filter(
+            teacher=teacher,
+            is_active=True,
+            effective_from__lte=ts,
+        )
+        .filter(Q(effective_to__isnull=True) | Q(effective_to__gte=ts))
+        .order_by("-created_at")
+        .first()
+    )
+
+
 def get_effective_commission_rule(
     product_type: str = CommissionProductType.SESSION_1ON1,
     booking_time: Optional[timezone.datetime] = None,
 ) -> CommissionRule:
     """
     Find the highest-priority active commission rule effective for the given product and time.
-    Falls back to general rule or platform default.
+    Prefers exact product_type match over GENERAL, then falls back to platform config default (5%).
     """
     at_time = booking_time or timezone.now()
-    rule = (
-        CommissionRule.objects.filter(
-            Q(product_type=product_type) | Q(product_type=CommissionProductType.GENERAL),
-            is_active=True,
-            effective_from__lte=at_time,
-        )
-        .filter(Q(effective_to__isnull=True) | Q(effective_to__gte=at_time))
+    base_qs = CommissionRule.objects.filter(
+        is_active=True,
+        effective_from__lte=at_time,
+    ).filter(Q(effective_to__isnull=True) | Q(effective_to__gte=at_time))
+
+    specific_rule = (
+        base_qs.filter(product_type=product_type)
         .order_by("-priority", "-effective_from")
         .first()
     )
-    if not rule:
-        # Fallback to system default rule (15%)
-        fallback_rate = getattr(settings, "MARKETPLACE_COMMISSION_RATE", Decimal("0.15")) * Decimal("100")
-        rule, _ = CommissionRule.objects.get_or_create(
-            name="قانون پایه کارمزد مارکت‌پلیس",
-            product_type=CommissionProductType.GENERAL,
-            defaults={
-                "rate_percentage": fallback_rate,
-                "fixed_fee_toman": Decimal("0"),
-                "is_active": True,
-                "priority": 0,
-            },
-        )
+    if specific_rule:
+        return specific_rule
+
+    general_rule = (
+        base_qs.filter(product_type=CommissionProductType.GENERAL)
+        .order_by("-priority", "-effective_from")
+        .first()
+    )
+    if general_rule:
+        return general_rule
+
+    cfg = get_platform_commission_config()
+    fallback_rate = cfg.default_commission_rate_percent
+    rule, _ = CommissionRule.objects.get_or_create(
+        name="قانون پایه کارمزد مارکت‌پلیس",
+        product_type=CommissionProductType.GENERAL,
+        defaults={
+            "rate_percentage": fallback_rate,
+            "fixed_fee_toman": Decimal("0"),
+            "is_active": True,
+            "priority": 0,
+        },
+    )
     return rule
+
+
+def is_eligible_for_first_session_waiver(
+    teacher: User,
+    learner: Optional[User],
+    exclude_booking: Optional[SessionBooking] = None,
+    config: Optional[PlatformCommissionConfig] = None,
+) -> bool:
+    """
+    Strict anti-abuse eligibility check for 0% commission on the FIRST session
+    between a unique (teacher_id, learner_id) pair.
+    """
+    cfg = config or get_platform_commission_config()
+    if not cfg.first_session_waiver_enabled:
+        return False
+    if not teacher or not learner or teacher.id == learner.id:
+        return False
+
+    # 1. Check active/consumed waiver records (excluding current booking if already attached)
+    existing_waivers = FirstSessionCommissionWaiver.objects.filter(
+        teacher=teacher,
+        learner=learner,
+        status__in=[FirstSessionWaiverStatus.ACTIVE, FirstSessionWaiverStatus.CONSUMED],
+    )
+    if exclude_booking is not None:
+        existing_waivers = existing_waivers.exclude(booking=exclude_booking)
+    if existing_waivers.exists():
+        return False
+
+    # 2. Anti-collusion cap on teacher-cancel waiver releases
+    released_count = FirstSessionCommissionWaiver.objects.filter(
+        teacher=teacher,
+        learner=learner,
+        status=FirstSessionWaiverStatus.RELEASED_BY_TEACHER_CANCEL,
+    ).count()
+    if released_count > cfg.max_teacher_cancel_waiver_releases:
+        return False
+
+    # 3. Historical paid bookings guard (prevents pre-existing pairs from claiming first-session 0%)
+    prior_paid_qs = SessionBooking.objects.filter(
+        teacher=teacher,
+        learner=learner,
+        is_paid=True,
+    ).exclude(status=BookingStatus.CANCELLED_BY_TEACHER)
+    if exclude_booking is not None:
+        prior_paid_qs = prior_paid_qs.exclude(id=exclude_booking.id)
+    if prior_paid_qs.exists():
+        return False
+
+    return True
+
+
+def resolve_commission_for_booking(
+    teacher: User,
+    learner: Optional[User] = None,
+    product_type: str = CommissionProductType.SESSION_1ON1,
+    gross_amount_toman: Decimal | int | float = Decimal("0"),
+    at_time: Optional[timezone.datetime] = None,
+    claim_first_session_waiver: bool = False,
+    booking: Optional[SessionBooking] = None,
+) -> Dict[str, Any]:
+    """
+    Central commission resolution engine:
+      1. 0% first-session waiver per unique (teacher, learner) pair (if enabled & eligible)
+      2. Active per-teacher custom override
+      3. Active product-type CommissionRule (highest priority in effective window)
+      4. Active GENERAL CommissionRule
+      5. PlatformCommissionConfig.default_commission_rate_percent (default 5.00%)
+    """
+    ts = at_time or timezone.now()
+    gross = Decimal(str(gross_amount_toman or 0))
+    cfg = get_platform_commission_config()
+
+    # Step 1: Resolve standard (non-waived) commission first
+    override = get_effective_teacher_override(teacher=teacher, at_time=ts)
+    matched_rule: Optional[CommissionRule] = None
+    source = "platform_default"
+    rule_snapshot_id = None
+
+    if override:
+        base_rate_pct = Decimal(str(override.rate_percentage))
+        base_fixed_fee = Decimal(str(override.fixed_fee_toman))
+        source = "teacher_override"
+        rule_snapshot_id = override.id
+    else:
+        base_qs = CommissionRule.objects.filter(
+            is_active=True,
+            effective_from__lte=ts,
+        ).filter(Q(effective_to__isnull=True) | Q(effective_to__gte=ts))
+
+        specific_rule = base_qs.filter(product_type=product_type).order_by("-priority", "-effective_from").first()
+        general_rule = base_qs.filter(product_type=CommissionProductType.GENERAL).order_by("-priority", "-effective_from").first()
+
+        if specific_rule:
+            matched_rule = specific_rule
+            base_rate_pct = Decimal(str(specific_rule.rate_percentage))
+            base_fixed_fee = Decimal(str(specific_rule.fixed_fee_toman))
+            source = "product_rule"
+            rule_snapshot_id = specific_rule.id
+        elif general_rule:
+            matched_rule = general_rule
+            base_rate_pct = Decimal(str(general_rule.rate_percentage))
+            base_fixed_fee = Decimal(str(general_rule.fixed_fee_toman))
+            source = "general_rule"
+            rule_snapshot_id = general_rule.id
+        else:
+            base_rate_pct = Decimal(str(cfg.default_commission_rate_percent))
+            base_fixed_fee = Decimal("0")
+            source = "platform_default"
+
+    base_commission = (
+        (gross * base_rate_pct / Decimal("100")) + base_fixed_fee
+    ).quantize(Decimal("1")) if gross > 0 else Decimal("0")
+    if base_commission > gross:
+        base_commission = gross
+
+    # Step 2: Check (and optionally atomically claim) 0% first-session waiver
+    waiver_applied = False
+    waiver_obj = None
+    if is_eligible_for_first_session_waiver(teacher=teacher, learner=learner, exclude_booking=booking, config=cfg):
+        if claim_first_session_waiver:
+            existing_for_booking = (
+                FirstSessionCommissionWaiver.objects.filter(
+                    booking=booking,
+                    status=FirstSessionWaiverStatus.ACTIVE,
+                ).first()
+                if booking is not None
+                else None
+            )
+            if existing_for_booking:
+                waiver_obj = existing_for_booking
+                waiver_applied = True
+            else:
+                try:
+                    with transaction.atomic():
+                        waiver_obj = FirstSessionCommissionWaiver.objects.create(
+                            teacher=teacher,
+                            learner=learner,
+                            booking=booking,
+                            status=FirstSessionWaiverStatus.ACTIVE,
+                            waived_commission_toman=base_commission,
+                            notes="اعمال خودکار معافیت ۰٪ اولین جلسه زوج معلم-زبان‌آموز",
+                        )
+                    waiver_applied = True
+                except IntegrityError:
+                    # Concurrent booking won the unique (teacher, learner) lock -> fall back to standard rate
+                    waiver_applied = False
+        else:
+            waiver_applied = True
+
+    if waiver_applied:
+        rate_pct = Decimal("0.00")
+        fixed_fee = Decimal("0")
+        commission_toman = Decimal("0")
+        teacher_net_toman = gross
+        effective_source = "first_session_waiver"
+        effective_rule_id = waiver_obj.id if waiver_obj else None
+        waived_amount = base_commission
+    else:
+        rate_pct = base_rate_pct
+        fixed_fee = base_fixed_fee
+        commission_toman = base_commission
+        teacher_net_toman = gross - commission_toman
+        effective_source = source
+        effective_rule_id = rule_snapshot_id
+        waived_amount = Decimal("0")
+
+    rate_decimal = (rate_pct / Decimal("100")).quantize(Decimal("0.0001"))
+    split_meta = build_split_payment_metadata(
+        teacher=teacher,
+        gross_amount_toman=gross,
+        commission_toman=commission_toman,
+        teacher_net_toman=teacher_net_toman,
+        config=cfg,
+    )
+
+    return {
+        "gross_amount_toman": gross,
+        "rate_percentage": rate_pct,
+        "rate_decimal": rate_decimal,
+        "fixed_fee_toman": fixed_fee,
+        "commission_toman": commission_toman,
+        "teacher_net_toman": teacher_net_toman,
+        "commission_source": effective_source,
+        "rule": matched_rule if not waiver_applied else None,
+        "override": override if not waiver_applied else None,
+        "rule_snapshot_id": effective_rule_id,
+        "is_first_session_waiver": waiver_applied,
+        "waived_commission_toman": waived_amount,
+        "standard_rate_percentage": base_rate_pct,
+        "first_session_waiver_enabled": cfg.first_session_waiver_enabled,
+        "dispute_window_hours": cfg.dispute_window_hours,
+        "split_payment_metadata": split_meta,
+    }
+
+
+def consume_first_session_waiver(booking: SessionBooking) -> Optional[FirstSessionCommissionWaiver]:
+    """Finalize an active first-session 0% waiver once the session completes."""
+    waiver = FirstSessionCommissionWaiver.objects.filter(
+        booking=booking,
+        status=FirstSessionWaiverStatus.ACTIVE,
+    ).first()
+    if waiver:
+        waiver.status = FirstSessionWaiverStatus.CONSUMED
+        waiver.consumed_at = timezone.now()
+        waiver.notes = "معافیت ۰٪ با برگزاری جلسه قطعی و مصرف شد."
+        waiver.save(update_fields=["status", "consumed_at", "notes", "updated_at"])
+    return waiver
+
+
+def handle_first_session_waiver_on_cancel(
+    booking: SessionBooking,
+    cancelled_by: str,
+) -> Optional[FirstSessionCommissionWaiver]:
+    """
+    Anti-abuse cancellation policy for 0% first-session waiver:
+    - If cancelled by TEACHER before session started (and release count <= cap): release waiver so learner keeps it.
+    - If cancelled by LEARNER or NO_SHOW (or cap exceeded): mark waiver CONSUMED so it cannot be abused.
+    """
+    waiver = FirstSessionCommissionWaiver.objects.filter(
+        booking=booking,
+        status=FirstSessionWaiverStatus.ACTIVE,
+    ).first()
+    if not waiver:
+        return None
+
+    cfg = get_platform_commission_config()
+    now = timezone.now()
+
+    if cancelled_by == "teacher" and booking.started_at is None:
+        prior_releases = FirstSessionCommissionWaiver.objects.filter(
+            teacher=waiver.teacher,
+            learner=waiver.learner,
+            status=FirstSessionWaiverStatus.RELEASED_BY_TEACHER_CANCEL,
+        ).count()
+        if prior_releases < cfg.max_teacher_cancel_waiver_releases:
+            waiver.status = FirstSessionWaiverStatus.RELEASED_BY_TEACHER_CANCEL
+            waiver.released_at = now
+            waiver.notes = "بازگردانی سهمیه ۰٪ به دلیل لغو جلسه توسط مدرس پیش از شروع."
+            waiver.save(update_fields=["status", "released_at", "notes", "updated_at"])
+            return waiver
+
+        waiver.status = FirstSessionWaiverStatus.CONSUMED
+        waiver.consumed_at = now
+        waiver.notes = "سقف بازگردانی سهمیه لغو مدرس تکمیل شده بود؛ سهمیه مصرف‌شده ثبت شد."
+        waiver.save(update_fields=["status", "consumed_at", "notes", "updated_at"])
+        return waiver
+
+    waiver.status = FirstSessionWaiverStatus.CONSUMED
+    waiver.consumed_at = now
+    waiver.notes = "مصرف سهمیه ۰٪ به دلیل لغو توسط زبان‌آموز یا عدم حضور."
+    waiver.save(update_fields=["status", "consumed_at", "notes", "updated_at"])
+    return waiver
 
 
 def mature_pending_ledger_entries() -> int:
@@ -198,6 +531,9 @@ def compute_teacher_ledger_balances(teacher: User) -> Dict[str, Any]:
     total_earned_gross_toman = gross_agg["gross"] or Decimal("0")
     total_commission_toman = gross_agg["comm"] or Decimal("0")
 
+    cfg = get_platform_commission_config()
+    min_payout = cfg.minimum_payout_toman
+
     return {
         "pending_toman": int(pending_toman),
         "available_toman": int(available_toman),
@@ -205,25 +541,29 @@ def compute_teacher_ledger_balances(teacher: User) -> Dict[str, Any]:
         "reversed_toman": int(reversed_toman),
         "total_earned_gross_toman": int(total_earned_gross_toman),
         "total_commission_toman": int(total_commission_toman),
-        "minimum_payout_toman": int(MINIMUM_PAYOUT_AMOUNT_TOMAN),
-        "can_request_payout": available_toman >= MINIMUM_PAYOUT_AMOUNT_TOMAN,
+        "minimum_payout_toman": int(min_payout),
+        "can_request_payout": available_toman >= min_payout,
     }
 
 
 def process_session_completion_ledger(
     booking: SessionBooking,
-    dispute_window_hours: int = DEFAULT_DISPUTE_WINDOW_HOURS,
+    dispute_window_hours: Optional[int] = None,
 ) -> TeacherPayableLedgerEntry:
     """
     On session completion:
     1. Verify session is completed.
-    2. Determine commission rule based on product type.
-    3. Calculate gross, platform commission, and teacher net.
-    4. Create an immutable EARNING_PENDING ledger entry with dispute window.
-    5. Update booking escrow metadata.
+    2. Honor LOCKED commission rate/amounts from BookingEscrow (rate frozen at booking/payment time).
+       Only resolve dynamically if no BookingEscrow exists.
+    3. Create an immutable EARNING_PENDING ledger entry using configurable dispute_window_hours.
+       If dispute_window_hours == 0, immediately mark is_matured=True.
+    4. Finalize any active 0% first-session waiver as CONSUMED.
     """
     if booking.status != BookingStatus.COMPLETED:
         raise ValidationError("فقط جلسات تکمیل‌شده و پایان‌یافته مجاز به ثبت در دفتر کل مالی هستند.")
+
+    cfg = get_platform_commission_config()
+    window_hours = cfg.dispute_window_hours if dispute_window_hours is None else int(dispute_window_hours)
 
     with transaction.atomic():
         # Prevent double entry for same booking
@@ -234,20 +574,41 @@ def process_session_completion_ledger(
         if existing:
             return existing
 
-        gross = Decimal(str(booking.rate_toman))
-        rule = get_effective_commission_rule(
-            product_type=CommissionProductType.SESSION_1ON1,
-            booking_time=booking.scheduled_start,
-        )
+        # Finalize any active 0% first-session waiver for this booking
+        consume_first_session_waiver(booking)
 
-        commission_pct = Decimal(str(rule.rate_percentage)) / Decimal("100")
-        commission = (gross * commission_pct + Decimal(str(rule.fixed_fee_toman))).quantize(Decimal("1"))
-        if commission > gross:
-            commission = gross
-        net = gross - commission
+        escrow = BookingEscrow.objects.select_for_update().filter(booking=booking).first()
+        rule = None
 
-        dispute_window_ends = timezone.now() + timedelta(hours=dispute_window_hours)
-        ref_code = f"LED-{timezone.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        if escrow is not None:
+            # Honor rate LOCKED at payment/escrow creation time!
+            gross = Decimal(str(escrow.total_amount_toman))
+            commission = Decimal(str(escrow.platform_commission_toman))
+            net = Decimal(str(escrow.teacher_net_toman))
+            if escrow.commission_rule_id_snapshot and escrow.commission_source in ("product_rule", "general_rule"):
+                rule = CommissionRule.objects.filter(id=escrow.commission_rule_id_snapshot).first()
+            waiver_note = " (معافیت ۰٪ جلسه اول)" if escrow.is_first_session_waiver else ""
+        else:
+            # Fallback if called without an escrow record
+            resolved = resolve_commission_for_booking(
+                teacher=booking.teacher,
+                learner=booking.learner,
+                product_type=CommissionProductType.SESSION_1ON1,
+                gross_amount_toman=booking.rate_toman,
+                at_time=booking.scheduled_start,
+                claim_first_session_waiver=False,
+                booking=booking,
+            )
+            gross = resolved["gross_amount_toman"]
+            commission = resolved["commission_toman"]
+            net = resolved["teacher_net_toman"]
+            rule = resolved["rule"]
+            waiver_note = " (معافیت ۰٪ جلسه اول)" if resolved["is_first_session_waiver"] else ""
+
+        now = timezone.now()
+        dispute_window_ends = now + timedelta(hours=window_hours)
+        is_immediately_matured = window_hours <= 0
+        ref_code = f"LED-{now.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
 
         entry = TeacherPayableLedgerEntry.objects.create(
             teacher=booking.teacher,
@@ -259,27 +620,29 @@ def process_session_completion_ledger(
             commission_amount_toman=commission,
             net_amount_toman=net,
             dispute_window_ends_at=dispute_window_ends,
-            is_matured=False,
+            is_matured=is_immediately_matured,
             reference_code=ref_code,
-            description=f"حق‌التدریس جلسه {booking.get_target_skill_display()} با {booking.learner.get_full_name() or booking.learner.email}",
+            description=f"حق‌التدریس جلسه {booking.get_target_skill_display()} با {booking.learner.get_full_name() or booking.learner.email}{waiver_note}",
         )
 
-        # Sync escrow record
-        escrow = getattr(booking, "escrow", None)
+        # Sync escrow audit note without mutating the locked commission rate
         if escrow and escrow.status == EscrowStatus.HELD:
-            escrow.platform_commission_rate = rule.rate_percentage / Decimal("100")
-            escrow.platform_commission_toman = commission
-            escrow.teacher_net_toman = net
-            escrow.settlement_notes = f"سند دفتر کل: {ref_code} (بازه بازبینی تا {dispute_window_ends.strftime('%Y-%m-%d %H:%M')})"
-            escrow.save(update_fields=["platform_commission_rate", "platform_commission_toman", "teacher_net_toman", "settlement_notes"])
+            window_label = (
+                "آزادسازی آنی"
+                if is_immediately_matured
+                else f"بازه بازبینی تا {dispute_window_ends.strftime('%Y-%m-%d %H:%M')}"
+            )
+            escrow.settlement_notes = f"سند دفتر کل: {ref_code} ({window_label})"
+            escrow.save(update_fields=["settlement_notes", "updated_at"])
 
         logger.info(
-            "Created pending ledger earning %s for teacher %s: gross=%s, commission=%s, net=%s",
+            "Created ledger earning %s for teacher %s: gross=%s, commission=%s, net=%s, matured=%s",
             ref_code,
             booking.teacher.id,
             gross,
             commission,
             net,
+            is_immediately_matured,
         )
         return entry
 
@@ -381,9 +744,11 @@ def request_payout_with_ledger(
     if teacher.role != User.Role.TEACHER:
         raise PermissionDenied("تنها مدرسان مجاز به ثبت درخواست تسویه مالی هستند.")
 
+    cfg = get_platform_commission_config()
+    min_payout = cfg.minimum_payout_toman
     amount = Decimal(str(amount_toman))
-    if amount < MINIMUM_PAYOUT_AMOUNT_TOMAN:
-        raise ValidationError(f"حداقل مبلغ قابل تسویه {MINIMUM_PAYOUT_AMOUNT_TOMAN:,} تومان است.")
+    if amount < min_payout:
+        raise ValidationError(f"حداقل مبلغ قابل تسویه {min_payout:,} تومان است.")
 
     shaba_clean = bank_shaba_number.strip().upper().replace(" ", "")
     if not re.match(r"^IR\d{24}$", shaba_clean):

@@ -1,5 +1,7 @@
 "use client";
 
+import { deferSetup } from "@/lib/defer-setup";
+import Image from "next/image";
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import styles from "./site-builder-studio.module.css";
@@ -9,9 +11,7 @@ import {
   PageBlockType,
   NavigationMenuConfig,
   NavItem,
-  FooterColumn,
   SitePopupConfig,
-  PopupType,
   GlobalThemeConfig,
   INITIAL_CUSTOM_PAGES,
   INITIAL_NAVIGATION_CONFIG,
@@ -142,9 +142,9 @@ export function SiteBuilderStudio() {
     }
   };
 
-  useEffect(() => {
+  useEffect(() => deferSetup(() => {
     fetchData();
-  }, []);
+  }), []);
 
   // ----------------- PAGES HANDLERS -----------------
   const handleSavePage = async (e: React.FormEvent) => {
@@ -1076,7 +1076,7 @@ export function SiteBuilderStudio() {
                 </div>
                 <div style={{ padding: "1.5rem", display: "flex", flexDirection: "column", gap: "1rem", textAlign: "center" }}>
                   {simulatedPopup.imageUrl && (
-                    <img
+                    <Image unoptimized width={640} height={180}
                       src={simulatedPopup.imageUrl}
                       alt={simulatedPopup.titleFa}
                       style={{ width: "100%", height: "180px", objectFit: "cover", borderRadius: "8px" }}

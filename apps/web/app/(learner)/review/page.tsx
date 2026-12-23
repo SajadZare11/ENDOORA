@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { endooraApi, EndooraApiError } from "@/lib/endoora-api";
 import { Button, Input } from "@endoora/ui";
 import { useLearnerHome } from "../../../components/learner/LearnerShell";
+import { playEnglishSpeech } from "@/lib/speech";
 import styles from "../learner-subpages.module.css";
 const ratings = { again: 1, hard: 2, good: 3, easy: 4 } as const;
 type Rating = keyof typeof ratings;
@@ -82,13 +83,7 @@ export default function ReviewPage() {
   }
 
   function handlePlayAudio(word: string) {
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(word);
-      utterance.lang = "en-US";
-      utterance.rate = 0.9;
-      window.speechSynthesis.speak(utterance);
-    }
+    playEnglishSpeech(word, { accent: "en-US", rate: 0.92 });
   }
 
   function handleStartEdit() {

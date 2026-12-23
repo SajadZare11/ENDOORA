@@ -65,6 +65,7 @@ INSTALLED_APPS = [
     "roleplay",
     "voice_lab",
     "pronunciation",
+    "evaluation",
     "gamification",
     "srs",
     "ai_gateway",
@@ -108,7 +109,9 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "observability.middleware.CorrelationTraceMiddleware",
+    "core.db_router.PrimaryPinningMiddleware",
     "security.middleware.SecurityHeadersMiddleware",
+    "security.middleware.IPRateLimitMiddleware",
     "security.middleware.InputSanitizationMiddleware",
     "corsheaders.middleware.CorsMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
@@ -146,9 +149,27 @@ DATABASES = {
         "PASSWORD": os.getenv("ENDOORA_DB_PASSWORD", "endoora_local_dev"),
         "HOST": os.getenv("ENDOORA_DB_HOST", "127.0.0.1"),
         "PORT": os.getenv("ENDOORA_DB_PORT", "5432"),
-        "CONN_MAX_AGE": 60,
+        "CONN_MAX_AGE": env_int("ENDOORA_DB_CONN_MAX_AGE", default=60),
+        "CONN_HEALTH_CHECKS": True,
+        "DISABLE_SERVER_SIDE_CURSORS": env_bool("ENDOORA_DB_DISABLE_SERVER_SIDE_CURSORS", default=False),
     }
 }
+
+# Optional PostgreSQL Read Replica (Phase 3 Multi-Node Scale)
+ENDOORA_DB_REPLICA_HOST = os.getenv("ENDOORA_DB_REPLICA_HOST", "").strip()
+ENDOORA_DB_REPLICA_PORT = os.getenv("ENDOORA_DB_REPLICA_PORT", os.getenv("ENDOORA_DB_PORT", "5432")).strip()
+ENDOORA_DB_REPLICA_STICKY_SECONDS = env_int("ENDOORA_DB_REPLICA_STICKY_SECONDS", default=5)
+ENDOORA_DB_REPLICA_COOLDOWN_SECONDS = env_int("ENDOORA_DB_REPLICA_COOLDOWN_SECONDS", default=30)
+
+if ENDOORA_DB_REPLICA_HOST:
+    DATABASES["replica"] = {
+        **DATABASES["default"],
+        "HOST": ENDOORA_DB_REPLICA_HOST,
+        "PORT": ENDOORA_DB_REPLICA_PORT,
+        "TEST": {"MIRROR": "default"},
+    }
+
+DATABASE_ROUTERS = ["core.db_router.PrimaryReplicaRouter"]
 
 AUTH_USER_MODEL = "accounts.User"
 AUTH_PASSWORD_VALIDATORS = [
@@ -178,6 +199,13 @@ CACHES = {
     }
 }
 ENDOORA_MEDIA_CDN_URL = os.getenv("ENDOORA_MEDIA_CDN_URL", "").rstrip("/")
+ENDOORA_TTS_SERVICE_URL = os.getenv("ENDOORA_TTS_SERVICE_URL", "").rstrip("/")
+ENDOORA_STT_SERVICE_URL = os.getenv("ENDOORA_STT_SERVICE_URL", ENDOORA_TTS_SERVICE_URL).rstrip("/")
+ENDOORA_WHISPER_MODEL = os.getenv("ENDOORA_WHISPER_MODEL", "small.en")
+ENDOORA_LANGUAGETOOL_URL = os.getenv("ENDOORA_LANGUAGETOOL_URL", "").rstrip("/")
+ENDOORA_LOCAL_LLM_BASE_URL = os.getenv("ENDOORA_LOCAL_LLM_BASE_URL", "http://127.0.0.1:11434/v1").rstrip("/")
+ENDOORA_LOCAL_LLM_MODEL = os.getenv("ENDOORA_LOCAL_LLM_MODEL", "qwen2.5:7b-instruct").strip()
+ENDOORA_EVAL_CACHE_DIR = os.getenv("ENDOORA_EVAL_CACHE_DIR", str(REPO_ROOT / ".cache" / "eval-models"))
 ENDOORA_ADMIN_MASTER_PIN = os.getenv("ENDOORA_ADMIN_MASTER_PIN", "")
 ENDOORA_SEARCH_MODEL_DIR = os.getenv("ENDOORA_SEARCH_MODEL_DIR", "")
 ENDOORA_SMS_API_KEY = os.getenv("ENDOORA_SMS_API_KEY", "")
@@ -262,15 +290,48 @@ ZARINPAL_MERCHANT_ID = (
 )
 ZARINPAL_SANDBOX = env_bool("ZARINPAL_SANDBOX", default=False)
 TESTING = False
-MARKETPLACE_COMMISSION_RATE = Decimal(os.getenv("MARKETPLACE_COMMISSION_RATE", "0.15"))
+MARKETPLACE_COMMISSION_RATE = Decimal(os.getenv("MARKETPLACE_COMMISSION_RATE", "0.05"))
 
-# Security Hardening (Day 51)
-ENDOORA_IP_RATE_LIMIT_PER_MINUTE = env_int("ENDOORA_IP_RATE_LIMIT_PER_MINUTE", default=120)
+# Security Hardening (Day 51 + Phase 1 + Phase 2)
+ENDOORA_IP_RATE_LIMIT_PER_MINUTE = env_int("ENDOORA_IP_RATE_LIMIT_PER_MINUTE", default=240)
+ENDOORA_TRUST_X_REAL_IP = env_bool("ENDOORA_TRUST_X_REAL_IP", default=False)
+ENDOORA_POW_REQUIRED = env_bool("ENDOORA_POW_REQUIRED", default=False)
+ENDOORA_POW_MAX_NUMBER = env_int("ENDOORA_POW_MAX_NUMBER", default=45000)
+ENDOORA_POW_TTL_SECONDS = env_int("ENDOORA_POW_TTL_SECONDS", default=300)
+ENDOORA_STRICT_UPLOAD_MAGIC_BYTES = env_bool("ENDOORA_STRICT_UPLOAD_MAGIC_BYTES", default=False)
+ENDOORA_CLAMAV_ENABLED = env_bool("ENDOORA_CLAMAV_ENABLED", default=False)
+ENDOORA_CLAMAV_HOST = os.getenv("ENDOORA_CLAMAV_HOST", "clamav").strip()
+ENDOORA_CLAMAV_PORT = env_int("ENDOORA_CLAMAV_PORT", default=3310)
+ENDOORA_CLAMAV_TIMEOUT_SECONDS = env_int("ENDOORA_CLAMAV_TIMEOUT_SECONDS", default=10)
+ENDOORA_CLAMAV_FAIL_OPEN = env_bool("ENDOORA_CLAMAV_FAIL_OPEN", default=False)
 ENDOORA_CSP_REPORT_ONLY = env_bool("ENDOORA_CSP_REPORT_ONLY", default=True)
 ENDOORA_HSTS_MAX_AGE = env_int("ENDOORA_HSTS_MAX_AGE", default=31536000)
 SECURE_BROWSER_XSS_FILTER = True
 SECURE_CONTENT_TYPE_NOSNIFF = True
 X_FRAME_OPTIONS = "DENY"
+
+# Phase 2 Async Job Queue (Celery on isolated Redis DB 1)
+def _default_celery_redis_url() -> str:
+    base = ENDOORA_REDIS_URL.rstrip("/")
+    if base.endswith("/0"):
+        return base[:-2] + "/1"
+    return base
+
+CELERY_BROKER_URL = os.getenv("ENDOORA_CELERY_BROKER_URL", _default_celery_redis_url())
+CELERY_RESULT_BACKEND = os.getenv("ENDOORA_CELERY_RESULT_BACKEND", CELERY_BROKER_URL)
+CELERY_TASK_ALWAYS_EAGER = env_bool("ENDOORA_CELERY_EAGER", default=True)
+CELERY_TASK_EAGER_PROPAGATES = True
+CELERY_TASK_SOFT_TIME_LIMIT = env_int("ENDOORA_CELERY_SOFT_TIME_LIMIT", default=120)
+CELERY_TASK_TIME_LIMIT = env_int("ENDOORA_CELERY_TIME_LIMIT", default=180)
+CELERY_ACCEPT_CONTENT = ["json"]
+CELERY_TASK_SERIALIZER = "json"
+CELERY_RESULT_SERIALIZER = "json"
+CELERY_TIMEZONE = ENDOORA_DISPLAY_TIMEZONE
+
+# Phase 2 Observability & GlitchTip / Sentry Crash Tracking
+ENDOORA_METRICS_SCRAPE_TOKEN = os.getenv("ENDOORA_METRICS_SCRAPE_TOKEN", "").strip()
+ENDOORA_GLITCHTIP_DSN = os.getenv("ENDOORA_GLITCHTIP_DSN", os.getenv("SENTRY_DSN", "")).strip()
+ENDOORA_SENTRY_TRACES_SAMPLE_RATE = float(os.getenv("ENDOORA_SENTRY_TRACES_SAMPLE_RATE", "0.1"))
 
 # Disaster Recovery & High Availability (Day 54 / OPS-004)
 ENDOORA_DR_CLUSTER_NAME = os.getenv("ENDOORA_DR_CLUSTER_NAME", "pg16-ha-tehran")

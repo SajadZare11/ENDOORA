@@ -1,5 +1,6 @@
 "use client";
 
+import { deferSetup } from "@/lib/defer-setup";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { getAllRealLifeLevels, RealLifeLevelMeta, getRealLifeLessonById } from "@/lib/real-life-curriculum";
@@ -29,7 +30,7 @@ export default function VideoCoursesHubPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [continueLesson, setContinueLesson] = useState<ContinueLessonInfo | null>(null);
 
-  useEffect(() => {
+  useEffect(() => deferSetup(() => {
     // Load Real-Life levels
     const rlAll = getAllRealLifeLevels();
     setRealLifeLevels(rlAll);
@@ -131,7 +132,7 @@ export default function VideoCoursesHubPage() {
       window.removeEventListener("real-life-progress-updated", resolveContinueLesson);
       window.removeEventListener("aef-progress-updated", resolveContinueLesson);
     };
-  }, []);
+  }), []);
 
   const currentLevels = selectedCurriculum === "real-life" ? realLifeLevels : aefLevels;
   const currentSummaries = selectedCurriculum === "real-life" ? realLifeSummaries : aefSummaries;

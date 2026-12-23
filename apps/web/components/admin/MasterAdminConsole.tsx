@@ -33,9 +33,10 @@ import {
   IconLogout,
   IconChevronDown,
   IconArrowLeft,
-  IconTrendingUp,
   IconClock,
   IconCheckCircle,
+  IconLiveDispatcher,
+  IconMediaDrm,
 } from "./AdminIcons";
 
 import { SiteContentCMSEditor } from "./SiteContentCMSEditor";
@@ -52,6 +53,8 @@ import { AiEngineConsole } from "./AiEngineConsole";
 import { CommunityModerationConsole } from "./CommunityModerationConsole";
 import { TeacherContractsConsole } from "./TeacherContractsConsole";
 import { ExamIntegrityConsole } from "./ExamIntegrityConsole";
+import { LiveClassroomDispatcherConsole } from "./LiveClassroomDispatcherConsole";
+import { MediaDrmStudioConsole } from "./MediaDrmStudioConsole";
 import { FeatureFlagsOperations } from "./FeatureFlagsOperations";
 import { AuditLogsOperations } from "./AuditLogsOperations";
 import { AcademicCommandConsole } from "./AcademicCommandConsole";
@@ -77,6 +80,8 @@ export type AdminModuleTab =
   | "teacher-verifications"
   | "teacher-contracts"
   | "exam-integrity"
+  | "live-dispatcher"
+  | "media-drm"
   | "users"
   | "marketing"
   | "support"
@@ -157,6 +162,13 @@ const ADMIN_CATEGORIES: AdminCategoryDef[] = [
         shortDesc: "مراقبت از آزمون، بررسی تقلب و بازبینی نمرات",
         siteLocation: "اتاق برگزاری آزمون آنلاین و کارنامه زبان‌آموزان (/ielts)",
         badge: { text: "۱ بازبینی", bg: "#fdf4ff", color: "#9333ea" },
+      },
+      {
+        id: "live-dispatcher",
+        title: "دیسپچر کلاس‌های زنده (LiveKit)",
+        shortDesc: "پایش اتاق‌های زنده، ناظر نامرئی، ضبط ابری و داوری جلسات",
+        siteLocation: "اتاق کلاس زنده آنلاین (/classroom/[id]) و حضوروغیاب",
+        badge: { text: "LiveKit", bg: "#eef2ff", color: "#4338ca" },
       },
     ],
   },
@@ -255,6 +267,13 @@ const ADMIN_CATEGORIES: AdminCategoryDef[] = [
         siteLocation: "دیوار آتش و سیستم نگهبانی سرور",
         isSensitive: true,
       },
+      {
+        id: "media-drm",
+        title: "رسانه، S3 و ضدسرقت (DRM)",
+        shortDesc: "همگام‌سازی S3، سلامت استریم، واترمارک پویا و لینک امضاشده",
+        siteLocation: "پخش‌کننده ویدیو (/learn/video)، کتاب‌خوان و /api/videos/stream",
+        badge: { text: "DRM", bg: "#f3e8ff", color: "#7e22ce" },
+      },
     ],
   },
 ];
@@ -275,6 +294,10 @@ function renderItemIcon(tabId: AdminModuleTab, size = 18) {
       return <IconAcademics size={size} />;
     case "exam-integrity":
       return <IconExamIntegrity size={size} />;
+    case "live-dispatcher":
+      return <IconLiveDispatcher size={size} />;
+    case "media-drm":
+      return <IconMediaDrm size={size} />;
     case "users":
       return <IconUsers size={size} />;
     case "teacher-verifications":
@@ -1188,6 +1211,12 @@ export function MasterAdminConsole({ onLogout }: { onLogout?: () => void } = {})
 
           {/* TAB: EXAM & PLACEMENT INTEGRITY HUB */}
           {activeTab === "exam-integrity" && <ExamIntegrityConsole />}
+
+          {/* TAB: LIVE CLASSROOM & LIVEKIT DISPATCHER */}
+          {activeTab === "live-dispatcher" && <LiveClassroomDispatcherConsole />}
+
+          {/* TAB: MEDIA, S3 & ANTI-PIRACY DRM STUDIO */}
+          {activeTab === "media-drm" && <MediaDrmStudioConsole />}
 
           {/* TAB 3: USERS & TEACHERS */}
           {activeTab === "users" && <AdminUsersManager />}

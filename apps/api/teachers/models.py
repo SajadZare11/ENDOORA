@@ -139,7 +139,7 @@ class TeacherClass(models.Model):
     teaching_preferences = models.JSONField(default=list, blank=True, verbose_name=_("رویکردها و ترجیحات تدریس"))
     target_exams = models.CharField(max_length=255, blank=True, default="", verbose_name=_("آزمون‌های هدف"))
 
-    # Live Classroom Schedule & Adobe Connect Configuration
+    # Live Classroom Schedule & Provider Configuration
     schedule_days = models.JSONField(
         default=list,
         blank=True,
@@ -157,11 +157,25 @@ class TeacherClass(models.Model):
         blank=True,
         verbose_name=_("ساعت پایان کلاس"),
     )
+    classroom_provider = models.CharField(
+        max_length=24,
+        choices=(
+            ("livekit", _("استودیوی زنده داخلی (LiveKit)")),
+            ("bigbluebutton", _("بیگ‌بلوباتن اختصاصی (BigBlueButton)")),
+        ),
+        default="livekit",
+        db_index=True,
+        verbose_name=_("بستر برگزاری کلاس آنلاین"),
+    )
+    bbb_record_enabled = models.BooleanField(
+        default=True,
+        verbose_name=_("ضبط جلسات در BigBlueButton"),
+    )
     meeting_url = models.CharField(
         max_length=512,
         blank=True,
         default="",
-        verbose_name=_("لینک کلاس آنلاین ادوبی کانکت"),
+        verbose_name=_("لینک اتاق خارجی (اختیاری)"),
     )
 
     created_at = models.DateTimeField(auto_now_add=True)

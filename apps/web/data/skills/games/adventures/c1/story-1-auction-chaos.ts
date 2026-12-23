@@ -14,7 +14,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 1,
     pathCode: "root",
     passageEn:
-      "Scarcely had the crystal chandeliers of the prestigious Mayfair auction house dimmed when Lot 42 was wheeled onto the velvet dais. The item in question was an audacious avant-garde canvas titled 'Absolute Nothingness'—a completely blank, white linen frame insured for eight hundred thousand pounds. Presiding over the podium with forty years of unflappable poise, Chief Auctioneer Arthur Pendelton adjusted his gold pince-nez. In the front row sat Lord Alistair Harrington, an eccentric robotics magnate suffering from an acute seasonal head cold. No sooner had Arthur opened bidding at two million pounds than Harrington unleashed a thunderous, convulsive sneeze, inadvertently jerking his ivory bidding paddle high above his head. Arthur's gavel struck the sound block with an authoritative crack: 'Sold to the gentleman in the bespoke tweed for fourteen million pounds!' Beside the velvet curtain, senior curator Vivian Sterling dropped her champagne glass in utter disbelief.",
+      "Scarcely had the crystal chandeliers of the prestigious Mayfair auction house dimmed when Lot 42 was wheeled onto the velvet dais. The item in question was an audacious avant-garde canvas titled 'Absolute Nothingness'—a completely blank, white linen frame insured for eight hundred thousand pounds. Presiding over the podium with forty years of unflappable poise, Chief Auctioneer Arthur Pendelton adjusted his gold pince-nez. In the front row sat Lord Alistair Harrington, an eccentric robotics magnate whose nose had been itching since the peppery first course. Bidding opened at two million pounds. No sooner had Arthur called for fourteen million than Harrington unleashed a thunderous, convulsive sneeze, inadvertently jerking his ivory bidding paddle high above his head. Arthur's gavel struck the sound block with an authoritative crack: 'Sold to the gentleman in the bespoke tweed for fourteen million pounds!' Beside the velvet curtain, senior curator Vivian Sterling dropped her champagne glass in utter disbelief.",
     keywords: [
       { word: "audacious", meaningFa: "جسورانه، ساختارشکن و بی‌پروا", phonetic: "/ɔːˈdeɪʃəs/" },
       { word: "unflappable", meaningFa: "خونسرد، آرام در بحران‌ها و تسلیم‌ناپذیر", phonetic: "/ʌnˈflæpəbl/" },
@@ -31,7 +31,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "Harrington unleashed a thunderous, convulsive sneeze, inadvertently jerking his ivory bidding paddle high above his head",
-      clueFa: "به خط چهارم دقت کن دوست من؛ لرد هرینگتون در حین یک عطسه شدید ناخواسته راکت شماره‌اش رو بالا برد و چکش معامله کوبیده شد.",
+      clueFa: "لرد هرینگتون در حین یک عطسه شدید ناخواسته راکت شماره‌اش رو بالا برد و چکش معامله کوبیده شد.",
     },
     choiceA: {
       labelEn: "Uphold the sale publicly while whisking Lord Harrington backstage to negotiate an amicable retraction!",
@@ -55,7 +55,7 @@ const nodes: NodeDraft[] = [
       { word: "conundrum", meaningFa: "معما، دوراهی پیچیده و گیج‌کننده", phonetic: "/kəˈnʌndrəm/" },
       { word: "flustered", meaningFa: "دستپاچه، آشفته و نگران", phonetic: "/ˈflʌstərd/" },
       { word: "Armagnac", meaningFa: "نوشیدنی سنتی و فرانسوی کهن", phonetic: "/ˌɑːrmænˈjæk/" },
-      { word: "retraction", meaningFa: "پس گرفتن، لغو یا ابطال رسمی معامله", phonetic: "/rɪˈtrækʃn/" },
+      { word: "magnate", meaningFa: "سرمایه‌دار بانفوذ" },
     ],
     question: {
       promptEn: "What was Lord Harrington's humorous explanation for his accidental bid?",
@@ -66,16 +66,16 @@ const nodes: NodeDraft[] = [
         "An acoustic optical illusion from the chandelier crystals",
       ],
       correctIndex: 0,
-      hintSnippet: "Had I known my pepper allergy would cost me fourteen million quid, Harrington sputtered, I should never have dined on lobster bisque!",
-      clueFa: "خط دوم رو ببین رفیق؛ گفت اگه می‌دونستم حساسیتم به فلفل سوپ خرچنگ برام ۱۴ میلیون پوند آب می‌خوره، اصلاً لب بهش نمی‌زدم!",
+      hintSnippet: "Had I known my pepper allergy would cost me fourteen million quid,' Harrington sputtered, 'I should never have dined on lobster bisque",
+      clueFa: "گفت اگه می‌دونستم حساسیتم به فلفل سوپ خرچنگ برام ۱۴ میلیون پوند آب می‌خوره، اصلاً لب بهش نمی‌زدم!",
     },
     choiceA: {
-      labelEn: "Propose that Harrington donate the blank canvas to the Modern Tate as a tax-deductible philosophical conceptual stunt!",
+      labelEn: "Propose that Harrington donate the blank canvas to Tate Modern as a tax-deductible philosophical conceptual stunt!",
       labelFa: "پیشنهاد بده نقاشی را به موزه هنر مدرن تیت اهدا کند تا هم تخفیف مالیاتی بگیرد و هم یک اقدام خیرخواهانه فلسفی ثبت شود!",
       descriptionFa: "تبدیل اشتباه به یک پیروزی روابط عمومی بزرگ و ماندگار در تاریخ هنر.",
     },
     choiceB: {
-      labelEn: "Stage an impromptu live bidding duel with an eccentric eccentric Swiss collector waiting on phone line three!",
+      labelEn: "Stage an impromptu live bidding duel with an eccentric Swiss collector waiting on phone line three!",
       labelFa: "یک رقابت ساختگی هیجان‌انگیز روی خط تلفن سه با کلکسیونر ثروتمند سوئیسی ترتیب بده!",
       descriptionFa: "انتقال فوری نقاشی به خریداری دیگر بدون اینکه نام لرد هرینگتون خدشه‌دار شود.",
     },
@@ -84,7 +84,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 2,
     pathCode: "B",
     passageEn:
-      "Arthur tapped his microphone, his eyebrows arching with masterly comedic timing. 'Ladies and gentlemen,' he declared in resonant baritone, 'it appears modern art has moved our distinguished guest not merely to tears, but to an involuntary respiratory symphony!' The crowded auction hall erupted in hearty laughter, breaking the stifling formality. Harrington himself chuckled sheepishly, waving his handkerchief in surrender. However, the elusive artist behind 'Absolute Nothingness', disguised in the fourth row wearing neon sunglasses, stood up and shouted that the sneeze was 'divine conceptual performance art' that must be honored.",
+      "Arthur tapped his microphone, his eyebrows arching with masterly comedic timing. 'Ladies and gentlemen,' he declared in resonant baritone, 'it appears modern art has moved our distinguished guest not merely to tears, but to an involuntary respiratory symphony!' The crowded auction hall erupted in hearty laughter, breaking the stifling formality. Harrington himself chuckled sheepishly, waving his handkerchief in surrender. The seller agreed to cancel the sale, and Arthur set the canvas aside. However, the elusive artist behind 'Absolute Nothingness', disguised in the fourth row wearing neon sunglasses, stood up and shouted that the sneeze was 'divine conceptual performance art' that must be honored.",
     keywords: [
       { word: "involuntary", meaningFa: "غیرارادی، ناخودآگاه و بی‌اختیار", phonetic: "/ɪnˈvɒləntri/" },
       { word: "respiratory", meaningFa: "تنفسی (مربوط به تنفس و ریه)", phonetic: "/rəˈspɪrətri/" },
@@ -120,7 +120,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 3,
     pathCode: "AA",
     passageEn:
-      "The Tate Modern's chief acquisition trustee, hearing the proposal over the speakerphone, was ecstatic. Never had an art institution capitalized so brilliantly on viral contemporary absurdity. Under the proposed covenant, Harrington would receive an eight-figure charitable deduction, while the blank canvas would tour Tokyo, Paris, and New York as 'The Fourteen-Million-Pound Inhale'. Vivian noted with amusement that Harrington's personal publicist was already drafting press releases praising the billionaire's 'unconventional patron saint generosity.'",
+      "Tate Modern's chief acquisition trustee, hearing the proposal over the speakerphone, was ecstatic. Never had an art institution capitalized so brilliantly on viral contemporary absurdity. Under the proposed covenant, Harrington would receive an eight-figure charitable deduction, while the blank canvas would tour Tokyo, Paris, and New York as 'The Fourteen-Million-Pound Inhale'. Vivian noted with amusement that Harrington's personal publicist was already drafting press releases praising the billionaire's 'unconventional patron saint generosity.'",
     keywords: [
       { word: "covenant", meaningFa: "تعهدنامه و قرارداد حقوقی رسمی", phonetic: "/ˈkʌvənənt/" },
       { word: "capitalized", meaningFa: "نهایت استفاده و بهره‌برداری را بردن", phonetic: "/ˈkæpɪtəlaɪzd/" },
@@ -137,7 +137,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "the blank canvas would tour Tokyo, Paris, and New York as 'The Fourteen-Million-Pound Inhale'",
-      clueFa: "خط سوم رو ببین دوست من؛ عنوان جذاب «دم عمیق چهارده میلیون پوندی» رو براش انتخاب کردند.",
+      clueFa: "عنوان جذاب «دم عمیق چهارده میلیون پوندی» رو براش انتخاب کردند.",
     },
     choiceA: {
       labelEn: "Sign the donation contracts right there under the flashbulbs of the midnight press corps!",
@@ -154,7 +154,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 3,
     pathCode: "AB",
     passageEn:
-      "Vivian connected phone line three to the auditorium acoustics. The caller, Monsieur Delacroix—an eccentric Geneva watchmaker and art collector—had been desperately outbid earlier in the evening. Hearing that Lot 42 was unexpectedly back on the table due to 'buyer circumstance', Delacroix shouted without hesitation: 'Fifteen million! I shall wire the funds via Zurich escrow within the hour!' Arthur glanced at Harrington, whose eyes widened in sheer relief. The billionaire signaled with both thumbs up, practically leaping with joy in his bespoke brogues.",
+      "The seller agreed to reopen the bidding. Vivian connected phone line three to the auditorium acoustics. The caller, Monsieur Delacroix—an eccentric Geneva watchmaker and art collector—had been desperately outbid earlier in the evening. Hearing that Lot 42 was unexpectedly back on the table due to 'buyer circumstance', Delacroix shouted without hesitation: 'Fifteen million! I shall wire the funds via Zurich escrow within the hour!' Arthur glanced at Harrington, whose eyes widened in sheer relief. The billionaire signaled with both thumbs up, practically leaping with joy in his bespoke brogues.",
     keywords: [
       { word: "escrow", meaningFa: "حساب امانی و واسطه تضمین‌شده بانکی", phonetic: "/ˈeskrəʊ/" },
       { word: "circumstance", meaningFa: "شرایط، اوضاع و احوال غیرمنتظره", phonetic: "/ˈsɜːrkəmstæns/" },
@@ -171,7 +171,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "Delacroix shouted without hesitation: 'Fifteen million! I shall wire the funds via Zurich escrow within the hour!'",
-      clueFa: "خط سوم رو ببین؛ با خوشحالی فریاد زد ۱۵ میلیون پوند که فوراً از طریق حساب امانی زوریخ حواله خواهد شد.",
+      clueFa: "با خوشحالی فریاد زد ۱۵ میلیون پوند که فوراً از طریق حساب امانی زوریخ حواله خواهد شد.",
     },
     choiceA: {
       labelEn: "Slam the gavel on fifteen million and present Harrington with a complimentary bottle of 1945 port!",
@@ -205,7 +205,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "if clearing my sinuses constitutes genius, my grandmother’s pug is Leonardo da Vinci!",
-      clueFa: "خط سوم رو نگاه کن؛ با شوخ‌طبعی گفت اگه تمیز کردن سینوس من نبوغ باشه، پس سگ پاک مادربزرگم لئوناردو داوینچیه!",
+      clueFa: "با شوخ‌طبعی گفت اگه تمیز کردن سینوس من نبوغ باشه، پس سگ پاک مادربزرگم لئوناردو داوینچیه!",
     },
     choiceA: {
       labelEn: "Announce a collaborative charity exhibition between Harrington's robotics firm and Zero's studio!",
@@ -239,7 +239,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "with every penny legally pledged to the British Allergy and Asthma Research Fellowship",
-      clueFa: "خط آخر متن رو بخون؛ تمام پنی‌ها به بنیاد پژوهشی آلرژی و آسم بریتانیا اهدا شد.",
+      clueFa: "تمام پنی‌ها به بنیاد پژوهشی آلرژی و آسم بریتانیا اهدا شد.",
     },
     choiceA: {
       labelEn: "Present the silver-framed handkerchief to the winning medical consortium with fanfare!",
@@ -275,7 +275,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "Had he merely paid for the canvas, he would be a laughingstock; by giving it away, he is immortalized",
-      clueFa: "خط آخر رو نگاه کن دوست من؛ گفت اگه نقاشی رو برای خودش نگه می‌داشت مسخره می‌شد، اما با بخشیدنش جاودانه شد.",
+      clueFa: "گفت اگه نقاشی رو برای خودش نگه می‌داشت مسخره می‌شد، اما با بخشیدنش جاودانه شد.",
     },
     choiceA: {
       labelEn: "Host a black-tie champagne gala in the gallery to unveil the touring world exhibition!",
@@ -292,7 +292,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "AAB",
     passageEn:
-      "The master woodcarver arrived at midnight with an exquisite frame carved from fragrant Tasmanian eucalyptus, inlaid with twenty-four-karat gold leaf filigree. Fitted into this opulent border, 'Absolute Nothingness' transformed from a minimalist curiosity into an enigmatic masterpiece that transfixed the gathered critics. Art historians began publishing serious scholarly treatises on 'The Dialectic of the Respiratory Brushstroke,' praising Harrington's accidental sneeze as a subconscious subversion of bourgeois artistic commodification.",
+      "Harrington confirmed the purchase but delayed the gift until he could show the trustees his idea. A week later, the master woodcarver arrived with an exquisite frame carved from fragrant Tasmanian eucalyptus, inlaid with twenty-four-karat gold leaf filigree. Fitted into this opulent border, 'Absolute Nothingness' transformed from a minimalist curiosity into an enigmatic masterpiece that transfixed the gathered critics. Art historians began publishing serious scholarly treatises on 'The Dialectic of the Respiratory Brushstroke,' praising Harrington's accidental sneeze as a subconscious subversion of bourgeois artistic commodification.",
     keywords: [
       { word: "filigree", meaningFa: "ملیله‌کاری ظریف طلا و نقره", phonetic: "/ˈfɪlɪɡriː/" },
       { word: "transfixed", meaningFa: "مسحور و مات‌ومبهوت کرد", phonetic: "/trænsˈfɪkst/" },
@@ -309,7 +309,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "praising Harrington's accidental sneeze as a subconscious subversion of bourgeois artistic commodification",
-      clueFa: "خط آخر رو بخون؛ منتقدان با اصطلاحات قلمبه‌سلمبه گفتن این عطسه یک ساختارشکنی ناخودآگاه در برابر تجاری‌سازی هنر بورژوایی بوده!",
+      clueFa: "منتقدان با اصطلاحات قلمبه‌سلمبه گفتن این عطسه یک ساختارشکنی ناخودآگاه در برابر تجاری‌سازی هنر بورژوایی بوده!",
     },
     choiceA: {
       labelEn: "Publish an opulent coffee-table art monograph chronicling the eucalyptus frame phenomenon!",
@@ -343,7 +343,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "To pepper, to lobsters, and to Swiss horologists with deeper pockets than common sense!",
-      clueFa: "خط آخر رو نگاه کن؛ با خنده گفت سلامتی فلفل، خرچنگ و ساعت‌سازان سوئیسی که جیبشون از عقلشون پرتره!",
+      clueFa: "با خنده گفت سلامتی فلفل، خرچنگ و ساعت‌سازان سوئیسی که جیبشون از عقلشون پرتره!",
     },
     choiceA: {
       labelEn: "Establish an annual 'Mayfair Port & Fine Arts' fellowship in Arthur and Harrington's names!",
@@ -360,7 +360,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "ABB",
     passageEn:
-      "Monsieur Delacroix arrived from Geneva on his private Gulfstream at two in the morning, dressed in an immaculate velvet smoking jacket. Entering the green room, he shook Harrington's hand warmly, declaring that the blank canvas would serve as the minimalist centerpiece of his private Swiss watchmaking atelier. The two eccentric tycoons bonded instantly over vintage mechanical gears and fine cigars, deciding on the spot to fund an international art prize celebrating delightfully chaotic misunderstandings.",
+      "After Arthur accepted his bid, Monsieur Delacroix arrived from Geneva on his private Gulfstream at two in the morning, dressed in an immaculate velvet smoking jacket. Entering the green room, he shook Harrington's hand warmly, declaring that the blank canvas would serve as the minimalist centerpiece of his private Swiss watchmaking atelier. The two eccentric tycoons bonded instantly over vintage mechanical gears and fine cigars, deciding on the spot to fund an international art prize celebrating delightfully chaotic misunderstandings.",
     keywords: [
       { word: "immaculate", meaningFa: "بی‌عیب‌ونقص، فوق‌العاده تمیز و آراسته", phonetic: "/ɪˈmækjələt/" },
       { word: "atelier", meaningFa: "کارگاه یا آتلیه طراحی هنری اختصاصی", phonetic: "/æˈtelieɪ/" },
@@ -377,7 +377,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "the blank canvas would serve as the minimalist centerpiece of his private Swiss watchmaking atelier",
-      clueFa: "خط سوم رو ببین دوست من؛ در آتلیه خصوصی ساعت‌سازی‌اش در سوئیس به عنوان نقطه کانونی مینیمالیستی.",
+      clueFa: "در آتلیه خصوصی ساعت‌سازی‌اش در سوئیس به عنوان نقطه کانونی مینیمالیستی.",
     },
     choiceA: {
       labelEn: "Host the inaugural Delacroix-Harrington Art Prize banquet in St. Moritz!",
@@ -411,7 +411,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "autonomous robotic arms designed to paint avant-garde abstract murals whenever triggered by human sneezing acoustic patterns",
-      clueFa: "خط دوم رو بخون؛ ربات‌هایی که به محض شنیدن صدای عطسه انسان، روی دیوار نقاشی‌های انتزاعی خلق می‌کردند!",
+      clueFa: "ربات‌هایی که به محض شنیدن صدای عطسه انسان، روی دیوار نقاشی‌های انتزاعی خلق می‌کردند!",
     },
     choiceA: {
       labelEn: "Exhibit the first sneeze-generated robotic mural at the Venice Biennale!",
@@ -445,7 +445,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "fifty percent of net royalties were earmarked to establish art education academies in underprivileged inner-city boroughs",
-      clueFa: "خط سوم رو نگاه کن؛ نیمی از عواید برای تاسیس آموزشگاه‌های رایگان هنر در محله‌های محروم اختصاص یافت.",
+      clueFa: "نیمی از عواید برای تاسیس آموزشگاه‌های رایگان هنر در محله‌های محروم اختصاص یافت.",
     },
     choiceA: {
       labelEn: "Cut the ribbon on the first Mayfair Youth Art Academy alongside Lord Harrington!",
@@ -462,7 +462,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "BBA",
     passageEn:
-      "The CEO of the National Allergy Institute arrived personally to accept the eight-hundred-and-fifty-thousand-pound silk handkerchief in a velvet-lined rosewood casket. Addressing the packed chamber, she declared: 'Thanks to Lord Harrington's sensational involuntary reflex, twenty doctoral fellowships in autoimmune research are fully funded for the next five years.' Flashbulbs illuminated the cheering room as Arthur held up the champagne bottle in salute to common humanity.",
+      "The CEO of the National Allergy Institute arrived personally to accept the eight-hundred-and-fifty-thousand-pound silk handkerchief in a silver frame inside a velvet-lined rosewood casket. Addressing the packed chamber, she declared: 'Thanks to Lord Harrington's sensational involuntary reflex, twenty doctoral fellowships in autoimmune research are fully funded for the next five years.' Flashbulbs illuminated the cheering room as Arthur held up the champagne bottle in salute to common humanity.",
     keywords: [
       { word: "autoimmune", meaningFa: "خودایمنی (سیستم ایمنی بدن در برابر آلرژی‌ها)", phonetic: "/ˌɔːtəʊɪˈmjuːn/" },
       { word: "casket", meaningFa: "جعبه نفیس و منبت‌کاری‌شده نگهدارنده اشیا", phonetic: "/ˈkɑːskɪt/" },
@@ -479,7 +479,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "twenty doctoral fellowships in autoimmune research are fully funded for the next five years",
-      clueFa: "خط سوم رو ببین دوست من؛ بیست بورسیه کامل دوره دکتری برای ۵ سال تامین مالی شد.",
+      clueFa: "بیست بورسیه کامل دوره دکتری برای ۵ سال تامین مالی شد.",
     },
     choiceA: {
       labelEn: "Unveil the Harrington Medical Wing at University College London with an official reception!",
@@ -496,7 +496,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "BBB",
     passageEn:
-      "Garlanded in an oversized silk ribbon emblazoned with golden pollen motifs, Lord Harrington was officially inaugurated as the First Grand Patron of the Respiratory Society. Smiling broadly, Harrington pledged to match all annual public donations pound-for-pound from his personal fortune. Vivian and Arthur stood at his side, holding up miniature golden tissue boxes as comedic scepters of office, bringing the historic evening to an uproarious, heartwarming finale.",
+      "Garlanded in an oversized silk ribbon emblazoned with golden pollen motifs, Lord Harrington was officially inaugurated as the First Grand Patron of the National Allergy Foundation. Smiling broadly, Harrington pledged to match all annual public donations pound-for-pound from his personal fortune. Vivian and Arthur stood at his side, holding up miniature golden tissue boxes as comedic scepters of office, bringing the historic evening to an uproarious, heartwarming finale.",
     keywords: [
       { word: "garlanded", meaningFa: "تزیین‌شده با گل‌ها یا روبان‌های شادباش", phonetic: "/ˈɡɑːrləndɪd/" },
       { word: "emblazoned", meaningFa: "نقش‌بسته و برجسته‌شده با نشان افتخار", phonetic: "/ɪmˈbleɪznd/" },
@@ -513,7 +513,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "Harrington pledged to match all annual public donations pound-for-pound from his personal fortune",
-      clueFa: "خط دوم رو ببین؛ تعهد داد هر کمکی که مردم بکنند، معادل همون مبلغ رو از جیب خودش اضافه پرداخت کنه.",
+      clueFa: "تعهد داد هر کمکی که مردم بکنند، معادل همون مبلغ رو از جیب خودش اضافه پرداخت کنه.",
     },
     choiceA: {
       labelEn: "Toast the golden tissue box scepters in a midnight parade through the historic streets of Mayfair!",
@@ -549,7 +549,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "had your auction house not possessed such peerless diplomatic finesse, I should have been remembered as an eccentric buffoon",
-      clueFa: "خط آخر رو ببین؛ به کیاست و تدبیر بی‌نظیر دیپلماتیک کادر حراجی اشاره کرد که ماجرا رو جمع کردند.",
+      clueFa: "به کیاست و تدبیر بی‌نظیر دیپلماتیک کادر حراجی اشاره کرد که ماجرا رو جمع کردند.",
     },
     choiceA: {
       labelEn: "Raise the final toast of the night to spontaneous wit and timeless British decorum!",
@@ -566,7 +566,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "AAAB",
     passageEn:
-      "The President of the International Auctioneers Guild stepped to the podium to present Arthur Pendelton with the Diamond-Studded Gavel of Lifetime Distinction. In his citation, the President noted that Arthur's split-second composure had turned an unprecedented high-society catastrophe into the most lucrative and heartwarming cultural triumph of the century. As the entire assembly rose in an emotional standing ovation, Arthur bowed with quiet elegance, murmuring: 'A good auctioneer sells what is visible; a great auctioneer sells the imagination.'",
+      "The President of the Royal Auctioneers Society stepped to the podium to present Arthur Pendelton with the Diamond-Studded Gavel of Lifetime Distinction. In his citation, the President noted that Arthur's split-second composure had turned an unprecedented high-society catastrophe into the most lucrative and heartwarming cultural triumph of the century. As the entire assembly rose in an emotional standing ovation, Arthur bowed with quiet elegance, murmuring: 'A good auctioneer sells what is visible; a great auctioneer sells the imagination.'",
     keywords: [
       { word: "distinction", meaningFa: "افتخار، برتری و شایستگی برجسته", phonetic: "/dɪˈstɪŋkʃn/" },
       { word: "citation", meaningFa: "تقدیرنامه رسمی و بیانیه تقدیر", phonetic: "/saɪˈteɪʃn/" },
@@ -617,7 +617,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "landed on the bestseller lists within forty-eight hours of release",
-      clueFa: "خط اول رو ببین؛ ظرف ۴۸ ساعت پس از انتشار به پرفروش‌ترین کتاب کشور تبدیل شد.",
+      clueFa: "ظرف ۴۸ ساعت پس از انتشار به پرفروش‌ترین کتاب کشور تبدیل شد.",
     },
     choiceA: {
       labelEn: "Sign copies at a grand literary salon in Piccadilly alongside Lord Harrington and Vivian!",
@@ -651,7 +651,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "Dedicated to the serendipitous sneeze of Lord Harrington—proving that life's accidental moments create art's greatest stories",
-      clueFa: "خط دوم رو بخون؛ تقدیم به عطسه فرخنده لرد هرینگتون، اثبات اینکه اتفاقات تصادفی زندگی بهترین داستان‌های هنر را می‌آفرینند.",
+      clueFa: "تقدیم به عطسه فرخنده لرد هرینگتون، اثبات اینکه اتفاقات تصادفی زندگی بهترین داستان‌های هنر را می‌آفرینند.",
     },
     choiceA: {
       labelEn: "Celebrate the permanent installation with an open-air public picnic in Trafalgar Square!",
@@ -668,7 +668,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "ABAA",
     passageEn:
-      "The newly chartered Mayfair Fine Arts Fellowship awarded its first ten research grants to promising young sculptors, conservators, and painters. Seated on the judging dais, Arthur and Harrington raised crystal glasses of 1945 port to the future of British culture. Harrington remarked with a chuckle: 'Had I not ordered the spicy bisque that evening, forty young artists would be without studios today.' Vivian raised her glass: 'Long live bad cooking and brilliant auctions!'",
+      "The newly chartered Mayfair Fine Arts Fellowship awarded its first ten research grants to ten teams, each with four promising young painters, sculptors or conservators. Seated on the judging dais, Arthur and Harrington raised crystal glasses of 1945 port to the future of British culture. Harrington remarked with a chuckle: 'Had I not ordered the spicy bisque that evening, forty young artists would be without studios today.' Vivian raised her glass: 'Long live bad cooking and brilliant auctions!'",
     keywords: [
       { word: "chartered", meaningFa: "دارای اساسنامه رسمی و ثبت قانونی", phonetic: "/ˈtʃɑːrtərd/" },
       { word: "conservators", meaningFa: "مرمت‌کاران تخصصی آثار تاریخی و عتیقه‌جات", phonetic: "/kənˈsɜːrvətərz/" },
@@ -685,7 +685,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "Had I not ordered the spicy bisque that evening, forty young artists would be without studios today",
-      clueFa: "خط سوم رو نگاه کن؛ با خنده گفت اگه اون شب سوپ تند خرچنگ رو سفارش نداده بودم، این جوون‌ها صاحب آتلیه نمی‌شدن!",
+      clueFa: "با خنده گفت اگه اون شب سوپ تند خرچنگ رو سفارش نداده بودم، این جوون‌ها صاحب آتلیه نمی‌شدن!",
     },
     choiceA: {
       labelEn: "Toast the fellowship's first cohort of graduate artists at an annual London gala dinner!",
@@ -719,7 +719,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "an auctioneer's lightning presence of mind saved an empire of elegance from disarray",
-      clueFa: "خط آخر رو بخون دوست من؛ حضور ذهن برق‌آسا و خونسردی بی‌نظیر آرتور که آبروی حراجی رو حفظ کرد.",
+      clueFa: "حضور ذهن برق‌آسا و خونسردی بی‌نظیر آرتور که آبروی حراجی رو حفظ کرد.",
     },
     choiceA: {
       labelEn: "Host an exclusive night tour of Mayfair's historic auction vaults for art enthusiasts!",
@@ -753,7 +753,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "Long live the unpredictable beauty of human folly!",
-      clueFa: "خط آخر رو ببین؛ زیبایی پیش‌بینی‌ناپذیر اشتباهات انسانی که گاهی شگفتی و شادی به بار می‌آورد.",
+      clueFa: "زیبایی پیش‌بینی‌ناپذیر اشتباهات انسانی که گاهی شگفتی و شادی به بار می‌آورد.",
     },
     choiceA: {
       labelEn: "Award the golden trophy to a witty Parisian performance troupe under dancing northern lights!",
@@ -787,7 +787,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "a discreet miniature golden gavel as the second hand. Only twelve pieces were produced",
-      clueFa: "خط دوم رو بخون دوست من؛ یک چکش حراج مینیاتوری طلایی ظریف به عنوان عقربه ثانیه‌شمار حرکت می‌کرد.",
+      clueFa: "یک چکش حراج مینیاتوری طلایی ظریف به عنوان عقربه ثانیه‌شمار حرکت می‌کرد.",
     },
     choiceA: {
       labelEn: "Auction piece number 01 for children's hospitals at the Geneva Watch Grand Prix!",
@@ -821,7 +821,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "synchronized in real time to audio feeds of volunteers coughing or sneezing into acoustic funnel microphones outside",
-      clueFa: "خط دوم رو ببین؛ هم‌زمان با صدای عطسه و سرفه تماشاگران از طریق میکروفون‌های قیفی بیرون سالن هدایت می‌شد.",
+      clueFa: "هم‌زمان با صدای عطسه و سرفه تماشاگران از طریق میکروفون‌های قیفی بیرون سالن هدایت می‌شد.",
     },
     choiceA: {
       labelEn: "Accept the Golden Lion trophy at the Biennale with an impromptu joint acceptance speech!",
@@ -855,7 +855,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "School administrators reported a surge in children enrolling in STEM and robotics coursework",
-      clueFa: "خط سوم رو نگاه کن دوست من؛ افزایش چشمگیر ثبت‌نام بچه‌ها در رشته‌های علوم، تکنولوژی، مهندسی و رباتیک.",
+      clueFa: "افزایش چشمگیر ثبت‌نام بچه‌ها در رشته‌های علوم، تکنولوژی، مهندسی و رباتیک.",
     },
     choiceA: {
       labelEn: "Celebrate the nationwide STEM milestone with a robotic art fair in London's Olympic Park!",
@@ -872,7 +872,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "BABA",
     passageEn:
-      "Cutting the crimson velvet ribbon on the Mayfair Youth Arts Pavilion in East London, Vivian was surrounded by three hundred excited neighborhood students holding brushes and sketchpads. The school, fully endowed by the viral streaming rights from the infamous auction night, offered world-class art tuition completely free of charge. In her speech, Vivian remarked: 'Art belongs not to quiet auction rooms, but to the vibrant energy of curious young minds.'",
+      "Cutting the crimson velvet ribbon with Harrington at the Mayfair Youth Art Academy in East London, Vivian was surrounded by three hundred excited neighborhood students holding brushes and sketchpads. The school, fully endowed by the viral streaming rights from the infamous auction night, offered world-class art tuition completely free of charge. In her speech, Vivian remarked: 'Art belongs not to quiet auction rooms, but to the vibrant energy of curious young minds.'",
     keywords: [
       { word: "endowed", meaningFa: "وقف‌شده و دارای تامین مالی دائمی", phonetic: "/ɪnˈdaʊd/" },
       { word: "tuition", meaningFa: "شهریه و آموزش تخصصی", phonetic: "/tjuˈɪʃn/" },
@@ -889,7 +889,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "offered world-class art tuition completely free of charge",
-      clueFa: "خط سوم رو بخون؛ کاملاً رایگان با بودجه حاصل از حق پخش استریم شب حراجی.",
+      clueFa: "کاملاً رایگان با بودجه حاصل از حق پخش استریم شب حراجی.",
     },
     choiceA: {
       labelEn: "Hang the students' first vibrant collaborative mural in the central lobby of Mayfair!",
@@ -923,7 +923,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "sneezed gently into his silk handkerchief before thanking his allergist, his chef, and the British public",
-      clueFa: "خط دوم رو ببین دوست من؛ با یک عطسه آرام توی دستمال ابریشمی شروع کرد و از پزشک آلرژی و سرآشپزش تشکر کرد!",
+      clueFa: "با یک عطسه آرام توی دستمال ابریشمی شروع کرد و از پزشک آلرژی و سرآشپزش تشکر کرد!",
     },
     choiceA: {
       labelEn: "Celebrate backstage with the cast and crew with a tower of sparkling apple cider!",
@@ -940,7 +940,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "BBAA",
     passageEn:
-      "The newly inaugurated Harrington Respiratory Institute at UCL was hailed as a global center of excellence. Inside its gleaming laboratories, forty doctoral researchers worked on revolutionary aerosol therapies and antihistamine compounds. Unveiling the entrance plaque, the Chancellor declared that no scientific research wing had ever been founded on such an entertaining premise. Beside him, Harrington wiped away a happy tear: 'I sneezed in foolishness, but these young scientists will breathe life into the world.'",
+      "A second round of donations doubled the number of researchers. The newly inaugurated Harrington Respiratory Institute at UCL was hailed as a global center of excellence. Inside its gleaming laboratories, forty doctoral researchers worked on revolutionary aerosol therapies and antihistamine compounds. Unveiling the entrance plaque, the Chancellor declared that no scientific research wing had ever been founded on such an entertaining premise. Beside him, Harrington wiped away a happy tear: 'I sneezed in foolishness, but these young scientists will breathe life into the world.'",
     keywords: [
       { word: "aerosol", meaningFa: "افشانه دارویی تنفسی", phonetic: "/ˈeərəsɒl/" },
       { word: "antihistamine", meaningFa: "آنتی‌هیستامین و ضدحساسیت دارویی", phonetic: "/ˌæntiˈhɪstəmiːn/" },
@@ -957,7 +957,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "forty doctoral researchers worked on revolutionary aerosol therapies and antihistamine compounds",
-      clueFa: "خط دوم رو نگاه کن؛ روی افشانه‌های تنفسی نوین و ترکیبات دارویی ضدآلرژی متمرکز بودند.",
+      clueFa: "روی افشانه‌های تنفسی نوین و ترکیبات دارویی ضدآلرژی متمرکز بودند.",
     },
     choiceA: {
       labelEn: "Award the first clinical discovery prize to a team of young medical researchers!",
@@ -991,7 +991,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "the book raised three million pounds for pediatric allergy wards",
-      clueFa: "خط سوم رو بخون دوست من؛ سه میلیون پوند برای بخش‌های درمان آلرژی کودکان در بیمارستان‌ها جمع‌آوری شد.",
+      clueFa: "سه میلیون پوند برای بخش‌های درمان آلرژی کودکان در بیمارستان‌ها جمع‌آوری شد.",
     },
     choiceA: {
       labelEn: "Read excerpts of the book to children at London's Great Ormond Street Hospital!",
@@ -1008,7 +1008,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "BBBA",
     passageEn:
-      "Under the bright morning sun, thousands of Londoners lined the streets of Mayfair for the festive 'Parade of the Golden Tissues'. Brass bands played jaunty maritime marches, while floats carrying giant papier-mâché sneezes and floating balloons filled the air with infectious laughter. Riding in an open-top vintage Rolls-Royce, Lord Harrington, Arthur, and Vivian waved their golden handkerchief scepters to roaring cheers, uniting the entire city in a shared celebration of mirth and goodwill.",
+      "Under the streetlights at midnight, thousands of Londoners lined the streets of Mayfair for the festive 'Parade of the Golden Tissues'. Brass bands played jaunty maritime marches, while floats carrying giant papier-mâché sneezes and floating balloons filled the air with infectious laughter. Riding in an open-top vintage Rolls-Royce, Lord Harrington, Arthur, and Vivian waved their golden handkerchief scepters to roaring cheers, uniting the entire city in a shared celebration of mirth and goodwill.",
     keywords: [
       { word: "jaunty", meaningFa: "شاد، باانرژی و سرزنده", phonetic: "/ˈdʒɔːnti/" },
       { word: "papier-mâché", meaningFa: "پاپیه ماشه (مجسمه‌سازی با خمیر کاغذ)", phonetic: "/ˌpæpieɪ ˈmæʃeɪ/" },
@@ -1025,7 +1025,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "Riding in an open-top vintage Rolls-Royce, Lord Harrington, Arthur, and Vivian waved their golden handkerchief scepters",
-      clueFa: "خط سوم رو نگاه کن؛ سوار بر یک خودروی کلاسیک رولزرویس روباز در میان هلهله مردم دست تکان می‌دادند.",
+      clueFa: "سوار بر یک خودروی کلاسیک رولزرویس روباز در میان هلهله مردم دست تکان می‌دادند.",
     },
     choiceA: {
       labelEn: "Declare the first Saturday of May an annual municipal Day of Laughter and Kindness!",
@@ -1077,17 +1077,17 @@ const nodes: NodeDraft[] = [
 const endings: EndingDraft[] = [
   { pathCode: "AAAAA", titleEn: "The Sovereign Toast of Mayfair", titleFa: "سلامتی اشرافی لندن", badgeCategory: "legendary", badgeIcon: "🥂", badgeNameFa: "پایان وقار و شکوه", climaxEn: "Under the chandeliers of Mayfair, the diplomatic triumph turns a billionaire's sneeze into the defining social legend of modern England.", climaxFa: "زیر لوسترهای باشکوه لندن، این پیروزی دیپلماتیک عطسه میلیاردر را به ماندگارترین افسانه اجتماعی انگلیس نوین بدل کرد.", xpReward: 270 },
   { pathCode: "AAAAB", titleEn: "The Tokyo Ribbon of Triumph", titleFa: "روبان پیروزی توکیو", badgeCategory: "explorer", badgeIcon: "✈️", badgeNameFa: "پایان بین‌المللی درخشان", climaxEn: "Harrington cuts the silk ribbon in Tokyo before ten thousand cheering patrons, inaugurating the world tour of 'The Fourteen-Million Inhale'.", climaxFa: "هرینگتون در توکیو روبان افتتاحیه را جلوی ده هزار تماشاگر قیچی کرد و تور جهانی «دم عمیق ۱۴ میلیون پوندی» را کلید زد.", xpReward: 265 },
-  { pathCode: "AAABA", titleEn: "The Golden Maxim of Art", titleFa: "پند زرین هنر", badgeCategory: "scholar", badgeIcon: "🏛️", badgeNameFa: "پایان فلسفی و آموزنده", climaxEn: "Arthur's immortal maxim—'a great auctioneer sells the imagination'—is carved in marble above the gates of the Royal Academy of Arts.", climaxFa: "جمله جاودان آرتور که «حراج‌دار بزرگ تخیل را می‌فروشد» بر سردر سنگی آکادمی سلطنتی هنرهای زیبا حک شد.", xpReward: 275 },
+  { pathCode: "AAABA", titleEn: "The Golden Maxim of Art", titleFa: "پند زرین هنر", badgeCategory: "scholar", badgeIcon: "🏛️", badgeNameFa: "پایان فلسفی و آموزنده", climaxEn: "Arthur's immortal maxim—'a great auctioneer sells the imagination'—is carved in marble above the gates of the Mayfair Auction House.", climaxFa: "جمله جاودان آرتور که «حراج‌دار بزرگ تخیل را می‌فروشد» بر سردر سنگی خانهٔ حراج می‌فر حک شد.", xpReward: 275 },
   { pathCode: "AAABB", titleEn: "Cornish Sunset Solitude", titleFa: "غروب آرامش در کورن‌وال", badgeCategory: "scholar", badgeIcon: "🌊", badgeNameFa: "پایان ادبی و خاطره‌انگیز", climaxEn: "Arthur's published memoirs of high-society scandals top global bestseller lists, written from his peaceful seaside cottage in Cornwall.", climaxFa: "خاطرات جذاب آرتور از پشت‌پرده رسوایی‌های هنری، از کلبه آرام ساحلی‌اش در کورن‌وال منتشر و پرفروش‌ترین کتاب جهان شد.", xpReward: 260 },
   { pathCode: "AABAA", titleEn: "The Piccadilly Salon of Wit", titleFa: "ضیافت ادبا در پیکدیلی", badgeCategory: "heroic", badgeIcon: "📚", badgeNameFa: "پایان فرهنگی و پرمخاطب", climaxEn: "Four thousand readers queue around Piccadilly Circus as Harrington, Vivian, and Arthur sign the landmark monograph on modern satire.", climaxFa: "چهار هزار مشتاق در میدان پیکدیلی صف کشیدند تا کتاب رساله طنز مدرن را با امضای هرینگتون، ویوین و آرتور دریافت کنند.", xpReward: 265 },
   { pathCode: "AABAB", titleEn: "The University Satire Prize", titleFa: "جایزه طنز نقادانه دانشگاه", badgeCategory: "scholar", badgeIcon: "🎓", badgeNameFa: "پایان دانشگاهی برجسته", climaxEn: "The Harrington-Sterling Fellowship awards twenty annual grants to witty student essayists challenging artistic pretension worldwide.", climaxFa: "بنیاد مشترک هرینگتون و استرلینگ سالانه به بیست دانشجوی نخبه که تکلف‌های هنری را به چالش بکشند جایزه اهدا می‌کند.", xpReward: 270 },
   { pathCode: "AABBA", titleEn: "The Trafalgar Square Picnic", titleFa: "پیک‌نیک بزرگ ترافالگار", badgeCategory: "funny", badgeIcon: "🧺", badgeNameFa: "پایان شاداب و مردمی", climaxEn: "Ten thousand Londoners picnic in Trafalgar Square, celebrating the installation of the eucalyptus canvas with crumpets and smiles.", climaxFa: "ده هزار لندنی با چای و شیرینی در میدان ترافالگار گرد آمدند و نصب تابلوی اکالیپتوس را با خنده جشن گرفتند.", xpReward: 250 },
   { pathCode: "AABBB", titleEn: "The Boardroom Humility Trophy", titleFa: "تندیس تواضع اتاق مدیریت", badgeCategory: "legendary", badgeIcon: "🏆", badgeNameFa: "پایان اخلاقی و ماندگار", climaxEn: "The miniature golden canvas hangs behind Harrington's boardroom desk, reminding visiting executives that humility outshines pride.", climaxFa: "بوم مینیاتوری طلایی بالای میز جلسات لرد قرار گرفت تا به مدیران یادآوری کند تواضع از غرور ارزشمندتر است.", xpReward: 260 },
   { pathCode: "ABAAA", titleEn: "The Toast to the Rising Star", titleFa: "سلامتی به ستاره‌های فردا", badgeCategory: "scholar", badgeIcon: "🎨", badgeNameFa: "پایان پرامید و بالنده", climaxEn: "Forty young painters and sculptors showcase their debut collections at Mayfair, funded entirely by the 1945 port fellowship.", climaxFa: "چهل نقاش و مجسمه‌ساز جوان با بورسیه شب حراجی، اولین نمایشگاه بزرگ هنری خود را در قلب لندن به نمایش گذاشتند.", xpReward: 270 },
-  { pathCode: "ABAAB", titleEn: "The Swiss-British Art Bridge", titleFa: "پل هنر لندن و ژنو", badgeCategory: "explorer", badgeIcon: "🤝", badgeNameFa: "پایان دیپلماتیک فرامرزی", climaxEn: "An enduring cultural exchange connects British creators with Swiss watchmakers, yielding revolutionary kinetic kinetic kinetic kinetic timepieces.", climaxFa: "برنامه تبادل فرهنگی هنرمندان لندن و ساعت‌سازان سوئیس را پیوند داد و شاهکارهای مکانیکی متحرک پدید آورد.", xpReward: 265 },
+  { pathCode: "ABAAB", titleEn: "The Swiss-British Art Bridge", titleFa: "پل هنر لندن و ژنو", badgeCategory: "explorer", badgeIcon: "🤝", badgeNameFa: "پایان دیپلماتیک فرامرزی", climaxEn: "An enduring cultural exchange connects British creators with Swiss watchmakers, yielding revolutionary kinetic timepieces.", climaxFa: "برنامه تبادل فرهنگی هنرمندان لندن و ساعت‌سازان سوئیس را پیوند داد و شاهکارهای مکانیکی متحرک پدید آورد.", xpReward: 265 },
   { pathCode: "ABABA", titleEn: "The Vault of Curiosities", titleFa: "خزانه شگفتی‌های تاریخی", badgeCategory: "explorer", badgeIcon: "🗝️", badgeNameFa: "پایان جذاب تاریخی", climaxEn: "Arthur's lantern-lit vault tours reveal two centuries of eccentric auction folklore, drawing cultural pilgrims from every continent.", climaxFa: "تورهای شبانه آرتور با فانوس در خزانه‌های تاریخی، روایتگر دو قرن شگفتی‌های ناگفته حراجی برای گردشگران دنیا شد.", xpReward: 260 },
   { pathCode: "ABABB", titleEn: "The Grand Master Emeritus", titleFa: "استاد ارشد بازنشسته", badgeCategory: "legendary", badgeIcon: "👑", badgeNameFa: "پایان افتخارآمیز بازنشستگی", climaxEn: "Arthur receives the royal accolade of Master Emeritus, revered across Europe as the quintessential gentleman auctioneer.", climaxFa: "آرتور به لقب سلطنتی استاد ارشد مفتخر شد و در سراسر اروپا به عنوان الگوی اصیل ادب و حراج‌داری ستایش گشت.", xpReward: 275 },
-  { pathCode: "ABBAA", titleEn: "The St. Moritz Golden Ribbon", titleFa: "روبان طلایی سنت موریتز", badgeCategory: "heroic", badgeIcon: "❄️", badgeNameFa: "پایان زمستانی درخشان", climaxEn: "Under alpine fireworks, the international trophy for creative serendipity establishes St. Moritz as the winter capital of witty art.", climaxFa: "زیر آتش‌بازی‌های آلپ، تندیس بین‌المللی اتفاقات فرخنده، سنت موریتز را به پایتخت زمستانه هنر طنز بدل ساخت.", xpReward: 270 },
+  { pathCode: "ABBAA", titleEn: "The St. Moritz Golden Trophy", titleFa: "جام طلایی سنت موریتز", badgeCategory: "heroic", badgeIcon: "❄️", badgeNameFa: "پایان زمستانی درخشان", climaxEn: "Under the northern lights projected on the ballroom ceiling, the Paris troupe lifts its golden trophy.", climaxFa: "زیر نور شفق قطبی که روی سقف سالن افتاده، گروه پاریسی جام طلایی را بالا می‌برد.", xpReward: 270 },
   { pathCode: "ABBAB", titleEn: "The Carnival of Serendipity", titleFa: "کارناوال جهانی اتفاقات خندان", badgeCategory: "legendary", badgeIcon: "🎪", badgeNameFa: "پایان جهانی و پرشور", climaxEn: "The televised annual gala reaches fifty million homes, proving that human connection is born when we laugh together.", climaxFa: "پخش تلویزیونی جشن سالانه به ۵۰ میلیون خانه رسید و اثبات کرد پیوند دل‌ها زمانی شکل می‌گیرد که با هم بخندیم.", xpReward: 265 },
   { pathCode: "ABBBA", titleEn: "The Auction of the First Chronometer", titleFa: "حراج تاریخی ساعت شماره یک", badgeCategory: "heroic", badgeIcon: "⏱️", badgeNameFa: "پایان خیریه شکوهمند", climaxEn: "Chronometer Number 01 fetches two million francs at Geneva, building a state-of-the-art children's clinic in the Swiss Alps.", climaxFa: "ساعت شماره یک دو میلیون فرانک در ژنو چکش خورد و یک درمانگاه مدرن کودکان در دامنه‌های آلپ ساخت.", xpReward: 275 },
   { pathCode: "ABBBB", titleEn: "The Lake Geneva Espresso Pact", titleFa: "پیمان اسپرسو در دریاچه ژنو", badgeCategory: "funny", badgeIcon: "☕", badgeNameFa: "پایان دوستی مادام‌العمر", climaxEn: "Delacroix and Harrington clink porcelain cups at dawn, sealed in a lifelong pact that true friendship needs neither words nor clocks.", climaxFa: "دلاکروا و هرینگتون در سپیده‌دم فنجان‌ها را به هم زدند؛ پیمانی ابدی که دوستی راستین نه به واژه نیاز دارد و نه به ساعت.", xpReward: 260 },
@@ -1101,10 +1101,12 @@ const endings: EndingDraft[] = [
   { pathCode: "BABBB", titleEn: "The Nationwide Comedy Odyssey", titleFa: "سفرنامه ملی خنده و امید", badgeCategory: "heroic", badgeIcon: "🎭", badgeNameFa: "پایان الهام‌بخش صحنه", climaxEn: "Harrington and Arthur fill theaters across the United Kingdom, teaching audiences that the ability to laugh at yourself is true power.", climaxFa: "هرینگتون و آرتور سالن‌های تئاتر بریتانیا را پر کردند و به مردم آموختند توانایی خندیدن به خویشتن نهایت قدرت است.", xpReward: 270 },
   { pathCode: "BBAAA", titleEn: "The Aerosol Medical Breakthrough", titleFa: "انقلاب پزشکی درمان تنفس", badgeCategory: "scholar", badgeIcon: "🩺", badgeNameFa: "پایان نجات‌بخش درمانی", climaxEn: "The Harrington Institute patents a groundbreaking inhaler that relieves severe seasonal allergies for ten million sufferers worldwide.", climaxFa: "پژوهشکده هرینگتون داروی استنشاقی نوینی ثبت کرد که حساسیت فصلی ده میلیون بیمار را در جهان درمان کرد.", xpReward: 275 },
   { pathCode: "BBAAB", titleEn: "The University Lawn Garden Party", titleFa: "ضیافت چای و صفا در چمنزار دانشگاه", badgeCategory: "funny", badgeIcon: "🫖", badgeNameFa: "پایان پرمحبت و مردمی", climaxEn: "Three thousand citizens celebrate under blooming cherry trees, raising teacups to health, research, and benevolent laughter.", climaxFa: "سه هزار شهروند زیر شکوفه‌های گیلاس چای نوشیدند و به سلامتی علم، پژوهش و خنده‌های پربرکت درود فرستادند.", xpReward: 255 },
-  { pathCode: "BBBAA", titleEn: "The Great Ormond Street Storytime", titleFa: "قصه‌گویی در بخش کودکان", badgeCategory: "heroic", badgeIcon: "📖", badgeNameFa: "پایان دل‌انگیز و پرامید", climaxEn: "Reading to laughing children in the hospital ward, Harrington and Vivian see their book light up little faces with pure courage.", climaxFa: "با خواندن قصه برای کودکان بیمار، هرینگتون و ویوین دیدند که چگونه کتابشان چهره‌های معصوم را غرق در امید و شجاعت کرد.", xpReward: 270 },
-  { pathCode: "BBBAB", titleEn: "The Frankfurt Gold Laurels", titleFa: "برگ زرین نمایشگاه فرانکفورت", badgeCategory: "scholar", badgeIcon: "🎖️", badgeNameFa: "پایان ادبیات جهانی", climaxEn: "The International Children's Book Jury awards 'The Sneeze That Cured Sneezes' its gold medal for bringing joy to pediatric care.", climaxFa: "هیئت داوران نمایشگاه فرانکفورت مدال طلای خود را برای آوردن خنده به بخش‌های درمانی کودکان به کتاب اهدا کرد.", xpReward: 270 },
-  { pathCode: "BBBBA", titleEn: "The Mayfair Day of Laughter", titleFa: "روز جاودانه خنده در تقویم لندن", badgeCategory: "legendary", badgeIcon: "🎉", badgeNameFa: "پایان تاریخی و شادمانه", climaxEn: "Every May, fifty thousand Londoners march with golden tissue banners, celebrating that life's best victories begin with a smile.", climaxFa: "هر سال در ماه مه، پنجاه هزار لندنی با پرچم‌های دستمال طلایی راهپیمایی می‌کنند؛ یادآور اینکه پیروزی با یک لبخند آغاز می‌شود.", xpReward: 275 },
-  { pathCode: "BBBBB", titleEn: "The Scone and Earl Grey Pact", titleFa: "پیمان چای ارل گری و غروب آرامش", badgeCategory: "legendary", badgeIcon: "🫖", badgeNameFa: "پایان اصیل و جاودانه", climaxEn: "Sipping tea under twilight oaks without a single speck of pepper, three lifelong friends watch the stars awaken in perfect peace.", climaxFa: "با نوشیدن چای زیر درختان کهنسال و بدون ذره‌ای فلفل، سه یار باوفا در کمال آرامش طلوع ستارگان را به نظاره نشستند.", xpReward: 275 },
+  { pathCode: "BBABA", titleEn: "The Great Ormond Street Storytime", titleFa: "قصه‌گویی در بخش کودکان", badgeCategory: "heroic", badgeIcon: "📖", badgeNameFa: "پایان دل‌انگیز و پرامید", climaxEn: "Reading to laughing children in the hospital ward, Harrington and Vivian see their book light up little faces with pure courage.", climaxFa: "با خواندن قصه برای کودکان بیمار، هرینگتون و ویوین دیدند که چگونه کتابشان چهره‌های معصوم را غرق در امید و شجاعت کرد.", xpReward: 270 },
+  { pathCode: "BBABB", titleEn: "The Frankfurt Gold Laurels", titleFa: "برگ زرین نمایشگاه فرانکفورت", badgeCategory: "scholar", badgeIcon: "🎖️", badgeNameFa: "پایان ادبیات جهانی", climaxEn: "The International Children's Book Jury awards 'The Sneeze That Cured Sneezes' its gold medal for bringing joy to pediatric care.", climaxFa: "هیئت داوران نمایشگاه فرانکفورت مدال طلای خود را برای آوردن خنده به بخش‌های درمانی کودکان به کتاب اهدا کرد.", xpReward: 270 },
+  { pathCode: "BBBAA", titleEn: "The Mayfair Day of Laughter", titleFa: "روز جاودانه خنده در تقویم لندن", badgeCategory: "legendary", badgeIcon: "🎉", badgeNameFa: "پایان تاریخی و شادمانه", climaxEn: "Every May, fifty thousand Londoners march with golden tissue banners, celebrating that life's best victories begin with a smile.", climaxFa: "هر سال در ماه مه، پنجاه هزار لندنی با پرچم‌های دستمال طلایی راهپیمایی می‌کنند؛ یادآور اینکه پیروزی با یک لبخند آغاز می‌شود.", xpReward: 275 },
+  { pathCode: "BBBAB", titleEn: "The Mayfair Photograph", titleFa: "عکس دسته‌جمعی می‌فر", badgeCategory: "explorer", badgeIcon: "🌟", badgeNameFa: "عکس دسته‌جمعی می‌فر", climaxEn: "Just as the photographer releases the shutter, someone sneezes. The portrait captures hundreds of delighted faces in a single unruly instant.", climaxFa: "درست وقتی عکاس دکمهٔ دوربین را می‌زند، کسی عطسه می‌کند. عکس لبخند صدها نفر را در یک لحظهٔ پرهیاهو ثبت می‌کند.", xpReward: 270 },
+  { pathCode: "BBBBA", titleEn: "The Scone and Earl Grey Pact", titleFa: "پیمان چای ارل گری و غروب آرامش", badgeCategory: "legendary", badgeIcon: "🫖", badgeNameFa: "پایان اصیل و جاودانه", climaxEn: "Sipping tea under twilight oaks without a single speck of pepper, three lifelong friends watch the stars awaken in perfect peace.", climaxFa: "با نوشیدن چای زیر درختان کهنسال و بدون ذره‌ای فلفل، سه یار باوفا در کمال آرامش طلوع ستارگان را به نظاره نشستند.", xpReward: 275 },
+  { pathCode: "BBBBB", titleEn: "An Autumn Appointment", titleFa: "قرار پاییزی", badgeCategory: "explorer", badgeIcon: "🌟", badgeNameFa: "قرار پاییزی", climaxEn: "Every autumn the friends return to the same table. A carefully folded handkerchief beside each cup commemorates the sneeze that brought them together.", climaxFa: "دوستان هر پاییز به همان میز برمی‌گردند. دستمالی تاشده کنار هر فنجان یادآور عطسه‌ای است که آن‌ها را به هم رساند.", xpReward: 270 },
 ];
 
 export const story1AuctionChaos: AdventureStory = buildAdventureStory({
@@ -1117,7 +1119,7 @@ export const story1AuctionChaos: AdventureStory = buildAdventureStory({
   genreLabelFa: "😄 طنز و روزمره",
   genreIcon: "😄",
   synopsisEn:
-    "When an eccentric robotics magnate mistakes an allergic sneeze for a fourteen-million-pound bid on a blank avant-garde canvas, auctioneer Arthur Pendelton and curator Vivian Sterling must avert high-society scandal across 32 uproarious endings.",
+    "When an auctioneer mistakes a robotics magnate's allergic sneeze for a fourteen-million-pound bid on a blank avant-garde canvas, auctioneer Arthur Pendelton and curator Vivian Sterling must avert high-society scandal across 32 uproarious endings.",
   synopsisFa:
     "در حراجی مجلل لندن، یک عطسه غیرارادی ناشی از فلفل سوپ خرچنگ، به عنوان پیشنهاد خرید ۱۴ میلیون پوندی برای یک بوم سفید انتزاعی ثبت می‌شود! آرتور پندلتون (مسئول اتوکشیده حراج) و ویوین استرلینگ (کیوریتور باهوش نگارخانه) در برابر پخش زنده تلویزیونی و اشراف‌زادگان شوکه‌شده باید این آبروریزی بزرگ را جمع کنند! ۳۲ پایان پر از خنده، حاضر‌جوابی و تدبیر هوشمندانه در انتظارته!",
   coverImage: "/images/skills/reading/c1-auction-chaos.webp",

@@ -1,84 +1,28 @@
 /**
- * High-Fidelity Native-like Audio Speech Engine for Endoora
- * 
- * Provides human, natural, native-like English pronunciation by:
- * 1. Primary Engine: Real Human Native Audio Streaming via /api/speech/synthesize (MP3)
- * 2. Secondary Engine: Browser Neural/Natural Voice selection (filtering out robotic desktop voices like Microsoft David)
+ * High-Fidelity Native Audio Speech Engine for Endoora (Kokoro-82M Only)
+ * =====================================================================
+ * Streams studio-mastered Kokoro-82M MP3 audio from Endoora's domestic
+ * Speech Microservice (`/api/speech/synthesize`), with persistent server-side
+ * SHA-256 disk caching.
+ *
+ * Browser `window.speechSynthesis` (robotic OS voices) has been completely
+ * removed in compliance with docs/AUDIO_STANDARD.md.
  */
 
 let activeAudio: HTMLAudioElement | null = null;
-let cachedVoices: SpeechSynthesisVoice[] = [];
-
-// Initialize voices cache when browser loads voices
-if (typeof window !== "undefined" && "speechSynthesis" in window) {
-  const updateVoices = () => {
-    cachedVoices = window.speechSynthesis.getVoices();
-  };
-  updateVoices();
-  if (window.speechSynthesis.onvoiceschanged !== undefined) {
-    window.speechSynthesis.onvoiceschanged = updateVoices;
-  }
-}
-
-/**
- * Finds the most natural, human-sounding native English voice in the browser.
- * Explicitly avoids robotic legacy voices (e.g., Microsoft David Desktop).
- */
-export function getBestNaturalVoice(preferredAccent: "en-US" | "en-GB" = "en-US"): SpeechSynthesisVoice | null {
-  if (typeof window === "undefined" || !("speechSynthesis" in window)) return null;
-
-  const voices = cachedVoices.length > 0 ? cachedVoices : window.speechSynthesis.getVoices();
-  if (voices.length === 0) return null;
-
-  const isUK = preferredAccent === "en-GB";
-
-  // Tier 1: Microsoft Online Natural Neural Voices (Edge / Windows 11) - Ultra Realistic
-  const msNatural = voices.find((v) => {
-    const n = v.name.toLowerCase();
-    const matchesAccent = isUK ? (v.lang.includes("GB") || n.includes("united kingdom")) : (v.lang.includes("US") || n.includes("united states"));
-    return matchesAccent && (n.includes("natural") || n.includes("neural") || n.includes("online"));
-  });
-  if (msNatural) return msNatural;
-
-  // Tier 2: Google Chrome Natural Cloud Voices (Google US English, Google UK English)
-  const googleNatural = voices.find((v) => {
-    const n = v.name.toLowerCase();
-    const matchesAccent = isUK ? (v.lang.includes("GB") || n.includes("uk")) : (v.lang.includes("US") || n.includes("us"));
-    return matchesAccent && n.includes("google");
-  });
-  if (googleNatural) return googleNatural;
-
-  // Tier 3: Apple Siri / Enhanced Voices (macOS / iOS)
-  const appleEnhanced = voices.find((v) => {
-    const n = v.name.toLowerCase();
-    return (v.lang.startsWith("en")) && (n.includes("enhanced") || n.includes("samantha") || n.includes("daniel") || n.includes("serena"));
-  });
-  if (appleEnhanced) return appleEnhanced;
-
-  // Tier 4: Any voice labeled "Natural"
-  const anyNatural = voices.find((v) => v.name.toLowerCase().includes("natural") && v.lang.startsWith("en"));
-  if (anyNatural) return anyNatural;
-
-  // Tier 5: Modern female voices (Zira, Jenny, etc.) avoiding David
-  const modernFallback = voices.find((v) => {
-    const n = v.name.toLowerCase();
-    return v.lang.startsWith("en") && !n.includes("david") && !n.includes("espeak") && !n.includes("desktop");
-  });
-  if (modernFallback) return modernFallback;
-
-  // Tier 6: General English voice fallback
-  return voices.find((v) => v.lang.startsWith("en")) || null;
-}
 
 export interface SpeechPlayOptions {
   accent?: "en-US" | "en-GB";
   rate?: number;
+  voice?: string;
+  onStart?: () => void;
   onEnd?: () => void;
+  onError?: (reason: string) => void;
 }
 
 /**
- * Plays speech using the primary native audio stream or high-grade natural synthesis fallback.
- * Supports both options object or numeric rate for complete backward compatibility.
+ * Plays natural Kokoro-82M English speech via `/api/speech/synthesize`.
+ * Supports both options object or numeric rate for full backward compatibility.
  */
 export function playEnglishSpeech(
   text: string,
@@ -87,106 +31,87 @@ export function playEnglishSpeech(
   if (typeof window === "undefined" || !text.trim()) return;
 
   let accent: "en-US" | "en-GB" = "en-US";
-  let rate = 0.94;
-  let onEnd: (() => void) | undefined = undefined;
+  let rate = 1.0;
+  let voice: string | undefined;
+  let onStart: (() => void) | undefined;
+  let onEnd: (() => void) | undefined;
+  let onError: ((reason: string) => void) | undefined;
 
   if (typeof rateOrOptions === "number") {
     rate = rateOrOptions;
   } else if (rateOrOptions && typeof rateOrOptions === "object") {
     if (rateOrOptions.accent) accent = rateOrOptions.accent;
     if (rateOrOptions.rate) rate = rateOrOptions.rate;
+    if (rateOrOptions.voice) voice = rateOrOptions.voice;
+    if (rateOrOptions.onStart) onStart = rateOrOptions.onStart;
     if (rateOrOptions.onEnd) onEnd = rateOrOptions.onEnd;
+    if (rateOrOptions.onError) onError = rateOrOptions.onError;
   }
 
-  // Stop any currently playing speech or audio
   stopEnglishSpeech();
 
-  // Primary: Native audio stream when a domestic server TTS service is enabled
-  if (process.env.NEXT_PUBLIC_SERVER_TTS_ENABLED === "1") {
-    try {
-      const audioUrl = `/api/speech/synthesize?text=${encodeURIComponent(text.trim())}&lang=${accent}`;
-      const audio = new Audio(audioUrl);
-      activeAudio = audio;
-      audio.playbackRate = rate;
-
-      let hasStarted = false;
-
-      audio.onplay = () => {
-        hasStarted = true;
-      };
-
-      audio.onended = () => {
-        activeAudio = null;
-        if (onEnd) onEnd();
-      };
-
-      audio.onerror = () => {
-        if (!hasStarted) {
-          fallbackToBrowserSpeech(text, accent, rate, onEnd);
-        }
-      };
-
-      const playPromise = audio.play();
-      if (playPromise !== undefined) {
-        playPromise.catch(() => {
-          fallbackToBrowserSpeech(text, accent, rate, onEnd);
-        });
-      }
-      return;
-    } catch {
-      // Fall through to browser synthesis
-    }
-  }
-
-  fallbackToBrowserSpeech(text, accent, rate, onEnd);
-}
-
-/**
- * Fallback to browser SpeechSynthesis with guaranteed best natural voice
- */
-function fallbackToBrowserSpeech(
-  text: string,
-  accent: "en-US" | "en-GB",
-  rate: number,
-  onEnd?: () => void
-): void {
-  if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-
   try {
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = accent;
-    utterance.rate = rate;
-    utterance.pitch = 1.0;
+    const qs = new URLSearchParams({
+      text: text.trim().slice(0, 300),
+      lang: accent,
+    });
+    if (voice) qs.set("voice", voice);
 
-    const naturalVoice = getBestNaturalVoice(accent);
-    if (naturalVoice) {
-      utterance.voice = naturalVoice;
+    const audioUrl = `/api/speech/synthesize?${qs.toString()}`;
+    const audio = new Audio(audioUrl);
+    activeAudio = audio;
+    audio.playbackRate = Math.max(0.5, Math.min(2.0, rate));
+
+    let settled = false;
+    const finishError = (reason: string) => {
+      if (settled) return;
+      settled = true;
+      if (activeAudio === audio) activeAudio = null;
+      onError?.(reason);
+      onEnd?.();
+    };
+
+    audio.onplay = () => {
+      onStart?.();
+    };
+
+    audio.onended = () => {
+      if (settled) return;
+      settled = true;
+      if (activeAudio === audio) activeAudio = null;
+      onEnd?.();
+    };
+
+    audio.onerror = () => {
+      finishError("Domestic Kokoro TTS service unavailable.");
+    };
+
+    const playPromise = audio.play();
+    if (playPromise !== undefined) {
+      playPromise.catch(() => {
+        finishError("Audio playback blocked or TTS service unavailable.");
+      });
     }
-
-    if (onEnd) {
-      utterance.onend = onEnd;
-    }
-
-    window.speechSynthesis.speak(utterance);
-  } catch (err) {
-    console.warn("Browser speech playback failed:", err);
+  } catch {
+    onError?.("Audio playback failed.");
+    onEnd?.();
   }
 }
 
 /**
- * Immediately stops any currently playing audio or speech.
+ * Immediately stops any currently playing Kokoro audio stream.
  */
 export function stopEnglishSpeech(): void {
   if (typeof window === "undefined") return;
 
   if (activeAudio) {
-    activeAudio.pause();
-    activeAudio.currentTime = 0;
+    try {
+      activeAudio.pause();
+      activeAudio.currentTime = 0;
+      activeAudio.src = "";
+    } catch {
+      // ignore
+    }
     activeAudio = null;
-  }
-
-  if ("speechSynthesis" in window) {
-    window.speechSynthesis.cancel();
   }
 }

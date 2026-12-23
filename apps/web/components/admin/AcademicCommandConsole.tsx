@@ -1,5 +1,7 @@
 "use client";
 
+import { deferSetup } from "@/lib/defer-setup";
+import { useEffectEvent } from "react";
 import { errorMessage } from "../../lib/error-message.ts";
 import React, { useEffect, useState } from "react";
 import styles from "./academic-command.module.css";
@@ -11,14 +13,11 @@ import {
   fetchEditorCourses,
   createEditorCourse,
   updateEditorCourse,
-  deleteEditorCourse,
   transitionCourse,
   createEditorModule,
   updateEditorModule,
-  deleteEditorModule,
   createEditorLesson,
   updateEditorLesson,
-  deleteEditorLesson,
 } from "../../lib/courses-cms";
 import {
   LearnerEnrollmentRecord,
@@ -332,13 +331,17 @@ export function AcademicCommandConsole() {
     }
   };
 
-  useEffect(() => {
+  const onOpenCourses = useEffectEvent(() => {
     loadCourses();
     loadLearners();
-  }, []);
+  });
+
+  useEffect(() => deferSetup(() => {
+    onOpenCourses();
+  }), []);
 
   // Set default active quiz lesson when courses load
-  useEffect(() => {
+  useEffect(() => deferSetup(() => {
     if (!selectedQuizLesson && courses.length > 0) {
       for (const c of courses) {
         for (const m of c.modules || []) {
@@ -351,7 +354,7 @@ export function AcademicCommandConsole() {
         }
       }
     }
-  }, [courses]);
+  }), [courses, selectedQuizLesson]);
 
   // Handle Course Form Submit
   const handleSaveCourse = async (e: React.FormEvent) => {
@@ -414,16 +417,19 @@ export function AcademicCommandConsole() {
 
   // Transition Course Status
   const handleTransitionCourse = async (courseId: string, newStatus: string) => {
+    const action = {
+      draft: "revert_draft",
+      in_review: "submit_review",
+      published: "publish",
+      archived: "archive",
+    } as const;
+    if (!Object.hasOwn(action, newStatus)) return;
     try {
-      await transitionCourse(courseId, newStatus as any);
+      await transitionCourse(courseId, action[newStatus as keyof typeof action]);
       showToast(`وضعیت دوره به '${newStatus}' تغییر یافت.`, "success");
-      loadCourses();
+      await loadCourses();
     } catch {
-      // optimistic update locally
-      setCourses((prev) =>
-        prev.map((c) => (c.id === courseId ? { ...c, status: newStatus as any } : c))
-      );
-      showToast(`وضعیت دوره به '${newStatus}' تغییر یافت (اعمال محلی).`, "info");
+      showToast("تغییر وضعیت دوره انجام نشد. دوباره تلاش کنید.", "error");
     }
   };
 

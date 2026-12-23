@@ -1,5 +1,6 @@
 "use client";
 
+import { deferSetup } from "@/lib/defer-setup";
 import { errorMessage } from "../../lib/error-message.ts";
 import React, { useState, useEffect, useCallback } from "react";
 import styles from "./broadcast-notifications.module.css";
@@ -62,9 +63,9 @@ export function BroadcastNotificationsConsole() {
     }
   }, []);
 
-  useEffect(() => {
+  useEffect(() => deferSetup(() => {
     loadData();
-  }, [loadData]);
+  }), [loadData]);
 
   const handleToggleChannel = (ch: BroadcastChannel) => {
     if (selectedChannels.includes(ch)) {

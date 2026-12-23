@@ -22,7 +22,7 @@ export const B2_SPECS: TierSpecMap = {
       { corr: "to Oxford for research", dist: ["in Oxford for research", "at Oxford research", "for Oxford research", "by Oxford research"] },
       { corr: "in molecular genetics.", dist: ["at molecular genetics.", "on genetics molecular.", "to molecular genetics.", "by molecular genetics."] }
     ]},
-    { prompt: "If the firefighters had not reacted so quickly,", trans: "اگر آتش‌نشانان با این سرعت عمل نکرده بودند، تمام انبار در آتش می‌سوخت.", steps: [
+    { prompt: "If the firefighters had not reacted so quickly,", trans: "اگر آتش‌نشان‌ها به این سرعت عمل نکرده بودند، انبار چوب ظرف بیست دقیقه کاملاً می‌سوخت.", steps: [
       { corr: "the timber warehouse would have", dist: ["the warehouse will have", "the warehouse had have", "the warehouse would had", "warehouse would burn"], trap: { text: "the warehouse will have", exp: "در شرطی سوم would have الزامی است." } },
       { corr: "burned down completely", dist: ["burn down completely", "burning down completely", "to burn down completely", "burns down completely"], trap: { text: "burn down completely", exp: "قسمت سوم burned درست است." } },
       { corr: "within twenty minutes.", dist: ["in twenty minutes within.", "at twenty minutes.", "for twenty minutes.", "by twenty minutes."] }
@@ -136,7 +136,7 @@ export const B2_SPECS: TierSpecMap = {
       { corr: "during important meetings", dist: ["in meetings important", "at meetings important", "on meetings important", "for meetings important"] },
       { corr: "and listen more attentively.", dist: ["and listens attentively.", "and listening attentively.", "and to listen attentively.", "and listened attentively."] }
     ]},
-    { prompt: "I missed the job application deadline; I wish", trans: "من مهلت ارسال رزومه را از دست دادم؛ ای کاش مدارکم را دیروز فرستاده بودم.", steps: [
+    { prompt: "I missed the job application deadline; I wish", trans: "مهلت درخواست شغل را از دست دادم. کاش پیش از بسته شدن سامانه رزومه‌ام را برای هیئت استخدام فرستاده بودم.", steps: [
       { corr: "I had submitted my resume", dist: ["I submitted my resume", "I have submitted resume", "I would submit resume", "I had submit resume"], trap: { text: "I submitted my resume", exp: "حسرت گذشته: had submitted." } },
       { corr: "to the recruitment board", dist: ["at recruitment board", "in board recruitment", "for recruitment board", "with recruitment board"] },
       { corr: "before the portal closed.", dist: ["before portal close.", "before to close portal.", "in portal closing.", "since portal close."] }
@@ -245,7 +245,7 @@ export const B2_SPECS: TierSpecMap = {
       { corr: "their experimental trials", dist: ["trials experimental their", "to experimental trials", "for trials experimental", "with experimental trials"] },
       { corr: "before the evening concluded.", dist: ["before of evening.", "since evening concluded.", "in evening concluding.", "at evening."] }
     ]},
-    { prompt: "She looks very confused by the instructions; she", trans: "او از دستورالعمل‌ها گیج به نظر می‌رسد؛ شاید ایمیل توجیهی را دریافت نکرده باشد.", steps: [
+    { prompt: "She looks very confused by the instructions; she", trans: "از دستورالعمل‌ها خیلی گیج شده است. شاید راهنمای توضیحی دیروز صبح را نگرفته باشد.", steps: [
       { corr: "might not have received", dist: ["can't have received", "must not have receive", "might to not have received", "should not have received"], trap: { text: "might to not have received", exp: "احتمال منفی در گذشته might not have received است." } },
       { corr: "the explanatory guidelines", dist: ["guidelines explanatory", "to explanatory guidelines", "for guidelines explanatory", "with explanatory guidelines"] },
       { corr: "sent out yesterday morning.", dist: ["send out yesterday.", "sending out yesterday.", "to send out yesterday.", "for send out yesterday."] }
@@ -428,7 +428,7 @@ export const B2_SPECS: TierSpecMap = {
       { corr: "attracted widespread international acclaim", dist: ["attracts widespread acclaim", "attracting widespread acclaim", "to attract acclaim", "attracted of acclaim"] },
       { corr: "from leading genetic scientists.", dist: ["by leading genetic scientists.", "with leading genetic scientists.", "of genetic scientists.", "to genetic scientists."] }
     ]},
-    { prompt: "Doctor Henderson,", trans: "دکتر هندرسون، که قبلاً رئیس انجمن جراحان بود، فردا این عمل پیچیده را انجام خواهد داد.", steps: [
+    { prompt: "Doctor Henderson,", trans: "دکتر هندرسون، که قبلاً رئیس بخش جراحی بود، این عمل حساس را در بیمارستان دانشگاه انجام خواهد داد.", steps: [
       { corr: "who previously served as chief surgeon,", dist: ["which previously served as chief,", "that previously served as chief,", "whom previously served as chief,", "whose previously served,"], trap: { text: "that previously served as chief,", exp: "در بند موصولی غیرتعریفی برای انسان بعد از کاما از who استفاده می‌شود نه that." } },
       { corr: "will perform the delicate operation", dist: ["performs delicate operation", "performing delicate operation", "to perform operation", "performed delicate operation"] },
       { corr: "at the university hospital.", dist: ["in hospital university.", "on hospital university.", "to hospital university.", "by hospital university."] }
@@ -448,7 +448,7 @@ export const B2_SPECS: TierSpecMap = {
       { corr: "has been restored completely", dist: ["has restored completely", "is restored completely", "was restore completely", "have been restored"] },
       { corr: "by master stone masons.", dist: ["from stone masons.", "with stone masons.", "of stone masons.", "to stone masons."] }
     ]},
-    { prompt: "Professor Martinez,", trans: "پروفسور مارتینز، که کتاب‌هایش در سرتاسر جهان تدریس می‌شوند، فردا سخنرانی خواهد کرد.", steps: [
+    { prompt: "Professor Martinez,", trans: "پروفسور مارتینز، که کتاب‌هایش در سراسر جهان تدریس می‌شوند، در همایش علمی سخنرانی اصلی را ارائه می‌دهد.", steps: [
       { corr: "whose academic textbooks are studied worldwide,", dist: ["who academic textbooks are studied,", "which academic textbooks are studied,", "that academic textbooks are studied,", "whom academic textbooks,"], trap: { text: "who academic textbooks are studied,", exp: "برای بیان مالکیت (کتاب‌های او) ضمیر موصولی whose الزامی است." } },
       { corr: "will deliver the keynote lecture", dist: ["delivers keynote lecture", "delivering keynote lecture", "to deliver lecture", "delivered keynote lecture"] },
       { corr: "at the scientific symposium.", dist: ["in scientific symposium.", "on symposium scientific.", "to symposium.", "by symposium."] }
@@ -607,9 +607,9 @@ export const B2_SPECS: TierSpecMap = {
       { corr: "during the arctic expedition", dist: ["in arctic expedition", "at expedition arctic", "to arctic expedition", "by arctic expedition"] },
       { corr: "under sub-zero temperatures.", dist: ["below sub-zero temperatures.", "in temperatures sub-zero.", "at temperatures.", "to temperatures."] }
     ]},
-    { prompt: "She hid the birthday gift in the top closet", trans: "او کادوی تولد را در بالای کمد پنهان کرد تا خواهرش آن را زودتر پیدا نکند.", steps: [
+    { prompt: "She hid the birthday gift on the top shelf of the closet", trans: "هدیهٔ تولد را در قفسهٔ بالایی کمد پنهان کرد تا خواهرش پیش از جشن آخر هفته آن را پیدا نکند.", steps: [
       { corr: "in order that her sister might not find it", dist: ["in order her sister not find it", "so that sister find not it", "for sister might not find", "in order to sister not find"], trap: { text: "in order her sister not find it", exp: "ساختار رسمی in order that + فاعل + might/would not است." } },
-      { corr: "before the weekend celebration", dist: ["before of celebration.", "since celebration weekend.", "in weekend celebration.", "at celebration."] }
+      { corr: "before the weekend celebration.", dist: ["before of celebration.", "since celebration weekend.", "in weekend celebration.", "at celebration."] }
     ]},
     { prompt: "The teacher spoke loudly and clearly", trans: "معلم بلند و رسا صحبت کرد تا دانش‌آموزان در ردیف‌های آخر همه چیز را بشنوند.", steps: [
       { corr: "so that everyone in the back row could hear", dist: ["so that everyone can hear", "in order everyone hear", "for everyone could hear", "so to everyone hear"], trap: { text: "so that everyone can hear", exp: "در گذشته could hear می‌آید." } },
@@ -719,7 +719,7 @@ export const B2_SPECS: TierSpecMap = {
       { corr: "including fine print terms", dist: ["include fine print terms", "included fine terms", "to include terms", "for including terms"] },
       { corr: "before signing your name.", dist: ["before sign your name.", "before to sign name.", "in signing name.", "since sign name."] }
     ]},
-    { prompt: "I would rather you", trans: "من ترجیح می‌دهم که تو در جلسه فردا به جای من شرکت کنی.", steps: [
+    { prompt: "I would rather you", trans: "ترجیح می‌دهم به جای من نمایندهٔ بخش ما در کنفرانس باشی.", steps: [
       { corr: "represented our department", dist: ["represent our department", "will represent department", "to represent department", "have represented department"], trap: { text: "represent our department", exp: "با تغییر فاعل گذشته ساده represented الزامی است." } },
       { corr: "at the conference", dist: ["in the conference", "on the conference", "to the conference", "by the conference"] },
       { corr: "in place of me.", dist: ["instead of me place.", "at my place.", "to my place.", "by place of me."] }

@@ -29,29 +29,11 @@ import {
   type ReadingProgressStore,
 } from "@/lib/reading/progress";
 import { playEnglishSpeech, stopEnglishSpeech } from "@/lib/speech";
+import {
+  getSpeechRecognitionCtor,
+  type SpeechRecognitionLike,
+} from "@/lib/speech-recognition";
 import styles from "@/app/(public)/skills/reading/reading.module.css";
-
-interface SpeechRecognitionLike {
-  lang: string;
-  continuous: boolean;
-  interimResults: boolean;
-  onresult: ((event: { resultIndex: number; results: ArrayLike<{ isFinal: boolean; 0: { transcript: string } }> }) => void) | null;
-  onerror: (() => void) | null;
-  onend: (() => void) | null;
-  start: () => void;
-  stop: () => void;
-}
-
-type SpeechRecognitionCtor = new () => SpeechRecognitionLike;
-
-function getSpeechRecognitionCtor(): SpeechRecognitionCtor | null {
-  if (typeof window === "undefined") return null;
-  const w = window as unknown as {
-    SpeechRecognition?: SpeechRecognitionCtor;
-    webkitSpeechRecognition?: SpeechRecognitionCtor;
-  };
-  return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
-}
 
 function formatClock(totalSeconds: number): string {
   const m = Math.floor(totalSeconds / 60);

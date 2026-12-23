@@ -235,7 +235,13 @@ export function runPlaygroundTest(params: {
   estimatedCostUsd: number;
   modelUsed: string;
   isFallback: boolean;
-  rawResponse: Record<string, any>;
+  rawResponse: {
+    overallBand?: number;
+    subScores?: Record<"taskAchievement" | "coherenceCohesion" | "lexicalResource" | "grammaticalAccuracy", number>;
+    inlineCorrections?: Array<{ original: string; suggested: string; explanation: string }>;
+    keyStrengths?: string[];
+    priorityImprovements?: string[];
+  };
   message: string;
 } {
   const storage = getAiEngineStorage();
@@ -257,21 +263,19 @@ export function runPlaygroundTest(params: {
     ? storage.prompts.find((p) => p.id === params.promptId)
     : storage.prompts.find((p) => p.capabilityKey === (params.capabilityKey || "ielts_evaluator"));
 
-  const targetModel = params.modelOverride || prompt?.assignedModel || "gemini-1.5-pro";
+  const targetModel = params.modelOverride || prompt?.assignedModel || "qwen2.5:7b-instruct";
   const wordCount = params.inputText.trim().split(/\s+/).filter(Boolean).length;
 
-  // Simulate token usage based on input length
+  // Simulate token usage based on input length (self-hosted local LLM = $0.00 API cost)
   const inputTokens = Math.max(50, Math.round(wordCount * 1.35));
   const outputTokens = Math.round(300 + Math.random() * 200);
   const totalTokens = inputTokens + outputTokens;
 
-  // Rate estimation
-  const isPro = targetModel.includes("pro");
-  const costPerThousand = isPro ? 0.00125 : 0.00015;
-  const costUsd = Number(((totalTokens / 1000) * costPerThousand).toFixed(5));
+  const isLargeLocal = targetModel.includes("7b");
+  const costUsd = 0;
 
-  // Latency simulation (pro is slightly slower and more thorough)
-  const baseLatency = isPro ? 1200 : 550;
+  // Latency simulation (larger local weights are slightly slower and more thorough)
+  const baseLatency = isLargeLocal ? 950 : 480;
   const latencyMs = Math.round(baseLatency + Math.random() * 400 + wordCount * 1.2);
 
   // Generate tailored structured evaluation if evaluating an essay or general text

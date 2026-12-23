@@ -1,0 +1,16 @@
+global:
+  resolve_timeout: 5m
+
+route:
+  receiver: default-webhook
+  group_by: ["alertname", "severity"]
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 4h
+
+receivers:
+  # Replace URL with your domestic webhook relay (Bale/Rubika/Mattermost/ops endpoint)
+  - name: default-webhook
+    webhook_configs:
+      - url: "http://api:8000/api/health/"
+        send_resolved: true

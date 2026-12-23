@@ -68,15 +68,17 @@ class AIGatewayOperationsTests(TestCase):
 
         budget = res.data["budget_controls"]
         self.assertEqual(budget["billing_currency"], "USD")
-        self.assertGreater(budget["daily_budget_usd"], 0.0)
+        self.assertEqual(budget["daily_budget_usd"], 0.0)
+        self.assertEqual(budget["current_spend_usd"], 0.0)
 
         latency = res.data["latency_percentiles_ms"]
         self.assertGreater(latency["p50"], 0)
         self.assertGreater(latency["p95"], latency["p50"])
 
         tiers = res.data["model_tiers"]
-        self.assertEqual(len(tiers), 5)
+        self.assertEqual(len(tiers), 4)
         self.assertEqual(tiers[0]["tier"], 1)
+        self.assertTrue(all(t["is_free"] for t in tiers))
 
     def test_prompt_registry_catalog_endpoint(self):
         self.client.force_authenticate(user=self.admin_user)
@@ -102,8 +104,8 @@ class AIGatewayOperationsTests(TestCase):
     def test_ai_request_log_list_endpoint(self):
         AIRequestLog.objects.create(
             feature="writing_mentor",
-            model_name="google/gemma-2-9b-it:free",
-            provider="openrouter",
+            model_name="qwen2.5:7b-instruct",
+            provider="local_llm",
             prompt_tokens=420,
             completion_tokens=210,
             total_cost_usd=0.0,
@@ -137,7 +139,7 @@ class AIGatewayOperationsTests(TestCase):
             self.assertTrue(res["schema_valid"], f"Prompt {pid} schema invalid")
 
     def test_circuit_breaker_reset_endpoint(self):
-        config, _ = AIProviderConfig.objects.get_or_create(name="openrouter_main")
+        config, _ = AIProviderConfig.objects.get_or_create(name="local_llm_main")
         config.enabled = False
         config.save()
 
@@ -160,13 +162,13 @@ class AIGatewayOperationsTests(TestCase):
 
     def test_budget_update_endpoint(self):
         self.client.force_authenticate(user=self.admin_user)
-        payload = {"daily_budget_usd": 12.5}
+        payload = {"daily_budget_usd": 0.0}
         res = self.client.post("/api/ai/ops/budget/update/", data=payload, format="json")
         self.assertEqual(res.status_code, status.HTTP_200_OK)
-        self.assertEqual(res.data["daily_budget_usd"], 12.5)
+        self.assertEqual(res.data["daily_budget_usd"], 0.0)
 
-        config = AIProviderConfig.objects.get(name="openrouter_main")
-        self.assertEqual(config.daily_budget_usd, 12.5)
+        config = AIProviderConfig.objects.get(name="local_llm_main")
+        self.assertEqual(config.daily_budget_usd, 0.0)
 
     def test_budget_update_missing_parameter(self):
         self.client.force_authenticate(user=self.admin_user)

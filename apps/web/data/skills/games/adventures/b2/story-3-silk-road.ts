@@ -31,7 +31,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "an unmapped monolithic oasis settlement named 'The Crimson Citadel' was carved directly into volcanic tuff cliffs",
-      clueFa: "خط آخر رو نگاه کن دوست من؛ مستقیماً در دل صخره‌های آتشفشانی یک دره بن‌بست پنهان تراشیده شده بود.",
+      clueFa: "مستقیماً در دل صخره‌های آتشفشانی یک دره بن‌بست پنهان تراشیده شده بود.",
     },
     choiceA: {
       labelEn: "Navigate along the ancient dry riverbed wadi using satellite telemetry!",
@@ -50,7 +50,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 2,
     pathCode: "A",
     passageEn:
-      "Steering the heavy vehicles through the packed clay wadi, Soraya monitored ground-penetrating radar scans. Suddenly, the canyon narrowed dramatically between sheer crimson sandstone walls that blocked the scorching afternoon sun. Kaan raised a hand, pointing toward a natural rock arch ahead: weathered into the stone was an ancient Aramaic inscription beside an intact stone cistern where clear artesian water bubbled softly into a reed-fringed pool.",
+      "Steering the heavy vehicles through the packed clay wadi, Soraya checked their satellite route against ground-penetrating radar scans. Suddenly, the canyon narrowed dramatically between sheer crimson sandstone walls that blocked the scorching afternoon sun. Kaan raised a hand, pointing toward a natural rock arch ahead: weathered into the stone was an ancient Aramaic inscription beside an intact stone cistern where clear artesian water bubbled softly into a reed-fringed pool.",
     keywords: [
       { word: "wadi", meaningFa: "وادی، دره و بستر خشک رودخانه فصلی", phonetic: "/ˈwɑːdi/" },
       { word: "sheer", meaningFa: "بسیار پرشیب، عمودی و دیواره‌مانند", phonetic: "/ʃɪə/" },
@@ -67,7 +67,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "where clear artesian water bubbled softly into a reed-fringed pool",
-      clueFa: "خط آخر رو بخون عزیزم؛ آب زلال و گوارای چشمه آرتزین طبیعی.",
+      clueFa: "آب زلال و گوارای چشمه آرتزین طبیعی.",
     },
     choiceA: {
       labelEn: "Camp beside the ancient oasis pool to analyze the water's mineral signatures!",
@@ -101,7 +101,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "spotted three towering stone watchtowers standing like sentinels atop a secluded mesa",
-      clueFa: "خط ماقبل آخر رو ببین؛ سه برج دیده‌بانی سنگی باشکوه که زیر نور غروب می‌درخشیدند.",
+      clueFa: "سه برج دیده‌بانی سنگی باشکوه که زیر نور غروب می‌درخشیدند.",
     },
     choiceA: {
       labelEn: "Plot an off-road trajectory across the salt flats directly toward the watchtowers!",
@@ -136,7 +136,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "merchants who had traded lapis lazuli and raw silk at this exact pool",
-      clueFa: "خط آخر رو نگاه کن؛ سنگ لاجورد لاجوردی و ابریشم خام معامله می‌کردند.",
+      clueFa: "سنگ لاجورد لاجوردی و ابریشم خام معامله می‌کردند.",
     },
     choiceA: {
       labelEn: "Examine the sandstone bedrock for merchant petroglyphs and trade seals!",
@@ -153,7 +153,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 3,
     pathCode: "AB",
     passageEn:
-      "Squeezing through the narrow crevice with helmets and headlamps, Soraya, David, and Kaan emerged into a colossal subterranean amphitheater illuminated by shafts of starlight penetrating high natural chimneys. Carved into the monolithic red cliff was a multi-tiered troglodyte city complete with colonnaded facades, grain silos, and living quarters that could have housed two thousand souls.",
+      "Squeezing through the narrow crevice with helmets and headlamps, Soraya, David, and Kaan emerged into a colossal subterranean amphitheater illuminated by shafts of starlight penetrating high natural chimneys. Carved into the monolithic red cliff was a multi-tiered troglodyte city complete with colonnaded facades, grain silos, and living quarters that could have housed two thousand souls. The gate carried the name they knew from the manuscripts: the Crimson Citadel.",
     keywords: [
       { word: "troglodyte", meaningFa: "غارنشین و معماری دست‌کند در دل صخره‌ها", phonetic: "/ˈtrɒɡlədaɪt/" },
       { word: "colonnaded", meaningFa: "دارای ستون‌های باوقار ردیفی متوالی", phonetic: "/ˌkɒləˈneɪdɪd/" },
@@ -169,7 +169,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "living quarters that could have housed two thousand souls",
-      clueFa: "خط آخر رو بخون؛ ظرفیت سکونت دو هزار نفر را در خود داشت.",
+      clueFa: "ظرفیت سکونت دو هزار نفر را در خود داشت.",
     },
     choiceA: {
       labelEn: "Ascend the carved stone stairs to the central administrative council hall!",
@@ -202,7 +202,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "guarding an ancient mountain pass that once connected Central Asia to the Mediterranean",
-      clueFa: "خط آخر رو ببین عزیزم؛ از گردنه راهبردی کوهستانی که آسیای مرکزی را به مدیترانه وصل می‌کرد.",
+      clueFa: "از گردنه راهبردی کوهستانی که آسیای مرکزی را به مدیترانه وصل می‌کرد.",
     },
     choiceA: {
       labelEn: "Climb the northern watchtower to inspect the signal brazier beacons!",
@@ -219,7 +219,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 3,
     pathCode: "BB",
     passageEn:
-      "David's 3D photogrammetry drone stitched sixty thousand aerial snapshots into an ultra-high-definition topographical model. The screen revealed an immense concentric irrigation grid radiating four miles into the desert basin, proving that this arid canyon had once been a lush, terraced agricultural paradise fed by underground snowmelt canals.",
+      "David's 3D photogrammetry drone stitched sixty thousand aerial snapshots into an ultra-high-definition topographical model. The screen revealed an immense concentric irrigation grid radiating four miles into the desert basin, proving that this arid canyon had once been a lush, terraced agricultural paradise fed by underground snowmelt canals. All the channels converged at a gate carved into the cliffs. Its inscription matched the name of the Crimson Citadel.",
     keywords: [
       { word: "concentric", meaningFa: "هم‌مرکز، حلقه‌ای و منظم", phonetic: "/kənˈsentrɪk/" },
       { word: "irrigation", meaningFa: "آبیاری مزارع و مدیریت منابع آب", phonetic: "/ˌɪrɪˈɡeɪʃn/" },
@@ -235,7 +235,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "revealed an immense concentric irrigation grid radiating four miles into the desert basin",
-      clueFa: "خط ماقبل آخر رو بخون؛ شبکه آبیاری هم‌مرکز عظیمی که نشان از سرسبزی باستانی منطقه داشت.",
+      clueFa: "شبکه آبیاری هم‌مرکز عظیمی که نشان از سرسبزی باستانی منطقه داشت.",
     },
     choiceA: {
       labelEn: "Conduct core soil drilling to collect ancient fossilized pollen grains!",
@@ -254,7 +254,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "AAA",
     passageEn:
-      "Scraping away fine wind-blown sand along the bedrock with a soft camel-hair brush, Soraya unveiled over thirty carved inscriptions in Sogdian, Middle Persian, and Chinese calligraphy. One beautifully preserved inscription documented a diplomatic caravan carrying thirty chests of emeralds and saffron from Shiraz to Chang'an in the year 682 AD.",
+      "Scraping away fine wind-blown sand along the bedrock with a soft camel-hair brush, Soraya unveiled over thirty carved inscriptions in Sogdian, Middle Persian, and Chinese calligraphy. One beautifully preserved inscription documented a diplomatic caravan carrying thirty chests of emeralds and saffron from Shiraz to Chang'an in the year 682 AD. A row of distances beside the text marked each stop along the route.",
     keywords: [
       { word: "calligraphy", meaningFa: "خوشنویسی و خطاطی هنرمندانه", phonetic: "/kəˈlɪɡrəfi/" },
       { word: "diplomatic", meaningFa: "دیپلماتیک و روابط سیاسی بین‌المللی", phonetic: "/ˌdɪpləˈmætɪk/" },
@@ -270,7 +270,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "carrying thirty chests of emeralds and saffron from Shiraz to Chang'an in the year 682 AD",
-      clueFa: "خط آخر رو نگاه کن؛ سی صندوق زمرد درخشان و زعفران اصیل ایرانی.",
+      clueFa: "سی صندوق زمرد درخشان و زعفران اصیل ایرانی.",
     },
     choiceA: {
       labelEn: "Cast silicone impressions of the inscriptions for museum preservation!",
@@ -303,7 +303,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "a mother sand cat with three playful kittens drinking peacefully from the crystal pool, alongside rare nocturnal desert jerboas",
-      clueFa: "خط دوم رو ببین؛ گربه شنی با سه بچه‌اش همراه با دوپاهای کویری.",
+      clueFa: "گربه شنی با سه بچه‌اش همراه با دوپاهای کویری.",
     },
     choiceA: {
       labelEn: "Propose designating the box canyon a Protected Wildlife & Heritage Sanctuary!",
@@ -336,7 +336,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "The seals bore the personal crest of Queen Boran, proving that peace treaties were signed",
-      clueFa: "خط آخر رو نگاه کن؛ نشان شخصی پوران‌دخت (Queen Boran) بود.",
+      clueFa: "نشان شخصی پوران‌دخت (Queen Boran) بود.",
     },
     choiceA: {
       labelEn: "Conserve the mulberry paper letters in hermetic argon gas chambers!",
@@ -353,7 +353,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "ABB",
     passageEn:
-      "In the subterranean bakery, they discovered twenty beehive-shaped clay ovens, still holding charred remnants of ancient wild wheat loaves and sesame seed pots. Chemical residue analysis proved the citadel had operated as a self-sustaining refuge capable of feeding its population during year-long sandstorms.",
+      "In the subterranean bakery, they discovered twenty beehive-shaped clay ovens, still holding charred remnants of ancient wild wheat loaves and sesame seed pots. Chemical residue analysis proved the citadel had operated as a self-sustaining refuge capable of feeding its population during year-long sandstorms. Beyond the ovens, a sealed jar marked with Queen Boran's name held unburnt grain.",
     keywords: [
       { word: "beehive-shaped", meaningFa: "به شکل کندوی زنبور عسل و گنبدی", phonetic: "/ˈbiːhaɪv ʃeɪpt/" },
       { word: "charred", meaningFa: "سوخته و نیم‌سوز شده در گذر قرن‌ها", phonetic: "/tʃɑːd/" },
@@ -369,7 +369,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "discovered twenty beehive-shaped clay ovens, still holding charred remnants of ancient wild wheat loaves",
-      clueFa: "خط اول رو بخون؛ بیست تنور گنبدی گلی با بقایای نان‌های گندم وحشی.",
+      clueFa: "بیست تنور گنبدی گلی با بقایای نان‌های گندم وحشی.",
     },
     choiceA: {
       labelEn: "Cultivate the ancient preserved wheat grains in modern agricultural laboratories!",
@@ -377,7 +377,7 @@ const nodes: NodeDraft[] = [
       descriptionFa: "احیای گونه‌های گیاهی مقاوم به خشکی برای مبارزه با گرمایش زمین.",
     },
     choiceB: {
-      labelEn: "Reconstruct an authentic Renaissance Silk Road bakery in the town museum!",
+      labelEn: "Reconstruct an authentic seventh-century Silk Road bakery in the town museum!",
       labelFa: "نانوایی سنتی جاده ابریشم رو به صورت کامل در موزه شهر بازسازی کن!",
       descriptionFa: "پخت نان‌های باستانی با عطر و طعم هزار سال پیش برای بازدیدکنندگان.",
     },
@@ -402,7 +402,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "By night, fires signaled across thirty leagues of desert; by day, mirrors flashed reflected sunlight",
-      clueFa: "خط ماقبل آخر رو ببین؛ در شب با آتش متمرکز و در روز با بازتاب آینه‌های مقعر.",
+      clueFa: "در شب با آتش متمرکز و در روز با بازتاب آینه‌های مقعر.",
     },
     choiceA: {
       labelEn: "Light a symbolic ceremonial lantern in the copper mirror array at twilight!",
@@ -419,23 +419,23 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "BAB",
     passageEn:
-      "Framed by the monolithic sandstone ramparts, the Milky Way arched across the desert sky in breathtaking diamond grandeur. David captured a twelve-minute deep-sky exposure: the ancient towers stood in sharp silhouette against millions of glowing spiral galaxies.",
+      "Framed by the monolithic sandstone ramparts, the Milky Way arched across the desert sky in breathtaking diamond grandeur. David captured a twelve-minute deep-sky exposure: the ancient towers stood in sharp silhouette against the glowing stars of the Milky Way.",
     keywords: [
       { word: "grandeur", meaningFa: "شکوه، عظمت و جلال بی‌پایان", phonetic: "/ˈɡrændʒə/" },
       { word: "exposure", meaningFa: "نوردهی طولانی در عکاسی حرفه‌ای نجومی", phonetic: "/ɪkˈspəʊʒə/" },
       { word: "silhouette", meaningFa: "تصویر ضد نور و سایه‌رخ مشکی", phonetic: "/ˌsɪluˈet/" },
     ],
     question: {
-      promptEn: "What stood in sharp silhouette against the glowing galaxies in David's photograph?",
-      promptFa: "در عکس دیوید چه چیزی به صورت سایه‌رخ در برابر کهکشان‌ها ایستاده بود؟",
+      promptEn: "What stood in sharp silhouette against the glowing stars in David's photograph?",
+      promptFa: "در عکس دیوید چه چیزی به صورت سایه‌رخ در برابر ستاره‌ها ایستاده بود؟",
       options: [
         "The ancient towers",
         "A line of modern electricity pylons",
         "A passing cargo train",
       ],
       correctIndex: 0,
-      hintSnippet: "the ancient towers stood in sharp silhouette against millions of glowing spiral galaxies",
-      clueFa: "خط آخر رو نگاه کن؛ برج‌های باستانی در برابر میلیون‌ها کهکشان می‌درخشیدند.",
+      hintSnippet: "the ancient towers stood in sharp silhouette against the glowing stars of the Milky Way",
+      clueFa: "برج‌های باستانی در برابر ستاره‌های راه شیری می‌درخشیدند.",
     },
     choiceA: {
       labelEn: "Submit the astrophotography masterpiece to the Royal Astronomy Society!",
@@ -468,7 +468,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "lowering ambient summer heat by eight degrees Celsius",
-      clueFa: "خط آخر رو بخون؛ هشت درجه سانتی‌گراد دمای محیط را خنک‌تر می‌کرد.",
+      clueFa: "هشت درجه سانتی‌گراد دمای محیط را خنک‌تر می‌کرد.",
     },
     choiceA: {
       labelEn: "Integrate ancient oasis microclimate engineering into modern desert greening projects!",
@@ -501,7 +501,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "comparing it to the Roman aqueducts and Persian qanats",
-      clueFa: "خط آخر رو ببین؛ با آبراهه‌های رومی و قنات‌های شگفت‌انگیز ایرانی مقایسه کردند.",
+      clueFa: "با آبراهه‌های رومی و قنات‌های شگفت‌انگیز ایرانی مقایسه کردند.",
     },
     choiceA: {
       labelEn: "Receive the UNESCO Masterwork of Human Creative Genius Award!",
@@ -595,7 +595,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "AABB",
     passageEn:
-      "David's photograph of the mother sand cat drinking under the desert moon graced the cover of National Geographic, touching the hearts of forty million readers worldwide.",
+      "David's article, 'The Living Oasis', ran inside the magazine. His photograph of the mother sand cat drinking under the desert moon graced the cover of National Geographic, touching the hearts of forty million readers worldwide.",
     keywords: [{ word: "graced", meaningFa: "زینت بخشید و آراست", phonetic: "/ɡreɪst/" }],
     question: {
       promptEn: "What magazine cover did David's sand cat photograph grace?",
@@ -645,7 +645,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "ABAB",
     passageEn:
-      "The translation of the peace treaty was adopted by the United Nations Peace Council, proving that dialogue and mutual respect flourished along the Silk Road fourteen centuries ago.",
+      "The Institute of Diplomacy circulated the team's work. The translation of the peace treaty was adopted by the United Nations Peace Council, proving that dialogue and mutual respect flourished along the Silk Road fourteen centuries ago.",
     keywords: [{ word: "mutual", meaningFa: "متقابل و دوطرفه", phonetic: "/ˈmjuːtʃuəl/" }],
     question: {
       promptEn: "What did the ancient treaty prove flourished along the Silk Road 14 centuries ago?",
@@ -720,7 +720,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "BAAA",
     passageEn:
-      "Lighting the copper mirror array at twilight, a focused beam of amber light cut forty miles across the desert darkness, answered seconds later by an echo flash from a distant peak.",
+      "At twilight the following day, Kaan lit the lantern in the mirror array. A focused beam of amber light cut forty miles across the desert darkness, answered seconds later by an echo flash from a distant peak.",
     keywords: [{ word: "echo", meaningFa: "پژواک و پاسخ بازتابی نور یا صدا", phonetic: "/ˈekəʊ/" }],
     question: {
       promptEn: "How far across the desert did the focused amber beam travel?",
@@ -745,7 +745,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "BAAB",
     passageEn:
-      "The Science History Journal published the detailed optical mechanics of the Silk Road parabolic mirrors, acclaiming them as the ancient world's fastest information highway.",
+      "The History of Science Journal published the detailed optical mechanics of the Silk Road parabolic mirrors, acclaiming them as the ancient world's fastest information highway.",
     keywords: [{ word: "mechanics", meaningFa: "سازوکارها و اصول فنی مکانیک", phonetic: "/məˈkænɪks/" }],
     question: {
       promptEn: "What did the journal acclaim the parabolic mirrors as?",
@@ -895,7 +895,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "BBBB",
     passageEn:
-      "As dawn ignited the red dunes in crimson fire, Soraya, David, and Kaan stood on the mesa summit, gazing at the restored oasis: a timeless testament to human courage and endurance.",
+      "Ten years later, the university teams finished restoring the canals. As dawn ignited the red dunes in crimson fire, Soraya, David, and Kaan stood on the mesa summit, gazing at the restored oasis: a timeless testament to human courage and endurance.",
     keywords: [{ word: "endurance", meaningFa: "پایداری، صبوری و تاب‌آوری شگفت‌انگیز", phonetic: "/ɪnˈdjʊərəns/" }],
     question: {
       promptEn: "What was the restored desert oasis a timeless testament to?",
@@ -926,22 +926,22 @@ const endings: EndingDraft[] = [
   { pathCode: "AAABB", titleEn: "The Caravan Toast", titleFa: "سلامتی کاروان‌های کهن", badgeCategory: "heroic", badgeIcon: "🍵", badgeNameFa: "پایان سنتی و پرصلابت", climaxEn: "Drinking tea under desert stars, the explorers salute the unbreakable endurance of ancient travelers.", climaxFa: "با نوشیدن چای زیر ستارگان کویر، کاشفان به استقامت پولادین کاروانیان باستان ادای احترام کردند.", xpReward: 245 },
   { pathCode: "AABAA", titleEn: "Chief Ranger of Crimson Canyon", titleFa: "سرپرست پناهگاه دره سرخ", badgeCategory: "legendary", badgeIcon: "⭐", badgeNameFa: "پایان پرافتخار بومی", climaxEn: "Kaan pins the ranger badge to his traditional nomadic robe, protecting the sacred canyon for future generations.", climaxFa: "کان نشان محیط‌بانی را بر ردای سنتی‌اش نصب کرد و پاسدار ابدی دره مقدس نیاکانش شد.", xpReward: 265 },
   { pathCode: "AABAB", titleEn: "Solar Sanctuaries of the Wild", titleFa: "دیده‌بانی‌های پاک خورشیدی", badgeCategory: "scholar", badgeIcon: "🔬", badgeNameFa: "پایان علمی و مدرن", climaxEn: "Researchers from forty countries study desert ecology inside non-intrusive solar-powered observation domes.", climaxFa: "پژوهشگران چهل کشور در دیده‌بانی‌های خورشیدی به مطالعه بوم‌شناسی کویر پرداختند.", xpReward: 250 },
-  { pathCode: "AABBA", titleEn: "The National Geographic Cover", titleFa: "روی جلد نشنال جئوگرافیک", badgeCategory: "legendary", badgeIcon: "📸", badgeNameFa: "پایان مطبوعاتی جهانی", climaxEn: "David's sand cat portrait touches forty million hearts, inspiring global donations to save desert habitats.", climaxFa: "عکس زیبای گربه شنی قلب چهل میلیون خواننده را لرزاند و سیل کمک‌ها را برای نجات کویر سرازیر کرد.", xpReward: 275 },
+  { pathCode: "AABBA", titleEn: "The National Geographic Cover", titleFa: "روی جلد نشنال جئوگرافیک", badgeCategory: "legendary", badgeIcon: "📸", badgeNameFa: "پایان مطبوعاتی جهانی", climaxEn: "Awarded the gold medal, David's sand cat portrait touches forty million hearts, inspiring global donations to save desert habitats.", climaxFa: "عکس زیبای گربه شنی قلب چهل میلیون خواننده را لرزاند و سیل کمک‌ها را برای نجات کویر سرازیر کرد.", xpReward: 275 },
   { pathCode: "AABBB", titleEn: "The Desert Waterhole Fund", titleFa: "صندوق احیای آبشخورهای کویر", badgeCategory: "scholar", badgeIcon: "💧", badgeNameFa: "پایان زیست‌محیطی", climaxEn: "The fund restores sixty historic natural desert springs, bringing endangered desert fauna back from the brink.", climaxFa: "این بنیاد شصت چشمه باستانی را احیا کرد و حیات‌وحش کمیاب کویر را از خطر انقراض نجات داد.", xpReward: 255 },
   { pathCode: "ABAAA", titleEn: "Queen Boran's Peace at the Louvre", titleFa: "صلح پوران‌دخت در لوور", badgeCategory: "legendary", badgeIcon: "👑", badgeNameFa: "پایان دیپلماتیک جاودان", climaxEn: "Queen Boran's seventh-century charters are celebrated in Paris as a masterpiece of ancient diplomacy.", climaxFa: "منشور صلح پوران‌دخت در پاریس به عنوان شاهکار دیپلماسی و عدالت در تاریخ جهان تجلیل شد.", xpReward: 275 },
-  { pathCode: "ABAAB", titleEn: "The Facsimiles of Tehran", titleFa: "نسخه‌های نفیس کتابخانه ملی", badgeCategory: "scholar", badgeIcon: "📚", badgeNameFa: "پایان ماندگار فرهنگی", climaxEn: "The precise parchment facsimiles are housed in the National Archives, inspiring generations of historians.", climaxFa: "نسخه‌های نفیس در آرشیو ملی جای گرفتند تا چراغ راه نسل‌های آینده پژوهشگران تاریخ باشند.", xpReward: 250 },
+  { pathCode: "ABAAB", titleEn: "The Facsimiles of Tehran", titleFa: "نسخه‌های نفیس کتابخانه ملی", badgeCategory: "scholar", badgeIcon: "📚", badgeNameFa: "پایان ماندگار فرهنگی", climaxEn: "The precise parchment facsimiles are housed in the National Library in Tehran, inspiring generations of historians.", climaxFa: "نسخه‌های نفیس در کتابخانهٔ ملی تهران جای گرفتند تا چراغ راه نسل‌های آینده پژوهشگران تاریخ باشند.", xpReward: 250 },
   { pathCode: "ABABA", titleEn: "The UN Peace Bell Echo", titleFa: "طنین ناقوس صلح در سازمان ملل", badgeCategory: "legendary", badgeIcon: "🔔", badgeNameFa: "پایان بین‌المللی برتر", climaxEn: "The UN Peace Bell tolls in New York as Soraya reads Queen Boran's words: 'Justice unites all peoples.'", climaxFa: "ناقوس صلح در نیویورک نواخته شد در حالی که کلام پوران‌دخت خوانده شد: «عدالت تمام ملت‌ها را یکی می‌کند».", xpReward: 270 },
   { pathCode: "ABABB", titleEn: "The Global Peace Edition", titleFa: "کتابچه جهانی پیام صلح", badgeCategory: "scholar", badgeIcon: "📖", badgeNameFa: "پایان آموزشی و الهام‌بخش", climaxEn: "Ten million schoolchildren read the translated Silk Road treaties, learning that peace is humanity's oldest craft.", climaxFa: "ده میلیون دانش‌آموز پیمان صلح را خواندند و آموختند که آشتی کهن‌ترین هنر انسان است.", xpReward: 255 },
   { pathCode: "ABBAA", titleEn: "Boran's Golden Wheat", titleFa: "گندم زرین پوران‌دخت", badgeCategory: "legendary", badgeIcon: "🌾", badgeNameFa: "پایان کشاورزی حیاتی", climaxEn: "The drought-proof ancient wheat saves millions from famine across arid regions of the globe.", climaxFa: "گندم باستانی مقاوم در برابر خشکسالی میلیون‌ها انسان را در مناطق خشک جهان از قحطی نجات داد.", xpReward: 280 },
-  { pathCode: "ABBAB", titleEn: "Gene Bank of Antiquity", titleFa: "بانک جهانی بذور باستان", badgeCategory: "scholar", badgeIcon: "🌱", badgeNameFa: "پایان نجات ژنتیک بومی", climaxEn: "The ancient wheat strain is permanently preserved in the Svalbard Global Seed Vault inside the Arctic ice.", climaxFa: "دانه گندم در خزانه جهانی بذر در دل یخ‌های قطب شمال برای همیشه حفظ شد.", xpReward: 260 },
+  { pathCode: "ABBAB", titleEn: "Boran’s Golden Wheat", titleFa: "گندم طلایی بوران", badgeCategory: "explorer", badgeIcon: "🌟", badgeNameFa: "گندم طلایی بوران", climaxEn: "When the seed bank registers Boran’s Golden Wheat, the entry includes the name of the guide who led the team to the ancient crop.", climaxFa: "بانک بذر «گندم طلایی بوران» را همراه نام راهنمایی که گروه را به این محصول باستانی رساند ثبت می‌کند.", xpReward: 245 },
   { pathCode: "ABBBA", titleEn: "The Artisan Hearth of Samarkand", titleFa: "تنورهای سنتی سمرقند", badgeCategory: "heroic", badgeIcon: "🥖", badgeNameFa: "پایان فرهنگی و پرطرفدار", climaxEn: "The aroma of wild wheat bread draws food lovers from around the world to Samarkand's old quarter.", climaxFa: "عطر نان گندم وحشی علاقه‌مندان به خوراک را از سراسر جهان به کوچه پس‌کوچه‌های سمرقند کشاند.", xpReward: 250 },
   { pathCode: "ABBBB", titleEn: "Loaves of Kindness", titleFa: "نان‌های گرم مهربانی", badgeCategory: "scholar", badgeIcon: "🍞", badgeNameFa: "پایان خیریه و صمیمانه", climaxEn: "Elderly residents enjoy steaming fresh loaves daily, sharing stories of past generations with open hearts.", climaxFa: "سالمندان هر روز نان تازه داغ نوش جان کردند و با دل‌های باز خاطرات گذشته را روایت کردند.", xpReward: 245 },
   { pathCode: "BAAAA", titleEn: "Beacons of the Desert Night", titleFa: "مشعل‌های شبانه کویر", badgeCategory: "legendary", badgeIcon: "🔥", badgeNameFa: "پایان شگفت‌انگیز نوری", climaxEn: "The forty-mile light beam reawakens an ancient chain of fire, celebrated annually by desert communities.", climaxFa: "پرتوی ۴۰ مایلی نور زنجیره کهن آتش را بیدار کرد و جشن سالانه جوامع کویری شد.", xpReward: 265 },
   { pathCode: "BAAAB", titleEn: "The Forty-Mile Light Beam", titleFa: "ویدئوی پرتو چهل مایلی", badgeCategory: "explorer", badgeIcon: "🎥", badgeNameFa: "پایان رسانه‌ای جذاب", climaxEn: "The viral drone footage of the optical beam traveling between peaks amasses eighty million views.", climaxFa: "ویدئوی هوایی عبور پرتو نور میان قله‌ها بیش از هشتاد میلیون بازدید در اینترنت کسب کرد.", xpReward: 255 },
   { pathCode: "BAABA", titleEn: "The Galileo Medal of Florence", titleFa: "مدال گالیله در فلورانس", badgeCategory: "scholar", badgeIcon: "🏅", badgeNameFa: "پایان تاریخی و افتخارآفرین", climaxEn: "Historians acclaim the parabolic mirror study as proof of advanced ancient telecommunication systems.", climaxFa: "تاریخ‌شناسان کشف آینه‌های مقعر را سندی از سیستم‌های ارتباطی فوق‌پیشرفته دوران باستان دانستند.", xpReward: 265 },
   { pathCode: "BAABB", titleEn: "Mirrors in the Museums", titleFa: "آینه‌های پیام‌رسان در موزه‌ها", badgeCategory: "scholar", badgeIcon: "🪞", badgeNameFa: "پایان آموزشی تعاملی", climaxEn: "Children in science centers across twenty nations flash light signals across galleries using replica mirrors.", climaxFa: "کودکان در موزه‌های بیست کشور با شبیه‌ساز آینه‌های باستانی پیام‌های نوری ارسال کردند.", xpReward: 250 },
-  { pathCode: "BABAA", titleEn: "The Royal Astronomy Award", titleFa: "جایزه بزرگ نجوم لندن", badgeCategory: "legendary", badgeIcon: "🌌", badgeNameFa: "پایان نجومی شاهکار", climaxEn: "David's photograph of the desert watchtower beneath the galactic core becomes an international icon of wonder.", climaxFa: "تصویر برج باستانی در برابر هسته درخشان کهکشان به نماد جهانی شگفتی آسمان شب بدل شد.", xpReward: 275 },
-  { pathCode: "BABAB", titleEn: "The Desert Astrophotography Safari", titleFa: "سافاری عکاسی نجومی در کویر", badgeCategory: "explorer", badgeIcon: "🔭", badgeNameFa: "پایان ماجراجویانه کویر", climaxEn: "Youth astronomers gather annually under pristine Kyzylkum skies to photograph deep-space nebulae.", climaxFa: "منجمان جوان هر سال زیر آسمان زلال کویر گرد آمدند تا سحابی‌های اعماق فضا را ثبت کنند.", xpReward: 255 },
+  { pathCode: "BABAA", titleEn: "The Desert Astrophotography Safari", titleFa: "سافاری عکاسی نجومی در کویر", badgeCategory: "explorer", badgeIcon: "🔭", badgeNameFa: "پایان ماجراجویانه کویر", climaxEn: "Youth astronomers gather annually under pristine Kyzylkum skies to photograph deep-space nebulae.", climaxFa: "منجمان جوان هر سال زیر آسمان زلال کویر گرد آمدند تا سحابی‌های اعماق فضا را ثبت کنند.", xpReward: 255 },
+  { pathCode: "BABAB", titleEn: "A Telescope for the Desert", titleFa: "تلسکوپی برای کویر", badgeCategory: "explorer", badgeIcon: "🌟", badgeNameFa: "تلسکوپی برای کویر", climaxEn: "The sale of David’s prints pays for the desert observatory’s first public telescope. On opening night, local students photograph the Milky Way.", climaxFa: "فروش عکس‌های دیوید هزینهٔ نخستین تلسکوپ عمومی رصدخانهٔ کویر را تأمین می‌کند. شب افتتاح، دانش‌آموزان محلی از راه شیری عکس می‌گیرند.", xpReward: 245 },
   { pathCode: "BABBA", titleEn: "The Sentinels of Eternity Portfolio", titleFa: "کتاب نفیس دیده‌بانان ابدیت", badgeCategory: "scholar", badgeIcon: "📖", badgeNameFa: "پایان لوکس و هنری", climaxEn: "The art book of desert watchtowers wins the Grand Prix of the International Publishing Arts.", climaxFa: "کتاب مصور برج‌های دیده‌بانی کویر جایزه بزرگ هنرهای چاپ و نشر جهان را از آن خود کرد.", xpReward: 260 },
   { pathCode: "BABBB", titleEn: "The Heritage Travel Protocol", titleFa: "پروتکل سفرهای اخلاقی میراث", badgeCategory: "heroic", badgeIcon: "🚙", badgeNameFa: "پایان پاسداری از طبیعت", climaxEn: "Strict guidelines protect delicate desert dunes while allowing travelers to experience ancient wonders.", climaxFa: "قوانین هوشمندانه از تپه‌های ماسه‌ای محافظت کردند و در عین حال راه را برای عاشقان سفر باز گذاشتند.", xpReward: 250 },
   { pathCode: "BBAAA", titleEn: "The Berlin Clean Energy Summit", titleFa: "همایش انرژی پاک برلین", badgeCategory: "scholar", badgeIcon: "🌿", badgeNameFa: "پایان مهندسی پایدار", climaxEn: "Ancient terraced microclimate engineering inspires modern passive cooling designs for desert architecture.", climaxFa: "مهندسی اقلیمی کهن الهام‌بخش ساخت سازه‌های خنک‌کننده بدون برق در معماری نوین کویر شد.", xpReward: 265 },

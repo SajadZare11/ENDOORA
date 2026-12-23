@@ -1,7 +1,7 @@
-import type { WritingCefrLevel, WritingSession } from "@/data/writing";
+import type { WritingSession } from "@/data/writing";
 import {
   ERROR_TAXONOMY,
-  evaluateStudentWriting,
+  detectWritingErrors,
   type DetectedErrorItem,
   type ErrorCodeType,
 } from "@/lib/skills/writing-evaluator";
@@ -83,18 +83,7 @@ export function analyzeWritingDraft(
       : 0;
 
   // Run rule-based error detection from Endoora's writing evaluator
-  const vocabPhrases = session.languageDevelopment.vocabItems.map((v) => v.phrase);
-  const baseEval =
-    wordCount > 0
-      ? evaluateStudentWriting(
-          trimmed,
-          session.level as WritingCefrLevel,
-          vocabPhrases,
-          "draft2",
-          0,
-          1
-        )
-      : null;
+  const detectedErrors = wordCount > 0 ? detectWritingErrors(trimmed) : [];
 
   const lowerText = trimmed.toLowerCase();
 
@@ -228,7 +217,7 @@ export function analyzeWritingDraft(
     maxWords: session.maxWords,
     wordStatus,
     wordProgressPercent,
-    detectedErrors: baseEval?.detectedErrors ?? [],
+    detectedErrors,
     usedVocab,
     missingVocab,
     usedCohesive,

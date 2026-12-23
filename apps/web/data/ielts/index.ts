@@ -4,6 +4,7 @@ import type {
   IeltsSkill,
 } from "@endoora/contracts";
 
+import { buildPracticeSets } from "./practice-sets.ts";
 import ieltsMockExamsJson from "./ielts-mock-exams.json" with { type: "json" };
 import { CAMBRIDGE_18_ACADEMIC_TEST_1 } from "./mock-test-1-acad.ts";
 import { CAMBRIDGE_17_ACADEMIC_TEST_1 } from "./mock-test-2-acad.ts";
@@ -30,10 +31,10 @@ const remainingJsonExams = loadedJsonExams.filter(
     ].includes(e.id)
 );
 
-export const ALL_IELTS_EXAMS: IeltsExam[] = [
+export const ALL_IELTS_EXAMS: IeltsExam[] = buildPracticeSets([
   ...FLAGSHIP_AUTHENTIC_EXAMS,
   ...remainingJsonExams,
-];
+]);
 
 const ID_ALIASES: Record<string, string> = {
   "c18-acad-t1": "cambridge-18-academic-test-1",
@@ -47,7 +48,7 @@ const ID_ALIASES: Record<string, string> = {
 export function getIeltsExamById(id: string): IeltsExam | undefined {
   if (!id) return undefined;
   const target = id.toLowerCase().trim();
-  const alias = ID_ALIASES[target] || ID_ALIASES[id];
+  const alias = Object.hasOwn(ID_ALIASES, target) ? ID_ALIASES[target] : undefined;
   return ALL_IELTS_EXAMS.find(
     (e) =>
       e.id === id ||

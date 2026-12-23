@@ -548,7 +548,7 @@ const CAFE_WAVE3_BOSS: StreetVibeWave3BossFight = {
     {
       step: 2,
       phase: "question",
-      npcLine: "Show me your hygiene standard! Where do you keep the fresh milk?",
+      npcLine: "Where do you keep the fresh milk?",
       playerTemplate: "We keep it in the cold ___, sir.",
       targetWord: "fridge",
       timeLimitSeconds: 4.0,
@@ -578,7 +578,7 @@ const CAFE_WAVE3_BOSS: StreetVibeWave3BossFight = {
       step: 3,
       phase: "problem",
       npcLine: "A customer says their coffee is cold! What will you do right now?",
-      playerTemplate: "I will make a fresh ___ cup for them immediately.",
+      playerTemplate: "I’ll make them a ___ drink right away.",
       targetWord: "hot",
       timeLimitSeconds: 4.0,
       options: [
@@ -641,7 +641,7 @@ const CAFE_VAULT_QUESTION: StreetVibeVaultQuestion = {
   targetWord: "delicious",
   npcName: "VIP Food Critic",
   npcAvatar: "🧐",
-  npcLine: "I only give 5 stars if you describe this espresso with the absolute best A1 adjective!",
+  npcLine: "What do you think of the coffee?",
   playerTemplate: "Your specialty blend is truly ___!",
   options: [
     {
@@ -683,7 +683,7 @@ const AIRPORT_WAVE1_ITEMS: StreetVibeWave1Item[] = [
     npcName: "Officer Davis",
     npcAvatar: "👮‍♂️",
     npcLine: "Welcome to London Heathrow. May I see your identity documents, please?",
-    playerTemplate: "Yes, sir. Here is my ___ and boarding pass.",
+    playerTemplate: "Here are my ___ and boarding pass.",
     options: [
       {
         text: "passport",
@@ -826,7 +826,7 @@ const AIRPORT_WAVE1_ITEMS: StreetVibeWave1Item[] = [
     targetChunk: "take the elevator",
     npcName: "Clara (Hotel Receptionist)",
     npcAvatar: "🛎️",
-    npcLine: "Your room is on the 8th floor. It has a beautiful view of the park.",
+    npcLine: "Your room is on the fourth floor. It has a lovely view of the park.",
     playerTemplate: "Where is the ___, please?",
     options: [
       {
@@ -978,7 +978,7 @@ const AIRPORT_WAVE3_BOSS: StreetVibeWave3BossFight = {
     {
       step: 1,
       phase: "greeting",
-      npcLine: "Welcome aboard Boeing 777! Are you flying to New York or London today?",
+      npcLine: "Welcome aboard! Where are you going today?",
       playerTemplate: "I am traveling to ___, Captain!",
       targetWord: "New York",
       timeLimitSeconds: 4.5,
@@ -1036,7 +1036,7 @@ const AIRPORT_WAVE3_BOSS: StreetVibeWave3BossFight = {
     {
       step: 3,
       phase: "problem",
-      npcLine: "Emergency alert! The runway tower asks what time our flight departs!",
+      npcLine: "Your ticket says 8:00. What time does the plane leave?",
       playerTemplate: "Our flight takes off at eight ___!",
       targetWord: "o'clock",
       timeLimitSeconds: 4.0,
@@ -1101,7 +1101,7 @@ const AIRPORT_VAULT_QUESTION: StreetVibeVaultQuestion = {
   npcName: "Chief Airport Marshall",
   npcAvatar: "👮‍♂️",
   npcLine: "Last call at Gate 22! Without this exact travel document you cannot board!",
-  playerTemplate: "Here is my official ___ with my seat number 12B!",
+  playerTemplate: "Here is my ___. My seat is 12B.",
   options: [
     {
       text: "boarding pass",
@@ -1178,7 +1178,7 @@ const CITY_WAVE1_ITEMS: StreetVibeWave1Item[] = [
     npcName: "Elderly Lady Nora",
     npcAvatar: "👵",
     npcLine: "It's starting to drizzle. You shouldn't walk all the way to the museum.",
-    playerTemplate: "Good idea! Which ___ goes to Oxford Street?",
+    playerTemplate: "Good idea! Which ___ goes to the museum?",
     options: [
       {
         text: "bus",
@@ -1321,7 +1321,7 @@ const CITY_WAVE1_ITEMS: StreetVibeWave1Item[] = [
     targetChunk: "what time is it",
     npcName: "Elderly Lady Nora",
     npcAvatar: "👵",
-    npcLine: "My wristwatch stopped ticking! Do you know what hour it is, sonny?",
+    npcLine: "The next bus leaves at noon. Look at the clock over there.",
     playerTemplate: "Excuse me, what ___ is it right now?",
     options: [
       {
@@ -1466,8 +1466,8 @@ const CITY_WAVE3_BOSS: StreetVibeWave3BossFight = {
     {
       step: 2,
       phase: "question",
-      npcLine: "An ambulance is approaching from behind! Which lane must cars take?",
-      playerTemplate: "Cars must move to the ___ immediately.",
+      npcLine: "The left lane is closed. Which way does the sign point?",
+      playerTemplate: "The arrow points to the ___.",
       targetWord: "right",
       timeLimitSeconds: 4.0,
       options: [
@@ -1896,7 +1896,7 @@ const SHOPPING_WAVE3_BOSS: StreetVibeWave3BossFight = {
     {
       step: 1,
       phase: "greeting",
-      npcLine: "Welcome VIP shopper! Are you looking for men's or women's clothes?",
+      npcLine: "Welcome! Are you looking for shoes or clothes today?",
       playerTemplate: "I am looking for the new summer ___ collection.",
       targetWord: "clothes",
       timeLimitSeconds: 4.5,
@@ -1925,8 +1925,8 @@ const SHOPPING_WAVE3_BOSS: StreetVibeWave3BossFight = {
     {
       step: 2,
       phase: "question",
-      npcLine: "This red dress is stunning. What size should I bring you to test?",
-      playerTemplate: "Please bring me a ___ size, Madame.",
+      npcLine: "This red dress is stunning. What size would you like to try?",
+      playerTemplate: "Could I try a ___, please?",
       targetWord: "medium",
       timeLimitSeconds: 4.0,
       options: [
@@ -2167,7 +2167,7 @@ const PARTY_WAVE1_ITEMS: StreetVibeWave1Item[] = [
     targetChunk: "have a great weekend",
     npcName: "Chloe (Party Host)",
     npcAvatar: "💃",
-    npcLine: "The clock just struck midnight! What are your plans for Saturday and Sunday?",
+    npcLine: "We are going home for Saturday and Sunday.",
     playerTemplate: "I hope you have a relaxing ___ with your family!",
     options: [
       {
@@ -2442,7 +2442,7 @@ const PARTY_WAVE3_BOSS: StreetVibeWave3BossFight = {
     {
       step: 4,
       phase: "goodbye",
-      npcLine: "You did it! You survived the 90-second StreetVibe loop! What's your goodbye shout?",
+      npcLine: "You did it! What did you think of the game?",
       playerTemplate: "English is easy and EnDoora is ___!",
       targetWord: "awesome",
       timeLimitSeconds: 4.0,
@@ -2477,7 +2477,7 @@ const PARTY_VAULT_QUESTION: StreetVibeVaultQuestion = {
   targetWord: "wonderful",
   npcName: "Grand Street Master Leo",
   npcAvatar: "👑",
-  npcLine: "Final Double-or-Nothing Challenge! Crown your victory with the ultimate A1 positive adjective!",
+  npcLine: "Final bonus question! Crown your victory with the ultimate A1 positive adjective!",
   playerTemplate: "Thank you all for this ___ street adventure!",
   options: [
     {
@@ -2507,7 +2507,7 @@ const PARTY_VAULT_QUESTION: StreetVibeVaultQuestion = {
 // 4. THE 10 CEFR A1 PROGRESSIVE STAGES (FROM STARTER TO HIGH A1)
 // ============================================================================
 
-export const STREET_VIBE_STAGES: StreetVibeStage[] = [
+const CITY_STAGES: StreetVibeStage[] = [
   // Stage 1: Cafe 1 (First Sips & Greetings)
   {
     stageNumber: 1,
@@ -2600,7 +2600,7 @@ export const STREET_VIBE_STAGES: StreetVibeStage[] = [
     locationId: "city",
     titleFa: "گم‌شده در شهر: ایستگاه قطار، مترو و اتوبوس",
     titleEn: "Station, Bus & Subway",
-    taglineFa: "پرسیدن آدرس ایستگاه، خط اتوبوس و تخمین مسافت (Near / Far)",
+    taglineFa: "پرسیدن آدرس ایستگاه، خط اتوبوس و پرسیدن فاصله (Near / Far)",
     descriptionFa:
       "وسط میدان پیاده شدی و هوا بارانی است! آدرس نزدیک‌ترین ایستگاه و اتوبوس به مقصدت را پیدا کن.",
     a1VocabFocus: ["station", "train", "bus", "far", "near", "ticket", "map"],
@@ -2725,6 +2725,151 @@ export const STREET_VIBE_STAGES: StreetVibeStage[] = [
 ];
 
 // Helper functions for easy scenario access
+// The two visits to each location share props, but practise different vocabulary.
+type Line = [prompt: string, template: string, answer: string, wrong1: string, wrong2: string];
+const focusLines: Line[][] = [
+  [
+    ["What would you like to drink?", "A hot cup of ___, please.", "tea", "bread", "cheese"],
+    ["Is that for here or to go?", "For ___, please.", "here", "now", "hot"],
+    ["Here is your coffee.", "Thank ___ very much!", "you", "we", "my"],
+  ],
+  [
+    ["Would you like something sweet?", "Yes, a slice of ___, please.", "cake", "juice", "milk"],
+    ["Two muffins cost four dollars.", "Here are four ___.", "dollars", "cups", "hours"],
+    ["Cash or card?", "I’ll pay in ___.", "cash", "card", "price"],
+  ],
+  [
+    ["Where do I go for my flight?", "Go to ___ seven.", "gate", "seatbelt", "passport"],
+    ["Is your flight on time?", "No, it’s an hour ___.", "late", "tall", "heavy"],
+    ["Is this blue bag yours?", "Yes, that’s my ___.", "bag", "train", "phone"],
+  ],
+  [
+    ["How long are you staying?", "Two ___, please.", "nights", "names", "keys"],
+    ["A room for one or two people?", "Just me. A ___ room, please.", "single", "double", "family"],
+    ["Can I help you with your bags?", "Yes, please take them to my ___.", "room", "name", "ticket"],
+  ],
+  [
+    ["Do you have a ticket?", "No. Where can I ___ one?", "buy", "turn", "sleep"],
+    ["Is that your train?", "Yes, it leaves in ten ___.", "minutes", "tickets", "roads"],
+    ["Is the museum close by?", "Yes, we can ___ there.", "walk", "read", "hear"],
+  ],
+  [
+    ["The bank is across the street.", "Where can I ___ the road?", "cross", "open", "buy"],
+    ["Is the shop next to the park?", "Yes, it’s on the ___ of Park Street.", "corner", "time", "ticket"],
+    ["The clock says 12:00.", "It’s twelve ___.", "o’clock", "streets", "lights"],
+  ],
+  [
+    ["What colour would you like?", "I’d like a ___ shirt.", "blue", "bus", "shoe"],
+    ["Does the jacket fit?", "No, it’s too small. Can I try a ___ one?", "larger", "smaller", "shorter"],
+    ["You can try it on over there.", "Is that the fitting ___?", "room", "card", "bill"],
+  ],
+  [
+    ["This bag was €30. Now it’s €20.", "Great! It’s on ___.", "sale", "size", "cash"],
+    ["That’s £8. Here’s your £2 back.", "Thank you for the ___.", "change", "size", "price"],
+    ["Anything else?", "No, that’s ___, thanks.", "all", "many", "every"],
+  ],
+  [
+    ["Do you like this song?", "Yes! Let’s ___ it together.", "sing", "drink", "wear"],
+    ["What can I bring to the party?", "Some orange ___, please.", "juice", "song", "dance"],
+    ["Who are those people?", "They’re my ___ from school.", "friends", "drinks", "songs"],
+  ],
+  [
+    ["What time shall we meet tomorrow morning?", "Let’s meet ___ ten.", "at", "on", "in"],
+    ["Where shall I wait for you?", "Outside the train ___.", "station", "music", "party"],
+    ["Can I bring my sister?", "Of ___! See you both there.", "course", "time", "day"],
+  ],
+];
+
+// Use the same objects for recall, with a fresh request on the second visit.
+const trayRequests: Record<number, [string, string, string][]> = {
+  2: [["water", "napkin", "Please bring me some water and a napkin."], ["cup", "fork", "I need a cup and a fork for my cake."], ["sandwich", "coffee", "A sandwich and a coffee to go, please."]],
+  3: [["passport", "ticket", "May I see your passport and ticket?"], ["suitcase", "bag", "Put your suitcase and bag on the scale."], ["watch", "book", "Please take your watch and book out of your bag."]],
+  4: [["bag", "umbrella", "Please take my bag and umbrella to my room."], ["pillow", "towel", "Could I have a pillow and a towel?"], ["key", "map", "Here are your room key and a map of the city."]],
+  6: [["watch", "sunglasses", "Please pick up my watch and sunglasses."], ["wallet", "ticket", "Bring your wallet and ticket for the bus."], ["map", "wallet", "I left my map and wallet on the train."]],
+  8: [["money", "bag", "Please take your money and your shopping bag."], ["scarf", "gloves", "Can I try on the scarf and gloves?"], ["hat", "socks", "I’ll buy the hat and the socks, please."]],
+  10: [["balloon", "pizza", "Please bring a balloon and a pizza to the party."], ["camera", "hat", "Get your camera and put on your party hat."], ["speaker", "microphone", "We need a speaker and a microphone for the show."]],
+};
+
+const newEndings: Record<number, [string, string, string, Line, Line, Line, Line, Line]> = {
+  2: ["Maya", "☕", "صندوق‌دار کافه",
+    ["How was your cake?", "It was very ___, thanks!", "good", "thirsty", "late"],
+    ["Anything else before you pay?", "Just the ___, please.", "bill", "cook", "tablecloth"],
+    ["Sorry, we can’t take cards today.", "That’s OK. I have ___.", "cash", "a card", "a fork"],
+    ["Here’s your change.", "Thanks. See you ___!", "soon", "yesterday", "last"],
+    ["Two cakes at £3 each. How much is that?", "That’s ___ pounds.", "six", "five", "three"]],
+  4: ["Sam", "🏨", "پذیرش هتل",
+    ["Good evening. Can I help you?", "I have a ___ for two nights.", "reservation", "breakfast", "keyhole"],
+    ["May I have your name?", "My ___ is Lee.", "name", "floor", "hotel"],
+    ["Your room is on the fourth floor.", "Is there an ___?", "elevator", "key", "room"],
+    ["The elevator is on your left.", "Thank you. Good ___!", "night", "floor", "stay"],
+    ["You can leave your bags here until noon.", "Can I pick them ___ at eleven?", "up", "in", "under"]],
+  6: ["Alex", "🗺️", "راهنمای شهر",
+    ["You look lost. Where are you going?", "I’m looking for the ___ office.", "post", "quickly", "far"],
+    ["It’s next to the bank.", "Is it ___ here?", "near", "next", "between"],
+    ["Yes. Go past the café.", "Do I turn ___ at the café?", "left", "downstairs", "near"],
+    ["No, go straight. You’ll see it on your right.", "Thanks for your ___!", "help", "letter", "clock"],
+    ["The bus stop is on the other side.", "I need to cross the ___.", "street", "hour", "turn"]],
+  8: ["Kim", "🛍️", "صندوق‌دار فروشگاه",
+    ["Are you ready to pay?", "Yes. How ___ is this bag?", "much", "many", "old"],
+    ["It’s twenty pounds.", "Can I pay by ___?", "card", "size", "shop"],
+    ["Sorry, your card isn’t working.", "I’ll pay in ___ instead.", "cash", "price", "receipt"],
+    ["Would you like a receipt?", "Yes, ___!", "please", "welcome", "tomorrow"],
+    ["This coat is half price today.", "What a great ___!", "deal", "bill", "cash"]],
+  9: ["Nina", "🎤", "میزبان جشن",
+    ["Welcome! Do you know anyone here?", "Yes, Ben is a good ___ of mine.", "friend", "party", "song"],
+    ["Would you like a drink before we dance?", "A glass of ___, please.", "water", "music", "cake"],
+    ["The band is starting now.", "I know the words to this ___!", "song", "glass", "menu"],
+    ["Let’s dance!", "That sounds like ___!", "fun", "thirsty", "hungry"],
+    ["What do we sing on a birthday?", "___ birthday to you!", "Happy", "Hungry", "Sleepy"]],
+};
+
+function reply([npcLine, playerTemplate, targetWord, a, b]: Line) {
+  const fullSentenceText = playerTemplate.replace("___", targetWord);
+  const options: StreetVibeWave1Item["options"] = [
+    { text: targetWord, isCorrect: true, npcReaction: "Exactly!", npcReactionMood: "happy" },
+    { text: a, isCorrect: false, npcReaction: fullSentenceText, npcReactionMood: "confused_smirk" },
+    { text: b, isCorrect: false, npcReaction: fullSentenceText, npcReactionMood: "facepalm" },
+  ];
+  return { npcLine, playerTemplate, targetWord, fullSentenceText, options };
+}
+
+export const STREET_VIBE_STAGES: StreetVibeStage[] = CITY_STAGES.map(stage => {
+  const { stageNumber, locationId } = stage;
+  const starter = stage.wave1Items.slice(0, 3);
+  const added = focusLines[stageNumber - 1].map((line, i): StreetVibeWave1Item => ({
+    locationId, stageNumber, wave: 1, cefrLevel: "A1", id: "a1-" + stageNumber + "-reply-" + i,
+    npcName: starter[0].npcName, npcAvatar: starter[0].npcAvatar, ...reply(line),
+  }));
+  const wave1Items = [...starter, ...added].map(item => ({ ...item, stageNumber,
+    fullSentenceText: item.playerTemplate.replace("___", item.options.find(o => o.isCorrect)!.text) }));
+  const wave2Items = stage.wave2Items.map((original, i) => {
+    const request = trayRequests[stageNumber]?.[i];
+    if (!request) return { ...original, stageNumber };
+    const [first, second, npcRequestLine] = request;
+    const item = (stageNumber === 3 || stageNumber === 4) && i === 2 ? stage.wave2Items[1] : original;
+    return { ...item, stageNumber, id: "a1-" + stageNumber + "-tray-" + i,
+      npcName: starter[0].npcName, npcAvatar: starter[0].npcAvatar,
+      targetItemIds: [first, second], targetWord: first + " and " + second, npcRequestLine,
+      npcSuccessReaction: "Thank you!", npcWrongReaction: npcRequestLine, hintFa: undefined };
+  });
+  const ending = newEndings[stageNumber];
+  if (!ending) {
+    const turns = stage.wave3Boss.turns.map(t => ({ ...t,
+      fullSentenceText: t.playerTemplate.replace("___", t.options.find(o => o.isCorrect)!.text),
+    })) as StreetVibeWave3BossFight["turns"];
+    return { ...stage, wave1Items, wave2Items, wave3Boss: { ...stage.wave3Boss, stageNumber, turns } };
+  }
+  const [bossName, bossAvatar, bossRoleFa, first, second, third, fourth, bonus] = ending;
+  const turn = (index: number, line: Line) => ({ ...stage.wave3Boss.turns[index], ...reply(line) });
+  const wave3Boss: StreetVibeWave3BossFight = {
+    ...stage.wave3Boss, stageNumber, id: "a1-boss-" + stageNumber, bossName, bossAvatar, bossRoleFa, introLine: first[0],
+    turns: [turn(0, first), turn(1, second), turn(2, third), turn(3, fourth)],
+  };
+  const vaultQuestion = { id: "a1-bonus-" + stageNumber, locationId, npcName: bossName, npcAvatar: bossAvatar,
+    ...reply(bonus), vaultPromptFa: "جملهٔ آخر را کامل کن.", explanationFa: "پاسخ درست " + bonus[2] };
+  return { ...stage, wave1Items, wave2Items, wave3Boss, vaultQuestion };
+});
+
 export function getStreetVibeStage(stageNum: number): StreetVibeStage {
   const stage = STREET_VIBE_STAGES.find((s) => s.stageNumber === stageNum);
   return stage || STREET_VIBE_STAGES[0];

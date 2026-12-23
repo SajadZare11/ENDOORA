@@ -31,6 +31,7 @@ export interface IELTSSpeakingPrompt {
 }
 
 export interface IELTSSpeakingDraft {
+  practice_set?: string;
   recorded_parts?: number[];
   id: string;
   test?: string | null;
@@ -244,6 +245,7 @@ export async function fetchSpeakingPrompts(testId?: string): Promise<IELTSSpeaki
     if (exam) {
       const sMod = exam.modules.find((m) => m.skill === "speaking");
       if (sMod && sMod.sections.length >= 3) {
+        const [cue, ...bullets] = sMod.sections[1].passage_content.split("\n- ");
         return [
           {
             id: sMod.id,
@@ -252,50 +254,40 @@ export async function fetchSpeakingPrompts(testId?: string): Promise<IELTSSpeaki
             part1: {
               title: sMod.sections[0].passage_title,
               instructions: sMod.sections[0].instructions || "Answer the examiner's questions clearly.",
-              questions: [
-                "What aspects of your daily routine do you find most productive?",
-                "How has digital communication transformed how you interact with friends?",
-                "What hobbies do you typically pursue during weekend free time?",
-              ],
+              questions: sMod.sections[0].passage_content.split("\n"),
             },
             part2: {
               title: sMod.sections[1].passage_title,
-              cue_card_prompt: sMod.sections[1].passage_content,
-              bullet_points: [
-                "What the topic or experience was",
-                "Why it was meaningful or challenging",
-                "What actions you took",
-                "And explain what you learned from this experience.",
-              ],
+              cue_card_prompt: cue.split("\n")[0],
+              bullet_points: bullets,
               prep_time_seconds: 60,
               speaking_time_seconds: 120,
             },
             part3: {
               title: sMod.sections[2].passage_title,
               instructions: sMod.sections[2].instructions || "Discuss these abstract themes with the examiner.",
-              questions: [
-                "How do generational differences influence attitudes toward this topic?",
-                "What role should government policy play in regulating these societal changes?",
-                "Do you believe future technological advances will resolve these challenges?",
-              ],
+              questions: sMod.sections[2].passage_content.split("\n"),
             },
           },
         ];
       }
     }
+    throw new Error("Unknown or incomplete speaking set");
   }
 
   const data = await endooraApi<IELTSSpeakingPrompt[]>("/api/ielts/speaking/prompts/");
   return data && data.length > 0 ? data : [DEFAULT_SPEAKING_FALLBACK_PROMPT];
 }
 
-export async function fetchSpeakingDraft(submissionId?: string): Promise<IELTSSpeakingDraft | null> {
+export async function fetchSpeakingDraft(submissionId?: string, practiceSet?: string): Promise<IELTSSpeakingDraft | null> {
   const url = submissionId ? `/api/ielts/speaking/draft/${submissionId}/` : `/api/ielts/speaking/draft/`;
-  const data = await endooraApi<IELTSSpeakingDraft>(url);
+  const query = !submissionId && practiceSet ? "?practice_set=" + encodeURIComponent(practiceSet) : "";
+  const data = await endooraApi<IELTSSpeakingDraft>(url + query);
   return data;
 }
 
 export async function saveSpeakingDraft(payload: {
+  practice_set?: string;
   submission_id?: string | null;
   part1_prompt_title?: string;
   part1_questions?: string[];

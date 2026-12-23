@@ -221,7 +221,7 @@ export function pardonWarningStrike(
 export function grantUserCourse(
   userId: string,
   courseId: string,
-  actor?: string
+  _actor?: string
 ): { success: boolean; user?: AdminUser360Record; error?: string } {
   const all = getUsers360();
   const user = all.find((u) => u.id === userId);

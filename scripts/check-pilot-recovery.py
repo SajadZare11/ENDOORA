@@ -19,6 +19,8 @@ def drill():
     import subprocess
     import sys
     import tempfile
+    import wave
+    from pathlib import Path
     from datetime import timedelta
 
     import django
@@ -74,6 +76,37 @@ def drill():
     print("PASS worker refused readiness before first cycle and passed after scheduled encrypted backup")
     assert snapshot.status == "verified" and snapshot.verified_at
     print("PASS invitation, consents, progress, ticket and encrypted archive read-back")
+    # Private exercise only. Keep uploads separate from the database archive.
+    # Restore into an empty directory without access to a real learner's files.
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = Path(tmp)
+        media = folder / "media" / "practice" / str(student.pk)
+        media.mkdir(parents=True)
+        with wave.open(str(media / "voice.wav"), "wb") as recording:
+            recording.setparams((1, 2, 8000, 0, "NONE", "not compressed"))
+            recording.writeframes(bytes(1600))
+        (media / "یادداشت.txt").write_text("تمرین آزمایشی", encoding="utf8")
+
+        def inventory(base):
+            return {item.relative_to(base): hashlib.sha256(item.read_bytes()).hexdigest()
+                    for item in base.rglob("*") if item.is_file()}
+
+        expected = inventory(folder / "media")
+        assert len(expected) == 2
+        result = subprocess.run(["restic", "--no-cache", "--json", "backup", "--tag", "pilot-test-media",
+                                 "media"], cwd=tmp, stdout=subprocess.PIPE, check=True, text=True)
+        summary = next(row for row in map(json.loads, result.stdout.splitlines())
+                       if row.get("message_type") == "summary")
+        media_id = summary["snapshot_id"]
+        assert media_id != snapshot.storage_location.split(":")[1]
+        (media / "voice.wav").write_bytes(b"later edit")
+        with tempfile.TemporaryDirectory() as restored:
+            subprocess.run(["restic", "--no-cache", "restore", media_id, "--target", restored],
+                           stdout=subprocess.DEVNULL, check=True)
+            assert inventory(Path(restored) / "media") == expected
+            assert (media / "voice.wav").read_bytes() == b"later edit"
+        print("PASS offline rehearsal restored both test media files and preserved the newer source edit")
+
     # Simulate the checkpoint clock, but do not grant any release approval in this fixture.
     pin = "f" * 64
     report = subprocess.run([sys.executable, "manage.py", "review_launch_window",

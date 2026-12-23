@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { ALL_LISTENING_LESSONS, filterListeningLessons } from "@/data/listening";
+import { filterListeningLessons } from "@/data/listening";
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -9,11 +9,12 @@ export async function GET(request: Request) {
   const query = searchParams.get("q") || "";
 
   const lessons = filterListeningLessons({
-    level: level as any,
-    topic: topic as any,
-    accent: accent as any,
     searchQuery: query,
-  });
+  }).filter((lesson) =>
+    (level === "all" || lesson.level === level) &&
+    (topic === "all" || lesson.topic === topic) &&
+    (accent === "all" || lesson.accent === accent)
+  );
 
   return NextResponse.json({
     total: lessons.length,

@@ -536,7 +536,7 @@ export const CAMBRIDGE_18_GENERAL_TEST_1: IeltsExam = {
 Our center provides sports and recreational facilities for all age groups. The 25-meter indoor heated pool operates weekdays from 6:30 am to 10:00 pm, and weekends from 8:00 am to 8:00 pm. Children under eight years of age must be accompanied by an adult swimmer at all times in the water. Lockers in the changing rooms require a refundable one-pound coin. Free swimming lessons are provided for registered seniors on Tuesday mornings.</p>
 
 <p><strong>Text B: Court Hire & Equipment Policy</strong><br />
-Badminton and squash courts can be reserved up to seven days in advance by members, and three days in advance by non-members. Cancellations made with less than 24 hours notice incur a 50% cancellation fee. Non-marking rubber-soled court shoes must be worn on all timber court floors. Equipment rental for rackets and balls is available at the reception desk for £3 per item.</p>`,
+Badminton and squash courts can be reserved up to seven days in advance by members, and three days in advance by non-members. Cancellations made with less than 24 hours notice incur a 50% cancellation fee. Earlier cancellations are free. Outdoor running shoes are prohibited. Non-marking rubber-soled court shoes must be worn on all timber court floors. Equipment rental for rackets and balls is available at the reception desk for £3 per item.</p>`,
           instructions:
             "Answer Questions 1–14 based on Section 1 Texts A and B.",
           questions: [
@@ -597,7 +597,7 @@ Badminton and squash courts can be reserved up to seven days in advance by membe
               question_type: "true_false_not_given",
               prompt: "Outdoor running shoes are allowed on wooden squash courts.",
               accepted_answers: ["False", "false", "F"],
-              explanation: "Non-marking rubber-soled court shoes must be worn.",
+              explanation: "Earlier cancellations are free. Outdoor running shoes are prohibited. Non-marking rubber-soled court shoes must be worn.",
               passage_reference: "Text B",
             },
             {
@@ -691,10 +691,10 @@ Badminton and squash courts can be reserved up to seven days in advance by membe
           passage_title: "Employee Hybrid Working Policies & IT Guidelines",
           passage_content: `<h3>Employee Hybrid Working Policies & IT Guidelines</h3>
 <p><strong>Section A: Eligibility & Attendance Requirements</strong><br />
-Employees who have successfully passed their initial three-month probationary period are eligible to apply for hybrid working arrangements. Approved staff may work remotely for up to two days per working week. Core business hours remain 10:00 am to 4:00 pm, during which all remote staff must be logged into corporate communication platforms and available for team conferencing.</p>
+Employees who have successfully passed their initial three-month probationary period are eligible to apply for hybrid working arrangements. Both the line manager and the HR director must approve an application. Approved staff may work remotely for up to two days per working week. Core business hours remain 10:00 am to 4:00 pm, during which all remote staff must be logged into corporate communication platforms and available for team conferencing.</p>
 
 <p><strong>Section B: Data Security & Equipment Maintenance</strong><br />
-Company-issued laptops must connect exclusively through the corporate Virtual Private Network (VPN) when working remotely. Staff are strictly forbidden from downloading unapproved third-party software or storing confidential customer records on personal USB drives. Any lost or stolen IT equipment must be reported immediately to the IT helpdesk within two hours of discovery.</p>`,
+Company-issued laptops must connect exclusively through the corporate Virtual Private Network (VPN) when working remotely. Staff are strictly forbidden from downloading unapproved third-party software or storing confidential customer records on personal USB drives. Any lost or stolen IT equipment must be reported immediately to the IT helpdesk within two hours of discovery. The helpdesk runs a 24-hour emergency incident line. Employees must reset their passwords every 90 days.</p>`,
           instructions:
             "Answer Questions 15–27 based on Section 2.",
           questions: [

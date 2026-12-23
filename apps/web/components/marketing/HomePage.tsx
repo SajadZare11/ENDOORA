@@ -10,7 +10,6 @@ import {
   localizedPath,
   type PublicLocale,
 } from "../../lib/public-site";
-import { PublicFaq } from "./PublicFaq";
 import { WaitlistForm } from "./WaitlistForm";
 import styles from "./marketing.module.css";
 
@@ -236,61 +235,7 @@ const loop7Steps: LoopStepItem[] = [
   },
 ];
 
-const features = [
-  {
-    index: "01",
-    title: "Learner Twin",
-    textFa: "یه تصویر زنده و شفاف از سطح واقعی تو؛ سیستم دقیقاً می‌دونه کدوما رو بلدی و روی کدوما باید بیشتر تمرین کنی.",
-    textEn: "An explainable learning model fed by assessment and real activity. You can inspect, correct, or reset its evidence.",
-    url: "/features/learner-twin",
-    visual: "twin",
-  },
-  {
-    index: "02",
-    title: "Mistake Genome",
-    textFa: "از اشتباه کردن نترس! سیستم خطاهای پرتکرارت رو پیدا می‌کنه و با تمرین‌های کوتاه و هدفمند تبدیلشون می‌کنه به نقطه قوتت.",
-    textEn: "One wrong answer never becomes a permanent label. Only sufficiently supported patterns inform targeted practice.",
-    url: "/features/mistake-genome",
-    visual: "mistakes",
-  },
-  {
-    index: "03",
-    title: "Daily Mission",
-    textFa: "به جای اینکه بین صدها درس گیج بشی، هر روز یه برنامه جمع‌وجور ۱۰ دقیقه‌ای اندازه وقت خالی خودت داری.",
-    textEn: "Instead of searching hundreds of lessons, get one mission shaped by your time, goal, and overdue reviews.",
-    url: "/features/daily-mission",
-    visual: "mission",
-  },
-] as const;
 
-function FeatureVisual({ type, locale }: { type: string; locale: PublicLocale }) {
-  const isFa = locale === "fa";
-  if (type === "twin") {
-    return (
-      <div className={styles.featureVisual} aria-label={isFa ? "پیش‌نمایش وضعیت مهارت‌های تو" : "Learner Twin evidence preview"}>
-        <div className={styles.visualHeading}><span className={styles.visualMark}>E</span><strong>Learner Twin</strong></div>
-        {["Vocabulary", "Grammar", "Listening"].map((skill) => (
-          <div className={styles.evidenceRow} key={skill}><span lang="en" dir="ltr">{skill}</span><small>{isFa ? "منتظر تعیین سطح" : "Awaiting assessment"}</small></div>
-        ))}
-      </div>
-    );
-  }
-  if (type === "mistakes") {
-    return (
-      <div className={styles.featureVisual} aria-label={isFa ? "پیش‌نمایش رفع اشتباهات" : "Mistake pattern preview"}>
-        <div className={styles.patternLine}><span /><span /><span /></div>
-        <div className={styles.patternNote}><strong>{isFa ? "یادگیری از اشتباهات" : "Evidence first"}</strong><small>{isFa ? "شناسایی نقاط ضعف پرتکرار" : "A pattern needs multiple valid observations"}</small></div>
-        <div className={styles.reviewTag}>{isFa ? "بررسی مشترک توسط تو و استاد" : "Reviewable by learner and teacher"}</div>
-      </div>
-    );
-  }
-  return (
-    <div className={styles.featureVisual} aria-label={isFa ? "پیش‌نمایش برنامه امروز" : "Daily Mission preview"}>
-      <div className={styles.missionHeader}><span>{isFa ? "امروز" : "Today"}</span><small>{isFa ? "اندازه وقت خالی تو" : "Fits your available time"}</small></div>
-      <div className={styles.missionTask}><span className={styles.taskCheck} aria-hidden="true">✓</span><div><strong>{isFa ? "تمرین ۱۰ دقیقه‌ای" : "Focused review"}</strong><small>{isFa ? "بعد از تعیین سطح فعال میشه" : "Practice appears after your path is built"}</small></div></div>
-    </div>
-  );
-}
 
 function ShowcaseInteractiveDetail({ stepKey, isFa }: { stepKey: string; isFa: boolean }) {
   if (stepKey === "roadmap") {
@@ -759,7 +704,7 @@ export function HomePage({ locale }: { locale: PublicLocale }) {
             <div className={styles.voiceDetails}>
               <div className={styles.voiceTopRow}>
                 <span className={styles.voiceTitle}>{isFa ? "تمرین هوشمند تلفظ" : "AI Voice Lab"}</span>
-                <span className={styles.voiceScore}>۹۴٪ روانی کلام</span>
+                <span className={styles.voiceScore}>{isFa ? "تمرین گفتار" : "Speaking practice"}</span>
               </div>
               <div className={styles.waveformAnimation} aria-hidden="true">
                 <span style={{ height: "14px", animationDelay: "0ms" }} />
@@ -778,11 +723,11 @@ export function HomePage({ locale }: { locale: PublicLocale }) {
             <div className={styles.classIconBox}>👥</div>
             <div className={styles.classDetails}>
               <div className={styles.classTimeRow}>
-                <strong>{isFa ? "کلاس آنلاین امروز" : "Live Session Today"}</strong>
-                <span className={styles.timeTag}>۱۸:۳۰</span>
+                <strong>{isFa ? "نمونهٔ کلاس گروهی" : "Example group class"}</strong>
+                <span className={styles.timeTag}>{isFa ? "تا ۴ نفر" : "Up to 4"}</span>
               </div>
               <span className={styles.cohortSub}>
-                {isFa ? "گروه دوستانه ۴ نفره · با استاد رضایی" : "Small Cohort (4 max) · Live"}
+                {isFa ? "زمان کلاس با هماهنگی مدرس" : "Arrange a time with a teacher"}
               </span>
             </div>
           </div>
@@ -798,9 +743,9 @@ export function HomePage({ locale }: { locale: PublicLocale }) {
               </div>
               <div className={styles.canvasStatus}>
                 <span className={styles.livePulse} />
-                <span>{isFa ? "مسیر فعال یادگیری" : "Active Learning Path"}</span>
+                <span>{isFa ? "پیش‌نمایش مسیر یادگیری" : "Learning path preview"}</span>
               </div>
-              <span className={styles.canvasTag}>Endoora Twin v2</span>
+              <span className={styles.canvasTag}>Learner Twin</span>
             </div>
 
             {/* Profile & Current Level Bar */}
@@ -811,59 +756,43 @@ export function HomePage({ locale }: { locale: PublicLocale }) {
                 </div>
                 <div className={styles.avatarInfo}>
                   <div className={styles.avatarTitleRow}>
-                    <strong>{isFa ? "مسیر یادگیری من" : "My Learning Path"}</strong>
-                    <span className={styles.levelBadge}>B1 · Intermediate</span>
+                    <strong>{isFa ? "شروع یادگیری" : "Getting started"}</strong>
+                    <span className={styles.levelBadge}>A1 – C2</span>
                   </div>
                   <span className={styles.goalText}>
-                    {isFa ? "🎯 هدف: مکالمه روان و مصاحبه کاری" : "🎯 Goal: Fluency & Career"}
+                    {isFa ? "نمونهٔ هدف یادگیری · مکالمهٔ روان" : "Example goal · Speaking fluently"}
                   </span>
                 </div>
               </div>
               <div className={styles.streakBadge}>
-                <span className={styles.streakIcon}>🔥</span>
+                <span className={styles.streakIcon}>📅</span>
                 <div>
-                  <strong>۷ روز</strong>
-                  <small>{isFa ? "تمرین متوالی" : "Streak"}</small>
+                  <strong>{isFa ? "روزانه" : "Daily"}</strong>
+                  <small>{isFa ? "تمرین" : "Practice"}</small>
                 </div>
               </div>
             </div>
 
             {/* Interactive Skills Progress Grid */}
-            <div className={styles.canvasSkills}>
+            <div className={styles.canvasSkills} role="group"
+              aria-label={isFa ? "پیش‌نمایش شواهد یادگیری" : "Learner Twin evidence preview"}>
               <div className={styles.skillsHeading}>
-                <span>{isFa ? "وضعیت مهارت‌های زبانی (تحلیل هوش مصنوعی)" : "AI Skill Diagnosis"}</span>
-                <span className={styles.accuracyTag}>{isFa ? "دقت ۹۶٪" : "96% Calibrated"}</span>
+                <span>{isFa ? "گزارش مهارت‌ها" : "Skills report"}</span>
+                <span className={styles.accuracyTag}>{isFa ? "در انتظار ارزیابی" : "Awaiting assessment"}</span>
               </div>
               <div className={styles.skillBars}>
-                <div className={styles.skillRow}>
-                  <div className={styles.skillLabelRow}>
-                    <span className={styles.skillName}>Speaking & Fluency</span>
-                    <span className={styles.skillScore}>۷۸٪</span>
+                {[
+                  { fa: "گفتار", en: "Speaking", textFa: "وضوح و روانی بیان", textEn: "Clarity and fluency" },
+                  { fa: "واژگان", en: "Vocabulary", textFa: "کاربرد واژه در جمله", textEn: "Words in context" },
+                  { fa: "شنیدار", en: "Listening", textFa: "درک نکات اصلی", textEn: "Main ideas" },
+                ].map((skill) => (
+                  <div key={skill.en} className={styles.skillRow}>
+                    <div className={styles.skillLabelRow}>
+                      <span className={styles.skillName}>{isFa ? skill.fa : skill.en}</span>
+                      <span className={styles.skillScore}>{isFa ? skill.textFa : skill.textEn}</span>
+                    </div>
                   </div>
-                  <div className={styles.progressBar}>
-                    <div className={`${styles.progressFill} ${styles.fillTeal}`} style={{ width: "78%" }} />
-                  </div>
-                </div>
-
-                <div className={styles.skillRow}>
-                  <div className={styles.skillLabelRow}>
-                    <span className={styles.skillName}>Vocabulary & Idioms</span>
-                    <span className={styles.skillScore}>۸۵٪</span>
-                  </div>
-                  <div className={styles.progressBar}>
-                    <div className={`${styles.progressFill} ${styles.fillCyan}`} style={{ width: "85%" }} />
-                  </div>
-                </div>
-
-                <div className={styles.skillRow}>
-                  <div className={styles.skillLabelRow}>
-                    <span className={styles.skillName}>Listening & Pronunciation</span>
-                    <span className={styles.skillScore}>۸۲٪</span>
-                  </div>
-                  <div className={styles.progressBar}>
-                    <div className={`${styles.progressFill} ${styles.fillIndigo}`} style={{ width: "82%" }} />
-                  </div>
-                </div>
+                ))}
               </div>
             </div>
 
@@ -871,8 +800,8 @@ export function HomePage({ locale }: { locale: PublicLocale }) {
             <div className={styles.milestoneFooter}>
               <div className={styles.milestoneIcon}>📚</div>
               <div className={styles.milestoneText}>
-                <strong>American English File 3</strong>
-                <small>{isFa ? "کتاب اختصاصی سطح متوسط · جلسه ۴ از ۱۲" : "Recommended Syllabus · Session 4/12"}</small>
+                <strong>{isFa ? "انتخاب کتاب مناسب" : "Coursebook matching"}</strong>
+                <small>{isFa ? "پیشنهاد کتاب پس از تعیین سطح" : "Recommendations follow your assessment"}</small>
               </div>
 
             </div>

@@ -24,10 +24,15 @@ ENV NEXT_TELEMETRY_DISABLED=1
 
 ARG NEXT_PUBLIC_MEDIA_CDN_URL=""
 ARG NEXT_PUBLIC_LIVEKIT_URL=""
+ARG NEXT_PUBLIC_SERVER_TTS_ENABLED="1"
+ARG NEXT_PUBLIC_SERVER_STT_ENABLED="1"
 ENV NEXT_PUBLIC_MEDIA_CDN_URL=$NEXT_PUBLIC_MEDIA_CDN_URL
 ENV NEXT_PUBLIC_LIVEKIT_URL=$NEXT_PUBLIC_LIVEKIT_URL
+ENV NEXT_PUBLIC_SERVER_TTS_ENABLED=$NEXT_PUBLIC_SERVER_TTS_ENABLED
+ENV NEXT_PUBLIC_SERVER_STT_ENABLED=$NEXT_PUBLIC_SERVER_STT_ENABLED
 ENV ENDOORA_API_INTERNAL_URL=http://api:8000
 RUN node --experimental-strip-types scripts/check-listening-assets.mjs --filtered
+RUN node --experimental-strip-types scripts/check-speaking-audio.mjs --filtered
 RUN mkdir -p apps/web/public && npm run build --workspace=@endoora/web && node scripts/deduplicate-public.mjs
 
 FROM base AS runner

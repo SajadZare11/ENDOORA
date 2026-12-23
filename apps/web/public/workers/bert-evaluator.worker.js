@@ -256,7 +256,7 @@ async function getTransformersPipeline(progressCallback) {
 
     activeBackend = "transformers-local";
     return pipelineInstance;
-  } catch (err) {
+  } catch {
     activeBackend = "zero-dependency-semantic-nlp";
     return null;
   }
@@ -588,7 +588,7 @@ self.addEventListener("message", async (e) => {
         self.postMessage({ type: "PROGRESS", payload: p });
       });
       self.postMessage({ type: "READY" });
-    } catch (err) {
+    } catch {
       // Graceful fallback to zero-dependency engine; guarantees READY transition
       activeBackend = "zero-dependency-semantic-nlp";
       self.postMessage({ type: "READY" });

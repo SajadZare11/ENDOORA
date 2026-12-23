@@ -12,6 +12,7 @@ export interface IELTSWritingPrompt {
 }
 
 export interface IELTSWritingDraft {
+  practice_set?: string;
   id: string;
   test?: string | null;
   session?: string | null;
@@ -31,6 +32,7 @@ export interface IELTSWritingDraft {
 }
 
 export interface IELTSWritingSubmitPayload {
+  practice_set?: string;
   submission_id?: string | null;
   test_id?: string | null;
   task1_prompt_title?: string;
@@ -166,6 +168,7 @@ export async function fetchWritingPrompts(examId?: string): Promise<IELTSWriting
         ];
       }
     }
+    throw new Error("Unknown or incomplete writing set");
   }
 
   const data = await endooraApi<IELTSWritingPrompt[]>("/api/ielts/writing/prompts/");
@@ -186,11 +189,12 @@ export async function saveWritingDraft(
   });
 }
 
-export async function fetchWritingDraft(submissionId?: string): Promise<IELTSWritingDraft> {
+export async function fetchWritingDraft(submissionId?: string, practiceSet?: string): Promise<IELTSWritingDraft> {
   const url = submissionId
     ? `/api/ielts/writing/draft/${submissionId}/`
     : "/api/ielts/writing/draft/";
-  return endooraApi<IELTSWritingDraft>(url);
+  const query = !submissionId && practiceSet ? "?practice_set=" + encodeURIComponent(practiceSet) : "";
+  return endooraApi<IELTSWritingDraft>(url + query);
 }
 
 export async function submitWriting(

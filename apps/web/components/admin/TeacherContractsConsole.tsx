@@ -1,12 +1,12 @@
 "use client";
 
+import { deferSetup } from "@/lib/defer-setup";
 import { errorMessage } from "../../lib/error-message.ts";
 import React, { useState, useEffect } from "react";
 import styles from "./teacher-contracts.module.css";
 import {
   type CommissionTierKey,
   type ContractType,
-  type ContractStatus,
   type CommissionTierConfig,
   type TeacherCommissionProfile,
   type TeacherContractItem,
@@ -20,7 +20,7 @@ type ActiveSubTab = "tiers" | "contracts" | "compliance";
 
 export function TeacherContractsConsole() {
   const [activeTab, setActiveTab] = useState<ActiveSubTab>("tiers");
-  const [loading, setLoading] = useState<boolean>(true);
+  const [, setLoading] = useState<boolean>(true);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState<string>("");
 
@@ -81,9 +81,9 @@ export function TeacherContractsConsole() {
     }
   };
 
-  useEffect(() => {
+  useEffect(() => deferSetup(() => {
     fetchData();
-  }, []);
+  }), []);
 
   // 1. Set Custom Commission
   const handleSaveCustomCommission = async () => {

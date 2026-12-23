@@ -9,10 +9,19 @@ export async function POST(request: Request) {
   }
 
   const apiBase = (process.env.ENDOORA_API_INTERNAL_URL ?? "http://127.0.0.1:8000").replace(/\/$/, "");
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  const powHeader = request.headers.get("x-endoora-pow");
+  if (powHeader) {
+    headers["X-Endoora-PoW"] = powHeader;
+  }
+  const realIp = request.headers.get("x-real-ip");
+  if (realIp) {
+    headers["X-Real-IP"] = realIp;
+  }
   try {
     const response = await fetch(`${apiBase}/api/waitlist/`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers,
       body: JSON.stringify(body),
       cache: "no-store",
     });

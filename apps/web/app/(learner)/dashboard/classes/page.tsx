@@ -180,8 +180,8 @@ export default function DashboardClassesPage() {
             </h1>
             <p className={styles.description}>
               {isFa
-                ? "کلاس‌های آنلاین فعال شما، ورود مستقیم از فضای سایت یا Adobe Connect، و آرشیو دوره‌های گذشته."
-                : "Manage your active online classrooms, join via In-Site Studio or Adobe Connect, and view past course archives."}
+                ? "کلاس‌های آنلاین فعال شما، ورود مستقیم از استودیوی زنده داخلی یا BigBlueButton اختصاصی، و آرشیو دوره‌های گذشته."
+                : "Manage your active online classrooms, join via In-Site LiveKit Studio or BigBlueButton, and view past course archives."}
             </p>
           </div>
           <Link href="/teachers" className={styles.marketplaceBtn}>
@@ -488,6 +488,8 @@ export default function DashboardClassesPage() {
           scheduleDays={selectedClassForModal.schedule_days}
           scheduleTimeStart={selectedClassForModal.schedule_time_start}
           scheduleTimeEnd={selectedClassForModal.schedule_time_end}
+          classroomProvider={selectedClassForModal.classroom_provider}
+          bbbRecordEnabled={selectedClassForModal.bbb_record_enabled}
           meetingUrl={selectedClassForModal.meeting_url}
           adobeConnectUrl={selectedClassForModal.adobe_connect_url}
           adobeConnectAppUrl={selectedClassForModal.adobe_connect_app_url}

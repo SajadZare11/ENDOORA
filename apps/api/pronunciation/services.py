@@ -1,10 +1,120 @@
+import json
 import logging
+import os
+import pathlib
+import sys
+import tempfile
+import urllib.error
+import urllib.request
+import uuid
 from typing import Any, Dict, List, Optional
+
+from django.conf import settings
 
 from mistake_genome.services import MistakeGenomeService
 from .models import PronunciationAttempt, PronunciationItem
 
 logger = logging.getLogger(__name__)
+_LOCAL_PHONEME_ALIGNER = None
+
+
+def _load_phoneme_aligner_module():
+    """Load `apps/speech/phoneme_aligner.py` safely without colliding with Django `apps.py` modules."""
+    import importlib.util
+
+    module_name = "endoora_speech_phoneme_aligner"
+    if module_name in sys.modules:
+        return sys.modules[module_name]
+    aligner_path = pathlib.Path(settings.BASE_DIR).parent / "speech" / "phoneme_aligner.py"
+    spec = importlib.util.spec_from_file_location(module_name, str(aligner_path))
+    if spec is None or spec.loader is None:
+        return None
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[module_name] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _get_local_phoneme_aligner():
+    """Lazy in-process fallback to `apps/speech/phoneme_aligner.py` when HTTP speech service is offline."""
+    global _LOCAL_PHONEME_ALIGNER
+    if _LOCAL_PHONEME_ALIGNER is not None:
+        return _LOCAL_PHONEME_ALIGNER
+    try:
+        mod = _load_phoneme_aligner_module()
+        if mod is None:
+            return None
+        aligner = mod.Wav2Vec2PhonemeAligner()
+        if aligner.is_cached():
+            _LOCAL_PHONEME_ALIGNER = aligner
+            return _LOCAL_PHONEME_ALIGNER
+    except Exception as exc:
+        logger.debug("In-process wav2vec2 phoneme aligner unavailable: %s", exc)
+    return None
+
+
+def _score_pronunciation_via_speech_service(
+    audio_bytes: bytes,
+    filename: str,
+    target_text: str,
+    accent: str = "en-US",
+    content_type: str = "audio/webm",
+    include_transcript: bool = False,
+) -> Optional[Dict[str, Any]]:
+    base_url = (
+        getattr(settings, "ENDOORA_STT_SERVICE_URL", "")
+        or getattr(settings, "ENDOORA_TTS_SERVICE_URL", "")
+    ).strip().rstrip("/")
+    if not base_url or not audio_bytes or not target_text.strip():
+        return None
+
+    boundary = f"----EndooraPronBoundary{uuid.uuid4().hex}"
+    safe_name = (filename or "recording.webm").replace('"', "")
+    safe_ct = (content_type or "audio/webm").split(";", 1)[0].strip()
+
+    parts: list[bytes] = [
+        (
+            f"--{boundary}\r\n"
+            f'Content-Disposition: form-data; name="file"; filename="{safe_name}"\r\n'
+            f"Content-Type: {safe_ct}\r\n\r\n"
+        ).encode("utf-8")
+        + audio_bytes
+        + b"\r\n",
+        (
+            f"--{boundary}\r\n"
+            f'Content-Disposition: form-data; name="target_text"\r\n\r\n'
+            f"{target_text.strip()[:500]}\r\n"
+        ).encode("utf-8"),
+        (
+            f"--{boundary}\r\n"
+            f'Content-Disposition: form-data; name="accent"\r\n\r\n'
+            f"{accent[:16]}\r\n"
+        ).encode("utf-8"),
+        (
+            f"--{boundary}\r\n"
+            f'Content-Disposition: form-data; name="include_transcript"\r\n\r\n'
+            f"{'true' if include_transcript else 'false'}\r\n"
+            f"--{boundary}--\r\n"
+        ).encode("utf-8"),
+    ]
+    body = b"".join(parts)
+
+    req = urllib.request.Request(
+        f"{base_url}/pronunciation/score",
+        data=body,
+        headers={
+            "Content-Type": f"multipart/form-data; boundary={boundary}",
+            "Accept": "application/json",
+        },
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            if resp.status == 200:
+                return json.loads(resp.read().decode("utf-8"))
+    except (urllib.error.URLError, TimeoutError, ValueError, OSError) as exc:
+        logger.warning("Speech microservice acoustic pronunciation scoring unreachable: %s", exc)
+    return None
 
 CURATED_PRACTICE_ITEMS = [
     {
@@ -263,6 +373,161 @@ class PronunciationService:
         )
 
         return attempt
+
+    def score_audio_pronunciation(
+        self,
+        audio_bytes: bytes,
+        filename: str,
+        target_text: str,
+        accent: str = "en-US",
+        content_type: str = "audio/webm",
+        include_transcript: bool = False,
+    ) -> Optional[Dict[str, Any]]:
+        """
+        Scores per-phoneme acoustic pronunciation (GOP + Persian-L1 substitution detection)
+        directly from raw learner audio via `apps/speech/ /pronunciation/score` (or local
+        in-process `wav2vec2-xlsr-300m-phoneme-onnx` fallback when HTTP speech service is stopped).
+        """
+        if not audio_bytes or not target_text.strip():
+            return None
+
+        remote = _score_pronunciation_via_speech_service(
+            audio_bytes=audio_bytes,
+            filename=filename,
+            target_text=target_text,
+            accent=accent,
+            content_type=content_type,
+            include_transcript=include_transcript,
+        )
+        if remote is not None:
+            return remote
+
+        aligner = _get_local_phoneme_aligner()
+        if aligner is None:
+            return None
+
+        ext = pathlib.Path(filename or "recording.webm").suffix.lower() or ".webm"
+        tmp_path: Optional[pathlib.Path] = None
+        try:
+            with tempfile.NamedTemporaryFile(suffix=ext, delete=False) as tmp:
+                tmp.write(audio_bytes)
+                tmp_path = pathlib.Path(tmp.name)
+            return aligner.score_file(tmp_path, target_text=target_text, accent=accent)
+        except Exception as exc:
+            logger.warning("Local in-process wav2vec2 phoneme alignment failed: %s", exc)
+            return None
+        finally:
+            if tmp_path is not None:
+                tmp_path.unlink(missing_ok=True)
+
+    def analyze_audio_attempt(
+        self,
+        *,
+        learner,
+        audio_bytes: bytes,
+        filename: str,
+        target_text: str = "",
+        item_id: str = "",
+        accent: str = "en-US",
+        content_type: str = "audio/webm",
+        include_transcript: bool = False,
+        record_l1_to_genome: bool = False,
+    ) -> Dict[str, Any]:
+        """
+        Full acoustic pronunciation evaluation directly from learner audio waveform.
+        Persists a PronunciationAttempt for authenticated learners and optionally syncs
+        confirmed Persian-L1 acoustic substitutions to Mistake Genome.
+        """
+        practice_item = self.get_item_by_id(item_id) if item_id else None
+        clean_target = (target_text or (practice_item.target_text if practice_item else "")).strip()
+        if not clean_target:
+            raise ValueError("Either target_text or a valid item_id is required.")
+
+        acoustic = self.score_audio_pronunciation(
+            audio_bytes=audio_bytes,
+            filename=filename,
+            target_text=clean_target,
+            accent=accent,
+            content_type=content_type,
+            include_transcript=include_transcript,
+        )
+        if acoustic is None:
+            raise RuntimeError(
+                "Acoustic wav2vec2 phoneme aligner is currently unavailable. "
+                "Ensure apps/speech is running or cache the model via scripts/cache_wav2vec2_phoneme.py."
+            )
+
+        overall_score = float(acoustic.get("overall_score", 0.0))
+        duration_sec = max(0.5, float(acoustic.get("duration_seconds") or 2.0))
+        word_count = max(1, len(clean_target.split()))
+        wpm = self.calculate_speech_rate_wpm(word_count, duration_sec)
+        l1_flags = list(acoustic.get("persian_l1_flags") or [])
+        weak_phonemes = list(acoustic.get("weak_phonemes") or [])
+
+        attempt_id: Optional[int] = None
+        recorded_patterns: List[str] = []
+
+        if learner is not None and getattr(learner, "is_authenticated", False):
+            genome_key = (
+                f"pronunciation.l1_transfer.{l1_flags[0].lower()}"
+                if l1_flags
+                else (
+                    f"pronunciation.{practice_item.category}"
+                    if practice_item
+                    else "pronunciation.acoustic_gop"
+                )
+            )
+            attempt = PronunciationAttempt.objects.create(
+                learner=learner,
+                practice_item=practice_item,
+                item_id=practice_item.item_id if practice_item else (item_id or "acoustic_gop"),
+                target_text=clean_target,
+                spoken_transcript=str(acoustic.get("transcript") or clean_target),
+                duration_seconds=duration_sec,
+                speech_rate_wpm=wpm,
+                pause_count=0,
+                intelligibility_score=int(round(overall_score)),
+                stress_matched=overall_score >= 72.0,
+                feedback_en=str(acoustic.get("feedback_en") or ""),
+                feedback_fa=str(acoustic.get("feedback_fa") or ""),
+                saved_to_genome=False,
+                genome_pattern_key=genome_key,
+            )
+            attempt_id = attempt.id
+
+            if record_l1_to_genome and l1_flags:
+                genome_service = MistakeGenomeService()
+                for diag in acoustic.get("l1_diagnostics") or []:
+                    flag = str(diag.get("flag") or "").strip()
+                    if not flag:
+                        continue
+                    pattern, _ = genome_service.record_mistake(
+                        learner=learner,
+                        tag=f"pronunciation.l1_transfer.{flag.lower()}",
+                        category="pronunciation",
+                        title_en=str(diag.get("title_en") or f"Acoustic L1 transfer: {flag}"),
+                        title_fa=str(diag.get("title_fa") or f"تداخل آوایی: {flag}"),
+                        source_activity="wav2vec2_acoustic_aligner",
+                        raw_snippet=clean_target,
+                        correction_snippet=clean_target,
+                        explanation_en=str(diag.get("tip_en") or ""),
+                        explanation_fa=str(diag.get("tip_fa") or ""),
+                        source_id=str(attempt.id),
+                    )
+                    recorded_patterns.append(pattern.tag)
+                if recorded_patterns:
+                    attempt.saved_to_genome = True
+                    attempt.save(update_fields=["saved_to_genome"])
+
+        return {
+            "attempt_id": attempt_id,
+            "item_id": practice_item.item_id if practice_item else item_id,
+            "speech_rate_wpm": wpm,
+            "intelligibility_score": int(round(overall_score)),
+            "recorded_to_genome": bool(recorded_patterns),
+            "patterns_recorded": recorded_patterns,
+            **acoustic,
+        }
 
     def save_to_mistake_genome(
         self,

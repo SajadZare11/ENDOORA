@@ -10,3 +10,4 @@ export * from './ClassroomStudio';
 export * from './StudioVideoStage';
 export * from './StudioSessionSummaryModal';
 export * from './AdobeConnectLauncherModal';
+export * from './JoinClassroomModal';

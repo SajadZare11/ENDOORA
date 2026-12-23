@@ -1,5 +1,6 @@
 "use client";
 
+import { deferSetup } from "@/lib/defer-setup";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import styles from "./classes.module.css";
@@ -13,10 +14,10 @@ export function EnrolledCohortsBanner({ refreshTrigger = 0 }: EnrolledCohortsBan
   const [enrolled, setEnrolled] = useState<EnrolledClassRecord[]>([]);
   const [mounted, setMounted] = useState(false);
 
-  useEffect(() => {
+  useEffect(() => deferSetup(() => {
     setMounted(true);
     setEnrolled(getEnrolledCohorts());
-  }, [refreshTrigger]);
+  }), [refreshTrigger]);
 
   if (!mounted || enrolled.length === 0) {
     return null;

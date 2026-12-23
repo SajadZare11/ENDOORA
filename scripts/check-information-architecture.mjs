@@ -133,12 +133,13 @@ if (failures.length === 0) {
     if (!page.includes(route) || !sitemap.includes(route)) failures.push(`Current route reconciliation missing: ${route}`);
   }
 
-  const twinPreview = home.split('if (type === "twin")')[1]?.split('if (type === "mistakes")')[0] ?? "";
+  const twinPreview = home.split('className={styles.floatingShowcase}')[1]?.split('className={styles.milestoneFooter}')[0] ?? "";
   if (!twinPreview.includes("Learner Twin evidence preview") ||
-      !twinPreview.includes("Awaiting assessment") || /\d+(?:\.\d+)?%/.test(twinPreview)) {
+      !twinPreview.includes("Awaiting assessment") || !twinPreview.includes("در انتظار ارزیابی") ||
+      /[0-9۰-۹]+(?:[.٫][0-9۰-۹]+)?[%٪]/.test(twinPreview)) {
     failures.push("Homepage Learner Twin preview contains fabricated score precision or lacks its honest preview label");
   }
-  if (!home.includes("bodyEn:") || !home.includes("textEn:")) {
+  if (!home.includes("step.bodyFa : step.bodyEn") || !twinPreview.includes("skill.textFa : skill.textEn")) {
     failures.push("Homepage learning-loop or feature descriptions are not localized for English");
   }
   if (!persianHomeRoute.includes('<PublicShell locale="fa"') || !englishHomeRoute.includes('<PublicShell locale="en"')) {

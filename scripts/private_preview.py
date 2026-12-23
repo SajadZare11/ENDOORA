@@ -14,6 +14,7 @@ import subprocess
 import tempfile
 import time
 from types import SimpleNamespace
+from dataclasses import dataclass
 
 if __package__:
     from .private_release_stack import ROOT, base_stack, certificate
@@ -34,13 +35,31 @@ REPO = "/app/vault/backups/preview"
 IMAGES = {"postgres": "postgres:17-alpine", "redis": "redis:8-alpine", "nginx": "nginx:1.27-alpine"}
 
 
-def preview_spec(directory, state):
+@dataclass(frozen=True)
+class Site:
+    home: Path
+    port: int
+    label: str
+
+    @property
+    def origin(self):
+        return f"https://127.0.0.1:{self.port}"
+
+    @property
+    def cert(self):
+        return self.home / "certs/live/endoora.ir/fullchain.pem"
+
+
+PC = Site(HOME, 8443, "Private PC preview")
+
+
+def preview_spec(directory, state, site=PC):
     images = state["images"]
     if set(images) != {*IMAGES, "api", "web"} or not all(
             re.fullmatch("sha256:[0-9a-f]{64}", image) for image in images.values()):
         raise ValueError("Invalid preview image lock")
     args = SimpleNamespace(api_image=images["api"], web_image=images["web"], gateway_image=images["nginx"])
-    spec = base_stack(directory, args, ORIGIN, state["db"], state["django"])
+    spec = base_stack(directory, args, site.origin, state["db"], state["django"])
     services = spec["services"]
     for service, image in images.items():
         services[service]["image"] = image
@@ -102,7 +121,7 @@ def settings(args):
     return state
 
 
-def verify_runtime(run, spec, project):
+def verify_runtime(run, spec, project, site=PC):
     ids = run("ps", "-q", capture=True).split()
     if len(ids) != len(spec["services"]):
         raise ValueError("Preview incomplete. Run up first.")
@@ -120,7 +139,7 @@ def verify_runtime(run, spec, project):
         if set(json.loads(networks)) != expected_networks:
             raise ValueError(f"Unexpected network on {service}")
         published = {k: v for k, v in (json.loads(ports) or {}).items() if v}
-        expected = {"443/tcp": [{"HostIp": "127.0.0.1", "HostPort": "8443"}]} if service == "nginx" else {}
+        expected = {"443/tcp": [{"HostIp": "127.0.0.1", "HostPort": str(site.port)}]} if service == "nginx" else {}
         if published != expected or image != spec["services"][service]["image"]:
             raise ValueError(f"Unexpected ports or image on {service}")
     if remaining:
@@ -131,16 +150,17 @@ def verify_runtime(run, spec, project):
         raise ValueError("Backend network must be internal")
 
 
-def certificate_due():
-    if not CERT.exists() or not (CERT.parent / "privkey.pem").exists():
+def certificate_due(site=PC):
+    if not site.cert.exists() or not (site.cert.parent / "privkey.pem").exists():
         return True
-    return subprocess.run([openssl(), "x509", "-in", str(CERT), "-checkend", "86400", "-noout"],
+    return subprocess.run([openssl(), "x509", "-in", str(site.cert), "-checkend", "86400", "-noout"],
                           stdout=subprocess.DEVNULL).returncode != 0
 
 
-def require_volumes(project, spec):
+def require_volumes(project, spec, site=None):
     # A Docker reset must not silently replace a previously verified database with an empty one.
-    if (HOME / (project + ".ready")).exists():
+    home = HOME if site is None else site.home
+    if (home / (project + ".ready")).exists():
         volumes = subprocess.check_output(
             ["docker", "volume", "ls", "--filter", "label=com.docker.compose.project=" + project,
              "--format", "{{.Name}}"], text=True).splitlines()
@@ -148,10 +168,10 @@ def require_volumes(project, spec):
             raise ValueError("Preview storage missing. Check Docker Desktop and recovery copies before starting.")
 
 
-def start(run):
+def start(run, site=PC):
     run("stop", "nginx")
-    if certificate_due():
-        certificate(HOME, days=30)
+    if certificate_due(site):
+        certificate(site.home, days=30)
     run("up", "-d", "--no-recreate", "postgres", "redis")
     # A cold start after a PC shutdown can take longer than Compose's health timeout.
     # Let PostgreSQL finish syncing the saved volume before invoking any migrations.
@@ -167,13 +187,13 @@ def start(run):
     run("up", "-d", "--wait", "--wait-timeout", "180", "worker", "api", "web", "nginx")
 
 
-def check(run, wait):
+def check(run, wait, site=PC):
     run("exec", "-T", "worker", *PROBE)
     run("exec", "-T", "api", "python", "manage.py", "migrate", "--check", "--noinput")
     deadline = time.monotonic() + (90 if wait else 0)
     while True:
         try:
-            result = check_site(ORIGIN, "closed", str(CERT))
+            result = check_site(site.origin, "closed", str(site.cert))
             break
         except (OSError, ValueError, http.client.HTTPException):
             if time.monotonic() >= deadline:
@@ -193,7 +213,7 @@ print(backups.filter(status="verified").count(), latest.storage_location.split("
 """, capture=True)
     count, snapshot, digest = receipt.split()
     verified = int(count)
-    print(f"Private PC preview at {ORIGIN} | {len(result['checks'])} HTTPS checks passed | "
+    print(f"{site.label} at {site.origin} | {len(result['checks'])} HTTPS checks passed | "
           f"registration closed | worker healthy | {verified} verified backup records | latest archive matched", flush=True)
     return snapshot, digest
 
@@ -202,6 +222,19 @@ INVENTORY = """
 SELECT 'table ' || tablename FROM pg_tables WHERE schemaname = 'public'
 UNION ALL SELECT 'migration ' || app || '.' || name FROM django_migrations;
 """
+
+
+def checkpoint(run, postgres_image):
+    """Create a fresh recovery point and restore exactly that archive offline."""
+    receipt = run("exec", "-T", "worker", "python", "manage.py", "shell", "-v", "0", "-c", """
+from disaster_recovery.services.repository_backup import create_repository_backup
+snapshot = create_repository_backup(verify=True, notes="Private preview pre-update checkpoint")
+if snapshot.status != "verified" or not snapshot.verified_at or not snapshot.storage_location.startswith("restic:"):
+    raise RuntimeError("The new checkpoint was not verified")
+print(snapshot.storage_location.split(":")[1], snapshot.checksum_sha256)
+""", capture=True)
+    snapshot, digest = receipt.split()
+    restore_check(run, postgres_image, snapshot, digest)
 
 
 def restore_check(run, postgres_image, snapshot, digest):
@@ -249,15 +282,15 @@ def openssl():
     return shutil.which("openssl") or "C:/Program Files/Git/usr/bin/openssl.exe"
 
 
-def browser_args():
+def browser_args(site=PC):
     # Allow only this preview's TLS public key in a separate browser profile.
-    public_key = subprocess.check_output([openssl(), "x509", "-in", str(CERT), "-pubkey", "-noout"])
+    public_key = subprocess.check_output([openssl(), "x509", "-in", str(site.cert), "-pubkey", "-noout"])
     der = subprocess.check_output([openssl(), "pkey", "-pubin", "-outform", "DER"], input=public_key)
     pin = base64.b64encode(hashlib.sha256(der).digest()).decode()
     return [f"--ignore-certificate-errors-spki-list={pin}", "--no-first-run", "--no-default-browser-check"]
 
 
-def open_site():
+def open_site(site=PC):
     browser = shutil.which("google-chrome") or shutil.which("chromium")
     if os.name == "nt":
         browser = next((str(Path(os.environ[root]) / name)
@@ -266,20 +299,27 @@ def open_site():
                         if (Path(os.environ[root]) / name).is_file()), None)
     if not browser:
         raise ValueError("Install Chrome or Edge to open the private preview.")
-    subprocess.Popen([browser, f"--user-data-dir={HOME / 'browser'}", *browser_args(), ORIGIN])
+    subprocess.Popen([browser, f"--user-data-dir={site.home / 'browser'}", *browser_args(site), site.origin])
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("up", "check", "restore-check", "routes", "open", "stop"))
+    parser.add_argument("action", choices=("up", "check", "checkpoint", "restore-check", "routes", "open", "stop"))
     parser.add_argument("--api-image")
     parser.add_argument("--web-image")
     args = parser.parse_args()
     local_only()
     state = settings(args)
-    spec = preview_spec(HOME, state)
+    operate(args.action, state)
+
+
+def operate(action, state, site=PC):
+    spec = preview_spec(site.home, state, site)
     project = state["project"]
-    with tempfile.TemporaryDirectory(dir=HOME) as tmp:
+    if site != PC:
+        for service in spec["services"].values():
+            service["restart"] = "unless-stopped"
+    with tempfile.TemporaryDirectory(dir=site.home) as tmp:
         config = Path(tmp) / "compose.json"
         config.write_text(json.dumps(spec), encoding="utf8")
         env = {k: v for k, v in os.environ.items() if not k.startswith("COMPOSE_")}
@@ -290,25 +330,27 @@ def main():
                                   cwd=tmp, env=env, check=True, text=True,
                                   stdout=subprocess.PIPE if capture else None).stdout
 
-        if args.action == "stop":
+        if action == "stop":
             run("down", "--timeout", "30")
             return
-        starting = args.action == "up" or (args.action == "open" and (
-            len(run("ps", "-q", capture=True).split()) != len(spec["services"]) or certificate_due()))
+        starting = action == "up" or (action == "open" and (
+            len(run("ps", "-q", capture=True).split()) != len(spec["services"]) or certificate_due(site)))
         if starting:
-            require_volumes(project, spec)
-            start(run)
-        verify_runtime(run, spec, project)
-        receipt = check(run, starting)
-        if args.action == "restore-check":
+            require_volumes(project, spec, site)
+            start(run, site)
+        verify_runtime(run, spec, project, site)
+        receipt = check(run, starting, site)
+        if action == "checkpoint":
+            checkpoint(run, state["images"]["postgres"])
+        elif action == "restore-check":
             restore_check(run, state["images"]["postgres"], *receipt)
-        (HOME / (project + ".ready")).touch()
-        if args.action == "open":
-            open_site()
-        if args.action == "routes":
+        (site.home / (project + ".ready")).touch()
+        if action == "open":
+            open_site(site)
+        if action == "routes":
             subprocess.run(["node", "--experimental-strip-types", "scripts/check-public-routes.mjs"],
-                           cwd=ROOT, check=True, env=dict(env, ENDOORA_WEB_TEST_URL=ORIGIN,
-                                                         NODE_EXTRA_CA_CERTS=str(CERT)))
+                           cwd=ROOT, check=True, env=dict(env, ENDOORA_WEB_TEST_URL=site.origin,
+                                                         NODE_EXTRA_CA_CERTS=str(site.cert)))
 
 
 if __name__ == "__main__":

@@ -87,6 +87,9 @@ class IPRateLimitMiddleware:
         self.window = 60
 
     def __call__(self, request):
+        if request.path in ("/api/health/", "/api/security/health/"):
+            return self.get_response(request)
+
         ip = self.get_client_ip(request) or "unknown"
         now = time.time()
         bucket = int(now // self.window)
@@ -124,6 +127,11 @@ class IPRateLimitMiddleware:
                 retry_after = max(1, int(self.window - (now - record["start"])))
 
         if count > self.limit:
+            try:
+                from observability.metrics import record_rate_limit_block
+                record_rate_limit_block()
+            except Exception:
+                pass
             response = JsonResponse(
                 {"detail": "تعداد درخواستها بیش از حد مجاز است. لطفاً کمی صبر کنید.", "code": "IP_RATE_LIMIT_EXCEEDED", "retry_after": retry_after},
                 status=429
@@ -134,9 +142,13 @@ class IPRateLimitMiddleware:
         return self.get_response(request)
 
     def get_client_ip(self, request):
-        x_forwarded_for = request.META.get("HTTP_X_FORWARDED_FOR")
-        if x_forwarded_for:
-            return x_forwarded_for.split(",")[0].strip()
+        # Never blindly trust client-spoofable X-Forwarded-For[0].
+        # In production behind Nginx (with ngx_http_realip_module), Nginx overwrites
+        # X-Real-IP with the verified visitor IP ($remote_addr).
+        if getattr(settings, "ENDOORA_TRUST_X_REAL_IP", False):
+            real_ip = (request.META.get("HTTP_X_REAL_IP") or "").strip()
+            if real_ip:
+                return real_ip
         return request.META.get("REMOTE_ADDR")
 
     def cleanup(self, now):

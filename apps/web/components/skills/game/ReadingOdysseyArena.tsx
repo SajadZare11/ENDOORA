@@ -1,12 +1,11 @@
 "use client";
 
+import { deferSetup } from "@/lib/defer-setup";
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import styles from "./reading-odyssey.module.css";
-import { GameLevel, CefrLevel } from "../../../data/skills/games/types";
+import { GameLevel } from "../../../data/skills/games/types";
 import {
   getOdysseyStage,
-  getOdysseyStory,
-  getRandomOdysseyStory,
 } from "../../../data/skills/games/reading-odyssey-curriculum";
 import type {
   OdysseyStage,
@@ -85,10 +84,10 @@ export function ReadingOdysseyArena({
     stage?.stories.find((s) => s.storyIndex === selectedStoryIndex) || stage?.stories[0];
 
   // Refresh story whenever level changes
-  useEffect(() => {
+  useEffect(() => deferSetup(() => {
     const nextIdx = pickSmartStoryIndex();
     setSelectedStoryIndex(nextIdx);
-  }, [level.cefr, level.levelNumber, pickSmartStoryIndex]);
+  }), [level.cefr, level.levelNumber, pickSmartStoryIndex]);
 
   // Gameplay state
   const [isGameStarted, setIsGameStarted] = useState<boolean>(false);
@@ -144,11 +143,11 @@ export function ReadingOdysseyArena({
   }, [level.cefr, level.levelNumber]);
 
   // Handle Story Change
-  useEffect(() => {
+  useEffect(() => deferSetup(() => {
     if (story) {
       initStorySession(story);
     }
-  }, [selectedStoryIndex, story, initStorySession]);
+  }), [selectedStoryIndex, story, initStorySession]);
 
   // Stopwatch Timer: Starts when briefing closes, counts UP, stops the exact moment isGatePassed becomes true
   useEffect(() => {

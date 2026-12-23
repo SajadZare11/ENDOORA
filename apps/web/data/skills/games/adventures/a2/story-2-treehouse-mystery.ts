@@ -14,7 +14,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 1,
     pathCode: "root",
     passageEn:
-      "On a windy autumn afternoon, Liam and his sister Chloe climbed up the wooden ladder to their backyard treehouse. The wind was whispering through the yellow oak leaves. While Chloe was sweeping the floor, her broom hit a loose wooden plank. Click! Under the floorboard, Liam saw a dusty carved box with a brass lock shaped like a sleeping owl. A silver note said: 'Only curious minds find the hidden path.'",
+      "On a windy afternoon in October 2024, Liam and his sister Chloe climbed up the wooden ladder to their backyard treehouse. The wind was whispering through the yellow oak leaves. While Chloe was sweeping the floor, her broom hit a loose wooden plank. Click! Under the floorboard, Liam saw a dusty carved box with a brass lock shaped like a sleeping owl. A silver note said: 'Only curious minds find the hidden path.'",
     keywords: [
       { word: "treehouse", meaningFa: "خانه درختی", phonetic: "/ˈtriːhaʊs/" },
       { word: "broom", meaningFa: "جاروی دستی", phonetic: "/bruːm/" },
@@ -27,7 +27,7 @@ const nodes: NodeDraft[] = [
       options: ["A sleeping owl", "A running lion", "A swimming fish"],
       correctIndex: 0,
       hintSnippet: "a brass lock shaped like a sleeping owl",
-      clueFa: "خط ششم رو نگاه کن دوست من! قفل شبیه یک جغد خوابیده بود.",
+      clueFa: "قفل شبیه یک جغد خوابیده بود.",
     },
     choiceA: {
       labelEn: "Turn the owl's wing to unlock the secret box!",
@@ -59,7 +59,7 @@ const nodes: NodeDraft[] = [
       options: ["Glowing green", "Bright red", "Dark purple"],
       correctIndex: 0,
       hintSnippet: "with a glowing green needle",
-      clueFa: "خط سوم رو ببین! عقربه سبز شب‌تاب داشت.",
+      clueFa: "عقربه سبز شب‌تاب داشت.",
     },
     choiceA: {
       labelEn: "Take the compass to the town library on Green Hill!",
@@ -88,7 +88,7 @@ const nodes: NodeDraft[] = [
       options: ["Faded red", "Bright yellow", "Deep black"],
       correctIndex: 0,
       hintSnippet: "tied with a faded red ribbon",
-      clueFa: "خط سوم رو بخون! با یک روبان قرمز کمرنگ بسته شده بود.",
+      clueFa: "با یک روبان قرمز کمرنگ بسته شده بود.",
     },
     choiceA: {
       labelEn: "Open the box and look at the folded map inside!",
@@ -107,7 +107,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 3,
     pathCode: "AA",
     passageEn:
-      "Liam and Chloe rode their bicycles to the Old Town Library on Green Hill. Kind Mr. Miller, the chief librarian with round silver spectacles, welcomed them with a warm smile. 'We have books from two hundred years ago,' Mr. Miller whispered. He led the kids to the historic archives room where ancient leather books smelled like sweet tea.",
+      "Liam and Chloe rode their bicycles to the Old Town Library on Green Hill. Kind Mr. Miller, the chief librarian with round silver spectacles, welcomed them with a warm smile. 'We have books from two hundred years ago,' Mr. Miller whispered. He led the kids to the historic archives room where ancient leather books smelled like sweet tea. A bookmark shaped like an owl stuck out from the third shelf.",
     keywords: [
       { word: "spectacles", meaningFa: "عینک گرد مطالعه", phonetic: "/ˈspektəklz/" },
       { word: "librarian", meaningFa: "کتابدار مهربان", phonetic: "/laɪˈbreəriən/" },
@@ -119,7 +119,7 @@ const nodes: NodeDraft[] = [
       options: ["Sweet tea", "Cold pepper", "Old onions"],
       correctIndex: 0,
       hintSnippet: "ancient leather books smelled like sweet tea",
-      clueFa: "خط آخر رو نگاه کن! بوی چای شیرین و مطبوع می‌دادند.",
+      clueFa: "بوی چای شیرین و مطبوع می‌دادند.",
     },
     choiceA: {
       labelEn: "Search shelf number three for the book with an owl bookmark!",
@@ -136,7 +136,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 3,
     pathCode: "AB",
     passageEn:
-      "Under the magnifying glass, Chloe spotted microscopic numbers drawn inside the owl's eye: '1-9-2-4'. Below the numbers was a sketch of the town clock tower. '1924 was one hundred years ago!' Liam realized. 'Someone hid a time capsule behind the clock tower bricks exactly a century ago!'",
+      "The riddle ended with a drawing of an owl. Under the magnifying glass, Chloe spotted microscopic numbers drawn inside the owl's eye: '1-9-2-4'. Below the numbers was a sketch of the town clock tower. A tiny arrow pointed to a brick beside a drawing of a tin. '1924 was one hundred years ago!' Liam realized. 'Someone hid a time capsule behind the clock tower bricks exactly a century ago!'",
     keywords: [
       { word: "microscopic", meaningFa: "بسیار ریز و میکروسکوپی", phonetic: "/ˌmaɪkrəˈskɒpɪk/" },
       { word: "century", meaningFa: "یک قرن / صد سال", phonetic: "/ˈsentʃəri/" },
@@ -148,7 +148,7 @@ const nodes: NodeDraft[] = [
       options: ["1-9-2-4", "2-0-2-6", "1-0-0-0"],
       correctIndex: 0,
       hintSnippet: "microscopic numbers drawn inside the owl's eye: '1-9-2-4'",
-      clueFa: "خط اول رو ببین! عدد سال ۱۹۲۴ بود.",
+      clueFa: "عدد سال ۱۹۲۴ بود.",
     },
     choiceA: {
       labelEn: "Run to the town clock tower in the central square!",
@@ -165,7 +165,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 3,
     pathCode: "BA",
     passageEn:
-      "The yellowed map showed their garden, the neighborhood river, and a secret garden pathway lined with stone statues. Chloe noticed an X marked beside the Whispering Willow pond. 'The map shows where the school founder hid his student diary in 1924!' Chloe whispered with excitement.",
+      "Chloe opened the box. The school founder had signed the map. The yellowed map showed their garden, the neighborhood river, and a secret garden pathway lined with stone statues. Chloe noticed an X marked beside the Whispering Willow pond. 'The map shows where the children hid a garden surprise in 1924!' Chloe whispered with excitement.",
     keywords: [
       { word: "yellowed", meaningFa: "زردرنگ و قدیمی", phonetic: "/ˈjeləʊd/" },
       { word: "statues", meaningFa: "مجسمه‌های سنگی", phonetic: "/ˈstætʃuːz/" },
@@ -177,7 +177,7 @@ const nodes: NodeDraft[] = [
       options: ["Beside the Whispering Willow pond", "Inside a bakery", "On the airport runway"],
       correctIndex: 0,
       hintSnippet: "beside the Whispering Willow pond",
-      clueFa: "خط دوم رو بخون! کنار برکه بید نجواگر بود.",
+      clueFa: "کنار برکه بید نجواگر بود.",
     },
     choiceA: {
       labelEn: "Follow the stone statues toward the willow pond!",
@@ -206,7 +206,7 @@ const nodes: NodeDraft[] = [
       options: ["A miniature wooden door", "A broken window", "An iron pipe"],
       correctIndex: 0,
       hintSnippet: "a miniature wooden door set into the garden wall",
-      clueFa: "خط آخر رو نگاه کن! یک درِ کوچک چوبی مینیاتوری بود.",
+      clueFa: "یک درِ کوچک چوبی مینیاتوری بود.",
     },
     choiceA: {
       labelEn: "Use the small brass key to unlock the miniature door!",
@@ -225,7 +225,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "AAA",
     passageEn:
-      "Liam pulled out a heavy velvet-bound encyclopedia on shelf three. Inside a hollowed-out section of the book sat a shiny silver medallion! The medallion was engraved with an open book and seven stars. A note inside said: 'Knowledge is the true treasure.'",
+      "Liam pulled out a heavy velvet-bound encyclopedia with the owl bookmark on shelf three. Inside a hollowed-out section of the book sat a shiny silver medallion! The medallion was engraved with an open book and seven stars. A note inside said: 'Knowledge is the true treasure.'",
     keywords: [
       { word: "encyclopedia", meaningFa: "دایرةالمعارف بزرگ", phonetic: "/ɪnˌsaɪkləˈpiːdiə/" },
       { word: "medallion", meaningFa: "مدال یادبود بزرگ نقره‌ای", phonetic: "/məˈdæliən/" },
@@ -237,7 +237,7 @@ const nodes: NodeDraft[] = [
       options: ["An open book and seven stars", "A sword and shield", "A horse and carriage"],
       correctIndex: 0,
       hintSnippet: "engraved with an open book and seven stars",
-      clueFa: "خط دوم رو ببین! کتاب باز و هفت ستاره حک شده بود.",
+      clueFa: "کتاب باز و هفت ستاره حک شده بود.",
     },
     choiceA: {
       labelEn: "Present the historical medallion to Mr. Miller for the library display!",
@@ -266,7 +266,7 @@ const nodes: NodeDraft[] = [
       options: ["Mr. Miller's grandfather", "The city mayor", "A famous astronaut"],
       correctIndex: 0,
       hintSnippet: "That young boy on the left was my grandfather",
-      clueFa: "خط دوم رو بخون! پدربزرگ خود آقای میلر بود.",
+      clueFa: "پدربزرگ خود آقای میلر بود.",
     },
     choiceA: {
       labelEn: "Invite Mr. Miller to visit the treehouse this afternoon!",
@@ -295,7 +295,7 @@ const nodes: NodeDraft[] = [
       options: ["Silver coins, a pen, and a letter", "Old boots and ropes", "Dried leaves and dirt"],
       correctIndex: 0,
       hintSnippet: "shiny 1924 silver coins, a fountain pen, and a letter",
-      clueFa: "خط دوم رو نگاه کن! سکه‌های نقره، خودنویس و یک نامه بود.",
+      clueFa: "سکه‌های نقره، خودنویس و یک نامه بود.",
     },
     choiceA: {
       labelEn: "Ring the clock tower bell to announce the centennial discovery!",
@@ -312,7 +312,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "ABB",
     passageEn:
-      "Mrs. Davis at the town museum adjusted her magnifying visor. 'Splendid research!' she declared. 'We have been searching for the lost 1924 student archives for twenty years.' She awarded Liam and Chloe honorary Junior Archivist gold badges.",
+      "Mrs. Davis at the town museum adjusted her magnifying visor. 'Splendid research!' she declared. 'We have been searching for the lost 1924 student archives for twenty years.' The tower keeper checked the brick on their sketch and found a tin full of student letters. She awarded Liam and Chloe honorary Junior Archivist gold badges.",
     keywords: [
       { word: "visor", meaningFa: "کلاهک ذره‌بینی تخصصی", phonetic: "/ˈvaɪzər/" },
       { word: "splendid", meaningFa: "عالی و تحسین‌برانگیز", phonetic: "/ˈsplendɪd/" },
@@ -324,7 +324,7 @@ const nodes: NodeDraft[] = [
       options: ["Junior Archivist gold badges", "Swimming badges", "Traffic police badges"],
       correctIndex: 0,
       hintSnippet: "honorary Junior Archivist gold badges",
-      clueFa: "خط آخر رو بخون! نشان طلای سندپژوه نوجوان رو بهشون داد.",
+      clueFa: "نشان طلای سندپژوه نوجوان رو بهشون داد.",
     },
     choiceA: {
       labelEn: "Open a temporary 'Treehouse Mystery' exhibit in the museum!",
@@ -353,7 +353,7 @@ const nodes: NodeDraft[] = [
       options: ["Dried flower seeds and a poetry scroll", "Sweet honey", "Clear ocean water"],
       correctIndex: 0,
       hintSnippet: "containing dried flower seeds and a poetry scroll",
-      clueFa: "خط سوم رو ببین! دانه‌های گل و طومار شعر بود.",
+      clueFa: "دانه‌های گل و طومار شعر بود.",
     },
     choiceA: {
       labelEn: "Plant the century-old flower seeds near the treehouse!",
@@ -382,7 +382,7 @@ const nodes: NodeDraft[] = [
       options: ["Neat English captions", "Funny cartoons", "Math numbers"],
       correctIndex: 0,
       hintSnippet: "with neat English captions",
-      clueFa: "خط دوم رو بخون! با زیرنویس‌های مرتب انگلیسی نام‌گذاری کرد.",
+      clueFa: "با زیرنویس‌های مرتب انگلیسی نام‌گذاری کرد.",
     },
     choiceA: {
       labelEn: "Publish a treasure hunt guidebook for neighborhood children!",
@@ -411,7 +411,7 @@ const nodes: NodeDraft[] = [
       options: ["Three real bluebirds", "Two big eagles", "A noisy duck"],
       correctIndex: 0,
       hintSnippet: "attracted three real bluebirds",
-      clueFa: "خط آخر رو ببین! سه پرنده آبی خوش‌آواز اومدن.",
+      clueFa: "سه پرنده آبی خوش‌آواز اومدن.",
     },
     choiceA: {
       labelEn: "Learn bird songs and become the garden's youth bird keeper!",
@@ -440,7 +440,7 @@ const nodes: NodeDraft[] = [
       options: ["A rainbow across the cavity", "Loud smoke", "Cold water"],
       correctIndex: 0,
       hintSnippet: "refracting a rainbow across the hidden cavity",
-      clueFa: "خط اول رو بخون! یک رنگین‌کمان زیبا ساخت.",
+      clueFa: "یک رنگین‌کمان زیبا ساخت.",
     },
     choiceA: {
       labelEn: "Follow the rainbow beam to find the secret wall safe!",
@@ -484,7 +484,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "AAAB",
     passageEn:
-      "During the school assembly, Liam wore the medallion and presented his findings. The principal announced a school-wide detective award and congratulated Liam on inspiring all students to read and investigate.",
+      "Mr. Miller lent them the medal for one day. During the school assembly, Liam wore the medallion and shared his findings about how a compass works. The principal announced a school-wide detective award and congratulated Liam on inspiring all students to read and investigate.",
     keywords: [{ word: "findings", meaningFa: "دستاوردهای پژوهشی و کشفیات", phonetic: "/ˈfaɪndɪŋz/" }],
     question: {
       promptEn: "What did the school principal announce?",
@@ -784,7 +784,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "BBAB",
     passageEn:
-      "The antique brass whistle now rests in a velvet-lined wooden box in Liam's room. Whenever a difficult riddle or puzzle arises, Liam looks at the whistle and remembers: curiosity unlocks every door.",
+      "The antique brass whistle now rests in a velvet-lined wooden detective kit in Liam's room. Whenever a difficult riddle or puzzle arises, Liam looks at the whistle and remembers: curiosity unlocks every door.",
     keywords: [{ word: "curiosity", meaningFa: "کنجکاوی و ذهن پویا", phonetic: "/ˌkjʊəriˈɒsəti/" }],
     question: {
       promptEn: "What does curiosity unlock according to the story?",
@@ -886,7 +886,7 @@ const endings: EndingDraft[] = [
   { pathCode: "BBAAA", titleEn: "The Bluebird Backyard Sanctuary", titleFa: "پناهگاه پرندگان بهشتی", badgeCategory: "legendary", badgeIcon: "🐦", badgeNameFa: "پایان نغمه پرندگان", climaxEn: "Over thirty colorful bluebirds now sing in the garden, making it the most musical home in town.", climaxFa: "بیش از سی پرنده آبی در باغچه آواز می‌خوانند و آنجا را به خوش‌آواترین خانه شهر بدل کرده‌اند.", xpReward: 200 },
   { pathCode: "BBAAB", titleEn: "The Wildlife Chronicles", titleFa: "سالنامه مصور پرندگان", badgeCategory: "scholar", badgeIcon: "📸", badgeNameFa: "پایان عکاسی طبیعت", climaxEn: "Your bird photography blog reaches fifty thousand followers who care deeply for nature.", climaxFa: "وبلاگ عکاسی شما پنجاه هزار دنبال‌کننده پیدا کرد که با عشق از پرندگان مراقبت می‌کنند.", xpReward: 180 },
   { pathCode: "BBABA", titleEn: "The Detective Keepsake Box", titleFa: "صندوقچه زرین کارآگاهان آینده", badgeCategory: "heroic", badgeIcon: "🗝️", badgeNameFa: "پایان ماندگار", climaxEn: "The cousins open the detective box with shining eyes, eager to continue the adventure.", climaxFa: "بچه‌های فامیل با چشمانی پر از شوق صندوقچه را گشودند تا ماجراجویی را ادامه دهند.", xpReward: 175 },
-  { pathCode: "BBABB", titleEn: "The Mystery of the Old Lighthouse", titleFa: "راز فانوس دریایی متروکه", badgeCategory: "explorer", badgeIcon: "🗼", badgeNameFa: "پایان ماجراجویی تازه", climaxEn: "Standing on the coastal cliff, Liam and Chloe hold their compass, ready for the next case.", climaxFa: "بر فراز صخره ساحلی، لیام و کلویی با قطب‌نما در دست آماده کشف معمای بعدی شدند.", xpReward: 185 },
+  { pathCode: "BBABB", titleEn: "The Mystery of the Old Lighthouse", titleFa: "راز فانوس دریایی متروکه", badgeCategory: "explorer", badgeIcon: "🗼", badgeNameFa: "پایان ماجراجویی تازه", climaxEn: "Standing on the coastal cliff, Liam and Chloe hold the brass whistle, ready for the next case.", climaxFa: "بر فراز صخره ساحلی، لیام و کلویی با قطب‌نما در دست آماده کشف معمای بعدی شدند.", xpReward: 185 },
   { pathCode: "BBBAA", titleEn: "The Silver Locket of Friendship", titleFa: "گردنبند نقره‌ای پیوند ابدی", badgeCategory: "legendary", badgeIcon: "💖", badgeNameFa: "پایان عاطفی و صمیمانه", climaxEn: "Wearing the 1924 locket, Chloe knows that kindness and curiosity unite all human hearts.", climaxFa: "با در دست داشتن گردنبند، کلویی دریافت که مهربانی و کنجکاوی قلب‌های تمام نسل‌ها را به هم پیوند می‌دهد.", xpReward: 200 },
   { pathCode: "BBBAB", titleEn: "The Heritage Museum Wing", titleFa: "تالار یادگاری‌های ماندگار موزه", badgeCategory: "scholar", badgeIcon: "🏛️", badgeNameFa: "پایان موزه تاریخی", climaxEn: "The silver locket rests beside historical journals, teaching children the value of family history.", climaxFa: "گردنبند در موزه شهر آرام گرفت تا ارزش خاطرات کهن را به کودکان یادآوری کند.", xpReward: 180 },
   { pathCode: "BBBBA", titleEn: "The National Science Laurels", titleFa: "مدال طلای المپیاد علوم کشور", badgeCategory: "legendary", badgeIcon: "🥇", badgeNameFa: "پایان علمی و درخشان", climaxEn: "Chloe is crowned the Junior Scientist of the Year, cheered on by her proud brother and school.", climaxFa: "کلویی برنده مدال طلای دانشمند خردسال سال شد و تمام مدرسه به افتخارش هورا کشیدند.", xpReward: 200 },

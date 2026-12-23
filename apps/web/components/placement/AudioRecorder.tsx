@@ -3,6 +3,7 @@
 import { Button } from "@endoora/ui";
 
 import { useEffect, useRef, useState } from "react";
+import { getSpeechRecognitionCtor } from "@/lib/speech-recognition";
 import styles from "./audio-recorder.module.css";
 
 interface AudioRecorderProps {
@@ -75,13 +76,9 @@ export function AudioRecorder({
     };
   }, [audioUrl]);
 
-  // Handle active speech recognition setup
+  // Handle active domestic faster-whisper speech recognition setup
   const initSpeechRecognition = () => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const win = typeof window !== "undefined" ? (window as any) : null;
-    if (!win) return null;
-
-    const SpeechRec = win.SpeechRecognition || win.webkitSpeechRecognition;
+    const SpeechRec = getSpeechRecognitionCtor();
     if (!SpeechRec) return null;
 
     try {
@@ -90,8 +87,7 @@ export function AudioRecorder({
       recognizer.continuous = true;
       recognizer.interimResults = true;
 
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      recognizer.onresult = (event: any) => {
+      recognizer.onresult = (event) => {
         let fullTranscript = "";
         for (let i = 0; i < event.results.length; i++) {
           fullTranscript += event.results[i][0].transcript + " ";

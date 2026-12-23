@@ -14,7 +14,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 1,
     pathCode: "root",
     passageEn:
-      "At twenty-one hundred hours, an urgent distress signal echoed through Alpine SAR Sector Four. Marcus Vance, a senior environmental surveyor, had been measuring glacier recession at three thousand meters when a massive slab avalanche severed his descent route, leaving him stranded on a crumbling granite ledge. Outside the base hangar, howling gale-force winds whipped freezing spindrift across the runway. Jack Reynolds, a veteran search-and-rescue commander, knew that if they hesitated until daybreak, hypothermia would claim the surveyor's life. Beside him, flight paramedic Valerie Lin double-checked her technical harnesses while pilot Dave spun up the twin turbine engines of their high-altitude helicopter.",
+      "At twenty-one hundred hours, an urgent distress signal echoed through Alpine SAR Sector Four. Marcus Vance, a senior environmental surveyor, had been measuring glacier recession at three thousand meters when a massive slab avalanche severed his descent route, leaving him stranded on a crumbling granite ledge. Outside the base hangar, howling gale-force winds whipped freezing spindrift across the runway. Jack Reynolds, a veteran search-and-rescue commander, knew that if they hesitated until daybreak, hypothermia would claim the surveyor's life. Beside him, flight paramedic Valerie Lin double-checked her technical harnesses while pilot Dave spun up the twin turbine engines of their high-altitude helicopter. By the time the crew reached the ridge, it was nearly midnight.",
     keywords: [
       { word: "distress signal", meaningFa: "پیام یا سیگنال اضطراری کمک", phonetic: "/dɪˈstres ˈsɪɡnəl/" },
       { word: "slab avalanche", meaningFa: "بهمن تخته‌ای (سقوط لایه‌ای عظیم و فشرده از برف)", phonetic: "/slæb ˈævəlæntʃ/" },
@@ -67,7 +67,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "indicated that the hovering rotor wash was actively destabilizing an enormous snow overhang fifty meters above the survivor",
-      clueFa: "خط سوم متن رو بخون؛ فشار باد پره‌ها و لرزش شدید داشت نقاب برفی غول‌پیکر بالای سرش رو می‌ریخت.",
+      clueFa: "فشار باد پره‌ها و لرزش شدید داشت نقاب برفی غول‌پیکر بالای سرش رو می‌ریخت.",
     },
     choiceA: {
       labelEn: "Pull back the helicopter forty meters and insert Valerie via an angled pendulum cable descent!",
@@ -120,7 +120,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 3,
     pathCode: "AA",
     passageEn:
-      "Hanging forty meters beneath the helicopter on the steel hoist wire, Valerie executed a daring pendulum swing against the blinding blizzard. Timed to the second, she kicked off a granite protrusion and landed squarely on the six-foot snow ledge. Marcus looked up, shivering uncontrollably, his lips tinged blue from severe hypothermia. 'Took your sweet time,' Marcus muttered faintly through frozen whiskers. Valerie immediately assessed his vital signs: his core body temperature had plummeted to thirty-one degrees Celsius, and an unstable compound fracture immobilized his left ankle.",
+      "Hanging well beneath the helicopter on the steel hoist wire, Valerie executed a daring pendulum swing against the blinding blizzard. Timed to the second, she kicked off a granite protrusion and landed squarely on the six-foot snow ledge. Marcus looked up, shivering uncontrollably, his lips tinged blue from severe hypothermia. 'Took your sweet time,' Marcus muttered faintly through frozen whiskers. Valerie immediately assessed his vital signs: his core body temperature had plummeted to thirty-one degrees Celsius, and an unstable compound fracture immobilized his left ankle.",
     keywords: [
       { word: "pendulum", meaningFa: "حرکت آونگی و نوسانی با طناب در فضا", phonetic: "/ˈpendʒələm/" },
       { word: "protrusion", meaningFa: "برآمدگی یا پیش‌آمدگی صخره", phonetic: "/prəˈtruːʒn/" },
@@ -137,7 +137,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "core body temperature had plummeted to thirty-one degrees Celsius, and an unstable compound fracture immobilized his left ankle",
-      clueFa: "خط آخر رو نگاه کن؛ دمای بدنش به ۳۱ درجه افت کرده بود و قوزک پایش دچار شکستگی باز و بی‌حرکت شده بود.",
+      clueFa: "دمای بدنش به ۳۱ درجه افت کرده بود و قوزک پایش دچار شکستگی باز و بی‌حرکت شده بود.",
     },
     choiceA: {
       labelEn: "Administer heated intravenous saline and splint the fracture before preparing a rescue litter hoist!",
@@ -205,7 +205,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "an eighty-mile-per-hour gust suddenly sheared off the leeward lip under Valerie's crampons; the dynamic rope arrested her fall immediately",
-      clueFa: "به خط آخر نگاه کن رفیق؛ طناب محکم دینامیک به محض شکسته شدن لبه برفی زیر پایش سقوطش رو مهار کرد.",
+      clueFa: "طناب محکم دینامیک به محض شکسته شدن لبه برفی زیر پایش سقوطش رو مهار کرد.",
     },
     choiceA: {
       labelEn: "Establish a bombproof equalized quad anchor directly above Marcus's trapped ledge!",
@@ -239,7 +239,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "Marcus was burning the last pages of his geological survey notebook inside a titanium cup to keep his fingers from freezing",
-      clueFa: "خط آخر رو ببین؛ داشت آخرین برگه‌های دفترچه نقشه‌برداری زمین‌شناسی‌اش رو توی لیوان تیتانیومی می‌سوزوند تا دست‌هاش گرم بمونن.",
+      clueFa: "داشت آخرین برگه‌های دفترچه نقشه‌برداری زمین‌شناسی‌اش رو توی لیوان تیتانیومی می‌سوزوند تا دست‌هاش گرم بمونن.",
     },
     choiceA: {
       labelEn: "Rappel down instantly on twin static lines with a chemical hypothermia wrap and hot bouillon!",
@@ -258,7 +258,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "AAA",
     passageEn:
-      "Valerie expertly infused warmed medical saline while wrapping Marcus in an insulated vapor-barrier sleeping cocoon. As the heated fluids circulated, color returned to the surveyor's sunken cheeks. Jack signaled pilot Dave over the helmet comms: the wind gusts had momentarily dropped to twenty-five knots—a rare atmospheric lull known as an eye in the squall. With Marcus securely strapped into the titanium basket litter, Valerie clipped her own safety lanyard to the master locking carabiner.",
+      "After splinting Marcus's ankle, Valerie infused warmed medical saline while wrapping Marcus in an insulated vapor-barrier sleeping cocoon. As the heated fluids circulated, color returned to the surveyor's sunken cheeks. Jack signaled pilot Dave over the helmet comms: the wind gusts had momentarily dropped to twenty-five knots—a rare atmospheric lull known as an eye in the squall. With Marcus securely strapped into the titanium basket litter, Valerie clipped her own safety lanyard to the master locking carabiner.",
     keywords: [
       { word: "infused", meaningFa: "سرم درمانی را از طریق وریدی تزریق کرد", phonetic: "/ɪnˈfjuːzd/" },
       { word: "saline", meaningFa: "محلول نمکی فیزیولوژیک پزشکی", phonetic: "/ˈseɪlaɪn/" },
@@ -275,7 +275,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "wind gusts had momentarily dropped to twenty-five knots—a rare atmospheric lull known as an eye in the squall",
-      clueFa: "خط سوم رو بخون دوست من؛ طوفان یک لحظه آرام گرفت و سرعت باد به ۲۵ گره رسید که بهش چشم طوفان می‌گن.",
+      clueFa: "طوفان یک لحظه آرام گرفت و سرعت باد به ۲۵ گره رسید که بهش چشم طوفان می‌گن.",
     },
     choiceA: {
       labelEn: "Execute a rapid tandem hoist with Valerie guiding the litter clear of the jagged overhang!",
@@ -309,7 +309,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "a freak crosswind slammed the cable sideways, threatening to swing the pair into a razor-sharp granite fang jutting from the cliff wall",
-      clueFa: "خط دوم رو ببین؛ باد ناگهانی متقاطع کابل رو کج کرد و نزدیک بود اون‌ها رو محکم به شاخ تیز صخره‌ای بکوبه.",
+      clueFa: "باد ناگهانی متقاطع کابل رو کج کرد و نزدیک بود اون‌ها رو محکم به شاخ تیز صخره‌ای بکوبه.",
     },
     choiceA: {
       labelEn: "Fend off the granite face with the ice axe pick and guide Dave to veer starboard into clear air!",
@@ -360,7 +360,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "ABB",
     passageEn:
-      "Using the dynamic guideline connected between the cliff face and the helicopter's belly hook, Jack eliminated all swinging momentum. He loaded Marcus into the high-angle rescue basket and locked the reinforced Kevlar covers. Over the headset, Dave reported an incoming weather alert: radar indicated an arctic supercell would envelop the entire massif in less than twelve minutes. If they didn't break out of the mountain vortex immediately, zero-visibility whiteout conditions would ground the helicopter on the glacier.",
+      "Using the dynamic guideline connected between the cliff face and the helicopter's belly hook, Jack eliminated all swinging momentum. He loaded Marcus into the high-angle rescue basket and locked the reinforced Kevlar covers. Once everyone was aboard, over the headset, Dave reported an incoming weather alert: radar indicated an arctic supercell would envelop the entire massif in less than twelve minutes. If they didn't break out of the mountain vortex immediately, zero-visibility whiteout conditions would ground the helicopter on the glacier.",
     keywords: [
       { word: "supercell", meaningFa: "ابرباتلاق یا طوفان عظیم چرخشی با قدرت تخریب بالا", phonetic: "/ˈsuːpəsel/" },
       { word: "massif", meaningFa: "توده کوهستانی یکپارچه و صعب‌العبور", phonetic: "/mæˈsiːf/" },
@@ -377,7 +377,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "radar indicated an arctic supercell would envelop the entire massif in less than twelve minutes",
-      clueFa: "به خط سوم دقت کن؛ رادار نشان داد که یک طوفان فوق‌سلولی قطبی ظرف کمتر از ۱۲ دقیقه کل توده کوهستان رو می‌بلعه.",
+      clueFa: "رادار نشان داد که یک طوفان فوق‌سلولی قطبی ظرف کمتر از ۱۲ دقیقه کل توده کوهستان رو می‌بلعه.",
     },
     choiceA: {
       labelEn: "Engage maximum turbine throttle and fly an aggressive low-level contour escape through the western river gorge!",
@@ -385,7 +385,7 @@ const nodes: NodeDraft[] = [
       descriptionFa: "پرواز در کف دره پناهگاهی امن در برابر طوفان ارتفاع بالاست.",
     },
     choiceB: {
-      labelEn: "Climb aggressively through the cloud deck into the stable stratosphere to ride high-altitude tailwinds home!",
+      labelEn: "Climb aggressively through the cloud deck into the clear air above the clouds to ride high-altitude tailwinds home!",
       labelFa: "با اوج‌گیری پرقدرت از لایه ابرها عبور کن و بالای طوفان در بادهای موافق پرواز کن!",
       descriptionFa: "بالا رفتن از ابرها خطر پرواز کور را رفع می‌کند اما سرما بیشتر می‌شود.",
     },
@@ -394,7 +394,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "BAA",
     passageEn:
-      "Jack pounded four equalized solid rock pitons into a sound granite crack, rigging an ultra-smooth five-to-one mechanical advantage hauling system. Valerie rappelled down the static line, touched down beside Marcus, and swiftly transferred his weight onto the rescue harness. 'Hang on tight, Marcus,' Valerie shouted over the gale. 'You're going home tonight!' Up above, Jack hauled smoothly on the pulleys, his bicep muscles straining rhythmically as Marcus was lifted off the crumbling ledge just moments before a section of rock collapsed into the fog below.",
+      "Jack pounded four equalized solid rock pitons into a sound granite crack, rigging an ultra-smooth five-to-one mechanical advantage hauling system. Valerie rappelled down the static line, touched down beside Marcus, and swiftly transferred his weight onto the rescue harness. 'Hang on tight, Marcus,' Valerie shouted over the gale. 'You're going home tonight!' Up above, Jack hauled smoothly on the pulleys, his bicep muscles straining rhythmically as Marcus was lifted off the crumbling ledge just moments before a section of rock collapsed into the fog below. Once Marcus was safe on the ridge, Valerie climbed back up to join them.",
     keywords: [
       { word: "pitons", meaningFa: "میخ‌های فولادی محکم برای کوبیدن در درز صخره‌ها", phonetic: "/ˈpiːtɒnz/" },
       { word: "mechanical advantage", meaningFa: "مزیت مکانیکی قرقره‌ها جهت کاهش نیروی لازم برای کشیدن", phonetic: "/məˌkænɪkl ədˈvɑːntɪdʒ/" },
@@ -411,7 +411,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "lifted off the crumbling ledge just moments before a section of rock collapsed into the fog below",
-      clueFa: "خط آخر رو ببین رفیق؛ درست چند لحظه بعد از اینکه پایش از زمین جدا شد، بخشی از سنگ طاقچه به قعر مه سقوط کرد.",
+      clueFa: "درست چند لحظه بعد از اینکه پایش از زمین جدا شد، بخشی از سنگ طاقچه به قعر مه سقوط کرد.",
     },
     choiceA: {
       labelEn: "Establish an emergency heated hypothermia dome tent on the ridge to stabilize Marcus through the blizzard peak!",
@@ -428,7 +428,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "BAB",
     passageEn:
-      "Tensioning the high-strength tyrolean cable across the five-hundred-meter chasm to the stable opposing plateau, Jack and Valerie created an aerial lifeline. Marcus was clipped into a tandem pulley cart with double auto-locking braking cams. With a steady push, the carriage glided across the whistling darkness, suspended hundreds of meters above the glaciers. On the far side, an automated mountain shelter with thermal heating and satellite connectivity offered immediate safety.",
+      "Tensioning the high-strength tyrolean cable across the five-hundred-meter chasm to the stable opposing plateau, Jack and Valerie created an aerial lifeline. A support team on the plateau secured the far end. Valerie reached Marcus and splinted his ankle. He was clipped into a tandem pulley cart with double auto-locking braking cams. With a steady push, the carriage glided across the whistling darkness, suspended hundreds of meters above the glaciers. On the far side, an automated mountain shelter with thermal heating and satellite connectivity offered immediate safety. Both rescuers followed him across.",
     keywords: [
       { word: "chasm", meaningFa: "شکاف عمیق و دهانه‌باز در دل کوهستان", phonetic: "/ˈkæzəm/" },
       { word: "tyrolean", meaningFa: "تیرولین (عبور معلق از روی سیم یا طناب بر فراز دره)", phonetic: "/tɪˈrəʊliən/" },
@@ -444,8 +444,8 @@ const nodes: NodeDraft[] = [
         "It operated an inflatable raft down the river canyon",
       ],
       correctIndex: 0,
-      hintSnippet: "Tensioning the high-strength tyrolean cable across the five-hundred-meter chasm to the stable opposing plateau... the carriage glided across the whistling darkness",
-      clueFa: "خطوط اول و دوم رو ببین؛ مارکوس روی یک واگن قرقره‌ای دوبل معلق بر فراز شکاف ۵۰۰ متری مستقیماً به سمت پناهگاه خودکار رفت.",
+      hintSnippet: "Tensioning the high-strength tyrolean cable across the five-hundred-meter chasm to the stable opposing plateau, Jack and Valerie created an aerial lifeline. A support team on the plateau secured the far end. Valerie reached Marcus and splinted his ankle. He was clipped into a tandem pulley cart with double auto-locking braking cams. With a steady push, the carriage glided across the whistling darkness",
+      clueFa: "مارکوس روی یک واگن قرقره‌ای دوبل معلق بر فراز شکاف ۵۰۰ متری مستقیماً به سمت پناهگاه خودکار رفت.",
     },
     choiceA: {
       labelEn: "Enter the automated alpine shelter, fire up the geothermal generator, and request a medical evacuation team for dawn!",
@@ -513,7 +513,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "touching his port skid gently onto an ice pinnacle to create a boarding bridge",
-      clueFa: "خط آخر رو ببین؛ اسکی سمت چپ هلیکوپتر رو با مهارت تمام روی یک ستون یخی گذاشت تا مثل یک پل برای سوار شدن عمل کنه.",
+      clueFa: "اسکی سمت چپ هلیکوپتر رو با مهارت تمام روی یک ستون یخی گذاشت تا مثل یک پل برای سوار شدن عمل کنه.",
     },
     choiceA: {
       labelEn: "Hustle Marcus into the warm cabin while Jack secures Valerie and all alpine gear aboard!",
@@ -532,7 +532,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "AAAA",
     passageEn:
-      "Valerie maintained a steady grip on the litter's stabilization bridle as the hoist hoisted them into the helicopter cabin. Inside, Jack secured the latch and cranked the cabin heater to maximum. Marcus was wrapped in dry wool blankets and monitored closely. As the helicopter cleared the jagged peaks, city lights sparkled like a field of diamonds on the horizon. The flight paramedic turned to Jack with a proud smile: 'We pulled him out of the frozen jaws of death, Commander.'",
+      "Valerie maintained a steady grip on the litter's stabilization bridle as the winch lifted them into the helicopter cabin. Inside, Jack secured the latch and cranked the cabin heater to maximum. Marcus was wrapped in dry wool blankets and monitored closely. As the helicopter cleared the jagged peaks, city lights sparkled like a field of diamonds on the horizon. The flight paramedic turned to Jack with a proud smile: 'We pulled him out of the frozen jaws of death, Commander.'",
     keywords: [
       { word: "bridle", meaningFa: "تسمه مهار و متعادل‌کننده برانکارد در عملیات هوایی", phonetic: "/ˈbraɪdl/" },
       { word: "cranked", meaningFa: "تا آخرین درجه بالا برد یا زیاد کرد", phonetic: "/kræŋkt/" },
@@ -549,7 +549,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "As the helicopter cleared the jagged peaks, city lights sparkled like a field of diamonds on the horizon",
-      clueFa: "خط سوم رو ببین دوست من؛ چراغ‌های درخشان شهر در افق مثل دشت الماس خودنمایی می‌کردن و نوید نجات رو می‌دادن.",
+      clueFa: "چراغ‌های درخشان شهر در افق مثل دشت الماس خودنمایی می‌کردن و نوید نجات رو می‌دادن.",
     },
     choiceA: {
       labelEn: "Notify the regional base hospital for a high-priority direct trauma landing on the roof!",
@@ -566,7 +566,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "AAAB",
     passageEn:
-      "While Marcus was being hoisted to safety, Valerie swiftly packed his water-resistant data satchel into her chest pouch. As she stepped into the rescue sling for her own retrieval, the mountain shuddered again—a second avalanche swept the very ledge she had occupied seconds prior. Flying up through the storm, she held the irreplaceable climate findings safe against her heart, realizing that this mission had rescued not only a human life, but the key to understanding glacier preservation for future generations.",
+      "While Marcus was being hoisted to safety, Valerie swiftly packed his water-resistant data satchel into her chest pouch. Just as her own retrieval sling lifted her clear, the mountain shuddered again—a second avalanche swept the very ledge she had occupied seconds prior. Flying up through the storm, she held the irreplaceable climate findings safe against her heart, realizing that this mission had rescued not only a human life, but the key to understanding glacier preservation for future generations.",
     keywords: [
       { word: "satchel", meaningFa: "کیف چرمی یا ضدآب کوچک مخصوص اسناد و مدارک", phonetic: "/ˈsætʃəl/" },
       { word: "retrieval", meaningFa: "بازیابی، بالا کشیدن و انتقال مجدد به نقطه امن", phonetic: "/rɪˈtriːvl/" },
@@ -583,7 +583,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "the mountain shuddered again—a second avalanche swept the very ledge she had occupied seconds prior",
-      clueFa: "خط دوم رو بخون؛ کوه لرزید و یک بهمن ثانویه همون لبه‌ای که چند ثانیه قبل روش ایستاده بود رو با خودش برد.",
+      clueFa: "کوه لرزید و یک بهمن ثانویه همون لبه‌ای که چند ثانیه قبل روش ایستاده بود رو با خودش برد.",
     },
     choiceA: {
       labelEn: "Deliver the critical climate satchel directly to the International Glaciology Institute!",
@@ -651,7 +651,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "producing fifty pounds of steady aerodynamic drag that immediately snuffed out the violent pendulum swing. Hoisted straight up like a plumb line",
-      clueFa: "خط دوم رو ببین؛ نیروی پسار آیرودینامیک نوسان کابل رو کامل خنثی کرد و اون‌ها کاملاً صاف مثل شاغول بالا رفتن.",
+      clueFa: "نیروی پسار آیرودینامیک نوسان کابل رو کامل خنثی کرد و اون‌ها کاملاً صاف مثل شاغول بالا رفتن.",
     },
     choiceA: {
       labelEn: "File an international patent on the rapid-deployment rescue drogue system!",
@@ -668,7 +668,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "ABAA",
     passageEn:
-      "Jack routed Marcus's high-resolution satellite drive through the helicopter's military-grade broadband uplink. Within seconds, real-time telemetry flashed onto the screens of the State Emergency Operations Center. The data pinpointed a sudden subglacial water buildup that was threatening to trigger a massive debris flow into the northern river valley. Because the warning was received three hours before sunrise, municipal sirens evacuated twelve hundred residents from low-lying neighborhoods safely.",
+      "With Marcus in the cabin, Jack routed Marcus's high-resolution satellite drive through the helicopter's military-grade broadband uplink. Within seconds, real-time telemetry flashed onto the screens of the State Emergency Operations Center. The data pinpointed a sudden subglacial water buildup that was threatening to trigger a massive debris flow into the northern river valley. Because the warning was received three hours before sunrise, municipal sirens evacuated twelve hundred residents from low-lying neighborhoods safely.",
     keywords: [
       { word: "broadband", meaningFa: "پهنای باند اینترنتی سریع و ماهواره‌ای", phonetic: "/ˈbrɔːdbænd/" },
       { word: "debris flow", meaningFa: "جریان گل‌ولای و نخاله‌های سنگی سیلابی", phonetic: "/dəˈbriː fləʊ/" },
@@ -685,7 +685,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "municipal sirens evacuated twelve hundred residents from low-lying neighborhoods safely",
-      clueFa: "خط آخر رو نگاه کن؛ با به صدا درآمدن آژیرهای خطر، ۱۲۰۰ نفر از ساکنان دره قبل از آمدن سیلاب سنگ و گل تخلیه شدند.",
+      clueFa: "با به صدا درآمدن آژیرهای خطر، ۱۲۰۰ نفر از ساکنان دره قبل از آمدن سیلاب سنگ و گل تخلیه شدند.",
     },
     choiceA: {
       labelEn: "Establish a permanent early-warning glacier monitoring station named in Marcus's honor!",
@@ -702,7 +702,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "ABAB",
     passageEn:
-      "Dave set the helicopter down directly on the hospital trauma helipad forty-five minutes after the midnight distress call. Paramedics and orthopedic surgeons wheeled Marcus straight into the trauma bay, where his fractured ankle was aligned and his body warmed in a specialized thermal bath. By morning, doctor reports confirmed Marcus was fully stabilized with no permanent nerve damage. As dawn broke over the city, Marcus held his wife's hand, whispering: 'The SAR crew flew through a hurricane to bring me home.'",
+      "Dave set the helicopter down directly on the hospital trauma helipad forty-five minutes after the midnight extraction. Paramedics and orthopedic surgeons wheeled Marcus straight into the trauma bay, where his fractured ankle was aligned and his body warmed in a specialized thermal bath. By morning, doctor reports confirmed Marcus was fully stabilized with no permanent nerve damage. As dawn broke over the city, Marcus held his wife's hand, whispering: 'The SAR crew flew through a hurricane to bring me home.'",
     keywords: [
       { word: "orthopedic", meaningFa: "مربوط به استخوان‌شناسی و جراحی استخوان", phonetic: "/ˌɔːrθəˈpiːdɪk/" },
       { word: "stabilized", meaningFa: "پایدار و از بحران خارج شده", phonetic: "/ˈsteɪbəlaɪzd/" },
@@ -719,7 +719,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "confirmed Marcus was fully stabilized with no permanent nerve damage",
-      clueFa: "خط سوم رو ببین؛ پزشکان تایید کردند که وضعیتش کاملاً پایدار شده و هیچ آسیب عصبی دائمی ندیده است.",
+      clueFa: "پزشکان تایید کردند که وضعیتش کاملاً پایدار شده و هیچ آسیب عصبی دائمی ندیده است.",
     },
     choiceA: {
       labelEn: "Invite Marcus and his family to the SAR annual thanksgiving banquet as guests of honor!",
@@ -752,8 +752,8 @@ const nodes: NodeDraft[] = [
         "The cold river water cooled the hot turbine engines",
       ],
       correctIndex: 0,
-      hintSnippet: "The canyon walls sheltered the aircraft from the raging fifty-knot summit crosswinds. With terrain-following radar guiding every banking turn",
-      clueFa: "خط دوم رو ببین رفیق؛ دیواره‌های بلند تنگه مثل سپر جلوی بادهای ویرانگر قله رو گرفتن و هواپیما به سلامت رد شد.",
+      hintSnippet: "the canyon walls sheltered the aircraft from the raging fifty-knot summit crosswinds. With terrain-following radar guiding every banking turn",
+      clueFa: "دیواره‌های بلند تنگه مثل سپر جلوی بادهای ویرانگر قله رو گرفتن و هواپیما به سلامت رد شد.",
     },
     choiceA: {
       labelEn: "Present Dave with the Distinguished Flying Cross for extreme alpine aviation!",
@@ -770,12 +770,12 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "ABBB",
     passageEn:
-      "Pushing the collective to maximum climb power, Dave pointed the helicopter skyward, rocketing through the churning overcast layer. At four thousand meters, the aircraft breached the cloud tops into a breathtaking, crystal-clear night sky. Above, the aurora borealis pulsed with vibrant emerald and violet ribbons of light across the moonlit stratosphere. Behind them in the warm cabin, Marcus gazed out the panoramic window with wide, grateful eyes: 'I thought my world ended in the dark, but you brought me to heaven.'",
+      "Pushing the collective to maximum climb power, Dave pointed the helicopter skyward, rocketing through the churning overcast layer. At four thousand meters, the aircraft breached the cloud tops into a breathtaking, crystal-clear night sky. Above, the aurora borealis pulsed with vibrant emerald and violet ribbons of light across the moonlit sky. Behind them in the warm cabin, Marcus gazed out the panoramic window with wide, grateful eyes: 'I thought my world ended in the dark, but you brought me to heaven.'",
     keywords: [
       { word: "breached", meaningFa: "شکافت و عبور کرد", phonetic: "/briːtʃt/" },
       { word: "aurora borealis", meaningFa: "شفق قطبی (نورهای رقصان و جادویی در آسمان شب قطب)", phonetic: "/ɔːˌrɔːrə ˌbɔːriˈælɪs/" },
       { word: "panoramic", meaningFa: "دید گسترده و سراسرنما از تمام زوایا", phonetic: "/ˌpænəˈræmɪk/" },
-      { word: "stratosphere", meaningFa: "لایه استراتوسفر جو بالای ابرها", phonetic: "/ˈstrætəsfɪər/" },
+      { word: "moonlit", meaningFa: "روشن از نور ماه", phonetic: "/ˈmuːnlɪt/" },
     ],
     question: {
       promptEn: "What spectacular sight awaited the crew when they climbed above the mountain cloud deck?",
@@ -786,8 +786,8 @@ const nodes: NodeDraft[] = [
         "The launch of a space exploration rocket",
       ],
       correctIndex: 0,
-      hintSnippet: "Above, the aurora borealis pulsed with vibrant emerald and violet ribbons of light across the moonlit stratosphere",
-      clueFa: "خط سوم رو ببین؛ شفق قطبی جادویی با نوارهای سبز زمردی و بنفش در سکوت آرامش‌بخش آسمان می‌درخشید.",
+      hintSnippet: "Above, the aurora borealis pulsed with vibrant emerald and violet ribbons of light across the moonlit sky",
+      clueFa: "شفق قطبی جادویی با نوارهای سبز زمردی و بنفش در سکوت آرامش‌بخش آسمان می‌درخشید.",
     },
     choiceA: {
       labelEn: "Capture a crew photograph under the aurora to inspire future rescue volunteers!",
@@ -804,9 +804,9 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "BAAA",
     passageEn:
-      "Inside the expedition-grade four-season dome tent secured to the granite ridge, Jack turned on the catalytic propane heater. Within minutes, the ambient interior temperature rose to a cozy twenty-two degrees Celsius. Valerie wrapped Marcus in fleece sleeping liners, administering warm electrolyte fluids while monitoring his blood pressure. Outside, the blizzard howled harmlessly against the wind-shedding silicone fly. By dawn, the mountain was serene, and the morning relief team walked up the ridge on snowshoes to carry Marcus down safely.",
+      "Inside the expedition-grade four-season dome tent secured to the granite ridge, Jack turned on the tent's electric heating system. Within minutes, the ambient interior temperature rose to a cozy twenty-two degrees Celsius. Valerie wrapped Marcus in fleece sleeping liners, administering warm electrolyte fluids while monitoring his blood pressure. Outside, the blizzard howled harmlessly against the wind-shedding silicone fly. By dawn, the mountain was serene, and the morning relief team walked up the ridge on snowshoes to carry Marcus down safely.",
     keywords: [
-      { word: "catalytic", meaningFa: "کاتالیزوری (تولید گرمای ایمن و بدون شعله گاز)", phonetic: "/ˌkætəˈlɪtɪk/" },
+      { word: "heating", meaningFa: "گرمایش", phonetic: "/ˈhiːtɪŋ/" },
       { word: "ambient", meaningFa: "دمای محیطی پیرامون", phonetic: "/ˈæmbiənt/" },
       { word: "silicone fly", meaningFa: "روکش سیلیکونی ضدآب و ضدباد چادر کوهنوردی", phonetic: "/ˈsɪlɪkəʊn flaɪ/" },
       { word: "serene", meaningFa: "آرام، بی‌دغدغه و سرشار از صلح و صفا", phonetic: "/səˈriːn/" },
@@ -821,7 +821,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "Within minutes, the ambient interior temperature rose to a cozy twenty-two degrees Celsius",
-      clueFa: "خط دوم رو ببین؛ هیتر کاتالیزوری دما رو به ۲۲ درجه سانتی‌گراد گرم و مطبوع رسوند.",
+      clueFa: "هیتر کاتالیزوری دما رو به ۲۲ درجه سانتی‌گراد گرم و مطبوع رسوند.",
     },
     choiceA: {
       labelEn: "Establish a permanent survival emergency shelter hut right on Avalanche Ridge!",
@@ -855,7 +855,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "Behind the towering granite buttress, the air was surprisingly tranquil",
-      clueFa: "خط دوم رو نگاه کن؛ دیواره سنگی عظیم کوه مثل بادشکن عمل کرده بود و هوا کاملاً آرام شده بود.",
+      clueFa: "دیواره سنگی عظیم کوه مثل بادشکن عمل کرده بود و هوا کاملاً آرام شده بود.",
     },
     choiceA: {
       labelEn: "Celebrate the crew's unyielding teamwork with a toast at the flight wing debriefing!",
@@ -872,7 +872,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "BABA",
     passageEn:
-      "Inside the solar-and-geothermal autonomous mountain shelter, lights flickered on automatically as the proximity sensors detected the rescuers. Jack initiated the geothermal heat loop, filling the wooden lodge with welcoming radiant warmth. Marcus lay comfortably on an orthopedic bunk, sipping hot tea while Valerie redressed his splint. Over the high-speed satellite terminal, Jack patched through to Marcus's research team at the university, confirming that all glacier sensor streams had been saved and archived.",
+      "Inside the solar-and-geothermal autonomous mountain shelter, lights flickered on automatically as the proximity sensors detected the rescuers. Jack initiated the geothermal heat loop, filling the wooden lodge with welcoming radiant warmth. Marcus lay comfortably on an orthopedic bunk, sipping hot tea while Valerie redressed his splint. Jack booked a medical flight for dawn. Over the high-speed satellite terminal, Jack patched through to Marcus's research team at the university, confirming that all glacier sensor streams had been saved and archived.",
     keywords: [
       { word: "geothermal", meaningFa: "زمین‌گرمایی (گرمایش ناشی از حرارت اعماق زمین)", phonetic: "/ˌdʒiːəʊˈθɜːrml/" },
       { word: "autonomous", meaningFa: "خودمختار و مستقل از شبکه سراسری", phonetic: "/ɔːˈtɒnəməs/" },
@@ -889,7 +889,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "Jack initiated the geothermal heat loop, filling the wooden lodge with welcoming radiant warmth",
-      clueFa: "خط دوم رو ببین؛ جک مدار گرمایش زمین‌گرمایی رو فعال کرد که کل کلبه چوبی رو با گرمای دلپذیر پر کرد.",
+      clueFa: "جک مدار گرمایش زمین‌گرمایی رو فعال کرد که کل کلبه چوبی رو با گرمای دلپذیر پر کرد.",
     },
     choiceA: {
       labelEn: "Expand the geothermal alpine refuge network across all thirteen mountain national parks!",
@@ -923,7 +923,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "transferred directly from the shelter's warm vestibule into the aircraft without experiencing a single gust of arctic air",
-      clueFa: "خط ماقبل آخر رو بخون؛ از راهروی عایق و گرم پناهگاه مستقیماً وارد بالگرد شد بدون اینکه سرمای بیرون رو حس کنه.",
+      clueFa: "از راهروی عایق و گرم پناهگاه مستقیماً وارد بالگرد شد بدون اینکه سرمای بیرون رو حس کنه.",
     },
     choiceA: {
       labelEn: "Award the entire rescue crew the Presidential Lifesaving Trophy!",
@@ -957,7 +957,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "awakening residents hours before the underground magma surge triggered flash meltwater flooding down the north face. By sunrise, over eight thousand people were safe",
-      clueFa: "خطوط دوم و سوم رو ببین؛ هشدار باعث شد ۸ هزار نفر از اهالی دره قبل از آمدن سیلاب مهیب ذوب برف به بلندی‌ها پناه ببرن.",
+      clueFa: "هشدار باعث شد ۸ هزار نفر از اهالی دره قبل از آمدن سیلاب مهیب ذوب برف به بلندی‌ها پناه ببرن.",
     },
     choiceA: {
       labelEn: "Receive the Key to the Valley City at an outdoor parade with eight thousand cheering citizens!",
@@ -974,12 +974,12 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "BBAB",
     passageEn:
-      "Jack and Valerie completed the double rope rappel smoothly, landing on the wind-packed snow of the lower extraction meadow with Marcus safely cushioned between them. Minutes later, they broadcast the geological seismometer data to the state geology department. Dave's helicopter swooped in low beneath the clouds, touching down without kicking up spindrift. Inside the cabin, Marcus beamed with pride as he handed over his field maps: 'We did it. We saved the people, and we beat the mountain at its own game.'",
+      "Jack and Valerie completed the double rope rappel smoothly, landing on the wind-packed snow of the lower extraction meadow with Marcus safely cushioned between them. Minutes later, they broadcast the geological seismometer data to the state geology department. Officials confirmed that everyone downstream had reached high ground. Dave's helicopter swooped in low beneath the clouds, touching down without kicking up spindrift. Inside the cabin, Marcus beamed with pride as he handed over his field maps: 'We did it. We saved the people, and we beat the mountain at its own game.'",
     keywords: [
       { word: "cushioned", meaningFa: "محافظت‌شده و با ملایمت در بر گرفته شده", phonetic: "/ˈkʊʃnd/" },
       { word: "broadcast", meaningFa: "مخابره و ارسال عمومی داده‌ها به مراجع ذی‌ربط", phonetic: "/ˈbrɔːdkɑːst/" },
       { word: "swooped", meaningFa: "با شیرجه ملایم و سریع پایین آمد", phonetic: "/swuːpt/" },
-      { word: "beat at own game", meaningFa: "حریف را با شیوه‌های خودش شکست دادن", phonetic: "/biːt æt əʊn ɡeɪm/" },
+      { word: "beat the mountain at its own game", meaningFa: "کوه را با روش خودش مغلوب کردیم" },
     ],
     question: {
       promptEn: "Where did Jack and Valerie complete their rappel with Marcus safely cushioned?",
@@ -1025,7 +1025,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "golden sunlight crested the snowy jagged peaks of the Cascades. Below, Avalanche Ridge looked majestic and peaceful in the morning light—no longer a trap of ice and stone, but a testament to human courage",
-      clueFa: "خط سوم رو نگاه کن؛ تابش زرین آفتاب صبحگاهی روی قله‌های برفی، گردنه رو به گواه شجاعت و مهارت انسان تبدیل کرد.",
+      clueFa: "تابش زرین آفتاب صبحگاهی روی قله‌های برفی، گردنه رو به گواه شجاعت و مهارت انسان تبدیل کرد.",
     },
     choiceA: {
       labelEn: "Celebrate Valerie and Jack's masterclass rescue with the National SAR Lifesaving Cross!",
@@ -1042,7 +1042,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "BBBB",
     passageEn:
-      "Executing a steep, controlled dive out of the high-altitude turbulence zone, Dave harnessed gravity to achieve maximum airspeed through the descending mountain draft. The aircraft sliced through the squall like an arrow, breaking into the serene lower valley within four minutes. Marcus breathed deeply, his vital signs stable, smiling as he saw his wife and two young children waiting on the hospital lawn below waving frantic yellow banners of gratitude. The long night on Avalanche Ridge was finally over.",
+      "Once the whole team was aboard, Dave began a shallow, controlled descent out of the high-altitude turbulence zone. He harnessed gravity to achieve maximum airspeed through the descending mountain draft. The aircraft sliced through the squall like an arrow, breaking into the serene lower valley within four minutes. Marcus breathed deeply, his vital signs stable, smiling as he saw his wife and two young children waiting on the hospital lawn below waving frantic yellow banners of gratitude. The long night on Avalanche Ridge was finally over.",
     keywords: [
       { word: "turbulence", meaningFa: "تلاطم شدید و آشفتگی جریان هوا", phonetic: "/ˈtɜːrbjələns/" },
       { word: "harnessed", meaningFa: "مهار کرد و به خدمت گرفت", phonetic: "/ˈhɑːrnɪst/" },
@@ -1059,7 +1059,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "smiling as he saw his wife and two young children waiting on the hospital lawn below waving frantic yellow banners of gratitude",
-      clueFa: "خط ماقبل آخر رو بخون؛ همسر و دو فرزند کوچک مارکوس با چشمانی اشک‌بار از شوق و پرچم‌های زرد منتظرش بودند.",
+      clueFa: "همسر و دو فرزند کوچک مارکوس با چشمانی اشک‌بار از شوق و پرچم‌های زرد منتظرش بودند.",
     },
     choiceA: {
       labelEn: "Join Marcus's emotional family reunion on the lawn for a moment none of them will ever forget!",
@@ -1076,10 +1076,10 @@ const nodes: NodeDraft[] = [
 
 const endings: EndingDraft[] = [
   { pathCode: "AAAAA", titleEn: "The Rooftop Miracle", titleFa: "معجزه پد بیمارستان", badgeCategory: "heroic", badgeIcon: "🏥", badgeNameFa: "پایان نجات طلایی", climaxEn: "Surgeons repair Marcus's fracture within an hour, hailing Jack and Valerie's precision rescue as an alpine medical triumph.", climaxFa: "پزشکان شکستگی مارکوس را ظرف یک ساعت جراحی کردند و امداد دقیق جک و والری را پیروزی بزرگ پزشکی کوهستان خواندند.", xpReward: 260 },
-  { pathCode: "AAAAB", titleEn: "The Cockpit Brotherhood", titleFa: "برادری در آسمان", badgeCategory: "legendary", badgeIcon: "☕", badgeNameFa: "پایان صمیمی و قهرمانانه", climaxEn: "Sharing steaming mugs of cocoa, the crew watches dawn light up the peaks, bonded forever by the midnight extraction.", climaxFa: "با نوشیدن شکلات داغ در سپیده‌دم، کادر پرواز درخشش قله‌ها را نظاره کردند؛ پیوندی جاودان از دل خطرات نیمه‌شب.", xpReward: 250 },
+  { pathCode: "AAAAB", titleEn: "The Cockpit Brotherhood", titleFa: "برادری در آسمان", badgeCategory: "legendary", badgeIcon: "☕", badgeNameFa: "پایان صمیمی و قهرمانانه", climaxEn: "After handing Marcus over to the hospital team, sharing steaming mugs of cocoa, the crew watches dawn light up the peaks, bonded forever by the midnight extraction.", climaxFa: "با نوشیدن شکلات داغ در سپیده‌دم، کادر پرواز درخشش قله‌ها را نظاره کردند؛ پیوندی جاودان از دل خطرات نیمه‌شب.", xpReward: 250 },
   { pathCode: "AAABA", titleEn: "The Climate Legacy", titleFa: "میراث نجات زمین", badgeCategory: "scholar", badgeIcon: "🌍", badgeNameFa: "پایان علمی و نجات‌بخش", climaxEn: "Marcus's retrieved glacier core data unlocks crucial breakthroughs in combating flash glacial floods worldwide.", climaxFa: "داده‌های نجات‌یافته مغزه یخ مارکوس، راهکارهای حیاتی برای مقابله با سیلاب‌های یخچالی در جهان خلق کرد.", xpReward: 260 },
-  { pathCode: "AAABB", titleEn: "The Citizen's Honor", titleFa: "افتخار شهروندی", badgeCategory: "heroic", badgeIcon: "🎖️", badgeNameFa: "پایان رسمی و پرفخر", climaxEn: "The city council awards Marcus and the SAR crew lifetime medals of civic resilience under standing ovations.", climaxFa: "شورای شهر در تشویق ایستاده مردم، مدال‌های دائمی پایداری مدنی را به مارکوس و امدادگران اهدا کرد.", xpReward: 245 },
-  { pathCode: "AABAA", titleEn: "The Medal of Valor", titleFa: "نشان شجاعت ملی", badgeCategory: "heroic", badgeIcon: "🏅", badgeNameFa: "پایان دلاورانه", climaxEn: "Valerie receives the National Lifesaving Cross, celebrated nationwide for her unmatched composure on the cliff face.", climaxFa: "والری مدال نجات ملی را به پاس خونسردی و مهارت بی‌همتایش در پرتگاه‌های صخره‌ای دریافت کرد.", xpReward: 255 },
+  { pathCode: "AAABB", titleEn: "The Citizen's Honor", titleFa: "افتخار شهروندی", badgeCategory: "heroic", badgeIcon: "🎖️", badgeNameFa: "پایان رسمی و پرفخر", climaxEn: "Valerie hands Marcus his research as the city council awards Marcus and the SAR crew lifetime medals of civic resilience under standing ovations.", climaxFa: "شورای شهر در تشویق ایستاده مردم، مدال‌های دائمی پایداری مدنی را به مارکوس و امدادگران اهدا کرد.", xpReward: 245 },
+  { pathCode: "AABAA", titleEn: "The Medal of Valor", titleFa: "نشان شجاعت ملی", badgeCategory: "heroic", badgeIcon: "🏅", badgeNameFa: "پایان دلاورانه", climaxEn: "Valerie receives the National Medal for Exceptional Mountain Bravery, celebrated nationwide for her unmatched composure on the cliff face.", climaxFa: "والری مدال نجات ملی را به پاس خونسردی و مهارت بی‌همتایش در پرتگاه‌های صخره‌ای دریافت کرد.", xpReward: 255 },
   { pathCode: "AABAB", titleEn: "The Golden SAR Standard", titleFa: "استاندارد طلایی نجات", badgeCategory: "scholar", badgeIcon: "📘", badgeNameFa: "پایان مرجع آموزشی", climaxEn: "Valerie's deflection technique becomes mandatory curriculum, training thousands of young alpine rescue rangers.", climaxFa: "تکنیک والری در کتاب‌های مرجع ثبت شد و هزاران محیط‌بان و امدادگر جوان را در نجات کوهستان آموزش داد.", xpReward: 250 },
   { pathCode: "AABBA", titleEn: "The Guardian Canopy", titleFa: "چتر نجات فرشتگان", badgeCategory: "scholar", badgeIcon: "🪂", badgeNameFa: "پایان نوآوری فناوری", climaxEn: "The patented rescue drogue saves over four hundred mountain climbers across five continents in its first two years.", climaxFa: "اختراع چتر ترمز بالابر در دو سال اول جان بیش از چهارصد کوهنورد را در پنج قاره نجات داد.", xpReward: 260 },
   { pathCode: "AABBB", titleEn: "The Warm Hangar Welcome", titleFa: "آغوش گرم آشیانه", badgeCategory: "funny", badgeIcon: "🍲", badgeNameFa: "پایان دلگرم‌کننده", climaxEn: "Mechanics and ground crew welcome the frost-covered helicopter with hot chili and roaring cheers on the tarmac.", climaxFa: "مکانیک‌ها و کادر فنی با کاسه‌های سوپ داغ و هلهله شادی به پیشواز هلیکوپتر یخ‌زده آمدند.", xpReward: 235 },
@@ -1087,7 +1087,7 @@ const endings: EndingDraft[] = [
   { pathCode: "ABAAB", titleEn: "The Voice of Science", titleFa: "پژواک علم در جهان", badgeCategory: "scholar", badgeIcon: "📑", badgeNameFa: "پایان دانشگاهی برجسته", climaxEn: "Their joint study in Nature Geosciences redefines global mountain safety standards and wins international praise.", climaxFa: "پژوهش مشترک آنها در مجله نیچر استانداردهای ایمنی کوهستان‌های جهان را ارتقا داد و ستایش جهانی برانگیخت.", xpReward: 250 },
   { pathCode: "ABABA", titleEn: "The Banquet of Gratitude", titleFa: "ضیافت شکرگزاری", badgeCategory: "legendary", badgeIcon: "🥂", badgeNameFa: "پایان احساسی و پرشکوه", climaxEn: "Marcus toasts the SAR brigade as family, their friendship forged forever in the blizzard of Sector Four.", climaxFa: "مارکوس با چشمان اشک‌بار امدادگران را خانواده خود خواند؛ پیوندی که در سرمای قطاع چهار جاودان شد.", xpReward: 250 },
   { pathCode: "ABABB", titleEn: "The Midnight Legend", titleFa: "افسانه سینمایی نیمه‌شب", badgeCategory: "heroic", badgeIcon: "🎬", badgeNameFa: "پایان الهام‌بخش سینمایی", climaxEn: "The documentary on Avalanche Ridge wins three festival awards, motivating a record surge of volunteer medics.", climaxFa: "مستند نجات گردنه بهمن سه جایزه سینمایی برد و موجی بی‌سابقه از داوطلبان امداد پزشکی کوهستان ساخت.", xpReward: 245 },
-  { pathCode: "ABBAA", titleEn: "The Aviator's Crown", titleFa: "تاج افتخار هوانورد", badgeCategory: "legendary", badgeIcon: "✈️", badgeNameFa: "پایان پروازی اسطوره‌ای", climaxEn: "Pilot Dave is inducted into the Aviation Hall of Fame for his breathtaking canyon evasion under storm conditions.", climaxFa: "خلبان دیو برای فرار شاهکار از دره و مهار طوفان سهمگین به تالار مشاهیر هوانوردی کشور راه یافت.", xpReward: 260 },
+  { pathCode: "ABBAA", titleEn: "The Aviator's Crown", titleFa: "تاج افتخار هوانورد", badgeCategory: "legendary", badgeIcon: "✈️", badgeNameFa: "پایان پروازی اسطوره‌ای", climaxEn: "Dave receives the Distinguished Flying Cross and is inducted into the Aviation Hall of Fame for his breathtaking canyon evasion under storm conditions.", climaxFa: "خلبان دیو برای فرار شاهکار از دره و مهار طوفان سهمگین نشان افتخار پرواز گرفت و به تالار مشاهیر هوانوردی کشور راه یافت.", xpReward: 260 },
   { pathCode: "ABBAB", titleEn: "The Vision of LiDAR", titleFa: "دید عقاب با لیدار", badgeCategory: "scholar", badgeIcon: "🛰️", badgeNameFa: "پایان پیشرفته مهندسی", climaxEn: "The fleet's new LiDAR sensors map every canyon contour in pitch darkness, eliminating blind-flight risks forever.", climaxFa: "رادارهای لیدار جدید تمام پیچ‌وخم‌های دره‌ها را در ظلمات مطلق نقشه‌برداری کردند و پرواز کور را پایان دادند.", xpReward: 245 },
   { pathCode: "ABBBA", titleEn: "The Aurora Oath", titleFa: "سوگند در شفق قطبی", badgeCategory: "legendary", badgeIcon: "🌌", badgeNameFa: "پایان چشم‌نواز و جادویی", climaxEn: "The viral photo of the helicopter under northern lights becomes the global symbol of mountain rescue dedication.", climaxFa: "عکس خیره‌کننده هلیکوپتر زیر شفق قطبی به نماد جهانی فداکاری و نجات در کوهستان‌ها بدل شد.", xpReward: 255 },
   { pathCode: "ABBBB", titleEn: "Dawn Over the Cascades", titleFa: "سپیده‌دم بر فراز رشته‌کوه", badgeCategory: "explorer", badgeIcon: "🌄", badgeNameFa: "پایان آرامش و امید", climaxEn: "Touching down in golden morning mist, the team breathes easy, having brought another soul safely home.", climaxFa: "با لمس زمین در مه زرین صبح، تیم نفس راحتی کشید؛ جانی دیگر با عشق به آغوش زندگی بازگشت.", xpReward: 240 },
@@ -1101,9 +1101,11 @@ const endings: EndingDraft[] = [
   { pathCode: "BABBB", titleEn: "The Fireside Harmony", titleFa: "نوای شومینه چوبی", badgeCategory: "funny", badgeIcon: "🔥", badgeNameFa: "پایان آرامش‌بخش خانوادگی", climaxEn: "Laughter echoes in the valley lodge as Dave strums his acoustic guitar by the fire, celebrating life's precious gift.", climaxFa: "خنده‌ها در کلبه چوبی پیچید وقتی دیو کنار شومینه گیتار زد و همه قدردان موهبت ارزشمند زندگی شدند.", xpReward: 230 },
   { pathCode: "BBAAA", titleEn: "The City's Protectors", titleFa: "نگهبانان جان شهر", badgeCategory: "legendary", badgeIcon: "🗝️", badgeNameFa: "پایان حماسی و شهری", climaxEn: "Eight thousand citizens cheer as Jack and Valerie hold the Golden Key, forever revered as the valley's guardian angels.", climaxFa: "هشت هزار شهروند یک‌صدا هورا کشیدند؛ جک و والری با کلید طلایی، فرشتگان نگهبان همیشگی دره شدند.", xpReward: 260 },
   { pathCode: "BBAAB", titleEn: "The Sentinel Foundation", titleFa: "بنیاد دیده‌بانان کوهستان", badgeCategory: "scholar", badgeIcon: "🏛️", badgeNameFa: "پایان علمی و ماندگار", climaxEn: "The Reynolds-Lin Institute installs fifty deep-crust seismic probes, revolutionizing early warning for mountain towns.", climaxFa: "موسسه رینولدز و لین پنجاه کاوشگر لرزه‌نگاری نصب کرد و پیش‌بینی زودهنگام خطرات کوهستان را متحول ساخت.", xpReward: 255 },
-  { pathCode: "BBBAA", titleEn: "The Boot of the Brave", titleFa: "پوتین‌های مرد دلاور", badgeCategory: "heroic", badgeIcon: "🥾", badgeNameFa: "پایان نمادین و تاریخی", climaxEn: "Marcus's frost-bitten climbing boots stand on brass plinths in the museum, inspiring youth never to give up hope.", climaxFa: "پوتین‌های یخ‌زده مارکوس در موزه کوهنوردی نصب شد تا نماد امید و تسلیم‌ناپذیری برای نسل‌ها باشد.", xpReward: 240 },
-  { pathCode: "BBBAB", titleEn: "The Trout Feast of Victors", titleFa: "ضیافت شاهانه پیروزی", badgeCategory: "funny", badgeIcon: "🐟", badgeNameFa: "پایان دل‌چسب و لذیذ", climaxEn: "Forty squad members devour skillet-fried river trout and cider, recounting the midnight ridge escape until morning.", climaxFa: "چهل امدادگر دور هم قزل‌آلای تازه بریان و نوشیدنی سیب خوردند و تا صبح ماجرای فرار نیمه‌شب را مرور کردند.", xpReward: 235 },
-  { pathCode: "BBBBA", titleEn: "The Cross of Alpine Honor", titleFa: "صلیب افتخار کوهستان", badgeCategory: "legendary", badgeIcon: "🎖️", badgeNameFa: "پایان باشکوه و درخشان", climaxEn: "The Governor pins gold ribbons on Jack, Valerie, and Dave, declaring Sector Four the nation's finest SAR unit.", climaxFa: "استاندار مدال‌های زرین را بر سینه جک، والری و دیو نشاند و قطاع چهار را برترین یگان امداد کشور نامید.", xpReward: 260 },
+  { pathCode: "BBABA", titleEn: "The Boot of the Brave", titleFa: "پوتین‌های مرد دلاور", badgeCategory: "heroic", badgeIcon: "🥾", badgeNameFa: "پایان نمادین و تاریخی", climaxEn: "Marcus's frost-bitten climbing boots stand on brass plinths in the museum, inspiring youth never to give up hope.", climaxFa: "پوتین‌های یخ‌زده مارکوس در موزه کوهنوردی نصب شد تا نماد امید و تسلیم‌ناپذیری برای نسل‌ها باشد.", xpReward: 240 },
+  { pathCode: "BBABB", titleEn: "The Trout Feast of Victors", titleFa: "ضیافت شاهانه پیروزی", badgeCategory: "funny", badgeIcon: "🐟", badgeNameFa: "پایان دل‌چسب و لذیذ", climaxEn: "Forty squad members devour skillet-fried river trout and cider, recounting the midnight ridge escape until morning.", climaxFa: "چهل امدادگر دور هم قزل‌آلای تازه بریان و نوشیدنی سیب خوردند و تا صبح ماجرای فرار نیمه‌شب را مرور کردند.", xpReward: 235 },
+  { pathCode: "BBBAA", titleEn: "The Cross of Alpine Honor", titleFa: "صلیب افتخار کوهستان", badgeCategory: "legendary", badgeIcon: "🎖️", badgeNameFa: "پایان باشکوه و درخشان", climaxEn: "The Governor pins the National SAR Lifesaving Cross on Jack, Valerie, and Dave, declaring Sector Four the nation's finest SAR unit.", climaxFa: "استاندار مدال‌های زرین را بر سینه جک، والری و دیو نشاند و قطاع چهار را برترین یگان امداد کشور نامید.", xpReward: 260 },
+  { pathCode: "BBBAB", titleEn: "Coffee on the Tarmac", titleFa: "قهوه کنار باند", badgeCategory: "explorer", badgeIcon: "🌟", badgeNameFa: "قهوه کنار باند", climaxEn: "Dave pours two cups of coffee beside the silent helicopter. In the pale light, the ridgeline that nearly claimed them looks almost gentle.", climaxFa: "دیو کنار بالگرد خاموش دو فنجان قهوه می‌ریزد. در نور کم‌رنگ صبح، خط‌الرأسی که نزدیک بود جانشان را بگیرد آرام به نظر می‌رسد.", xpReward: 245 },
+  { pathCode: "BBBBA", titleEn: "Together on the Lawn", titleFa: "دیدار روی چمن", badgeCategory: "explorer", badgeIcon: "🌟", badgeNameFa: "دیدار روی چمن", climaxEn: "Marcus’s children draw the rescuers into the family photograph. Years later, he still keeps that picture beside his climbing maps.", climaxFa: "بچه‌های مارکوس امدادگران را هم به عکس خانوادگی دعوت می‌کنند. سال‌ها بعد، مارکوس هنوز آن عکس را کنار نقشه‌های کوهنوردی‌اش نگه می‌دارد.", xpReward: 245 },
   { pathCode: "BBBBB", titleEn: "The Guardian's Vigil", titleFa: "دیده‌بان همیشه بیدار", badgeCategory: "legendary", badgeIcon: "🚁", badgeNameFa: "پایان ابدی و الهام‌بخش", climaxEn: "As Marcus hugs his weeping children on the lawn, the crew refuels the helicopter, ready for the next call in the dark.", climaxFa: "در حالی که مارکوس فرزندانش را در آغوش می‌فشرد، کادر پرواز باک بالگرد را پر کردند؛ آماده برای ندای بعدی در تاریکی.", xpReward: 260 },
 ];
 
@@ -1117,9 +1119,9 @@ export const story5AvalancheRescue: AdventureStory = buildAdventureStory({
   genreLabelFa: "❄️ هیجان و نجات‌بخشی",
   genreIcon: "❄️",
   synopsisEn:
-    "When a massive slab avalanche traps a surveyor on a crumbling ledge at 3,200 meters, SAR commander Jack Reynolds and flight paramedic Valerie Lin launch a daring midnight helicopter extraction in blinding blizzard winds across 32 heart-stopping endings.",
+    "When a massive slab avalanche traps a surveyor on a crumbling ledge at 3,000 meters, SAR commander Jack Reynolds and flight paramedic Valerie Lin launch a daring midnight helicopter extraction in blinding blizzard winds across 32 heart-stopping endings.",
   synopsisFa:
-    "وقتی یک بهمن ناگهانی در ارتفاع ۳۲۰۰ متری کوهستان، نقشه‌بردار محیط‌زیست را روی طاقچه صخره‌ای در حال سقوط محبوس می‌کند، جک رینولدز (فرمانده کارکشته نجات) و والری لین (پزشک پرواز و صخره‌نورد فنی) عملیات نفس‌گیر نجات با بالگرد و طناب را در میان بوران مرگبار آغاز می‌کنند. ۳۲ پایان پر از هیجان، فداکاری و مهارت فنی پیش روی توست!",
+    "وقتی یک بهمن ناگهانی در ارتفاع ۳۰۰۰ متری کوهستان، نقشه‌بردار محیط‌زیست را روی طاقچه صخره‌ای در حال سقوط محبوس می‌کند، جک رینولدز (فرمانده کارکشته نجات) و والری لین (پزشک پرواز و صخره‌نورد فنی) عملیات نفس‌گیر نجات با بالگرد و طناب را در میان بوران مرگبار آغاز می‌کنند. ۳۲ پایان پر از هیجان، فداکاری و مهارت فنی پیش روی توست!",
   coverImage: "/images/skills/reading/b2-avalanche-rescue.webp",
   nodes,
   endings,

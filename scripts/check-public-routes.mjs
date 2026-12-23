@@ -20,11 +20,14 @@ const publicRoutes = [
 ];
 
 const infrastructureRoutes = ["/robots.txt", "/sitemap.xml", "/opengraph-image"];
+// A lesson parameter can otherwise capture "game" as a lesson ID and return 404.
+const gameRoutes = ["grammar", "listening", "reading", "speaking", "vocabulary", "writing"]
+  .map((skill) => `/skills/${skill}/game`);
 const ctaRoutes = ["/auth/login", "/auth/register", "/placement/demo"];
 const failures = [];
 const titles = new Map();
 
-for (const route of [...publicRoutes, ...infrastructureRoutes, ...ctaRoutes]) {
+for (const route of [...publicRoutes, ...infrastructureRoutes, ...ctaRoutes, ...gameRoutes]) {
   const response = await fetch(`${baseUrl}${route}`, { redirect: "manual" });
   if (response.status !== 200) {
     failures.push(`${route}: expected 200, received ${response.status}`);
@@ -88,4 +91,4 @@ if (failures.length) {
   process.exit(1);
 }
 
-console.log(`Day 06 route smoke check: PASS (${publicRoutes.length} public pages, ${infrastructureRoutes.length} infrastructure routes, ${ctaRoutes.length} CTA/support routes, one verified 404)`);
+console.log(`Day 06 route smoke check: PASS (${publicRoutes.length} public pages, ${infrastructureRoutes.length} infrastructure routes, ${ctaRoutes.length} CTA/support routes, ${gameRoutes.length} games, one verified 404)`);

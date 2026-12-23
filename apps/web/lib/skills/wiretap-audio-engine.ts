@@ -12,7 +12,6 @@ export class WiretapAudioEngine {
   private bandpassFilter: BiquadFilterNode | null = null;
   private analyser: AnalyserNode | null = null;
   private isStaticPlaying: boolean = false;
-  private currentUtterance: SpeechSynthesisUtterance | null = null;
   private currentAudio: HTMLAudioElement | null = null;
 
   constructor() {
@@ -191,117 +190,108 @@ export class WiretapAudioEngine {
     accent: string,
     rate: number = 1.0,
     onWordBoundary?: (word: string, charIndex: number) => void,
-    onEnd?: () => void
+    onEnd?: () => void,
+    onStart?: () => void,
+    onFailure?: () => void
   ): void {
     this.stopSpeaking();
 
     if (audioUrl && typeof window !== "undefined") {
       try {
         const audio = new Audio();
-        audio.src = audioUrl;
         audio.preload = "auto";
-        audio.playbackRate = Math.max(0.7, Math.min(1.5, rate));
+        audio.defaultPlaybackRate = Math.max(0.7, Math.min(1.5, rate));
+        audio.playbackRate = audio.defaultPlaybackRate;
+        audio.preservesPitch = true;
         audio.volume = 1.0;
-
-        audio.onended = () => {
-          this.currentAudio = null;
-          if (onEnd) onEnd();
-        };
-
-        audio.onerror = (e) => {
-          console.warn("[WiretapAudio] Failed to load audio file, falling back to speech synthesis:", audioUrl, e);
-          this.currentAudio = null;
-          this.speakScript(fallbackText, accent, rate, onWordBoundary, onEnd);
-        };
-
         this.currentAudio = audio;
-        const playPromise = audio.play();
-        if (playPromise !== undefined) {
-          playPromise.catch((err) => {
-            console.warn("[WiretapAudio] audio.play() rejected (autoplay or device restriction), attempting fallback:", err);
-            this.speakScript(fallbackText, accent, rate, onWordBoundary, onEnd);
-          });
-        }
+        // Both error and play().catch can fire, including after replay or unmount.
+        const fallback = () => {
+          if (this.currentAudio !== audio) return;
+          this.currentAudio = null;
+          audio.pause();
+          this.speakScript(fallbackText, accent, audio.playbackRate, onWordBoundary, onEnd, onStart, onFailure);
+        };
+        audio.onplaying = () => {
+          if (this.currentAudio === audio) onStart?.();
+        };
+        audio.onended = () => {
+          if (this.currentAudio !== audio) return;
+          this.currentAudio = null;
+          onEnd?.();
+        };
+        audio.onerror = fallback;
+        audio.src = audioUrl;
+        audio.play()?.catch(fallback);
         return;
-      } catch (err) {
-        console.warn("[WiretapAudio] Audio init error:", err);
+      } catch {
+        this.stopSpeaking();
       }
     }
+    this.speakScript(fallbackText, accent, rate, onWordBoundary, onEnd, onStart, onFailure);
+  }
 
-    this.speakScript(fallbackText, accent, rate, onWordBoundary, onEnd);
+  public get usingSpeechFallback(): boolean {
+    return false;
   }
 
   public setPlaybackRate(rate: number): void {
     if (this.currentAudio) {
-      this.currentAudio.playbackRate = Math.max(0.7, Math.min(1.5, rate));
+      this.currentAudio.defaultPlaybackRate = Math.max(0.7, Math.min(1.5, rate));
+      this.currentAudio.playbackRate = this.currentAudio.defaultPlaybackRate;
     }
   }
 
   /**
-   * Speak intercepted audio using SpeechSynthesis with accent selection.
+   * Speak intercepted audio using Endoora's domestic Kokoro-82M TTS service.
    */
   public speakScript(
     text: string,
     accent: string,
     rate: number = 1.0,
-    onWordBoundary?: (word: string, charIndex: number) => void,
-    onEnd?: () => void
+    _onWordBoundary?: (word: string, charIndex: number) => void,
+    onEnd?: () => void,
+    onStart?: () => void,
+    onFailure?: () => void
   ): void {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) {
-      if (onEnd) onEnd();
+    if (typeof window === "undefined" || !text.trim()) {
+      (onFailure ?? onEnd)?.();
       return;
     }
 
-    window.speechSynthesis.cancel();
-    const utt = new SpeechSynthesisUtterance(text);
-    utt.lang = accent || "en-GB";
-    utt.rate = Math.max(0.7, Math.min(1.4, rate));
-    utt.pitch = 1.0;
+    this.stopSpeaking();
+    const lang = accent.toLowerCase().includes("gb") || accent.toLowerCase().includes("uk") ? "en-GB" : "en-US";
+    const qs = new URLSearchParams({ text: text.trim().slice(0, 300), lang });
+    const audio = new Audio(`/api/speech/synthesize?${qs.toString()}`);
+    audio.defaultPlaybackRate = Math.max(0.7, Math.min(1.5, rate));
+    audio.playbackRate = audio.defaultPlaybackRate;
+    this.currentAudio = audio;
 
-    // Pick suitable voice matching accent if available
-    const voices = window.speechSynthesis.getVoices();
-    if (voices && voices.length > 0) {
-      const matched = voices.find((v) => v.lang.toLowerCase().startsWith(accent.toLowerCase()));
-      if (matched) {
-        utt.voice = matched;
-      }
-    }
-
-    if (onWordBoundary) {
-      utt.onboundary = (e) => {
-        if (e.name === "word") {
-          const spoken = text.substring(e.charIndex, e.charIndex + e.charLength);
-          onWordBoundary(spoken.trim().toLowerCase(), e.charIndex);
-        }
-      };
-    }
-
-    utt.onend = () => {
-      this.currentUtterance = null;
-      if (onEnd) onEnd();
+    const finish = (callback?: () => void) => {
+      if (this.currentAudio !== audio) return;
+      this.currentAudio = null;
+      callback?.();
     };
 
-    utt.onerror = () => {
-      this.currentUtterance = null;
-      if (onEnd) onEnd();
+    audio.onplaying = () => {
+      if (this.currentAudio === audio) onStart?.();
     };
+    audio.onended = () => finish(onEnd);
+    audio.onerror = () => finish(onFailure ?? onEnd);
 
-    this.currentUtterance = utt;
-    window.speechSynthesis.speak(utt);
+    const playPromise = audio.play();
+    if (playPromise !== undefined) {
+      playPromise.catch(() => finish(onFailure ?? onEnd));
+    }
   }
 
   public stopSpeaking(): void {
-    if (this.currentAudio) {
-      try {
-        this.currentAudio.pause();
-        this.currentAudio.currentTime = 0;
-      } catch {}
-      this.currentAudio = null;
+    const audio = this.currentAudio;
+    this.currentAudio = null;
+    if (audio) {
+      audio.onplaying = audio.onended = audio.onerror = null;
+      audio.pause();
     }
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-    }
-    this.currentUtterance = null;
   }
 
   public dispose(): void {

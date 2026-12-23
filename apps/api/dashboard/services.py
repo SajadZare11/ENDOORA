@@ -533,6 +533,10 @@ def build_learner_home(user) -> dict[str, Any]:
 
     return {
         "user_id": user.id,
+        "viewer_role": getattr(user, "role", "learner"),
+        "is_verified_teacher": bool(
+            getattr(user, "role", None) == "teacher" and getattr(user, "is_teacher_verified", False)
+        ),
         "greeting_name": greeting_name,
         "preferred_locale": user.preferred_locale,
         "dashboard_state": dashboard_state,

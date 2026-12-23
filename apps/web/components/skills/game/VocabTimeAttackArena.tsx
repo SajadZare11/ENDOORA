@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffectEvent } from "react";
+import { deferSetup } from "@/lib/defer-setup";
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import styles from "./skills-game.module.css";
 import { GameLevel, GameQuestion, VocabRushResult } from "../../../data/skills/games/types";
@@ -35,11 +37,11 @@ export function VocabTimeAttackArena({ level, onClose, onNextLevel, onOpenLeader
   const [timeLeft, setTimeLeft] = useState(60);
   const [score, setScore] = useState(0);
   const [streak, setStreak] = useState(0);
-  const [maxStreak, setMaxStreak] = useState(0);
-  const [correctCount, setCorrectCount] = useState(0);
+  const [, setMaxStreak] = useState(0);
+  const [, setCorrectCount] = useState(0);
   const [totalAnswered, setTotalAnswered] = useState(0);
   const [isGameOver, setIsGameOver] = useState(false);
-  const [isPaused, setIsPaused] = useState(false);
+  const [isPaused] = useState(false);
 
   // Deck queue & question tracking
   const [cardDeck, setCardDeck] = useState<ActiveCardItem[]>([]);
@@ -53,7 +55,7 @@ export function VocabTimeAttackArena({ level, onClose, onNextLevel, onOpenLeader
   const [result, setResult] = useState<VocabRushResult | null>(null);
 
   // Timers and metrics
-  const cardStartTimeRef = useRef<number>(Date.now());
+  const cardStartTimeRef = useRef<number>(0);
   const timerIntervalRef = useRef<NodeJS.Timeout | null>(null);
   const floatingIdCounter = useRef(0);
 
@@ -61,7 +63,7 @@ export function VocabTimeAttackArena({ level, onClose, onNextLevel, onOpenLeader
   const previousDailyBest = useRef<number>(0);
 
   // Initialize deck and timer on mount
-  useEffect(() => {
+  useEffect(() => deferSetup(() => {
     previousDailyBest.current = getLevelDailyHighScore(level.skill, level.cefr);
 
     // Shuffle questions or duplicate if few to create a continuous fast-paced deck
@@ -82,8 +84,8 @@ export function VocabTimeAttackArena({ level, onClose, onNextLevel, onOpenLeader
     setTotalAnswered(0);
     setIsGameOver(false);
     setMissedQuestions([]);
-    cardStartTimeRef.current = Date.now();
-  }, [level]);
+    cardStartTimeRef.current = performance.now();
+  }), [level]);
 
   // High-fidelity audio TTS helper
   const speakText = useCallback((text?: string) => {
@@ -98,42 +100,25 @@ export function VocabTimeAttackArena({ level, onClose, onNextLevel, onOpenLeader
   }, []);
 
   // Countdown timer effect
-  useEffect(() => {
-    if (isGameOver || isPaused) return;
 
-    timerIntervalRef.current = setInterval(() => {
-      setTimeLeft((prev) => {
-        if (prev <= 1) {
-          clearInterval(timerIntervalRef.current!);
-          handleFinishRound();
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-
-    return () => {
-      if (timerIntervalRef.current) clearInterval(timerIntervalRef.current);
-    };
-  }, [isGameOver, isPaused]);
 
   // Current active question
   const currentItem = cardDeck[currentCardIdx];
   const currentQuestion = currentItem?.question;
 
   // Auto-play audio on question load for dialogues
-  useEffect(() => {
+  useEffect(() => deferSetup(() => {
     if (!currentQuestion || isGameOver) return;
     setSelectedOption(null);
     setAnsweredState("none");
-    cardStartTimeRef.current = Date.now();
+    cardStartTimeRef.current = performance.now();
 
     if (currentQuestion.speakerA?.text) {
       speakText(currentQuestion.speakerA.text);
     } else if (currentQuestion.audioText && currentQuestion.type === "chunk-fill") {
       // Auto-pronounce chunk prompts if desired
     }
-  }, [currentCardIdx, currentQuestion, isGameOver, speakText]);
+  }), [currentCardIdx, currentQuestion, isGameOver, speakText]);
 
   // Add floating visual badge
   const triggerFloatingBadge = (text: string, type: "bonus" | "time" | "penalty" | "redeem") => {
@@ -203,13 +188,34 @@ export function VocabTimeAttackArena({ level, onClose, onNextLevel, onOpenLeader
       });
       return answeredSoFar;
     });
-  }, [level, missedQuestions, timeLeft]);
+  }, [level, missedQuestions, timeLeft, setCorrectCount, setMaxStreak]);
+
+  const onCountdownTick = useEffectEvent(() => {
+    if (timeLeft <= 1) {
+      clearInterval(timerIntervalRef.current!);
+      setTimeLeft(0);
+      handleFinishRound();
+    } else {
+      setTimeLeft(timeLeft - 1);
+    }
+  });
+  useEffect(() => {
+    if (isGameOver || isPaused) return;
+
+    timerIntervalRef.current = setInterval(() => {
+      onCountdownTick();
+    }, 1000);
+
+    return () => {
+      if (timerIntervalRef.current) clearInterval(timerIntervalRef.current);
+    };
+  }, [isGameOver, isPaused]);
 
   // Handle option selection
-  const handleSelectOption = (idx: number) => {
+  const handleSelectOption = (idx: number, answeredAt: number) => {
     if (answeredState !== "none" || !currentQuestion || isGameOver) return;
 
-    const timeSpent = (Date.now() - cardStartTimeRef.current) / 1000;
+    const timeSpent = (answeredAt - cardStartTimeRef.current) / 1000;
     const isCorrect = idx === currentQuestion.correctAnswer;
 
     setSelectedOption(idx);
@@ -860,7 +866,7 @@ export function VocabTimeAttackArena({ level, onClose, onNextLevel, onOpenLeader
                   <button
                     key={idx}
                     type="button"
-                    onClick={() => handleSelectOption(idx)}
+                    onClick={(event) => handleSelectOption(idx, event.timeStamp)}
                     disabled={answeredState !== "none"}
                     style={{
                       ...btnStyle,

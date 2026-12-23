@@ -1,5 +1,6 @@
 "use client";
 
+import { deferSetup } from "@/lib/defer-setup";
 import React, { useEffect, useState } from "react";
 import { endooraWithCsrf } from "@/lib/endoora-api";
 import styles from "./site-cms-editor.module.css";
@@ -65,9 +66,9 @@ export function SiteContentCMSEditor() {
     }
   };
 
-  useEffect(() => {
+  useEffect(() => deferSetup(() => {
     fetchCmsData();
-  }, []);
+  }), []);
 
   const showNotification = (text: string, type: "success" | "error" | "info" = "info") => {
     setStatusMessage({ text, type });

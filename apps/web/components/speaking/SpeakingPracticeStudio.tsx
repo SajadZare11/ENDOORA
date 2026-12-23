@@ -1,5 +1,7 @@
 "use client";
 
+import { deferSetup } from "@/lib/defer-setup";
+import { getSpeechRecognitionCtor, type SpeechRecognitionLike } from "@/lib/speech-recognition";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
@@ -28,33 +30,6 @@ import { playEnglishSpeech, stopEnglishSpeech } from "@/lib/speech";
 import { useAudioRecorder } from "@/lib/use-audio-recorder";
 import styles from "@/app/(public)/skills/speaking/speaking.module.css";
 
-interface SpeechRecognitionLike {
-  lang: string;
-  continuous: boolean;
-  interimResults: boolean;
-  onresult:
-    | ((event: {
-        resultIndex: number;
-        results: ArrayLike<{ isFinal: boolean; 0: { transcript: string } }>;
-      }) => void)
-    | null;
-  onerror: (() => void) | null;
-  onend: (() => void) | null;
-  start: () => void;
-  stop: () => void;
-}
-
-type SpeechRecognitionCtor = new () => SpeechRecognitionLike;
-
-function getSpeechRecognitionCtor(): SpeechRecognitionCtor | null {
-  if (typeof window === "undefined") return null;
-  const w = window as unknown as {
-    SpeechRecognition?: SpeechRecognitionCtor;
-    webkitSpeechRecognition?: SpeechRecognitionCtor;
-  };
-  return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
-}
-
 function formatSeconds(totalSec: number): string {
   const safe = Math.max(0, Math.floor(totalSec));
   const m = Math.floor(safe / 60);
@@ -75,6 +50,49 @@ type ShadowingState = "idle" | "playing" | "repeat-pause" | "paused";
 interface ActiveSegmentStopper {
   endSeconds: number;
   onReached: () => void;
+}
+
+interface BuiltInSpeakingEvalIssue {
+  id: string;
+  category: string;
+  snippet: string;
+  suggestion: string;
+  explanation_fa: string;
+  explanation_en: string;
+  source?: string;
+}
+
+interface BuiltInSpeakingEvalResult {
+  sufficient: boolean;
+  word_count: number;
+  wpm: number;
+  cefr_level: string;
+  bands: {
+    fc: number;
+    lr: number;
+    gra: number;
+    pr: number;
+    overall: number;
+  };
+  rubric_100: {
+    fluency: number;
+    lexical: number;
+    grammar: number;
+    pronunciation: number;
+    content: number;
+    total: number;
+  };
+  issues: BuiltInSpeakingEvalIssue[];
+  phonology_flags: string[];
+  rewritten_text: string;
+  summary_fa: string;
+  advice_fa: string[];
+  evaluation_engine: {
+    engine_tier: "hybrid-llm" | "cpu-neural-fallback";
+    layers_used: string[];
+    llm_model?: string | null;
+    api_cost_usd: number;
+  };
 }
 
 export function SpeakingPracticeStudio({
@@ -113,9 +131,9 @@ export function SpeakingPracticeStudio({
   const [listeningPlaying, setListeningPlaying] = useState(false);
   const [listeningPaused, setListeningPaused] = useState(false);
   const [listeningCurrentTime, setListeningCurrentTime] = useState(0);
-  const [listeningDuration, setListeningDuration] = useState<number>(
-    listeningTrack?.durationSeconds ?? 0
-  );
+  const [measuredTrack, setMeasuredTrack] = useState<{ url: string; seconds: number } | null>(null);
+  const listeningDuration = measuredTrack && measuredTrack.url === listeningTrack?.url
+    ? measuredTrack.seconds : listeningTrack?.durationSeconds ?? 0;
 
   // Shadowing studio state
   const [shadowingState, setShadowingState] = useState<ShadowingState>("idle");
@@ -136,7 +154,6 @@ export function SpeakingPracticeStudio({
   const pausedDuringRepeatRef = useRef<boolean>(false);
   const shadowingCurrentIdxRef = useRef<number>(0);
   const speechRateRef = useRef<number>(speechRate);
-  speechRateRef.current = speechRate;
 
   // Per-step countdown timer
   const activeStep = SPEAKING_STEPS[activeStepIndex];
@@ -154,6 +171,12 @@ export function SpeakingPracticeStudio({
 
   // Feedback prompt copy state
   const [copiedPrompt, setCopiedPrompt] = useState(false);
+
+  // Built-in free 3-layer AI evaluator state (Step 5 Feedback)
+  const [aiEvalLoading, setAiEvalLoading] = useState(false);
+  const [aiEvalError, setAiEvalError] = useState<string | null>(null);
+  const [aiEvalResult, setAiEvalResult] = useState<BuiltInSpeakingEvalResult | null>(null);
+  const [aiAppliedToast, setAiAppliedToast] = useState(false);
 
   // Evaluation form state (5 x 20 = 100)
   const [scores, setScores] = useState({
@@ -200,20 +223,16 @@ export function SpeakingPracticeStudio({
     setActiveQuestionIdx(null);
   }, [clearRafAndTimers]);
 
-  // Keep listeningDuration synced when accent changes
-  useEffect(() => {
-    setListeningDuration(listeningTrack?.durationSeconds ?? 0);
-  }, [listeningTrack]);
-
   // Apply playbackRate live when user adjusts speed
   useEffect(() => {
+    speechRateRef.current = speechRate;
     if (audioRef.current) {
       audioRef.current.playbackRate = speechRate;
     }
   }, [speechRate]);
 
   // Load persisted progress
-  useEffect(() => {
+  useEffect(() => deferSetup(() => {
     setStore(loadSpeakingProgress());
     setSttSupported(getSpeechRecognitionCtor() !== null);
 
@@ -225,7 +244,7 @@ export function SpeakingPracticeStudio({
     return () => {
       window.removeEventListener(SPEAKING_PROGRESS_EVENT, onUpdate);
     };
-  }, []);
+  }), []);
 
   // Cleanup speech, audio & timers on unmount
   useEffect(() => {
@@ -243,11 +262,11 @@ export function SpeakingPracticeStudio({
   }, [clearRafAndTimers]);
 
   // Reset step timer & audio when changing steps
-  useEffect(() => {
+  useEffect(() => deferSetup(() => {
     setTimerRunning(false);
     setSecondsLeft(SPEAKING_STEPS[activeStepIndex].durationMinutes * 60);
     stopAudioPlayback();
-  }, [activeStepIndex, stopAudioPlayback]);
+  }), [activeStepIndex, stopAudioPlayback]);
 
   // Stop audio cleanly when accent switches
   const handleSelectAccent = useCallback(
@@ -433,7 +452,7 @@ export function SpeakingPracticeStudio({
         const dur = Number.isFinite(audio.duration) && audio.duration > 0
           ? audio.duration
           : listeningTrack.durationSeconds;
-        setListeningDuration(dur);
+        setMeasuredTrack({ url: listeningTrack.url, seconds: dur });
 
         const clampedStart = startTimeSec >= dur - 0.15 ? 0 : Math.max(0, startTimeSec);
         audio.currentTime = clampedStart;
@@ -639,7 +658,7 @@ export function SpeakingPracticeStudio({
   );
 
   const playAutoShadowingSentence = useCallback(
-    async (idx: number) => {
+    async function playAutoShadowingSentence(idx: number) {
       const sentences = session.shadowing.sentences;
       if (sequenceCancelRef.current || idx >= sentences.length) {
         stopAudioPlayback();
@@ -905,6 +924,83 @@ export function SpeakingPracticeStudio({
     } catch {
       // ignore clipboard errors
     }
+  };
+
+  const handleRunBuiltInEvaluation = async () => {
+    const transcript = sessionProgress.firstTranscript.trim();
+    if (!transcript) {
+      setAiEvalError("ابتدا متن صحبت اول خود را در کادر زیر وارد کن یا در مرحله ۴ رونویسی زنده را بزن.");
+      return;
+    }
+
+    setAiEvalLoading(true);
+    setAiEvalError(null);
+    setAiAppliedToast(false);
+    try {
+      const response = await fetch("/api/evaluation/speaking", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          transcript,
+          topic_title: `${session.titleEn} — ${session.firstSpeaking.questions.join(" ")}`,
+          target_cefr: session.level,
+          duration_seconds: firstRecorder.recordingDuration,
+          accent,
+        }),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        setAiEvalError(data?.error || "خطا در ارزیابی گفتار. لطفاً دوباره تلاش کنید.");
+        return;
+      }
+      setAiEvalResult(data as BuiltInSpeakingEvalResult);
+    } catch {
+      setAiEvalError("ارتباط با موتور ارزیابی داخلی برقرار نشد. لطفاً دوباره تلاش کنید.");
+    } finally {
+      setAiEvalLoading(false);
+    }
+  };
+
+  const handleApplyBuiltInEvaluationToStep6 = () => {
+    if (!aiEvalResult) return;
+    if (aiEvalResult.sufficient) {
+      setScores({
+        fluency: aiEvalResult.rubric_100.fluency,
+        lexical: aiEvalResult.rubric_100.lexical,
+        grammar: aiEvalResult.rubric_100.grammar,
+        pronunciation: aiEvalResult.rubric_100.pronunciation,
+        content: aiEvalResult.rubric_100.content,
+      });
+    }
+
+    const lines: string[] = [];
+    lines.push(
+      `[ارزیابی هوشمند رایگان اندورا — ${aiEvalResult.rubric_100.total}/100 | سطح ${aiEvalResult.cefr_level} | باند ${aiEvalResult.bands.overall}]`
+    );
+    if (aiEvalResult.issues.length > 0) {
+      lines.push("• اصلاحات پیشنهادی:");
+      aiEvalResult.issues.slice(0, 6).forEach((issue) => {
+        lines.push(`  - ❌ ${issue.snippet} → ✅ ${issue.suggestion} (${issue.explanation_fa})`);
+      });
+    }
+    if (aiEvalResult.phonology_flags.length > 0) {
+      lines.push("• نکات تلفظی ویژه فارسی‌زبانان:");
+      aiEvalResult.phonology_flags.slice(0, 3).forEach((flag) => {
+        lines.push(`  - ${flag}`);
+      });
+    }
+    if (aiEvalResult.rewritten_text) {
+      lines.push(`• نسخه طبیعی‌تر برای تمرین مرحله ۶:\n  ${aiEvalResult.rewritten_text}`);
+    }
+
+    const compiledNotes = lines.join("\n");
+    updateSessionProgress(
+      session.id,
+      (cur) => ({ ...cur, feedbackNotes: compiledNotes }),
+      session.level
+    );
+    setAiAppliedToast(true);
+    setTimeout(() => setAiAppliedToast(false), 3000);
   };
 
   const totalEvalScore =
@@ -1517,9 +1613,173 @@ export function SpeakingPracticeStudio({
               </ul>
             </div>
 
+            {/* Built-in Free 3-Layer Hybrid Speaking Evaluator */}
+            <div className={styles.aiEvalCard}>
+              <div className={styles.aiEvalHeader}>
+                <div>
+                  <h3 className={styles.aiEvalTitle}>
+                    ✨ ارزیابی هوشمند رایگان اندورا (درون سایت — بدون نیاز به ChatGPT)
+                  </h3>
+                  <p className={styles.aiEvalSub}>
+                    تحلیل گرامری عصبی، خطاهای تداخل زبان فارسی، تلفظ و نمره‌دهی ۵×۲۰ با موتور بومی رایگان
+                  </p>
+                </div>
+                <span className={styles.audioEngineBadge}>
+                  {aiEvalResult?.evaluation_engine.engine_tier === "hybrid-llm"
+                    ? "🧠 موتور ترکیبی ۳ لایه + Ollama (رایگان)"
+                    : "⚡ موتور عصبی آفلاین + قوانین فارسی (رایگان)"}
+                </span>
+              </div>
+
+              <label
+                htmlFor="step5-transcript-preview"
+                style={{
+                  display: "block",
+                  fontSize: "0.84rem",
+                  fontWeight: 750,
+                  marginBottom: "0.35rem",
+                }}
+              >
+                متن صحبت اول تو (برای ارزیابی فوری — در صورت نیاز همین‌جا ویرایش کن):
+              </label>
+              <textarea
+                id="step5-transcript-preview"
+                className={styles.textArea}
+                style={{ direction: "ltr", textAlign: "left", minHeight: "88px" }}
+                placeholder="Paste or type your English speaking response here to evaluate immediately..."
+                value={sessionProgress.firstTranscript}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  updateSessionProgress(
+                    session.id,
+                    (cur) => ({ ...cur, firstTranscript: val }),
+                    session.level
+                  );
+                }}
+              />
+
+              <div className={styles.aiEvalActions}>
+                <button
+                  type="button"
+                  className={styles.primaryBtn}
+                  onClick={() => void handleRunBuiltInEvaluation()}
+                  disabled={aiEvalLoading}
+                >
+                  {aiEvalLoading
+                    ? "⏳ در حال تحلیل گفتار با موتور عصبی..."
+                    : "✨ ارزیابی فوری و رایگان گفتار"}
+                </button>
+                {aiEvalResult && (
+                  <button
+                    type="button"
+                    className={styles.secondaryBtn}
+                    onClick={handleApplyBuiltInEvaluationToStep6}
+                  >
+                    {aiAppliedToast
+                      ? "✓ نمرات و اصلاحات در مرحله ۶ اعمال شد!"
+                      : "📥 اعمال خودکار نمرات و اصلاحات در مرحله ۶"}
+                  </button>
+                )}
+              </div>
+
+              {aiEvalError && <p className={styles.aiEvalError}>⚠️ {aiEvalError}</p>}
+
+              {aiEvalResult && (
+                <div className={styles.aiEvalResultBox}>
+                  <div className={styles.aiScoreSummaryRow}>
+                    <div className={styles.aiScorePillPrimary}>
+                      <span>نمره کل</span>
+                      <strong>{aiEvalResult.rubric_100.total} / 100</strong>
+                    </div>
+                    <div className={styles.aiScorePill}>
+                      <span>سطح تخمینی</span>
+                      <strong>{aiEvalResult.cefr_level}</strong>
+                    </div>
+                    <div className={styles.aiScorePill}>
+                      <span>باند آیلتس</span>
+                      <strong>{aiEvalResult.bands.overall}</strong>
+                    </div>
+                    <div className={styles.aiScorePill}>
+                      <span>تعداد کلمه</span>
+                      <strong>{aiEvalResult.word_count}</strong>
+                    </div>
+                    {aiEvalResult.wpm > 0 && (
+                      <div className={styles.aiScorePill}>
+                        <span>سرعت گفتار</span>
+                        <strong>{aiEvalResult.wpm} WPM</strong>
+                      </div>
+                    )}
+                  </div>
+
+                  {aiEvalResult.sufficient && (
+                    <div className={styles.aiRubricMiniGrid}>
+                      <span>Fluency: {aiEvalResult.rubric_100.fluency}/20</span>
+                      <span>Lexical: {aiEvalResult.rubric_100.lexical}/20</span>
+                      <span>Grammar: {aiEvalResult.rubric_100.grammar}/20</span>
+                      <span>Pronunciation: {aiEvalResult.rubric_100.pronunciation}/20</span>
+                      <span>Content: {aiEvalResult.rubric_100.content}/20</span>
+                    </div>
+                  )}
+
+                  <p className={styles.aiSummaryFa}>{aiEvalResult.summary_fa}</p>
+
+                  {aiEvalResult.issues.length > 0 && (
+                    <div className={styles.aiSectionBlock}>
+                      <div className={styles.aiSectionHeading}>
+                        🛠️ اصلاحات گرامری و تداخل زبان فارسی ({aiEvalResult.issues.length} مورد):
+                      </div>
+                      <ul className={styles.aiIssueList}>
+                        {aiEvalResult.issues.map((issue) => (
+                          <li key={issue.id} className={styles.aiIssueItem}>
+                            <div className={styles.aiIssueDiff} dir="ltr">
+                              <span className={styles.aiDiffWrong}>❌ {issue.snippet}</span>
+                              <span>→</span>
+                              <span className={styles.aiDiffRight}>✅ {issue.suggestion}</span>
+                            </div>
+                            <div className={styles.aiIssueExplain}>{issue.explanation_fa}</div>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  {aiEvalResult.rewritten_text && (
+                    <div className={styles.aiSectionBlock}>
+                      <div className={styles.aiSectionHeading}>✨ نسخه طبیعی‌تر و اصلاح‌شده:</div>
+                      <div className={styles.aiRewriteBox} dir="ltr">
+                        {aiEvalResult.rewritten_text}
+                      </div>
+                    </div>
+                  )}
+
+                  {aiEvalResult.phonology_flags.length > 0 && (
+                    <div className={styles.aiSectionBlock}>
+                      <div className={styles.aiSectionHeading}>🗣️ نکات تلفظی ویژه فارسی‌زبانان:</div>
+                      <ul className={styles.focusList}>
+                        {aiEvalResult.phonology_flags.map((flag, i) => (
+                          <li key={i}>{flag}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  {aiEvalResult.advice_fa.length > 0 && (
+                    <div className={styles.aiSectionBlock}>
+                      <div className={styles.aiSectionHeading}>🎯 توصیه‌های مربی برای مرحله ۶:</div>
+                      <ul className={styles.focusList}>
+                        {aiEvalResult.advice_fa.map((tip, i) => (
+                          <li key={i}>{tip}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
             <div className={styles.promptToolbar}>
               <strong style={{ fontSize: "0.94rem" }}>
-                پرامپت آماده ChatGPT (تنظیم‌شده برای سطح {session.level} و این موضوع):
+                گزینه اختیاری: پرامپت آماده ChatGPT (تنظیم‌شده برای سطح {session.level} و این موضوع):
               </strong>
               <button
                 type="button"
@@ -1547,7 +1807,7 @@ export function SpeakingPracticeStudio({
               <textarea
                 id="feedback-notes"
                 className={styles.textArea}
-                placeholder="اشتباهات گرامری، تلفظ‌ها و عبارت‌های طبیعی پیشنهادی ChatGPT را اینجا بنویس تا در مرحله Repetition از آن‌ها استفاده کنی..."
+                placeholder="اشتباهات گرامری، تلفظ‌ها و عبارت‌های طبیعی پیشنهادی ارزیاب هوشمند یا ChatGPT را اینجا بنویس تا در مرحله Repetition از آن‌ها استفاده کنی..."
                 value={sessionProgress.feedbackNotes}
                 onChange={(e) => {
                   const val = e.target.value;

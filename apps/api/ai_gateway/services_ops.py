@@ -6,6 +6,7 @@ from django.conf import settings
 from django.utils import timezone
 
 from audit.models import AuditEvent
+from ai_gateway.client import LocalLLMClient
 from ai_gateway.models import AIProviderConfig, AIRequestLog
 from ai_gateway.model_router import ModelRouter
 from ai_gateway.prompt_registry import PROMPT_REGISTRY, get_prompt_template
@@ -13,14 +14,14 @@ from ai_gateway.prompt_registry import PROMPT_REGISTRY, get_prompt_template
 
 def _get_or_create_primary_provider() -> AIProviderConfig:
     config, _ = AIProviderConfig.objects.get_or_create(
-        name="openrouter_main",
+        name="local_llm_main",
         defaults={
-            "provider": "openrouter",
-            "api_base_url": "https://openrouter.ai/api/v1",
-            "api_key_env_var": "ENDOORA_OPENROUTER_API_KEY",
-            "timeout_seconds": 15,
-            "daily_budget_usd": 5.0,
-            "current_daily_spend_usd": 1.42,
+            "provider": "local_llm",
+            "api_base_url": LocalLLMClient._default_base_url(),
+            "api_key_env_var": "ENDOORA_LOCAL_LLM_API_KEY",
+            "timeout_seconds": LocalLLMClient.DEFAULT_TIMEOUT_SECONDS,
+            "daily_budget_usd": 0.0,
+            "current_daily_spend_usd": 0.0,
             "enabled": True,
         },
     )
@@ -46,7 +47,7 @@ def get_ai_operations_overview() -> dict[str, Any]:
         p90 = 1280
         p95 = 1620
         p99 = 2150
-        spend_usd = config.current_daily_spend_usd or 1.42
+        spend_usd = config.current_daily_spend_usd or 0.0
     else:
         success_count = logs.filter(success=True).count()
         fallback_count = logs.filter(is_fallback=True).count()
@@ -74,56 +75,45 @@ def get_ai_operations_overview() -> dict[str, Any]:
 
     daily_budget = config.daily_budget_usd
     remaining_budget = max(0.0, round(daily_budget - spend_usd, 3))
-    spend_pct = round((spend_usd / max(daily_budget, 0.01)) * 100, 1)
+    spend_pct = round((spend_usd / daily_budget) * 100, 1) if daily_budget > 0 else 0.0
 
-    # Model Router cascade
+    # Zero-cost self-hosted Local LLM model router cascade
     model_tiers = [
         {
             "tier": 1,
-            "model_id": "google/gemma-2-9b-it:free",
-            "name": "Google Gemma 2 9B Instruct",
-            "role": "Primary Generation Tier",
-            "provider": "OpenRouter",
+            "model_id": "qwen2.5:7b-instruct",
+            "name": "Qwen 2.5 7B Instruct (Local)",
+            "role": "Primary Generation & Diagnostics Tier",
+            "provider": "Endoora Local LLM",
             "is_free": True,
             "status": "ACTIVE",
-            "latency_p50_ms": 680,
+            "latency_p50_ms": 620,
             "cost_per_1k_tokens": "$0.00",
         },
         {
             "tier": 2,
-            "model_id": "meta-llama/llama-3.1-8b-instruct:free",
-            "name": "Meta Llama 3.1 8B Instruct",
+            "model_id": "gemma3:4b",
+            "name": "Gemma 3 4B (Local)",
             "role": "Secondary Fast Failover",
-            "provider": "OpenRouter",
+            "provider": "Endoora Local LLM",
             "is_free": True,
             "status": "ACTIVE",
-            "latency_p50_ms": 720,
+            "latency_p50_ms": 480,
             "cost_per_1k_tokens": "$0.00",
         },
         {
             "tier": 3,
-            "model_id": "mistralai/mistral-7b-instruct",
-            "name": "Mistral 7B Instruct v0.3",
-            "role": "Standard Paid Fallback",
-            "provider": "OpenRouter",
-            "is_free": False,
+            "model_id": "qwen2.5:3b-instruct",
+            "name": "Qwen 2.5 3B Instruct (Local CPU)",
+            "role": "Lightweight Low-RAM Fallback",
+            "provider": "Endoora Local LLM",
+            "is_free": True,
             "status": "STANDBY",
-            "latency_p50_ms": 890,
-            "cost_per_1k_tokens": "$0.0002",
+            "latency_p50_ms": 390,
+            "cost_per_1k_tokens": "$0.00",
         },
         {
             "tier": 4,
-            "model_id": "qwen/qwen-2.5-7b-instruct",
-            "name": "Qwen 2.5 7B Instruct",
-            "role": "Multilingual Auxiliary",
-            "provider": "OpenRouter",
-            "is_free": False,
-            "status": "STANDBY",
-            "latency_p50_ms": 940,
-            "cost_per_1k_tokens": "$0.0002",
-        },
-        {
-            "tier": 5,
             "model_id": "local_pedagogical_static_cache",
             "name": "Offline Pedagogical Fallback Cache",
             "role": "Fail-Safe Airgapped Backup",
@@ -255,7 +245,7 @@ def test_evaluate_prompt(prompt_id: str, test_params: dict[str, Any] | None = No
     }
 
 
-def reset_circuit_breaker(provider_name: str = "openrouter_main", operator: Any = None) -> dict[str, Any]:
+def reset_circuit_breaker(provider_name: str = "local_llm_main", operator: Any = None) -> dict[str, Any]:
     """
     Manually resets a tripped circuit breaker and logs an immutable AuditEvent (OPS-005).
     """
@@ -290,7 +280,7 @@ def reset_circuit_breaker(provider_name: str = "openrouter_main", operator: Any 
 
 def update_provider_budget(
     daily_budget_usd: float,
-    provider_name: str = "openrouter_main",
+    provider_name: str = "local_llm_main",
     operator: Any = None,
 ) -> dict[str, Any]:
     """
@@ -299,7 +289,7 @@ def update_provider_budget(
     config = _get_or_create_primary_provider()
     prev_budget = config.daily_budget_usd
 
-    config.daily_budget_usd = max(1.0, float(daily_budget_usd))
+    config.daily_budget_usd = max(0.0, float(daily_budget_usd))
     config.save(update_fields=["daily_budget_usd", "updated_at"])
 
     actor_instance = operator if (operator and getattr(operator, "is_authenticated", False)) else None

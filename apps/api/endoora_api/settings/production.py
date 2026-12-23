@@ -10,6 +10,12 @@ USE_X_FORWARDED_HOST = True
 USE_X_FORWARDED_PORT = True
 
 SECURE_SSL_REDIRECT = True
+# Allow internal Docker healthchecks, Prometheus scraper, and self-hosted LiveKit webhooks over HTTP inside endoora-internal.
+SECURE_REDIRECT_EXEMPT = [
+    r"^api/health/?$",
+    r"^api/observability/metrics/?$",
+    r"^api/live-classes/webhooks/livekit/?$",
+]
 # Nginx overwrites this header and the API is internal to the Compose network.
 ZARINPAL_SANDBOX = env_bool('ZARINPAL_SANDBOX', default=False)
 ENDOORA_OTP_PROVIDER = os.getenv('ENDOORA_OTP_PROVIDER', 'kavenegar')
@@ -19,6 +25,38 @@ CACHES = {
         "LOCATION": ENDOORA_REDIS_URL,
     }
 }
+# Redis-backed sessions with PostgreSQL durability for high-concurrency traffic spikes.
+SESSION_ENGINE = "django.contrib.sessions.backends.cached_db"
+SESSION_CACHE_ALIAS = "default"
+
+# PgBouncer transaction-pooling defaults in production (primary + optional replica).
+for _db_alias in ("default", "replica"):
+    if _db_alias in DATABASES:
+        DATABASES[_db_alias]["CONN_MAX_AGE"] = env_int("ENDOORA_DB_CONN_MAX_AGE", default=0)
+        DATABASES[_db_alias]["CONN_HEALTH_CHECKS"] = True
+        DATABASES[_db_alias]["DISABLE_SERVER_SIDE_CURSORS"] = env_bool(
+            "ENDOORA_DB_DISABLE_SERVER_SIDE_CURSORS",
+            default=True,
+        )
+
+# Edge real-IP trust, enforced CSP, and anti-bot PoW defaults in production.
+ENDOORA_TRUST_X_REAL_IP = env_bool("ENDOORA_TRUST_X_REAL_IP", default=True)
+ENDOORA_CSP_REPORT_ONLY = env_bool("ENDOORA_CSP_REPORT_ONLY", default=False)
+ENDOORA_POW_REQUIRED = env_bool("ENDOORA_POW_REQUIRED", default=True)
+ENDOORA_IP_RATE_LIMIT_PER_MINUTE = env_int("ENDOORA_IP_RATE_LIMIT_PER_MINUTE", default=240)
+
+# Phase 2 upload security, async queue, and crash-tracking defaults in production.
+ENDOORA_STRICT_UPLOAD_MAGIC_BYTES = env_bool("ENDOORA_STRICT_UPLOAD_MAGIC_BYTES", default=True)
+ENDOORA_CLAMAV_ENABLED = env_bool("ENDOORA_CLAMAV_ENABLED", default=False)
+ENDOORA_CLAMAV_FAIL_OPEN = env_bool("ENDOORA_CLAMAV_FAIL_OPEN", default=False)
+CELERY_TASK_ALWAYS_EAGER = env_bool("ENDOORA_CELERY_EAGER", default=False)
+
+from observability.error_tracking import init_error_tracking
+init_error_tracking(
+    dsn=ENDOORA_GLITCHTIP_DSN,
+    environment=ENDOORA_ENV,
+    traces_sample_rate=ENDOORA_SENTRY_TRACES_SAMPLE_RATE,
+)
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
 SECURE_HSTS_SECONDS = 31536000

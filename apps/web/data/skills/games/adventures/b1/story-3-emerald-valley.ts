@@ -14,7 +14,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 1,
     pathCode: "root",
     passageEn:
-      "Maya and Tariq had prepared for months to undertake the legendary three-day trek to Emerald Valley, a remote highland canyon famous for turquoise glacial streams and hidden ancient trails. Accompanied by Jasper, their spirited golden retriever, they stood at the trailhead beneath misty granite peaks. According to their topographic map, the main lower trail followed a rushing river through dense pine forests, while an older, steeper ridge path promised breathtaking panoramic views from high above the clouds.",
+      "Maya and Tariq had prepared for months to undertake the legendary three-day trek to Emerald Valley, a remote highland canyon famous for turquoise glacial streams and hidden ancient trails. Their goal was Emerald Waterfall, known to local hikers as Whispering Falls. Accompanied by Jasper, their spirited golden retriever, they stood at the trailhead beneath misty granite peaks. According to their topographic map, the main lower trail followed a rushing river through dense pine forests, while an older, steeper ridge path promised breathtaking panoramic views from high above the clouds. Both routes met at the falls on day three.",
     keywords: [
       { word: "undertake", meaningFa: "عهده‌دار شدن / آغاز کردن یک سفر یا کار بزرگ", phonetic: "/ˌʌndəˈteɪk/" },
       { word: "glacial", meaningFa: "یخچالی و آب‌شده از برف‌های کوهستان", phonetic: "/ˈɡlæsiəl/" },
@@ -31,7 +31,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "steeper ridge path promised breathtaking panoramic views from high above the clouds",
-      clueFa: "خط آخر رو نگاه کن دوست من؛ چشم‌اندازهای سراسرنما و نفس‌گیر از بالای ابرها.",
+      clueFa: "چشم‌اندازهای سراسرنما و نفس‌گیر از بالای ابرها.",
     },
     choiceA: {
       labelEn: "Follow the sheltered pine forest trail along the rushing turquoise river!",
@@ -67,7 +67,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "reinforced and well maintained by local park rangers",
-      clueFa: "خط آخر رو ببین عزیزم؛ محیط‌بانان محلی پارک کابل‌ها رو تقویت کرده بودند.",
+      clueFa: "محیط‌بانان محلی پارک کابل‌ها رو تقویت کرده بودند.",
     },
     choiceA: {
       labelEn: "Cross the wooden suspension bridge one by one with Jasper!",
@@ -101,7 +101,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "greeted them warmly with steaming wild-mint tea",
-      clueFa: "خط ماقبل آخر رو بخون؛ چای داغ و معطر نعنای کوهی بهشون داد.",
+      clueFa: "چای داغ و معطر نعنای کوهی بهشون داد.",
     },
     choiceA: {
       labelEn: "Rest at Samuel's stone hut and hear the folklore of Emerald Waterfall!",
@@ -136,7 +136,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "pointed to the 'Ancient Cedar Grove'",
-      clueFa: "خط آخر رو نگاه کن دوست من؛ به سمت «بیشه سروهای کهنسال» اشاره داشت.",
+      clueFa: "به سمت «بیشه سروهای کهنسال» اشاره داشت.",
     },
     choiceA: {
       labelEn: "Trek into the Ancient Cedar Grove to seek the thousand-year-old tree!",
@@ -169,7 +169,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "it glowed with vibrant green veins like a genuine rough emerald",
-      clueFa: "خط آخر رو ببین؛ با رگه‌های سبز درخشان مثل زمرد طبیعی می‌درخشید.",
+      clueFa: "با رگه‌های سبز درخشان مثل زمرد طبیعی می‌درخشید.",
     },
     choiceA: {
       labelEn: "Pocket the green gemstone as a lucky expedition talisman!",
@@ -186,7 +186,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 3,
     pathCode: "BA",
     passageEn:
-      "Samuel unrolled a hand-drawn leather map showing secret shepherd paths etched across the high plateau. 'Generations of shepherds have guarded the secret of the Sky Sanctuary,' he smiled warmly. 'If you take the High Ridge route, you will find a natural crystal spring where mountain eagles nest. It will cut two hours off your journey to the valley floor.'",
+      "Samuel told them how the falls got their name. According to legend, the water whispered the names of lost shepherds. Then Samuel unrolled a hand-drawn leather map showing secret shepherd paths etched across the high plateau. 'Generations of shepherds have guarded the secret of the Sky Sanctuary,' he smiled warmly. 'If you take the High Ridge route, you will find a natural crystal spring where mountain eagles nest. It will cut two hours off your journey to the valley floor.'",
     keywords: [
       { word: "plateau", meaningFa: "فلات مرتفع کوهستانی", phonetic: "/ˈplætəʊ/" },
       { word: "sanctuary", meaningFa: "پناهگاه امن و مقدس طبیعت", phonetic: "/ˈsæŋktʃuəri/" },
@@ -202,7 +202,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "where mountain eagles nest",
-      clueFa: "خط سوم رو نگاه کن عزیزم؛ عقاب‌های بلندپرواز کوهستان لانه داشتند.",
+      clueFa: "عقاب‌های بلندپرواز کوهستان لانه داشتند.",
     },
     choiceA: {
       labelEn: "Follow Samuel's secret shepherd trail to the Sky Sanctuary!",
@@ -235,7 +235,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "a weather-sealed brass cylinder containing the summit guestbook",
-      clueFa: "خط آخر رو ببین؛ استوانه برنجی ضدآب حاوی دفترچه یادبود صعودکنندگان.",
+      clueFa: "استوانه برنجی ضدآب حاوی دفترچه یادبود صعودکنندگان.",
     },
     choiceA: {
       labelEn: "Sign your names into the historic mountaineers' summit log!",
@@ -270,7 +270,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "so wide that eight hikers joining hands could barely encircle it",
-      clueFa: "خط دوم رو بخون؛ هشت کوهنورد دست در دست هم به زحمت به هم می‌رسیدند.",
+      clueFa: "هشت کوهنورد دست در دست هم به زحمت به هم می‌رسیدند.",
     },
     choiceA: {
       labelEn: "Pitch your lightweight expedition tent beside the orchid pool!",
@@ -287,7 +287,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "AAB",
     passageEn:
-      "Following the gorge, the roar of falling water intensified until they rounded a granite bend and beheld Whispering Falls. A roaring veil of white water plunged two hundred feet into a glowing turquoise lagoon, generating an eternal rainbow that arched across the canyon walls. Cool, fragrant spray washed over their tired faces, filling them with boundless joy.",
+      "On the third morning they followed the roar of water through the gorge. The sound intensified. They rounded a granite bend and beheld Whispering Falls. A roaring veil of white water plunged two hundred feet into a glowing turquoise lagoon, generating an eternal rainbow that arched across the canyon walls. Cool, fragrant spray washed over their tired faces, filling them with boundless joy.",
     keywords: [
       { word: "intensified", meaningFa: "شدت گرفت و قوی‌تر شد", phonetic: "/ɪnˈtensɪfaɪd/" },
       { word: "veil", meaningFa: "پرده و تور آبشار", phonetic: "/veɪl/" },
@@ -303,7 +303,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "generating an eternal rainbow that arched across the canyon walls",
-      clueFa: "خط سوم رو ببین؛ یک رنگین‌کمان ابدی و درخشان ایجاد شده بود.",
+      clueFa: "یک رنگین‌کمان ابدی و درخشان ایجاد شده بود.",
     },
     choiceA: {
       labelEn: "Swim cautiously in the turquoise lagoon pool under the rainbow!",
@@ -336,7 +336,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "the stone caught the flickering golden flames and radiated an emerald beacon",
-      clueFa: "خط آخر رو نگاه کن؛ مثل مشعل زمردین درخشید و نور به چادر تاباند.",
+      clueFa: "مثل مشعل زمردین درخشید و نور به چادر تاباند.",
     },
     choiceA: {
       labelEn: "Roast campfire marshmallows and share ghost stories under the stars!",
@@ -369,7 +369,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "clusters of raw, hexagonal beryl crystals",
-      clueFa: "خط ماقبل آخر رو بخون؛ بلورهای شش‌ضلعی منظم بودند.",
+      clueFa: "بلورهای شش‌ضلعی منظم بودند.",
     },
     choiceA: {
       labelEn: "Log the precise GPS coordinates to request national park protection!",
@@ -402,7 +402,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "a pair of magnificent golden eagles watched peacefully over the valley",
-      clueFa: "خط آخر رو ببین؛ یک جفت عقاب طلایی باشکوه.",
+      clueFa: "یک جفت عقاب طلایی باشکوه.",
     },
     choiceA: {
       labelEn: "Fill your canteens with pure sweet water from the crystal spring!",
@@ -419,7 +419,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "BAB",
     passageEn:
-      "Elder Samuel led with the surefooted stride of a mountain goat, entertaining them with legends of miners and explorers who had searched for the valley's secrets. With his guidance, they navigated a tricky scree slope effortlessly, arriving at the lower canyon gate hours before the sun began to sink below the horizon.",
+      "After a neighbor took charge of the flock, Samuel led with the surefooted stride of a mountain goat, entertaining them with legends of miners and explorers who had searched for the valley's secrets. With his guidance, they navigated a tricky scree slope effortlessly, arriving at the lower canyon gate hours before the sun began to sink below the horizon.",
     keywords: [
       { word: "surefooted", meaningFa: "استوارگام و بدون لغزش در شیب‌ها", phonetic: "/ˌʃɔːˈfʊtɪd/" },
       { word: "stride", meaningFa: "گام‌های بلند و محکم", phonetic: "/straɪd/" },
@@ -435,7 +435,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "navigated a tricky scree slope effortlessly",
-      clueFa: "خط دوم رو ببین عزیزم؛ با گام‌های استوار و بدون هیچ زحمتی مثل بز کوهی.",
+      clueFa: "با گام‌های استوار و بدون هیچ زحمتی مثل بز کوهی.",
     },
     choiceA: {
       labelEn: "Help Samuel pitch camp at the ancient shepherd's pine grove!",
@@ -452,7 +452,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "BBA",
     passageEn:
-      "Tariq inscribed their names into the mountaineers' log: 'Maya, Tariq, and Jasper the brave dog — October 2026'. As he flipped through earlier pages, he found entries from legendary explorers dating back seventy years, each leaving words of wisdom about respecting the wild mountains.",
+      "Tariq inscribed their names into the mountaineers' log: 'Maya, Tariq, and Jasper the brave dog — October 2026'. As he flipped through earlier pages, he found entries from legendary explorers dating back more than seventy years, each leaving words of wisdom about respecting the wild mountains.",
     keywords: [
       { word: "inscribed", meaningFa: "ثبت کرد / با دقت نوشت", phonetic: "/ɪnˈskraɪbd/" },
       { word: "wisdom", meaningFa: "حکمت و پند ارزشمند", phonetic: "/ˈwɪzdəm/" },
@@ -468,7 +468,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "each leaving words of wisdom about respecting the wild mountains",
-      clueFa: "خط آخر رو نگاه کن؛ سخنان حکیمانه درباره احترام به طبیعت وحشی کوه.",
+      clueFa: "سخنان حکیمانه درباره احترام به طبیعت وحشی کوه.",
     },
     choiceA: {
       labelEn: "Read the oldest nineteen-fifties entry aloud by the stone cairn!",
@@ -501,7 +501,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "fields of purple alpine wildflowers directly to the Emerald Lake campsite",
-      clueFa: "خط اول رو ببین؛ دشت‌هایی از گل‌های وحشی بنفش کوهستان.",
+      clueFa: "دشت‌هایی از گل‌های وحشی بنفش کوهستان.",
     },
     choiceA: {
       labelEn: "Hike briskly down through the fragrant purple wildflower fields!",
@@ -520,14 +520,14 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "AAAA",
     passageEn:
-      "Nestled beside the orchid pool beneath the thousand-year-old cedar, Maya and Tariq zipped up their cozy sleeping bags. Jasper curled at their feet, purring with content under the starry canopy.",
+      "Nestled beside the orchid pool beneath the thousand-year-old cedar, Maya and Tariq zipped up their cozy sleeping bags. Jasper curled at their feet, sighing contentedly under the starry canopy.",
     keywords: [{ word: "canopy", meaningFa: "سقف شاخ‌وبرگ درختان", phonetic: "/ˈkænəpi/" }],
     question: {
       promptEn: "Where did Jasper sleep for the night?",
       promptFa: "جسپر شب را در کجا به خواب رفت؟",
       options: ["Curled at their feet inside the tent", "Up in the tree branches", "Outside in the river water"],
       correctIndex: 0,
-      hintSnippet: "Jasper curled at their feet, purring with content",
+      hintSnippet: "Jasper curled at their feet, sighing contentedly",
       clueFa: "پایین پاهای بچه‌ها با آرامش حلقه زد و خوابید.",
     },
     choiceA: {
@@ -645,7 +645,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "ABAB",
     passageEn:
-      "Tariq aligned their telescope with Jupiter, viewing its four Galilean moons with astonishing clarity. Jasper sat quietly, resting his head on Maya's knee under the vast cosmos.",
+      "Their stargazing app showed them where to find Jupiter. Tariq aligned their telescope with Jupiter, viewing its four Galilean moons with astonishing clarity. Jasper sat quietly, resting his head on Maya's knee under the vast cosmos.",
     keywords: [{ word: "astonishing", meaningFa: "حیرت‌انگیز و شگفت‌آور", phonetic: "/əˈstɒnɪʃɪŋ/" }],
     question: {
       promptEn: "Which planet and its four moons did they view through the telescope?",
@@ -695,7 +695,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "ABBB",
     passageEn:
-      "Their macro photographs of the hexagonal beryl crystals won first place in the National Earth Science Gallery, earning scholarships for both young explorers.",
+      "The Geological Survey submitted their photos for an award. Their macro photographs of the hexagonal beryl crystals won first place in the National Earth Science Gallery, earning scholarships for both young explorers.",
     keywords: [{ word: "scholarships", meaningFa: "بورسیه‌های تحصیلی دانشگاهی", phonetic: "/ˈskɒləʃɪps/" }],
     question: {
       promptEn: "What did the high-resolution crystal photos win?",
@@ -840,8 +840,8 @@ const nodes: NodeDraft[] = [
       descriptionFa: "پایان شماره ۲۵",
     },
     choiceB: {
-      labelEn: "Carve the quote into a fallen pine log near the trail summit!",
-      labelFa: "این جمله زیبا را روی تنه افتاده کاج کنار قله حکاکی کنید!",
+      labelEn: "Copy the quote onto a wooden sign for the park office!",
+      labelFa: "این جمله را روی تابلویی چوبی برای دفتر پارک بنویسید!",
       descriptionFa: "پایان شماره ۲۶",
     },
   },
@@ -874,7 +874,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "BBBA",
     passageEn:
-      "Descending through the ocean of purple lupines and mountain bells, the sweet floral fragrance surrounded them. Jasper bounded playfully ahead, his golden coat shining in the evening glow.",
+      "As they descended through purple lupines and mountain bells, the sweet floral fragrance surrounded them. Jasper bounded playfully ahead, his golden coat shining in the evening glow. At last they stepped into a meadow beside the lake.",
     keywords: [{ word: "lupines", meaningFa: "گل‌های کوهستانی لوپین بنفش", phonetic: "/ˈluːpɪnz/" }],
     question: {
       promptEn: "What surrounded the hikers as they descended through the wildflower meadows?",
@@ -927,7 +927,7 @@ const endings: EndingDraft[] = [
   { pathCode: "AAAAA", titleEn: "Songbirds of the Dawn", titleFa: "نغمه پرندگان سحرخیز", badgeCategory: "legendary", badgeIcon: "🌲", badgeNameFa: "پایان بهشتی و آرام", climaxEn: "Waking to morning songbirds beneath the ancient cedar, Maya and Tariq understand the soul of the forest.", climaxFa: "با بیدار شدن با نغمه پرندگان زیر سرو هزارساله، مایا و طارق روح زنده طبیعت را حس کردند.", xpReward: 235 },
   { pathCode: "AAAAB", titleEn: "The Dewdrop Tea", titleFa: "چای شبنم ارکیده", badgeCategory: "scholar", badgeIcon: "🍵", badgeNameFa: "پایان شاعرانه و دلنشین", climaxEn: "The sweet orchid dew tea warms their spirits as sunrise gilds the emerald canopy.", climaxFa: "چای شبنم ارکیده جانشان را گرم کرد و پرتوهای زرین خورشید بر شاخسار سروها تابید.", xpReward: 215 },
   { pathCode: "AAABA", titleEn: "The Conservatory Record", titleFa: "ثبت در بایگانی ملی جنگل", badgeCategory: "scholar", badgeIcon: "📜", badgeNameFa: "پایان علمی و ماندگار", climaxEn: "The National Conservatory declares the Grandfather Tree a permanent protected national monument.", climaxFa: "سازمان منابع طبیعی درخت کهنسال را به عنوان اثر ملی ماندگار و محافظت‌شده ثبت کرد.", xpReward: 240 },
-  { pathCode: "AAABB", titleEn: "The Botanical Artist", titleFa: "نقاش گیاهان کوهستان", badgeCategory: "explorer", badgeIcon: "🎨", badgeNameFa: "پایان هنری درخشان", climaxEn: "Maya's botanical illustrations win the Grand Gold Ribbon at the National Outdoor Arts Gala.", climaxFa: "نقاشی‌های گیاه‌شناسی مایا روبان طلای جشنواره ملی هنرهای طبیعت را از آن خود کرد.", xpReward: 220 },
+  { pathCode: "AAABB", titleEn: "The Botanical Artist", titleFa: "نقاش گیاهان کوهستان", badgeCategory: "explorer", badgeIcon: "🎨", badgeNameFa: "پایان هنری درخشان", climaxEn: "Maya's botanical illustrations win the Grand Gold Ribbon at the Mountain Travelers' Expo.", climaxFa: "نقاشی‌های گیاه‌شناسی مایا روبان طلای نمایشگاه گردشگران کوهستان را از آن خود کرد.", xpReward: 220 },
   { pathCode: "AABAA", titleEn: "The Rainbow Center", titleFa: "در قلب رنگین‌کمان", badgeCategory: "legendary", badgeIcon: "🌈", badgeNameFa: "پایان اسطوره‌ای و رویایی", climaxEn: "Standing inside the shimmering rainbow spray, their triumphant photograph becomes world famous.", climaxFa: "ایستادن در میان قطرات نورانی رنگین‌کمان عکسی جاودانه در رسانه‌های گردشگری جهان شد.", xpReward: 250 },
   { pathCode: "AABAB", titleEn: "Pebbles of the Turquoise Deep", titleFa: "سنگ‌های فیروزه‌ای تالاب", badgeCategory: "explorer", badgeIcon: "💎", badgeNameFa: "پایان درخشان", climaxEn: "The polished turquoise stones they collected shine on their desks as reminders of pure wonder.", climaxFa: "سنگ‌ریزه‌های صیقلی فیروزه‌ای روی میزهایشان نمادی ابدی از شگفتی‌های طبیعت شدند.", xpReward: 210 },
   { pathCode: "AABBA", titleEn: "The Crystal Cavern Hall", titleFa: "تالار آیینه‌ای بلورها", badgeCategory: "legendary", badgeIcon: "✨", badgeNameFa: "پایان ماجراجویانه برتر", climaxEn: "The lantern illuminates a secret crystal palace behind the falls that had stayed hidden for centuries.", climaxFa: "نور فانوس قصر بلورین پنهان‌شده پشت آبشار را که قرن‌ها مخفی مانده بود آشکار کرد.", xpReward: 245 },
@@ -936,8 +936,8 @@ const endings: EndingDraft[] = [
   { pathCode: "ABAAB", titleEn: "The Golden Retriever's Treat", titleFa: "پاداش جسپر قهرمان", badgeCategory: "funny", badgeIcon: "🐕", badgeNameFa: "پایان شیرین و صمیمی", climaxEn: "Jasper happily wags his tail, celebrated as the bravest and most faithful mountain companion.", climaxFa: "جسپر با شادی دمش را تکان داد و به عنوان شجاع‌ترین همراه کوهستان تشویق شد.", xpReward: 195 },
   { pathCode: "ABABA", titleEn: "The Celestial Explorer", titleFa: "رصدگر منظومه مشتری", badgeCategory: "scholar", badgeIcon: "🪐", badgeNameFa: "پایان نجومی", climaxEn: "Their detailed telescope notes earn praise from the Astronomical Union's youth research society.", climaxFa: "یادداشت‌های رصدی آنها مورد تحسین انجمن تحقیقات نجومی جوانان قرار گرفت.", xpReward: 220 },
   { pathCode: "ABABB", titleEn: "The Shooting Star Vow", titleFa: "آرزوی ستاره دنباله‌دار", badgeCategory: "heroic", badgeIcon: "🌠", badgeNameFa: "پایان آرزومندانه", climaxEn: "Their wish on the blazing meteor seals a lifetime promise to protect wild nature everywhere.", climaxFa: "آرزوی آنها زیر نور شهاب‌سنگ، پیمانی ابدی برای پاسداری از طبیعت وحشی شد.", xpReward: 230 },
-  { pathCode: "ABBAA", titleEn: "The Jasper Geological Reserve", titleFa: "ذخیره‌گاه زمین‌شناسی جسپر", badgeCategory: "legendary", badgeIcon: "🏞️", badgeNameFa: "پایان تاریخی و افتخارآفرین", climaxEn: "A bronze park plaque names the pristine canyon after Jasper, honoring the dog who smelled the emeralds.", climaxFa: "لوح یادبود پارک ملی، دره را به نام جسپر ثبت کرد تا یاد سگی که زمردها را یافت زنده بماند.", xpReward: 250 },
-  { pathCode: "ABBAB", titleEn: "Guardians of the Fault", titleFa: "پاسداران کانی‌های کهن", badgeCategory: "heroic", badgeIcon: "🛡️", badgeNameFa: "پایان زیست‌محیطی", climaxEn: "Park rangers award Maya and Tariq golden badges for stopping illegal mineral prospectors.", climaxFa: "محیط‌بانان مدال طلای افتخار را برای جلوگیری از تخریب معادن به مایا و طارق اهدا کردند.", xpReward: 235 },
+  { pathCode: "ABBAA", titleEn: "Guardians of the Fault", titleFa: "پاسداران کانی‌های کهن", badgeCategory: "heroic", badgeIcon: "🛡️", badgeNameFa: "پایان زیست‌محیطی", climaxEn: "Park rangers award Maya and Tariq golden badges for protecting the crystal formations.", climaxFa: "محیط‌بانان مدال طلای افتخار را برای حفاظت از بلورها به مایا و طارق اهدا کردند.", xpReward: 235 },
+  { pathCode: "ABBAB", titleEn: "The Jasper Geological Reserve", titleFa: "ذخیره‌گاه زمین‌شناسی جسپر", badgeCategory: "legendary", badgeIcon: "🏞️", badgeNameFa: "پایان تاریخی و افتخارآفرین", climaxEn: "A bronze park plaque names the pristine canyon after Jasper, honoring the dog who found the emeralds.", climaxFa: "لوح یادبود پارک ملی، دره را به نام جسپر ثبت کرد تا یاد سگی که زمردها را یافت زنده بماند.", xpReward: 250 },
   { pathCode: "ABBBA", titleEn: "The Earth Science Scholars", titleFa: "دانشمندان جوان علوم زمین", badgeCategory: "scholar", badgeIcon: "🎓", badgeNameFa: "پایان دانشگاهی ممتاز", climaxEn: "Their university presentation on crystal genesis earns standing applause from geology professors.", climaxFa: "کنفرانس دانشگاهی آنها درباره تشکیل بلورها تشویق ایستاده اساتید زمین‌شناسی را به همراه داشت.", xpReward: 245 },
   { pathCode: "ABBBB", titleEn: "The Cover of Explorer", titleFa: "روی جلد نشریه کاوشگران", badgeCategory: "explorer", badgeIcon: "📸", badgeNameFa: "پایان مطبوعاتی پرشکوه", climaxEn: "The macro crystal photo graces the front cover of international outdoor magazines worldwide.", climaxFa: "تصویر ماکروی بلورهای زمرد روی جلد معتبرترین نشریات گردشگری جهان رفت.", xpReward: 225 },
   { pathCode: "BAAAA", titleEn: "The Elixir of the Peaks", titleFa: "اکسیر قله‌های سرسبز", badgeCategory: "legendary", badgeIcon: "💧", badgeNameFa: "پایان گوارا و سلامتی", climaxEn: "The sweet limestone spring water is remembered by the friends as the purest taste on earth.", climaxFa: "آب زلال چشمه کوهستان در خاطره هر دو دوست به عنوان پاک‌ترین طعم زمین ثبت شد.", xpReward: 230 },
@@ -949,7 +949,7 @@ const endings: EndingDraft[] = [
   { pathCode: "BABBA", titleEn: "The Feast of Whispering Pines", titleFa: "ضیافت کاج‌های زمزمه‌گر", badgeCategory: "funny", badgeIcon: "🍲", badgeNameFa: "پایان لذیذ و خاطره‌انگیز", climaxEn: "Sharing the aromatic herb stew under the stars, they experience the richest simple joys of life.", climaxFa: "چشیدن خوراک کوهستانی زیر آسمان شب، زیباترین لذت‌های ساده و ناب زندگی را به آنها چشاند.", xpReward: 210 },
   { pathCode: "BABBB", titleEn: "The Secret Trail Recipe", titleFa: "دستور پخت جادویی کوهستان", badgeCategory: "scholar", badgeIcon: "📖", badgeNameFa: "پایان آشپزی کوهنوردی", climaxEn: "Samuel's stew recipe becomes a favorite tradition on family camping trips for generations.", climaxFa: "دستور خوراک ساموئل به پای ثابت تمام سفرهای کمپینگ خانوادگی در نسل‌های بعد تبدیل شد.", xpReward: 200 },
   { pathCode: "BBAAA", titleEn: "The Unbreakable Explorers' Oath", titleFa: "سوگند شکست‌ناپذیر کاشفان", badgeCategory: "legendary", badgeIcon: "📜", badgeNameFa: "پایان جوانمردی و تعهد", climaxEn: "Repeating the 1950 pledge, Maya and Tariq commit their lives to defending earth's wilderness.", climaxFa: "با تکرار سوگند سال ۱۹۵۰، مایا و طارق زندگی‌شان را وقف پاسداری از حیات وحش زمین کردند.", xpReward: 250 },
-  { pathCode: "BBAAB", titleEn: "The Inscribed Pine Log", titleFa: "یادگار حکاکی‌شده بر تنه کاج", badgeCategory: "heroic", badgeIcon: "🌲", badgeNameFa: "پایان انگیزشی برای همه", climaxEn: "Generations of summit climbers stop to read the carved words and walk more gently upon the earth.", climaxFa: "نسل‌های بعدی کوهنوردان پای تنه کاج ایستادند و یاد گرفتند با احترام بر زمین قدم بگذارند.", xpReward: 225 },
+  { pathCode: "BBAAB", titleEn: "The Summit Pledge", titleFa: "پیمان کوهنوردان", badgeCategory: "heroic", badgeIcon: "🌲", badgeNameFa: "پایان انگیزشی برای همه", climaxEn: "Generations of climbers read the sign at the park office and walk more gently upon the earth.", climaxFa: "نسل‌های بعدی کوهنوردان تابلو را در دفتر پارک خواندند و یاد گرفتند با احترام بر زمین قدم بگذارند.", xpReward: 225 },
   { pathCode: "BBABA", titleEn: "Hands Raised on Eagle Rock", titleFa: "دست‌ها برافراشته بر صخره عقاب", badgeCategory: "heroic", badgeIcon: "⛰️", badgeNameFa: "پایان حماسی و پرافتخار", climaxEn: "Standing tall on the summit precipice, they let out a triumphant cheer that echoes across valleys.", climaxFa: "بر فراز قله عقاب، فریاد شادمانی سر دادند که پژواک آن در دل تمام دره‌ها پیچید.", xpReward: 235 },
   { pathCode: "BBABB", titleEn: "The Sunset Silhouette", titleFa: "سیلوئت طلایی سه دوست", badgeCategory: "legendary", badgeIcon: "🌅", badgeNameFa: "پایان شاعرانه و ماندگار", climaxEn: "The breathtaking silhouette photo of two hikers and their dog at sunset captures the spirit of youth.", climaxFa: "عکس ضد نور دو کوهنورد و سگ وفادارشان در غروب آفتاب نماد جاودانه شور جوانی شد.", xpReward: 245 },
   { pathCode: "BBBAA", titleEn: "The Touch of Emerald Lake", titleFa: "آرامش در دریاچه زمرد", badgeCategory: "explorer", badgeIcon: "🏊", badgeNameFa: "پایان باطراوت", climaxEn: "Dipping their hands into the cool water of Emerald Lake, all fatigue melts away into pure joy.", climaxFa: "با لمس آب زلال دریاچه زمرد، تمام خستگی سفر به آرامشی بهشتی و عمیق بدل شد.", xpReward: 230 },

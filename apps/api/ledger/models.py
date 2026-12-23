@@ -35,9 +35,9 @@ class CommissionRule(models.Model):
     rate_percentage = models.DecimalField(
         max_digits=5,
         decimal_places=2,
-        default=Decimal("15.00"),
+        default=Decimal("5.00"),
         validators=[MinValueValidator(Decimal("0.00")), MaxValueValidator(Decimal("100.00"))],
-        help_text="درصد کارمزد پلتفرم (مثلاً ۱۵.۰۰ یعنی ۱۵ درصد)",
+        help_text="درصد کارمزد پلتفرم (مثلاً ۵.۰۰ یعنی ۵ درصد)",
     )
     fixed_fee_toman = models.DecimalField(
         max_digits=12,
@@ -336,3 +336,246 @@ class PayoutAuditLog(models.Model):
 
     def __str__(self):
         return f"AuditLog {self.action} on {self.payout_request_id} by {self.performed_by.email}"
+
+
+class PlatformCommissionConfig(models.Model):
+    """
+    Singleton platform-wide commission & settlement configuration controlled from Admin panel.
+    """
+    singleton_key = models.CharField(max_length=32, unique=True, default="default", editable=False)
+    default_commission_rate_percent = models.DecimalField(
+        max_digits=5,
+        decimal_places=2,
+        default=Decimal("5.00"),
+        validators=[MinValueValidator(Decimal("0.00")), MaxValueValidator(Decimal("100.00"))],
+        help_text="درصد کارمزد پیش‌فرض پلتفرم روی کلاس‌های آنلاین (پیش‌فرض ۵٪)",
+    )
+    first_session_waiver_enabled = models.BooleanField(
+        default=True,
+        help_text="معافیت ۰٪ کارمزد برای اولین جلسه هر زوج یکتای (معلم، زبان‌آموز)",
+    )
+    max_teacher_cancel_waiver_releases = models.PositiveSmallIntegerField(
+        default=1,
+        validators=[MinValueValidator(0), MaxValueValidator(5)],
+        help_text="حداکثر تعداد دفعات بازگردانی سهمیه ۰٪ در صورت لغو جلسه توسط معلم (ضد تبانی)",
+    )
+    dispute_window_hours = models.PositiveSmallIntegerField(
+        default=24,
+        validators=[MinValueValidator(0), MaxValueValidator(72)],
+        help_text="بازه انتظار رسیدگی به اعتراض پس از اتمام کلاس (۰ تا ۷۲ ساعت)",
+    )
+    minimum_payout_toman = models.DecimalField(
+        max_digits=12,
+        decimal_places=0,
+        default=Decimal("50000"),
+        validators=[MinValueValidator(0)],
+        help_text="حداقل مبلغ قابل برداشت برای ثبت درخواست تسویه شبا (تومان)",
+    )
+    split_payment_enabled = models.BooleanField(
+        default=False,
+        help_text="فعال‌سازی حالت تسهیم خودکار درگاه پرداخت (Split Payment)",
+    )
+    split_payment_provider = models.CharField(
+        max_length=32,
+        default="zarinpal",
+        choices=[
+            ("zarinpal", "زرین‌پال (تسهیم)"),
+            ("zibal", "زیبال (تسهیم)"),
+            ("vandar", "وندار (تسهیم)"),
+            ("manual_paya", "تسویه دستی پایا / شبا"),
+        ],
+        help_text="سرویس‌دهنده تسهیم خودکار جهت اتصال آتی",
+    )
+    updated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="updated_commission_configs",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = _("تنظیمات کمیسیون پلتفرم")
+        verbose_name_plural = _("تنظیمات کمیسیون پلتفرم")
+
+    @classmethod
+    def get_solo(cls) -> "PlatformCommissionConfig":
+        obj, _ = cls.objects.get_or_create(
+            singleton_key="default",
+            defaults={
+                "default_commission_rate_percent": Decimal("5.00"),
+                "first_session_waiver_enabled": True,
+                "max_teacher_cancel_waiver_releases": 1,
+                "dispute_window_hours": 24,
+                "minimum_payout_toman": Decimal("50000"),
+                "split_payment_enabled": False,
+                "split_payment_provider": "zarinpal",
+            },
+        )
+        return obj
+
+    def __str__(self):
+        return f"PlatformCommissionConfig ({self.default_commission_rate_percent}% | Waiver={'ON' if self.first_session_waiver_enabled else 'OFF'})"
+
+
+class TeacherCommissionOverride(models.Model):
+    """
+    Per-teacher custom commission override (takes precedence over product/general rules,
+    below 0% first-session waiver if enabled).
+    """
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    teacher = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="commission_overrides",
+        db_index=True,
+    )
+    rate_percentage = models.DecimalField(
+        max_digits=5,
+        decimal_places=2,
+        validators=[MinValueValidator(Decimal("0.00")), MaxValueValidator(Decimal("100.00"))],
+        help_text="درصد کارمزد اختصاصی این مدرس (مثلاً ۳.۰۰ یا ۰.۰۰)",
+    )
+    fixed_fee_toman = models.DecimalField(
+        max_digits=12,
+        decimal_places=0,
+        default=0,
+        validators=[MinValueValidator(0)],
+        help_text="کارمزد ثابت اختیاری به تومان",
+    )
+    effective_from = models.DateTimeField(default=timezone.now, db_index=True)
+    effective_to = models.DateTimeField(null=True, blank=True, db_index=True)
+    is_active = models.BooleanField(default=True, db_index=True)
+    reason = models.TextField(blank=True, default="", help_text="دلیل اعمال نرخ اختصاصی برای این مدرس")
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="created_teacher_commission_overrides",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        indexes = [
+            models.Index(fields=["teacher", "is_active", "effective_from"]),
+        ]
+
+    def __str__(self):
+        return f"TeacherOverride {self.teacher.email}: {self.rate_percentage}%"
+
+
+class FirstSessionWaiverStatus(models.TextChoices):
+    ACTIVE = "active", _("رزرو فعال (در حال انتظار برگزاری)")
+    CONSUMED = "consumed", _("مصرف شده (قطعی)")
+    RELEASED_BY_TEACHER_CANCEL = "released_by_teacher_cancel", _("آزادشده به دلیل لغو توسط معلم")
+
+
+class FirstSessionCommissionWaiver(models.Model):
+    """
+    Anti-abuse ledger ensuring 0% commission is granted AT MOST ONCE per unique (teacher, learner) pair.
+    Protected by a partial unique constraint on active/consumed statuses.
+    """
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    teacher = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="first_session_waivers_as_teacher",
+        db_index=True,
+    )
+    learner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="first_session_waivers_as_learner",
+        db_index=True,
+    )
+    booking = models.ForeignKey(
+        "marketplace.SessionBooking",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="first_session_waivers",
+    )
+    status = models.CharField(
+        max_length=32,
+        choices=FirstSessionWaiverStatus.choices,
+        default=FirstSessionWaiverStatus.ACTIVE,
+        db_index=True,
+    )
+    waived_commission_toman = models.DecimalField(
+        max_digits=12,
+        decimal_places=0,
+        default=0,
+        help_text="مبلغ کارمزدی که بابت معافیت جلسه اول بخشیده شده است (جهت گزارش مالی)",
+    )
+    notes = models.TextField(blank=True, default="")
+    consumed_at = models.DateTimeField(null=True, blank=True)
+    released_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["teacher", "learner"],
+                condition=models.Q(status__in=["active", "consumed"]),
+                name="unique_active_or_consumed_first_session_waiver",
+            ),
+        ]
+        indexes = [
+            models.Index(fields=["teacher", "learner", "status"]),
+        ]
+
+    def __str__(self):
+        return f"FirstSessionWaiver ({self.teacher_id} <-> {self.learner_id}) [{self.status}]"
+
+
+class CommissionAuditLog(models.Model):
+    """
+    Immutable audit log for all admin changes to platform commission settings,
+    product rules, and per-teacher commission overrides.
+    """
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    actor = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="commission_audit_logs",
+    )
+    target_type = models.CharField(
+        max_length=32,
+        db_index=True,
+        choices=[
+            ("platform_config", "تنظیمات سراسری کمیسیون"),
+            ("commission_rule", "قانون کارمزد نوع کلاس"),
+            ("teacher_override", "نرخ اختصاصی مدرس"),
+        ],
+    )
+    target_id = models.CharField(max_length=64, blank=True, default="")
+    action = models.CharField(
+        max_length=32,
+        db_index=True,
+        choices=[
+            ("created", "ایجاد"),
+            ("updated", "ویرایش"),
+            ("quick_adjusted", "تغییر سریع نرخ"),
+            ("toggled", "تغییر وضعیت فعال/غیرفعال"),
+            ("deleted", "حذف"),
+        ],
+    )
+    previous_value = models.JSONField(default=dict, blank=True)
+    new_value = models.JSONField(default=dict, blank=True)
+    reason = models.TextField(blank=True, default="")
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"CommissionAuditLog {self.target_type}:{self.action} at {self.created_at}"

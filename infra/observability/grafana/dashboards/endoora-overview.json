@@ -1,0 +1,101 @@
+{
+  "id": null,
+  "uid": "endoora-prod-overview",
+  "title": "Endoora Production Health & Security",
+  "tags": ["endoora", "security", "performance"],
+  "timezone": "Asia/Tehran",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "15s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "API Request Rate by Route Group (req/s)",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "targets": [
+        {
+          "expr": "sum by (route_group) (rate(endoora_http_requests_total[1m]))",
+          "legendFormat": "{{route_group}}"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "API P95 Latency (seconds)",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum by (le, route_group) (rate(endoora_http_request_duration_seconds_bucket[5m])))",
+          "legendFormat": "p95 {{route_group}}"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Database Up",
+      "gridPos": { "h": 4, "w": 4, "x": 0, "y": 8 },
+      "targets": [{ "expr": "endoora_db_up" }]
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Redis Up",
+      "gridPos": { "h": 4, "w": 4, "x": 4, "y": 8 },
+      "targets": [{ "expr": "endoora_redis_up" }]
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "In-Flight API Requests",
+      "gridPos": { "h": 4, "w": 4, "x": 8, "y": 8 },
+      "targets": [{ "expr": "endoora_http_in_flight_requests" }]
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Security: PoW & Upload Scan Outcomes",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "targets": [
+        {
+          "expr": "sum by (outcome) (rate(endoora_pow_verifications_total[5m])) * 60",
+          "legendFormat": "PoW {{outcome}}/m"
+        },
+        {
+          "expr": "sum by (outcome) (increase(endoora_upload_scans_total[5m]))",
+          "legendFormat": "Upload {{outcome}}"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Nginx Active Connections",
+      "gridPos": { "h": 6, "w": 12, "x": 0, "y": 12 },
+      "targets": [
+        {
+          "expr": "nginx_connections_active",
+          "legendFormat": "Active"
+        },
+        {
+          "expr": "nginx_connections_waiting",
+          "legendFormat": "Waiting"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Celery Queue Depth",
+      "gridPos": { "h": 6, "w": 12, "x": 12, "y": 16 },
+      "targets": [
+        {
+          "expr": "endoora_celery_queue_depth",
+          "legendFormat": "{{queue}}"
+        }
+      ]
+    }
+  ]
+}

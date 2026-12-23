@@ -1,5 +1,7 @@
 "use client";
 
+import { deferSetup } from "@/lib/defer-setup";
+import { useEffectEvent } from "react";
 import { errorMessage } from "../../lib/error-message.ts";
 import React, { useState, useEffect } from "react";
 import { AdminPreviewUnavailableBanner } from "./AdminPreviewUnavailableBanner";
@@ -21,7 +23,7 @@ type ActiveSubTab = "prompts" | "routing" | "playground" | "telemetry";
 
 export function AiEngineConsole() {
   const [activeTab, setActiveTab] = useState<ActiveSubTab>("prompts");
-  const [loading, setLoading] = useState<boolean>(true);
+  const [, setLoading] = useState<boolean>(true);
   const [unavailableError, setUnavailableError] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
@@ -48,9 +50,9 @@ export function AiEngineConsole() {
   const [playgroundInput, setPlaygroundInput] = useState<string>(
     INITIAL_BENCHMARK_CASES[1].sampleInput
   );
-  const [playgroundModel, setPlaygroundModel] = useState<string>("gemini-1.5-pro");
+  const [playgroundModel, setPlaygroundModel] = useState<string>("qwen2.5:7b-instruct");
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
-  const [playgroundResult, setPlaygroundResult] = useState<any>(null);
+  const [playgroundResult, setPlaygroundResult] = useState<ReturnType<typeof import("@/lib/ai-engine-store").runPlaygroundTest> | null>(null);
   const [runningBenchmarkId, setRunningBenchmarkId] = useState<string | null>(null);
   // Hexa-Engine Telemetry Desk States
   const [probeRunning, setProbeRunning] = useState<boolean>(false);
@@ -117,9 +119,13 @@ export function AiEngineConsole() {
     }
   };
 
-  useEffect(() => {
+  const onOpenEngine = useEffectEvent(() => {
     fetchData();
-  }, []);
+  });
+
+  useEffect(() => deferSetup(() => {
+    onOpenEngine();
+  }), []);
 
   const handleSelectPrompt = (p: AiPromptTemplate) => {
     setSelectedPromptId(p.id);
@@ -428,7 +434,7 @@ export function AiEngineConsole() {
           <div className={styles.statInfo}>
             <span className={styles.statLabel}>مدل‌های در دسترس</span>
             <span className={styles.statValue}>{stats.activeModelsCount} مدل</span>
-            <span className={styles.statSubtext}>Gemini 1.5, 2.0 & GPT</span>
+            <span className={styles.statSubtext}>Qwen 2.5 & Gemma 3 (لوکال رایگان)</span>
           </div>
         </div>
 
@@ -1050,7 +1056,7 @@ export function AiEngineConsole() {
                         {playgroundResult.rawResponse.inlineCorrections && (
                           <div className={styles.feedbackListBox}>
                             <strong style={{ fontSize: "0.8rem", color: "#f87171" }}>پیشنهادات اصلاحی خط به خط:</strong>
-                            {playgroundResult.rawResponse.inlineCorrections.map((corr: any, idx: number) => (
+                            {playgroundResult.rawResponse.inlineCorrections.map((corr, idx: number) => (
                               <div key={idx} className={styles.correctionItem}>
                                 <div>
                                   <span style={{ textDecoration: "line-through", color: "#fca5a5" }}>{corr.original}</span>

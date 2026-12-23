@@ -1,3 +1,5 @@
+import { fetchAndSolvePow, requiresPowForPath } from "./pow";
+
 export type EndooraLocale = "fa" | "en";
 
 type JsonObject = Record<string, unknown>;
@@ -80,6 +82,13 @@ export async function endooraWithCsrf(
     const csrfToken = await fetchCsrfToken();
     headers.set("X-CSRFToken", csrfToken);
   }
+  const targetUrl = typeof input === "string" ? input : input instanceof URL ? input.pathname : input.url;
+  if (requiresPowForPath(targetUrl, method) && !headers.has("X-Endoora-PoW")) {
+    const powToken = await fetchAndSolvePow();
+    if (powToken) {
+      headers.set("X-Endoora-PoW", powToken);
+    }
+  }
   return fetch(input, {
     ...options,
     method,
@@ -115,6 +124,13 @@ export async function endooraFetch(
     : path.startsWith("/")
       ? path
       : `/${path}`;
+
+  if (requiresPowForPath(normalizedPath, method) && !headers.has("X-Endoora-PoW")) {
+    const powToken = await fetchAndSolvePow();
+    if (powToken) {
+      headers.set("X-Endoora-PoW", powToken);
+    }
+  }
 
   return fetch(`/backend/api${normalizedPath}`, {
     ...options,

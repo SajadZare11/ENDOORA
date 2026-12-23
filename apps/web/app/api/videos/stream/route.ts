@@ -1,4 +1,5 @@
 import { errorMessage } from "../../../../lib/error-message.ts";
+import { enforceVideoStreamDrm } from "../../../../lib/media-drm-server.ts";
 import { NextRequest, NextResponse } from "next/server.js";
 import fs from "fs";
 import path from "path";
@@ -108,6 +109,24 @@ function locateLocalVideoFile(
   return null;
 }
 
+/**
+ * Computes an internal Nginx X-Accel-Redirect URI when local video assets live
+ * under the mounted /var/www/endoora/videos root so Node.js never proxies video bytes.
+ */
+function buildXAccelRedirectPath(localFilePath: string): string | null {
+  if (process.env.ENDOORA_VIDEO_X_ACCEL_ENABLED !== "1") {
+    return null;
+  }
+  const internalRoot = path.resolve(process.env.ENDOORA_VIDEO_INTERNAL_ROOT || "/var/www/endoora/videos");
+  const resolved = path.resolve(localFilePath);
+  const rel = path.relative(internalRoot, resolved);
+  if (!rel || rel.startsWith("..") || path.isAbsolute(rel)) {
+    return null;
+  }
+  const posixRel = rel.split(path.sep).map((seg) => encodeURIComponent(seg)).join("/");
+  return `/internal-videos/${posixRel}`;
+}
+
 export async function HEAD(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const rawSeries = (searchParams.get("series") || "").toLowerCase().trim();
@@ -125,6 +144,32 @@ export async function HEAD(request: NextRequest) {
 
   if (!targetSubFolder) {
     return new NextResponse(null, { status: 400 });
+  }
+
+  const drmCheck = await enforceVideoStreamDrm(request, {
+    series: isAef ? "aef" : "speakout",
+    level: rawLevel,
+    file: sanitizedFileName,
+  });
+  if (!drmCheck.allowed) {
+    return new NextResponse(null, {
+      status: drmCheck.status,
+      headers: { "X-Endoora-DRM-Blocked": "1" },
+    });
+  }
+
+  // Priority 1: Domestic S3 / CDN redirect (zero streaming load on Node.js)
+  if (process.env.ENDOORA_VIDEO_PREFER_LOCAL !== "1") {
+    const cdnUrl = getVideoDeliveryUrl(isAef, rawLevel, sanitizedFileName);
+    if (cdnUrl) {
+      return NextResponse.redirect(cdnUrl, {
+        status: 307,
+        headers: {
+          "Cache-Control": "public, max-age=300",
+          "X-Endoora-Video-Delivery": "cdn-redirect",
+        },
+      });
+    }
   }
 
   const localPath = locateLocalVideoFile(isAef, targetSubFolder, sanitizedFileName);
@@ -182,8 +227,53 @@ export async function GET(request: NextRequest) {
       return new NextResponse(`Invalid level '${rawLevel}' for series`, { status: 400 });
     }
 
+    const drmCheck = await enforceVideoStreamDrm(request, {
+      series: isAef ? "aef" : "speakout",
+      level: rawLevel,
+      file: sanitizedFileName,
+    });
+    if (!drmCheck.allowed) {
+      return NextResponse.json(
+        { success: false, error: drmCheck.reason },
+        {
+          status: drmCheck.status,
+          headers: { "X-Endoora-DRM-Blocked": "1" },
+        }
+      );
+    }
+
+    // Priority 1: Domestic S3 / CDN redirect (zero video bytes through Node.js)
+    if (process.env.ENDOORA_VIDEO_PREFER_LOCAL !== "1") {
+      const cdnUrl = getVideoDeliveryUrl(isAef, rawLevel, sanitizedFileName);
+      if (cdnUrl) {
+        return NextResponse.redirect(cdnUrl, {
+          status: 307,
+          headers: {
+            "Cache-Control": "public, max-age=300",
+            "X-Endoora-Video-Delivery": "cdn-redirect",
+          },
+        });
+      }
+    }
+
     // Resolve local file path across configurable bases
     const localFilePath = locateLocalVideoFile(isAef, targetSubFolder, sanitizedFileName);
+
+    // Priority 2: Nginx X-Accel-Redirect handoff (kernel sendfile, zero bytes through Node.js)
+    if (localFilePath) {
+      const accelPath = buildXAccelRedirectPath(localFilePath);
+      if (accelPath) {
+        return new NextResponse(null, {
+          status: 200,
+          headers: {
+            "X-Accel-Redirect": accelPath,
+            "Content-Type": contentType,
+            "Cache-Control": "public, max-age=86400",
+            "X-Endoora-Video-Delivery": "nginx-x-accel",
+          },
+        });
+      }
+    }
 
     // If file exists locally on disk or volume, stream with HTTP 206 Range support
     if (localFilePath) {

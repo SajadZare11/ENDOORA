@@ -1,5 +1,6 @@
 "use client";
 
+import { deferSetup } from "@/lib/defer-setup";
 import React, { useState, useEffect, useMemo } from "react";
 import { AdminPreviewUnavailableBanner } from "./AdminPreviewUnavailableBanner";
 import styles from "./treasury-operations.module.css";
@@ -15,12 +16,13 @@ import {
   INITIAL_REVENUE_STATS,
 } from "@/lib/treasury-content";
 import { FinancialRiskRefundHub } from "./FinancialRiskRefundHub";
+import { CommissionManagementPanel } from "./CommissionManagementPanel";
 
-type ActiveDesk = "payouts" | "escrow" | "revenue" | "risk-refund";
+type ActiveDesk = "commission" | "payouts" | "escrow" | "revenue" | "risk-refund";
 
 export default function TreasuryOperationsConsole() {
-  const [activeDesk, setActiveDesk] = useState<ActiveDesk>("payouts");
-  const [loading, setLoading] = useState(false);
+  const [activeDesk, setActiveDesk] = useState<ActiveDesk>("commission");
+  const [, setLoading] = useState(false);
   const [unavailableError, setUnavailableError] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
@@ -80,9 +82,9 @@ export default function TreasuryOperationsConsole() {
     }
   };
 
-  useEffect(() => {
+  useEffect(() => deferSetup(() => {
     refreshData();
-  }, []);
+  }), []);
 
   // Filtered Payouts
   const filteredPayouts = useMemo(() => {
@@ -424,6 +426,17 @@ export default function TreasuryOperationsConsole() {
       {/* Desk Switcher Bar */}
       <div className={styles.deskNavCard}>
         <button
+          className={`${styles.deskNavBtn} ${activeDesk === "commission" ? styles.deskNavBtnActive : ""}`}
+          onClick={() => setActiveDesk("commission")}
+        >
+          <span>⚙️</span>
+          مدیریت درصد کمیسیون کلاس‌ها
+          <span className={styles.deskBadge} style={{ background: "#dcfce7", color: "#166534" }}>
+            ۵٪ پایه / ۰٪ جلسه اول
+          </span>
+        </button>
+
+        <button
           className={`${styles.deskNavBtn} ${activeDesk === "payouts" ? styles.deskNavBtnActive : ""}`}
           onClick={() => setActiveDesk("payouts")}
         >
@@ -464,6 +477,9 @@ export default function TreasuryOperationsConsole() {
           </span>
         </button>
       </div>
+
+      {/* DESK 0: LIVE COMMISSION MANAGEMENT PANEL (CONNECTED TO DJANGO LEDGER) */}
+      {activeDesk === "commission" && <CommissionManagementPanel />}
 
       {/* DESK 1: TEACHER PAYOUTS QUEUE */}
       {activeDesk === "payouts" && (

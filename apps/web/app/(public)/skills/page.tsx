@@ -27,7 +27,6 @@ const SKILL_NAV_LINKS: SkillNavLink[] = [
   { href: "/skills/vocabulary", titleFa: "واژگان", titleEn: "Vocabulary", icon: "📚" },
   { href: "/skills/grammar", titleFa: "گرامر", titleEn: "Grammar", icon: "⚡" },
   { href: "/skills/culture", titleFa: "فرهنگ و روابط اجتماعی", titleEn: "Culture", icon: "🌐" },
-  { href: "/skills/school", titleFa: "مدرسه و نهایی", titleEn: "School", icon: "🎓" },
 ];
 
 export default function SkillsHubPage() {

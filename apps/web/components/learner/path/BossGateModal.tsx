@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { PathUnit, BossQuestion } from "../../../lib/learning-path-storage";
+import { PathUnit } from "../../../lib/learning-path-storage";
 import { playEnglishAudio } from "../../../lib/interactive-lesson-engine";
 import styles from "./learning-path.module.css";
 

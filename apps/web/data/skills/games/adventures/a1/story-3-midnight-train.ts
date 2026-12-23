@@ -14,7 +14,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 1,
     pathCode: "root",
     passageEn:
-      "Tonight, a boy named Jack is on a big blue train. The train is traveling to the sea. Outside, the night sky is full of bright stars. A kind conductor named Mr. Green walks down the hall. He wears a blue hat and smiles at Jack. 'Tickets, please!' he says. Jack shows his shiny train ticket. Ahead, two doors are open.",
+      "Tonight, a boy named Jack is on a big blue train. The train is traveling to the sea. Outside, the night sky is full of bright stars. A kind conductor named Mr. Green walks down the hall. He wears a blue hat and smiles at Jack. 'Tickets, please!' he says. Jack shows his shiny train ticket. Jack has two friends on this train. Tim plays his guitar in Cabin 4. Lily helps in the kitchen. Ahead, two doors are open.",
     keywords: [
       { word: "train", meaningFa: "قطار", phonetic: "/treɪn/" },
       { word: "conductor", meaningFa: "مسئول مهربان قطار", phonetic: "/kənˈdʌktər/" },
@@ -27,7 +27,7 @@ const nodes: NodeDraft[] = [
       options: ["To the sea", "To the moon", "To the farm"],
       correctIndex: 0,
       hintSnippet: "The train is traveling to the sea.",
-      clueFa: "خط دوم را نگاه کن دوست من! قطار به سمت دریا می‌رود.",
+      clueFa: "قطار به سمت دریا می‌رود.",
     },
     choiceA: {
       labelEn: "Walk into Cabin 4 to listen to music!",
@@ -46,7 +46,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 2,
     pathCode: "A",
     passageEn:
-      "Jack walks into Cabin 4. The seats are soft and green. A boy named Tim is playing a small wooden guitar. Tim looks up and smiles. 'Hello! Do you like music?' asks Tim. On the table is a red puzzle box. The room is very cozy.",
+      "Jack walks into Cabin 4. The seats are soft and green. Tim is playing a small wooden guitar. Tim looks up and smiles. 'Hello! Do you like music?' asks Tim. On the table is a red puzzle box. The room is very cozy.",
     keywords: [
       { word: "seats", meaningFa: "صندلی‌ها", phonetic: "/siːts/" },
       { word: "guitar", meaningFa: "گیتار کوچک چوبی", phonetic: "/ɡɪˈtɑːr/" },
@@ -58,7 +58,7 @@ const nodes: NodeDraft[] = [
       options: ["A small wooden guitar", "A loud drum", "A big piano"],
       correctIndex: 0,
       hintSnippet: "Tim is playing a small wooden guitar.",
-      clueFa: "خط سوم را بخوان! تیم یک گیتار کوچک چوبی می‌نوازد.",
+      clueFa: "تیم یک گیتار کوچک چوبی می‌نوازد.",
     },
     choiceA: {
       labelEn: "Play music together with Tim!",
@@ -75,7 +75,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 2,
     pathCode: "B",
     passageEn:
-      "Jack walks into the warm Kitchen Car. Chef Dan is wearing a tall white hat. He is baking sweet apple pies in the oven. A kind girl named Lily is washing clean white plates. 'Hello Jack!' says Lily. 'Can you help us?'",
+      "Jack walks into the warm Kitchen Car. Chef Dan is wearing a tall white hat. He is baking sweet apple pies in the oven. Lily is washing white plates. 'Hello Jack!' says Lily. 'Can you help us?'",
     keywords: [
       { word: "kitchen", meaningFa: "آشپزخانه قطار", phonetic: "/ˈkɪtʃɪn/" },
       { word: "baking", meaningFa: "پختن شیرینی و پای", phonetic: "/ˈbeɪkɪŋ/" },
@@ -87,7 +87,7 @@ const nodes: NodeDraft[] = [
       options: ["A tall white hat", "A red baseball cap", "A funny crown"],
       correctIndex: 0,
       hintSnippet: "Chef Dan is wearing a tall white hat.",
-      clueFa: "خط دوم را بخوان دوست من! یک کلاه سفید بلند دارد.",
+      clueFa: "یک کلاه سفید بلند دارد.",
     },
     choiceA: {
       labelEn: "Help Lily wash and dry the plates!",
@@ -118,7 +118,7 @@ const nodes: NodeDraft[] = [
       options: ["Three soft notes", "Ten loud notes", "One note"],
       correctIndex: 0,
       hintSnippet: "three soft notes: one, two, three",
-      clueFa: "خط اول را ببین! سه نت ملایم یاد می‌دهد.",
+      clueFa: "سه نت ملایم یاد می‌دهد.",
     },
     choiceA: {
       labelEn: "Sing a happy sea song together!",
@@ -147,7 +147,7 @@ const nodes: NodeDraft[] = [
       options: ["A gentle sea turtle", "A noisy monkey", "A big tiger"],
       correctIndex: 0,
       hintSnippet: "A green card shows a gentle sea turtle.",
-      clueFa: "خط سوم را نگاه کن! یک لاک‌پشت دریایی آرام روی کارت است.",
+      clueFa: "یک لاک‌پشت دریایی آرام روی کارت است.",
     },
     choiceA: {
       labelEn: "Match all the animal cards together!",
@@ -176,7 +176,7 @@ const nodes: NodeDraft[] = [
       options: ["Lemon soap", "Salt soap", "Coffee soap"],
       correctIndex: 0,
       hintSnippet: "warm water and lemon soap",
-      clueFa: "خط دوم را بخوان دوست من! صابون لیمویی استفاده می‌کنند.",
+      clueFa: "صابون لیمویی استفاده می‌کنند.",
     },
     choiceA: {
       labelEn: "Make more soap bubbles with a straw!",
@@ -205,7 +205,7 @@ const nodes: NodeDraft[] = [
       options: ["A small berry muffin", "A cold onion", "A cup of salt"],
       correctIndex: 0,
       hintSnippet: "He offers Jack a small berry muffin.",
-      clueFa: "خط آخر را ببین! یک کیک کوچک توتی به او تعارف می‌کند.",
+      clueFa: "یک کیک کوچک توتی به او تعارف می‌کند.",
     },
     choiceA: {
       labelEn: "Taste the warm berry muffin!",
@@ -236,7 +236,7 @@ const nodes: NodeDraft[] = [
       options: ["'Little Boat on the Waves'", "'Fast Red Car'", "'The Cold Snow'"],
       correctIndex: 0,
       hintSnippet: "The song is called 'Little Boat on the Waves.'",
-      clueFa: "خط دوم را بخوان! اسمش 'قایق کوچک روی موج‌ها' است.",
+      clueFa: "اسمش 'قایق کوچک روی موج‌ها' است.",
     },
     choiceA: {
       labelEn: "Invite the passengers to sing along!",
@@ -265,7 +265,7 @@ const nodes: NodeDraft[] = [
       options: ["The big North Star", "A red firework", "A street lamp"],
       correctIndex: 0,
       hintSnippet: "they spot the big North Star",
-      clueFa: "خط اول را نگاه کن! ستاره قطبی بزرگ را پیدا می‌کنند.",
+      clueFa: "ستاره قطبی بزرگ را پیدا می‌کنند.",
     },
     choiceA: {
       labelEn: "Draw the stars on a paper notebook!",
@@ -294,7 +294,7 @@ const nodes: NodeDraft[] = [
       options: ["Ten matching pairs", "Two pairs", "Zero pairs"],
       correctIndex: 0,
       hintSnippet: "They count ten matching pairs on the table.",
-      clueFa: "خط آخر را ببین! ده جفت کارت را می‌شمارند.",
+      clueFa: "ده جفت کارت را می‌شمارند.",
     },
     choiceA: {
       labelEn: "Teach the card game to younger kids on the train!",
@@ -323,7 +323,7 @@ const nodes: NodeDraft[] = [
       options: ["The sea turtle", "A green crocodile", "A noisy bird"],
       correctIndex: 0,
       hintSnippet: "My favorite animal is the sea turtle!",
-      clueFa: "خط دوم را بخوان! حیوان مورد علاقه‌اش لاک‌پشت دریایی است.",
+      clueFa: "حیوان مورد علاقه‌اش لاک‌پشت دریایی است.",
     },
     choiceA: {
       labelEn: "Stick the seashell sticker on your train ticket!",
@@ -352,7 +352,7 @@ const nodes: NodeDraft[] = [
       options: ["A small straw", "A silver whistle", "A big tube"],
       correctIndex: 0,
       hintSnippet: "Jack blows through a small straw.",
-      clueFa: "خط اول را ببین! در یک نی کوچک فوت می‌کند.",
+      clueFa: "در یک نی کوچک فوت می‌کند.",
     },
     choiceA: {
       labelEn: "Blow five tiny bubbles at the same time!",
@@ -360,7 +360,7 @@ const nodes: NodeDraft[] = [
       descriptionFa: "حباب‌های کوچک مثل ستاره‌ها معلق می‌شوند.",
     },
     choiceB: {
-      labelEn: "Wipe the counter clean with a soft towel!",
+      labelEn: "Wipe the table clean with a soft towel!",
       labelFa: "میز را با یک حوله نرم پاک و تمیز کن!",
       descriptionFa: "آشپزخانه تمیز و درخشان باقی می‌ماند.",
     },
@@ -381,7 +381,7 @@ const nodes: NodeDraft[] = [
       options: ["A golden star badge", "A wooden spoon", "A big potato"],
       correctIndex: 0,
       hintSnippet: "a golden star badge",
-      clueFa: "خط سوم را بخوان! یک نشان ستاره طلایی می‌دهد.",
+      clueFa: "یک نشان ستاره طلایی می‌دهد.",
     },
     choiceA: {
       labelEn: "Pin the star badge proudly on your shirt!",
@@ -410,7 +410,7 @@ const nodes: NodeDraft[] = [
       options: ["A sweet berry muffin", "A salty bread", "A chocolate cookie"],
       correctIndex: 0,
       hintSnippet: "the berry muffin",
-      clueFa: "خط اول را ببین! یک مافین شیرین توتی است.",
+      clueFa: "یک مافین شیرین توتی است.",
     },
     choiceA: {
       labelEn: "Ask Chef Dan for the easy recipe!",
@@ -439,7 +439,7 @@ const nodes: NodeDraft[] = [
       options: ["A warm plate of pie", "A cold glass of water", "A heavy box"],
       correctIndex: 0,
       hintSnippet: "a warm plate of pie",
-      clueFa: "خط اول را بخوان دوست من! یک بشقاب پای گرم می‌برد.",
+      clueFa: "یک بشقاب پای گرم می‌برد.",
     },
     choiceA: {
       labelEn: "Ask Mr. Green about the ocean station!",
@@ -783,7 +783,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "BBAB",
     passageEn:
-      "Jack brings the warm mini muffin to Tim. Tim takes a bite and his face lights up. 'This is so delicious, Jack! Thank you!'",
+      "Jack wraps a mini muffin in a napkin and goes to Cabin 4. He brings the warm mini muffin to Tim. Tim takes a bite and his face lights up. 'This is so delicious, Jack! Thank you!'",
     keywords: [{ word: "bite", meaningFa: "یک لقمه کوچک", phonetic: "/baɪt/" }],
     question: {
       promptEn: "Who does Jack bring the mini muffin to?",
@@ -867,16 +867,16 @@ const endings: EndingDraft[] = [
   { pathCode: "AABBA", titleEn: "The Coastal Lighthouse Walk", titleFa: "دیدار با فانوس دریایی", badgeCategory: "explorer", badgeIcon: "🗼", badgeNameFa: "پایان کاوشگرانه", climaxEn: "Jack visits the tall white lighthouse and climbs the spiral stairs.", climaxFa: "جک به دیدار فانوس دریایی بلند رفت و از پله‌های مارپیچ آن بالا رفت.", xpReward: 185 },
   { pathCode: "AABBB", titleEn: "A Wave to the Lighthouse Keeper", titleFa: "دست تکان دادن برای فانوس‌بان", badgeCategory: "scholar", badgeIcon: "👋", badgeNameFa: "پایان دوستانه", climaxEn: "The lighthouse keeper waves back with a lantern from across the rocky bay.", climaxFa: "فانوس‌بان مهربان با چراغ‌دستی از آن سوی صخره‌ها دست تکان داد.", xpReward: 175 },
   { pathCode: "ABAAA", titleEn: "The Sandcastle Champions", titleFa: "قهرمانان قلعه شنی", badgeCategory: "funny", badgeIcon: "🏰", badgeNameFa: "پایان شاد کودکانه", climaxEn: "Jack and the kids build a tall sandcastle decorated with shiny shells.", climaxFa: "جک و بچه‌ها یک قلعه شنی بلند با تزیین صدف‌های براق در ساحل ساختند.", xpReward: 160 },
-  { pathCode: "ABAAB", titleEn: "The Animal Card Teacher", titleFa: "آموزگار حیوانات دریایی", badgeCategory: "scholar", badgeIcon: "🐬", badgeNameFa: "پایان آموزنده", climaxEn: "Each child learns the English names of dolphins, turtles, and whales.", climaxFa: "همه بچه‌ها نام انگلیسی دلفین، لاک‌پشت و نهنگ را با شادی یاد گرفتند.", xpReward: 170 },
+  { pathCode: "ABAAB", titleEn: "The Animal Card Teacher", titleFa: "آموزگار حیوانات دریایی", badgeCategory: "scholar", badgeIcon: "🐬", badgeNameFa: "پایان آموزنده", climaxEn: "Jack gives each child a card. They learn the English names of dolphins, turtles, and whales.", climaxFa: "جک به هر بچه یک کارت می‌دهد و همه بچه‌ها نام انگلیسی دلفین، لاک‌پشت و نهنگ را با شادی یاد گرفتند.", xpReward: 170 },
   { pathCode: "ABABA", titleEn: "The Secret Note in the Box", titleFa: "یادداشت رازآلود در جعبه", badgeCategory: "legendary", badgeIcon: "💌", badgeNameFa: "پایان رازآلود", climaxEn: "The next traveler discovers Jack's kind note and smiles with joy.", climaxFa: "مسافر بعدی یادداشت مهربان جک را پیدا کرد و از ته دل لبخند زد.", xpReward: 200 },
   { pathCode: "ABABB", titleEn: "Sweet Dreams on Rails", titleFa: "خواب شیرین روی ریل‌ها", badgeCategory: "explorer", badgeIcon: "🌙", badgeNameFa: "پایان آرامش‌بخش", climaxEn: "Jack rests comfortably, dreaming of dolphins jumping in sparkling waves.", climaxFa: "جک با آرامش خوابید و خواب دلفین‌های بازیگوش در امواج درخشان را دید.", xpReward: 180 },
-  { pathCode: "ABBAA", titleEn: "The Keepsake Ocean Ticket", titleFa: "بلیت یادگاری دریا", badgeCategory: "heroic", badgeIcon: "🎫", badgeNameFa: "پایان ماندگار", climaxEn: "The seashell ticket becomes Jack's favorite bookmark for years to come.", climaxFa: "بلیت صدفی برای سال‌ها نشان‌کتاب مورد علاقه جک در داستان‌هایش شد.", xpReward: 175 },
+  { pathCode: "ABBAA", titleEn: "The Keepsake Ocean Ticket", titleFa: "بلیت یادگاری دریا", badgeCategory: "heroic", badgeIcon: "🎫", badgeNameFa: "پایان ماندگار", climaxEn: "The seashell ticket becomes Jack's favorite bookmark in his diary for years to come.", climaxFa: "بلیت صدفی برای سال‌ها نشان‌کتاب مورد علاقه جک در دفتر خاطراتش شد.", xpReward: 175 },
   { pathCode: "ABBAB", titleEn: "The Conductor's Golden Seal", titleFa: "مهر زرین رئیس قطار", badgeCategory: "secret", badgeIcon: "⭐", badgeNameFa: "پایان افتخاری", climaxEn: "Mr. Green presses a shiny star stamp onto Jack's decorated ticket.", climaxFa: "آقای گرین یک مهر ستاره‌ای طلایی روی بلیت تزیین‌شده جک زد.", xpReward: 185 },
   { pathCode: "ABBBA", titleEn: "The Morning Beach Meeting", titleFa: "دیدار صبحگاهی در ساحل", badgeCategory: "explorer", badgeIcon: "🏖️", badgeNameFa: "پایان دوستی", climaxEn: "Jack, Tim, and Lily meet on the sunny shore to hunt for colorful pebbles.", climaxFa: "جک، تیم و لیلی صبح در ساحل آفتابی جمع شدند تا سنگ‌های رنگین جمع کنند.", xpReward: 190 },
   { pathCode: "ABBBB", titleEn: "The Fruit Feast on the Train", titleFa: "جشن میوه در قطار", badgeCategory: "heroic", badgeIcon: "🍇", badgeNameFa: "پایان شیرین", climaxEn: "Sweet grapes and crisp apples make their late-night chat unforgettable.", climaxFa: "انگورهای شیرین و سیب‌های ترد گفتگوی شبانه‌شان را فراموش‌نشدنی کرد.", xpReward: 180 },
   { pathCode: "BAAAA", titleEn: "The Soap Bubble Carnival", titleFa: "جشن حباب‌های صابونی", badgeCategory: "legendary", badgeIcon: "🫧", badgeNameFa: "پایان شادمانه", climaxEn: "The whole kitchen car fills with laughter as the last rainbow bubble pops.", climaxFa: "تمام واگن آشپزخانه پر از خنده شد و آخرین حباب رنگین‌کمانی ترکید.", xpReward: 200 },
   { pathCode: "BAAAB", titleEn: "The Chef's Grateful Hug", titleFa: "تشکر گرم سرآشپز", badgeCategory: "scholar", badgeIcon: "🧑‍🍳", badgeNameFa: "پایان قدردانی", climaxEn: "Chef Dan thanks Jack with a warm handshake and a basket of apples.", climaxFa: "سرآشپز دن با یک دست دادن گرم و سبدی پر از سیب از جک تشکر کرد.", xpReward: 175 },
-  { pathCode: "BAABA", titleEn: "The Junior Train Chef", titleFa: "سرآشپز نوجوان قطار", badgeCategory: "funny", badgeIcon: "🏆", badgeNameFa: "پایان پرافتخار", climaxEn: "Everyone calls Jack the star assistant of the Silver Star Express.", climaxFa: "همه جک را ستاره و دستیار نمونه قطار سریع‌السیر ستاره نقره‌ای نامیدند.", xpReward: 165 },
+  { pathCode: "BAABA", titleEn: "The Junior Train Chef", titleFa: "سرآشپز نوجوان قطار", badgeCategory: "funny", badgeIcon: "🏆", badgeNameFa: "پایان پرافتخار", climaxEn: "Chef Dan names Jack Junior Train Chef. Everyone calls him the star assistant of the Silver Star Express.", climaxFa: "سرآشپز دن لقب سرآشپز نوجوان قطار را به جک داد. همه او را ستاره و دستیار نمونه قطار سریع‌السیر ستاره نقره‌ای نامیدند.", xpReward: 165 },
   { pathCode: "BAABB", titleEn: "The Souvenir Chef Hat", titleFa: "کلاه آشپزی یادگاری", badgeCategory: "scholar", badgeIcon: "👒", badgeNameFa: "پایان یادگاری", climaxEn: "Jack wears the tall white hat all the way down to the ocean dock.", climaxFa: "جک کلاه سفید سرآشپز را تا اسکله ساحل بر سر گذاشت و خندید.", xpReward: 170 },
   { pathCode: "BABAA", titleEn: "The Young Officer Salute", titleFa: "سلام افسر کوچک", badgeCategory: "scholar", badgeIcon: "🎖️", badgeNameFa: "پایان باوقار", climaxEn: "Mr. Green salutes Jack back with a warm smile and a whistle salute.", climaxFa: "آقای گرین با لبخندی گرم و یک سوت کوتاه به جک ادای احترام کرد.", xpReward: 180 },
   { pathCode: "BABAB", titleEn: "The Smiling Guide", titleFa: "راهنمای مهربان مسافران", badgeCategory: "scholar", badgeIcon: "🤝", badgeNameFa: "پایان یاری‌رسان", climaxEn: "Travelers thank Jack for his cheerful assistance and bright attitude.", climaxFa: "مسافران از کمک‌های پرانرژی و اخلاق خوش جک صمیمانه تشکر کردند.", xpReward: 175 },
@@ -886,7 +886,7 @@ const endings: EndingDraft[] = [
   { pathCode: "BBAAB", titleEn: "The School Recipe Star", titleFa: "ستاره دستور پخت مدرسه", badgeCategory: "explorer", badgeIcon: "📜", badgeNameFa: "پایان محبوبیت", climaxEn: "Classmates try the simple muffin recipe and bring treats to school.", climaxFa: "همکلاسی‌ها دستور مافین را امتحان کردند و برای مدرسه شیرینی آوردند.", xpReward: 175 },
   { pathCode: "BBABA", titleEn: "The Seaside Guitar Duet", titleFa: "هم‌نوازی گیتار کنار دریا", badgeCategory: "funny", badgeIcon: "🎸", badgeNameFa: "پایان موزیکال", climaxEn: "Jack and Tim strum happy chords together as seagulls glide above.", climaxFa: "جک و تیم آهنگ‌های شاد نواختند و مرغان دریایی بالای سرشان پرواز کردند.", xpReward: 160 },
   { pathCode: "BBABB", titleEn: "Sunrise Over Cabin 4", titleFa: "طلوع خورشید در کوپه ۴", badgeCategory: "heroic", badgeIcon: "☀️", badgeNameFa: "پایان درخشان", climaxEn: "Golden sunlight streams through the glass, welcoming a wonderful day.", climaxFa: "نور طلایی آفتاب از شیشه تابید و روزی شگفت‌انگیز را آغاز کرد.", xpReward: 185 },
-  { pathCode: "BBBAA", titleEn: "First Steps on the Shore", titleFa: "اولین قدم‌ها بر شن‌های ساحل", badgeCategory: "scholar", badgeIcon: "👣", badgeNameFa: "پایان ماجراجوی ساحل", climaxEn: "Jack dips his toes in the cool foaming tide, smiling under the sun.", climaxFa: "جک پاهایش را در آب خنک کف‌آلود دریا گذاشت و زیر نور خورشید خندید.", xpReward: 195 },
+  { pathCode: "BBBAA", titleEn: "First Steps on the Shore", titleFa: "اولین قدم‌ها بر شن‌های ساحل", badgeCategory: "scholar", badgeIcon: "👣", badgeNameFa: "پایان ماجراجوی ساحل", climaxEn: "Jack steps onto the platform first. On the beach, he dips his toes in the cool foaming tide, smiling under the sun.", climaxFa: "جک پاهایش را در آب خنک کف‌آلود دریا گذاشت و زیر نور خورشید خندید.", xpReward: 195 },
   { pathCode: "BBBAB", titleEn: "The Seagulls Calling", titleFa: "آواز مرغان دریایی", badgeCategory: "legendary", badgeIcon: "🕊️", badgeNameFa: "پایان نغمه پرندگان", climaxEn: "White seagulls swoop down gracefully, greeting the train with soft calls.", climaxFa: "مرغان دریایی سفید با نرمی پرواز کردند و با صداهای آرام به قطار درود گفتند.", xpReward: 200 },
   { pathCode: "BBBBA", titleEn: "A Race to the Ocean Waves", titleFa: "دویدن به سوی امواج", badgeCategory: "scholar", badgeIcon: "🌊", badgeNameFa: "پایان پرانرژی", climaxEn: "Jack runs along the sandy beach, feeling the cool morning sea breeze.", climaxFa: "جک روی شن‌های ساحل دوید و نسیم خنک صبحگاهی دریا صورتش را نوازش کرد.", xpReward: 170 },
   { pathCode: "BBBBB", titleEn: "The Seaside Family Feast", titleFa: "جشن بزرگ خانوادگی در ساحل", badgeCategory: "legendary", badgeIcon: "🌟", badgeNameFa: "پایان نهایی افسانه‌ای", climaxEn: "With full hearts, happy laughter, and morning sunshine, the journey is complete.", climaxFa: "با دلی شاد، خنده‌های گرم و نور آفتاب صبحگاهی، این سفر زیبا به یاد ماندنی شد.", xpReward: 200 },

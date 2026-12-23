@@ -21,15 +21,12 @@ const MODEL_URL = MEDIA_CDN_BASE
 const FEATURE_DIM = 32;
 const SEQ_LEN = 10; // 10 frames = 1 second at 10 fps
 
-let isModelLoaded = false;
 let activeBackend: "webgpu" | "wasm" | "mouse-multimodal-fallback" = "wasm";
 
 // Circular buffer for temporal feature sequences [SEQ_LEN, FEATURE_DIM]
 const featureBuffer: Float32Array[] = [];
 const prevGazeX = 0;
 const prevGazeY = 0;
-let fixationCount = 0;
-let regressionCount = 0;
 
 /**
  * Open IndexedDB for local weight caching.
@@ -55,10 +52,10 @@ function openIndexedDb(): Promise<IDBDatabase> {
 /**
  * Loads model weights with permanent IndexedDB caching.
  */
-async function loadWeights(): Promise<any> {
+async function loadWeights(): Promise<unknown> {
   try {
     const db = await openIndexedDb();
-    const cached = await new Promise<any>((resolve) => {
+    const cached = await new Promise<unknown>((resolve) => {
       const tx = db.transaction(STORE_NAME, "readonly");
       const store = tx.objectStore(STORE_NAME);
       const req = store.get("weights");
@@ -194,7 +191,6 @@ self.onmessage = async (e: MessageEvent<GazeWorkerInboundMessage>) => {
 
   if (msg.type === "INIT_MODEL") {
     await loadWeights();
-    isModelLoaded = true;
     const response: GazeWorkerOutboundMessage = {
       type: "MODEL_READY",
       backend: activeBackend,
@@ -205,8 +201,6 @@ self.onmessage = async (e: MessageEvent<GazeWorkerInboundMessage>) => {
 
   if (msg.type === "RESET_SEQUENCE") {
     featureBuffer.length = 0;
-    regressionCount = 0;
-    fixationCount = 0;
     return;
   }
 
@@ -292,7 +286,7 @@ self.onmessage = async (e: MessageEvent<GazeWorkerInboundMessage>) => {
       featureBuffer.shift();
     }
 
-    const { cognitiveLoad, regressionRate, proctoringType, suspiciousScore } =
+    const { cognitiveLoad, regressionRate } =
       evaluateBiLSTMSignal(featureBuffer);
 
     const watsonThreshold = msg.options?.watsonTriggerThreshold ?? 0.65;

@@ -188,11 +188,11 @@ console.log(`✅ updatePromptTemplate verified: Updated prompt '${promptUpdateRe
 
 // Test Update Routing Rule
 const routingUpdateRes = storeModule.updateRoutingRule("learner_twin", {
-  primaryModel: "gemini-2.0-flash-exp",
+  primaryModel: "gemma3:4b",
   timeoutMs: 5000,
 });
 assert.ok(routingUpdateRes.success, "updateRoutingRule should succeed");
-assert.strictEqual(routingUpdateRes.rule.primaryModel, "gemini-2.0-flash-exp");
+assert.strictEqual(routingUpdateRes.rule.primaryModel, "gemma3:4b");
 assert.strictEqual(routingUpdateRes.rule.timeoutMs, 5000);
 console.log(`✅ updateRoutingRule verified: ${routingUpdateRes.rule.capabilityLabel} routed to ${routingUpdateRes.rule.primaryModel}.`);
 
@@ -218,10 +218,10 @@ console.log(`✅ Kill-Switch Deactivation verified: Service restored.`);
 // Test Live Playground Execution
 const playgroundRes = storeModule.runPlaygroundTest({
   inputText: "Technology has fundamentally transformed how human beings communicate and work across international boundaries.",
-  modelOverride: "gemini-1.5-pro",
+  modelOverride: "qwen2.5:7b-instruct",
 });
 assert.ok(playgroundRes.success, "runPlaygroundTest should succeed when Kill-Switch is OFF");
-assert.strictEqual(playgroundRes.modelUsed, "gemini-1.5-pro");
+assert.strictEqual(playgroundRes.modelUsed, "qwen2.5:7b-instruct");
 assert.ok(playgroundRes.latencyMs > 0, "Should report latency");
 assert.ok(playgroundRes.tokensUsed > 0, "Should report tokens used");
 assert.ok(playgroundRes.rawResponse.overallBand >= 5.0, "Should return valid band score");

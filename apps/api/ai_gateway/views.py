@@ -1,7 +1,7 @@
 """
 Endoora AI Gateway - API Views
 Exposes:
-1. ExerciseGenerateView: Generates safe, validated adaptive exercises (backend OpenRouter + fallback).
+1. ExerciseGenerateView: Generates safe, validated adaptive exercises (self-hosted Local LLM + fallback).
 2. ExerciseDetailView: Retrieves an existing generated exercise with payload protection.
 3. ExerciseSubmitView: Evaluates learner answers, persists attempt, and delivers explanations.
 4. ExerciseHistoryView: Retrieves learner past attempts and generated sets.
@@ -12,7 +12,7 @@ from rest_framework import permissions, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .client import OpenRouterClient
+from .client import LocalLLMClient
 from .model_router import ModelRouter
 from .models import ExerciseAttempt, GeneratedExerciseSet
 from .serializers import (
@@ -124,12 +124,12 @@ class AIStatusView(APIView):
     permission_classes = [permissions.AllowAny]
 
     def get(self, request):
-        client = OpenRouterClient()
+        client = LocalLLMClient()
         config = client.config
         budget = config.daily_budget_usd
         spend = config.current_daily_spend_usd
         remaining = max(0.0, round(budget - spend, 4))
-        is_fallback = not config.enabled or (spend >= budget) or not bool(client.get_api_key())
+        is_fallback = (not config.enabled) or (budget > 0 and spend >= budget)
 
         models = ModelRouter.get_models_for_task("exercise_generation")
 

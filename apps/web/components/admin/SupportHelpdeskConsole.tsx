@@ -1,5 +1,7 @@
 "use client";
 
+import { deferSetup } from "@/lib/defer-setup";
+import { useEffectEvent } from "react";
 import React, { useState, useEffect, useMemo } from "react";
 import { AdminPreviewUnavailableBanner } from "./AdminPreviewUnavailableBanner";
 import styles from "./support-helpdesk.module.css";
@@ -25,7 +27,7 @@ type ActiveDesk = "tickets" | "canned" | "feedbacks";
 
 export default function SupportHelpdeskConsole() {
   const [activeDesk, setActiveDesk] = useState<ActiveDesk>("tickets");
-  const [loading, setLoading] = useState(false);
+  const [, setLoading] = useState(false);
   const [unavailableError, setUnavailableError] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
@@ -92,9 +94,13 @@ export default function SupportHelpdeskConsole() {
     }
   };
 
-  useEffect(() => {
+  const onOpenTickets = useEffectEvent(() => {
     refreshData();
-  }, []);
+  });
+
+  useEffect(() => deferSetup(() => {
+    onOpenTickets();
+  }), []);
 
   // Filtered tickets
   const filteredTickets = useMemo(() => {

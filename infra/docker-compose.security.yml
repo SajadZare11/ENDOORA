@@ -1,0 +1,117 @@
+# =============================================================================
+# Endoora Phase 2 Self-Hosted Security Overlay
+# =============================================================================
+# Adds:
+#   1. ModSecurity v3 + OWASP CRS v4 WAF (edge L7 inspection in front of Nginx)
+#   2. CrowdSec IPS (watches Nginx + ModSecurity logs for behavioral IP bans)
+#   3. ClamAV clamd (streaming malware scanning for all Django file uploads)
+#
+# Usage:
+#   docker compose -f infra/docker-compose.prod.yml -f infra/docker-compose.security.yml up -d
+# =============================================================================
+
+services:
+  clamav:
+    image: clamav/clamav:1.4_base
+    container_name: endoora-prod-clamav
+    restart: always
+    environment:
+      # Set CLAMAV_NO_FRESHCLAMD=true if syncing virus DB offline on Net Melli
+      CLAMAV_NO_FRESHCLAMD: "${ENDOORA_CLAMAV_NO_FRESHCLAMD:-false}"
+      CLAMAV_NO_MILTERD: "true"
+    volumes:
+      - endoora_prod_clamav_db:/var/lib/clamav
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/clamdcheck.sh"]
+      interval: 30s
+      timeout: 10s
+      start_period: 120s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          cpus: "${ENDOORA_CLAMAV_CPUS:-1.0}"
+          memory: "${ENDOORA_CLAMAV_MEMORY:-1536M}"
+    networks:
+      - endoora-internal
+
+  api:
+    environment:
+      ENDOORA_CLAMAV_ENABLED: "${ENDOORA_CLAMAV_ENABLED:-1}"
+      ENDOORA_CLAMAV_HOST: clamav
+      ENDOORA_CLAMAV_PORT: "3310"
+      ENDOORA_CLAMAV_TIMEOUT_SECONDS: "${ENDOORA_CLAMAV_TIMEOUT_SECONDS:-10}"
+      ENDOORA_CLAMAV_FAIL_OPEN: "${ENDOORA_CLAMAV_FAIL_OPEN:-0}"
+    depends_on:
+      clamav:
+        condition: service_healthy
+
+  nginx:
+    # When fronted by ModSecurity WAF, Nginx stays internal on endoora-internal
+    ports: !reset []
+    volumes:
+      - endoora_prod_nginx_logs:/var/log/nginx
+
+  waf:
+    image: owasp/modsecurity-crs:4-nginx-alpine
+    container_name: endoora-prod-waf
+    restart: always
+    ports:
+      - "80:8080"
+      - "443:8443"
+    environment:
+      BACKEND: "https://nginx:443"
+      PROXY_SSL_VERIFY: "off"
+      SERVER_NAME: "endoora.ir www.endoora.ir"
+      MODSEC_RULE_ENGINE: "${ENDOORA_MODSEC_RULE_ENGINE:-On}"
+      PARANOIA: "${ENDOORA_MODSEC_PARANOIA:-1}"
+      ANOMALY_INBOUND: "${ENDOORA_MODSEC_ANOMALY_INBOUND:-5}"
+      ANOMALY_OUTBOUND: "${ENDOORA_MODSEC_ANOMALY_OUTBOUND:-4}"
+      MODSEC_AUDIT_LOG: "/var/log/modsec/audit.log"
+      MODSEC_AUDIT_LOG_FORMAT: "JSON"
+      SSL_CERT: "/etc/letsencrypt/live/endoora.ir/fullchain.pem"
+      SSL_CERT_KEY: "/etc/letsencrypt/live/endoora.ir/privkey.pem"
+      MAX_FILE_SIZE: "26214400"
+    volumes:
+      - ./ssl:/etc/letsencrypt:ro
+      - ./security/modsecurity/endoora-exclusions.conf:/etc/modsecurity.d/owasp-crs/rules/REQUEST-900-EXCLUSION-RULES-BEFORE-CRS.conf:ro
+      - endoora_prod_waf_logs:/var/log/modsec
+    depends_on:
+      - nginx
+    deploy:
+      resources:
+        limits:
+          cpus: "${ENDOORA_WAF_CPUS:-1.0}"
+          memory: "${ENDOORA_WAF_MEMORY:-512M}"
+    networks:
+      - endoora-internal
+
+  crowdsec:
+    image: crowdsecurity/crowdsec:v1.6.8
+    container_name: endoora-prod-crowdsec
+    restart: always
+    environment:
+      GID: "1000"
+      COLLECTIONS: "crowdsecurity/nginx crowdsecurity/http-cve crowdsecurity/base-http-scenarios crowdsecurity/modsecurity"
+      DISABLE_ONLINE_API: "${ENDOORA_CROWDSEC_OFFLINE_MODE:-false}"
+    volumes:
+      - ./security/crowdsec/acquis.yaml:/etc/crowdsec/acquis.yaml:ro
+      - ./security/crowdsec/scenarios/endoora-auth-bf.yaml:/etc/crowdsec/scenarios/endoora-auth-bf.yaml:ro
+      - endoora_prod_nginx_logs:/var/log/nginx:ro
+      - endoora_prod_waf_logs:/var/log/modsec:ro
+      - endoora_prod_crowdsec_db:/var/lib/crowdsec/data
+      - endoora_prod_crowdsec_config:/etc/crowdsec
+    deploy:
+      resources:
+        limits:
+          cpus: "${ENDOORA_CROWDSEC_CPUS:-0.5}"
+          memory: "${ENDOORA_CROWDSEC_MEMORY:-384M}"
+    networks:
+      - endoora-internal
+
+volumes:
+  endoora_prod_clamav_db:
+  endoora_prod_nginx_logs:
+  endoora_prod_waf_logs:
+  endoora_prod_crowdsec_db:
+  endoora_prod_crowdsec_config:

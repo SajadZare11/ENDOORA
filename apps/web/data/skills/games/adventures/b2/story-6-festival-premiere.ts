@@ -46,7 +46,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 2,
     pathCode: "A",
     passageEn:
-      "The projection booth was bathed in the warm amber glow of antique vacuum tubes and the scent of cellulose solvent. Matteo, an elderly projectionist who had threaded film reels here for forty-five years, was trembling beside an empty heavy metal canister labeled 'REEL 6 - MASTER NEGATIVE'. 'Signor Julian! Someone bypassed my magnetic security lock while I stepped out for espresso,' Matteo whispered hoarsely. On the velvet drafting table, Julian discovered a heavy wax seal stamped with an emblem: a winged lion over an ancient gondola, the watermark of the historic San Marco Cineteca archive.",
+      "The projection booth was bathed in the warm amber glow of antique vacuum tubes and the scent of cellulose solvent. Matteo, an elderly projectionist who had threaded film reels here for forty-five years, was trembling beside an empty heavy metal canister labeled 'REEL 6 - MASTER PRINT'. 'Signor Julian! Someone bypassed my magnetic security lock while I stepped out for espresso,' Matteo whispered hoarsely. On the velvet drafting table, Julian discovered a heavy wax seal stamped with an emblem: a winged lion over an ancient gondola, the watermark of the historic San Marco Cineteca archive.",
     keywords: [
       { word: "cellulose", meaningFa: "سلولز / ماده سازنده نگاتیو فیلم‌های قدیمی", phonetic: "/ˈseljʊləʊs/" },
       { word: "canister", meaningFa: "قوطی فلزی استوانه‌ای نگهداری نوار فیلم", phonetic: "/ˈkænɪstə/" },
@@ -108,19 +108,19 @@ const nodes: NodeDraft[] = [
     stepNumber: 3,
     pathCode: "AA",
     passageEn:
-      "The wooden water taxi carved through black canal ripples, pulling up beside the iron gates of San Marco Cineteca. Inside the subterranean climate-controlled vault, Julian found Signor Rossi, an eighty-year-old historian holding Reel Six under an infrared loupe. 'Julian, do not judge me!' Rossi pleaded with tears in his aged eyes. 'Forty years ago, legendary master Michelangelo Antonioni shot secret alternate frames on this very stock. Your producer was going to dissolve it in chemical bath to produce modern digital DCP prints!'",
+      "The wooden water taxi carved through black canal ripples, pulling up beside the iron gates of San Marco Cineteca. Inside the subterranean climate-controlled vault, Julian found Signor Rossi, an eighty-year-old historian holding Reel Six under an infrared loupe. 'Julian, do not judge me!' Rossi pleaded with tears in his aged eyes. 'Someone had spliced a strip of unused footage by Michelangelo Antonioni onto the leader of your print. The studio planned to cut off the leader and destroy it after scanning your film. I took the reel to save those frames!'",
     keywords: [
       { word: "subterranean", meaningFa: "زیرزمینی و پنهان در اعماق", phonetic: "/ˌsʌbtəˈreɪniən/" },
       { word: "infrared", meaningFa: "مادون قرمز مخصوص عکاسی و بازرسی", phonetic: "/ˌɪnfrəˈred/" },
       { word: "loupe", meaningFa: "ذره‌بین چشمی ظریف نگاتیو", phonetic: "/luːp/" },
-      { word: "dissolve", meaningFa: "حل کردن و از بین بردن شیمیایی", phonetic: "/dɪˈzɒlv/" },
+      { word: "footage", meaningFa: "تصاویر ضبط‌شده", phonetic: "/ˈfʊtɪdʒ/" },
     ],
     question: {
       promptEn: "Why did Signor Rossi take Reel Six to the Cineteca?",
       promptFa: "چرا سرکار روسی حلقه ششم را به سینماتک برده بود؟",
       options: ["To protect secret Antonioni frames from being destroyed by the studio", "To sell it on an auction site", "To watch it on his television"],
       correctIndex: 0,
-      hintSnippet: "Forty years ago, legendary master Michelangelo Antonioni shot secret alternate frames on this very stock",
+      hintSnippet: "I took the reel to save those frames!",
       clueFa: "برای محافظت از فریم‌های تاریخی آنتونیونی در برابر تخریب توسط استودیو.",
     },
     choiceA: {
@@ -138,7 +138,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 3,
     pathCode: "AB",
     passageEn:
-      "Sofia scrubbed through the timestamped digital surveillance file. At 17:42, a tall figure in a black trench coat entered the booth, carrying a distinctive yellow padded flight case with the logo of CineTech Labs Milano. 'That is Giorgio, the chief digital colorist who worked on our post-production!' Sofia gasped. 'He did not steal the reel to destroy it—he brought it to his mobile color grading van outside the lagoon pier to fix a minor emulsion flaw!'",
+      "Sofia scrubbed through the timestamped digital surveillance file. At 17:42, a tall figure in a black trench coat entered the booth, carrying a distinctive yellow padded flight case with the logo of CineTech Labs Milano. 'That is Giorgio, the chief digital colorist who worked on our post-production!' Sofia gasped. She called him and turned back to Julian. 'He did not steal the reel to destroy it—he brought it to his mobile color grading van outside the lagoon pier to fix a minor emulsion flaw!' Giorgio explained that he had borrowed the sealed case from the archive and left its seal on the table.",
     keywords: [
       { word: "colorist", meaningFa: "متخصص اصلاح رنگ و نور دیجیتال فیلم", phonetic: "/ˈkʌlərɪst/" },
       { word: "emulsion", meaningFa: "امولسیون حساس به نور روی نگاتیو", phonetic: "/ɪˈmʌlʃn/" },
@@ -198,7 +198,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 3,
     pathCode: "BB",
     passageEn:
-      "Julian leaned across the glass table, his voice calm and steely: 'Listen carefully, Bianca. The President of the International Jury is my former professor. If Reel Six is not back in the booth within twenty minutes, I will step onto the red carpet in front of four hundred journalists and announce that Apex Studio hijacked the film. Your corporate stock will plummet by morning.' Bianca turned pale, set down her glass, and opened her smartphone contacts.",
+      "Julian leaned across the glass table, his voice calm and steely: 'Listen carefully, Bianca. The President of the International Jury is my former professor. If Reel Six is not back in the booth within twenty minutes, I will withdraw the film and step onto the red carpet in front of four hundred journalists and announce that Apex Studio hijacked the film. Your corporate stock will plummet by morning.' Bianca turned pale, set down her glass, and opened her smartphone contacts.",
     keywords: [
       { word: "steely", meaningFa: "محکم، خونسرد و پولادین", phonetic: "/ˈstiːli/" },
       { word: "hijacked", meaningFa: "به سرقت برده و گروگان گرفته", phonetic: "/ˈhaɪdʒækt/" },
@@ -245,14 +245,14 @@ const nodes: NodeDraft[] = [
       hintSnippet: "elevates your film from a festival thriller into an eternal masterpiece",
       clueFa: "فیلم را از یک تریلر معمولی به یک شاهکار ابدی و تاریخی ارتقا داد.",
     },
-    choiceA: { labelEn: "Dedicate the premiere to the golden memory of Italian auteur cinema!", labelFa: "شب افتتاحیه را به یاد ماندگار سینمای مؤلف ایتالیا تقدیم کن!", descriptionFa: "پایان‌های ۳۱ و ۳۲" },
-    choiceB: { labelEn: "Establish an archival film preservation fund with your prize money!", labelFa: "با جوایز نقدی فستیوال یک بنیاد محافظت از نگاتیوهای تاریخی بساز!", descriptionFa: "پایان‌های ۳۳ و ۳۴" },
+    choiceA: { labelEn: "Dedicate the premiere to the golden memory of Italian auteur cinema!", labelFa: "شب افتتاحیه را به یاد ماندگار سینمای مؤلف ایتالیا تقدیم کن!", descriptionFa: "پایان‌های ۱ و ۲" },
+    choiceB: { labelEn: "Establish an archival film preservation fund with your film's profits!", labelFa: "با جوایز نقدی فستیوال یک بنیاد محافظت از نگاتیوهای تاریخی بساز!", descriptionFa: "پایان‌های ۳ و ۴" },
   },
   {
     stepNumber: 4,
     pathCode: "AAB",
     passageEn:
-      "Julian strapped the metal canister securely to his chest as their water taxi cut through the waves toward the Palazzo. Rossi accompanied them, clutching his original projection manual from 1958. When they entered through the VIP backstage doors, Matteo wept with joy and immediately threaded the celluloid leader into the twin carbon-arc projectors.",
+      "Rossi preserved the historic strip separately. Julian strapped the metal canister securely to his chest as their water taxi cut through the waves toward the Palazzo. Rossi accompanied them, clutching his original projection manual from 1958. When they entered through the VIP backstage doors, Matteo wept with joy and immediately threaded the celluloid leader into the twin carbon-arc projectors.",
     keywords: [
       { word: "carbon-arc", meaningFa: "پروژکتورهای زغالی اصیل با نور درخشان", phonetic: "/ˌkɑːbən ˈɑːk/" },
       { word: "celluloid", meaningFa: "نوار سلولوئید ۳۵ میلی‌متری", phonetic: "/ˈseljʊlɔɪd/" },
@@ -267,8 +267,8 @@ const nodes: NodeDraft[] = [
       hintSnippet: "immediately threaded the celluloid leader into the twin carbon-arc projectors",
       clueFa: "بلافاصله نوار راهنما را در پروژکتورهای زغالی سالن سوار کرد.",
     },
-    choiceA: { labelEn: "Stand beside Matteo in the booth to watch the film unspool!", labelFa: "کنار متئو در اتاق آپارات بایست و باز شدن حلقه‌ها را تماشا کن!", descriptionFa: "پایان‌های ۳۵ و ۳۶" },
-    choiceB: { labelEn: "Take your seat in the center of the auditorium beside your lead actors!", labelFa: "در مرکز سالن در کنار بازیگران اصلی فیلمت بنشین!", descriptionFa: "پایان‌های ۳۷ و ۳۸" },
+    choiceA: { labelEn: "Stand beside Matteo in the booth to watch the film unspool!", labelFa: "کنار متئو در اتاق آپارات بایست و باز شدن حلقه‌ها را تماشا کن!", descriptionFa: "پایان‌های ۵ و ۶" },
+    choiceB: { labelEn: "Take your seat in the center of the auditorium beside your lead actors!", labelFa: "در مرکز سالن در کنار بازیگران اصلی فیلمت بنشین!", descriptionFa: "پایان‌های ۷ و ۸" },
   },
   {
     stepNumber: 4,
@@ -289,14 +289,14 @@ const nodes: NodeDraft[] = [
       hintSnippet: "this is the most pristine analogue projection Venice has seen in thirty years",
       clueFa: "شفاف‌ترین و پاکیزه‌ترین اکران آنالوگ که ونیز در سی سال گذشته به خود دیده است.",
     },
-    choiceA: { labelEn: "Deliver the pristine reel personally to the festival projection team!", labelFa: "حلقه مرمت‌شده را شخصاً به تیم نمایش فستیوال تحویل بده!", descriptionFa: "پایان‌های ۳۹ و ۴۰" },
-    choiceB: { labelEn: "Offer Giorgio the head of post-production post on your next film!", labelFa: "سمت مدیریت پس‌تولید پروژه بعدی‌ات را به جورجو پیشنهاد کن!", descriptionFa: "پایان‌های ۴۱ و ۴۲" },
+    choiceA: { labelEn: "Deliver the pristine reel personally to the festival projection team!", labelFa: "حلقه مرمت‌شده را شخصاً به تیم نمایش فستیوال تحویل بده!", descriptionFa: "پایان‌های ۹ و ۱۰" },
+    choiceB: { labelEn: "Offer Giorgio the head of post-production post on your next film!", labelFa: "سمت مدیریت پس‌تولید پروژه بعدی‌ات را به جورجو پیشنهاد کن!", descriptionFa: "پایان‌های ۱۱ و ۱۲" },
   },
   {
     stepNumber: 4,
     pathCode: "ABB",
     passageEn:
-      "Sofia and Giorgio wired an ultra-fast optical data bridge between the digital color van and the theater's dual Barco 4K laser projector. They orchestrated an unprecedented hybrid screening: the first four acts projected on warm 35mm film stock, transitioning seamlessly into high-dynamic-range digital laser for the climactic underwater sequences.",
+      "Sofia and Giorgio wired an ultra-fast optical data bridge between the digital color van and the theater's dual Barco 4K laser projector. They orchestrated an unprecedented hybrid screening: the first five reels projected on warm 35mm film stock, transitioning seamlessly into high-dynamic-range digital laser for the climactic underwater sequences.",
     keywords: [
       { word: "orchestrated", meaningFa: "هماهنگ کرد و به زیبایی چیدمان داد", phonetic: "/ˈɔːkɪstreɪtɪd/" },
       { word: "unprecedented", meaningFa: "بی‌سابقه و نخستین بار در تاریخ", phonetic: "/ʌnˈpresɪdentɪd/" },
@@ -308,17 +308,17 @@ const nodes: NodeDraft[] = [
       promptFa: "سوفیا و جورجو چه شیوه نوآورانه‌ای در نمایش راه‌اندازی کردند؟",
       options: ["A hybrid screening combining 35mm film stock and 4K digital laser", "An old black-and-white television", "A single slide projector"],
       correctIndex: 0,
-      hintSnippet: "orchestrated an unprecedented hybrid screening: the first four acts projected on warm 35mm film stock, transitioning seamlessly into high-dynamic-range digital laser",
+      hintSnippet: "orchestrated an unprecedented hybrid screening: the first five reels projected on warm 35mm film stock, transitioning seamlessly into high-dynamic-range digital laser",
       clueFa: "اکران هیبریدی بی‌سابقه‌ای که ۳۵ میلی‌متری را با لیزر دیجیتال 4K ترکیب می‌کرد.",
     },
-    choiceA: { labelEn: "Publish a technical manifesto on the future of hybrid cinema!", labelFa: "مانیفست فنی درباره آینده سینمای ترکیبی منتشر کنید!", descriptionFa: "پایان‌های ۴۳ و ۴۴" },
-    choiceB: { labelEn: "Demonstrate the technology live to the International Cinematography Guild!", labelFa: "فناوری را به صورت زنده برای انجمن بین‌المللی فیلم‌برداران نمایش دهید!", descriptionFa: "پایان‌های ۴۵ و ۴۶" },
+    choiceA: { labelEn: "Publish a technical manifesto on the future of hybrid cinema!", labelFa: "مانیفست فنی درباره آینده سینمای ترکیبی منتشر کنید!", descriptionFa: "پایان‌های ۱۳ و ۱۴" },
+    choiceB: { labelEn: "Demonstrate the technology live to the International Cinematography Guild!", labelFa: "فناوری را به صورت زنده برای انجمن بین‌المللی فیلم‌برداران نمایش دهید!", descriptionFa: "پایان‌های ۱۵ و ۱۶" },
   },
   {
     stepNumber: 4,
     pathCode: "BAA",
     passageEn:
-      "Julian displayed his golden official director credential, signed by the Venice Biennale Board of Trustees. The young courier's eyes widened with respect: 'Signor Julian! I was hired on a rush contract by an anonymous agent in Milan. I had no idea this was the festival master print!' The courier surrendered the locked metal container immediately, offering to escort Julian back on his motorcycle taxi.",
+      "Julian displayed his golden official director credential, signed by the Venice Biennale Board of Trustees. The young courier's eyes widened with respect: 'Signor Julian! I was hired on a rush contract by an anonymous agent in Milan. I had no idea this was the festival master print!' The courier surrendered the locked metal container immediately, offering to escort Julian back to a police launch.",
     keywords: [
       { word: "credential", meaningFa: "کارت هویت رسمی و مجوز معتبر", phonetic: "/krəˈdenʃl/" },
       { word: "trustees", meaningFa: "هیئت امنای عالی فستیوال", phonetic: "/trʌsˈtiːz/" },
@@ -333,14 +333,14 @@ const nodes: NodeDraft[] = [
       hintSnippet: "Julian displayed his golden official director credential, signed by the Venice Biennale Board of Trustees",
       clueFa: "او با دیدن کارت رسمی کارگردانی جولیان با امضای هیئت امنا متوجه ماجرا شد.",
     },
-    choiceA: { labelEn: "Motorcycle through the narrow alleys to arrive with sirens blazing!", labelFa: "با اسکورت موتوری از کوچه‌های باریک با آژیر اختصاصی وارد شو!", descriptionFa: "پایان‌های ۴۷ و ۴۸" },
-    choiceB: { labelEn: "Walk through the front red carpet doors carrying the canister like a trophy!", labelFa: "قوطی نگاتیو را مثل جام قهرمانی روی فرش قرمز حمل کن!", descriptionFa: "پایان‌های ۴۹ و ۵۰" },
+    choiceA: { labelEn: "Return by police boat with sirens blazing!", labelFa: "با قایق پلیس و صدای آژیر به جشنواره برگرد!", descriptionFa: "پایان‌های ۱۷ و ۱۸" },
+    choiceB: { labelEn: "Walk through the front red carpet doors carrying the canister like a trophy!", labelFa: "قوطی نگاتیو را مثل جام قهرمانی روی فرش قرمز حمل کن!", descriptionFa: "پایان‌های ۱۹ و ۲۰" },
   },
   {
     stepNumber: 4,
     pathCode: "BAB",
     passageEn:
-      "Julian placed five hundred euros in cash into the courier's hand with genuine empathy: 'Brother, you are just doing your job, but this film represents five years of blood, sweat, and tears for sixty artists.' Touched by Julian's sincerity, the courier handed over the canister and gave Julian a private contact number of the Milanese broker who had ordered the heist.",
+      "Julian placed five hundred euros in cash into the courier's hand with genuine empathy: 'Brother, you are just doing your job, but this film represents five years of blood, sweat, and tears for sixty artists.' Touched by Julian's sincerity, the courier handed over the canister and gave Julian a private contact number of the Milanese broker who had ordered the heist. Julian returned in time to show the original ending.",
     keywords: [
       { word: "empathy", meaningFa: "همدلی و درک متقابل انسانی", phonetic: "/ˈempəθi/" },
       { word: "sincerity", meaningFa: "صداقت و اخلاص قلبی", phonetic: "/sɪnˈserəti/" },
@@ -355,14 +355,14 @@ const nodes: NodeDraft[] = [
       hintSnippet: "gave Julian a private contact number of the Milanese broker who had ordered the heist",
       clueFa: "شماره تماس اختصاصی دلالی در میلان که دستور سرقت را داده بود.",
     },
-    choiceA: { labelEn: "Hand the contact number to the Italian cultural police after the premiere!", labelFa: "شماره را پس از اکران تحویل پلیس امنیت فرهنگی ایتالیا بده!", descriptionFa: "پایان‌های ۵۱ و ۵۲" },
-    choiceB: { labelEn: "Turn the whole investigation into the plot of your next feature film!", labelFa: "کل این ماجرای رازآلود را فیلم‌نامه اثر بعدی‌ات قرار بده!", descriptionFa: "پایان‌های ۵۳ و ۵۴" },
+    choiceA: { labelEn: "Hand the contact number to the Italian cultural police after the premiere!", labelFa: "شماره را پس از اکران تحویل پلیس امنیت فرهنگی ایتالیا بده!", descriptionFa: "پایان‌های ۲۱ و ۲۲" },
+    choiceB: { labelEn: "Turn the whole investigation into the plot of your next feature film!", labelFa: "کل این ماجرای رازآلود را فیلم‌نامه اثر بعدی‌ات قرار بده!", descriptionFa: "پایان‌های ۲۳ و ۲۴" },
   },
   {
     stepNumber: 4,
     pathCode: "BBA",
     passageEn:
-      "Bianca picked up her private phone, trembling under Julian's unwavering gaze. Within twelve minutes, a studio messenger arrived at the Palazzo carrying the original uncut reel, untouched in its velvet sleeve. Bianca looked down at her hands: 'I only wanted the film to be profitable, Julian. I forgot what genuine art feels like.'",
+      "Bianca picked up her private phone, trembling under Julian's unwavering gaze. Within twelve minutes, a studio messenger arrived at the Palazzo carrying the original uncut reel, untouched in its velvet sleeve. Bianca looked down at her hands: 'I only wanted the film to be profitable, Julian. I forgot what genuine art feels like.' She apologized to Sofia and offered to finance the director's cut.",
     keywords: [
       { word: "unwavering", meaningFa: "تزلزل‌ناپذیر و مصمم", phonetic: "/ʌnˈweɪvərɪŋ/" },
       { word: "gaze", meaningFa: "نگاه نافذ و عمیق", phonetic: "/ɡeɪz/" },
@@ -377,14 +377,14 @@ const nodes: NodeDraft[] = [
       hintSnippet: "I forgot what genuine art feels like",
       clueFa: "اعتراف کرد که در تب‌وتاب سودآوری فراموش کرده بود هنر اصیل چه طعمی دارد.",
     },
-    choiceA: { labelEn: "Forgive Bianca and invite her to walk the red carpet as your producing partner!", labelFa: "بیانکا را ببخش و او را در کنار خودت روی فرش قرمز ببر!", descriptionFa: "پایان‌های ۵۵ و ۵۶" },
-    choiceB: { labelEn: "Sign an agreement with an independent European cinema collective!", labelFa: "قرارداد پخش را با اتحادیه مستقل سینماگران اروپا امضا کن!", descriptionFa: "پایان‌های ۵۷ و ۵۸" },
+    choiceA: { labelEn: "Forgive Bianca and invite her to walk the red carpet as your producing partner!", labelFa: "بیانکا را ببخش و او را در کنار خودت روی فرش قرمز ببر!", descriptionFa: "پایان‌های ۲۵ و ۲۶" },
+    choiceB: { labelEn: "Sign an agreement with an independent European cinema collective!", labelFa: "قرارداد پخش را با اتحادیه مستقل سینماگران اروپا امضا کن!", descriptionFa: "پایان‌های ۲۷ و ۲۸" },
   },
   {
     stepNumber: 4,
     pathCode: "BBB",
     passageEn:
-      "Julian and Bianca drafted a landmark artistic memorandum right on the terrace napkin: The Venice audience would experience Julian's unapologetic original tragic ending tonight, while future worldwide theatrical distribution would test both endings with specialized audience surveys. Both artist and executive shook hands with newfound respect.",
+      "Julian and Bianca drafted a landmark artistic memorandum right on the terrace napkin: The Venice audience would experience Julian's unapologetic original tragic ending tonight, while future worldwide theatrical distribution would test both endings with specialized audience surveys. Both artist and executive shook hands with newfound respect. Bianca called her courier, who returned Reel Six before the doors opened.",
     keywords: [
       { word: "memorandum", meaningFa: "تفاهم‌نامه رسمی همکاری", phonetic: "/ˌmeməˈrændəm/" },
       { word: "unapologetic", meaningFa: "بی‌پروا، صریح و بدون مصالحه", phonetic: "/ˌʌnəˌpɒləˈdʒetɪk/" },
@@ -399,8 +399,8 @@ const nodes: NodeDraft[] = [
       hintSnippet: "The Venice audience would experience Julian's unapologetic original tragic ending tonight",
       clueFa: "امشب پایان تراژیک و اصیل مدنظر جولیان روی پرده بزرگ نقش می‌بست.",
     },
-    choiceA: { labelEn: "Present the film with an impassioned speech about creative truth!", labelFa: "فیلم را با نطقی پرشور درباره حقیقت خلاقیت هنری معرفی کن!", descriptionFa: "پایان‌های ۵۹ و ۶۰" },
-    choiceB: { labelEn: "Host a debate between film theorists and studio heads at the Biennale!", labelFa: "مناظره‌ای میان نظریه‌پردازان و تهیه‌کنندگان در کاخ فستیوال برپا کن!", descriptionFa: "پایان‌های ۶۱ و ۶۲" },
+    choiceA: { labelEn: "Present the film with an impassioned speech about creative truth!", labelFa: "فیلم را با نطقی پرشور درباره حقیقت خلاقیت هنری معرفی کن!", descriptionFa: "پایان‌های ۲۹ و ۳۰" },
+    choiceB: { labelEn: "Host a debate between film theorists and studio heads at the Biennale!", labelFa: "مناظره‌ای میان نظریه‌پردازان و تهیه‌کنندگان در کاخ فستیوال برپا کن!", descriptionFa: "پایان‌های ۳۱ و ۳۲" },
   },
 
   // STEP 5 (16 NODES: AAAA through BBBB)
@@ -408,7 +408,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "AAAA",
     passageEn:
-      "As the final twenty minutes unspooled, Antonioni's long-lost poetic imagery merged with Julian's brooding modern scenes. In the darkened theater, the International Jury sat upright, captivated by the metaphysical mystery. When the screen faded to velvet black, eighteen hundred people erupted in a thunderous twelve-minute standing ovation.",
+      "Julian dedicated the screening to Italy's early filmmakers. As the final twenty minutes unspooled, Antonioni's long-lost poetic imagery merged with Julian's brooding modern scenes. In the darkened theater, the International Jury sat upright, captivated by the metaphysical mystery. When the screen faded to velvet black, eighteen hundred people erupted in a thunderous twelve-minute standing ovation.",
     keywords: [
       { word: "metaphysical", meaningFa: "متافیزیکی و ماورای ادراک عادی", phonetic: "/ˌmetəˈfɪzɪkl/" },
       { word: "brooding", meaningFa: "ژرف، متفکرانه و پررمزوراز", phonetic: "/ˈbruːdɪŋ/" },
@@ -434,7 +434,7 @@ const nodes: NodeDraft[] = [
     keywords: [
       { word: "endow", meaningFa: "وقف کردن و تأمین مالی دائمی", phonetic: "/ɪnˈdaʊ/" },
       { word: "podium", meaningFa: "تریبون سخنرانی تالار", phonetic: "/ˈpəʊdiəm/" },
-      { word: "preservation", meaningFa: "حفظ و نگهداری میراث کهن", phonetic: "/ˌprezəˈveɪʃn/" },
+      { word: "restoration", meaningFa: "مرمت" },
       { word: "streaming", meaningFa: "جاری و روان بر گونه‌ها", phonetic: "/ˈstriːmɪŋ/" },
     ],
     question: {
@@ -518,7 +518,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "ABAB",
     passageEn:
-      "At the post-premiere cocktail party on the Lido beachfront, Julian raised a glass of bellini to Giorgio: 'Without your dedication to color science, tonight's triumph would have been impossible.' Giorgio beamed as top producers offered him five new feature films on the spot.",
+      "Giorgio returned the reel before the screening. Julian offered him the lead role in his next post-production team. At the post-premiere cocktail party on the Lido beachfront, Julian raised a glass of bellini to Giorgio: 'Without your dedication to color science, tonight's triumph would have been impossible.' Giorgio beamed as top producers offered him five new feature films on the spot.",
     keywords: [
       { word: "cocktail", meaningFa: "جشن و گردهمایی پذیرایی رسمی", phonetic: "/ˈkɒkteɪl/" },
       { word: "bellini", meaningFa: "نوشیدنی هلو ونیزی اصیل", phonetic: "/bəˈliːni/" },
@@ -606,7 +606,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "BAAB",
     passageEn:
-      "Julian stood before the gala crowd in his tailored tuxedo, holding the heavy steel canister. 'Tonight, you will not just watch a movie,' he spoke softly into the gold microphone. 'You will witness an artifact of conviction that survived every effort to extinguish it.' The applause shook the chandeliers.",
+      "Julian stood before the gala crowd in his tailored tuxedo, holding the heavy steel canister. 'Tonight, you will not just watch a movie,' he spoke softly into the gold microphone. 'You will witness an artifact of conviction that survived every effort to extinguish it.' The applause shook the chandeliers. He gave Matteo the reel, and the screening began on time.",
     keywords: [
       { word: "conviction", meaningFa: "باور عمیق قلبی و پایداری", phonetic: "/kənˈvɪkʃn/" },
       { word: "extinguish", meaningFa: "خاموش کردن و از بین بردن", phonetic: "/ɪkˈstɪŋɡwɪʃ/" },
@@ -716,7 +716,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "BBBA",
     passageEn:
-      "Before the lights dimmed, Julian delivered a moving speech that moved the audience deeply: 'Cinema is not commerce disguised as entertainment; it is the collective soul of humanity examining its own fragility.' When the tragic finale ended, people wept openly, celebrating pure emotional truth.",
+      "Before the lights dimmed, Julian delivered a speech about artistic freedom: 'Cinema is not commerce disguised as entertainment; it is the collective soul of humanity examining its own fragility.' When the tragic finale ended, people wept openly, celebrating pure emotional truth.",
     keywords: [
       { word: "fragility", meaningFa: "شکنندگی و آسیب‌پذیری انسان", phonetic: "/frəˈdʒɪləti/" },
       { word: "disguised", meaningFa: "پنهان‌شده در نقاب و لباس مبدل", phonetic: "/dɪsˈɡaɪzd/" },
@@ -765,33 +765,33 @@ const endings: EndingDraft[] = [
   { pathCode: "AAABA", titleEn: "The San Marco Nitrate Laboratory", titleFa: "آزمایشگاه مرمت نگاتیو سن مارکو", badgeCategory: "heroic", badgeIcon: "🔬", badgeNameFa: "پایان ماندگاری میراث فرهنگی", climaxEn: "The new restoration lab restores hundreds of fragile Italian silent cinema treasures for future generations.", climaxFa: "آزمایشگاه جدید مرمت فیلم صدها اثر نایاب سینمای صامت ایتالیا را برای نسل‌های آینده از نابودی نجات داد.", xpReward: 185 },
   { pathCode: "AAABB", titleEn: "Retrospective of Forgotten Dreams", titleFa: "مرور رویاهای گمشده سینما", badgeCategory: "scholar", badgeIcon: "📽️", badgeNameFa: "پایان پژوهشگر سینمایی", climaxEn: "Julian's festival curation reintroduces visionary female directors of the 1920s to worldwide acclaim.", climaxFa: "جشنواره مروری جولیان نام کارگردانان زن پیشگام دهه ۱۹۲۰ را دوباره بر سر زبان‌های جهانیان انداخت.", xpReward: 180 },
   { pathCode: "AABAA", titleEn: "Unsung Heroes of the Projection Booth", titleFa: "قهرمانان گمنام اتاق آپارات", badgeCategory: "legendary", badgeIcon: "🎞️", badgeNameFa: "پایان احترام به پیشکسوتان", climaxEn: "Julian introduces Matteo to international media as the true heartbeat and soul behind every cinema screening.", climaxFa: "جولیان متئو را در برابر رسانه‌های دنیا به عنوان قلب تپنده و روح زنده هر اکران سینمایی معرفی کرد.", xpReward: 195 },
-  { pathCode: "AABBB", titleEn: "The Engraved Projector Legend", titleFa: "نشان ماندگار روی پروژکتور باستانی", badgeCategory: "secret", badgeIcon: "⚙️", badgeNameFa: "پایان یادگاری ابدی", climaxEn: "Their initials carved on the 1958 carbon-arc projector remain an inspirational secret for future projectionists.", climaxFa: "نام‌های حک‌شده آن دو روی پروژکتور سال ۱۹۵۸ به رازی الهام‌بخش برای آپاراتچی‌های دهه‌های بعد تبدیل شد.", xpReward: 175 },
-  { pathCode: "ABAAA", titleEn: "The Red Carpet Ovation with the Cast", titleFa: "تعظیم گروهی زیر نورهای طلایی", badgeCategory: "heroic", badgeIcon: "🌟", badgeNameFa: "پایان همبستگی بازیگران", climaxEn: "Julian holds hands with his lead actors as cameras flash, celebrating the triumph of collaborative artistry.", climaxFa: "جولیان دست در دست بازیگرانش در برابر درخشش فلاش‌ها تعظیم کرد و پیروزی هنر جمعی را جشن گرفت.", xpReward: 185 },
-  { pathCode: "ABAAB", titleEn: "Midnight Banquet at Palazzo Morosini", titleFa: "ضیافت نیمه‌شب در کاخ موروسینی", badgeCategory: "funny", badgeIcon: "🥂", badgeNameFa: "پایان رمانتیک و ونیزی", climaxEn: "Toasting with vintage prosecco beneath centuries-old chandeliers, the crew celebrates till dawn on the canal.", climaxFa: "در میان لوسترهای چندصدساله کاخ و نجوای امواج کانال، عوامل تا سپیده صبح پیروزی اثر را جشن گرفتند.", xpReward: 175 },
-  { pathCode: "ABBAA", titleEn: "The Thirty-City Art-House Pilgrimage", titleFa: "تور سی شهر سینمای هنری", badgeCategory: "scholar", badgeIcon: "🏛️", badgeNameFa: "پایان اصالت آنالوگ", climaxEn: "Film lovers wait in long overnight lines in Paris, Berlin, and Rome to experience the 35mm master print.", climaxFa: "علاقه‌مندان سینما در پاریس، برلین و رم شب را برای تماشای نسخه نگاتیو ۳۵ میلی‌متری در صف صبح کردند.", xpReward: 190 },
-  { pathCode: "ABBAB", titleEn: "The Alpine Vault Eternity", titleFa: "جاودانگی در پناهگاه کوه‌های آلپ", badgeCategory: "secret", badgeIcon: "🏔️", badgeNameFa: "پایان گنجینه ابدی", climaxEn: "Deep inside a granite Swiss bunker, Reel Six is sealed in an argon gas chamber to endure for ten centuries.", climaxFa: "حلقه ششم در محفظه گاز آرگون میان صخره‌های گرانیتی آلپ جا گرفت تا برای ده قرن سالم بماند.", xpReward: 185 },
-  { pathCode: "BAAAA", titleEn: "The Roman Laboratory Partnership", titleFa: "تأسیس آزمایشگاه سینمایی در رم", badgeCategory: "legendary", badgeIcon: "🏢", badgeNameFa: "پایان کارآفرینی هنری", climaxEn: "Julian and Giorgio build CineArte Roma, Europe's foremost boutique studio for photochemical and digital craft.", climaxFa: "جولیان و جورجو استودیوی سینه‌آرته رم را ساختند؛ برترین مرکز تلفیق شیمی نگاتیو و جادوی دیجیتال قاره اروپا.", xpReward: 200 },
-  { pathCode: "BAAAB", titleEn: "The Masterclass of Visual Poetry", titleFa: "مسترکلاس شعر تصویری در ونیز", badgeCategory: "scholar", badgeIcon: "🎓", badgeNameFa: "پایان تدریس بین‌المللی", climaxEn: "Five hundred aspiring cinematographers hang on every word as Giorgio and Julian deconstruct Reel Six's lighting.", climaxFa: "پانصد فیلم‌ساز جوان شیفته تحلیل گام‌به‌گام نورپردازی و رنگ شاهکار حلقه ششم توسط جولیان و جورجو شدند.", xpReward: 185 },
-  { pathCode: "BAABA", titleEn: "The Institute of Experimental Formats", titleFa: "پژوهشکده قالب‌های نوین سینما", badgeCategory: "legendary", badgeIcon: "🔮", badgeNameFa: "پایان نوآوری مرزشکن", climaxEn: "The new institute pioneers projection technologies that merge tactile film textures with holographic lasers.", climaxFa: "پژوهشکده تازه نوآوری‌هایی پدید آورد که بافت ملموس نگاتیو را با لیزرهای هولوگرافیک پیوند می‌زد.", xpReward: 200 },
-  { pathCode: "BAABB", titleEn: "The Sci-Fi Desert Masterpiece", titleFa: "شاهکار علمی‌تخیلی در دل کویر", badgeCategory: "explorer", badgeIcon: "🌌", badgeNameFa: "پایان حماسی و بصری", climaxEn: "Their follow-up space drama, shot on 65mm in the Namib desert, wins universal acclaim for its visual power.", climaxFa: "فیلم بعدی‌شان با نگاتیو ۶۵ میلی‌متری در کویر نامیب ساخته شد و منتقدان جهان را به شگفتی واداشت.", xpReward: 195 },
-  { pathCode: "BABAA", titleEn: "The Golden Clapper Trophy", titleFa: "تندیس کلاکت طلایی برای سوفیا", badgeCategory: "heroic", badgeIcon: "🏆", badgeNameFa: "پایان درخشش مدیر فیلم‌برداری", climaxEn: "Sofia receives the International Guild Trophy as the youngest woman ever to win top cinematography honors.", climaxFa: "سوفیا به عنوان جوان‌ترین زن تاریخ، جایزه بزرگ انجمن بین‌المللی مدیران فیلم‌برداری را از آن خود کرد.", xpReward: 190 },
-  { pathCode: "BABAB", titleEn: "Behind the Lens Luxury Book", titleFa: "کتاب نفیس 'پشت لنز دوربین'", badgeCategory: "scholar", badgeIcon: "📖", badgeNameFa: "پایان شکوه عکاسی سینما", climaxEn: "Sofia's monochrome film photographs from the Venice shoot become an essential coffee-table art book.", climaxFa: "عکس‌های سیاه و سفید سوفیا از پشت صحنه ونیز به یکی از زیباترین کتاب‌های مرجع عکاسی سینما تبدیل شد.", xpReward: 180 },
-  { pathCode: "BBAAA", titleEn: "The Running Director Folklore", titleFa: "اسطوره کارگردان دونده در ونیز", badgeCategory: "funny", badgeIcon: "🏃", badgeNameFa: "پایان شیرین و افسانه‌ای", climaxEn: "The image of Julian sprinting in a tuxedo with the metal canister becomes an iconic emblem of cinematic passion.", climaxFa: "تصویر دویدن جولیان با کت‌وشلوار شیک و قوطی فلزی به نماد جاودانه عشق و تعهد به هنر سینما بدل شد.", xpReward: 175 },
-  { pathCode: "BBAAB", titleEn: "The Uncompromising Artist Creed", titleFa: "سوگندنامه هنرمند سازش‌ناپذیر", badgeCategory: "legendary", badgeIcon: "✍️", badgeNameFa: "پایان ماندگاری فلسفی", climaxEn: "Film schools print Julian's red carpet quotes on their studio entrance doors: 'Run for your art.'", climaxFa: "دانشکده‌های سینمایی جمله جولیان روی فرش قرمز را بر سردر خود حک کردند: 'برای هنرت از جان مایه بگذار.'", xpReward: 195 },
-  { pathCode: "BBABA", titleEn: "Toast of the Venetian Night", titleFa: "سلامتی بر فراز آب‌های مهتابی", badgeCategory: "heroic", badgeIcon: "🍷", badgeNameFa: "پایان آرامش و افتخار", climaxEn: "Glass in hand, Julian looks out over the moonlit lagoon, knowing he refused to dilute his artistic soul.", climaxFa: "با جامی در دست رو به تالاب مهتابی، جولیان می‌دانست که روح هنری‌اش را هرگز به ثمن بخس نفروخته است.", xpReward: 185 },
-  { pathCode: "BBABB", titleEn: "The Vault of the Venice Biennale", titleFa: "مخزن مهروموم‌شده دوسالانه ونیز", badgeCategory: "secret", badgeIcon: "🔒", badgeNameFa: "پایان گنجینه جاودان", climaxEn: "Reel Six is placed inside the Biennale President's personal vault as the defining film print of the festival.", climaxFa: "حلقه ششم در مخزن ویژه رئیس بینال جای گرفت تا نماد اصیل‌ترین نسخه تاریخ این رویداد باشد.", xpReward: 190 },
-  { pathCode: "BBBBA", titleEn: "Medal of Cultural Honor", titleFa: "مدال افتخار محافظت از فرهنگ", badgeCategory: "legendary", badgeIcon: "🎖️", badgeNameFa: "پایان شجاعت مدنی", climaxEn: "The President of the Italian Republic pins the Star of Merit onto Julian's lapel for saving cultural heritage.", climaxFa: "رئیس جمهور ایتالیا نشان زرین شایستگی را به پاس نجات آثار نادر فرهنگی بر سینه جولیان نشاند.", xpReward: 200 },
-  { pathCode: "BBBBB", titleEn: "Midnight in the Canal Archives", titleFa: "شاهکار 'نیمه‌شب در کانال‌های ونیز'", badgeCategory: "legendary", badgeIcon: "👑", badgeNameFa: "پایان نهایی افسانه‌ای", climaxEn: "Julian's gripping memoir tops international bestseller lists, showing the world that behind every silver screen lies a thrilling battle for human truth and beauty.", climaxFa: "کتاب پرفروش جولیان جهانی شد و به همگان نشان داد که در پشت هر پرده نقره‌ای سینما، نبردی نفس‌گیر برای حقیقت، زیبایی و شرافت انسانی جریان دارد.", xpReward: 200 },
-  { pathCode: "BAAAA", titleEn: "The Milan Film Ring Extinction", titleFa: "انهدام باند مافیای نگاتیو", badgeCategory: "heroic", badgeIcon: "⚖️", badgeNameFa: "پایان عدالت و قانون", climaxEn: "Cultural authorities recover over sixty priceless European negative master prints thanks to Julian's leads.", climaxFa: "پلیس با سرنخ‌های جولیان بیش از شصت نسخه اصلی از نگاتیوهای تاریخی اروپا را از چنگ قاچاقچیان نجات داد.", xpReward: 185 },
-  { pathCode: "BAAAB", titleEn: "Celluloid Conspiracy Premiere", titleFa: "اکران پرسرصدای توطئه سلولوئید", badgeCategory: "legendary", badgeIcon: "🎥", badgeNameFa: "پایان بلاک‌باستر سینمایی", climaxEn: "Julian's movie about the heist opens at Cannes to rave reviews, cementing his place among cinema masters.", climaxFa: "فیلم تازه جولیان درباره ماجرای واقعی سرقت در فستیوال کن اکران شد و او را در زمره اساتید سینما نشاند.", xpReward: 200 },
-  { pathCode: "BAABA", titleEn: "Venice Canal Noir Masterpiece", titleFa: "نوآر باشکوه کانال‌های مه گرفته", badgeCategory: "explorer", badgeIcon: "🛶", badgeNameFa: "پایان اصالت بصری", climaxEn: "The haunting night scenes filmed in silent Venetian canals become recognized as a triumph of modern noir.", climaxFa: "صحنه‌های فیلم‌برداری شده در سکوت آب‌های ونیز به عنوان اوج شکوه سینمای نوآر مدرن شناخته شدند.", xpReward: 190 },
-  { pathCode: "BAABB", titleEn: "Hollywood and Venice Collaboration", titleFa: "پیوند هالیوود و سینمای مؤلف", badgeCategory: "heroic", badgeIcon: "🤝", badgeNameFa: "پایان درخشش مشترک", climaxEn: "Jack Sterling's nuanced dramatic performance under Julian's direction earns him his first Oscar nomination.", climaxFa: "بازی درخشان و متفاوت جک استرلینگ زیر هدایت جولیان نخستین نامزدی اسکار را برایش به ارمغان آورد.", xpReward: 195 },
-  { pathCode: "BABAA", titleEn: "Auteur Cinema Studio Alliance", titleFa: "ائتلاف بزرگ سینمای مؤلف", badgeCategory: "legendary", badgeIcon: "🤝", badgeNameFa: "پایان اتحاد بین‌المللی", climaxEn: "Bianca and Julian found an international film fund that finances three uncompromising visionary directors every year.", climaxFa: "بیانکا و جولیان بنیادی جهانی تأسیس کردند که هر ساله هزینه ساخت آثار سه کارگردان نوآور را تأمین می‌کند.", xpReward: 200 },
-  { pathCode: "BABAB", titleEn: "Grand Canal Moonlit Serenade", titleFa: "گوندولای پیروزی در مهتاب", badgeCategory: "funny", badgeIcon: "🌙", badgeNameFa: "پایان شاعرانه و شاد", climaxEn: "Drifting in a carved wooden gondola past illuminated palazzos, Julian and Sofia raise glasses to genuine art.", climaxFa: "در گوندولایی چوبی میان انعکاس نور کاخ‌ها روی آب، جولیان و سوفیا جام پیروزی هنر خالص را نوشیدند.", xpReward: 175 },
-  { pathCode: "BBAAA", titleEn: "The Independent Art-House Revolution", titleFa: "انقلاب سینماهای مستقل اروپا", badgeCategory: "legendary", badgeIcon: "✊", badgeNameFa: "پایان استقلال و آزادی", climaxEn: "Four hundred independent cinemas prove that artistic conviction draws millions of passionate moviegoers.", climaxFa: "چهارصد سینمای هنری مستقل اثبات کردند که صداقت و شجاعت هنری میلیون‌ها بیننده مشتاق را به سینما می‌کشاند.", xpReward: 200 },
-  { pathCode: "BBAAB", titleEn: "The Venice Freedom of Expression Prize", titleFa: "جایزه سالانه آزادی بیان ونیز", badgeCategory: "heroic", badgeIcon: "🕊️", badgeNameFa: "پایان آزادی‌خواهی هنری", climaxEn: "Julian's annual foundation grants financial independence to brave young directors around the globe.", climaxFa: "بنیاد جولیان هر ساله استقلال مالی و امنیت خاطر را به کارگردانان جسور سراسر جهان هدیه می‌دهد.", xpReward: 195 },
+  { pathCode: "AABAB", titleEn: "The Engraved Projector Legend", titleFa: "نشان ماندگار روی پروژکتور باستانی", badgeCategory: "secret", badgeIcon: "⚙️", badgeNameFa: "پایان یادگاری ابدی", climaxEn: "Their initials carved on the 1958 carbon-arc projector remain an inspirational secret for future projectionists.", climaxFa: "نام‌های حک‌شده آن دو روی پروژکتور سال ۱۹۵۸ به رازی الهام‌بخش برای آپاراتچی‌های دهه‌های بعد تبدیل شد.", xpReward: 175 },
+  { pathCode: "AABBA", titleEn: "The Red Carpet Ovation with the Cast", titleFa: "تعظیم گروهی زیر نورهای طلایی", badgeCategory: "heroic", badgeIcon: "🌟", badgeNameFa: "پایان همبستگی بازیگران", climaxEn: "Julian holds hands with his lead actors as cameras flash, celebrating the triumph of collaborative artistry.", climaxFa: "جولیان دست در دست بازیگرانش در برابر درخشش فلاش‌ها تعظیم کرد و پیروزی هنر جمعی را جشن گرفت.", xpReward: 185 },
+  { pathCode: "AABBB", titleEn: "Midnight Banquet at Palazzo Morosini", titleFa: "ضیافت نیمه‌شب در کاخ موروسینی", badgeCategory: "funny", badgeIcon: "🥂", badgeNameFa: "پایان رمانتیک و ونیزی", climaxEn: "Toasting with vintage prosecco beneath centuries-old chandeliers, the crew celebrates till dawn on the canal.", climaxFa: "در میان لوسترهای چندصدساله کاخ و نجوای امواج کانال، عوامل تا سپیده صبح پیروزی اثر را جشن گرفتند.", xpReward: 175 },
+  { pathCode: "ABAAA", titleEn: "The Thirty-City Art-House Pilgrimage", titleFa: "تور سی شهر سینمای هنری", badgeCategory: "scholar", badgeIcon: "🏛️", badgeNameFa: "پایان اصالت آنالوگ", climaxEn: "Film lovers wait in long overnight lines in Paris, Berlin, and Rome to experience the 35mm master print.", climaxFa: "علاقه‌مندان سینما در پاریس، برلین و رم شب را برای تماشای نسخه نگاتیو ۳۵ میلی‌متری در صف صبح کردند.", xpReward: 190 },
+  { pathCode: "ABAAB", titleEn: "The Alpine Vault Eternity", titleFa: "جاودانگی در پناهگاه کوه‌های آلپ", badgeCategory: "secret", badgeIcon: "🏔️", badgeNameFa: "پایان گنجینه ابدی", climaxEn: "Deep inside a granite Swiss bunker, Reel Six is sealed in an argon gas chamber to endure for ten centuries.", climaxFa: "حلقه ششم در محفظه گاز آرگون میان صخره‌های گرانیتی آلپ جا گرفت تا برای ده قرن سالم بماند.", xpReward: 185 },
+  { pathCode: "ABABA", titleEn: "The Roman Laboratory Partnership", titleFa: "تأسیس آزمایشگاه سینمایی در رم", badgeCategory: "legendary", badgeIcon: "🏢", badgeNameFa: "پایان کارآفرینی هنری", climaxEn: "Julian and Giorgio build CineArte Roma, Europe's foremost boutique studio for photochemical and digital craft.", climaxFa: "جولیان و جورجو استودیوی سینه‌آرته رم را ساختند؛ برترین مرکز تلفیق شیمی نگاتیو و جادوی دیجیتال قاره اروپا.", xpReward: 200 },
+  { pathCode: "ABABB", titleEn: "The Masterclass of Visual Poetry", titleFa: "مسترکلاس شعر تصویری در ونیز", badgeCategory: "scholar", badgeIcon: "🎓", badgeNameFa: "پایان تدریس بین‌المللی", climaxEn: "Five hundred aspiring cinematographers hang on every word as Giorgio and Julian deconstruct Reel Six's lighting.", climaxFa: "پانصد فیلم‌ساز جوان شیفته تحلیل گام‌به‌گام نورپردازی و رنگ شاهکار حلقه ششم توسط جولیان و جورجو شدند.", xpReward: 185 },
+  { pathCode: "ABBAA", titleEn: "The Institute of Experimental Formats", titleFa: "پژوهشکده قالب‌های نوین سینما", badgeCategory: "legendary", badgeIcon: "🔮", badgeNameFa: "پایان نوآوری مرزشکن", climaxEn: "The new institute pioneers projection technologies that merge tactile film textures with holographic lasers.", climaxFa: "پژوهشکده تازه نوآوری‌هایی پدید آورد که بافت ملموس نگاتیو را با لیزرهای هولوگرافیک پیوند می‌زد.", xpReward: 200 },
+  { pathCode: "ABBAB", titleEn: "The Sci-Fi Desert Masterpiece", titleFa: "شاهکار علمی‌تخیلی در دل کویر", badgeCategory: "explorer", badgeIcon: "🌌", badgeNameFa: "پایان حماسی و بصری", climaxEn: "Their follow-up space drama, shot on 65mm in the Namib desert, wins universal acclaim for its visual power.", climaxFa: "فیلم بعدی‌شان با نگاتیو ۶۵ میلی‌متری در کویر نامیب ساخته شد و منتقدان جهان را به شگفتی واداشت.", xpReward: 195 },
+  { pathCode: "ABBBA", titleEn: "Eight Months in the Desert", titleFa: "هشت ماه در کویر", badgeCategory: "explorer", badgeIcon: "🌟", badgeNameFa: "هشت ماه در کویر", climaxEn: "On the last morning of their desert shoot, Sofia captures a sunrise that needs no special effects. Julian chooses it as the opening shot.", climaxFa: "آخرین صبح فیلم‌برداری در کویر، سوفیا طلوعی را ثبت می‌کند که به جلوه‌های ویژه نیاز ندارد. جولیان آن را برای نمای آغازین انتخاب می‌کند.", xpReward: 245 },
+  { pathCode: "ABBBB", titleEn: "Behind the Lens Luxury Book", titleFa: "کتاب نفیس 'پشت لنز دوربین'", badgeCategory: "scholar", badgeIcon: "📖", badgeNameFa: "پایان شکوه عکاسی سینما", climaxEn: "Sofia's monochrome film photographs from the Venice shoot become an essential coffee-table art book.", climaxFa: "عکس‌های سیاه و سفید سوفیا از پشت صحنه ونیز به یکی از زیباترین کتاب‌های مرجع عکاسی سینما تبدیل شد.", xpReward: 180 },
+  { pathCode: "BAAAA", titleEn: "The Running Director Folklore", titleFa: "اسطوره کارگردان دونده در ونیز", badgeCategory: "funny", badgeIcon: "🏃", badgeNameFa: "پایان شیرین و افسانه‌ای", climaxEn: "Julian bows and hands over the print. The image of Julian sprinting in a tuxedo with the metal canister becomes an iconic emblem of cinematic passion.", climaxFa: "تصویر دویدن جولیان با کت‌وشلوار شیک و قوطی فلزی به نماد جاودانه عشق و تعهد به هنر سینما بدل شد.", xpReward: 175 },
+  { pathCode: "BAAAB", titleEn: "The Uncompromising Artist Creed", titleFa: "سوگندنامه هنرمند سازش‌ناپذیر", badgeCategory: "legendary", badgeIcon: "✍️", badgeNameFa: "پایان ماندگاری فلسفی", climaxEn: "Film schools print Julian's red carpet quotes on their studio entrance doors: 'Run for your art.'", climaxFa: "دانشکده‌های سینمایی جمله جولیان روی فرش قرمز را بر سردر خود حک کردند: 'برای هنرت از جان مایه بگذار.'", xpReward: 195 },
+  { pathCode: "BAABA", titleEn: "Toast of the Venetian Night", titleFa: "سلامتی بر فراز آب‌های مهتابی", badgeCategory: "heroic", badgeIcon: "🍷", badgeNameFa: "پایان آرامش و افتخار", climaxEn: "Glass in hand, Julian looks out over the moonlit lagoon, knowing he refused to dilute his artistic soul.", climaxFa: "با جامی در دست رو به تالاب مهتابی، جولیان می‌دانست که روح هنری‌اش را هرگز به ثمن بخس نفروخته است.", xpReward: 185 },
+  { pathCode: "BAABB", titleEn: "The Vault of the Venice Biennale", titleFa: "مخزن مهروموم‌شده دوسالانه ونیز", badgeCategory: "secret", badgeIcon: "🔒", badgeNameFa: "پایان گنجینه جاودان", climaxEn: "Reel Six is placed inside the Biennale President's personal vault as the defining film print of the festival.", climaxFa: "حلقه ششم در مخزن ویژه رئیس بینال جای گرفت تا نماد اصیل‌ترین نسخه تاریخ این رویداد باشد.", xpReward: 190 },
+  { pathCode: "BABAA", titleEn: "Medal of Cultural Honor", titleFa: "مدال افتخار محافظت از فرهنگ", badgeCategory: "legendary", badgeIcon: "🎖️", badgeNameFa: "پایان شجاعت مدنی", climaxEn: "The President of the Italian Republic pins the Star of Merit onto Julian's lapel for saving cultural heritage.", climaxFa: "رئیس جمهور ایتالیا نشان زرین شایستگی را به پاس نجات آثار نادر فرهنگی بر سینه جولیان نشاند.", xpReward: 200 },
+  { pathCode: "BABAB", titleEn: "Midnight in the Canal Archives", titleFa: "شاهکار 'نیمه‌شب در کانال‌های ونیز'", badgeCategory: "legendary", badgeIcon: "👑", badgeNameFa: "پایان نهایی افسانه‌ای", climaxEn: "Julian's gripping memoir tops international bestseller lists, showing the world that behind every silver screen lies a thrilling battle for human truth and beauty.", climaxFa: "کتاب پرفروش جولیان جهانی شد و به همگان نشان داد که در پشت هر پرده نقره‌ای سینما، نبردی نفس‌گیر برای حقیقت، زیبایی و شرافت انسانی جریان دارد.", xpReward: 200 },
+  { pathCode: "BABBA", titleEn: "Venice Canal Noir Masterpiece", titleFa: "نوآر باشکوه کانال‌های مه گرفته", badgeCategory: "explorer", badgeIcon: "🛶", badgeNameFa: "پایان اصالت بصری", climaxEn: "The haunting night scenes filmed in silent Venetian canals become recognized as a triumph of modern noir.", climaxFa: "صحنه‌های فیلم‌برداری شده در سکوت آب‌های ونیز به عنوان اوج شکوه سینمای نوآر مدرن شناخته شدند.", xpReward: 190 },
+  { pathCode: "BABBB", titleEn: "Hollywood and Venice Collaboration", titleFa: "پیوند هالیوود و سینمای مؤلف", badgeCategory: "heroic", badgeIcon: "🤝", badgeNameFa: "پایان درخشش مشترک", climaxEn: "Jack Sterling's nuanced dramatic performance under Julian's direction earns him his first Oscar nomination.", climaxFa: "بازی درخشان و متفاوت جک استرلینگ زیر هدایت جولیان نخستین نامزدی اسکار را برایش به ارمغان آورد.", xpReward: 195 },
+  { pathCode: "BBAAA", titleEn: "Auteur Cinema Studio Alliance", titleFa: "ائتلاف بزرگ سینمای مؤلف", badgeCategory: "legendary", badgeIcon: "🤝", badgeNameFa: "پایان اتحاد بین‌المللی", climaxEn: "Bianca and Julian found an international film fund that finances three uncompromising visionary directors every year.", climaxFa: "بیانکا و جولیان بنیادی جهانی تأسیس کردند که هر ساله هزینه ساخت آثار سه کارگردان نوآور را تأمین می‌کند.", xpReward: 200 },
+  { pathCode: "BBAAB", titleEn: "Grand Canal Moonlit Serenade", titleFa: "گوندولای پیروزی در مهتاب", badgeCategory: "funny", badgeIcon: "🌙", badgeNameFa: "پایان شاعرانه و شاد", climaxEn: "Drifting in a carved wooden gondola past illuminated palazzos, Julian and Sofia raise glasses to genuine art.", climaxFa: "در گوندولایی چوبی میان انعکاس نور کاخ‌ها روی آب، جولیان و سوفیا جام پیروزی هنر خالص را نوشیدند.", xpReward: 175 },
+  { pathCode: "BBABA", titleEn: "The Independent Art-House Revolution", titleFa: "انقلاب سینماهای مستقل اروپا", badgeCategory: "legendary", badgeIcon: "✊", badgeNameFa: "پایان استقلال و آزادی", climaxEn: "Julian uses the profits from four hundred independent cinemas to fund new directors' first films.", climaxFa: "جولیان با سود اکران در چهارصد سینمای مستقل، هزینهٔ نخستین فیلم‌های کارگردانان تازه‌کار را تأمین کرد.", xpReward: 200 },
+  { pathCode: "BBABB", titleEn: "The Venice Freedom of Expression Prize", titleFa: "جایزه سالانه آزادی بیان ونیز", badgeCategory: "heroic", badgeIcon: "🕊️", badgeNameFa: "پایان آزادی‌خواهی هنری", climaxEn: "Julian's annual Freedom of Expression Prize in Venice grants financial independence to brave young directors around the globe.", climaxFa: "جایزهٔ سالانهٔ آزادی بیان جولیان در ونیز استقلال مالی و امنیت خاطر را به کارگردانان جسور سراسر جهان هدیه می‌دهد.", xpReward: 195 },
   { pathCode: "BBBAA", titleEn: "Standing Ovation of the Critics", titleFa: "تشویق یکپارچه منتقدان جهان", badgeCategory: "legendary", badgeIcon: "🖋️", badgeNameFa: "پایان تحسین نخبگان", climaxEn: "The International Federation of Film Critics awards Julian the FIPRESCI Prize with a unanimous score.", climaxFa: "فدراسیون بین‌المللی منتقدان با آرای کامل جایزه معتبر فیپرشی را به شاهکار جولیان اهدا کرد.", xpReward: 200 },
   { pathCode: "BBBAB", titleEn: "Cannes Masterclass of Directing", titleFa: "تدریس عالی در فستیوال کن", badgeCategory: "scholar", badgeIcon: "🏛️", badgeNameFa: "پایان استادی در سینما", climaxEn: "Julian takes the masterclass podium at the Palais des Festivals, inspiring the next generation of cinematic visionaries.", climaxFa: "جولیان در کاخ جشنواره کن به عنوان استاد روی صحنه رفت تا نسل آینده فیلم‌سازان جهان را آموزش دهد.", xpReward: 195 },
+  { pathCode: "BBBBA", titleEn: "The Courtyard Debates", titleFa: "گفت‌وگوهای حیاط کاخ", badgeCategory: "explorer", badgeIcon: "🌟", badgeNameFa: "گفت‌وگوهای حیاط کاخ", climaxEn: "Film schools adopt the published transcripts. In the margins of his own copy, Julian finds notes from students who still disagree with him.", climaxFa: "مدارس سینما متن منتشرشدهٔ مناظره‌ها را تدریس می‌کنند. جولیان در حاشیهٔ نسخهٔ خودش یادداشت‌های دانشجویانی را می‌بیند که هنوز با او مخالف‌اند.", xpReward: 245 },
+  { pathCode: "BBBBB", titleEn: "A New Screenplay", titleFa: "فیلم‌نامه‌ای تازه", badgeCategory: "explorer", badgeIcon: "🌟", badgeNameFa: "فیلم‌نامه‌ای تازه", climaxEn: "Walking beside a quiet canal, Sofia describes an opening scene. Julian writes it on the back of a festival ticket before they reach the next bridge.", climaxFa: "کنار آبراهی آرام، سوفیا صحنهٔ آغازین را تعریف می‌کند. جولیان پیش از رسیدن به پل بعدی آن را پشت بلیت جشنواره می‌نویسد.", xpReward: 245 },
 ];
 
 export const story6FestivalPremiere: AdventureStory = buildAdventureStory({
@@ -804,9 +804,9 @@ export const story6FestivalPremiere: AdventureStory = buildAdventureStory({
   genreLabelFa: "🎬 دنیای سینما و فیلم‌سازی",
   genreIcon: "🎬",
   synopsisEn:
-    "Ambitious indie film director Julian is hours away from his prestigious Venice International Film Festival gala premiere, when the final 35mm master projection reel vanishes from the historic theater booth! Confront ruthless studio producers, decode cryptic marks in the canal film archives, or stage an emergency digital reconstruct across 32 thrilling endings!",
+    "Ambitious indie film director Julian is hours away from his prestigious Venice International Film Festival gala premiere, when the final 35mm master projection reel vanishes from the historic theater booth! Confront ruthless studio producers, decode cryptic marks in the canal film archives, or stage an emergency digital reconstruction across 32 thrilling endings!",
   synopsisFa:
-    "جولیان، کارگردان مستقل و تحسین‌شده، تنها چند ساعت با شب افتتاحیه بزرگ فیلمش در فستیوال بین‌المللی فیلم ونیز فاصله دارد که آخرین حلقه نگاتیو ۳۵ میلی‌متری اثر از اتاق آپارات سینمای باستانی ناپدید می‌شود! با تهیه‌کنندگان سخت‌گیر، بایگانان مرموز نگاتیو در کانال‌های ونیز و دوراهی‌های هنری شجاعانه دست‌وپنجه نرم کنید تا در ۳۲ پایان سینمایی نفس‌گیر به حقیقت برسید!",
+    "جولیان، کارگردان مستقل و تحسین‌شده، تنها چند ساعت با شب افتتاحیه بزرگ فیلمش در فستیوال بین‌المللی فیلم ونیز فاصله دارد که آخرین حلقهٔ نسخهٔ نمایشی ۳۵ میلی‌متری اثر از اتاق آپارات سینمای باستانی ناپدید می‌شود! با تهیه‌کنندگان سخت‌گیر، بایگانان مرموز نگاتیو در کانال‌های ونیز و دوراهی‌های هنری شجاعانه دست‌وپنجه نرم کنید تا در ۳۲ پایان سینمایی نفس‌گیر به حقیقت برسید!",
   coverImage: "/images/skills/reading/b2-festival-premiere.webp",
   nodes,
   endings,

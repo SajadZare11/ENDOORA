@@ -1,7 +1,7 @@
 "use client";
 
+import { deferSetup } from "@/lib/defer-setup";
 import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
-import Link from "next/link";
 import { Button } from "@endoora/ui";
 import {
   loadStaticQuestionBank,
@@ -99,10 +99,10 @@ export default function AdaptivePracticeHub({
     }
   }, []);
 
-  useEffect(() => {
+  useEffect(() => deferSetup(() => {
     startLiveTimer();
     return () => stopLiveTimer();
-  }, [questionIndex, section, cefrLevel, startLiveTimer, stopLiveTimer]);
+  }), [questionIndex, section, cefrLevel, startLiveTimer, stopLiveTimer]);
 
   // Dual feedback callback
   const handleAnswerFeedback = useCallback((res: AdaptiveInteractionResult) => {
@@ -165,24 +165,24 @@ export default function AdaptivePracticeHub({
   }, [isAnswered, handleNext]);
 
   // LinUCB arm states for telemetry panel
-  const banditArms = useMemo(() => {
+  const banditArms = (() => {
     if (typeof window === "undefined") return null;
     try {
       return EnDooraLinUCBBandit.getInstance(alpha).getAllArms();
     } catch {
       return null;
     }
-  }, [alpha, sessionStats.answered]);
+  })();
 
   // DKT retention state
-  const dktRetention = useMemo(() => {
+  const dktRetention = (() => {
     if (typeof window === "undefined") return 72;
     try {
       return Math.round(DktEngine.getInstance().getPredictions().overallRetentionIndex);
     } catch {
       return 72;
     }
-  }, [sessionStats.answered]);
+  })();
 
   const accuracy = sessionStats.answered > 0
     ? Math.round((sessionStats.correct / sessionStats.answered) * 100)

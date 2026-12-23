@@ -18,6 +18,7 @@ import {
 import { PublicShell } from "../../../../components/marketing/PublicShell";
 import { IeltsAuthGate } from "@/components/ielts/IeltsAuthGate";
 import { SpectrogramPronunciationLab } from "@/components/phonetics/SpectrogramPronunciationLab";
+import { getSpeechRecognitionCtor } from "@/lib/speech-recognition";
 
 const NUM_METER_BARS = 24;
 
@@ -27,6 +28,7 @@ function IELTSSpeakingRoom() {
 }
 
 function IELTSSpeakingRoomContent({ searchParams }: { searchParams: URLSearchParams }) {
+  const [practiceSet, setPracticeSet] = useState<string>();
   const draftIdParam = searchParams.get("draftId");
   const examIdParam = searchParams.get("examId") || searchParams.get("testId");
   const queryString = searchParams.toString();
@@ -97,7 +99,7 @@ function IELTSSpeakingRoomContent({ searchParams }: { searchParams: URLSearchPar
   const speechRecRef = useRef<any>(null);
 
   // Exam clock (15 minutes total standard duration)
-  const [secondsRemaining, setSecondsRemaining] = useState<number>(900);
+  const [secondsRemaining, setSecondsRemaining] = useState<number>(14 * 60);
 
   // Accessibility
   const [fontScale, setFontScale] = useState<"standard" | "large" | "xl">("standard");
@@ -139,7 +141,7 @@ function IELTSSpeakingRoomContent({ searchParams }: { searchParams: URLSearchPar
   useEffect(() => {
     if (loading || loadError) return;
     if (showConsentModal) consentDialog.current?.showModal();
-    else transcriptInput.current?.focus();
+    else transcriptInput.current?.focus({ preventScroll: true });
   }, [loading, loadError, showConsentModal]);
 
   useEffect(() => {
@@ -148,7 +150,9 @@ function IELTSSpeakingRoomContent({ searchParams }: { searchParams: URLSearchPar
         const [prompt] = await fetchSpeakingPrompts(examIdParam || undefined);
         if (!prompt) throw new Error("Missing speaking prompt");
         setPrompts([prompt]);
-        const draft = await fetchSpeakingDraft(draftIdParam || undefined).catch((err) => {
+        const setId = examIdParam ? prompt.test_id ?? undefined : undefined;
+        setPracticeSet(setId);
+        const draft = await fetchSpeakingDraft(draftIdParam || undefined, setId).catch((err) => {
           if (err instanceof EndooraApiError) {
             if (!draftIdParam && err.status === 404) return null;
             if (err.status === 401 || err.status === 403) {
@@ -158,11 +162,12 @@ function IELTSSpeakingRoomContent({ searchParams }: { searchParams: URLSearchPar
           throw err;
         });
         if (draftIdParam && draft?.status !== "draft") throw new Error("Draft unavailable");
-        const matches = draft && draft.part2_cue_card_prompt.trim() === prompt.part2.cue_card_prompt.trim()
+        const matches = draft && (!setId || draft.practice_set === setId) && draft.part2_cue_card_prompt.trim() === prompt.part2.cue_card_prompt.trim()
           && JSON.stringify(draft.part1_questions) === JSON.stringify(prompt.part1.questions)
           && JSON.stringify(draft.part3_questions) === JSON.stringify(prompt.part3.questions);
         if (draftIdParam && examIdParam && !matches) throw new Error("Different exam");
         if (draft && (!examIdParam || matches)) {
+          setPracticeSet(draft.practice_set);
           setPrompts([{
             ...prompt,
             part1: { ...prompt.part1, title: draft.part1_prompt_title || prompt.part1.title,
@@ -183,6 +188,8 @@ function IELTSSpeakingRoomContent({ searchParams }: { searchParams: URLSearchPar
           setPart2Duration(draft.part2_duration_seconds || 0);
           setPart3Transcript(draft.part3_transcript || "");
           setPart3Duration(draft.part3_duration_seconds || 0);
+          const elapsed = draft.part1_duration_seconds + draft.part2_duration_seconds + draft.part3_duration_seconds;
+          setSecondsRemaining(Math.max(0, 14 * 60 - elapsed));
         } else {
           setInitialKey(JSON.stringify(["", "", "", ""]));
         }
@@ -224,6 +231,7 @@ function IELTSSpeakingRoomContent({ searchParams }: { searchParams: URLSearchPar
     contentKey: JSON.stringify([part1Transcript, part2Transcript, part3Transcript, part2PrepNotes]),
     payload: {
       submission_id: submissionId,
+      practice_set: practiceSet,
       part1_prompt_title: currentPrompt.part1.title, part1_questions: currentPrompt.part1.questions,
       part1_transcript: part1Transcript, part1_duration_seconds: part1Duration,
       part2_cue_card_title: currentPrompt.part2.title, part2_cue_card_prompt: currentPrompt.part2.cue_card_prompt,
@@ -354,19 +362,16 @@ function IELTSSpeakingRoomContent({ searchParams }: { searchParams: URLSearchPar
       else if (activePart === 2) setPart2Duration(0);
       else setPart3Duration(0);
 
-      // Setup Speech Recognition for real-time STT preview
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const win = typeof window !== "undefined" ? (window as any) : null;
-      if (win && transcribe && !activeTranscript.trim()) {
-        const SpeechRec = win.SpeechRecognition || win.webkitSpeechRecognition;
+      // Setup domestic faster-whisper Speech Recognition
+      if (transcribe && !activeTranscript.trim()) {
+        const SpeechRec = getSpeechRecognitionCtor();
         if (SpeechRec) {
           try {
             const recognizer = new SpeechRec();
             recognizer.lang = "en-US";
             recognizer.continuous = true;
             recognizer.interimResults = true;
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            recognizer.onresult = (e: any) => {
+            recognizer.onresult = (e) => {
               let text = "";
               for (let i = 0; i < e.results.length; i++) {
                 text += e.results[i][0].transcript + " ";
@@ -494,7 +499,7 @@ function IELTSSpeakingRoomContent({ searchParams }: { searchParams: URLSearchPar
             aria-label="زمان باقی‌مانده آزمون"
           >
             <span>⏱️</span>
-            <span>{formatTime(secondsRemaining)}</span>
+            <span>{secondsRemaining ? formatTime(secondsRemaining) : "پایان زمان پیشنهادی"}</span>
           </div>
 
           {/* Header Accessibility & Actions */}
@@ -543,7 +548,7 @@ function IELTSSpeakingRoomContent({ searchParams }: { searchParams: URLSearchPar
         {/* Mandatory IELTS Trademark Disclaimer */}
         <aside className={styles.disclaimerBar} role="note">
           <span className={styles.disclaimerBadge}>سلب مسئولیت قانونی</span>
-          <span>{MANDATORY_IELTS_DISCLAIMER_TEXT} — محتوای ۱۰۰٪ اصیل و آموزشی طراحی‌شده جهت آمادگی داوطلبان.</span>
+          <span>{MANDATORY_IELTS_DISCLAIMER_TEXT}</span>
         </aside>
 
         {/* Part Selection Tabs */}
@@ -593,7 +598,7 @@ function IELTSSpeakingRoomContent({ searchParams }: { searchParams: URLSearchPar
                   {currentPrompt.part1.questions.map((q, idx) => (
                     <div key={idx} className={styles.questionItem} style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.5rem" }}>
                       <span className={styles.questionBadge}>سوال {idx + 1}:</span>
-                      <span className={styles.questionText} lang="en" dir="ltr" style={{ flex: 1 }}>{q}</span>
+                      <span className={styles.questionText} lang="en" dir="ltr">{q}</span>
                       <button
                         type="button"
                         onClick={() => setPhoneticsLabSentence(q)}
@@ -711,7 +716,7 @@ function IELTSSpeakingRoomContent({ searchParams }: { searchParams: URLSearchPar
                   {currentPrompt.part3.questions.map((q, idx) => (
                     <div key={idx} className={styles.questionItem} style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.5rem" }}>
                       <span className={styles.questionBadge}>سوال تحلیلی {idx + 1}:</span>
-                      <span className={styles.questionText} lang="en" dir="ltr" style={{ flex: 1 }}>{q}</span>
+                      <span className={styles.questionText} lang="en" dir="ltr">{q}</span>
                       <button
                         type="button"
                         onClick={() => setPhoneticsLabSentence(q)}

@@ -17,11 +17,21 @@ for (const level of ["A1", "A2", "B1", "B2", "C1", "C2"]) {
     expected.push(name);
   }
 }
+const { WIRETAP_CURRICULUM } = await import("../apps/web/data/skills/games/wiretap-cipher-curriculum.ts");
+for (const [level, stages] of Object.entries(WIRETAP_CURRICULUM)) {
+  assert.equal(stages.length, 10);
+  for (const stage of stages) {
+    const name = level.toLowerCase() + "-" + String(stage.levelNumber).padStart(2, "0") + ".mp3";
+    assert.equal(stage.audioUrl, "/audio/skills/listening/" + name);
+    assert.ok(statSync(join(directory, name)).size > 1024, name);
+    expected.push(name);
+  }
+}
 assert.equal(new Set(expected).size, expected.length, "Repeated lesson audio");
 if (process.argv.includes("--filtered")) {
   assert.deepEqual(readdirSync(directory).sort(), expected.sort(), "Unexpected files in release audio");
 }
-console.log(`Verified ${expected.length} listening tracks against the lesson catalogue`);
+console.log(`Verified ${expected.length} listening tracks against lesson and game catalogues`);
 
 const { CURATED_PRACTICE_UTTERANCES } = await import("../apps/web/lib/phonetics/arpabet-g2p.ts");
 const references = Object.values(CURATED_PRACTICE_UTTERANCES).flat().map(({ audioUrl }) => {

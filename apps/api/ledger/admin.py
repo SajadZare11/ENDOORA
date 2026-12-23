@@ -1,7 +1,11 @@
 from django.contrib import admin
 from ledger.models import (
+    CommissionAuditLog,
     CommissionRule,
+    FirstSessionCommissionWaiver,
     PayoutAuditLog,
+    PlatformCommissionConfig,
+    TeacherCommissionOverride,
     TeacherPayableLedgerEntry,
     TeacherTaxIdentity,
 )
@@ -95,3 +99,61 @@ class PayoutAuditLogAdmin(admin.ModelAdmin):
         "created_at",
     ]
     ordering = ["-created_at"]
+
+
+@admin.register(PlatformCommissionConfig)
+class PlatformCommissionConfigAdmin(admin.ModelAdmin):
+    list_display = [
+        "singleton_key",
+        "default_commission_rate_percent",
+        "first_session_waiver_enabled",
+        "dispute_window_hours",
+        "minimum_payout_toman",
+        "split_payment_enabled",
+        "updated_at",
+    ]
+
+
+@admin.register(TeacherCommissionOverride)
+class TeacherCommissionOverrideAdmin(admin.ModelAdmin):
+    list_display = [
+        "teacher",
+        "rate_percentage",
+        "fixed_fee_toman",
+        "effective_from",
+        "effective_to",
+        "is_active",
+        "created_at",
+    ]
+    list_filter = ["is_active"]
+    search_fields = ["teacher__email", "reason"]
+
+
+@admin.register(FirstSessionCommissionWaiver)
+class FirstSessionCommissionWaiverAdmin(admin.ModelAdmin):
+    list_display = [
+        "teacher",
+        "learner",
+        "booking",
+        "status",
+        "waived_commission_toman",
+        "created_at",
+    ]
+    list_filter = ["status"]
+    search_fields = ["teacher__email", "learner__email"]
+
+
+@admin.register(CommissionAuditLog)
+class CommissionAuditLogAdmin(admin.ModelAdmin):
+    list_display = ["target_type", "action", "actor", "target_id", "created_at"]
+    list_filter = ["target_type", "action"]
+    readonly_fields = [
+        "actor",
+        "target_type",
+        "target_id",
+        "action",
+        "previous_value",
+        "new_value",
+        "reason",
+        "created_at",
+    ]

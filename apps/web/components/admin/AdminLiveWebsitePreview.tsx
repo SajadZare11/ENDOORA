@@ -46,6 +46,16 @@ export const TARGET_DESCRIPTIONS: Record<
     location: "اتاق برگزاری آزمون و تعیین سطح (/placement)",
     defaultPath: "/placement",
   },
+  "live-dispatcher": {
+    title: "اتاق کلاس زنده و دیسپچر LiveKit",
+    location: "کلاس‌های زنده آنلاین (/classroom/[id])",
+    defaultPath: "/classes",
+  },
+  "media-drm": {
+    title: "استودیو ویدیوها، کتاب‌خوان و واترمارک ضدسرقت",
+    location: "پخش‌کننده ویدیو (/learn/video) و کتاب‌خوان (/books)",
+    defaultPath: "/learn/video",
+  },
   teachers: {
     title: "ویترین اساتید و رزومه مدرسان",
     location: "صفحه لیست اساتید منتخب ایندورا (/teachers)",
@@ -501,7 +511,7 @@ export function AdminLiveWebsitePreview({
                 }`}
               >
                 <div className={styles.nodeIcon}>🧠</div>
-                <div className={styles.nodeName}>مغز هوش مصنوعی (AI & Gemini LLM)</div>
+                <div className={styles.nodeName}>مغز هوش مصنوعی بومی (Local LLM)</div>
                 <div className={styles.nodeDesc}>تحلیل صدای زبان‌آموزان و تصحیح هوشمند آزمون‌های آیلتس</div>
               </div>
             </div>

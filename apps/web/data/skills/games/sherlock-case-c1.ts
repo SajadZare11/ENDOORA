@@ -129,14 +129,14 @@ export const C1_SHERLOCK_CASE: DetectiveStage[] = [
           labelEn: "Choice 1A: Interrogate Lord Pemberton discreetly amidst the masked waltz",
           labelFa: "گزینه ۱الف: استنطاق بی‌سر و صدای لرد پمبرتون در میانه رقص بالماسکه",
           descriptionFa: "پیش از فرار پمبرتون، کلید گاوصندوق سلطنتی و رمز مکاتبات را مستقیماً از جیبش خارج می‌کنید.",
-          pointsDelta: 250,
+          pointsDelta: 15,
         },
         {
           id: "choice-1b",
           labelEn: "Choice 1B: Rush upstairs to sever the rogue telegraph wires transmitting secrets",
           labelFa: "گزینه ۱ب: شتاب به سوی اتاق تلگراف طبقه دوم و قطع سیم‌های انتقال داده",
           descriptionFa: "ارسال کدهای محرمانه به شبکه‌های جاسوسی را قطع می‌کنید، اما پمبرتون به سمت بایگانی می‌گریزد.",
-          pointsDelta: 200,
+          pointsDelta: 0,
         },
       ],
     },
@@ -190,7 +190,7 @@ export const C1_SHERLOCK_CASE: DetectiveStage[] = [
     cutscene: {
       titleFa: "پیامد انتخاب: تسلیم پمبرتون یا قطع کدهای تلگراف",
       titleEn: "Branch Outcome: Pemberton Cornered or Wires Severed",
-      imageSrc: "/images/skills/speaking/c1_scene_3_aftermath_pemberton.jpg",
+      imageSrc: "/images/skills/speaking/c1_scene_2_ballroom_dilemma.jpg",
       dialogues: [
         {
           speakerId: "watson",
@@ -221,7 +221,7 @@ export const C1_SHERLOCK_CASE: DetectiveStage[] = [
         cutscene: {
           titleFa: "اعتراف پمبرتون و کلید نقره‌ای آرشیو",
           titleEn: "Pemberton's Trembling Confession",
-          imageSrc: "/images/skills/speaking/c1_scene_3a_pemberton_key.jpg",
+          imageSrc: "/images/skills/speaking/c1_scene_2_ballroom_dilemma.jpg",
           dialogues: [
             {
               speakerId: "sherlock",
@@ -286,7 +286,7 @@ export const C1_SHERLOCK_CASE: DetectiveStage[] = [
         cutscene: {
           titleFa: "کابل‌های قطع‌شده و آژیر پنهان دربار",
           titleEn: "Severed Telegraph Wires",
-          imageSrc: "/images/skills/speaking/c1_scene_3b_telegraph_smash.jpg",
+          imageSrc: "/images/skills/speaking/c1_scene_2_ballroom_dilemma.jpg",
           dialogues: [
             {
               speakerId: "sherlock",
@@ -394,7 +394,7 @@ export const C1_SHERLOCK_CASE: DetectiveStage[] = [
     cutscene: {
       titleFa: "ترور بایگان ارشد و کشف جای خالی دفترچه تاج",
       titleEn: "The Poisoned Archivist & The Emptied Niche",
-      imageSrc: "/images/skills/speaking/c1_scene_4_poisoned_archivist.jpg",
+      imageSrc: "/images/skills/speaking/c1_scene_4_queen_gallery_vault.jpg",
       dialogues: [
         {
           speakerId: "sherlock",
@@ -466,7 +466,7 @@ export const C1_SHERLOCK_CASE: DetectiveStage[] = [
     cutscene: {
       titleFa: "فرستاده نقاب‌دار روی بالکن و لوستر گازسوز در آستانه سقوط",
       titleEn: "The Sabotaged Chandelier Winch & The Escaping Courier",
-      imageSrc: "/images/skills/speaking/c1_scene_5_chandelier_sabotage.jpg",
+      imageSrc: "/images/skills/speaking/c1_scene_5_throne_room_chandelier.jpg",
       dialogues: [
         {
           speakerId: "sherlock",
@@ -498,14 +498,14 @@ export const C1_SHERLOCK_CASE: DetectiveStage[] = [
           labelEn: "Choice 2A: Jam the chandelier winch with your steel cane to prevent a bloodbath",
           labelFa: "گزینه ۲الف: مهار وینچ لوستر با عصای فولادی و نجات جان صدها میهمان دربار",
           descriptionFa: "جان صدها انسان بی‌گناه را نجات می‌دهید و سپاس سلطنتی را به دست می‌آورید، اما تعقیب سارق ثانیه‌هایی به تأخیر می‌افتد.",
-          pointsDelta: 300,
+          pointsDelta: 25,
         },
         {
           id: "choice-2b",
           labelEn: "Choice 2B: Vault over the gallery balustrade to tackle the courier before he vanishes",
           labelFa: "گزینه ۲ب: پرش از نرده‌های بالکن برای زمین‌گیر کردن سارق پیش از خروج از کاخ",
-          descriptionFa: "به سارق شلیک می‌کنید و پوشه را پس می‌گیرید، اما لوستر سقوط کرده و هرج‌ومرج عظیمی کاخ را فرا می‌گیرد.",
-          pointsDelta: 200,
+          descriptionFa: "برای گرفتن سارق از نرده می‌پرید. او زخمی می‌شود اما با دفترچه می‌گریزد و لوستر سقوط می‌کند.",
+          pointsDelta: 0,
         },
       ],
     },
@@ -559,7 +559,7 @@ export const C1_SHERLOCK_CASE: DetectiveStage[] = [
     cutscene: {
       titleFa: "پیامد نجات لوستر یا تعقیب مستقیم سارق",
       titleEn: "Terrace Aftermath: Sovereign Gratitude or Ruined Grandeur",
-      imageSrc: "/images/skills/speaking/c1_scene_6_terrace_aftermath.jpg",
+      imageSrc: "/images/skills/speaking/c1_scene_5_throne_room_chandelier.jpg",
       dialogues: [
         {
           speakerId: "watson",
@@ -590,7 +590,7 @@ export const C1_SHERLOCK_CASE: DetectiveStage[] = [
         cutscene: {
           titleFa: "سپاس ملکه و اسب‌های تیزتک سواره‌نظام",
           titleEn: "Royal Household Cavalry at Holmes's Disposal",
-          imageSrc: "/images/skills/speaking/c1_scene_6a_cavalry_support.jpg",
+          imageSrc: "/images/skills/speaking/c1_scene_5_throne_room_chandelier.jpg",
           dialogues: [
             {
               speakerId: "sherlock",
@@ -651,19 +651,19 @@ export const C1_SHERLOCK_CASE: DetectiveStage[] = [
         conditionChoiceId: "choice-2b",
         titleFa: "شاخه ۲ب: سقوط مهیب لوستر و ردگیری سارق زخمی در باران",
         titleEn: "Branch 2B: Chandelier Collapse & Tracking the Wounded Fugitive",
-        storyIntroFa: "لوستر با غرش عظیمی سقوط کرد و چلچراغ‌ها شکستند. شلیک شما به شانه سارق اصابت کرد. او کشان‌کشان با رد خونی مشخص از دروازه باغ گریخت.",
+        storyIntroFa: "لوستر با غرش عظیمی سقوط کرد و چلچراغ‌ها شکستند. سارق هنگام فرار از روی نرده زخمی شد. او کشان‌کشان با رد خونی مشخص از دروازه باغ گریخت.",
         cutscene: {
           titleFa: "دود و شیشه شکسته در تالار و رد خون روی سنگ‌فرش خیس",
           titleEn: "Shattered Crystal & Bloodstains in the Rain",
-          imageSrc: "/images/skills/speaking/c1_scene_6b_shattered_hall.jpg",
+          imageSrc: "/images/skills/speaking/c1_scene_5_throne_room_chandelier.jpg",
           dialogues: [
             {
               speakerId: "watson",
               speakerNameFa: "دکتر جان واتسون",
               speakerRoleFa: "پزشک همراه",
               speakerAvatar: "🩺",
-              textEn: "Your bullet grazed him, Holmes! Look at the fresh blood on the wet flagstones!",
-              textFa: "گلوله‌ات به او خراش انداخت هلمز! به رد خون تازه روی سنگ‌فرش‌های خیس نگاه کن!",
+              textEn: "He cut himself on the railing, Holmes! Look at the fresh blood on the wet flagstones!",
+              textFa: "نرده زخمی‌اش کرد هلمز! به رد خون تازه روی سنگ‌فرش‌های خیس نگاه کن!",
               bubblePosition: "left",
             },
             {
@@ -763,7 +763,7 @@ export const C1_SHERLOCK_CASE: DetectiveStage[] = [
     cutscene: {
       titleFa: "کپسول برنجی در لوله شماره ۴ و افسر در بند بخار داغ",
       titleEn: "The High-Pressure Capsule & The Scalding Steam Trap",
-      imageSrc: "/images/skills/speaking/c1_scene_7_pneumatic_terminal.jpg",
+      imageSrc: "/images/skills/speaking/c1_scene_7_pneumatic_tube_vault.jpg",
       dialogues: [
         {
           speakerId: "sherlock",
@@ -795,14 +795,14 @@ export const C1_SHERLOCK_CASE: DetectiveStage[] = [
           labelEn: "Choice 3A: Vent the steam compressor with your iron pry-bar to freeze the dispatch tube",
           labelFa: "گزینه ۳الف: تخلیه اضطراری مخزن فشار پنوماتیک و متوقف ساختن پرتاب کپسول",
           descriptionFa: "فشار لوله تخلیه شده و کپسول اسناد درون لوله متوقف می‌شود؛ این اقدام اسناد سلطنتی را نجات می‌دهد.",
-          pointsDelta: 300,
+          pointsDelta: 20,
         },
         {
           id: "choice-3b",
           labelEn: "Choice 3B: Smash Howard's iron shackles to pull him from the rupture path",
           labelFa: "گزینه ۳ب: شکستن غل‌وزنجیر کاپیتان هاوارد و کشیدن او از مسیر فواره بخار",
           descriptionFa: "جان افسر شجاع ملکه را نجات می‌دهید، اما کپسول به سمت ایستگاه برج الیزابت شلیک می‌شود.",
-          pointsDelta: 200,
+          pointsDelta: 0,
         },
       ],
     },
@@ -856,7 +856,7 @@ export const C1_SHERLOCK_CASE: DetectiveStage[] = [
     cutscene: {
       titleFa: "شاخه ۳الف: توقف کامل کپسول و تعقیب نفس‌گیر روی پله‌های سنگی",
       titleEn: "Pursuit Up the Spiral Belfry Staircase",
-      imageSrc: "/images/skills/speaking/c1_scene_8_spiral_belfry.jpg",
+      imageSrc: "/images/skills/speaking/c1_scene_9_big_ben_escapement.jpg",
       dialogues: [
         {
           speakerId: "sherlock",
@@ -883,11 +883,11 @@ export const C1_SHERLOCK_CASE: DetectiveStage[] = [
         conditionChoiceId: "choice-3a",
         titleFa: "شاخه ۳الف: کپسول مسدود و برتری کامل در تعقیب ارتفاعات",
         titleEn: "Branch 3A: Capsule Intercepted & Gaining High-Altitude Advantage",
-        storyIntroFa: "کپسول برنجی در لوله متوقف شد. کدهای درون آن پیش شماست، اما فرستنده به تنهایی به برج پناه برده تا مکانیزم ساعت را با بمب ساعتی پیوند بزند.",
+        storyIntroFa: "کپسول برنجی در لوله متوقف شد. با قطع فشار، خطر بخار هم رفع شد و واتسون هاوارد را آزاد کرد. کدهای درون کپسول پیش شماست، اما فرستنده به تنهایی به برج پناه برده تا مکانیزم ساعت را با بمب ساعتی پیوند بزند.",
         cutscene: {
           titleFa: "رهگیری کپسول و صعود پرسرعت به اتاق زنگ‌ها",
           titleEn: "Climbing Past the Clock Faces",
-          imageSrc: "/images/skills/speaking/c1_scene_8a_clock_faces.jpg",
+          imageSrc: "/images/skills/speaking/c1_scene_9_big_ben_escapement.jpg",
           dialogues: [
             {
               speakerId: "sherlock",
@@ -952,7 +952,7 @@ export const C1_SHERLOCK_CASE: DetectiveStage[] = [
         cutscene: {
           titleFa: "پلکان میانبر برج با راهنمایی کاپیتان هاوارد",
           titleEn: "Howard's Hidden Belfry Access",
-          imageSrc: "/images/skills/speaking/c1_scene_8b_belfry_shortcut.jpg",
+          imageSrc: "/images/skills/speaking/c1_scene_9_big_ben_escapement.jpg",
           dialogues: [
             {
               speakerId: "sherlock",
@@ -1060,7 +1060,7 @@ export const C1_SHERLOCK_CASE: DetectiveStage[] = [
     cutscene: {
       titleFa: "چرخ‌دنده‌های عظیم ساعت در ۱۱:۵۹ و فرستاده در لبه بالکن",
       titleEn: "The 11:59 Mechanical Stand-off at Big Ben",
-      imageSrc: "/images/skills/speaking/c1_scene_9_clockwork_standoff.jpg",
+      imageSrc: "/images/skills/speaking/c1_scene_9_big_ben_escapement.jpg",
       dialogues: [
         {
           speakerId: "moriarty",
@@ -1092,14 +1092,14 @@ export const C1_SHERLOCK_CASE: DetectiveStage[] = [
           labelEn: "Choice 4A: Dive forward onto the narrow beam to disarm the saboteur by hand",
           labelFa: "گزینه ۴الف: شیرجه شجاعانه روی تیرک باریک و خلع سلاح فیزیکی خرابکار پیش از ضربه زدن",
           descriptionFa: "با دست خالی روی لبه پرتگاه به سمت خائن می‌پرید، میله را از دستش خارج کرده و او را روی کف زمین مهار می‌کنید.",
-          pointsDelta: 400,
+          pointsDelta: 40,
         },
         {
           id: "choice-4b",
           labelEn: "Choice 4B: Jam the escapement ratchet with your steel cane to freeze the hammer gear",
-          labelFa: "گزینه ۴ب: گیر انداختن چرخ‌دنده اصلی ساعت با عصای فولادی و مهار بی‌خطر چکش ناقوس",
-          descriptionFa: "عصای فولادی خود را در چرخ‌دنده قفل می‌کنید؛ ساعت متوقف شده و سیستم انفجاری از کار می‌افتد.",
-          pointsDelta: 300,
+          labelFa: "گزینه ۴ب: گیر انداختن چرخ‌دنده اصلی ساعت با عصای فولادی و تلاش برای توقف چکش ناقوس",
+          descriptionFa: "عصا را در چرخ‌دنده می‌گذارید. ضربهٔ ناگهانی ممکن است به ناقوس آسیب بزند.",
+          pointsDelta: 0,
         },
       ],
     },
@@ -1111,7 +1111,7 @@ export const C1_SHERLOCK_CASE: DetectiveStage[] = [
         speakerPromptFa: "دستوری قاطع برای جلوگیری از فعال شدن انفجار توسط مکانیزم ساعت صادر می‌کنی.",
         speakerRoleFa: "شرلوک هلمز (ساختار معکوس Under no circumstances must we)",
         speakerAvatar: "🔍",
-        taskInstructionFa: "به واتسون بگو: «تحت هیچ شرایطی نباید اجازه دهیم این مکانیزم زنگ‌های نیمه‌شب را به صدا درآورد.»",
+        taskInstructionFa: "به واتسون بگو: «تحت هیچ شرایطی نباید بگذاریم این مکانیزم پیش از نیمه‌شب زنگ‌ها را به صدا درآورد.»",
         targetKeywords: [
           { phrase: "Under no circumstances must we", hintFa: "(تحت هیچ شرایطی نباید...)", synonyms: ["under no circumstances must we", "under no circumstances should we", "on no account must we"], weight: 50 },
           { phrase: "trigger the chimes before midnight", hintFa: "(زنگ‌ها را قبل از نیمه‌شب به صدا درآورد)", synonyms: ["trigger the chimes before midnight", "trigger the midnight chimes", "strike the midnight chimes"], weight: 50 },
@@ -1132,8 +1132,8 @@ export const C1_SHERLOCK_CASE: DetectiveStage[] = [
           speakerNameFa: "دکتر جان واتسون",
           speakerRoleFa: "همکار وفادار",
           speakerAvatar: "🩺",
-          textEn: "CLANG! The ratchet is jammed! The traitor is disarmed and pinned to the floor!",
-          textFa: "دانگ! چرخ‌دنده مهار شد! خائن خلع سلاح شد و به کف زمین چسبانده شد!",
+          textEn: "You caught his arm! The iron bar is on the floor and the gears are still turning!",
+          textFa: "بازویش را گرفتید! میله روی زمین افتاد و چرخ‌دنده‌ها هنوز می‌چرخند!",
         },
       },
     ],
@@ -1149,11 +1149,11 @@ export const C1_SHERLOCK_CASE: DetectiveStage[] = [
     titleEn: "Stage 10: The Midnight Chimes, The Unmasking & The Red Folder Revelation",
     locationFa: "سکوی زیر ناقوس عظیم بیگ‌بن، مشرف به دورنمای لندن بارانی در نیمه‌شب",
     locationEn: "The High Belfry Platform, Beneath Big Ben's Great Bell, London",
-    storyIntroFa: "ساعت ۱۲:۰۰ نیمه‌شب است. مکانیزم بمب با موفقیت خنثی شده و زنگ بیگ‌بن با آرامش و شکوه در آسمان پایتخت به صدا درمی‌آید. شما نقاب ابریشمی سیاه سارق را کنار می‌زنید: چهره بهت‌زده لرد دارلینگتون، رئیس خزانه‌داری دربار نمایان می‌شود! از جیب ردای سلطنتی او، علاوه بر دفترچه شماره ۳، یک پاکت چرمی زرشکی با مهر موم سرخ و امضای «M» کشف می‌شود: نقشه موریارتی برای سرقت چهارمین و نهایی‌ترین پوشه در سطح بین‌المللی!",
+    storyIntroFa: "ساعت ۱۲:۰۰ نیمه‌شب است. مکانیزم بمب با موفقیت خنثی شده و زنگ بیگ‌بن با آرامش و شکوه در آسمان پایتخت به صدا درمی‌آید. شما نقاب ابریشمی سیاه سارق را کنار می‌زنید: چهره بهت‌زده لرد دارلینگتون، رئیس خزانه‌داری دربار نمایان می‌شود! از جیب ردای سلطنتی او، یک پاکت چرمی زرشکی با مهر موم سرخ و امضای «M» کشف می‌شود: نقشه موریارتی برای سرقت چهارمین و نهایی‌ترین پوشه در سطح بین‌المللی!",
     cutscene: {
       titleFa: "نقاب‌برداری از لرد دارلینگتون و کشف پاکت سرخ موریارتی",
       titleEn: "Unmasking Lord Darlington & The Red Dossier Climax",
-      imageSrc: "/images/skills/speaking/c1_scene_10_unmasking_climax.jpg",
+      imageSrc: "/images/skills/speaking/c1_scene_10_big_ben_climax.jpg",
       dialogues: [
         {
           speakerId: "sherlock",
@@ -1215,7 +1215,7 @@ export const C1_SHERLOCK_CASE: DetectiveStage[] = [
         titleFa: "پایان پیروزمندانه: بازپس‌گیری دفترچه تاج، نجات پادشاهی و نامه سرخ موریارتی",
         titleEn: "ENDING 1: CASE SOLVED — The Sovereign Triumph at Big Ben!",
         badgeTitleFa: "🎖️ پیروزی درخشان سطح C1: پاسداری از تاج و بقای پادشاهی بریتانیا",
-        imageSrc: "/images/skills/speaking/c1_scene_ending_victory.jpg",
+        imageSrc: "/images/skills/speaking/c1_scene_case_solved.jpg",
         climaxStoryFa: "چرخ‌دنده‌ها مهار شدند و ضربه زنگ ساعت ۱۲ با آرامش در شب لندن طنین‌انداز شد. دارلینگتون به دست گارد سپرده شد و پوشه شماره ۳ به سلامت بازگردانده شد.",
         climaxStoryEn: "The escapement was secured, and the midnight chimes rang peacefully across London. Folder Number Three was safely returned to the Crown.",
         revealDialogueFa: `نامه سرخ موریارتی با جوهر سیاه چنین می‌گوید:
@@ -1235,7 +1235,7 @@ export const C1_SHERLOCK_CASE: DetectiveStage[] = [
         titleFa: "پایان ناکام: انفجار ساعت بیگ‌بن و فرار موریارتی با اسناد محرمانه",
         titleEn: "ENDING 2: CASE FAILED — The Chimes of Chaos Over London!",
         badgeTitleFa: "⚠️ پرونده ناکام: آسیب به ساعت ملی و درز بخش‌هایی از اسناد تاج",
-        imageSrc: "/images/skills/speaking/c1_scene_ending_failure.jpg",
+        imageSrc: "/images/skills/speaking/c1_scene_case_failed.jpg",
         climaxStoryFa: "چرخ‌دنده‌ها آسیب دیدند و ناقوس ناقص نواخت. دارلینگتون دستگیر شد اما برخی از کدهای دیپلماتیک پیش از خلع سلاح مخابره گردید.",
         climaxStoryEn: "The gears jammed violently and the chime shattered. Although Darlington was apprehended, parts of the royal code were transmitted.",
         revealDialogueFa: `در میان ویرانی نسبی اتاق زنگ‌ها، نامه سرخ موریارتی پیدا می‌شود که اعلام می‌کند سه پوشه اول صرفاً پیش‌درآمدی برای سرقت پوشه چهارم در اروپا بوده است.

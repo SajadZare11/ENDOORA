@@ -24,7 +24,8 @@ from .client import (
     AIClientError,
     AIClientTimeoutError,
     BudgetExceededError,
-    OpenRouterClient,
+    LocalLLMClient,
+    _is_local_or_private_endpoint,
 )
 from .model_router import ModelRouter
 from .models import (
@@ -42,36 +43,36 @@ User = get_user_model()
 
 
 class AIModelRouterTests(TestCase):
-    """Verifies that model routing avoids single free-model lock-in."""
+    """Verifies that model routing uses zero-cost self-hosted open-weights tiers."""
 
     def test_model_router_has_multi_tier_fallbacks(self):
         models = ModelRouter.get_models_for_task("exercise_generation")
         self.assertGreaterEqual(len(models), 3)
-        self.assertIn("google/gemma-2-9b-it:free", models[0])
-        self.assertIn("meta-llama/llama-3.1-8b-instruct", models[1])
+        self.assertEqual(models[0], "qwen2.5:7b-instruct")
+        self.assertEqual(models[1], "gemma3:4b")
 
     def test_model_info_retrieval(self):
-        info = ModelRouter.get_model_info("google/gemma-2-9b-it:free")
+        info = ModelRouter.get_model_info("qwen2.5:7b-instruct")
         self.assertIsNotNone(info)
         self.assertTrue(info["is_free"])
         self.assertTrue(info["supports_json"])
 
 
-class OpenRouterClientTests(TestCase):
-    """Verifies client-level circuit breakers and security."""
+class LocalLLMClientTests(TestCase):
+    """Verifies client-level circuit breakers, zero-cost policy, and security."""
 
     def setUp(self):
         self.config = AIProviderConfig.objects.create(
             name="test_config",
-            provider="openrouter",
-            api_base_url="https://openrouter.ai/api/v1",
+            provider="local_llm",
+            api_base_url="http://127.0.0.1:11434/v1",
             api_key_env_var="TEST_API_KEY_ENV",
             timeout_seconds=5,
             daily_budget_usd=2.00,
             current_daily_spend_usd=0.00,
             enabled=True,
         )
-        self.client = OpenRouterClient(config=self.config)
+        self.client = LocalLLMClient(config=self.config)
 
     def test_budget_ceiling_stops_calls(self):
         self.config.current_daily_spend_usd = 2.05
@@ -88,11 +89,20 @@ class OpenRouterClientTests(TestCase):
             self.client.check_budget()
 
     def test_redact_sensitive_info(self):
-        with patch.object(self.client, "get_api_key", return_value="sk-or-v1-secretkey987654321"):
-            leaked_text = "Failed to authenticate with bearer sk-or-v1-secretkey987654321 on endpoint."
+        with patch.object(self.client, "get_api_key", return_value="sk-local-secretkey987654321"):
+            leaked_text = "Failed to authenticate with bearer sk-local-secretkey987654321 on endpoint."
             redacted = self.client.redact_sensitive_info(leaked_text)
-            self.assertNotIn("sk-or-v1-secretkey987654321", redacted)
+            self.assertNotIn("sk-local-secretkey987654321", redacted)
             self.assertIn("[REDACTED_API_KEY]", redacted)
+
+    def test_blocks_external_paid_endpoints(self):
+        self.assertTrue(_is_local_or_private_endpoint("http://127.0.0.1:11434/v1"))
+        self.assertTrue(_is_local_or_private_endpoint("http://localhost:11434/v1"))
+        self.assertTrue(_is_local_or_private_endpoint("http://ollama:11434/v1"))
+        self.assertFalse(_is_local_or_private_endpoint("https://openrouter.ai/api/v1"))
+        self.assertFalse(_is_local_or_private_endpoint("https://api.openai.com/v1"))
+        self.assertFalse(_is_local_or_private_endpoint("https://generativelanguage.googleapis.com/v1beta"))
+        self.assertFalse(_is_local_or_private_endpoint("https://api.anthropic.com/v1"))
 
 
 class ExerciseValidatorTests(TestCase):
@@ -192,9 +202,9 @@ class StructuredExerciseServiceTests(TestCase):
             role="learner",
         )
         self.config = AIProviderConfig.objects.create(
-            name="openrouter_main",
-            provider="openrouter",
-            daily_budget_usd=5.00,
+            name="local_llm_main",
+            provider="local_llm",
+            daily_budget_usd=0.00,
             current_daily_spend_usd=0.00,
             enabled=True,
         )

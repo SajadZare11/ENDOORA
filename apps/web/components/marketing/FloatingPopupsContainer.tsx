@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { SitePopupConfig } from "../../lib/admin-site-builder-store";
@@ -8,7 +9,7 @@ export function FloatingPopupsContainer({ currentPath }: { currentPath: string }
   const [popups, setPopups] = useState<SitePopupConfig[]>([]);
   const [activeModal, setActiveModal] = useState<SitePopupConfig | null>(null);
   const [activeRibbon, setActiveRibbon] = useState<SitePopupConfig | null>(null);
-  const [activeToast, setActiveToast] = useState<SitePopupConfig | null>(null);
+  const [, setActiveToast] = useState<SitePopupConfig | null>(null);
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
 
   // Countdown timer state for countdown ribbons
@@ -247,7 +248,7 @@ export function FloatingPopupsContainer({ currentPath }: { currentPath: string }
             </button>
 
             {activeModal.imageUrl && (
-              <img
+              <Image unoptimized width={640} height={200}
                 src={activeModal.imageUrl}
                 alt={activeModal.titleFa}
                 style={{ width: "100%", height: "200px", objectFit: "cover" }}

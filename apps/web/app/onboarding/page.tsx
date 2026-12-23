@@ -437,7 +437,7 @@ export default function OnboardingPage() {
   return () => {
     cancelled = true;
   };
-}, []);
+}, [setLocale]);
 
   useEffect(() => {
     if (

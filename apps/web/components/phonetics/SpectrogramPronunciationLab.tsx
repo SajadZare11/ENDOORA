@@ -1,6 +1,7 @@
 // apps/web/components/phonetics/SpectrogramPronunciationLab.tsx
 'use client';
 
+import { deferSetup } from "@/lib/defer-setup";
 import React, { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import type {
   TargetWordPhonemes,
@@ -68,7 +69,7 @@ export const SpectrogramPronunciationLab: React.FC<SpectrogramPronunciationLabPr
   const totalFramesRef = useRef<number>(0);
 
   // Load weak phoneme history from localStorage
-  useEffect(() => {
+  useEffect(() => deferSetup(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY_DIAGNOSTICS);
       if (saved) {
@@ -80,7 +81,7 @@ export const SpectrogramPronunciationLab: React.FC<SpectrogramPronunciationLabPr
     } catch {
       // Ignore localStorage read failures in sandboxed contexts
     }
-  }, []);
+  }), []);
 
   // Save detected weak phonemes into persistent user diagnostic profile
   const persistPhonemeDiagnostics = useCallback((newResult: GOPAssessmentPayload) => {
@@ -244,45 +245,20 @@ export const SpectrogramPronunciationLab: React.FC<SpectrogramPronunciationLabPr
     []
   );
 
-  // Play Native English Reference Audio (Tier 1: prop url -> Tier 2: speech synthesis API -> Tier 3: Web Speech API)
+  // Play Native English Reference Audio (Tier 1: pre-recorded nativeAudioUrl -> Tier 2: Kokoro-82M /api/speech/synthesize)
   const handleToggleReferenceAudio = useCallback(() => {
     if (isPlayingAudio) {
       if (audioInstanceRef.current) {
         audioInstanceRef.current.pause();
         audioInstanceRef.current.currentTime = 0;
       }
-      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-      }
       setIsPlayingAudio(false);
       return;
     }
 
-    const fallbackToSpeechSynthesis = () => {
-      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-        const utterance = new SpeechSynthesisUtterance(sentenceText);
-        utterance.lang = 'en-US';
-        utterance.rate = 0.9;
-        utterance.onend = () => setIsPlayingAudio(false);
-        utterance.onerror = () => setIsPlayingAudio(false);
-        window.speechSynthesis.speak(utterance);
-      } else {
-        setIsPlayingAudio(false);
-      }
-    };
-
     const playUrl =
       nativeAudioUrl ||
-      (process.env.NEXT_PUBLIC_SERVER_TTS_ENABLED === '1'
-        ? `/api/speech/synthesize?text=${encodeURIComponent(sentenceText)}&lang=en-US`
-        : '');
-
-    if (!playUrl) {
-      setIsPlayingAudio(true);
-      fallbackToSpeechSynthesis();
-      return;
-    }
+      `/api/speech/synthesize?text=${encodeURIComponent(sentenceText)}&lang=en-US`;
 
     const audio = new Audio(playUrl);
     audioInstanceRef.current = audio;
@@ -293,11 +269,11 @@ export const SpectrogramPronunciationLab: React.FC<SpectrogramPronunciationLabPr
     };
 
     audio.onerror = () => {
-      fallbackToSpeechSynthesis();
+      setIsPlayingAudio(false);
     };
 
     audio.play().catch(() => {
-      fallbackToSpeechSynthesis();
+      setIsPlayingAudio(false);
     });
   }, [isPlayingAudio, nativeAudioUrl, sentenceText]);
 
@@ -306,9 +282,6 @@ export const SpectrogramPronunciationLab: React.FC<SpectrogramPronunciationLabPr
     return () => {
       if (audioInstanceRef.current) {
         audioInstanceRef.current.pause();
-      }
-      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
       }
     };
   }, []);

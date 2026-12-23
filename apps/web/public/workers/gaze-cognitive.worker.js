@@ -9,7 +9,6 @@ const MODEL_URL = "/models/gaze_cognitive_bilstm_weights.json";
 const FEATURE_DIM = 32;
 const SEQ_LEN = 10;
 
-let isModelLoaded = false;
 let activeBackend = "wasm";
 const featureBuffer = [];
 let prevGazeX = 0;
@@ -151,7 +150,6 @@ self.onmessage = async (e) => {
 
   if (msg.type === "INIT_MODEL") {
     await loadWeights();
-    isModelLoaded = true;
     self.postMessage({
       type: "MODEL_READY",
       backend: activeBackend,
@@ -238,7 +236,7 @@ self.onmessage = async (e) => {
       featureBuffer.shift();
     }
 
-    const { cognitiveLoad, regressionRate, proctoringType, suspiciousScore } =
+    const { cognitiveLoad, regressionRate } =
       evaluateBiLSTMSignal(featureBuffer);
 
     const watsonThreshold = msg.options?.watsonTriggerThreshold ?? 0.65;

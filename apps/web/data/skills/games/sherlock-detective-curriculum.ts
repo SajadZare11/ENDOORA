@@ -132,10 +132,7 @@ export interface DetectiveStage {
     ending1: DetectiveStageEnding;
     ending2: DetectiveStageEnding;
   };
-  endings?: {
-    ending1: DetectiveStageEnding;
-    ending2: DetectiveStageEnding;
-  };
+
 }
 
 // ============================================================================
@@ -426,14 +423,14 @@ export const A1_SHERLOCK_CASE: DetectiveStage[] = [
           labelEn: "Go to the old school down the alley",
           labelFa: "رفتن به سمت مدرسه قدیمی",
           descriptionFa: "حرکت به سمت مدرسه قدیمی در انتهای کوچه برای بررسی حضور کالسکه",
-          pointsDelta: 100,
+          pointsDelta: 0,
         },
         {
           id: "choice-3b",
           labelEn: "Examine the carriage wheel marks in the mud",
           labelFa: "بررسی مستقیم رد چرخ‌های کالسکه روی گل‌ولای خیابان",
           descriptionFa: "بررسی رد چرخ‌های تازه کالسکه بر روی سنگ‌فرش خیس کوچه",
-          pointsDelta: 150,
+          pointsDelta: 15,
         },
       ],
     },
@@ -788,14 +785,14 @@ export const A1_SHERLOCK_CASE: DetectiveStage[] = [
           labelEn: "Go straight to Warehouse Number Nine",
           labelFa: "حرکت مستقیم به سمت انبار شماره ۹",
           descriptionFa: "حرکت به سمت انبار شماره ۹ در اسکله‌های رودخانه تیمز",
-          pointsDelta: 150,
+          pointsDelta: 20,
         },
         {
           id: "choice-5a",
           labelEn: "Return to check the old school",
           labelFa: "برگشت و بررسی مدرسه قدیمی",
           descriptionFa: "برگشت به کینگزکراس برای بازرسی مجدد ساختمان مدرسه قدیمی",
-          pointsDelta: 50,
+          pointsDelta: 0,
         },
       ],
     },
@@ -935,14 +932,14 @@ export const A1_SHERLOCK_CASE: DetectiveStage[] = [
           labelEn: "Official confrontation: Command the guard to stand aside",
           labelFa: "مواجهه رسمی با نشان پلیس: دستور کنار رفتن به نگهبان",
           descriptionFa: "مواجهه مستقیم با دربان در ورودی اصلی و صدور دستور پلیسی برای کنار رفتن از جلوی در انبار شماره ۹",
-          pointsDelta: 150,
+          pointsDelta: 10,
         },
         {
           id: "choice-6b",
           labelEn: "Stealth Infiltration: Climb through the broken window",
           labelFa: "نفوذ پنهانی: بالا رفتن از پنجره شکسته انبار",
           descriptionFa: "ورود در سکوت مطلق از پنجره چوبی شکسته بالای سطح آب",
-          pointsDelta: 150,
+          pointsDelta: 10,
         },
       ],
     },
@@ -1220,14 +1217,14 @@ export const A1_SHERLOCK_CASE: DetectiveStage[] = [
           labelEn: "Descend directly via the central stone staircase",
           labelFa: "پایین رفتن مستقیم از پله‌های سنگی مرکزی انبار",
           descriptionFa: "ورود مستقیم و پرسرعت از دهانه اصلی پله‌های سنگی به سمت درگاه زیرزمین",
-          pointsDelta: 150,
+          pointsDelta: 15,
         },
         {
           id: "choice-7b",
           labelEn: "Climb down through the damp riverside coal chute",
           labelFa: "نفوذ از دریچه بارگیری زغال‌سنگ و کانال مرطوب غربی",
           descriptionFa: "دور زدن پله‌های اصلی و ورود نامحسوس از دریچه بارگیری زیرین به پشت سر نگهبان",
-          pointsDelta: 100,
+          pointsDelta: 0,
         },
       ],
     },
@@ -1442,7 +1439,7 @@ export const A1_SHERLOCK_CASE: DetectiveStage[] = [
           labelEn: "Breach the locked iron door on the right corridor",
           labelFa: "بررسی در سنگین آهنی سمت راست دالان",
           descriptionFa: "تمرکز بر دالان سنگی و گوش سپردن به صداهای مبهم پشت در آهنی",
-          pointsDelta: 200,
+          pointsDelta: 40,
         },
         {
           id: "choice-9b",
@@ -1632,8 +1629,8 @@ export const A1_SHERLOCK_CASE: DetectiveStage[] = [
         imageSrc: "/images/skills/speaking/a1_scene_girl_rescue.jpg",
         climaxStoryFa: "دخترک دست شرلوک را می‌گیرد و اشک‌هایش را پاک می‌کند. ناگهان نگاهش به کارآگاه وایت که در آستانه در ایستاده می‌افتد. چشمان دخترک از وحشت گشاد می‌شود و با دست لرزان به وایت اشاره می‌کند!",
         climaxStoryEn: "Lily holds Holmes's hand and wipes her tears. Suddenly, her eyes lock onto Detective White standing in the doorway. She gasps in terror, pointing her trembling finger directly at White!",
-        revealDialogueEn: "LILY: 'That man! That is the man who kidnapped me from my bedroom!'\n\nWHITE: *His warm smile vanishes into a cold expression* 'Bravo, Holmes! You solved the riddle of the girl... but Detective White was only a mask. I am Moriarty! You were only a pawn in my game, see you soon, detective!' *Disappears into the thick fog of the London night as a red ribbon gently settles onto the ground.*",
-        revealDialogueFa: "وایت: *لبخند مهربانش ناپدید میشود و چهره سردش نمایان میگردد* «براوو هلمز! معمای دخترک رو حل کردی... اما کارآگاه وایت فقط یک نقاب بود. من موریارتی هستم! تو تمام این مدت مهره بازی من بودی، بزودی میبینمت. کارآگاه!» *در مه غلیظ شب لندن ناپدید میشود و ربان قرمز رنگی آروم بر روی زمین قرار میگیرد.*",
+        revealDialogueEn: "LILY: 'That man! That is the man who kidnapped me from my bedroom!'\n\nWHITE: *His warm smile vanishes into a cold expression* 'Bravo, Holmes! You solved the riddle of the girl... but Detective White was only a mask. I am Moriarty! You were only a pawn in my game, see you soon, detective!' *Disappears into the thick fog of the London night as a pink ribbon gently settles onto the ground.*",
+        revealDialogueFa: "وایت: *لبخند مهربانش ناپدید میشود و چهره سردش نمایان میگردد* «براوو هلمز! معمای دخترک رو حل کردی... اما کارآگاه وایت فقط یک نقاب بود. من موریارتی هستم! تو تمام این مدت مهره بازی من بودی، بزودی میبینمت. کارآگاه!» *در مه غلیظ شب لندن ناپدید میشود و روبان صورتی رنگی آروم بر روی زمین قرار میگیرد.*",
         nextTierHintFa: "پرونده سطح A1 با نجات جان لیلی و رسوایی هویت موریارتی به پایان رسید. در سطح A2، دکتر جان واتسون به عنوان همراه و مربی هوشمند سیستم به شما ملحق می‌شود تا شبکه موریارتی را متلاشی کنید!",
       },
       ending1: {
@@ -1642,11 +1639,11 @@ export const A1_SHERLOCK_CASE: DetectiveStage[] = [
         titleEn: "Ending: The Iron Trap & The Villain Revealed",
         badgeTitleFa: "⛓️ اسارت موقت در تله پروفسور موریارتی",
         imageSrc: "/images/skills/speaking/a1_scene_vault_trap.jpg",
-        climaxStoryFa: "دخمه خالی است! دخترک از این محل منتقل شده و تنها یک ربان قرمز روی میز قرار دارد.",
-        climaxStoryEn: "The vault is empty! The girl was moved, leaving only a red ribbon on the table.",
+        climaxStoryFa: "دخمه خالی است! دخترک از این محل منتقل شده و تنها یک روبان صورتی روی میز قرار دارد.",
+        climaxStoryEn: "The vault is empty! The girl was moved, leaving only a pink ribbon on the table.",
         revealDialogueEn: "WHITE with a cold smile in the foggy mist: 'Did you really believe I was Detective White, Holmes? I am James Moriarty! You followed every clue I laid out for you all this time. Our grand duel is only beginning. See you soon!'",
         revealDialogueFa: "وایت با لبخندی سرد در فضای مه آلود: «واقعاً باور کردی من کارآگاه وایت بودم هلمز؟ من جیمز موریارتی هستم! تو تمام این مدت طبق سرنخهایی که خودم برات چیده بودم جلو اومدی. دوئل بزرگ ما تازه شروع شده. بزودی میبینمت!»",
-        nextTierHintFa: "موریارتی نقاب از چهره برداشت و شما را موقتاً محبوس ساخت. در آغاز سطح A2، ورود دکتر جان واتسون شما را از این دخمه نجات می‌دهد تا به سراغ موریارتی بروید!",
+        nextTierHintFa: "پیش از انتقال لیلی به دخمه برس. از اولین مسیر اشتباه دوباره تلاش کن.",
       },
     },
   },
@@ -1660,7 +1657,7 @@ import { C2_SHERLOCK_CASE } from "./sherlock-case-c2.ts";
 export { A2_SHERLOCK_CASE, B1_SHERLOCK_CASE, B2_SHERLOCK_CASE, C1_SHERLOCK_CASE, C2_SHERLOCK_CASE };
 
 // Short scenes use their authored alternative translations for oral recall and paraphrase practice.
-function speakingPractice(tasks: DetectiveSpeakingTask[]): DetectiveSpeakingTask[] {
+export function speakingPractice(tasks: DetectiveSpeakingTask[]): DetectiveSpeakingTask[] {
   if (tasks.length >= 3 || tasks.length === 0) return tasks;
   const source = tasks[tasks.length - 1];
   const prompts = source.alternativeResponsesEn.slice(0, 3 - tasks.length);
@@ -1692,124 +1689,3 @@ export function getSherlockStage(levelNum: number, cefr: CefrLevel = "A1"): Dete
   const stages = practiceCases[cefr] || practiceCases.A1;
   return stages.find(stage => stage.levelNumber === levelNum) || stages[0];
 }
-
-export const A1_DECISION_SCORES: Record<string, number> = {
-  "choice-3b": 150,
-  "choice-3a": 100,
-  "choice-5b": 150,
-  "choice-5a": 50,
-  "choice-6a": 150,
-  "choice-6b": 150,
-  "choice-7a": 150,
-  "choice-7b": 100,
-  "choice-9a": 200,
-  "choice-9b": 0,
-};
-
-export const A1_WIN_THRESHOLD = 610;
-
-export function calculateA1DecisionScore(decisions: Record<number, string>): number {
-  let total = 0;
-  for (const choiceId of Object.values(decisions || {})) {
-    if (typeof A1_DECISION_SCORES[choiceId] === "number") {
-      total += A1_DECISION_SCORES[choiceId];
-    }
-  }
-  return total;
-}
-
-export const B1_DECISION_SCORES: Record<string, number> = {
-  "choice-1a": 150,
-  "choice-1b": 50,
-  "choice-2a": 150,
-  "choice-2b": 50,
-  "choice-3a": 150,
-  "choice-3b": 100,
-  "choice-4a": 150,
-  "choice-4b": 100,
-};
-
-export const B1_WIN_THRESHOLD = 500;
-
-export function calculateB1DecisionScore(decisions: Record<number, string>): number {
-  let total = 0;
-  for (const choiceId of Object.values(decisions || {})) {
-    if (typeof B1_DECISION_SCORES[choiceId] === "number") {
-      total += B1_DECISION_SCORES[choiceId];
-    }
-  }
-  return total;
-}
-
-export const B2_DECISION_SCORES: Record<string, number> = {
-  "choice-1a": 150,
-  "choice-1b": 50,
-  "choice-2a": 150,
-  "choice-2b": 50,
-  "choice-3a": 150,
-  "choice-3b": 100,
-  "choice-4a": 150,
-  "choice-4b": 100,
-};
-
-export const B2_WIN_THRESHOLD = 500;
-
-export function calculateB2DecisionScore(decisions: Record<number, string>): number {
-  let total = 0;
-  for (const choiceId of Object.values(decisions || {})) {
-    if (typeof B2_DECISION_SCORES[choiceId] === "number") {
-      total += B2_DECISION_SCORES[choiceId];
-    }
-  }
-  return total;
-}
-
-export const C1_DECISION_SCORES: Record<string, number> = {
-  "choice-1a": 150,
-  "choice-1b": 50,
-  "choice-2a": 150,
-  "choice-2b": 50,
-  "choice-3a": 150,
-  "choice-3b": 100,
-  "choice-4a": 150,
-  "choice-4b": 100,
-};
-
-export const C1_WIN_THRESHOLD = 500;
-
-export function calculateC1DecisionScore(decisions: Record<number, string>): number {
-  let total = 0;
-  for (const choiceId of Object.values(decisions || {})) {
-    if (typeof C1_DECISION_SCORES[choiceId] === "number") {
-      total += C1_DECISION_SCORES[choiceId];
-    }
-  }
-  return total;
-}
-
-export const C2_DECISION_SCORES: Record<string, number> = {
-  "choice-1a": 150,
-  "choice-1b": 50,
-  "choice-2a": 150,
-  "choice-2b": 50,
-  "choice-3a": 150,
-  "choice-3b": 100,
-  "choice-4a": 150,
-  "choice-4b": 100,
-};
-
-export const C2_WIN_THRESHOLD = 500;
-
-export function calculateC2DecisionScore(decisions: Record<number, string>): number {
-  let total = 0;
-  for (const choiceId of Object.values(decisions || {})) {
-    if (typeof C2_DECISION_SCORES[choiceId] === "number") {
-      total += C2_DECISION_SCORES[choiceId];
-    }
-  }
-  return total;
-}
-
-
-
-

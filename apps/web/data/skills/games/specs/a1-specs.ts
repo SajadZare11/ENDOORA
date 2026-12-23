@@ -6,19 +6,19 @@ import type { TierSpecMap } from './spec-types.ts';
 export const A1_SPECS: TierSpecMap = {
   // Stage 1: Verb To Be (am / is / are)
   1: [
-    { prompt: "My brother", trans: "برادر من یک معمار خلاق در این شرکت بین‌المللی است.", steps: [
+    { prompt: "My brother", trans: "برادرم معمار خلاقی است.", steps: [
       { corr: "is", dist: ["are", "am", "be", "has"], trap: { text: "are", exp: "برای فاعل مفرد My brother باید از فعل is استفاده شود نه are." } },
       { corr: "a creative architect.", dist: ["creative architect.", "an creative architect.", "of architect.", "to architect."] }
     ]},
-    { prompt: "Sarah and Emily", trans: "سارا و امیلی دانش‌آموزان کوشایی در مدرسه ما هستند.", steps: [
+    { prompt: "Sarah and Emily", trans: "سارا و امیلی دانش‌آموزان کوشایی هستند.", steps: [
       { corr: "are", dist: ["is", "am", "be", "was"], trap: { text: "is", exp: "دو فاعل با and متصل شده‌اند، بنابراین فاعل جمع است و نیاز به are دارد." } },
       { corr: "hardworking students.", dist: ["hardworking student.", "a hardworking students.", "hardworking.", "the student."] }
     ]},
-    { prompt: "I", trans: "من آماده هستم تا در جلسه کاری امروز شرکت کنم.", steps: [
+    { prompt: "I", trans: "برای جلسهٔ کاری آماده‌ام.", steps: [
       { corr: "am ready", dist: ["is ready", "are ready", "be ready", "have ready"], trap: { text: "is ready", exp: "برای ضمیر I تنها فعل am صحیح است." } },
       { corr: "for the business meeting.", dist: ["to business meeting.", "in the business meeting.", "for meeting business.", "on the meeting."] }
     ]},
-    { prompt: "The new library", trans: "کتابخانه جدید روبه‌روی سالن اصلی تئاتر شهر است.", steps: [
+    { prompt: "The new library", trans: "کتابخانهٔ جدید روبه‌روی تئاتر شهر است.", steps: [
       { corr: "is located", dist: ["are located", "am located", "be located", "locates"], trap: { text: "are located", exp: "اسم مفرد library با is هماهنگ می‌شود." } },
       { corr: "opposite the city theater.", dist: ["opposite to theater.", "opposite of theater.", "in opposite theater.", "at theater opposite."] }
     ]},
@@ -34,7 +34,7 @@ export const A1_SPECS: TierSpecMap = {
       { corr: "are currently", dist: ["is currently", "am currently", "be currently", "was currently"], trap: { text: "is currently", exp: "در فارسی برای احترام 'هستند' می‌گوییم اما در انگلیسی grandparents واقعاً جمع است و are می‌گیرد." } },
       { corr: "in their peaceful garden.", dist: ["at their garden.", "on their garden.", "to their garden.", "inside garden."] }
     ]},
-    { prompt: "The doctor", trans: "پزشک اکنون در درمانگاه طبقه اول در دسترس است.", steps: [
+    { prompt: "The doctor", trans: "پزشک در طبقهٔ اول در دسترس است.", steps: [
       { corr: "is available", dist: ["are available", "am available", "be available", "has available"], trap: { text: "are available", exp: "فاعل مفرد The doctor با is به کار می‌رود." } },
       { corr: "on the first floor.", dist: ["in the first floor.", "at first floor.", "to first floor.", "by first floor."] }
     ]},
@@ -50,23 +50,23 @@ export const A1_SPECS: TierSpecMap = {
       { corr: "are colleagues", dist: ["am colleagues", "is colleagues", "be colleagues", "colleagues"], trap: { text: "am colleagues", exp: "ترکیب Alex and I یک فاعل جمع (ما) است و فعل are می‌گیرد نه am." } },
       { corr: "on this research project.", dist: ["in this research project.", "at project research.", "for project this.", "to project."] }
     ]},
-    { prompt: "The red car", trans: "ماشین قرمز مال برادر کوچکتر من است.", steps: [
+    { prompt: "The red car", trans: "ماشین قرمز خودروی مورد علاقهٔ برادر کوچک‌ترم است.", steps: [
       { corr: "is my younger brother's", dist: ["are my younger brother's", "am brother's", "be brother's", "brother's"], trap: { text: "are my younger brother's", exp: "فاعل ماشین مفرد است." } },
       { corr: "favorite vehicle.", dist: ["favorited vehicle.", "vehicles favorite.", "the favorite.", "favorite."] }
     ]},
-    { prompt: "You", trans: "شما بازیکن شماره ده در تیم دانشگاه ما هستید.", steps: [
+    { prompt: "You", trans: "تو بهترین بازیکن تیم دانشگاه ما هستی.", steps: [
       { corr: "are the best player", dist: ["is the best player", "am the best player", "be player", "best player"], trap: { text: "is the best player", exp: "ضمیر you همیشه با are می‌آید، حتی وقتی به یک نفر اشاره دارد." } },
       { corr: "on our university team.", dist: ["in university team.", "at team university.", "of our team.", "to university team."] }
     ]},
-    { prompt: "The weather", trans: "هوا در کوهستان امروز بسیار سرد و مه‌آلود است.", steps: [
+    { prompt: "The weather", trans: "امروز هوا در کوهستان بسیار سرد است.", steps: [
       { corr: "is extremely cold", dist: ["are extremely cold", "am cold", "be cold", "has cold"], trap: { text: "are extremely cold", exp: "کلمه weather غیرقابل شمارش و مفرد است و با is می‌آید." } },
       { corr: "in the mountains today.", dist: ["at mountains today.", "on the mountains.", "to mountains.", "by mountains."] }
     ]},
-    { prompt: "My parents", trans: "والدین من به موفقیت تحصیلی فرزندشان افتخار می‌کنند.", steps: [
+    { prompt: "My parents", trans: "والدینم به موفقیت تحصیلی من بسیار افتخار می‌کنند.", steps: [
       { corr: "are very proud", dist: ["is very proud", "am proud", "be proud", "has proud"], trap: { text: "is very proud", exp: "کلمه parents جمع است و با are می‌آید." } },
       { corr: "of my academic success.", dist: ["from my success.", "for my success.", "with my success.", "to my success."] }
     ]},
-    { prompt: "This cup of tea", trans: "این فنجان چای خیلی داغ و تازه است.", steps: [
+    { prompt: "This cup of tea", trans: "این چای تازه و داغ است، پس با احتیاط بنوش.", steps: [
       { corr: "is fresh and hot,", dist: ["are fresh and hot,", "am fresh,", "be fresh,", "has fresh,"], trap: { text: "are fresh and hot,", exp: "فاعل this cup of tea مفرد است." } },
       { corr: "so drink it carefully.", dist: ["so drink carefully.", "drink it careful.", "to drink it.", "for drink it."] }
     ]},
@@ -74,7 +74,7 @@ export const A1_SPECS: TierSpecMap = {
       { corr: "are right on the table", dist: ["is right on the table", "am on the table", "be on table", "was on table"], trap: { text: "is right on the table", exp: "فاعل keys جمع است و are می‌خواهد." } },
       { corr: "near the front entrance.", dist: ["next front entrance.", "at front entrance.", "to entrance front.", "by front."] }
     ]},
-    { prompt: "Her apartment", trans: "آپارتمان او در طبقه پنجم یک برج شیک است.", steps: [
+    { prompt: "Her apartment", trans: "آپارتمانش در طبقهٔ پنجم است.", steps: [
       { corr: "is situated", dist: ["are situated", "am situated", "be situated", "situated"], trap: { text: "are situated", exp: "آپارتمان مفرد است." } },
       { corr: "on the fifth floor.", dist: ["in the fifth floor.", "at fifth floor.", "to fifth floor.", "by floor fifth."] }
     ]},
@@ -184,7 +184,7 @@ export const A1_SPECS: TierSpecMap = {
     ]},
     { prompt: "They", trans: "آن‌ها اغلب در تعطیلات آخر هفته به دیدن مادربزرگ خود می‌روند.", steps: [
       { corr: "often visit their grandmother", dist: ["visit often their grandmother", "are often visit grandmother", "often visits grandmother", "often visiting grandmother"], trap: { text: "visit often their grandmother", exp: "قید often باید قبل از فعل اصلی visit بیاید." } },
-      { corr: "during the weekend holidays.", dist: ["at weekend holidays.", "in the holidays weekend.", "for weekend holiday.", "on holidays weekend."] }
+      { corr: "on weekends.", dist: ["at weekend holidays.", "in the holidays weekend.", "for weekend holiday.", "on holidays weekend."] }
     ]},
     { prompt: "My brother", trans: "برادرم هرگز نوشیدنی‌های گازدار یا شیرین نمی‌نوشد.", steps: [
       { corr: "never drinks sugary sodas", dist: ["drinks never sodas", "is never drink sodas", "never drink sodas", "never drinking sodas"], trap: { text: "never drink sodas", exp: "با وجود never، فعل برای سوم شخص مفرد همچنان باید s بگیرد (drinks)." } },
@@ -270,7 +270,7 @@ export const A1_SPECS: TierSpecMap = {
       { corr: "can see you", dist: ["can sees you", "can to see you", "cans see you", "is can see you"], trap: { text: "can sees you", exp: "بعد از can فعل see نباید s بگیرد." } },
       { corr: "at four o'clock this afternoon.", dist: ["in four o'clock afternoon.", "on four o'clock.", "to four afternoon.", "by four afternoon."] }
     ]},
-    { prompt: "I", trans: "من نمی‌توانم در آب عمیق بدون جلیقه نجات شنا کنم.", steps: [
+    { prompt: "I", trans: "در آب‌های عمیق اقیانوس نمی‌توانم با ایمنی شنا کنم.", steps: [
       { corr: "cannot swim safely", dist: ["cannot swims safely", "cannot to swim", "cannots swim", "am cannot swim"], trap: { text: "cannot to swim", exp: "بعد از cannot فعل به شکل ساده swim می‌آید." } },
       { corr: "in deep ocean water.", dist: ["on deep ocean water.", "at deep water ocean.", "to ocean deep water.", "inside ocean."] }
     ]},
@@ -310,8 +310,8 @@ export const A1_SPECS: TierSpecMap = {
       { corr: "can still read books", dist: ["can still reads books", "can to read still", "cans still read", "is can still read"], trap: { text: "can still reads books", exp: "بعد از can فعل read بدون s می‌آید." } },
       { corr: "without reading glasses.", dist: ["without of glasses.", "no with glasses.", "without glasses reading.", "with no glasses."] }
     ]},
-    { prompt: "We", trans: "ما می‌توانیم روز پنجشنبه در کتابخانه مرکزی ملاقات کنیم.", steps: [
-      { corr: "can meet together", dist: ["can meets together", "can to meet together", "cans meet together", "are can meet"], trap: { text: "can to meet together", exp: "بعد از can فعل meet بدون to است." } },
+    { prompt: "We", trans: "می‌توانیم در کتابخانهٔ مرکزی همدیگر را ببینیم.", steps: [
+      { corr: "can meet", dist: ["can meets together", "can to meet together", "cans meet together", "are can meet"], trap: { text: "can to meet together", exp: "بعد از can فعل meet بدون to است." } },
       { corr: "at the central library.", dist: ["in central library.", "on central library.", "to library central.", "by central library."] }
     ]},
     { prompt: "He", trans: "او نمی‌تواند این معادله پیچیده ریاضی را حل کند.", steps: [
@@ -398,9 +398,9 @@ export const A1_SPECS: TierSpecMap = {
       { corr: "in the morning", dist: ["on the morning", "at the morning", "to the morning", "for morning"], trap: { text: "at the morning", exp: "برای اوقات روز in the morning صحیح است." } },
       { corr: "with a warm cup of tea.", dist: ["by warm cup of tea.", "of warm cup of tea.", "for cup of tea.", "to warm cup."] }
     ]},
-    { prompt: "The flight lands", trans: "پرواز در ساعت یازده و چهل و پنج دقیقه به زمین می‌نشیند.", steps: [
+    { prompt: "The flight lands", trans: "پرواز ساعت یازده و چهل‌وپنج دقیقهٔ شب فرود می‌آید.", steps: [
       { corr: "at eleven forty-five", dist: ["in eleven forty-five", "on eleven forty-five", "for eleven forty-five", "to eleven forty-five"], trap: { text: "in eleven forty-five", exp: "برای ساعت دقیق at می‌آید." } },
-      { corr: "at midnight.", dist: ["in midnight.", "on midnight.", "to midnight.", "for midnight."] }
+      { corr: "at night.", dist: ["in night.", "on night.", "to night.", "for night."] }
     ]},
     { prompt: "Schools are closed", trans: "مدارس در فصل تابستان برای تعطیلات تعطیل هستند.", steps: [
       { corr: "in the summer", dist: ["on summer", "at summer", "for summer", "to summer"], trap: { text: "on summer", exp: "برای فصل تابستان in the summer می‌آید." } },
@@ -546,11 +546,11 @@ export const A1_SPECS: TierSpecMap = {
       { corr: "were in Paris", dist: ["was in Paris", "are in Paris", "did in Paris", "been in Paris"], trap: { text: "was in Paris", exp: "دو نفر با هم فاعل جمع می‌سازند و were می‌گیرند." } },
       { corr: "on an important business trip.", dist: ["in business trip.", "at trip business.", "to business trip.", "for trip business."] }
     ]},
-    { prompt: "I", trans: "من دیروز به خاطر ترافیک سنگین دیر به کلاس رسیدم.", steps: [
+    { prompt: "I", trans: "به علت ترافیک صبح دیر به کلاس رسیدم.", steps: [
       { corr: "was late for class", dist: ["were late for class", "am late for class", "did late for class", "been late for class"], trap: { text: "were late for class", exp: "با فاعل I در زمان گذشته was به کار می‌رود." } },
       { corr: "because of the morning traffic.", dist: ["because morning traffic.", "due to of traffic.", "from traffic morning.", "for morning traffic."] }
     ]},
-    { prompt: "The museum tickets", trans: "بلیط‌های موزه دیروز عصر برای بازدیدکنندگان رایگان بودند.", steps: [
+    { prompt: "The museum tickets", trans: "بلیت موزه برای همهٔ بازدیدکنندگان کاملاً رایگان بود.", steps: [
       { corr: "were completely free", dist: ["was completely free", "are free", "did free", "been free"], trap: { text: "was completely free", exp: "کلمه tickets جمع است." } },
       { corr: "for all museum visitors.", dist: ["to all museum visitors.", "at museum visitors.", "with visitors museum.", "for visitors all."] }
     ]},
@@ -566,7 +566,7 @@ export const A1_SPECS: TierSpecMap = {
       { corr: "were very joyful", dist: ["was very joyful", "are very joyful", "did joyful", "been joyful"], trap: { text: "was very joyful", exp: "کلمه children جمع است و were می‌خواهد." } },
       { corr: "at the celebration party.", dist: ["in celebration party.", "on party celebration.", "to celebration party.", "by party celebration."] }
     ]},
-    { prompt: "The train", trans: "قطار دیروز صبح بیست دقیقه تاخیر داشت.", steps: [
+    { prompt: "The train", trans: "قطار به دلیل بارش سنگین برف بیست دقیقه تأخیر داشت.", steps: [
       { corr: "was twenty minutes late", dist: ["were twenty minutes late", "is late minutes", "did late minutes", "been late minutes"], trap: { text: "were twenty minutes late", exp: "قطار مفرد است و was می‌گیرد." } },
       { corr: "due to heavy snowfall.", dist: ["because heavy snowfall.", "from snowfall heavy.", "for heavy snowfall.", "with snowfall heavy."] }
     ]},
@@ -578,7 +578,7 @@ export const A1_SPECS: TierSpecMap = {
       { corr: "were at the beach", dist: ["was at the beach", "are at beach", "did at beach", "been at beach"], trap: { text: "was at the beach", exp: "با فاعل we فعل were صحیح است." } },
       { corr: "when the storm struck.", dist: ["while storm struck.", "at storm struck.", "in storm struck.", "since storm struck."] }
     ]},
-    { prompt: "The coffee", trans: "قهوه دیروز صبح خیلی داغ و خوش‌طعم بود.", steps: [
+    { prompt: "The coffee", trans: "قهوه کاملاً داغ و خوش‌طعم بود.", steps: [
       { corr: "was perfectly hot", dist: ["were perfectly hot", "is hot perfectly", "did hot", "been hot"], trap: { text: "were perfectly hot", exp: "قهوه اسم غیرقابل شمارش است و was می‌گیرد." } },
       { corr: "and tasted wonderful.", dist: ["and tastes wonderful.", "and tasting wonderful.", "and taste wonderful.", "and to taste wonderful."] }
     ]},
@@ -594,11 +594,11 @@ export const A1_SPECS: TierSpecMap = {
 
   // Stage 8: Past Simple Regular Verbs & Negative didn't
   8: [
-    { prompt: "We", trans: "ما دیروز به خاطر باران شدید فوتبال بازی نکردیم.", steps: [
+    { prompt: "We", trans: "به خاطر باران شدید فوتبال بازی نکردیم.", steps: [
       { corr: "didn't play football", dist: ["didn't played football", "don't played football", "didn't playing football", "not played football"], trap: { text: "didn't played football", exp: "بعد از فعل کمکی didn't فعل اصلی باید به شکل ساده (play) بیاید و نباید ed بگیرد." } },
       { corr: "because of heavy rain.", dist: ["because heavy rain.", "due to of rain.", "for heavy rain.", "from rain heavy."] }
     ]},
-    { prompt: "Sarah", trans: "سارا دیروز از مادربزرگ خود در بیمارستان عیادت کرد.", steps: [
+    { prompt: "Sarah", trans: "سارا در بیمارستان عمومی به دیدن مادربزرگش رفت.", steps: [
       { corr: "visited her grandmother", dist: ["visit her grandmother", "visiting her grandmother", "did visited grandmother", "was visited grandmother"], trap: { text: "visit her grandmother", exp: "در گذشته مثبت برای افعال باقاعده پسوند ed الزامی است (visited)." } },
       { corr: "at the general hospital.", dist: ["in hospital general.", "on general hospital.", "to general hospital.", "by hospital general."] }
     ]},
@@ -610,7 +610,7 @@ export const A1_SPECS: TierSpecMap = {
       { corr: "didn't watch the movie", dist: ["didn't watched the movie", "don't watched movie", "didn't watching movie", "not watched movie"], trap: { text: "didn't watched the movie", exp: "بعد از didn't فعل watch بدون ed می‌آید." } },
       { corr: "after eating dinner.", dist: ["after eat dinner.", "after to eat dinner.", "in eating dinner.", "for dinner eat."] }
     ]},
-    { prompt: "David", trans: "دیوید دیروز تمام روز برای امتحان نهایی تاریخ درس خواند.", steps: [
+    { prompt: "David", trans: "دیوید برای امتحان تاریخ خیلی درس خواند.", steps: [
       { corr: "studied very hard", dist: ["study very hard", "studying hard", "did studied hard", "was studied hard"], trap: { text: "study very hard", exp: "در گذشته فعل study به صورت studied با تبدیل y به i نوشته می‌شود." } },
       { corr: "for the history exam.", dist: ["to history exam.", "in history exam.", "at exam history.", "with history exam."] }
     ]},
@@ -618,7 +618,7 @@ export const A1_SPECS: TierSpecMap = {
       { corr: "stopped on schedule", dist: ["stop on schedule", "stopping on schedule", "did stopped on schedule", "was stopped on schedule"], trap: { text: "stop on schedule", exp: "گذشته فعل باقاعده stop با دو p و ed نوشته می‌شود (stopped)." } },
       { corr: "at the main station.", dist: ["in main station.", "on main station.", "to station main.", "by station main."] }
     ]},
-    { prompt: "She", trans: "او در جلسه دیروز با پیشنهاد مدیر موافقت نکرد.", steps: [
+    { prompt: "She", trans: "با پیشنهاد تازهٔ مدیر موافقت نکرد.", steps: [
       { corr: "didn't agree with", dist: ["didn't agreed with", "don't agreed with", "not agreed with", "didn't agreeing with"], trap: { text: "didn't agreed with", exp: "پس از didn't فعل agree بدون d می‌آید." } },
       { corr: "the manager's new proposal.", dist: ["proposal manager new.", "the proposal manager.", "to manager proposal.", "at proposal manager."] }
     ]},
@@ -626,7 +626,7 @@ export const A1_SPECS: TierSpecMap = {
       { corr: "traveled to Europe", dist: ["travel to Europe", "traveling to Europe", "did traveled to Europe", "were traveled to Europe"], trap: { text: "travel to Europe", exp: "گذشته فعل travel به صورت traveled با ed است." } },
       { corr: "during their summer holiday.", dist: ["at summer holiday.", "in holiday summer.", "for holiday summer.", "on holiday summer."] }
     ]},
-    { prompt: "Alex", trans: "الکس دیروز اتاق کار خود را کاملاً تمیز و مرتب کرد.", steps: [
+    { prompt: "Alex", trans: "الکس پیش از رفتن به خانه دفترش را تمیز کرد.", steps: [
       { corr: "cleaned his office", dist: ["clean his office", "cleaning his office", "did cleaned office", "was cleaned office"], trap: { text: "clean his office", exp: "در گذشته ساده cleaned با ed می‌آید." } },
       { corr: "before leaving for home.", dist: ["before leave for home.", "before to leave home.", "in leaving home.", "for home leave."] }
     ]},
@@ -634,11 +634,11 @@ export const A1_SPECS: TierSpecMap = {
       { corr: "didn't enjoy the meal", dist: ["didn't enjoyed the meal", "don't enjoyed meal", "not enjoyed meal", "didn't enjoying meal"], trap: { text: "didn't enjoyed the meal", exp: "بعد از didn't شکل ساده enjoy درست است." } },
       { corr: "at the traditional restaurant.", dist: ["in restaurant traditional.", "on traditional restaurant.", "to traditional restaurant.", "by restaurant."] }
     ]},
-    { prompt: "The mechanic", trans: "مکانیک ترمزهای اتومبیل را دیروز به دقت بررسی کرد.", steps: [
+    { prompt: "The mechanic", trans: "مکانیک ترمزهای ماشین را با ابزارهای عیب‌یابی مدرن بررسی کرد.", steps: [
       { corr: "checked the car brakes", dist: ["check car brakes", "checking car brakes", "did checked brakes", "was checked brakes"], trap: { text: "check car brakes", exp: "گذشته فعل check با ed است (checked)." } },
       { corr: "with modern diagnostic tools.", dist: ["by diagnostic tools.", "from diagnostic tools.", "with tools diagnostic.", "of modern tools."] }
     ]},
-    { prompt: "They", trans: "آن‌ها دیروز برای اتوبوس در ایستگاه منتظر نماندند.", steps: [
+    { prompt: "They", trans: "آن‌ها منتظر اتوبوس سریع‌السیر صبح نماندند.", steps: [
       { corr: "didn't wait for", dist: ["didn't waited for", "don't waited for", "not waited for", "didn't waiting for"], trap: { text: "didn't waited for", exp: "بعد از didn't فعل wait بدون ed می‌آید." } },
       { corr: "the morning express bus.", dist: ["bus express morning.", "the bus express.", "to express bus.", "in express bus."] }
     ]},
@@ -646,7 +646,7 @@ export const A1_SPECS: TierSpecMap = {
       { corr: "graduated with honors", dist: ["graduate with honors", "graduating with honors", "did graduated", "was graduated"], trap: { text: "graduate with honors", exp: "گذشته فعل باقاعده graduated است." } },
       { corr: "from the state university.", dist: ["of state university.", "in state university.", "to state university.", "at university state."] }
     ]},
-    { prompt: "I", trans: "من دیروز عصر پنجره‌های اتاق خواب را باز نکردم.", steps: [
+    { prompt: "I", trans: "به دلیل باد و گرد و خاک پنجره‌ها را باز نکردم.", steps: [
       { corr: "didn't open the windows", dist: ["didn't opened the windows", "don't opened windows", "not opened windows", "didn't opening windows"], trap: { text: "didn't opened the windows", exp: "بعد از didn't فعل open ساده است." } },
       { corr: "because of the dusty wind.", dist: ["because dusty wind.", "due to of wind.", "for dusty wind.", "from wind dusty."] }
     ]},
@@ -654,23 +654,23 @@ export const A1_SPECS: TierSpecMap = {
       { corr: "painted a beautiful mural", dist: ["paint a beautiful mural", "painting a mural", "did painted a mural", "was painted mural"], trap: { text: "paint a beautiful mural", exp: "گذشته ساده painted با ed است." } },
       { corr: "on the public community wall.", dist: ["in public wall.", "at community wall.", "to public wall.", "by wall public."] }
     ]},
-    { prompt: "We", trans: "ما دیروز برنامه مهمانی را به خاطر باران لغو نکردیم.", steps: [
+    { prompt: "We", trans: "با وجود هوای ابری برنامه را لغو نکردیم.", steps: [
       { corr: "didn't cancel the event", dist: ["didn't canceled the event", "don't canceled event", "not canceled event", "didn't cancelling event"], trap: { text: "didn't canceled the event", exp: "بعد از didn't فعل cancel ساده است." } },
       { corr: "despite the cloudy weather.", dist: ["despite of weather.", "in spite cloudy weather.", "although cloudy weather.", "for weather cloudy."] }
     ]},
-    { prompt: "David", trans: "دیوید دیروز به همکاران جدیدش در اداره سلام و احوالپرسی کرد.", steps: [
+    { prompt: "David", trans: "دیوید با لبخند گرمی به همکارانش سلام کرد.", steps: [
       { corr: "greeted his colleagues", dist: ["greet his colleagues", "greeting colleagues", "did greeted colleagues", "was greeted colleagues"], trap: { text: "greet his colleagues", exp: "فعل گذشته greeted با ed ساخته می‌شود." } },
       { corr: "with a warm smile.", dist: ["by warm smile.", "from warm smile.", "with smile warm.", "of warm smile."] }
     ]},
-    { prompt: "She", trans: "او دیروز هیچ غذای فست‌فودی سفارش نداد.", steps: [
+    { prompt: "She", trans: "او برای شام خانواده غذای آماده سفارش نداد.", steps: [
       { corr: "didn't order fast food", dist: ["didn't ordered fast food", "don't ordered food", "not ordered food", "didn't ordering food"], trap: { text: "didn't ordered fast food", exp: "بعد از didn't فعل order بدون ed می‌آید." } },
       { corr: "for her family dinner.", dist: ["to family dinner.", "in family dinner.", "at dinner family.", "with dinner family."] }
     ]},
-    { prompt: "The children", trans: "بچه‌ها دیروز در حیاط خلوت با خوشحالی بازی کردند.", steps: [
+    { prompt: "The children", trans: "بچه‌ها تا غروب با شادی بازی کردند.", steps: [
       { corr: "played cheerfully", dist: ["play cheerfully", "playing cheerfully", "did played cheerfully", "were played cheerfully"], trap: { text: "play cheerfully", exp: "گذشته ساده played است." } },
       { corr: "until sunset arrived.", dist: ["until of sunset.", "since sunset arrived.", "before sunset arrive.", "to sunset arrived."] }
     ]},
-    { prompt: "He", trans: "او دیروز بدون مدرک شناسایی درهای امنیتی را قفل نکرد.", steps: [
+    { prompt: "He", trans: "پیش از بررسی کلیدها در را قفل نکرد.", steps: [
       { corr: "didn't lock the door", dist: ["didn't locked the door", "don't locked door", "not locked door", "didn't locking door"], trap: { text: "didn't locked the door", exp: "بعد از didn't شکل ساده lock درست است." } },
       { corr: "before checking the keys.", dist: ["before check keys.", "before to check keys.", "in checking keys.", "for keys check."] }
     ]}
@@ -694,7 +694,7 @@ export const A1_SPECS: TierSpecMap = {
       { corr: "going to eat dinner", dist: ["going eat dinner", "go to eat dinner", "going to eating dinner", "go dinner"], trap: { text: "going eat dinner", exp: "ساختار be going to نیاز به to دارد." } },
       { corr: "at the Italian restaurant.", dist: ["in Italian restaurant.", "on restaurant Italian.", "to Italian restaurant.", "by restaurant."] }
     ]},
-    { prompt: "David is", trans: "دیوید قصد دارد فردا در آزمون رانندگی شرکت کند.", steps: [
+    { prompt: "David is", trans: "دیوید قصد دارد در آزمون رانندگی شرکت کند.", steps: [
       { corr: "going to take", dist: ["going take", "go to take", "going to taking", "go taking"], trap: { text: "going take", exp: "ساختار going to take شکل درست آینده با برنامه قبلی است." } },
       { corr: "his driving license test.", dist: ["his test driving license.", "test driving license his.", "at driving test.", "for test driving."] }
     ]},
@@ -746,7 +746,7 @@ export const A1_SPECS: TierSpecMap = {
       { corr: "going to open a branch", dist: ["going open a branch", "go to open branch", "going to opening branch", "go opening branch"], trap: { text: "going open a branch", exp: "ساختار going to open الزامی است." } },
       { corr: "in the downtown commercial district.", dist: ["at downtown district.", "on commercial district.", "to district commercial.", "by commercial district."] }
     ]},
-    { prompt: "You are", trans: "شما قرار است در کنفرانس بین‌المللی فردا سخنرانی کنید.", steps: [
+    { prompt: "You are", trans: "قرار است در کنفرانس جهانی سخنرانی کنی.", steps: [
       { corr: "going to deliver a speech", dist: ["going deliver speech", "go to deliver speech", "going to delivering speech", "go delivering"], trap: { text: "going deliver speech", exp: "ساختار going to deliver صحیح است." } },
       { corr: "at the global conference.", dist: ["in global conference.", "on global conference.", "to conference global.", "by conference."] }
     ]},
@@ -764,7 +764,7 @@ export const A1_SPECS: TierSpecMap = {
   10: [
     { prompt: "Look! The children", trans: "نگاه کن! بچه‌ها دارند با خوشحالی در حیاط خلوت بازی می‌کنند.", steps: [
       { corr: "are playing happily", dist: ["is playing happily", "are play happily", "play happily", "be playing happily"], trap: { text: "is playing happily", exp: "کلمه children جمع است و فعل are playing می‌گیرد." } },
-      { corr: "in the green garden backyard.", dist: ["at green backyard.", "on garden backyard.", "to backyard green.", "by backyard garden."] }
+      { corr: "in the backyard.", dist: ["at green backyard.", "on garden backyard.", "to backyard green.", "by backyard garden."] }
     ]},
     { prompt: "Right now, Sarah", trans: "همین الان، سارا دارد در کتابخانه مرکزی زبان فرانسوی مطالعه می‌کند.", steps: [
       { corr: "is studying French", dist: ["are studying French", "is study French", "studies French", "be studying French"], trap: { text: "are studying French", exp: "سارا مفرد است و is studying می‌آید." } },
@@ -774,7 +774,7 @@ export const A1_SPECS: TierSpecMap = {
       { corr: "is knocking softly", dist: ["are knocking softly", "is knock softly", "knocks softly", "be knocking softly"], trap: { text: "are knocking softly", exp: "کلمات نامعین مثل someone مفرد به حساب می‌آیند و is می‌گیرند." } },
       { corr: "at the main entrance door.", dist: ["in entrance door.", "on main entrance door.", "to main door entrance.", "by door entrance."] }
     ]},
-    { prompt: "I", trans: "من در حال حاضر دارم روی یک گزارش مهم شرکتی کار می‌کنم.", steps: [
+    { prompt: "I", trans: "در حال حاضر مشغول کار روی گزارش مالی هستم.", steps: [
       { corr: "am currently working", dist: ["is currently working", "are currently working", "am work currently", "currently work"], trap: { text: "is currently working", exp: "با ضمیر I در زمان حال استمراری am working می‌آید." } },
       { corr: "on the financial report.", dist: ["in financial report.", "at financial report.", "to report financial.", "for report financial."] }
     ]},
@@ -838,7 +838,7 @@ export const A1_SPECS: TierSpecMap = {
       { corr: "are singing cheerfully", dist: ["is singing cheerfully", "are sing cheerfully", "sings cheerfully", "be singing cheerfully"], trap: { text: "is singing cheerfully", exp: "کلمه birds جمع است و are singing می‌گیرد." } },
       { corr: "in the tall oak tree.", dist: ["on the tall oak tree.", "at tall oak tree.", "to oak tree tall.", "by oak tree tall."] }
     ]},
-    { prompt: "I", trans: "من دارم وسایلم را برای سفر فردا صبح جمع می‌کنم.", steps: [
+    { prompt: "I", trans: "دارم چمدانم را برای پرواز صبح می‌بندم.", steps: [
       { corr: "am packing my suitcase", dist: ["is packing my suitcase", "are packing my suitcase", "am pack suitcase", "packs suitcase"], trap: { text: "is packing my suitcase", exp: "با I فعل am packing می‌آید." } },
       { corr: "for the morning flight.", dist: ["to morning flight.", "in morning flight.", "at flight morning.", "with morning flight."] }
     ]}

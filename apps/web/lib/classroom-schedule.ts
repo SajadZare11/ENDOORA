@@ -75,7 +75,7 @@ export function formatPersianTime(timeStr?: string): string {
 }
 
 /**
- * Checks whether the current user is allowed into the Adobe Connect classroom
+ * Checks whether the current user is allowed into the online classroom
  * (starting 15 minutes before scheduled start time, through the class session).
  */
 export function checkClassroomAccess(

@@ -7,7 +7,7 @@ import { useDktAdaptive } from "../../../../../lib/dkt-engine/useDktAdaptive";
 import { AEF_60_CONCEPTS } from "../../../../../lib/dkt-engine/concepts";
 
 export default function DktAdaptiveLabPage() {
-  const { predictions, recordInteraction, resetDkt } = useDktAdaptive();
+  const { recordInteraction } = useDktAdaptive();
   const [selectedConceptId, setSelectedConceptId] = useState("a1-01");
   const [testLatencyMs, setTestLatencyMs] = useState(1200);
   const [simulationLog, setSimulationLog] = useState<string[]>([]);

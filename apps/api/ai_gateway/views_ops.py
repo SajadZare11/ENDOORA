@@ -110,7 +110,7 @@ class AICircuitBreakerResetView(APIView):
     permission_classes = [IsOperationsAdmin]
 
     def post(self, request) -> Response:
-        provider_name = request.data.get("provider_name", "openrouter_main")
+        provider_name = request.data.get("provider_name", "local_llm_main")
         result = reset_circuit_breaker(provider_name=provider_name, operator=request.user)
         return Response(result, status=status.HTTP_200_OK)
 
@@ -130,7 +130,7 @@ class AIProviderBudgetUpdateView(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        provider_name = request.data.get("provider_name", "openrouter_main")
+        provider_name = request.data.get("provider_name", "local_llm_main")
         result = update_provider_budget(
             daily_budget_usd=float(daily_budget_usd),
             provider_name=provider_name,

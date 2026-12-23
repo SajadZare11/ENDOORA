@@ -63,7 +63,6 @@ export function SubjectRadarChart({ students }: SubjectRadarChartProps) {
     }).join(" ") + " Z";
   };
 
-  const studentPolygon = selectedStudent ? buildPolygonPath(selectedStudent.subjectScores) : "";
   const classPolygon = buildPolygonPath(classAverages);
 
   return (

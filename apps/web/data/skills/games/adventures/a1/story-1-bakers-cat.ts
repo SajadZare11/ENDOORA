@@ -27,7 +27,7 @@ const nodes: NodeDraft[] = [
       options: ["In a warm bakery", "In a big school", "In the cold water"],
       correctIndex: 0,
       hintSnippet: "He lives in a warm bakery with Mr. Brown.",
-      clueFa: "خط دوم را نگاه کن دوست من! لئو در نانوایی زندگی می‌کند.",
+      clueFa: "لئو در نانوایی زندگی می‌کند.",
     },
     choiceA: {
       labelEn: "Walk into the garden after Leo!",
@@ -46,7 +46,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 2,
     pathCode: "A",
     passageEn:
-      "Tom walks into the green garden. He looks around. Leo is sitting near an old blue bicycle. A kind woman named Mrs. Green is watering pink flowers. She smiles at Tom. 'Look behind the big tree!' she says in a soft voice.",
+      "Tom walks into the green garden. He looks around. Leo is sitting near an old blue bicycle. Leo runs past a tree. Tom cannot see him now. A kind woman named Mrs. Green is watering pink flowers. She smiles at Tom. 'Look behind the big tree!' she says in a soft voice.",
     keywords: [
       { word: "garden", meaningFa: "باغچه", phonetic: "/ˈɡɑːdn/" },
       { word: "bicycle", meaningFa: "دوچرخه", phonetic: "/ˈbaɪsɪkl/" },
@@ -75,7 +75,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 2,
     pathCode: "B",
     passageEn:
-      "Tom puts a dish of cold milk on the clean ground. He calls: 'Here, Leo! Good cat!' Leo turns his head. His green eyes are big and bright. But suddenly, a little gray bird lands on the fence. Leo looks at the bird.",
+      "Tom puts a dish of cold milk on the clean ground. He calls: 'Here, Leo! Good cat!' Leo turns his head. He drops the cake. Tom puts it in the bin and waves to Mr. Brown. The baker smiles. Leo's green eyes are big and bright. But suddenly, a little gray bird lands on the fence. Leo looks at the bird.",
     keywords: [
       { word: "dish", meaningFa: "کاسه / بشقاب کوچک", phonetic: "/dɪʃ/" },
       { word: "fence", meaningFa: "نرده چوبی", phonetic: "/fens/" },
@@ -106,7 +106,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 3,
     pathCode: "AA",
     passageEn:
-      "Tom looks behind the tree. Leo is sitting quietly. In his mouth is the sweet cake. He drops the cake near a nest. Three baby birds are in the nest! They are hungry. Leo wanted to help the baby birds!",
+      "Tom looks behind the tree. Leo is sitting quietly. In his mouth is the sweet cake. He drops the cake near a nest. Three baby birds are in the nest! Their mother is away. They are hungry. Leo wanted to help the baby birds!",
     keywords: [
       { word: "nest", meaningFa: "لانه پرنده", phonetic: "/nest/" },
       { word: "hungry", meaningFa: "گرسنه", phonetic: "/ˈhʌŋɡri/" },
@@ -121,8 +121,8 @@ const nodes: NodeDraft[] = [
       clueFa: "سه تا جوجه پرنده کوچک (three baby birds).",
     },
     choiceA: {
-      labelEn: "Break the cake into small soft pieces for the birds!",
-      labelFa: "کیک را تکه‌های خیلی ریز و نرم کن برای جوجه‌ها!",
+      labelEn: "Pick up the cake and wait for the mother bird!",
+      labelFa: "کیک را بردار و منتظر پرندهٔ مادر بمان!",
       descriptionFa: "تا جوجه‌ها راحت بتوانند بخورند.",
     },
     choiceB: {
@@ -135,7 +135,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 3,
     pathCode: "AB",
     passageEn:
-      "Tom knocks on the cottage door. An old man named Jack opens the door. Jack smiles warmly. 'Hello! Is this orange cat yours?' Jack asks. Leo is resting on a soft red chair inside the warm room.",
+      "Tom sees Leo run through a little cat door with the cake. Tom knocks on the cottage door. An old man named Jack opens the door. Jack smiles warmly. 'Hello! Is this orange cat yours?' Jack asks. Leo is resting on a soft red chair inside the warm room. Tom tells Jack about Mr. Brown. Jack calls the baker and puts the dirty cake in the bin. Tom sees a box of toys.",
     keywords: [
       { word: "knocks", meaningFa: "در می‌زند", phonetic: "/nɒks/" },
       { word: "opens", meaningFa: "باز می‌کند", phonetic: "/ˈəʊpənz/" },
@@ -164,7 +164,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 3,
     pathCode: "BA",
     passageEn:
-      "Tom walks softly toward Leo. He pets Leo's soft back. Leo purrs happily: purr, purr! A little girl named Lily arrives with a red ball. 'Can I play with your cat?' Lily asks with a bright smile.",
+      "Tom walks softly toward Leo. He pets Leo's head and back. Leo purrs happily: purr, purr! A little girl named Lily arrives with a red ball. 'Can I play with your cat?' Lily asks with a bright smile.",
     keywords: [
       { word: "purrs", meaningFa: "خرخر مهربانانه گربه", phonetic: "/pɜːz/" },
       { word: "arrives", meaningFa: "از راه می‌رسد", phonetic: "/əˈraɪvz/" },
@@ -224,7 +224,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "AAA",
     passageEn:
-      "Tom breaks the cake into little crumbs. The baby birds open their yellow beaks. They eat all the crumbs! Their mother bird lands on the branch and sings a sweet song. Leo watches happily.",
+      "Tom picks up the cake and all the crumbs. He waits with Leo. The baby birds open their yellow beaks. Their mother lands on the branch with food for them. She feeds them and sings a sweet song. Leo watches happily.",
     keywords: [{ word: "crumbs", meaningFa: "خرده‌های نان یا کیک", phonetic: "/krʌmz/" }, { word: "beaks", meaningFa: "نوک پرنده‌ها", phonetic: "/biːks/" }],
     question: { promptEn: "What color are the baby birds' beaks?", promptFa: "نوک جوجه پرنده‌ها چه رنگی است؟", options: ["Yellow beaks", "Black beaks", "Blue beaks"], correctIndex: 0, hintSnippet: "their yellow beaks", clueFa: "نوک‌های زرد (yellow beaks)." },
     choiceA: { labelEn: "Name the baby birds Pip, Pop, and Pet!", labelFa: "اسم جوجه‌ها را پیپ، پاپ و پِت بگذار!", descriptionFa: "پایان شماره ۱ و ۲" },
@@ -234,7 +234,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "AAB",
     passageEn:
-      "Tom carries Leo back to the bakery. Mr. Brown is waiting at the door. He is smiling! 'Thank you, Tom!' Mr. Brown says. He gives Tom a fresh, warm apple pie.",
+      "Tom puts the cake in the bin. The mother bird brings food for her babies. Tom carries Leo back to the bakery. Mr. Brown is waiting at the door. He is smiling! 'Thank you, Tom!' Mr. Brown says. He gives Tom a fresh, warm apple pie.",
     keywords: [{ word: "carries", meaningFa: "بغل می‌کند و می‌آورد", phonetic: "/ˈkæriz/" }, { word: "waiting", meaningFa: "منتظر بودن", phonetic: "/ˈweɪtɪŋ/" }],
     question: { promptEn: "What does Mr. Brown give to Tom?", promptFa: "آقای براون چی به تام می‌دهد؟", options: ["A warm apple pie", "A cold stone", "A pen"], correctIndex: 0, hintSnippet: "a fresh, warm apple pie", clueFa: "یک پای سیب داغ و خوشمزه (apple pie)." },
     choiceA: { labelEn: "Eat the sweet apple pie with Tom's family!", labelFa: "پای سیب را با خانواده تام بخورید!", descriptionFa: "پایان شماره ۵ و ۶" },
@@ -274,7 +274,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "BAB",
     passageEn:
-      "Tom brushes Leo's orange fur. Leo looks very handsome and tidy. Mrs. Green walks over with a blue ribbon. She ties the blue ribbon around Leo's collar. Leo purrs like a soft engine.",
+      "Tom brushes Leo's orange fur. Leo looks very handsome and tidy. A neighbor named Mrs. Green walks over with a blue ribbon. She ties the blue ribbon around Leo's collar. Leo purrs like a soft engine.",
     keywords: [{ word: "tidy", meaningFa: "مرتب و تمیز", phonetic: "/ˈtaɪdi/" }, { word: "ribbon", meaningFa: "روبان زیبا", phonetic: "/ˈrɪbən/" }],
     question: { promptEn: "What color is the ribbon around Leo's collar?", promptFa: "روبان دور گردن لئو چه رنگی است؟", options: ["Blue", "Yellow", "Green"], correctIndex: 0, hintSnippet: "with a blue ribbon", clueFa: "روبان آبی (blue ribbon)." },
     choiceA: { labelEn: "Take a funny picture of Leo with his blue ribbon!", labelFa: "یک عکس بامزه از لئو با روبان آبی بگیر!", descriptionFa: "پایان شماره ۲۱ و ۲۲" },
@@ -345,7 +345,7 @@ const nodes: NodeDraft[] = [
     keywords: [{ word: "stripes", meaningFa: "خط‌ها و راه‌راه‌ها", phonetic: "/straɪps/" }],
     question: { promptEn: "What color stripes does Tom paint on the toy?", promptFa: "تام چه خط‌هایی روی اسباب‌بازی نقاشی می‌کند؟", options: ["Yellow stripes", "Black stripes", "Pink stripes"], correctIndex: 0, hintSnippet: "with yellow stripes", clueFa: "خط‌های زرد (yellow stripes)." },
     choiceA: { labelEn: "Display the painted cat on the bakery counter!", labelFa: "گربه نقاشی‌شده را روی پیشخان نانوایی بگذار!", descriptionFa: "پایان ۹" },
-    choiceB: { labelEn: "Give the painted cat to Lily as a gift!", labelFa: "گربه نقاشی‌شده را به لیلی هدیه بده!", descriptionFa: "پایان ۱۰" },
+    choiceB: { labelEn: "Give the painted cat to Tom's friend Lily as a gift!", labelFa: "گربه نقاشی‌شده را به لیلی هدیه بده!", descriptionFa: "پایان ۱۰" },
   },
   {
     stepNumber: 5,
@@ -386,7 +386,7 @@ const nodes: NodeDraft[] = [
   {
     stepNumber: 5,
     pathCode: "BAAB",
-    passageEn: "Lily, Tom, and Leo sit together on the green grass eating sweet red strawberries. The sunny sky is blue and bright.",
+    passageEn: "Leo rests while Lily and Tom sit on the green grass eating sweet red strawberries. The sunny sky is blue and bright.",
     keywords: [{ word: "strawberries", meaningFa: "توت‌فرنگی‌های شیرین", phonetic: "/ˈstrɔːbəriz/" }],
     question: { promptEn: "What fruit do Lily and Tom eat on the grass?", promptFa: "لیلی و تام چه میوه‌ای می‌خورند؟", options: ["Strawberries", "Lemons", "Onions"], correctIndex: 0, hintSnippet: "sweet red strawberries", clueFa: "توت‌فرنگی‌های قرمز (strawberries)." },
     choiceA: { labelEn: "Plant a strawberry bush in the bakery garden!", labelFa: "یک بوته توت‌فرنگی در باغچه نانوایی بکار!", descriptionFa: "پایان ۱۹" },
@@ -456,7 +456,7 @@ const endings: EndingDraft[] = [
   { pathCode: "AAABB", titleEn: "The Wooden Birdhouse", titleFa: "لانه چوبی پرنده‌ها", badgeCategory: "secret", badgeIcon: "🏡", badgeNameFa: "پایان پرنده", climaxEn: "The bird family lives safely in the new wooden house on the apple tree branch.", climaxFa: "خانواده پرنده‌ها با امنیت در لانه چوبی جدید روی شاخه درخت زندگی می‌کنند.", xpReward: 155 },
   { pathCode: "AABAA", titleEn: "The Thank-You Letter", titleFa: "نامه تشکر برای نانوا", badgeCategory: "scholar", badgeIcon: "💌", badgeNameFa: "پایان مؤدبانه", climaxEn: "Mr. Brown reads Tom's sweet letter and smiles happily. He hangs it by the oven.", climaxFa: "آقای براون نامه محبت‌آمیز تام را خواند و با خوشحالی آن را کنار تنور نصب کرد.", xpReward: 160 },
   { pathCode: "AABAB", titleEn: "A Sweet Slice for a Friend", titleFa: "تکه شیرین برای دوست", badgeCategory: "funny", badgeIcon: "🥧", badgeNameFa: "پایان شیرین", climaxEn: "Tom shares the delicious apple pie with his friend Sam. Both boys laugh and smile.", climaxFa: "تام پای سیب خوشمزه را با دوستش سام تقسیم کرد و هر دو خندیدند.", xpReward: 145 },
-  { pathCode: "AABBA", titleEn: "The Chocolate Chip Cookies", titleFa: "کوکی‌های شکلاتی داغ", badgeCategory: "funny", badgeIcon: "🍪", badgeNameFa: "پایان خوشمزه", climaxEn: "The cookies are sweet and warm. Mr. Brown and Tom eat cookies together with cold milk.", climaxFa: "کوکی‌های شکلاتی آماده شدند و آقای براون و تام با شیر خنک آن‌ها را نوش جان کردند.", xpReward: 150 },
+  { pathCode: "AABBA", titleEn: "The Chocolate Chip Cookies", titleFa: "کوکی‌های شکلاتی داغ", badgeCategory: "funny", badgeIcon: "🍪", badgeNameFa: "پایان خوشمزه", climaxEn: "Tom adds chocolate chips. The cookies are sweet and warm. Mr. Brown and Tom eat cookies together with cold milk.", climaxFa: "کوکی‌های شکلاتی آماده شدند و آقای براون و تام با شیر خنک آن‌ها را نوش جان کردند.", xpReward: 150 },
   { pathCode: "AABBB", titleEn: "Paper Bags of Joy", titleFa: "پاکت‌های پر از کوکی", badgeCategory: "heroic", badgeIcon: "🛍️", badgeNameFa: "پایان بخشنده", climaxEn: "Tom hands small bags of fresh cookies to five children in the neighborhood.", climaxFa: "تام به پنج کودک در محله پاکت‌های کوکی تازه هدیه داد و همه خوشحال شدند.", xpReward: 165 },
   { pathCode: "ABAAA", titleEn: "The Orange Cat on the Counter", titleFa: "گربه نارنجی روی پیشخان", badgeCategory: "explorer", badgeIcon: "🎨", badgeNameFa: "پایان هنری", climaxEn: "Every customer smiles when they see the bright orange wooden cat on the bakery desk.", climaxFa: "همه مشتریان با دیدن گربه چوبی نارنجی روی پیشخان نانوایی لبخند می‌زنند.", xpReward: 170 },
   { pathCode: "ABAAB", titleEn: "A Gift for Lily", titleFa: "یک هدیه برای لیلی", badgeCategory: "legendary", badgeIcon: "🎁", badgeNameFa: "پایان دوستی", climaxEn: "Lily hugs the wooden cat toy happily: 'Thank you, Tom! This is my favorite toy!'", climaxFa: "لیلی با خوشحالی اسباب‌بازی را بغل کرد و گفت: 'این اسباب‌بازی محبوب من است!'", xpReward: 180 },
@@ -474,13 +474,13 @@ const endings: EndingDraft[] = [
   { pathCode: "BABAB", titleEn: "Mr. Brown's Big Smile", titleFa: "خنده بلند نانوا", badgeCategory: "heroic", badgeIcon: "😄", badgeNameFa: "پایان شادمانه", climaxEn: "Mr. Brown laughs with delight and gives Leo an extra treat of warm bread crusts.", climaxFa: "آقای براون از دیدن عکس از ته دل خندید و یک تکه نان داغ اضافه به لئو داد.", xpReward: 150 },
   { pathCode: "BABBA", titleEn: "Apples for the Baker", titleFa: "سیب‌های سرخ برای نانوا", badgeCategory: "explorer", badgeIcon: "🍎", badgeNameFa: "پایان میوه‌ای", climaxEn: "Tom brings three red apples from the fruit shop. Mr. Brown bakes a big apple pie.", climaxFa: "تام سه سیب قرمز از مغازه خرید و آقای براون یک پای سیب بزرگ پخت.", xpReward: 165 },
   { pathCode: "BABBB", titleEn: "The Town Square Parade", titleFa: "رژه شاد میدان شهر", badgeCategory: "legendary", badgeIcon: "🎺", badgeNameFa: "پایان باشکوه", climaxEn: "Tom leads ten children with bells and whistles back to the welcoming bakery doors.", climaxFa: "تام ده کودک را با سوت و زنگوله با خوشحالی به سمت نانوایی هدایت کرد.", xpReward: 195 },
-  { pathCode: "BBAAA", titleEn: "The Red Blanket Nap", titleFa: "خواب ناز روی پتوی قرمز", badgeCategory: "funny", badgeIcon: "🛏️", badgeNameFa: "پایان خوابالو", climaxEn: "Toby and Leo sleep peacefully side by side under the warm sun on the red blanket.", climaxFa: "توبی و لئو در کنار هم زیر نور آفتاب روی پتوی قرمز به خوابی شیرین رفتند.", xpReward: 140 },
+  { pathCode: "BBAAA", titleEn: "The Red Blanket Nap", titleFa: "خواب ناز روی پتوی قرمز", badgeCategory: "funny", badgeIcon: "🛏️", badgeNameFa: "پایان خوابالو", climaxEn: "Toby and Leo sleep under a light towel side by side under the warm sun on the red blanket.", climaxFa: "توبی و لئو در کنار هم زیر حوله‌ای سبک و در نور آفتاب روی پتوی قرمز به خوابی شیرین رفتند.", xpReward: 140 },
   { pathCode: "BBAAB", titleEn: "Sunny Afternoon Slumber", titleFa: "چرت آرام بعدازظهر", badgeCategory: "scholar", badgeIcon: "☀️", badgeNameFa: "پایان دنج", climaxEn: "Tom, Toby, and Leo rest on the soft grass, listening to the gentle garden breeze.", climaxFa: "تام، توبی و لئو روی چمن‌ها استراحت کردند و به نسیم خنک باغچه گوش دادند.", xpReward: 150 },
-  { pathCode: "BBABA", titleEn: "Two Juicy Apples", titleFa: "دو سیب آبدار و شیرین", badgeCategory: "explorer", badgeIcon: "🍏", badgeNameFa: "پایان خوش‌طعم", climaxEn: "Tom and Lily wash the two red apples and crunch them happily under the tree.", climaxFa: "تام و لیلی دو سیب قرمز را شستند و زیر درخت با لذت گاز زدند.", xpReward: 155 },
-  { pathCode: "BBABB", titleEn: "The Tree Bench", titleFa: "نیمکت چوبی زیر درخت", badgeCategory: "heroic", badgeIcon: "🪑", badgeNameFa: "پایان دنج", climaxEn: "Tom and Jack build a simple wooden bench where children can sit and read stories.", climaxFa: "تام و جک یک نیمکت چوبی ساختند تا کودکان روی آن بنشینند و داستان بخوانند.", xpReward: 170 },
+  { pathCode: "BBABA", titleEn: "Two Juicy Apples", titleFa: "دو سیب آبدار و شیرین", badgeCategory: "explorer", badgeIcon: "🍏", badgeNameFa: "پایان خوش‌طعم", climaxEn: "Tom and his friend Lily wash the two red apples and crunch them happily under the tree.", climaxFa: "تام و لیلی دو سیب قرمز را شستند و زیر درخت با لذت گاز زدند.", xpReward: 155 },
+  { pathCode: "BBABB", titleEn: "The Tree Bench", titleFa: "نیمکت چوبی زیر درخت", badgeCategory: "heroic", badgeIcon: "🪑", badgeNameFa: "پایان دنج", climaxEn: "Tom and his neighbor Jack build a simple wooden bench where children can sit and read stories.", climaxFa: "تام و جک یک نیمکت چوبی ساختند تا کودکان روی آن بنشینند و داستان بخوانند.", xpReward: 170 },
   { pathCode: "BBBAA", titleEn: "The Best Greeters in Town", titleFa: "بهترین خوش‌آمدگویان شهر", badgeCategory: "legendary", badgeIcon: "🐕", badgeNameFa: "پایان طلایی", climaxEn: "Toby wags his tail and Leo purrs. Everyone in town loves visiting the pet bakery.", climaxFa: "توبی دمش را تکان می‌دهد و لئو خرخر می‌کند؛ همه عاشق دیدن حیوانات نانوایی شدند.", xpReward: 200 },
   { pathCode: "BBBAB", titleEn: "Morning Crunchy Treats", titleFa: "بیسکویت‌های ترد هر صبح", badgeCategory: "heroic", badgeIcon: "🦴", badgeNameFa: "پایان مهربانی", climaxEn: "Mr. Brown makes healthy whole-grain biscuits for Toby and Leo every single morning.", climaxFa: "آقای براون هر روز صبح بیسکویت‌های ترد و سالم برای توبی و لئو درست می‌کند.", xpReward: 170 },
-  { pathCode: "BBBBA", titleEn: "The Milk and Bread Party", titleFa: "جشن شیر تازه و نان داغ", badgeCategory: "funny", badgeIcon: "🥛", badgeNameFa: "پایان پر نشاط", climaxEn: "The bakery is filled with laughter. All the neighbors eat warm barbari bread together.", climaxFa: "نانوایی پر از خنده شد و همه همسایه‌ها نان گرم بربری را با هم نوش جان کردند.", xpReward: 160 },
+  { pathCode: "BBBBA", titleEn: "The Milk and Bread Party", titleFa: "جشن شیر تازه و نان داغ", badgeCategory: "funny", badgeIcon: "🥛", badgeNameFa: "پایان پر نشاط", climaxEn: "The bakery is filled with laughter. All the neighbors enjoy fresh milk and warm barbari bread together.", climaxFa: "نانوایی پر از خنده شد و همه همسایه‌ها شیر تازه و نان گرم بربری را با هم نوش جان کردند.", xpReward: 160 },
   { pathCode: "BBBBB", titleEn: "The Golden Sign of Kindness", titleFa: "تابلوی طلایی مهربانی", badgeCategory: "legendary", badgeIcon: "🌟", badgeNameFa: "پایان نهایی افسانه‌ای", climaxEn: "The painted sign hangs proudly. It reminds everyone that gentle kindness makes every home happy.", climaxFa: "تابلوی چوبی به همه یادآوری می‌کند که مهربانی و دوستی خانه و دل انسان را شاد می‌کند.", xpReward: 200 },
 ];
 

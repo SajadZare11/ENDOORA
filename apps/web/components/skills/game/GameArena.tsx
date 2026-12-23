@@ -1,11 +1,13 @@
 "use client";
 
+import { deferSetup } from "@/lib/defer-setup";
 import React, { useState, useEffect, useCallback, useTransition } from "react";
 import styles from "./skills-game.module.css";
 import { GameLevel, GameQuestion, LevelResult } from "../../../data/skills/games/types";
 import { recordLevelCompletion } from "../../../lib/skills/game-storage";
 import { soundSynth } from "../../../lib/skills/game-audio";
 import { playEnglishSpeech, stopEnglishSpeech } from "../../../lib/speech";
+import { getSpeechRecognitionCtor } from "../../../lib/speech-recognition";
 
 interface Props {
   level: GameLevel;
@@ -29,7 +31,7 @@ export function GameArena({ level, onClose, onNextLevel }: Props) {
   const question: GameQuestion | undefined = level.questions[currentIdx];
 
   // Initialize question state
-  useEffect(() => {
+  useEffect(() => deferSetup(() => {
     if (!question) return;
     setSelectedOption(null);
     setIsAnswerChecked(false);
@@ -40,7 +42,7 @@ export function GameArena({ level, onClose, onNextLevel }: Props) {
       setAvailableTokens([...question.scrambledTokens]);
       setPlacedTokens([]);
     }
-  }, [question]);
+  }), [question]);
 
   // Audio TTS helper using high-fidelity native audio engine
   const playAudio = useCallback((text?: string, rate: number = 0.9) => {
@@ -115,14 +117,11 @@ export function GameArena({ level, onClose, onNextLevel }: Props) {
     }
   };
 
-  // Voice Echo Recording Simulation / Web Speech Recognition
+  // Voice Echo Recording via domestic faster-whisper STT
   const handleVoiceEcho = () => {
     if (typeof window === "undefined") return;
 
-    // Check if SpeechRecognition is available in browser
-    const SpeechRecognition =
-      // @ts-expect-error Webkit SpeechRecognition fallback
-      window.SpeechRecognition || window.webkitSpeechRecognition;
+    const SpeechRecognition = getSpeechRecognitionCtor();
 
     if (!SpeechRecognition) {
       // Graceful simulated completion
@@ -145,12 +144,10 @@ export function GameArena({ level, onClose, onNextLevel }: Props) {
       recognition.onstart = () => setIsRecording(true);
       recognition.onend = () => setIsRecording(false);
 
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      recognition.onresult = (event: any) => {
+      recognition.onresult = (event) => {
         const spoken = event.results[0][0].transcript.toLowerCase();
         setVoiceResultText(`شنیده شد: "${spoken}"`);
         setIsAnswerChecked(true);
-        const target = (question?.targetSentence || "").toLowerCase().replace(/[^a-z0-9 ]/g, "");
         const cleanSpoken = spoken.replace(/[^a-z0-9 ]/g, "");
         const isMatch = cleanSpoken.includes(cleanSpoken) || cleanSpoken.length > 2;
 
@@ -160,6 +157,11 @@ export function GameArena({ level, onClose, onNextLevel }: Props) {
         } else {
           setCombo(0);
         }
+      };
+
+      recognition.onerror = (err) => {
+        setIsRecording(false);
+        setVoiceResultText(err.message || "سرویس رونویسی صوتی در دسترس نیست. لطفاً دوباره تلاش کنید.");
       };
 
       recognition.start();

@@ -48,10 +48,10 @@ export function ImpersonationBanner() {
       // Clear cookie client-side
       document.cookie = "endoora_impersonation=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;";
       // Redirect back to admin console
-      window.location.href = "/admin";
+      window.location.replace(new URL("/admin", window.location.origin).href);
     } catch {
       document.cookie = "endoora_impersonation=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;";
-      window.location.href = "/admin";
+      window.location.replace(new URL("/admin", window.location.origin).href);
     } finally {
       setIsExiting(false);
     }

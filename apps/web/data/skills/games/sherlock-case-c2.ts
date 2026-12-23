@@ -21,7 +21,7 @@ export const C2_SHERLOCK_CASE: DetectiveStage[] = [
     titleEn: "The Red Folder: Arrival at Meiringen & The Fraudulent Dispatch",
     locationFa: "مهمان‌خانه دِزینگلاند در دهکده کوهستانی مایرینگن، آلپ سوئیس",
     locationEn: "Englischer Hof Inn, Meiringen, Swiss Alps",
-    storyIntroFa: "عصرگاهی مه‌آلود در دامنه‌های یخ‌بسته آلپ سوئیس است. پس از متوقف کردن عقربه‌های ساعت بیگ بن در لندن و بازیابی سه پوشه نخست، پاکت ممهور به موم سرخ جیمز موریارتی شما و دکتر واتسون را به دهکده کوهستانی مایرینگن کشانده است؛ جایی که آخرین و مخوف‌ترین سند ربوده‌شده MI6 یعنی «پرونده سرخ» پنهان شده است. هتل‌دار سالخورده با شتاب نامه‌ای اضطراری به واتسون می‌دهد: «یک بانوی نجیب‌زاده انگلیسی در هتل دچار بیماری حاد ریوی شده و التماس پزشک انگلیسی دارد!» واتسون قصد رفتن دارد، اما شرلوک به علامت تمبر نگاه می‌کند: خط پیام متعلق به موریارتی است؛ ترفندی برای تنها کشاندن هلمز به باریکه پرتگاه آبشار.",
+    storyIntroFa: "عصرگاهی مه‌آلود در دامنه‌های یخ‌بسته آلپ سوئیس است. پس از ماجرای بیگ‌بن در لندن، پاکت ممهور به موم سرخ جیمز موریارتی شما و دکتر واتسون را به دهکده کوهستانی مایرینگن کشانده است؛ جایی که آخرین و مخوف‌ترین سند ربوده‌شده MI6 یعنی «پرونده سرخ» پنهان شده است. هتل‌دار سالخورده با شتاب نامه‌ای اضطراری به واتسون می‌دهد: «یک بانوی نجیب‌زاده انگلیسی در هتل دچار بیماری حاد ریوی شده و التماس پزشک انگلیسی دارد!» واتسون قصد رفتن دارد، اما شرلوک به علامت تمبر نگاه می‌کند: خط پیام متعلق به موریارتی است؛ ترفندی برای تنها کشاندن هلمز به باریکه پرتگاه آبشار.",
     cutscene: {
       titleFa: "افشای تلگراف جعلی موریارتی در مهمان‌خانه مایرینگن",
       titleEn: "The Fraudulent Telegram Exposed at the Meiringen Inn",
@@ -129,14 +129,14 @@ export const C2_SHERLOCK_CASE: DetectiveStage[] = [
           labelEn: "Choice 1A: Fire a chemical phosphorus flare directly into Moran's cave to blind his optics",
           labelFa: "گزینه ۱الف: شلیک منور فسفری شیمیایی به دهانه غار برای کور کردن دید موران و عبور ایمن",
           descriptionFa: "دید شبانه و لنزهای اپتیکال موران را مختل می‌کنید و مسیر صخره‌ای را بدون تلفات پشت سر می‌گذارید.",
-          pointsDelta: 350,
+          pointsDelta: 10,
         },
         {
           id: "choice-1b",
           labelEn: "Choice 1B: Scale the treacherous icy chimney to surprise Moran from the rear ridge",
           labelFa: "گزینه ۱ب: صعود جسورانه از شکاف یخی برای غافلگیر کردن موران از ارتفاعات پشت سر",
           descriptionFa: "سنگر موران را تصرف کرده و تفنگ بادی او را مصادره می‌کنید، اما ریزش یخ زمان صعود را طولانی‌تر می‌سازد.",
-          pointsDelta: 250,
+          pointsDelta: 0,
         },
       ],
     },
@@ -190,7 +190,7 @@ export const C2_SHERLOCK_CASE: DetectiveStage[] = [
     cutscene: {
       titleFa: "شاخه ۱الف: کپسول فسفری، کور شدن موران و عبور ایمن",
       titleEn: "Moran Disoriented & The Secure Mountain Traversal",
-      imageSrc: "/images/skills/speaking/c2_scene_3_chasm_approach.jpg",
+      imageSrc: "/images/skills/speaking/c2_scene_2_moran_ambush.jpg",
       dialogues: [
         {
           speakerId: "watson",
@@ -221,7 +221,7 @@ export const C2_SHERLOCK_CASE: DetectiveStage[] = [
         cutscene: {
           titleFa: "عبور در سایه دود فسفر به سوی پل کابلی معلق",
           titleEn: "Dashing Across Under the Phosphorus Veil",
-          imageSrc: "/images/skills/speaking/c2_scene_3a_flare_advance.jpg",
+          imageSrc: "/images/skills/speaking/c2_scene_2_moran_ambush.jpg",
           dialogues: [
             {
               speakerId: "sherlock",
@@ -286,7 +286,7 @@ export const C2_SHERLOCK_CASE: DetectiveStage[] = [
         cutscene: {
           titleFa: "تفنگ بادی خردشده روی صخره‌های یخ‌بسته",
           titleEn: "Moran's Smashed Rifle on the Ledge",
-          imageSrc: "/images/skills/speaking/c2_scene_3b_broken_rifle.jpg",
+          imageSrc: "/images/skills/speaking/c2_scene_2_moran_ambush.jpg",
           dialogues: [
             {
               speakerId: "sherlock",
@@ -394,7 +394,7 @@ export const C2_SHERLOCK_CASE: DetectiveStage[] = [
     cutscene: {
       titleFa: "دینامیت سیم‌کشی‌شده در میانه پل معلق لرزان",
       titleEn: "Dynamite Rigged Upon the Chasm Suspension Bridge",
-      imageSrc: "/images/skills/speaking/c2_scene_4_bridge_dynamite.jpg",
+      imageSrc: "/images/skills/speaking/c2_scene_4_chasm_bridge.jpg",
       dialogues: [
         {
           speakerId: "sherlock",
@@ -466,7 +466,7 @@ export const C2_SHERLOCK_CASE: DetectiveStage[] = [
     cutscene: {
       titleFa: "خنثی‌سازی سیم‌های دینامیت در باد سهمگین ژرف‌دره",
       titleEn: "Defusing the Dynamite Fuses Above the Abyss",
-      imageSrc: "/images/skills/speaking/c2_scene_5_defusing_bridge.jpg",
+      imageSrc: "/images/skills/speaking/c2_scene_5_bridge_defusal.jpg",
       dialogues: [
         {
           speakerId: "watson",
@@ -482,8 +482,8 @@ export const C2_SHERLOCK_CASE: DetectiveStage[] = [
           speakerNameFa: "شرلوک هلمز",
           speakerRoleFa: "کارآگاه مشاور",
           speakerAvatar: "🔍",
-          textEn: "The silver strand feeds the primary coil. Cut the silver wire and ground the charge with my cane!",
-          textFa: "رشته نقره‌ای مدار اولیه را تغذیه می‌کند. سیم نقره‌ای را قطع کن و جریان را با عصایم به زمین وصل کن!",
+          textEn: "The silver strand feeds the primary coil. We must decide before the bridge gives way!",
+          textFa: "رشتهٔ نقره‌ای مدار اولیه را تغذیه می‌کند. پیش از سقوط پل باید تصمیم بگیریم!",
           bubblePosition: "right",
         },
       ],
@@ -498,14 +498,14 @@ export const C2_SHERLOCK_CASE: DetectiveStage[] = [
           labelEn: "Choice 2A: Sever the silver wire and ground the circuit with your steel-tipped walking stick",
           labelFa: "گزینه ۲الف: قطع دقیق سیم نقره‌ای و تخلیه بار الکتریکی با عصای فولادی جهت حفظ پل",
           descriptionFa: "دینامیت خنثی شده و پل معلق کاملاً پابرجا می‌ماند؛ این اقدام مسیر عقب‌نشینی امن شما را حفظ می‌کند.",
-          pointsDelta: 400,
+          pointsDelta: 20,
         },
         {
           id: "choice-2b",
           labelEn: "Choice 2B: Vault together across the three-meter chasm to the wet granite ledge",
           labelFa: "گزینه ۲ب: پرش شجاعانه سه متری بر فراز ژرف‌دره به سمت سکوی گرانیتی روبه‌رو",
           descriptionFa: "جان سالم به در می‌برید، اما پل پشت سرتان با انفجار مهیبی خرد شده و راه بازگشت مسدود می‌گردد.",
-          pointsDelta: 300,
+          pointsDelta: 0,
         },
       ],
     },
@@ -559,7 +559,7 @@ export const C2_SHERLOCK_CASE: DetectiveStage[] = [
     cutscene: {
       titleFa: "شاخه ۲الف: پل پابرجا و پیشروی مطمئن با پشتیبانی امداد",
       titleEn: "The Secured Bridge & Breaching the Ice Cavern",
-      imageSrc: "/images/skills/speaking/c2_scene_6_ice_cavern_entry.jpg",
+      imageSrc: "/images/skills/speaking/c2_scene_7_ice_cavern_vault.jpg",
       dialogues: [
         {
           speakerId: "sherlock",
@@ -590,7 +590,7 @@ export const C2_SHERLOCK_CASE: DetectiveStage[] = [
         cutscene: {
           titleFa: "ورود مقتدرانه به غار یخی پشت آبشار",
           titleEn: "Advancing Confidently Into the Ice Vault",
-          imageSrc: "/images/skills/speaking/c2_scene_6a_intact_advance.jpg",
+          imageSrc: "/images/skills/speaking/c2_scene_7_ice_cavern_vault.jpg",
           dialogues: [
             {
               speakerId: "sherlock",
@@ -655,7 +655,7 @@ export const C2_SHERLOCK_CASE: DetectiveStage[] = [
         cutscene: {
           titleFa: "سقوط تکه‌های چوب پل در آبشار خروشان",
           titleEn: "The Shattered Bridge Swallowed by the Abyss",
-          imageSrc: "/images/skills/speaking/c2_scene_6b_shattered_chasm.jpg",
+          imageSrc: "/images/skills/speaking/c2_scene_7_ice_cavern_vault.jpg",
           dialogues: [
             {
               speakerId: "watson",
@@ -763,7 +763,7 @@ export const C2_SHERLOCK_CASE: DetectiveStage[] = [
     cutscene: {
       titleFa: "پرونده سرخ روی میز سنگی و فتیله شعله‌ور نیتروگلیسیرین",
       titleEn: "The Red Folder Upon the Stone Altar Under Chemical Fuse",
-      imageSrc: "/images/skills/speaking/c2_scene_7_red_folder_altar.jpg",
+      imageSrc: "/images/skills/speaking/c2_scene_7_ice_cavern_vault.jpg",
       dialogues: [
         {
           speakerId: "sherlock",
@@ -795,14 +795,14 @@ export const C2_SHERLOCK_CASE: DetectiveStage[] = [
           labelEn: "Choice 3A: Smother the nitric acid fuse with your reinforced gloves to preserve the Red Folder intact",
           labelFa: "گزینه ۳الف: مهار فتیله اسیدی با دستکش چرمی تقویت‌شده و نجات پرونده سرخ بدون آسیب",
           descriptionFa: "پرونده سرخ را با شجاعت نجات می‌دهید و اسرار چهار پوشه کامل می‌شود، در حالی که موریارتی به لبه صخره رایشنباخ عقب می‌نشیند.",
-          pointsDelta: 450,
+          pointsDelta: 35,
         },
         {
           id: "choice-3b",
           labelEn: "Choice 3B: Dash past the altar to intercept Moriarty before he reaches the narrow chasm trail",
           labelFa: "گزینه ۳ب: شتاب به سوی خروجی برای بستن راه فرار موریارتی پیش از رسیدن به باریکه پرتگاه",
           descriptionFa: "راه موریارتی را می‌بندید، اما بخشی از صفحات رمزنگاری‌شده پرونده در آتش اسید می‌سوزد.",
-          pointsDelta: 300,
+          pointsDelta: 0,
         },
       ],
     },
@@ -856,7 +856,7 @@ export const C2_SHERLOCK_CASE: DetectiveStage[] = [
     cutscene: {
       titleFa: "شاخه ۳الف: پرونده سرخ کاملاً سالم و وقار کارآگاه بر لبه پرتگاه",
       titleEn: "Moriarty Awaits on the Brink of the Roaring Falls",
-      imageSrc: "/images/skills/speaking/c2_scene_8_moriarty_standoff.jpg",
+      imageSrc: "/images/skills/speaking/c2_scene_9_reichenbach_duel.jpg",
       dialogues: [
         {
           speakerId: "moriarty",
@@ -887,7 +887,7 @@ export const C2_SHERLOCK_CASE: DetectiveStage[] = [
         cutscene: {
           titleFa: "پرونده سرخ در دست هلمز در برابر چشمان مبهوت موریارتی",
           titleEn: "Displaying the Pristine Red Folder to Moriarty",
-          imageSrc: "/images/skills/speaking/c2_scene_8a_folder_display.jpg",
+          imageSrc: "/images/skills/speaking/c2_scene_9_reichenbach_duel.jpg",
           dialogues: [
             {
               speakerId: "sherlock",
@@ -952,7 +952,7 @@ export const C2_SHERLOCK_CASE: DetectiveStage[] = [
         cutscene: {
           titleFa: "اسناد نیم‌سوخته و گارد رزمی موریارتی بر لبه صخره",
           titleEn: "Charred Dossier & The Combat Stance",
-          imageSrc: "/images/skills/speaking/c2_scene_8b_charred_stance.jpg",
+          imageSrc: "/images/skills/speaking/c2_scene_9_reichenbach_duel.jpg",
           dialogues: [
             {
               speakerId: "moriarty",
@@ -1092,14 +1092,14 @@ export const C2_SHERLOCK_CASE: DetectiveStage[] = [
           labelEn: "Choice 4A: Execute the Baritsu pivoting throw to twist his momentum and cast him into the chasm",
           labelFa: "گزینه ۴الف: اجرای فن پرتابی چرخشی باریتسو و منحرف ساختن وزن موریارتی به سوی قعر آبشار",
           descriptionFa: "با رهاسازی ناگهانی بازوانش، تکانه حرکتی خود او را علیه‌اش استفاده کرده و موریارتی را به داخل گرداب پرتاب می‌کنید.",
-          pointsDelta: 500,
+          pointsDelta: 35,
         },
         {
           id: "choice-4b",
           labelEn: "Choice 4B: Lock his shoulders and drop your weight backward against the inner granite rockface",
           labelFa: "گزینه ۴ب: قفل کردن شانه‌های موریارتی و کشیدن وزن خود به سمت دیواره سنگی امن داخلی",
           descriptionFa: "او را روی صخره زمین‌گیر می‌کنید؛ هر دو به شدت زخمی می‌شوید اما دست‌های موریارتی در دستبندهای فولادی قفل می‌شود.",
-          pointsDelta: 400,
+          pointsDelta: 0,
         },
       ],
     },
@@ -1153,7 +1153,7 @@ export const C2_SHERLOCK_CASE: DetectiveStage[] = [
     cutscene: {
       titleFa: "سقوط موریارتی به گرداب و آغوش برادرانه هلمز و واتسون در طلوع آفتاب",
       titleEn: "Sherlock and Watson Reunited at Dawn Above the Reichenbach Falls",
-      imageSrc: "/images/skills/speaking/c2_scene_10_reunited_dawn.jpg",
+      imageSrc: "/images/skills/speaking/c2_scene_10_reichenbach_dawn.jpg",
       dialogues: [
         {
           speakerId: "watson",
@@ -1215,8 +1215,8 @@ export const C2_SHERLOCK_CASE: DetectiveStage[] = [
         titleFa: "پایان حماسی: سقوط موریارتی، بازگشت هر چهار پوشه به دربار و جاودانگی نام هلمز و واتسون",
         titleEn: "ENDING 1: THE REICHENBACH RECKONING — Victory of Mind and Brotherhood!",
         badgeTitleFa: "👑 فتح نهایی سطح C2: مهار کامل پرونده سرخ و جاودانگی اسطوره شرلوک هلمز",
-        imageSrc: "/images/skills/speaking/c2_scene_ending_legend.jpg",
-        climaxStoryFa: "موریارتی با یک حرکت دقیق باریتسو از لبه صخره معلق شد و به قعر آبشار خروشان سقوط کرد. پرونده سرخ [C2] در کنار پوشه‌های بنفش [A2]، زرد [B1]، آبی [B2] و طلایی [C1] به دربار بریتانیا بازگردانده شد. تهدید موریارتی پایان یافت و پیوند برادری هلمز و واتسون برای همیشه در تاریخ جاودانه گشت.",
+        imageSrc: "/images/skills/speaking/c2_scene_case_solved.jpg",
+        climaxStoryFa: "موریارتی با یک حرکت دقیق باریتسو از لبه صخره معلق شد و به قعر آبشار خروشان سقوط کرد. پروندهٔ سرخ در کنار سه پوشهٔ قبلی به دربار بریتانیا بازگردانده شد. تهدید موریارتی پایان یافت و پیوند برادری هلمز و واتسون برای همیشه در تاریخ جاودانه گشت.",
         climaxStoryEn: "Moriarty was cast into the abyss through the art of Baritsu. All four stolen dossiers were restored to the Crown, cementing the eternal partnership of Holmes and Watson.",
         revealDialogueFa: `هلمز پیپ خود را در پرتوهای طلایی طلوع خورشید آلپ روشن می‌کند و در حالی که به افق برف‌گرفته می‌نگرد، می‌گوید:
 «جان، موریارتی تصور می‌کرد انسان‌ها مهره‌هایی بی‌احساس در صفحه شطرنج او هستند. او هرگز نفهمید که وفاداری، از خودگذشتگی و شجاعت اخلاقی، معادلاتی هستند که هیچ الگوریتم جنایی نمی‌تواند آن‌ها را پیش‌بینی کند.
@@ -1232,7 +1232,7 @@ export const C2_SHERLOCK_CASE: DetectiveStage[] = [
         titleFa: "پایان ناکام: سقوط زخمی موریارتی، مفقود شدن صفحات سرخ و بازگشت دشوار به لندن",
         titleEn: "ENDING 2: CASE FAILED — The Bitter Victory in the Alpine Mist!",
         badgeTitleFa: "⚠️ پرونده ناکام: نجات جان به بهای آسیب جدی به اسناد سرخ",
-        imageSrc: "/images/skills/speaking/c2_scene_ending_pyrrhic.jpg",
+        imageSrc: "/images/skills/speaking/c2_scene_case_failed.jpg",
         climaxStoryFa: "موریارتی پس از درگیری به قعر آبشار افتاد اما اسناد سرخ دستخوش رطوبت شدید و آتش اسید شد. اگرچه خطر جانی رفع شد، اما برخی رازهای تشکیلات موریارتی در هاله‌ای از ابهام باقی ماند.",
         climaxStoryEn: "Moriarty fell, but the Red Folder was badly damaged by water and acid. The existential threat was averted, yet at heavy physical and diplomatic cost.",
         revealDialogueFa: `هلمز به آبشار نگاه می‌کند و می‌گوید: «موریارتی دیگر بازنخواهد گشت جان، اما بهای این پیروزی سنگین بود. تاریخ به ما آموخت که حتی در پیروزی نیز باید هشیار ماند.»`,

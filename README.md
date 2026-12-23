@@ -19,10 +19,10 @@ Endoora is a Persian-first bilingual English-learning platform. This repository 
 From the repository root in Windows PowerShell:
 
 ```powershell
-Copy-Item .env.example .env
+python scripts/init_development_env.py
 ```
 
-The real `.env` is ignored by Git.
+The command creates a Git-ignored `.env` with a unique development database password. It refuses to overwrite an existing file. If you already have one, keep it. For an existing PostgreSQL volume, changing the file alone does not reset the database role password. Update the role and the local configuration together.
 
 ### 2. Start PostgreSQL and Redis
 
@@ -36,7 +36,7 @@ Check them:
 docker compose ps
 ```
 
-Both services should show `healthy` after a short wait.
+Both services should show `healthy` after a short wait. Check that Docker publishes the development ports on `127.0.0.1` only. To run just PostgreSQL when another project uses port 6379, use `docker compose up -d --no-deps postgres`. Keep each project's Redis data separate.
 
 ### 3. Install frontend dependencies
 

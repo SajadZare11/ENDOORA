@@ -14,7 +14,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 1,
     pathCode: "root",
     passageEn:
-      "A sudden cloudburst had broken over Silver Canyon at dusk, dumping four inches of rain in less than an hour. Dan, a dedicated nineteen-year-old junior park ranger, stood on the muddy canyon rim watching the brown rapids rise menacingly. His radio crackled with Chief Sarah's voice: two high school campers, Lucas and Chloe, were stranded on a narrow sandstone ledge across the swollen river, unable to reach the high ground before darkness fell.",
+      "A sudden cloudburst had broken over Silver Canyon at dusk, dumping four inches of rain in less than an hour. Dan, a dedicated nineteen-year-old junior park ranger, stood on the muddy canyon rim watching the brown rapids rise menacingly. His radio crackled with Chief Sarah's voice: two high school campers, a brother and sister named Lucas and Chloe, were stranded on a narrow sandstone ledge across the swollen river, unable to reach the high ground before darkness fell.",
     keywords: [
       { word: "cloudburst", meaningFa: "بارش ناگهانی شدید و سیل‌آسا", phonetic: "/ˈklaʊdbɜːst/" },
       { word: "rapids", meaningFa: "تندآب‌ها و امواج خروشان رودخانه", phonetic: "/ˈræpɪdz/" },
@@ -31,7 +31,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "were stranded on a narrow sandstone ledge across the swollen river, unable to reach the high ground",
-      clueFa: "خط آخر رو نگاه کن دوست خوبم؛ طغیان رودخانه و امواج خروشان راه برگشت رو بست.",
+      clueFa: "طغیان رودخانه و امواج خروشان راه برگشت رو بست.",
     },
     choiceA: {
       labelEn: "Launch the inflatable swiftwater rescue raft into the foaming rapids!",
@@ -67,7 +67,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "wearing a flotation harness",
-      clueFa: "خط دوم رو ببین عزیزم؛ جلیقه و مهار ایمنی نجات شناور بر تن داشت.",
+      clueFa: "جلیقه و مهار ایمنی نجات شناور بر تن داشت.",
     },
     choiceA: {
       labelEn: "Wrap the shivering campers in thermal blankets and load them aboard!",
@@ -84,7 +84,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 2,
     pathCode: "B",
     passageEn:
-      "Dan loaded the heavy pneumatic line-launcher, aimed carefully at a sturdy pine trunk on the opposite cliff, and pulled the trigger. With a sharp crack, the weighted line soared through the storm and anchored securely around the tree. Dan tightened the pulley harness on his side, anchoring the main tension cable to a reinforced steel eyelet set into the granite cliff.",
+      "Rex barked and pointed his nose toward a flash of light on the ledge. Now Dan could see the campers. He loaded the heavy pneumatic line-launcher, aimed carefully at a sturdy pine trunk on the opposite cliff, and pulled the trigger. With a sharp crack, the weighted line soared through the storm and anchored securely around the tree. Dan tightened the pulley harness on his side, anchoring the main tension cable to a reinforced steel eyelet set into the granite cliff.",
     keywords: [
       { word: "pneumatic", meaningFa: "پنوماتیک و با فشار باد کار کننده", phonetic: "/njuːˈmætɪk/" },
       { word: "pulley", meaningFa: "قرقره مکانیکی بالابر و انتقال", phonetic: "/ˈpʊli/" },
@@ -100,8 +100,8 @@ const nodes: NodeDraft[] = [
         "A wooden picnic table",
       ],
       correctIndex: 0,
-      hintSnippet: "anchored securely around a sturdy pine trunk on the opposite cliff",
-      clueFa: "خط دوم رو بخون؛ دور تنه تنومند یک درخت کاج در صخره مقابل محکم شد.",
+      hintSnippet: "a sturdy pine trunk on the opposite cliff",
+      clueFa: "دور تنه تنومند یک درخت کاج در صخره مقابل محکم شد.",
     },
     choiceA: {
       labelEn: "Send a rescue harness basket across the cable to retrieve Chloe first!",
@@ -120,7 +120,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 3,
     pathCode: "AA",
     passageEn:
-      "Lucas and Chloe climbed into the center of the raft, clinging tightly to the perimeter safety ropes. Rex rested his head on Chloe's lap, instantly soothing her trembling hands. Dan pushed off into the surging river, steering along the calmer eddy current near the canyon wall. However, five hundred yards downstream, a fallen cottonwood tree had jammed between two boulders, partially blocking the exit channel.",
+      "Dan wrapped both campers in blankets. Lucas and Chloe climbed into the center of the raft, clinging tightly to the perimeter safety ropes. Rex rested his head on Chloe's lap, instantly soothing her trembling hands. Dan pushed off into the surging river, steering along the calmer eddy current near the canyon wall. However, five hundred yards downstream, a fallen cottonwood tree had jammed between two boulders, partially blocking the exit channel.",
     keywords: [
       { word: "perimeter", meaningFa: "پیرامون و لبه بیرونی قایق", phonetic: "/pəˈrɪmɪtə/" },
       { word: "eddy", meaningFa: "گردابک آرام و جریان برگشتی ملایم آب", phonetic: "/ˈedi/" },
@@ -136,7 +136,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "a fallen cottonwood tree had jammed between two boulders, partially blocking the exit channel",
-      clueFa: "خط آخر رو نگاه کن؛ تنه یک درخت صنوبر افتاده بین دو تخته‌سنگ گیر کرده بود.",
+      clueFa: "تنه یک درخت صنوبر افتاده بین دو تخته‌سنگ گیر کرده بود.",
     },
     choiceA: {
       labelEn: "Steer hard toward the narrow left chute to shoot past the tree branches!",
@@ -169,7 +169,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "spotting an expansive dry cavern ledge twenty feet above the highest flood waterline",
-      clueFa: "خط اول رو ببین دوست من؛ بیست فوت بالاتر از بالاترین خط سیل قرار داشت.",
+      clueFa: "بیست فوت بالاتر از بالاترین خط سیل قرار داشت.",
     },
     choiceA: {
       labelEn: "Transmit your exact cavern coordinates to the rescue helicopter team!",
@@ -202,7 +202,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "Within two minutes, Chloe was safe on the mainland",
-      clueFa: "خط آخر رو نگاه کن؛ فقط در دو دقیقه به ساحل امن رسید.",
+      clueFa: "فقط در دو دقیقه به ساحل امن رسید.",
     },
     choiceA: {
       labelEn: "Immediately reel the basket back across to rescue Lucas!",
@@ -235,7 +235,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "His calm, reassuring smile brought tears of relief to both teenagers",
-      clueFa: "خط سوم رو ببین عزیزم؛ لبخند آرامش‌بخش و حضور گرم و شجاعانه دن.",
+      clueFa: "لبخند آرامش‌بخش و حضور گرم و شجاعانه دن.",
     },
     choiceA: {
       labelEn: "Rig a tandem harness so you can escort Lucas and Chloe together!",
@@ -270,7 +270,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "bursting out into the broad, tranquil waters of Silver Lake",
-      clueFa: "خط ماقبل آخر رو بخون؛ وارد آب‌های آرام و پهناور دریاچه نقره‌ای شد.",
+      clueFa: "وارد آب‌های آرام و پهناور دریاچه نقره‌ای شد.",
     },
     choiceA: {
       labelEn: "Pull alongside Chief Sarah's flagship patrol boat to a hero's welcome!",
@@ -287,23 +287,23 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "AAB",
     passageEn:
-      "They beached the raft on a gentle gravel bar and portaged sixty yards along the sandy cliff base, bypassing the fallen tree completely. Dan carried Chloe on his shoulders while Lucas held Rex's harness. When they relaunched, the river opened into calm lake shallows with the storm clouds parting above.",
+      "They beached the raft on a gentle gravel bar and portaged sixty yards along the sandy cliff base, bypassing the fallen tree completely. Dan and Lucas carried the raft while Chloe held Rex's harness. When they relaunched, the river opened into calm lake shallows with the storm clouds parting above. They landed on a wide gravel beach.",
     keywords: [
       { word: "portaged", meaningFa: "حمل زمینی قایق برای دور زدن موانع آبی", phonetic: "/ˈpɔːtɪdʒd/" },
       { word: "shallows", meaningFa: "بخش‌های کم‌عمق آب", phonetic: "/ˈʃæləʊz/" },
       { word: "parting", meaningFa: "کنار رفتن ابرها و باز شدن آسمان", phonetic: "/ˈpɑːtɪŋ/" },
     ],
     question: {
-      promptEn: "Who did Dan carry on his shoulders while portaging along the cliff base?",
-      promptFa: "دن در حین حمل قایق در ساحل چه کسی را روی شانه‌هایش حمل کرد؟",
+      promptEn: "Who held Rex's harness while Dan and Lucas carried the raft?",
+      promptFa: "وقتی دن و لوکاس قایق را حمل می‌کردند چه کسی بند رکس را گرفته بود؟",
       options: [
         "Chloe",
         "Chief Sarah",
         "A heavy iron stove",
       ],
       correctIndex: 0,
-      hintSnippet: "Dan carried Chloe on his shoulders while Lucas held Rex's harness",
-      clueFa: "خط دوم رو ببین؛ کلوئی را روی شانه‌هایش حمل کرد.",
+      hintSnippet: "Dan and Lucas carried the raft while Chloe held Rex's harness",
+      clueFa: "کلوئی بند رکس را گرفت.",
     },
     choiceA: {
       labelEn: "Build a victory bonfire on the gravel beach to warm the whole crew!",
@@ -320,7 +320,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "ABA",
     passageEn:
-      "Hearing the twin turbine thrum of the search helicopter, Dan waved his infrared beacon. The chopper hovered gracefully over the canyon chasm, lowering a paramedic in a rescue hoist right onto their cavern shelf. Within minutes, both teenagers and Rex were securely strapped into the helicopter cabin.",
+      "Dan sent their location to Chief Sarah. Hours later, hearing the twin turbine thrum of the search helicopter, Dan waved his infrared beacon. The chopper hovered gracefully over the canyon chasm, lowering a paramedic in a rescue hoist right onto their cavern shelf. Within minutes, both teenagers and Rex were securely strapped into the helicopter cabin. A support boat waited below for Dan and the raft.",
     keywords: [
       { word: "turbine", meaningFa: "موتورهای توربینی هلیکوپتر", phonetic: "/ˈtɜːbaɪn/" },
       { word: "infrared", meaningFa: "فروسرخ و مادون قرمز دید در شب", phonetic: "/ˌɪnfrəˈred/" },
@@ -336,7 +336,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "lowering a paramedic in a rescue hoist right onto their cavern shelf",
-      clueFa: "خط دوم رو بخون؛ با بالابر مخصوص نجات از هلیکوپتر فرود آمد.",
+      clueFa: "با بالابر مخصوص نجات از هلیکوپتر فرود آمد.",
     },
     choiceA: {
       labelEn: "Climb aboard the chopper for a breathtaking night flight to headquarters!",
@@ -357,7 +357,7 @@ const nodes: NodeDraft[] = [
     keywords: [
       { word: "vital", meaningFa: "علائم حیاتی بدن مانند ضربان قلب و تنفس", phonetic: "/ˈvaɪtl/" },
       { word: "raging", meaningFa: "خشمگین و پرخروش", phonetic: "/ˈreɪdʒɪŋ/" },
-      { word: "wonder", meaningFa: "معجزه و اثر فوق‌العاده", phonetic: "/ˈwʌndə/" },
+      { word: "wonders", meaningFa: "معجزه‌ها" },
     ],
     question: {
       promptEn: "By what time had the rain stopped and the river dropped six feet?",
@@ -369,7 +369,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "By two in the morning, the rain had stopped completely",
-      clueFa: "خط ماقبل آخر رو ببین؛ تا ساعت دو بامداد باران کاملاً متوقف شد.",
+      clueFa: "تا ساعت دو بامداد باران کاملاً متوقف شد.",
     },
     choiceA: {
       labelEn: "Walk down the drained riverbed trail at first light under the morning sun!",
@@ -402,7 +402,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "whispered: 'Your rangers are true guardian angels!'",
-      clueFa: "خط آخر رو نگاه کن؛ گفت: «محیط‌بانان شما فرشتگان واقعی نجات هستند!».",
+      clueFa: "گفت: «محیط‌بانان شما فرشتگان واقعی نجات هستند!».",
     },
     choiceA: {
       labelEn: "Reunite Lucas with his sister Chloe under the rescue pavilion!",
@@ -410,7 +410,7 @@ const nodes: NodeDraft[] = [
       descriptionFa: "لحظاتی عاطفی و سرشار از اشک شوق دیدار.",
     },
     choiceB: {
-      labelEn: "Award Dan the Silver Star of Coastal Park Valor in an impromptu ceremony!",
+      labelEn: "Award Dan the Silver Star of Valor in an impromptu ceremony!",
       labelFa: "نشان ستاره نقره‌ای شجاعت پارک رو در مراسمی صمیمانه به دن اهدا کن!",
       descriptionFa: "تقدیر رسمی از نجاتگری که در دل طوفان درخشید.",
     },
@@ -419,7 +419,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "BAB",
     passageEn:
-      "Dan checked the steel bolts and torque pins, discovering that vibration had loosened one retaining nut by two turns. He quickly torqued it down with his heavy ratchet wrench, securing the system just before Lucas climbed aboard for a completely smooth and flawless evacuation.",
+      "Dan checked the steel bolts and torque pins, discovering that vibration had loosened one retaining nut by two turns. He quickly torqued it down with his heavy ratchet wrench, securing the system before giving Lucas the signal to climb aboard for evacuation.",
     keywords: [
       { word: "torque", meaningFa: "پیچاندن و سفت کردن دقیق مهره‌ها با گشتاورسنج", phonetic: "/tɔːk/" },
       { word: "ratchet", meaningFa: "آچار جغجغه‌ای صنعتی", phonetic: "/ˈrætʃɪt/" },
@@ -435,7 +435,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "quickly torqued it down with his heavy ratchet wrench",
-      clueFa: "خط دوم رو بخون؛ با آچار جغجغه‌ای سنگینش پیچ را محکم کرد.",
+      clueFa: "با آچار جغجغه‌ای سنگینش پیچ را محکم کرد.",
     },
     choiceA: {
       labelEn: "Send Lucas safely across the fully reinforced cable zip-line!",
@@ -468,7 +468,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "soared across the canyon chasm in a single graceful glide",
-      clueFa: "خط اول رو ببین؛ با مهار دوبل تقویت‌شده در یک پرواز آرام و باشکوه.",
+      clueFa: "با مهار دوبل تقویت‌شده در یک پرواز آرام و باشکوه.",
     },
     choiceA: {
       labelEn: "Lead the teenagers to their parents waiting anxiously at the visitor center!",
@@ -501,7 +501,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "hauled everyone aboard their heavy fiberglass patrol cutter",
-      clueFa: "خط آخر رو نگاه کن؛ قایق گشتی سنگین فایبرگلاس نجات.",
+      clueFa: "قایق گشتی سنگین فایبرگلاس نجات.",
     },
     choiceA: {
       labelEn: "Escort the patrol boat through the clearing storm back to the marina!",
@@ -520,7 +520,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "AAAA",
     passageEn:
-      "Arriving at the marina docks, Dan was lifted onto the shoulders of fellow rangers while Chief Sarah pinned the Silver Cross of Heroism to his orange jacket.",
+      "Sarah helped the campers onto her boat and took them to the medics. Arriving at the marina docks, Dan was lifted onto the shoulders of fellow rangers while Chief Sarah pinned the Silver Cross of Heroism to his orange jacket.",
     keywords: [{ word: "heroism", meaningFa: "قهرمانی، شجاعت و فداکاری بزرگ", phonetic: "/ˈherəʊɪzəm/" }],
     question: {
       promptEn: "What medal did Chief Sarah pin to Dan's orange jacket?",
@@ -620,7 +620,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "ABAA",
     passageEn:
-      "Flying through the crystal morning skies, the helicopter crew gave Dan and Rex a standing salute. Below them, Silver Canyon sparkled peacefully under golden dawn light.",
+      "Dan climbed aboard in the last hour of darkness. Flying through the crystal morning skies, the helicopter crew gave Dan and Rex a standing salute. Below them, Silver Canyon sparkled peacefully under golden dawn light.",
     keywords: [{ word: "salute", meaningFa: "ادای احترام رسمی و ایستاده", phonetic: "/səˈluːt/" }],
     question: {
       promptEn: "How did Silver Canyon look below the helicopter at dawn?",
@@ -670,7 +670,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "ABBA",
     passageEn:
-      "Walking down the dry riverbed at sunrise, the canyon revealed fresh sandstone sculptures carved by the waters. Lucas and Chloe walked hand-in-hand, forever bonded by survival.",
+      "As the group followed the dry riverbank trail at sunrise, the morning light revealed fresh sandstone sculptures carved by the waters. Lucas and Chloe walked hand-in-hand, forever bonded by survival.",
     keywords: [{ word: "sculptures", meaningFa: "تندیس‌ها و سنگ‌تراشی‌های طبیعی آب", phonetic: "/ˈskʌlptʃəz/" }],
     question: {
       promptEn: "What had the waters carved along the canyon walls at sunrise?",
@@ -695,7 +695,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "ABBB",
     passageEn:
-      "The smell of fluffy golden pancakes and maple syrup wafted through the morning canyon. The teenagers laughed happily, knowing the darkest storm had given way to the brightest dawn.",
+      "The smell of fluffy golden pancakes and maple syrup wafted through the morning canyon. The teenagers laughed happily, knowing the darkest storm had given way to the brightest dawn. Sarah called to say a team was on its way to take them home.",
     keywords: [{ word: "fluffy", meaningFa: "پف‌کرده، سبک و نرم", phonetic: "/ˈflʌfi/" }],
     question: {
       promptEn: "What delicious breakfast did Dan cook on his camp stove?",
@@ -720,7 +720,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "BAAA",
     passageEn:
-      "Parents of both teenagers rushed across the visitor center lobby, weeping with gratitude as they held their children tight. Dan stood quietly in the corner, smiling with humble joy.",
+      "Chloe met Lucas under the pavilion. At the visitor center, their parents rushed across the visitor center lobby, weeping with gratitude as they held their children tight. Dan stood quietly in the corner, smiling with humble joy.",
     keywords: [{ word: "humble", meaningFa: "فروتن، بی‌ادعا و باوقار", phonetic: "/ˈhʌmbl/" }],
     question: {
       promptEn: "How did Dan react as the families embraced in tears of joy?",
@@ -795,7 +795,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "BABB",
     passageEn:
-      "Dan's swift inspection procedure was published in the State Search & Rescue Operations Handbook, credited with establishing a new safety protocol that saved lives statewide.",
+      "Once Lucas was safely across, Dan wrote up what he had found. Dan's swift inspection procedure was published in the State Search & Rescue Operations Handbook, credited with establishing a new safety protocol that saved lives statewide.",
     keywords: [{ word: "protocol", meaningFa: "پروتکل و دستورالعمل استاندارد ایمنی", phonetic: "/ˈprəʊtəkɒl/" }],
     question: {
       promptEn: "Where was Dan's inspection procedure officially published?",
@@ -849,7 +849,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "BBAB",
     passageEn:
-      "Rex sat proudly beside Dan on the ranger headquarters steps, wearing a shiny bronze collar engraved 'Hero Dog of Silver Canyon'. Tourists stopped to applaud the brave dog.",
+      "In the group photo, Rex sat proudly beside Dan on the ranger headquarters steps, wearing a shiny bronze collar engraved 'Hero Dog of Silver Canyon'. Tourists stopped to applaud the brave dog.",
     keywords: [{ word: "collar", meaningFa: "قلاده تزئینی گردن سگ", phonetic: "/ˈkɒlə/" }],
     question: {
       promptEn: "What was engraved on Rex's shiny bronze collar?",
@@ -874,7 +874,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "BBBA",
     passageEn:
-      "Guiding the fiberglass cutter into the marina slip, the sunrise reflected like molten copper on the calm water. The storm had passed, leaving behind a legacy of lives saved.",
+      "As Dan guided the fiberglass cutter into the marina slip, the sunrise reflected like molten copper on the calm water. The storm had passed, leaving behind a legacy of lives saved.",
     keywords: [{ word: "legacy", meaningFa: "میراث ماندگار و کارنامه درخشان", phonetic: "/ˈleɡəsi/" }],
     question: {
       promptEn: "What did the sunrise look like on the calm water at the marina?",
@@ -928,11 +928,11 @@ const endings: EndingDraft[] = [
   { pathCode: "AAAAB", titleEn: "Rex's Golden Bone", titleFa: "استخوان زرین رکس قهرمان", badgeCategory: "funny", badgeIcon: "🦴", badgeNameFa: "پایان شیرین و بامزه", climaxEn: "Rex proudly prances around headquarters with his shiny gold-plated bone, wagging his tail happily.", climaxFa: "رکس با استخوان طلایی‌اش با غرور دور پایگاه چرخید و دمش را از خوشحالی تکان داد.", xpReward: 200 },
   { pathCode: "AAABA", titleEn: "The Rescued Explorers' Ledger", titleFa: "دفترچه ماندگار نجات‌یافتگان", badgeCategory: "scholar", badgeIcon: "📖", badgeNameFa: "پایان عاطفی و صمیمانه", climaxEn: "Lucas and Chloe write: 'Rangers turn fear into hope.' The book is displayed in the canyon museum.", climaxFa: "لوکاس و کلوئی نوشتند: «محیط‌بانان ترس را به امید بدل می‌کنند» و این یادداشت در موزه پارک نصب شد.", xpReward: 220 },
   { pathCode: "AAABB", titleEn: "The Summer Trail Promise", titleFa: "پیمان دیدار در تابستان بعد", badgeCategory: "scholar", badgeIcon: "🤝", badgeNameFa: "پایان وفادارانه و اخلاقی", climaxEn: "Next July, the teens return with their parents for an unforgettable safe hike led personally by Dan.", climaxFa: "تابستان بعد، هر دو نوجوان همراه خانواده برگشتند و با راهنمایی دن در کمال آرامش کوهپیمایی کردند.", xpReward: 215 },
-  { pathCode: "AABAA", titleEn: "The Campers' Guardian Festival", titleFa: "جشنواره حامیان طبیعت", badgeCategory: "legendary", badgeIcon: "🔥", badgeNameFa: "پایان مردمی و باشکوه", climaxEn: "The annual beach bonfire becomes the park's biggest festival, celebrating safety and wilderness love.", climaxFa: "جشن آتش ساحلی به بزرگترین همایش سالانه پارک برای ترویج ایمنی و عشق به طبیعت تبدیل شد.", xpReward: 240 },
-  { pathCode: "AABAB", titleEn: "Marshmallow Victory Cheers", titleFa: "شادی دور آتش با کلوچه‌ها", badgeCategory: "funny", badgeIcon: "🍢", badgeNameFa: "پایان شاد و خودمانی", climaxEn: "Laughing around the embers, Dan and the teenagers share toasted treats as the morning sun rises.", climaxFa: "دور زغال‌های روشن، دن و بچه‌ها در گرمای اولین پرتوهای خورشید از طعم خوراکی‌ها لذت بردند.", xpReward: 205 },
+  { pathCode: "AABAA", titleEn: "Marshmallow Victory Cheers", titleFa: "شادی دور آتش با کلوچه‌ها", badgeCategory: "funny", badgeIcon: "🍢", badgeNameFa: "پایان شاد و خودمانی", climaxEn: "Laughing around the embers, Dan and the teenagers share toasted treats as the morning sun rises.", climaxFa: "دور زغال‌های روشن، دن و بچه‌ها در گرمای اولین پرتوهای خورشید از طعم خوراکی‌ها لذت بردند.", xpReward: 205 },
+  { pathCode: "AABAB", titleEn: "The Campers' Guardian Festival", titleFa: "جشنواره حامیان طبیعت", badgeCategory: "legendary", badgeIcon: "🔥", badgeNameFa: "پایان مردمی و باشکوه", climaxEn: "The annual beach bonfire becomes the park's biggest festival, celebrating safety and wilderness love.", climaxFa: "جشن آتش ساحلی به بزرگترین همایش سالانه پارک برای ترویج ایمنی و عشق به طبیعت تبدیل شد.", xpReward: 240 },
   { pathCode: "AABBA", titleEn: "Senior Ranger Promotion", titleFa: "ارتقا به محیط‌بان ارشد", badgeCategory: "legendary", badgeIcon: "⭐", badgeNameFa: "پایان شایسته‌سالاری ممتاز", climaxEn: "Chief Sarah pins the gold senior star onto Dan's shoulder boards, honoring his fearless leadership.", climaxFa: "رئیس سارا ستاره طلای ارشدیت را بر دوش دن نصب کرد و رهبری شجاعانه‌اش را ستود.", xpReward: 250 },
   { pathCode: "AABBB", titleEn: "Sunrise Over Silver Peaks", titleFa: "طلوع خورشید بر قله‌های نقره‌ای", badgeCategory: "heroic", badgeIcon: "🌄", badgeNameFa: "پایان دیدنی و آرامش‌بخش", climaxEn: "Flying through morning rays in the helicopter, they witness the majestic canyon reborn in peace.", climaxFa: "پرواز در میان پرتوهای صبحگاهی با هلیکوپتر، تولد دوباره دره را در آرامشی بهشتی به تصویر کشید.", xpReward: 230 },
-  { pathCode: "ABAAA", titleEn: "The Governor's Life-Saving Ribbon", titleFa: "روبان نجات‌بخش فرماندار", badgeCategory: "legendary", badgeIcon: "🎗️", badgeNameFa: "پایان عالی‌رتبه دولتی", climaxEn: "The Governor pins the ribbon in state capitol chambers before cheering cameras and reporters.", climaxFa: "استاندار روبان فداکاری را در تالار مرکزی دولت با حضور رسانه‌ها به سینه دن آویخت.", xpReward: 250 },
+  { pathCode: "ABAAA", titleEn: "The Governor's Life-Saving Ribbon", titleFa: "روبان نجات‌بخش فرماندار", badgeCategory: "legendary", badgeIcon: "🎗️", badgeNameFa: "پایان عالی‌رتبه دولتی", climaxEn: "The Governor pins the ribbon at park headquarters before cheering cameras and reporters.", climaxFa: "استاندار روبان فداکاری را در دفتر مرکزی پارک با حضور رسانه‌ها به سینه دن آویخت.", xpReward: 250 },
   { pathCode: "ABAAB", titleEn: "The Voice of Mountain Safety", titleFa: "صدای ایمنی کوهستان", badgeCategory: "scholar", badgeIcon: "📢", badgeNameFa: "پایان آموزشی و رسانه‌ای", climaxEn: "Dan's broadcast interview is watched by millions, teaching young hikers how to survive sudden flash floods.", climaxFa: "مصاحبه دن میلیون‌ها بیننده داشت و به کوهنوردان راهکارهای زنده ماندن در سیل را آموخت.", xpReward: 225 },
   { pathCode: "ABABA", titleEn: "The Hall of Honor Vest", titleFa: "جلیقه نارنجی تالار افتخارات", badgeCategory: "scholar", badgeIcon: "🦺", badgeNameFa: "پایان یادگاری ارزشمند", climaxEn: "Dan's fluorescent life vest hangs in the station museum, a symbol that vigilance conquers danger.", climaxFa: "جلیقه شب‌رنگ دن در موزه پایگاه نصب شد تا نماد غلبه هوشیاری بر خطرات مرگبار باشد.", xpReward: 215 },
   { pathCode: "ABABB", titleEn: "The Rangers' Breakfast Table", titleFa: "میز صبحانه گرم پایگاه", badgeCategory: "funny", badgeIcon: "🍳", badgeNameFa: "پایان صمیمی و لذیذ", climaxEn: "Warm biscuits, hot coffee, and heartfelt banter wrap up a grueling night in sweet fellowship.", climaxFa: "کلوچه‌های داغ، قهوه مطبوع و خنده‌های همکاران شبی سخت را در شیرینی رفاقت به پایان برد.", xpReward: 200 },
@@ -950,10 +950,10 @@ const endings: EndingDraft[] = [
   { pathCode: "BABBB", titleEn: "The Golden Carabiner", titleFa: "تندیس کارابین زرین", badgeCategory: "legendary", badgeIcon: "🏆", badgeNameFa: "پایان پرافتخار ملی", climaxEn: "The National Safety Council presents Dan with their highest honor for technical precision under pressure.", climaxFa: "شورای ملی ایمنی بالاترین نشان افتخار خود را برای دقت فنی در شرایط بحران به دن اهدا کرد.", xpReward: 250 },
   { pathCode: "BBAAA", titleEn: "The Quiet Hero", titleFa: "قهرمان آرام و بی‌ادعا", badgeCategory: "legendary", badgeIcon: "🛡️", badgeNameFa: "پایان اخلاقی و بزرگمنشانه", climaxEn: "Stepping away from the spotlight, Dan knows that real reward is seeing families reunited in love.", climaxFa: "با دوری از هیاهوی دوربین‌ها، دن دریافت بزرگترین پاداش اشک شادی دیدار خانواده‌هاست.", xpReward: 250 },
   { pathCode: "BBAAB", titleEn: "The National Broadcast Lesson", titleFa: "آموزش همگانی در رسانه ملی", badgeCategory: "scholar", badgeIcon: "📺", badgeNameFa: "پایان آموزشی گسترده", climaxEn: "Dan's televised interview reaches ten million households, drastically reducing mountain flood accidents.", climaxFa: "مصاحبه تلویزیونی دن در ده میلیون خانه دیده شد و آمار حوادث سیل کوهستان را به شدت کاهش داد.", xpReward: 235 },
-  { pathCode: "BBABA", titleEn: "The Hero Dog of Silver Canyon", titleFa: "سگ قهرمان دره نقره‌ای", badgeCategory: "legendary", badgeIcon: "🐕", badgeNameFa: "پایان باشکوه رکس", climaxEn: "Rex's bronze collar gleams as visitors cheer, celebrating the fearless four-legged guardian.", climaxFa: "قلاده برنزی رکس در میان تشویق گردشگران درخشید و نگهبان وفادار چهارپا تجلیل شد.", xpReward: 245 },
+  { pathCode: "BBABA", titleEn: "The Hero Dog of Silver Canyon", titleFa: "سگ قهرمان دره نقره‌ای", badgeCategory: "legendary", badgeIcon: "🐕", badgeNameFa: "پایان باشکوه رکس", climaxEn: "Rex settles down with his reward as visitors cheer, celebrating the fearless four-legged guardian.", climaxFa: "قلاده برنزی رکس در میان تشویق گردشگران درخشید و نگهبان وفادار چهارپا تجلیل شد.", xpReward: 245 },
   { pathCode: "BBABB", titleEn: "Cover of Working Dogs", titleFa: "روی جلد مجله سگ‌های نجات", badgeCategory: "explorer", badgeIcon: "📸", badgeNameFa: "پایان مطبوعاتی دیدنی", climaxEn: "Rex's heroic portrait on the magazine cover raises two million dollars for K-9 search rescue teams.", climaxFa: "عکس زیبای رکس روی جلد مجله دو میلیون دلار کمک مالی برای سگ‌های امدادگر جمع‌آوری کرد.", xpReward: 230 },
-  { pathCode: "BBBAA", titleEn: "The Triple Foghorn Blast", titleFa: "سه بوق پیروزی در بندر", badgeCategory: "heroic", badgeIcon: "🚢", badgeNameFa: "پایان پرصلابت و غرورآفرین", climaxEn: "Three deep foghorn blasts echo across the harbor, answered by cheers from every fishing vessel.", climaxFa: "سه بوق بلند قایق در بندرگاه طنین انداخت و قایق‌های صیادی با هورا به آن پاسخ دادند.", xpReward: 235 },
-  { pathCode: "BBBAB", titleEn: "The Blueberry Muffin Dock", titleFa: "کلوچه‌های بلوبری اسکله", badgeCategory: "funny", badgeIcon: "🧁", badgeNameFa: "پایان شیرین و صمیمی", climaxEn: "Sharing warm muffins on the wooden dock, the patrol celebrates an exhausting night conquered by skill.", climaxFa: "خوردن کلوچه‌های تازه روی اسکله چوبی پایان شبی پرماجرا را به خاطره‌ای شیرین بدل ساخت.", xpReward: 205 },
+  { pathCode: "BBBAA", titleEn: "The Blueberry Muffin Dock", titleFa: "کلوچه‌های بلوبری اسکله", badgeCategory: "funny", badgeIcon: "🧁", badgeNameFa: "پایان شیرین و صمیمی", climaxEn: "Sharing warm muffins on the wooden dock, the patrol celebrates an exhausting night conquered by skill.", climaxFa: "خوردن کلوچه‌های تازه روی اسکله چوبی پایان شبی پرماجرا را به خاطره‌ای شیرین بدل ساخت.", xpReward: 205 },
+  { pathCode: "BBBAB", titleEn: "The Triple Foghorn Blast", titleFa: "سه بوق پیروزی در بندر", badgeCategory: "heroic", badgeIcon: "🚢", badgeNameFa: "پایان پرصلابت و غرورآفرین", climaxEn: "Three deep foghorn blasts echo across the harbor, answered by cheers from every fishing vessel.", climaxFa: "سه بوق بلند قایق در بندرگاه طنین انداخت و قایق‌های صیادی با هورا به آن پاسخ دادند.", xpReward: 235 },
   { pathCode: "BBBBA", titleEn: "The Flawless Log Entry", titleFa: "گزارش درخشان بدون تلفات", badgeCategory: "legendary", badgeIcon: "📋", badgeNameFa: "پایان استاندارد طلایی", climaxEn: "Chief Sarah's report of 'zero casualties' enters the emergency management hall of fame.", climaxFa: "ثبت گزارش رسمی «صفر تلفات» به عنوان استاندارد طلایی مدیریت بحران در تاریخ ثبت شد.", xpReward: 250 },
   { pathCode: "BBBBB", titleEn: "Guardians of Silver Canyon", titleFa: "نگهبانان همیشگی دره نقره‌ای", badgeCategory: "legendary", badgeIcon: "🌟", badgeNameFa: "پایان جاودانه و اسطوره‌ای", climaxEn: "Watching the sun illuminate the canyon walls, Dan and Rex stand ready to answer whenever duty calls.", climaxFa: "با تابش آفتاب بر صخره‌های دره، دن و رکس آماده ماندند تا هر زمان که خطری پیش آمد نجات‌بخش باشند.", xpReward: 250 },
 ];

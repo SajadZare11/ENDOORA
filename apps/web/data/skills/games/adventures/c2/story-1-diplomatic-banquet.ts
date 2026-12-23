@@ -14,7 +14,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 1,
     pathCode: "root",
     passageEn:
-      "Scarcely had the ceremonial heralds sounded their fanfare in the gilded ballroom of the British Embassy when disaster struck the grand banquet. The occasion was the ratification of the Continental Trade Accord, attended by eighty dignitaries, sovereign envoys, and the famously acerbic Ambassador Von Klaus. Presiding with forty years of unflappable diplomatic acumen was Ambassador Lord Arthur Sterling, alongside his meticulous Chief of Protocol, Beatrice Caldwell. At the center of the menu stood Chef Pierre Moreau’s culinary masterpiece: a crystal terrine of 'Consommé Royale' simmered for seventy-two hours. Yet, as the silver cloches were lifted with theatrical flourishes, the silver tureen proved entirely vacant—save for a single floating sprig of French parsley and a handwritten sticky note in erratic cursive: 'The diplomatic parrot has absconded with the broth; improvise with alacrity!' Across the banquet table, Von Klaus raised an inquisitorial monocle, his thin lips twitching with acerbic suspicion.",
+      "Scarcely had the ceremonial heralds sounded their fanfare in the gilded ballroom of the British Embassy when disaster struck the grand banquet. The occasion was the ratification of the Continental Trade Accord, attended by eighty dignitaries, sovereign envoys, and the famously acerbic Ambassador Von Klaus. Presiding with forty years of unflappable diplomatic acumen was Ambassador Lord Arthur Sterling, alongside his meticulous Chief of Protocol, Beatrice Caldwell. At the center of the menu stood Chef Pierre Moreau’s culinary masterpiece: a silver tureen of 'Consommé Royale' simmered for seventy-two hours. Yet, as the silver cloches were lifted with theatrical flourishes, the silver tureen proved entirely vacant—save for a single sprig of French parsley and a handwritten sticky note in erratic cursive: 'The diplomatic parrot has absconded with the broth; improvise with alacrity!' Across the banquet table, Von Klaus raised an inquisitorial monocle, his thin lips twitching with acerbic suspicion. A footman whispered the full story. Maximilian, the embassy parrot, had tugged the cord on the kitchen trolley, sending the broth down the drain.",
     keywords: [
       { word: "acerbic", meaningFa: "تند و تیز، تلخ‌زبان و نیش‌دار", phonetic: "/əˈsɜːbɪk/" },
       { word: "acumen", meaningFa: "تیزهوشی، بصیرت و زیرکی دیپلماتیک", phonetic: "/ˈækjəmən/" },
@@ -25,13 +25,13 @@ const nodes: NodeDraft[] = [
       promptEn: "What bizarre mishap was revealed when the silver cloches were theatrically lifted?",
       promptFa: "وقتی سرپوش‌های نقره‌ای با تشریفات برداشته شدند، چه خرابکاری عجیبی معلوم شد؟",
       options: [
-        "The crystal soup tureen was empty except for a sprig of parsley and a note blaming the parrot",
+        "The silver soup tureen was empty except for a sprig of parsley and a note blaming the parrot",
         "A live diplomatic parrot was perched on the chandelier singing opera anthems",
         "The soup had accidentally turned solid purple due to excessive beetroot extract",
       ],
       correctIndex: 0,
-      hintSnippet: "the silver tureen proved entirely vacant—save for a single floating sprig of French parsley and a handwritten sticky note",
-      clueFa: "خط ششم و هفتم رو ببین دوست من؛ ظرف سوپ کاملاً خالی بود و فقط یک شاخه جعفری و یه یادداشت دستی توش بود که می‌گفت طوطی سوپ رو برده!",
+      hintSnippet: "the silver tureen proved entirely vacant—save for a single sprig of French parsley and a handwritten sticky note",
+      clueFa: "ظرف سوپ کاملاً خالی بود و فقط یک شاخه جعفری و یه یادداشت دستی توش بود که می‌گفت طوطی سوپ رو برده!",
     },
     choiceA: {
       labelEn: "Proclaim the empty dish to be a revolutionary conceptual dish of 'Zen Minimalism' and toast to visionary diplomacy!",
@@ -50,7 +50,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 2,
     pathCode: "A",
     passageEn:
-      "Lord Sterling did not flinch; rather, he stood with consummate gravitas, raising his crystal chalice toward the vaulted fresco. 'Excellencies,' he proclaimed, his baritone resonating through the hushed hall, 'tonight we present the pinnacle of post-modern gastronomy: the Essence of Atmospheric Purity. To appreciate this broth requires not pedestrian palate, but geopolitical imagination!' Ambassador Von Klaus stared into his empty porcelain bowl, sniffed the scented steam of thin air, and furrowed his bushy brows. Seldom had diplomacy demanded such earnest contemplation of nothingness. Beside the velvet drapery, Beatrice held her breath, clutching the embassy fire extinguisher lest Pierre’s backup kitchen antics ignite the antique drapes.",
+      "Lord Sterling did not flinch; rather, he stood with consummate gravitas, raising his crystal chalice toward the vaulted fresco. 'Excellencies,' he proclaimed, his baritone resonating through the hushed hall, 'tonight we present the pinnacle of post-modern gastronomy: the Essence of Atmospheric Purity. To appreciate this broth requires not a pedestrian palate, but geopolitical imagination!' Ambassador Von Klaus stared into his empty porcelain bowl, sniffed the scented steam of thin air, and furrowed his bushy brows. Seldom had diplomacy demanded such earnest contemplation of nothingness. Beside the velvet drapery, Beatrice held her breath, clutching the embassy fire extinguisher lest Pierre’s backup kitchen antics ignite the antique drapes.",
     keywords: [
       { word: "consummate", meaningFa: "کامل، بی‌عیب‌ونقص و در اوج مهارت", phonetic: "/ˈkɒnsəmət/" },
       { word: "gravitas", meaningFa: "وقار، سنگینی و هیبت باشکوه", phonetic: "/ˈɡrævɪtɑːs/" },
@@ -67,7 +67,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "tonight we present the pinnacle of post-modern gastronomy: the Essence of Atmospheric Purity",
-      clueFa: "خط سوم و چهارم رو ببین؛ گفت این اوج غذای پست‌مدرنه، یعنی 'جوهر خلوص اتمسفری' که فقط ذهن‌های دیپلماتیک می‌تونن مزه‌اش رو حس کنن!",
+      clueFa: "گفت این اوج غذای پست‌مدرنه، یعنی 'جوهر خلوص اتمسفری' که فقط ذهن‌های دیپلماتیک می‌تونن مزه‌اش رو حس کنن!",
     },
     choiceA: {
       labelEn: "Invite Von Klaus to articulate the subtle political notes of the 'invisible broth' before the press corps!",
@@ -100,8 +100,8 @@ const nodes: NodeDraft[] = [
         "The embassy cellar had flooded with sparkling mineral water",
       ],
       correctIndex: 0,
-      hintSnippet: "Pierre was waging war against thirty wheels of Gruyère... the rogue parrot is roosting atop the spice rack, pelting my sous-chefs",
-      clueFa: "خط چهارم و پنجم رو نگاه کن رفیق؛ پیر در حال ذوب کردن پنیرها بود در حالی که طوطی بازیگوش از بالای قفسه دانه سرو کوهی به سمت آشپزها پرت می‌کرد!",
+      hintSnippet: "Pierre was waging war against thirty wheels of Gruyère and Emmental over a roaring gas burner. 'Mon Dieu!' Pierre hissed, his white toque tilted at a precarious sixty-degree angle, 'the rogue parrot is roosting atop the spice rack, pelting my sous-chefs",
+      clueFa: "پیر در حال ذوب کردن پنیرها بود در حالی که طوطی بازیگوش از بالای قفسه دانه سرو کوهی به سمت آشپزها پرت می‌کرد!",
     },
     choiceA: {
       labelEn: "Wheel the copper cauldron into the ballroom and declare a rustic Swiss friendship ritual!",
@@ -120,7 +120,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 3,
     pathCode: "AA",
     passageEn:
-      "All eyes pivoted to Ambassador Von Klaus. Caught between admitting lack of discernment or feigning transcendental gastronomic acumen, the German diplomat cleared his throat pompously. 'Indeed,' he pontificated, stroking his imperial mustache, 'one detects subtle notes of Himalayan ozone and an allegorical hint of rosemary, symbolizing our unencumbered bilateral trade!' The assembly burst into thunderous applause, and several junior ministers began nodding vigorously, claiming they too tasted the ephemeral notes of diplomatic integrity. Beatrice exchanged a glance of sheer comedic ecstasy with Lord Sterling, who subtly nudged the parrot’s cage keys deeper into his waistcoat pocket.",
+      "All eyes pivoted to Ambassador Von Klaus. Caught between admitting lack of discernment or feigning transcendental gastronomic acumen, the German diplomat cleared his throat pompously. 'Indeed,' he pontificated, stroking his imperial mustache, 'one detects subtle notes of Himalayan ozone and an allegorical hint of rosemary, symbolizing our unencumbered bilateral trade!' The assembly burst into thunderous applause, and several junior ministers began nodding vigorously, claiming they too tasted the ephemeral notes of diplomatic integrity. Beatrice exchanged a glance of sheer comedic ecstasy with Lord Sterling, who subtly nudged the parrot’s cage keys deeper into his waistcoat pocket. They commissioned a porcelain copy of the empty bowl as the centerpiece of a sculpture for a temporary United Nations exhibition.",
     keywords: [
       { word: "pontificated", meaningFa: "با لحن علامه دهر و فخرفروشانه سخن گفت", phonetic: "/pɒnˈtɪfɪkeɪtɪd/" },
       { word: "unencumbered", meaningFa: "بی‌مانع، آزاد از قید و بند و تعرفه", phonetic: "/ˌʌnɪnˈkʌmbəd/" },
@@ -137,7 +137,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "one detects subtle notes of Himalayan ozone and an allegorical hint of rosemary, symbolizing our unencumbered bilateral trade",
-      clueFa: "خط دوم و سوم رو بخون؛ ادعا کرد بوی ازون هیمالیا و رزماری نمادین تجارت آزاد رو چشیده تا کم نیاره!",
+      clueFa: "ادعا کرد بوی ازون هیمالیا و رزماری نمادین تجارت آزاد رو چشیده تا کم نیاره!",
     },
     choiceA: {
       labelEn: "Draft a hilarious official treaty clause commemorating the 'Invisible Soup Consensus'!",
@@ -171,7 +171,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "The intoxicating perfume of Périgord truffles instantly banished all lingering skepticism",
-      clueFa: "خط سوم رو ببین؛ عطر مست‌کننده قارچ دنبلان پرگورد تمام شک و تردیدها رو شست و حتی وزیر اخمو رو هم به خنده انداخت.",
+      clueFa: "عطر مست‌کننده قارچ دنبلان پرگورد تمام شک و تردیدها رو شست و حتی وزیر اخمو رو هم به خنده انداخت.",
     },
     choiceA: {
       labelEn: "Auction the chef’s secret truffle recipe to fund youth diplomatic scholarships across Europe!",
@@ -205,7 +205,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "He who drops his bread into the cheese must buy the next round of champagne!",
-      clueFa: "خط چهارم رو نگاه کن؛ گفت هر کی نونش توی دیگ بیفته باید دست‌به‌جیب بشه و دور بعدی نوشیدنی رو برای همه مهمون کنه!",
+      clueFa: "گفت هر کی نونش توی دیگ بیفته باید دست‌به‌جیب بشه و دور بعدی نوشیدنی رو برای همه مهمون کنه!",
     },
     choiceA: {
       labelEn: "Award Von Klaus a ceremonial golden cheese fondue fork as the Accord's official trophy!",
@@ -238,8 +238,8 @@ const nodes: NodeDraft[] = [
         "The French ambassador composed an impromptu rhyming poem about melted cheese",
       ],
       correctIndex: 0,
-      hintSnippet: "Maximilian the parrot quietly peered down... let out a loud squawk that sounded uncannily like 'Hear, hear!'",
-      clueFa: "خط چهارم و پنجم رو ببین دوست من؛ طوطی از بالای لوستر فریاد زد 'احسنت، احسنت!' و همه فکر کردن شیرین‌کاری از پیش هماهنگ‌شده میزبانه!",
+      hintSnippet: "Maximilian the parrot quietly peered down through the crystal chandelier, his emerald feathers dusted with flour. He let out a loud squawk that sounded uncannily like 'Hear, hear",
+      clueFa: "طوطی از بالای لوستر فریاد زد 'احسنت، احسنت!' و همه فکر کردن شیرین‌کاری از پیش هماهنگ‌شده میزبانه!",
     },
     choiceA: {
       labelEn: "Lure Maximilian down with a candied walnut and dub him the Official Diplomatic Mascot!",
@@ -275,7 +275,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "signatory nations pledge transparency lighter than consommé",
-      clueFa: "خط دوم رو ببین؛ کشورهای عضو متعهد شدند شفافیت روابطشون حتی از سوپ نامرئی هم زلال‌تر و سبک‌تر باشه!",
+      clueFa: "کشورهای عضو متعهد شدند شفافیت روابطشون حتی از سوپ نامرئی هم زلال‌تر و سبک‌تر باشه!",
     },
     choiceA: {
       labelEn: "Frame the signed Article 42 in 24-carat gold leaf for the Foreign Office atrium!",
@@ -292,7 +292,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "AAB",
     passageEn:
-      "Word of the 'Invisible Gastronomy' reached the international art guild in Geneva within hours. Sculptor Jean-Luc Vaneck unveiled a transparent hand-blown Murano glass chalice titled 'The Ambassador's Broth', celebrating the triumphs of conceptual rhetoric over culinary dogma. Art patrons flew in from Zurich and Milan to marvel at the sculpture placed in the embassy courtyard, raising their glasses to diplomatic ingenuity.",
+      "Word of the commission reached the international art guild in Geneva within hours. Six weeks later, the exhibition opened. Sculptor Jean-Luc Vaneck unveiled a transparent hand-blown Murano glass chalice titled 'The Ambassador's Broth', celebrating the triumphs of conceptual rhetoric over culinary dogma. The glass surrounded a porcelain replica of the empty bowl. After the exhibition, art patrons flew in from Zurich and Milan to marvel at the sculpture placed in the embassy courtyard, raising their glasses to diplomatic ingenuity.",
     keywords: [
       { word: "rhetoric", meaningFa: "بلاغت، سخن‌وری و فن بیان شیوا", phonetic: "/ˈretərɪk/" },
       { word: "dogma", meaningFa: "عقاید خشک، تعصب و باور جزمی", phonetic: "/ˈdɒɡmə/" },
@@ -309,7 +309,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "Jean-Luc Vaneck unveiled a transparent hand-blown Murano glass chalice titled 'The Ambassador's Broth'",
-      clueFa: "خط دوم رو بخون؛ یک جام کریستال مورانو شفاف ساخت به نام 'سوپ سفیر' که نماد پیروزی خلاقیت کلامی بود.",
+      clueFa: "یک جام کریستال مورانو شفاف ساخت به نام 'سوپ سفیر' که نماد پیروزی خلاقیت کلامی بود.",
     },
     choiceA: {
       labelEn: "Host a global gala in Geneva auctioning replicas for global famine relief!",
@@ -343,7 +343,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "with the proviso that the recipe be published freely in European cooking academies",
-      clueFa: "خط سوم و چهارم رو ببین؛ شرط کرد که این دستورپخت محرمانه به صورت رایگان در اختیار تمام دانشکده‌های آشپزی اروپا قرار بگیره!",
+      clueFa: "شرط کرد که این دستورپخت محرمانه به صورت رایگان در اختیار تمام دانشکده‌های آشپزی اروپا قرار بگیره!",
     },
     choiceA: {
       labelEn: "Inaugurate the 'Pierre Moreau Scholarship' for underprivileged young pastry apprentices!",
@@ -377,7 +377,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "in diplomacy, as in pastry, perfection is not rigid conformity, but the sublime courage to rise above the flames",
-      clueFa: "خط سوم و چهارم رو ببین؛ گفت در سیاست مثل شیرینی‌پزی، کمال یعنی شجاعت قد کشیدن و نسوختن در میان شعله‌ها!",
+      clueFa: "گفت در سیاست مثل شیرینی‌پزی، کمال یعنی شجاعت قد کشیدن و نسوختن در میان شعله‌ها!",
     },
     choiceA: {
       labelEn: "Present Pierre with the Grand Cross of the Diplomatic Order of Gastronomy!",
@@ -411,7 +411,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "the iron diplomat brandished the glittering fork like Poseidon’s trident",
-      clueFa: "خط دوم رو ببین دوست من؛ چنگال رو مثل نیزه سه‌شاخه پوزئیدون بالای سر گرفت و گفت از رفاقت و برادری در پارلمان دفاع می‌کنه!",
+      clueFa: "چنگال رو مثل نیزه سه‌شاخه پوزئیدون بالای سر گرفت و گفت از رفاقت و برادری در پارلمان دفاع می‌کنه!",
     },
     choiceA: {
       labelEn: "Design a diplomatic commemorative medal bearing the crossed golden fondue forks!",
@@ -428,7 +428,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 4,
     pathCode: "BAB",
     passageEn:
-      "The proposal for an annual 'Alpine Fondue Summit' was ratified with unanimous enthusiasm. The Swiss delegation offered a scenic lodge in the shadow of the Matterhorn, where world leaders would convene annually—strictly without briefing binders, advisors, or ties—to debate climate, trade, and peace over bubbling cauldrons of cheese. Lord Sterling and Beatrice toasted the initiative, marveling at how a runaway parrot had accomplished what twenty committees had failed to achieve.",
+      "The proposal for an annual 'Embassy Fondue Summit' was ratified with unanimous enthusiasm. The Swiss delegation offered a scenic lodge in the shadow of the Matterhorn, where world leaders would convene annually—strictly without briefing binders, advisors, or ties—to debate climate, trade, and peace over bubbling cauldrons of cheese. Lord Sterling and Beatrice toasted the initiative, marveling at how a runaway parrot had accomplished what twenty committees had failed to achieve.",
     keywords: [
       { word: "unanimous", meaningFa: "به اتفاق آرا، همگانی و بدون مخالف", phonetic: "/juˈnænɪməs/" },
       { word: "convene", meaningFa: "گردهم آمدن، تشکیل جلسه دادن", phonetic: "/kənˈviːn/" },
@@ -445,7 +445,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "world leaders would convene annually—strictly without briefing binders, advisors, or ties",
-      clueFa: "خط دوم و سوم رو نگاه کن؛ سران دنیا باید بدون کراوات، بدون زونکن‌های خسته‌کننده و بدون مشاور دور دیگ غذا بشینن و گپ بزنن!",
+      clueFa: "سران دنیا باید بدون کراوات، بدون زونکن‌های خسته‌کننده و بدون مشاور دور دیگ غذا بشینن و گپ بزنن!",
     },
     choiceA: {
       labelEn: "Erect a brass plaque at the Swiss alpine lodge dedicated to 'Maximilian the Peacemaker'!",
@@ -479,7 +479,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "announced in a clear, resonant whistle: 'Treaty ratified! More walnuts!'",
-      clueFa: "خط سوم رو ببین؛ با سوتی رسا گفت: 'قرارداد تایید شد! گردوی بیشتر بیارید!' و همه از خنده غش کردند.",
+      clueFa: "با سوتی رسا گفت: 'قرارداد تایید شد! گردوی بیشتر بیارید!' و همه از خنده غش کردند.",
     },
     choiceA: {
       labelEn: "Register Maximilian officially in the Foreign Office civil service registry with full pension!",
@@ -513,7 +513,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "true negotiations require not empty grandiloquence, but the sweet crunch of common sense",
-      clueFa: "خط دوم رو ببین؛ گفت مذاکرات واقعی به واژه‌های قلمبه‌سلمبه و ادعا نیاز نداره، بلکه به عقل سلیم و دلگرمی مشترک محتاجه!",
+      clueFa: "گفت مذاکرات واقعی به واژه‌های قلمبه‌سلمبه و ادعا نیاز نداره، بلکه به عقل سلیم و دلگرمی مشترک محتاجه!",
     },
     choiceA: {
       labelEn: "Host an annual diplomatic garden party at Kew Gardens celebrating feathered wildlife!",
@@ -549,7 +549,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "The Times declared that where statesmen usually hide behind opaque verbiage, the Mayfair Summit had elevated humor into high art",
-      clueFa: "خط دوم رو ببین؛ نوشت در حالی که سیاستمدارها پشت واژه‌های گنگ قایم میشن، این نشست شوخ‌طبعی رو به یک هنر ناب تبدیل کرد.",
+      clueFa: "نوشت در حالی که سیاستمدارها پشت واژه‌های گنگ قایم میشن، این نشست شوخ‌طبعی رو به یک هنر ناب تبدیل کرد.",
     },
     choiceA: {
       labelEn: "Clink crystal glasses with Beatrice in celebration of timeless British diplomacy!",
@@ -583,7 +583,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "Proceeds funded thirty state-of-the-art community kitchens in working-class neighborhoods",
-      clueFa: "خط دوم رو نگاه کن؛ تمام درآمدش خرج ساخت ۳۰ آشپزخانه مجهز خیریه برای محله‌های کارگری شد.",
+      clueFa: "تمام درآمدش خرج ساخت ۳۰ آشپزخانه مجهز خیریه برای محله‌های کارگری شد.",
     },
     choiceA: {
       labelEn: "Distribute the very first bowl of hot stew personally to neighborhood families!",
@@ -600,12 +600,12 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "AABA",
     passageEn:
-      "The Geneva International Charity Gala was a resounding triumph. The hand-blown Murano glass chalice was auctioned to an anonymous philanthropist for four million Swiss francs, guaranteeing school meal programs for half a million children across arid regions. Jean-Luc and Beatrice embraced on stage amidst standing ovations.",
+      "The Geneva International Charity Gala was a resounding triumph. A replica of the hand-blown Murano glass chalice was auctioned to an anonymous philanthropist for four million Swiss francs, guaranteeing school meal programs for half a million children across arid regions. Jean-Luc and Beatrice embraced on stage amidst standing ovations.",
     keywords: [
       { word: "philanthropist", meaningFa: "انسان‌دوست، نیکوکار و خیر بزرگ", phonetic: "/fɪˈlænθrəpɪst/" },
       { word: "resounding", meaningFa: "چشمگیر، پرطنين و پیروزمندانه", phonetic: "/rɪˈzaʊndɪŋ/" },
       { word: "arid", meaningFa: "خشک، کم‌آب و قحطی‌زده", phonetic: "/ˈærɪd/" },
-      { word: "ovation", meaningFa: "تشویق ایستاده، ابراز احساسات گرم حاضران", phonetic: "/əʊˈveɪʃn/" },
+      { word: "triumph", meaningFa: "پیروزی" },
     ],
     question: {
       promptEn: "What humanitarian achievement did the Murano glass chalice auction accomplish?",
@@ -617,7 +617,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "guaranteeing school meal programs for half a million children across arid regions",
-      clueFa: "خط دوم و سوم رو ببین؛ با پولش برنامه غذای مدارس برای نیم میلیون کودک در مناطق محروم تامین شد.",
+      clueFa: "با پولش برنامه غذای مدارس برای نیم میلیون کودک در مناطق محروم تامین شد.",
     },
     choiceA: {
       labelEn: "Cut the inaugural ribbon of the Global Children's Nutrition Fund!",
@@ -634,7 +634,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "AABB",
     passageEn:
-      "In the Enlightenment Gallery of the British Museum, the empty porcelain bowl was placed between Isaac Newton’s prism and Voltaire’s quill. The plaque bore Lord Sterling’s words: 'Here rests the soup that never was, yet bound twenty nations in eternal good humor.' Schoolchildren and scholars flocked to view the quirky relic daily.",
+      "In the Enlightenment Gallery of the British Museum, the sculpture of the empty porcelain bowl was placed between Isaac Newton’s prism and Voltaire’s quill. The plaque bore Lord Sterling’s words: 'Here rests the soup that never was, yet bound eighty nations in eternal good humor.' Schoolchildren and scholars flocked to view the quirky relic daily.",
     keywords: [
       { word: "relic", meaningFa: "یادگار کهن، اثر تاریخی ماندگار", phonetic: "/ˈrelɪk/" },
       { word: "flocked", meaningFa: "دسته‌دسته آمدند، هجوم آوردند", phonetic: "/flɒkt/" },
@@ -650,8 +650,8 @@ const nodes: NodeDraft[] = [
         "In a private safe at the Bank of England",
       ],
       correctIndex: 0,
-      hintSnippet: "In the Enlightenment Gallery of the British Museum, the empty porcelain bowl was placed between Isaac Newton’s prism and Voltaire’s quill",
-      clueFa: "خط اول و دوم رو نگاه کن؛ در موزه بریتانیا درست بین منشور نیوتن و قلم‌پر ولتر به عنوان نماد روشنگری گذاشته شد.",
+      hintSnippet: "In the Enlightenment Gallery of the British Museum, the sculpture of the empty porcelain bowl was placed between Isaac Newton’s prism and Voltaire’s quill",
+      clueFa: "در موزه بریتانیا درست بین منشور نیوتن و قلم‌پر ولتر به عنوان نماد روشنگری گذاشته شد.",
     },
     choiceA: {
       labelEn: "Lead the inaugural museum tour for young history students with a joyful chuckle!",
@@ -719,7 +719,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "great food is an act of shared affection rather than aristocratic pretension",
-      clueFa: "خط سوم رو ببین دوست من؛ یاد گرفتند که غذای عالی نشانه محبت مشترک آدم‌هاست نه فخرفروشی اشرافی!",
+      clueFa: "یاد گرفتند که غذای عالی نشانه محبت مشترک آدم‌هاست نه فخرفروشی اشرافی!",
     },
     choiceA: {
       labelEn: "Sign copies for a long queue of cheerful home cooks at the London Book Fair!",
@@ -741,7 +741,7 @@ const nodes: NodeDraft[] = [
       { word: "crimson", meaningFa: "زرشکی، سرخ آتشین و اشرافی", phonetic: "/ˈkrɪmzn/" },
       { word: "monarch", meaningFa: "پادشاه یا ملکه، حاکم ارشد کشور", phonetic: "/ˈmɒnək/" },
       { word: "cushion", meaningFa: "بالشتک مخملی تشریفاتی", phonetic: "/ˈkʊʃn/" },
-      { word: "kneeling", meaningFa: "زانو زدن به نشانه احترام در مراسم اعطای نشان", phonetic: "/ˈniːlɪŋ/" },
+      { word: "knelt", meaningFa: "زانو زد" },
     ],
     question: {
       promptEn: "What witty culinary advice did Pierre whisper to the monarch during his knighthood?",
@@ -753,7 +753,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "whispered to the monarch: 'Your Majesty, if the kitchen ever catches fire, serve cheese immediately!'",
-      clueFa: "خط سوم رو بخون؛ به پادشاه گفت: 'اعلی‌حضرت، اگر روزی آشپزخونه آتیش گرفت، بی‌معطلی پنیر ذوب‌شده سرو کنید!'",
+      clueFa: "به پادشاه گفت: 'اعلی‌حضرت، اگر روزی آشپزخونه آتیش گرفت، بی‌معطلی پنیر ذوب‌شده سرو کنید!'",
     },
     choiceA: {
       labelEn: "Step out into the palace courtyard to greet the cheering culinary guild!",
@@ -787,7 +787,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "third, laughter was declared the mandatory aperitif of peace",
-      clueFa: "خط سوم رو ببین دوست من؛ تصویب کرد که خنده و روی گشاده، اشتهاآور اجباری برای صلح در همه ضیافت‌هاست!",
+      clueFa: "تصویب کرد که خنده و روی گشاده، اشتهاآور اجباری برای صلح در همه ضیافت‌هاست!",
     },
     choiceA: {
       labelEn: "Bang the chancellor's gavel to inaugurate the Vienna Peace Summit banquet!",
@@ -821,7 +821,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "while ancient emperors conquered with iron swords, modern diplomats unite humanity with cheese forks",
-      clueFa: "خط دوم رو ببین؛ گفت پادشاهان قدیم با شمشیر جهانگشایی می‌کردند، اما دیپلمات‌های امروز با چنگال پنیر و مهربانی دل‌ها رو یکی می‌کنن!",
+      clueFa: "گفت پادشاهان قدیم با شمشیر جهانگشایی می‌کردند، اما دیپلمات‌های امروز با چنگال پنیر و مهربانی دل‌ها رو یکی می‌کنن!",
     },
     choiceA: {
       labelEn: "Pin the very first Peace Medal on Ambassador Von Klaus with a joyful salute!",
@@ -854,8 +854,8 @@ const nodes: NodeDraft[] = [
         "'Never leave a parrot unattended in a wine cellar'",
       ],
       correctIndex: 0,
-      hintSnippet: "visitors read the engraved proverb: 'Where bread is shared, borders dissolve'",
-      clueFa: "خط آخر رو نگاه کن دوست من؛ حک کرده بودند: 'جایی که نان مشترک تقسیم شود، مرزها رنگ می‌بازند.'",
+      hintSnippet: "visitors read the engraved proverb: 'Where bread is shared, borders dissolve",
+      clueFa: "حک کرده بودند: 'جایی که نان مشترک تقسیم شود، مرزها رنگ می‌بازند.'",
     },
     choiceA: {
       labelEn: "Trace the carved letters with your fingers in quiet gratitude for global friendship!",
@@ -889,7 +889,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "Dedicated to the only parrot who ever ratified a European tariff treaty",
-      clueFa: "خط سوم رو ببین؛ نوشته بودند: 'تقدیم به تنها طوطی جهان که یک قرارداد تعرفه بازرگانی را در اروپا به تصویب رساند!'",
+      clueFa: "نوشته بودند: 'تقدیم به تنها طوطی جهان که یک قرارداد تعرفه بازرگانی را در اروپا به تصویب رساند!'",
     },
     choiceA: {
       labelEn: "Yodel a joyful alpine salute toward the snow-capped peaks in celebration!",
@@ -923,7 +923,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "eighty young students from twenty countries gathered around a colossal fondue cauldron lit by roaring pine torches",
-      clueFa: "خط اول و دوم رو ببین؛ ۸۰ دانشجوی جوان از بیست کشور دور دیگ عظیم فوندو با مشعل جمع شدند و پیمان دوستی ابدی بستند.",
+      clueFa: "۸۰ دانشجوی جوان از بیست کشور دور دیگ عظیم فوندو با مشعل جمع شدند و پیمان دوستی ابدی بستند.",
     },
     choiceA: {
       labelEn: "Raise a wooden mug of alpine cider to toast the future leaders of the world!",
@@ -940,7 +940,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "BBAA",
     passageEn:
-      "Maximilian the parrot sat proudly on his custom mahogany perch in the Foreign Office lobby, adorned with a miniature civil service badge. His daily duties included tasting dried fruit shipments and greeting visiting prime ministers with cheerful squawks of 'Order, order!' He became the most beloved diplomatic figure in Whitehall.",
+      "Now officially on the civil service pension register, Maximilian the parrot sat proudly on his custom mahogany perch in the Foreign Office lobby, adorned with a miniature civil service badge. His daily duties included tasting dried fruit shipments and greeting visiting prime ministers with cheerful squawks of 'Order, order!' He became the most beloved diplomatic figure in Whitehall.",
     keywords: [
       { word: "perch", meaningFa: "شاخه یا جایگاه نشستن پرنده", phonetic: "/pɜːtʃ/" },
       { word: "adorned", meaningFa: "آراسته شده، مزین به مدال", phonetic: "/əˈdɔːnd/" },
@@ -957,7 +957,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "His daily duties included tasting dried fruit shipments and greeting visiting prime ministers with cheerful squawks of 'Order, order!'",
-      clueFa: "خط دوم رو ببین؛ محموله‌های میوه خشک رو تست می‌کرد و به نخست‌وزیران با فریاد شاد 'نظم جلسه را رعایت کنید!' خوشامد می‌گفت!",
+      clueFa: "محموله‌های میوه خشک رو تست می‌کرد و به نخست‌وزیران با فریاد شاد 'نظم جلسه را رعایت کنید!' خوشامد می‌گفت!",
     },
     choiceA: {
       labelEn: "Hand Maximilian a plump golden walnut with a fond scratch behind his ears!",
@@ -974,7 +974,7 @@ const nodes: NodeDraft[] = [
     stepNumber: 5,
     pathCode: "BBAB",
     passageEn:
-      "The life-size oil portrait of Maximilian perched on the ambassadorial lectern was unveiled in the grand ballroom. Painted with baroque grandeur, the parrot possessed an expression of supreme statesmanship that rivaled Gladstone or Disraeli. Below the frame was written in gold: 'In Memory of the Scribe of Concord.'",
+      "The life-size oil portrait of Maximilian perched on the ambassadorial lectern was unveiled in the grand ballroom. Painted with baroque grandeur, the parrot possessed an expression of supreme statesmanship that rivaled Gladstone or Disraeli. Below the frame was written in gold: 'In Honor of the Scribe of Concord.'",
     keywords: [
       { word: "statesmanship", meaningFa: "هنر دولتمردی، کاردانی سیاسی و تدبیر مملکت", phonetic: "/ˈsteɪtsmənʃɪp/" },
       { word: "lectern", meaningFa: "تریبون سخنرانی، میز خطابه", phonetic: "/ˈlektən/" },
@@ -985,13 +985,13 @@ const nodes: NodeDraft[] = [
       promptEn: "What inscription was gilded below the majestic oil painting of Maximilian?",
       promptFa: "چه جمله‌ای با طلا زیر تابلوی رنگ‌روغن باشکوه ماکسیمیلیان نقش بسته بود؟",
       options: [
-        "'In Memory of the Scribe of Concord'",
+        "'In Honor of the Scribe of Concord'",
         "'The Parrot Who Knew Too Much'",
         "'Feathers Before Formalities'",
       ],
       correctIndex: 0,
-      hintSnippet: "Below the frame was written in gold: 'In Memory of the Scribe of Concord.'",
-      clueFa: "خط آخر رو نگاه کن دوست من؛ با طلا حک کرده بودند: 'به یاد کاتب صلح و وفاق.'",
+      hintSnippet: "Below the frame was written in gold: 'In Honor of the Scribe of Concord.'",
+      clueFa: "با طلا حک کرده بودند: 'به یاد کاتب صلح و وفاق.'",
     },
     choiceA: {
       labelEn: "Raise a silent glass of port to the painted portrait under the chandeliers!",
@@ -1025,7 +1025,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "reminding all that nature always holds the finest lessons in harmony",
-      clueFa: "خط سوم رو ببین؛ به همه یادآوری کرد که طبیعت همیشه زیباترین و اصیل‌ترین درس‌های صلح و هماهنگی را به ما می‌آموزد.",
+      clueFa: "به همه یادآوری کرد که طبیعت همیشه زیباترین و اصیل‌ترین درس‌های صلح و هماهنگی را به ما می‌آموزد.",
     },
     choiceA: {
       labelEn: "Hand slices of strawberry cake to smiling children gathered around the podium!",
@@ -1059,7 +1059,7 @@ const nodes: NodeDraft[] = [
       ],
       correctIndex: 0,
       hintSnippet: "we proved that the sweetest triumph is simply leaving the world with a smile",
-      clueFa: "خط آخر رو نگاه کن دوست من؛ گفت شیرین‌ترین پیروزی در زندگی اینه که دنیا رو با یک لبخند ترک کنیم و خاطره‌ای خوش به جا بگذاریم.",
+      clueFa: "گفت شیرین‌ترین پیروزی در زندگی اینه که دنیا رو با یک لبخند ترک کنیم و خاطره‌ای خوش به جا بگذاریم.",
     },
     choiceA: {
       labelEn: "Clink glasses softly beside the warm fireplace in quiet, lifelong camaraderie!",
@@ -1083,9 +1083,9 @@ const endings: EndingDraft[] = [
   { pathCode: "AABAB", titleEn: "The Toast to the Relief Workers", titleFa: "درود به امدادگران جهان", badgeCategory: "explorer", badgeIcon: "🌍", badgeNameFa: "پایان فرامرزی و انسانی", climaxEn: "Humanitarian workers toast across continents, celebrating an artistic auction that turned laughter into lifesaving nourishment.", climaxFa: "امدادگران در سراسر قاره‌ها به سلامتی حراجی هنری جام نوشیدند که خنده را به غذایی نجات‌بخش برای نیازمندان بدل ساخت.", xpReward: 270 },
   { pathCode: "AABBA", titleEn: "The Scholar of the Empty Bowl", titleFa: "استاد کاسه نامرئی", badgeCategory: "scholar", badgeIcon: "🎓", badgeNameFa: "پایان دانایی و آموزش", climaxEn: "Generations of students gaze at the museum exhibit, learning that true enlightenment begins when we cease taking ourselves too seriously.", climaxFa: "نسل‌های پیاپی دانشجویان به تماشای ویترین موزه آمدند تا بیاموزند دانایی راستین زمانی آغاز می‌شود که خود را بیش از حد جدی نگیریم.", xpReward: 275 },
   { pathCode: "AABBB", titleEn: "The Golden Signature", titleFa: "امضای زرین روشنگری", badgeCategory: "legendary", badgeIcon: "✒️", badgeNameFa: "پایان تاریخی و جاودان", climaxEn: "Sterling's closing inscription in the British Museum guestbook is etched in the hearts of visitors as a beacon of diplomatic wit.", climaxFa: "دست‌نوشته پایانی استرلینگ در موزه بریتانیا به عنوان مشعل خرد و شوخ‌طبعی در دل بازدیدکنندگان جاودانه شد.", xpReward: 280 },
-  { pathCode: "ABAAA", titleEn: "The Golden Whisk Vanguard", titleFa: "پیشتازان همزن طلایی", badgeCategory: "scholar", badgeIcon: "🍳", badgeNameFa: "پایان شکوفایی جوانان", climaxEn: "Forty young culinary apprentices open artisan bakeries across Europe, proving that patience and joy make the finest ingredients.", climaxFa: "چهل جوان فارغ‌التحصیل قنادی‌های خود را در اروپا گشودند و ثابت کردند صبر و شادی اصیل‌ترین چاشنی‌های زندگی‌اند.", xpReward: 275 },
+  { pathCode: "ABAAA", titleEn: "The Golden Whisk Vanguard", titleFa: "پیشتازان همزن طلایی", badgeCategory: "scholar", badgeIcon: "🍳", badgeNameFa: "پایان شکوفایی جوانان", climaxEn: "After Pierre tastes all forty graduation soufflés, the young culinary apprentices open artisan bakeries across Europe, proving that patience and joy make the finest ingredients.", climaxFa: "چهل جوان فارغ‌التحصیل قنادی‌های خود را در اروپا گشودند و ثابت کردند صبر و شادی اصیل‌ترین چاشنی‌های زندگی‌اند.", xpReward: 275 },
   { pathCode: "ABAAB", titleEn: "The Apprentice's Oath", titleFa: "سوگند کارآموزان پیر", badgeCategory: "heroic", badgeIcon: "🌟", badgeNameFa: "پایان الهام‌بخش نسل‌ها", climaxEn: "Holding their engraved silver whisks high, the new generation of chefs pledges to feed both the bodies and spirits of mankind.", climaxFa: "با بالا بردن همزن‌های نقره‌ای، نسل جدید آشپزها سوگند یاد کردند که جسم و روح بشریت را با مهر تغذیه کنند.", xpReward: 280 },
-  { pathCode: "ABABA", titleEn: "The Bestseller of Joy", titleFa: "پرفروش‌ترین کتاب امید", badgeCategory: "scholar", badgeIcon: "📚", badgeNameFa: "پایان فرهنگی و پرمخاطب", climaxEn: "Two million home cooks master the art of soufflés and smiles, turning kitchens everywhere into sanctuaries of warmth.", climaxFa: "دو میلیون آشپز خانگی هنر پخت سوفله و لبخند را آموختند و آشپزخانه‌ها را به پناهگاه‌های گرمی و صفا بدل ساختند.", xpReward: 270 },
+  { pathCode: "ABABA", titleEn: "The Bestseller of Joy", titleFa: "پرفروش‌ترین کتاب امید", badgeCategory: "scholar", badgeIcon: "📚", badgeNameFa: "پایان فرهنگی و پرمخاطب", climaxEn: "After the signing at the London Book Fair, two million home cooks master the art of soufflés and smiles, turning kitchens everywhere into sanctuaries of warmth.", climaxFa: "دو میلیون آشپز خانگی هنر پخت سوفله و لبخند را آموختند و آشپزخانه‌ها را به پناهگاه‌های گرمی و صفا بدل ساختند.", xpReward: 270 },
   { pathCode: "ABABB", titleEn: "The Great National Bake-Off", titleFa: "جشن بزرگ شیرینی‌پزی خانوادگی", badgeCategory: "funny", badgeIcon: "🥧", badgeNameFa: "پایان شاداب و مردمی", climaxEn: "Millions tune in to the live television finale as families bake and laugh together, united in delicious confectionery harmony.", climaxFa: "میلیون‌ها خانواده پای تلویزیون به تماشای مسابقه شیرینی‌پزی نشستند و با عطر وانیل و صدای خنده یکی شدند.", xpReward: 265 },
   { pathCode: "ABBAA", titleEn: "The Palace Courtyard Ovation", titleFa: "تشویق پرشور در حیاط کاخ", badgeCategory: "legendary", badgeIcon: "👑", badgeNameFa: "پایان سلطنتی و باشکوه", climaxEn: "Thousands of chefs in starched white uniforms wave spatulas outside Buckingham Palace in tribute to Sir Pierre Moreau.", climaxFa: "هزاران آشپز با کلاه‌ها و کفگیرهایشان در حیاط کاخ باکینگهام برای ادای احترام به سر پیر مورو هلهله کردند.", xpReward: 285 },
   { pathCode: "ABBAB", titleEn: "The Triad of Comradeship", titleFa: "پیمان سه‌گانه یاران وفادار", badgeCategory: "heroic", badgeIcon: "🤝", badgeNameFa: "پایان رفاقت بی‌همتا", climaxEn: "Sterling, Beatrice, and Pierre clink glasses under the stars, knowing that the greatest alliance of all is unfailing loyalty.", climaxFa: "استرلینگ، بئاتریس و پیر زیر آسمان پرستاره جام را بالا بردند؛ با این باور که بزرگ‌ترین پیمان جهان، وفاداری پایدار است.", xpReward: 280 },
@@ -1096,15 +1096,17 @@ const endings: EndingDraft[] = [
   { pathCode: "BAABA", titleEn: "The Hague Monument to Shared Bread", titleFa: "بنای یادبود نان مشترک در لاهه", badgeCategory: "scholar", badgeIcon: "🏛️", badgeNameFa: "پایان حقوقی و انسانی", climaxEn: "International jurists convene around the carved oak table, applying the timeless lesson: where bread is broken, hatred falls.", climaxFa: "حقوق‌دانان بین‌المللی دور میز چوبی گرد آمدند و به این حقیقت ایمان آوردند: جایی که نان تقسیم شود، کینه فرو می‌ریزد.", xpReward: 280 },
   { pathCode: "BAABB", titleEn: "The Storyteller of The Hague", titleFa: "قصه‌گوی صلح کاخ لاهه", badgeCategory: "scholar", badgeIcon: "📖", badgeNameFa: "پایان آموزنده و دلنشین", climaxEn: "Children gather around the historic table as elderly statesmen recount how a playful dinner saved a continent from discord.", climaxFa: "کودکان دور میز جمع شدند و سیاستمداران برایشان تعریف کردند که چگونه یک شام پرخنده قاره‌ای را از جنگ رهانید.", xpReward: 275 },
   { pathCode: "BABAA", titleEn: "The Matterhorn Yodel of Concord", titleFa: "طنین یودل صلح در ماترهورن", badgeCategory: "explorer", badgeIcon: "🏔️", badgeNameFa: "پایان پرانرژی کوهستان", climaxEn: "The echoes of alpine yodeling roll across snow-dusted glaciers, celebrating the only parrot who ever wrote European history.", climaxFa: "پژواک نغمه‌های کوهستانی در یخچال‌های برفی طنین‌انداز شد تا تنها طوطی تاریخ‌ساز اروپا را در یادها زنده نگه دارد.", xpReward: 275 },
-  { pathCode: "BABAB", titleEn: "The Alpine Hearth of Comrades", titleFa: "آتشدان صمیمیت در کلبه کوهستان", badgeCategory: "heroic", badgeIcon: "🔥", badgeNameFa: "پایان گرمابخش و رمانتیک", climaxEn: "Holding steaming mugs of spiced cider, weary mountaineers rest beside the fire, united in the timeless sanctuary of nature.", climaxFa: "با لیوان‌های شکلات داغ، کوهنوردان خسته در کنار شعله‌های آتش آرام گرفتند؛ یکی‌شده در پناهگاه آرامش‌بخش طبیعت.", xpReward: 270 },
-  { pathCode: "BABBA", titleEn: "The Torchlit Summit of Youth", titleFa: "مشعل‌داران جوان قله‌های صلح", badgeCategory: "heroic", badgeIcon: "🌄", badgeNameFa: "پایان آینده‌نگر و پرامید", climaxEn: "Eighty young delegates raise their glowing pine torches toward the starry heavens, vowing to lead their nations with empathy.", climaxFa: "هشتاد جوان مشعل‌های فروزان کاج را به سوی آسمان پرستاره گرفتند و عهد بستند که کشورهایشان را با همدلی رهبری کنند.", xpReward: 285 },
+  { pathCode: "BABAB", titleEn: "The Alpine Hearth of Comrades", titleFa: "آتشدان صمیمیت در کلبه کوهستان", badgeCategory: "heroic", badgeIcon: "🔥", badgeNameFa: "پایان گرمابخش و رمانتیک", climaxEn: "Holding steaming mugs of hot chocolate, weary mountaineers rest beside the fire, united in the timeless sanctuary of nature.", climaxFa: "با لیوان‌های شکلات داغ، کوهنوردان خسته در کنار شعله‌های آتش آرام گرفتند؛ یکی‌شده در پناهگاه آرامش‌بخش طبیعت.", xpReward: 270 },
+  { pathCode: "BABBA", titleEn: "The Torchlit Summit of Youth", titleFa: "مشعل‌داران جوان قله‌های صلح", badgeCategory: "heroic", badgeIcon: "🌄", badgeNameFa: "پایان آینده‌نگر و پرامید", climaxEn: "Sterling toasts the students with a mug of cider. Eighty young delegates raise their glowing pine torches toward the starry heavens, vowing to lead their nations with empathy.", climaxFa: "هشتاد جوان مشعل‌های فروزان کاج را به سوی آسمان پرستاره گرفتند و عهد بستند که کشورهایشان را با همدلی رهبری کنند.", xpReward: 285 },
   { pathCode: "BABBB", titleEn: "The Alpine Starlight Anthem", titleFa: "سرود ستارگان در دامنه‌های آلپ", badgeCategory: "legendary", badgeIcon: "✨", badgeNameFa: "پایان حماسی و الهام‌بخش", climaxEn: "Folk songs ring out across the snow valleys as the younger generation proves that boundaries disappear when voices unite.", climaxFa: "سرودهای محلی در دره‌های برفی پیچید و نسل جوان اثبات کرد زمانی که صداها یکی شوند، تمام مرزها ناپدید می‌گردند.", xpReward: 280 },
   { pathCode: "BBAAA", titleEn: "The Whitehall Feathered Hero", titleFa: "شوالیه پردار وایت‌هال", badgeCategory: "funny", badgeIcon: "🦜", badgeNameFa: "پایان طنزآمیز و جذاب", climaxEn: "Maximilian munches on golden walnuts on his mahogany throne, greeted by ambassadors who bow before his diplomatic majesty.", climaxFa: "ماکسیمیلیان روی تخت چوب ماهون گردوی طلایی می‌خورد و سفرای جهان در برابر هیبت دیپلماتیکش سر تعظیم فرود می‌آورند.", xpReward: 270 },
   { pathCode: "BBAAB", titleEn: "The Smile of the Statesmen", titleFa: "لبخند دولتمردان در کنار پرنده", badgeCategory: "funny", badgeIcon: "📸", badgeNameFa: "پایان بانشاط و رسانه‌ای", climaxEn: "Photographs of world leaders laughing with the parrot become the most viral diplomatic campaign in international history.", climaxFa: "عکس‌های خندان رهبران جهان با طوطی به پرطرفدارترین کمپین رسانه‌ای تاریخ روابط بین‌الملل بدل شد.", xpReward: 275 },
-  { pathCode: "BBBAA", titleEn: "The Grand Toast to the Scribe", titleFa: "سلامتی اشرافی به کاتب صلح", badgeCategory: "legendary", badgeIcon: "🖼️", badgeNameFa: "پایان فاخر و ماندگار", climaxEn: "Under the embassy chandeliers, dignitaries clink glasses toward the magnificent portrait of the parrot who united a continent.", climaxFa: "زیر لوسترهای سفارت، دولتمردان جام را به افتخار پرتره شکوهمند طوطی که قاره‌ای را متحد ساخت بالا بردند.", xpReward: 285 },
-  { pathCode: "BBBAB", titleEn: "The Canvas of Diplomatic Irony", titleFa: "بوم شاهکار طنز دیپلماسی", badgeCategory: "scholar", badgeIcon: "🎨", badgeNameFa: "پایان هنری و آموزنده", climaxEn: "Art lovers marvel at the delicate oil brushstrokes of the feathered diplomat, celebrating that ironies of fate shape history.", climaxFa: "دوستداران هنر به تماشای ضربات قلم‌موی پرتره طوطی نشستند و تجلیل کردند که چطور بازی‌های سرنوشت مسیر تاریخ را عوض می‌کند.", xpReward: 280 },
-  { pathCode: "BBBBA", titleEn: "The Jubilee of the Flying Feathers", titleFa: "جشنواره بهاری پرندگان و شکوفه‌ها", badgeCategory: "heroic", badgeIcon: "🌸", badgeNameFa: "پایان شاداب و بهاری", climaxEn: "Fifty thousand Londoners picnic beneath falling cherry blossoms, celebrating that true peace is as light and gentle as a feather.", climaxFa: "پنجاه هزار لندنی زیر بارش شکوفه‌های بهاری جشن گرفتند؛ با این باور که صلح واقعی به سبکی و لطافت یک پر است.", xpReward: 275 },
-  { pathCode: "BBBBB", titleEn: "The Doves of the London Twilight", titleFa: "کبوتران سپید در گرگ‌ومیش لندن", badgeCategory: "legendary", badgeIcon: "🕊️", badgeNameFa: "پایان جاودانه و آسمانی", climaxEn: "White doves circle above Big Ben in the azure twilight, carrying the message that kindness and mirth can illuminate the world.", climaxFa: "کبوتران سپید در غروب نیلگون بالای بیگ‌بن به پرواز درآمدند؛ حامل این پیام که مهربانی و خنده تاریکی جهان را می‌زداید.", xpReward: 290 },
+  { pathCode: "BBABA", titleEn: "The Grand Toast to the Scribe", titleFa: "سلامتی اشرافی به کاتب صلح", badgeCategory: "legendary", badgeIcon: "🖼️", badgeNameFa: "پایان فاخر و ماندگار", climaxEn: "Under the embassy chandeliers, dignitaries clink glasses toward the magnificent portrait of the parrot who united a continent.", climaxFa: "زیر لوسترهای سفارت، دولتمردان جام را به افتخار پرتره شکوهمند طوطی که قاره‌ای را متحد ساخت بالا بردند.", xpReward: 285 },
+  { pathCode: "BBABB", titleEn: "The Canvas of Diplomatic Irony", titleFa: "بوم شاهکار طنز دیپلماسی", badgeCategory: "scholar", badgeIcon: "🎨", badgeNameFa: "پایان هنری و آموزنده", climaxEn: "Art lovers marvel at the delicate oil brushstrokes of the feathered diplomat, celebrating that ironies of fate shape history.", climaxFa: "دوستداران هنر به تماشای ضربات قلم‌موی پرتره طوطی نشستند و تجلیل کردند که چطور بازی‌های سرنوشت مسیر تاریخ را عوض می‌کند.", xpReward: 280 },
+  { pathCode: "BBBAA", titleEn: "The Jubilee of the Flying Feathers", titleFa: "جشنواره بهاری پرندگان و شکوفه‌ها", badgeCategory: "heroic", badgeIcon: "🌸", badgeNameFa: "پایان شاداب و بهاری", climaxEn: "As Sterling hands out strawberry cake, fifty thousand Londoners picnic beneath falling cherry blossoms, celebrating that true peace is as light and gentle as a feather.", climaxFa: "پنجاه هزار لندنی زیر بارش شکوفه‌های بهاری جشن گرفتند؛ با این باور که صلح واقعی به سبکی و لطافت یک پر است.", xpReward: 275 },
+  { pathCode: "BBBAB", titleEn: "The Doves of the London Twilight", titleFa: "کبوتران سپید در گرگ‌ومیش لندن", badgeCategory: "legendary", badgeIcon: "🕊️", badgeNameFa: "پایان جاودانه و آسمانی", climaxEn: "White doves circle above Big Ben in the azure twilight, carrying the message that kindness and mirth can illuminate the world.", climaxFa: "کبوتران سپید در غروب نیلگون بالای بیگ‌بن به پرواز درآمدند؛ حامل این پیام که مهربانی و خنده تاریکی جهان را می‌زداید.", xpReward: 290 },
+  { pathCode: "BBBBA", titleEn: "A Private Toast", titleFa: "به افتخار دوستی", badgeCategory: "explorer", badgeIcon: "🌟", badgeNameFa: "به افتخار دوستی", climaxEn: "Beside the dying fire, the friends raise their glasses without a speech. For once, even Maximilian observes the diplomatic silence.", climaxFa: "کنار آتشی که کم‌کم خاموش می‌شود، دوستان بی‌هیچ سخنرانی جام‌هایشان را بالا می‌برند. این بار حتی ماکسیمیلیان هم سکوت دیپلماتیک را رعایت می‌کند.", xpReward: 290 },
+  { pathCode: "BBBBB", titleEn: "The Last Entry", titleFa: "آخرین یادداشت", badgeCategory: "explorer", badgeIcon: "🌟", badgeNameFa: "آخرین یادداشت", climaxEn: "The embassy diary closes on a single line of impeccable understatement. The evening, it records, was enlivened by an unexpected guest.", climaxFa: "دفتر سفارت با جمله‌ای کوتاه و خویشتن‌دارانه بسته می‌شود. در آن نوشته‌اند که مهمانی ناخوانده به مراسم شور و نشاط بخشید.", xpReward: 290 },
 ];
 
 export const story1DiplomaticBanquet: AdventureStory = buildAdventureStory({

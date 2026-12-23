@@ -1,6 +1,7 @@
 from django.contrib.auth import get_user_model
 from django.utils import timezone
 from rest_framework import status
+from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -280,4 +281,70 @@ class SpectrogramDiagnosticSyncView(APIView):
             response_payload["attempt_id"] = attempt.id
 
         return Response(response_payload, status=status.HTTP_200_OK)
+
+
+class PronunciationAcousticAnalyzeView(APIView):
+    """
+    Per-phoneme Acoustic Pronunciation Forced-Alignment & GOP endpoint ($0 API cost).
+    Accepts raw learner audio (multipart `file` / `audio`) + `target_text` (or `item_id`),
+    scores every aligned IPA phoneme directly from the waveform via local wav2vec2 XLS-R 300M ONNX,
+    and detects Persian-L1 substitutions (/w/ vs /v/, /θ/ vs /s,t/, /ð/ vs /d,z/, /s/-cluster epenthesis).
+    """
+
+    permission_classes = [AllowAny]
+    parser_classes = [MultiPartParser, FormParser, JSONParser]
+
+    def post(self, request):
+        upload = (
+            request.FILES.get("file")
+            or request.FILES.get("audio")
+            or request.FILES.get("audio_file")
+        )
+        if upload is None:
+            return Response(
+                {"error": "فایل صوتی برای تحلیل آوایی تلفظ الزامی است (فیلد file یا audio)."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        if upload.size > 10 * 1024 * 1024:
+            return Response(
+                {"error": "حجم فایل صوتی نباید بیش از ۱۰ مگابایت باشد."},
+                status=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            )
+
+        item_id = str(request.data.get("item_id") or "").strip()
+        target_text = str(request.data.get("target_text") or "").strip()
+        accent = str(request.data.get("accent") or "en-US").strip()[:16]
+        include_transcript = str(request.data.get("include_transcript") or "").lower() in ("1", "true", "yes")
+        record_l1 = str(request.data.get("record_l1_to_genome") or "true").lower() in ("1", "true", "yes")
+
+        if not target_text and not item_id:
+            return Response(
+                {"error": "ارسال متن هدف (target_text) یا شناسه تمرین (item_id) الزامی است."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        service = PronunciationService()
+        try:
+            result = service.analyze_audio_attempt(
+                learner=request.user if (request.user and request.user.is_authenticated) else None,
+                audio_bytes=upload.read(),
+                filename=getattr(upload, "name", "recording.webm") or "recording.webm",
+                target_text=target_text,
+                item_id=item_id,
+                accent=accent,
+                content_type=getattr(upload, "content_type", "audio/webm") or "audio/webm",
+                include_transcript=include_transcript,
+                record_l1_to_genome=record_l1,
+            )
+            http_status = (
+                status.HTTP_201_CREATED
+                if result.get("attempt_id") is not None
+                else status.HTTP_200_OK
+            )
+            return Response(result, status=http_status)
+        except ValueError as exc:
+            return Response({"error": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
+        except RuntimeError as exc:
+            return Response({"error": str(exc)}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
 

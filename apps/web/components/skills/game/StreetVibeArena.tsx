@@ -1,11 +1,17 @@
 "use client";
 
+import { useRoundTimers } from "./useRoundTimers";
+import { SkillStageBriefingModal } from "./SkillStageBriefingModal";
+import { shuffleVocabulary } from "../../../data/skills/games/website-books-vocab";
+import { STREET_SECONDS, vocabularyResult } from "../../../lib/skills/vocabulary-rules";
+import { useEffectEvent } from "react";
+import { deferSetup } from "@/lib/defer-setup";
+import { getSpeechRecognitionCtor } from "@/lib/speech-recognition";
 import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import styles from "./street-vibe.module.css";
 import type { GameLevel } from "../../../data/skills/games/types";
 import type {
   StreetVibeStage,
-  StreetVibeLocationId,
   StreetVibeWave1Item,
   StreetVibeWave2Item,
   StreetVibeWave3ChainTurn,
@@ -15,14 +21,12 @@ import type {
   NpcReactionMood,
 } from "../../../data/skills/games/street-vibe-types";
 import {
-  STREET_VIBE_STAGES,
   STREET_VIBE_LOCATIONS,
   getStreetVibeStage,
 } from "../../../data/skills/games/street-vibe-data";
 import {
   calculateQuestionScore,
   resolveDoubleOrNothingVault,
-  getWordMastery,
   recordWordResult,
   getMissedWordsQueue,
   getLiveGhostRival,
@@ -30,8 +34,6 @@ import {
 } from "../../../lib/skills/street-vibe-engine";
 import {
   recordVocabRushCompletion,
-  getLevelDailyHighScore,
-  saveStageBestPoints,
 } from "../../../lib/skills/game-storage";
 import { soundSynth } from "../../../lib/skills/game-audio";
 import { playEnglishSpeech, stopEnglishSpeech } from "../../../lib/speech";
@@ -44,16 +46,34 @@ interface Props {
   onOpenLeaderboard?: () => void;
 }
 
-export function StreetVibeArena({ level, onClose, onNextLevel, onOpenLeaderboard }: Props) {
-  // Resolve active StreetVibe stage (1 to 10)
-  const stage: StreetVibeStage = useMemo(() => {
-    return getStreetVibeStage(level.levelNumber);
-  }, [level.levelNumber]);
+// Browser events use a monotonic clock. Store epoch milliseconds in the match log.
+function eventTime(event: { timeStamp: number }) {
+  return Math.round(performance.timeOrigin + event.timeStamp);
+}
 
+export function StreetVibeArena(props: Props) {
+  const [attempt, setAttempt] = useState(0);
+  return <StreetMatch key={attempt} {...props} onRetry={() => setAttempt(n => n + 1)} />;
+}
+
+function StreetMatch({ level, onClose, onNextLevel, onOpenLeaderboard, onRetry }: Props & { onRetry: () => void }) {
+  const stage: StreetVibeStage = useMemo(() => getStreetVibeStage(level.levelNumber), [level.levelNumber]);
+  const [deck] = useState(() => ({
+    replies: stage.wave1Items.map(item => shuffleVocabulary(item.options)),
+    trays: stage.wave2Items.map(item => shuffleVocabulary(item.trayItems)),
+    boss: stage.wave3Boss.turns.map(turn => shuffleVocabulary(turn.options)),
+    vault: shuffleVocabulary(stage.vaultQuestion.options),
+  }));
+  const { delay, clear } = useRoundTimers();
+  const busy = useRef(false);
+  const ended = useRef(false);
+  const saved = useRef(false);
+  const endTime = useRef(0);
+  const [briefing, setBriefing] = useState(true);
   const locationInfo = STREET_VIBE_LOCATIONS[stage.locationId];
 
-  // Match loop timers (120 real seconds: 40s Wave 1, 40s Wave 2, 40s Wave 3)
-  const [matchTimeLeft, setMatchTimeLeft] = useState<number>(120);
+  // Match loop timers (one shared clock for all three waves)
+  const [matchTimeLeft, setMatchTimeLeft] = useState<number>(STREET_SECONDS);
   const [isMatchActive, setIsMatchActive] = useState<boolean>(true);
   const [activeWave, setActiveWave] = useState<1 | 2 | 3>(1);
 
@@ -65,8 +85,8 @@ export function StreetVibeArena({ level, onClose, onNextLevel, onOpenLeaderboard
 
   // Turn logs for Anti-Cheat
   const [turnLogs, setTurnLogs] = useState<MatchTurnLog[]>([]);
-  const matchStartTimeRef = useRef<number>(Date.now());
-  const questionStartTimeRef = useRef<number>(Date.now());
+  const matchStartTimeRef = useRef<number>(0);
+  const questionStartTimeRef = useRef<number>(0);
 
   // Wave 1 State
   const [w1Index, setW1Index] = useState<number>(0);
@@ -104,10 +124,12 @@ export function StreetVibeArena({ level, onClose, onNextLevel, onOpenLeaderboard
   // Celebration Modal State
   const [isCelebrationOpen, setIsCelebrationOpen] = useState<boolean>(false);
   const [celebrationData, setCelebrationData] = useState<{
+    passed: boolean;
     stars: number;
     finalScore: number;
     xpEarned: number;
     wordsLearned: number;
+    valid: boolean;
     accuracy: number;
     isDailyRecord: boolean;
   } | null>(null);
@@ -136,14 +158,16 @@ export function StreetVibeArena({ level, onClose, onNextLevel, onOpenLeaderboard
     }
   }, [isPlayingAudio]);
 
-  // Update question shown time (NO auto-play TTS)
   useEffect(() => {
+    if (briefing || !isMatchActive) return;
     questionStartTimeRef.current = Date.now();
-    setActiveComedyReaction(null);
-    setPatiencePercent(100);
-    stopEnglishSpeech();
-    setIsPlayingAudio(false);
-  }, [activeWave, w1Index, w2Index, w3TurnStep]);
+    busy.current = false;
+    return () => {
+      const mic = recognitionRef.current;
+      recognitionRef.current = null;
+      mic?.abort();
+    };
+  }, [briefing, isMatchActive, activeWave, w1Index, w2Index, w3TurnStep]);
 
   // Clean audio on unmount
   useEffect(() => {
@@ -156,24 +180,16 @@ export function StreetVibeArena({ level, onClose, onNextLevel, onOpenLeaderboard
   }, []);
 
   // Show floating toast helper
-  const showToast = (text: string, color: string = "#facc15") => {
-    setFloatingToast({ text, color });
-    setTimeout(() => {
-      setFloatingToast(null);
-    }, 1200);
-  };
+  const showToast = useCallback((text: string, color = "#facc15") => {
+    const toast = { text, color };
+    setFloatingToast(toast);
+    delay(() => setFloatingToast(current => current === toast ? null : current), 950);
+  }, [delay]);
 
-  // --------------------------------------------------------------------------
-  // MATCH TIMER & PATIENCE TICKER
-  // --------------------------------------------------------------------------
-
-  // Prevent background scrolling while modal is open
   useEffect(() => {
     const originalOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = originalOverflow;
-    };
+    return () => { document.body.style.overflow = originalOverflow; };
   }, []);
 
   // Handle Escape key to close modal
@@ -187,72 +203,8 @@ export function StreetVibeArena({ level, onClose, onNextLevel, onOpenLeaderboard
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [onClose]);
 
-  // 1. Real Match Timer (Ticks once every 1000ms / 1 real second)
-  useEffect(() => {
-    if (!isMatchActive || isVaultModalOpen || isCelebrationOpen) return;
-
-    const timer = setInterval(() => {
-      setMatchTimeLeft((prev) => {
-        if (prev <= 1) {
-          clearInterval(timer);
-          handleMatchTimeExpired();
-          return 0;
-        }
-
-        const next = prev - 1;
-
-        // Transitions across 120 seconds (Forward only! Never force user back):
-        // Wave 1: 120s to 80s (40 seconds)
-        // Wave 2: 80s to 40s (40 seconds)
-        // Wave 3: 40s to 0s (final 40 seconds Boss Fever)
-        if (next <= 80 && next > 40) {
-          setActiveWave((curr) => {
-            if (curr < 2) {
-              showToast("WAVE 2: REAL-WORLD GRAB!", "#2563eb");
-              soundSynth.playFanfare();
-              return 2;
-            }
-            return curr;
-          });
-        } else if (next <= 40) {
-          setActiveWave((curr) => {
-            if (curr < 3) {
-              showToast("🔥 WAVE 3: BOSS FIGHT 2X FEVER!", "#ec4899");
-              soundSynth.playFanfare();
-              return 3;
-            }
-            return curr;
-          });
-        }
-
-        return next;
-      });
-    }, 1000);
-
-    return () => clearInterval(timer);
-  }, [isMatchActive, isVaultModalOpen, isCelebrationOpen]);
-
-  // 2. Patience Meter Decay (Smooth 100ms ticks across 20/15 seconds)
-  useEffect(() => {
-    if (!isMatchActive || isVaultModalOpen || isCelebrationOpen) return;
-
-    const patienceInterval = setInterval(() => {
-      setPatiencePercent((prev) => {
-        const decayStep = 100 / (patienceDurationSeconds * 10); // 10 ticks per sec
-        const nextVal = Math.max(0, prev - decayStep);
-        if (nextVal <= 0) {
-          handleAwkwardSilence();
-          return 100;
-        }
-        return nextVal;
-      });
-    }, 100);
-
-    return () => clearInterval(patienceInterval);
-  }, [isMatchActive, isVaultModalOpen, isCelebrationOpen, patienceDurationSeconds]);
-
   // Update Live Ghost Rival as score changes
-  useEffect(() => {
+  useEffect(() => deferSetup(() => {
     const rival = getLiveGhostRival(score);
     if (rival) {
       if (ghostRival && rival.id !== ghostRival.id && score > ghostRival.score) {
@@ -263,340 +215,141 @@ export function StreetVibeArena({ level, onClose, onNextLevel, onOpenLeaderboard
         setGhostRival(rival);
       }
     }
-  }, [score, ghostRival]);
+  }), [score, ghostRival, showToast]);
 
-  // Awkward Silence penalty when patience runs out (Advance without duplicates)
-  const handleAwkwardSilence = () => {
-    setActiveNpcMood("facepalm");
-    setActiveComedyReaction("Awkward silence! The NPC is tapping their foot impatiently!");
-    soundSynth.playWrong();
-    setCurrentStreak(0);
-    setIsUnstoppableActive(false);
-
-    // Apply -50 pts penalty
-    setScore((s) => Math.max(0, s - 50));
-    showToast("Awkward Silence! -50", "#ef4444");
-
-    // Advance prompt without duplicate
-    setTimeout(() => {
-      setActiveComedyReaction(null);
-      if (activeWave === 1) {
-        if (w1Index + 1 < stage.wave1Items.length) {
-          setW1Index((i) => i + 1);
-        } else {
-          setActiveWave(2);
-          showToast("WAVE 2: REAL-WORLD GRAB!", "#2563eb");
-          soundSynth.playFanfare();
-        }
-      } else if (activeWave === 2) {
-        if (w2Index + 1 < stage.wave2Items.length) {
-          setW2Index((i) => i + 1);
-        } else {
-          setActiveWave(3);
-          showToast("🔥 WAVE 3: BOSS FIGHT 2X FEVER!", "#ec4899");
-          soundSynth.playFanfare();
-        }
-      } else if (activeWave === 3) {
-        if (w3TurnStep < 4) {
-          setW3TurnStep((s) => ((s + 1) as 1 | 2 | 3 | 4));
-        } else {
-          handleMatchTimeExpired();
-        }
-      }
-    }, 1400);
-  };
-
-  // --------------------------------------------------------------------------
-  // MATCH TIME EXPIRED & VAULT TRIGGER
-  // --------------------------------------------------------------------------
-
-  const handleMatchTimeExpired = () => {
-    setIsMatchActive(false);
+  const endMatch = () => {
+    if (ended.current) return;
+    ended.current = true;
+    endTime.current = Date.now();
+    setIsPlayingAudio(false);
+    clear();
     stopEnglishSpeech();
-    soundSynth.playFanfare();
+    setFloatingToast(null);
+    setIsMatchActive(false);
     setIsVaultModalOpen(true);
   };
 
-  // --------------------------------------------------------------------------
-  // WAVE 1: CLICK OPTION HANDLER
-  // --------------------------------------------------------------------------
-
-  const handleWave1Select = (optionIndex: number, usedMic: boolean = false) => {
-    const option = currentW1.options[optionIndex];
-    if (!option) return;
-
-    const responseTimeMs = Date.now() - questionStartTimeRef.current;
-    const responseTimeSeconds = responseTimeMs / 1000;
-
-    if (option.isCorrect) {
-      // Correct!
-      const nextStreak = currentStreak + 1;
-      setCurrentStreak(nextStreak);
-
-      // Check Unstoppable Mode trigger (8x streak)
-      let bonusTimeEarned = 0;
-      if (nextStreak === 8) {
-        setIsUnstoppableActive(true);
-        setUnstoppableCount((c) => c + 1);
-        bonusTimeEarned = 5;
-        setMatchTimeLeft((t) => t + 5);
-        showToast("🔥 UNSTOPPABLE MODE: +5 SECONDS!", "#f59e0b");
-        soundSynth.playFanfare();
-      }
-
-      // Calculate score with Anti-Farming weights
-      const calc = calculateQuestionScore({
-        wave: 1,
-        targetWord: currentW1.targetWord,
-        responseTimeSeconds,
-        currentStreak: nextStreak,
-        usedMic,
-        voiceMatched: usedMic,
-      });
-
-      setScore((s) => s + calc.finalQuestionPoints);
-      setActiveNpcMood(calc.isCharismaTip ? "proud" : "happy");
-      soundSynth.playCorrect();
-
-      if (calc.isCharismaTip) {
-        showToast(`⚡ CHARISMA TIP! +${calc.finalQuestionPoints}`, "#38bdf8");
-      } else {
-        showToast(`+${calc.finalQuestionPoints}`, "#10b981");
-      }
-
-      // Record Word Mastery
-      recordWordResult(currentW1.targetWord, true);
-
-      // Turn log
-      const turnLog: MatchTurnLog = {
-        turnIndex: turnLogs.length + 1,
-        wave: 1,
-        questionId: currentW1.id,
-        targetWord: currentW1.targetWord,
-        shownAt: questionStartTimeRef.current,
-        answeredAt: Date.now(),
-        responseTimeMs,
-        isCorrect: true,
-        selectedText: option.text,
-        usedMic,
-        noveltyWeight: calc.noveltyWeight,
-        comboMultiplier: calc.comboMultiplier,
-        speedBonus: calc.speedBonus,
-        earnedPoints: calc.finalQuestionPoints,
-      };
-      setTurnLogs((logs) => [...logs, turnLog]);
-
-      setTimeout(() => {
-        if (w1Index + 1 < stage.wave1Items.length) {
-          setW1Index((i) => i + 1);
-        } else {
-          setActiveWave(2);
-          showToast("WAVE 2: REAL-WORLD GRAB!", "#2563eb");
-          soundSynth.playFanfare();
-        }
-      }, 1000);
-    } else {
-      // Wrong answer! Trigger Scripted Comedy Feedback Reaction!
-      setCurrentStreak(0);
-      setIsUnstoppableActive(false);
-      setActiveNpcMood(option.npcReactionMood);
-      setActiveComedyReaction(option.npcReaction);
-      soundSynth.playWrong();
-
-      // Record Missed Word for Spaced Repetition Bounty
-      recordWordResult(currentW1.targetWord, false);
-
-      const turnLog: MatchTurnLog = {
-        turnIndex: turnLogs.length + 1,
-        wave: 1,
-        questionId: currentW1.id,
-        targetWord: currentW1.targetWord,
-        shownAt: questionStartTimeRef.current,
-        answeredAt: Date.now(),
-        responseTimeMs,
-        isCorrect: false,
-        selectedText: option.text,
-        usedMic,
-        noveltyWeight: 1.0,
-        comboMultiplier: 1.0,
-        speedBonus: 1.0,
-        earnedPoints: 0,
-      };
-      setTurnLogs((logs) => [...logs, turnLog]);
-
-      // Advance to next unvisited question after showing comedy feedback
-      setTimeout(() => {
-        setActiveComedyReaction(null);
-        if (w1Index + 1 < stage.wave1Items.length) {
-          setW1Index((i) => i + 1);
-        } else {
-          setActiveWave(2);
-          showToast("WAVE 2: REAL-WORLD GRAB!", "#2563eb");
-          soundSynth.playFanfare();
-        }
-      }, 1800);
-    }
+  const advance = () => {
+    if (ended.current) return;
+    setActiveComedyReaction(null);
+    setActiveNpcMood("happy");
+    setPatiencePercent(100);
+    setGrabbedItemIds([]);
+    setIsPlayingAudio(false);
+    setIsListeningMic(false);
+    setMicStatusText("");
+    stopEnglishSpeech();
+    if (activeWave === 1) {
+      if (w1Index + 1 < stage.wave1Items.length) setW1Index(w1Index + 1);
+      else setActiveWave(2);
+    } else if (activeWave === 2) {
+      if (w2Index + 1 < stage.wave2Items.length) setW2Index(w2Index + 1);
+      else setActiveWave(3);
+    } else if (w3TurnStep < 4) {
+      setW3TurnStep((w3TurnStep + 1) as 2 | 3 | 4);
+    } else endMatch();
   };
 
-  // --------------------------------------------------------------------------
-  // WAVE 2: REAL-WORLD GRAB (TAP/DRAG ITEM)
-  // --------------------------------------------------------------------------
-
-  const handleWave2ItemTap = (itemId: string) => {
-    if (grabbedItemIds.includes(itemId)) return;
-
-    const responseTimeMs = Date.now() - questionStartTimeRef.current;
-    const responseTimeSeconds = responseTimeMs / 1000;
-
-    if (currentW2.targetItemIds.includes(itemId)) {
-      // Correct item grabbed!
-      const updatedGrabbed = [...grabbedItemIds, itemId];
-      setGrabbedItemIds(updatedGrabbed);
-      soundSynth.playCorrect();
-
-      // Check if all requested items grabbed
-      const allGrabbed = currentW2.targetItemIds.every((id) => updatedGrabbed.includes(id));
-
-      if (allGrabbed) {
-        const nextStreak = currentStreak + 1;
-        setCurrentStreak(nextStreak);
-
-        const calc = calculateQuestionScore({
-          wave: 2,
-          targetWord: currentW2.targetWord,
-          responseTimeSeconds,
-          currentStreak: nextStreak,
-          usedMic: false,
-          voiceMatched: false,
-        });
-
-        setScore((s) => s + calc.finalQuestionPoints);
-        showToast(`GRAB MATCH! +${calc.finalQuestionPoints}`, "#10b981");
-
-        // Turn log
-        const turnLog: MatchTurnLog = {
-          turnIndex: turnLogs.length + 1,
-          wave: 2,
-          questionId: currentW2.id,
-          targetWord: currentW2.targetWord,
-          shownAt: questionStartTimeRef.current,
-          answeredAt: Date.now(),
-          responseTimeMs,
-          isCorrect: true,
-          selectedText: itemId,
-          usedMic: false,
-          noveltyWeight: calc.noveltyWeight,
-          comboMultiplier: calc.comboMultiplier,
-          speedBonus: calc.speedBonus,
-          earnedPoints: calc.finalQuestionPoints,
-        };
-        setTurnLogs((logs) => [...logs, turnLog]);
-
-        setTimeout(() => {
-          setGrabbedItemIds([]);
-          if (w2Index + 1 < stage.wave2Items.length) {
-            setW2Index((i) => i + 1);
-          } else {
-            setActiveWave(3);
-            showToast("🔥 WAVE 3: BOSS FIGHT 2X FEVER!", "#ec4899");
-            soundSynth.playFanfare();
-          }
-        }, 1100);
-      }
-    } else {
-      // Wrong item grabbed!
-      soundSynth.playWrong();
-      setActiveNpcMood("shocked_laugh");
-      setActiveComedyReaction(currentW2.npcWrongReaction);
-      setCurrentStreak(0);
-      setIsUnstoppableActive(false);
+  const resolveTurn = (correct: boolean, selectedText: string, answeredAt: number, usedMic = false) => {
+    if (busy.current || ended.current || briefing) return;
+    busy.current = true;
+    const item = activeWave === 1 ? currentW1 : activeWave === 2 ? currentW2 : currentW3Turn;
+    const questionId = activeWave === 1 ? currentW1.id : activeWave === 2 ? currentW2.id : stage.wave3Boss.id + "_step" + w3TurnStep;
+    const responseTimeMs = Math.max(1, answeredAt - questionStartTimeRef.current);
+    const streak = correct ? currentStreak + 1 : 0;
+    setCurrentStreak(streak);
+    setIsUnstoppableActive(streak >= 8);
+    if (streak === 8) {
+      setUnstoppableCount(c => c + 1);
+      setMatchTimeLeft(t => t + 5);
     }
+    const calc = calculateQuestionScore({
+      wave: activeWave, targetWord: item.targetWord, responseTimeSeconds: responseTimeMs / 1000,
+      currentStreak: streak, usedMic, voiceMatched: usedMic,
+    });
+    const completedChain = activeWave === 3 && w3TurnStep === 4 &&
+      turnLogs.filter(t => t.wave === 3 && t.isCorrect).length === 3;
+    const earnedPoints = correct ? calc.finalQuestionPoints + (completedChain ? stage.wave3Boss.completionBonus : 0) : 0;
+    const log: MatchTurnLog = {
+      turnIndex: turnLogs.length + 1, wave: activeWave, questionId, targetWord: item.targetWord,
+      shownAt: questionStartTimeRef.current, answeredAt, responseTimeMs, isCorrect: correct,
+      selectedText, usedMic, noveltyWeight: calc.noveltyWeight, comboMultiplier: calc.comboMultiplier,
+      speedBonus: calc.speedBonus, earnedPoints,
+    };
+    setTurnLogs(logs => [...logs, log]);
+    recordWordResult(item.targetWord, correct);
+    if (correct) {
+      soundSynth.playCorrect();
+      setActiveNpcMood("proud");
+      setScore(s => s + earnedPoints);
+      showToast("+" + earnedPoints + (streak === 8 ? " · +5s" : ""), "#10b981");
+    } else {
+      soundSynth.playWrong();
+      setActiveNpcMood("facepalm");
+      if (!selectedText) {
+        setScore(s => Math.max(0, s - 50));
+        showToast("زمان پاسخ تمام شد", "#ef4444");
+      }
+      const answer = "options" in item
+        ? item.playerTemplate.replace("___", item.options.find(o => o.isCorrect)!.text)
+        : item.trayItems.filter(t => item.targetItemIds.includes(t.id)).map(t => t.nameEn).join(" + ");
+      setActiveComedyReaction(answer);
+    }
+    delay(advance, correct ? 650 : 2000);
   };
 
-  // --------------------------------------------------------------------------
-  // WAVE 3: BOSS FIGHT CONTINUOUS CHAIN TURN
-  // --------------------------------------------------------------------------
+  const onSilence = useEffectEvent(() => {
+    if (busy.current || ended.current) return;
+    const next = Math.max(0, patiencePercent - 100 / (patienceDurationSeconds * 10));
+    setPatiencePercent(next);
+    if (next <= 0.001) resolveTurn(false, "", Date.now());
+  });
+  const onMatchTick = useEffectEvent(() => {
+    if (ended.current) return;
+    setMatchTimeLeft(t => Math.max(0, t - 1));
+    if (matchTimeLeft <= 1) endMatch();
+  });
+  useEffect(() => {
+    if (briefing || !isMatchActive) return;
+    const patience = setInterval(() => onSilence(), 100);
+    const timer = setInterval(() => onMatchTick(), 1000);
+    return () => {
+      clearInterval(timer);
+      clearInterval(patience);
+    };
+  }, [briefing, isMatchActive]);
 
-  const handleWave3Select = (optionIndex: number, usedMic: boolean = false) => {
-    const option = currentW3Turn.options[optionIndex];
-    if (!option) return;
-
-    const responseTimeMs = Date.now() - questionStartTimeRef.current;
-    const responseTimeSeconds = responseTimeMs / 1000;
-
-    if (option.isCorrect) {
-      const nextStreak = currentStreak + 1;
-      setCurrentStreak(nextStreak);
-
-      const calc = calculateQuestionScore({
-        wave: 3,
-        targetWord: currentW3Turn.targetWord,
-        responseTimeSeconds,
-        currentStreak: nextStreak,
-        usedMic,
-        voiceMatched: usedMic,
-      });
-
-      setScore((s) => s + calc.finalQuestionPoints);
-      soundSynth.playCorrect();
-      showToast(`CHAIN STEP ${w3TurnStep}/4! +${calc.finalQuestionPoints}`, "#ec4899");
-
-      // Turn log
-      const turnLog: MatchTurnLog = {
-        turnIndex: turnLogs.length + 1,
-        wave: 3,
-        questionId: `${stage.wave3Boss.id}_step${w3TurnStep}`,
-        targetWord: currentW3Turn.targetWord,
-        shownAt: questionStartTimeRef.current,
-        answeredAt: Date.now(),
-        responseTimeMs,
-        isCorrect: true,
-        selectedText: option.text,
-        usedMic,
-        noveltyWeight: calc.noveltyWeight,
-        comboMultiplier: calc.comboMultiplier,
-        speedBonus: calc.speedBonus,
-        earnedPoints: calc.finalQuestionPoints,
-      };
-      setTurnLogs((logs) => [...logs, turnLog]);
-
-      if (w3TurnStep < 4) {
-        setTimeout(() => {
-          setW3TurnStep((s) => ((s + 1) as 1 | 2 | 3 | 4));
-        }, 1100);
-      } else {
-        // Boss Defeated! No looping - advance straight to Vault / Celebration!
-        setScore((s) => s + stage.wave3Boss.completionBonus);
-        showToast(`BOSS DEFEATED! +${stage.wave3Boss.completionBonus} BONUS`, "#f59e0b");
-        soundSynth.playFanfare();
-        setTimeout(() => {
-          handleMatchTimeExpired();
-        }, 1400);
-      }
+  const selectReply = (index: number, answeredAt: number, usedMic = false) => {
+    const option = (activeWave === 1 ? deck.replies[w1Index] : deck.boss[w3TurnStep - 1])[index];
+    if (option) resolveTurn(option.isCorrect, option.text, answeredAt, usedMic);
+  };
+  const handleWave2ItemTap = (itemId: string, answeredAt: number) => {
+    if (busy.current || ended.current || grabbedItemIds.includes(itemId)) return;
+    const grabbed = [...grabbedItemIds, itemId];
+    if (!currentW2.targetItemIds.includes(itemId)) {
+      resolveTurn(false, grabbed.join(", "), answeredAt);
     } else {
-      // Chain broken!
-      setCurrentStreak(0);
-      setIsUnstoppableActive(false);
-      setActiveNpcMood(option.npcReactionMood);
-      setActiveComedyReaction(option.npcReaction);
-      soundSynth.playWrong();
-
-      setTimeout(() => {
-        setActiveComedyReaction(null);
-        if (w3TurnStep < 4) {
-          setW3TurnStep((s) => ((s + 1) as 1 | 2 | 3 | 4));
-        } else {
-          handleMatchTimeExpired();
-        }
-      }, 1800);
+      setGrabbedItemIds(grabbed);
+      if (currentW2.targetItemIds.every(id => grabbed.includes(id))) {
+        resolveTurn(true, grabbed.join(", "), answeredAt);
+      } else soundSynth.playClick();
     }
   };
+  const onShortcut = useEffectEvent((event: KeyboardEvent) => {
+    if (event.repeat || event.ctrlKey || event.altKey || event.metaKey || activeWave === 2 || !/^[123]$/.test(event.key)) return;
+    selectReply(Number(event.key) - 1, eventTime(event));
+  });
+  useEffect(() => {
+    const listener = (event: KeyboardEvent) => onShortcut(event);
+    window.addEventListener("keydown", listener);
+    return () => window.removeEventListener("keydown", listener);
+  }, []);
 
-  // --------------------------------------------------------------------------
   // SPEAK-TO-WIN MIC BOOSTER (WEB SPEECH API)
   // --------------------------------------------------------------------------
 
   const toggleMicrophone = () => {
+    if (busy.current || ended.current || briefing) return;
     if (isListeningMic) {
       if (recognitionRef.current) {
         try { recognitionRef.current.stop(); } catch {}
@@ -606,9 +359,7 @@ export function StreetVibeArena({ level, onClose, onNextLevel, onOpenLeaderboard
     }
 
     // Check browser SpeechRecognition support
-    const SpeechRecognition =
-      (window as unknown as { SpeechRecognition?: any }).SpeechRecognition ||
-      (window as unknown as { webkitSpeechRecognition?: any }).webkitSpeechRecognition;
+    const SpeechRecognition = getSpeechRecognitionCtor();
 
     if (!SpeechRecognition) {
       alert("مرورگر شما از SpeechRecognition پشتیبانی نمی‌کند. از گزینه‌های متنی استفاده کنید.");
@@ -622,44 +373,38 @@ export function StreetVibeArena({ level, onClose, onNextLevel, onOpenLeaderboard
       recognition.interimResults = false;
 
       recognition.onstart = () => {
+        if (recognitionRef.current !== recognition) return;
         setIsListeningMic(true);
         setMicStatusText("در حال شنیدن... جمله را بخوانید 🎙️");
       };
 
-      recognition.onresult = (event: any) => {
+      recognition.onresult = (event) => {
+        if (recognitionRef.current !== recognition) return;
         const transcript = event.results[0][0].transcript.toLowerCase().trim();
         setIsListeningMic(false);
         setMicStatusText(`شنیده شد: "${transcript}"`);
 
-        // Check if transcript contains target word or sentence
-        const targetWord =
-          activeWave === 1
-            ? currentW1.targetWord.toLowerCase()
-            : activeWave === 3
-            ? currentW3Turn.targetWord.toLowerCase()
-            : "";
-
-        if (targetWord && transcript.includes(targetWord)) {
-          showToast("🔥 3X VOICE CHARISMA BONUS!", "#10b981");
-          soundSynth.playFanfare();
-          if (activeWave === 1) {
-            const correctIdx = currentW1.options.findIndex((o) => o.isCorrect);
-            handleWave1Select(correctIdx, true);
-          } else if (activeWave === 3) {
-            const correctIdx = currentW3Turn.options.findIndex((o) => o.isCorrect);
-            handleWave3Select(correctIdx, true);
-          }
+        if (busy.current || ended.current) return;
+        const options = activeWave === 1 ? deck.replies[w1Index] : deck.boss[w3TurnStep - 1];
+        const template = activeWave === 1 ? currentW1.playerTemplate : currentW3Turn.playerTemplate;
+        const normalize = (text: string) => text.toLowerCase().replace(/[^a-z0-9 ]/g, "").replace(/ +/g, " ").trim();
+        const heard = normalize(transcript);
+        const index = options.findIndex(o => heard === normalize(o.text) || heard === normalize(template.replace("___", o.text)));
+        if (index >= 0) {
+          selectReply(index, eventTime(event), true);
         } else {
           showToast("تلفظ تطبیق نیافت، دوباره تلاش کنید", "#ef4444");
         }
       };
 
       recognition.onerror = () => {
+        if (recognitionRef.current !== recognition) return;
         setIsListeningMic(false);
         setMicStatusText("خطا در تشخیص صدا");
       };
 
       recognition.onend = () => {
+        if (recognitionRef.current !== recognition) return;
         setIsListeningMic(false);
       };
 
@@ -671,12 +416,12 @@ export function StreetVibeArena({ level, onClose, onNextLevel, onOpenLeaderboard
   };
 
   // --------------------------------------------------------------------------
-  // DOUBLE-OR-NOTHING VAULT HANDLERS
+  // Optional score challenge
   // --------------------------------------------------------------------------
 
   const handleBankPoints = () => {
     setIsVaultModalOpen(false);
-    finalizeMatch(score, false);
+    finalizeMatch(score);
   };
 
   const handleTriggerVaultQuestion = () => {
@@ -685,46 +430,47 @@ export function StreetVibeArena({ level, onClose, onNextLevel, onOpenLeaderboard
   };
 
   const handleVaultAnswer = (choiceIndex: number) => {
+    if (saved.current || vaultSelectedChoice !== null) return;
     setVaultSelectedChoice(choiceIndex);
-    const option = stage.vaultQuestion.options[choiceIndex];
+    const option = deck.vault[choiceIndex];
 
     const outcome = resolveDoubleOrNothingVault(score, true, option.isCorrect);
 
     if (option.isCorrect) {
       soundSynth.playFanfare();
-      showToast(`VAULT WON! 1.5X SCORE: ${outcome.finalScore}`, "#f59e0b");
     } else {
       soundSynth.playWrong();
-      showToast(`VAULT BURNED 30%: ${outcome.finalScore}`, "#ef4444");
     }
 
-    setTimeout(() => {
-      setIsVaultQuestionActive(false);
-      finalizeMatch(outcome.finalScore, true, option.isCorrect);
-    }, 2000);
+    setIsVaultQuestionActive(false);
+    finalizeMatch(outcome.finalScore, true, option.isCorrect);
   };
 
   // --------------------------------------------------------------------------
   // MATCH FINALIZATION & ANTI-CHEAT SUBMISSION
   // --------------------------------------------------------------------------
 
-  const finalizeMatch = async (
+  const finalizeMatch = (
     finalScore: number,
     vaultAttempted: boolean = false,
     vaultSuccess?: boolean
   ) => {
-    const totalDurationMs = Date.now() - matchStartTimeRef.current;
+    if (saved.current) return;
+    saved.current = true;
+    stopEnglishSpeech();
+    const finishedAt = endTime.current;
+    const totalDurationMs = finishedAt - matchStartTimeRef.current;
     const correctCount = turnLogs.filter((t) => t.isCorrect).length;
-    const totalCount = Math.max(1, turnLogs.length);
+    const totalCount = stage.wave1Items.length + stage.wave2Items.length + stage.wave3Boss.turns.length;
     const accuracyPct = Math.round((correctCount / totalCount) * 100);
 
     const payload: MatchPayload = {
       stageNumber: stage.stageNumber,
       locationId: stage.locationId,
       startedAt: matchStartTimeRef.current,
-      finishedAt: Date.now(),
+      finishedAt,
       totalDurationMs,
-      allowedTimeSeconds: 120 + unstoppableCount * 10,
+      allowedTimeSeconds: STREET_SECONDS + unstoppableCount * 5,
       turns: turnLogs,
       finalScore,
       accuracyPct,
@@ -735,24 +481,13 @@ export function StreetVibeArena({ level, onClose, onNextLevel, onOpenLeaderboard
       vaultSuccess,
     };
 
-    // Client validation
+    // Validate the timed portion only. The optional bonus is untimed.
     const clientValidation = validateMatchSubmission(payload);
 
-    // Save record to universal EnDoora storage
-    saveStageBestPoints("vocabulary", "A1", stage.stageNumber, finalScore);
-    const dailyHighScore = getLevelDailyHighScore("vocabulary", "A1");
-    const isDaily = finalScore > dailyHighScore;
-
-    const outcome = recordVocabRushCompletion(
-      "vocabulary",
-      "A1",
-      stage.stageNumber,
-      finalScore,
-      accuracyPct,
-      correctCount,
-      totalCount,
-      stage.xpReward
-    );
+    const verdict = vocabularyResult("A1", stage.stageNumber, correctCount, totalCount);
+    const passed = clientValidation.isValid && verdict.passed;
+    const outcome = recordVocabRushCompletion("vocabulary", "A1", stage.stageNumber,
+      finalScore, accuracyPct, correctCount, totalCount, stage.xpReward, { ...verdict, passed });
 
     // Asynchronously send to server anti-cheat endpoint
     try {
@@ -764,12 +499,14 @@ export function StreetVibeArena({ level, onClose, onNextLevel, onOpenLeaderboard
     } catch {}
 
     setCelebrationData({
-      stars: clientValidation.starsEarned,
+      passed,
+      stars: passed ? verdict.stars : 0,
       finalScore,
       xpEarned: outcome.xpEarned,
       wordsLearned: correctCount,
+      valid: clientValidation.isValid,
       accuracy: accuracyPct,
-      isDailyRecord: isDaily,
+      isDailyRecord: outcome.isDailyRecord,
     });
 
     setIsCelebrationOpen(true);
@@ -778,6 +515,14 @@ export function StreetVibeArena({ level, onClose, onNextLevel, onOpenLeaderboard
   // --------------------------------------------------------------------------
   // RENDER
   // --------------------------------------------------------------------------
+
+  if (briefing) return (
+    <SkillStageBriefingModal skill="vocabulary" cefr="A1" levelNumber={stage.stageNumber}
+      isOpen onStart={() => {
+        matchStartTimeRef.current = Date.now();
+        setBriefing(false);
+      }} />
+  );
 
   // Check if current target word is in missed bounty queue
   const isBountyTarget =
@@ -800,6 +545,7 @@ export function StreetVibeArena({ level, onClose, onNextLevel, onOpenLeaderboard
         } ${activeWave === 3 ? styles.feverMode : ""}`}
         onClick={(e) => e.stopPropagation()}
       >
+        {isMatchActive && <>
         {/* Floating Score Toast */}
         {floatingToast && (
           <div
@@ -987,12 +733,12 @@ export function StreetVibeArena({ level, onClose, onNextLevel, onOpenLeaderboard
           {activeComedyReaction && (
             <div className={styles.comedyReactionBubble}>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.75rem", width: "100%" }}>
-                <span>🎭 {activeComedyReaction}</span>
+                <span>💡 {activeComedyReaction}</span>
                 <button
                   className={styles.miniAudioBtn}
                   onClick={() => speakCurrentNpcLine(activeComedyReaction)}
                   type="button"
-                  title="شنیدن واکنش طنز"
+                  title="شنیدن پاسخ درست"
                 >
                   🔊
                 </button>
@@ -1017,11 +763,11 @@ export function StreetVibeArena({ level, onClose, onNextLevel, onOpenLeaderboard
 
             {/* Options Grid */}
             <div className={styles.optionsGrid}>
-              {currentW1.options.map((opt, idx) => (
+              {deck.replies[w1Index].map((opt, idx) => (
                 <button
                   key={idx}
                   className={styles.optionBtn}
-                  onClick={() => handleWave1Select(idx)}
+                  onClick={(event) => selectReply(idx, eventTime(event))}
                   type="button"
                 >
                   <span>{opt.text}</span>
@@ -1038,7 +784,7 @@ export function StreetVibeArena({ level, onClose, onNextLevel, onOpenLeaderboard
                 type="button"
               >
                 <span>🎙️</span>
-                <span>{isListeningMic ? "در حال شنیدن گفتار شما..." : "خواندن کل جمله (بونوس ۳ برابری)"}</span>
+                <span>{isListeningMic ? "در حال شنیدن گفتار شما..." : "گفتن گزینه یا خواندن جمله (امتیاز سه‌برابر)"}</span>
               </button>
               {micStatusText && (
                 <span style={{ fontSize: "0.8rem", color: "#94a3b8" }}>{micStatusText}</span>
@@ -1056,19 +802,19 @@ export function StreetVibeArena({ level, onClose, onNextLevel, onOpenLeaderboard
               👇 وسایل درخواستی را سریعاً لمس کن و به شخصیت تحویل بده (بدون ترجمه!):
             </span>
             <div className={styles.trayGrid}>
-              {currentW2.trayItems.map((item) => {
+              {deck.trays[w2Index].map((item) => {
                 const isSelected = grabbedItemIds.includes(item.id);
                 return (
-                  <div
+                  <button type="button" aria-pressed={isSelected}
                     key={item.id}
                     className={`${styles.trayItemCard} ${
                       isSelected ? styles.trayItemCardSelected : ""
                     }`}
-                    onClick={() => handleWave2ItemTap(item.id)}
+                    onClick={(event) => handleWave2ItemTap(item.id, eventTime(event))}
                   >
                     <span className={styles.trayItemIcon}>{item.icon}</span>
                     <span className={styles.trayItemLabel}>{item.nameEn}</span>
-                  </div>
+                  </button>
                 );
               })}
             </div>
@@ -1108,7 +854,7 @@ export function StreetVibeArena({ level, onClose, onNextLevel, onOpenLeaderboard
                   w3TurnStep === 4 ? styles.chainStepActive : ""
                 }`}
               >
-                ۴. خداحافظی و برد
+                ۴. پایان مکالمه
               </span>
             </div>
 
@@ -1123,11 +869,11 @@ export function StreetVibeArena({ level, onClose, onNextLevel, onOpenLeaderboard
 
             {/* Boss Options */}
             <div className={styles.optionsGrid}>
-              {currentW3Turn.options.map((opt, idx) => (
+              {deck.boss[w3TurnStep - 1].map((opt, idx) => (
                 <button
                   key={idx}
                   className={styles.optionBtn}
-                  onClick={() => handleWave3Select(idx)}
+                  onClick={(event) => selectReply(idx, eventTime(event))}
                   type="button"
                 >
                   <span>{opt.text}</span>
@@ -1139,20 +885,19 @@ export function StreetVibeArena({ level, onClose, onNextLevel, onOpenLeaderboard
         )}
       </div>
 
-      {/* ----------------------------------------------------------------------
-          DOUBLE-OR-NOTHING VAULT MODAL (AT 00:00)
-          ---------------------------------------------------------------------- */}
+        </>}
+
       {isVaultModalOpen && (
         <div className={styles.vaultOverlay}>
           <div className={styles.vaultModal}>
             <div className={styles.vaultIcon}>🏦</div>
-            <h2 className={styles.vaultTitle}>صندوق ریسک یا ثبت امتیاز (Double-or-Nothing)?</h2>
+            <h2 className={styles.vaultTitle}>امتیازت را ثبت می‌کنی یا ریسک می‌کنی؟</h2>
             <p className={styles.vaultDesc}>
-              زمان ۹۰ ثانیه بازی به پایان رسید! امتیاز خام شما در این راند:
+              {turnLogs.filter(t => t.isCorrect).length} پاسخ درست از ۱۳ نوبت. سؤال صندوق فقط امتیازت را تغییر می‌دهد.
             </p>
             <div className={styles.vaultScoreHighlight}>{score.toLocaleString()} امتیاز</div>
             <p style={{ fontSize: "0.88rem", color: "#64748b" }}>
-              می‌توانید امتیازتان را همین الان ثبت کنید، یا با پاسخ به یک تک‌سوال غول مرحله، امتیازتان را
+              می‌توانید امتیازتان را همین الان ثبت کنید، یا با پاسخ به یک سؤال اختیاری، امتیازتان را
               ۱.۵ برابر (۵۰٪ بیشتر) کنید! (هشدار: در صورت پاسخ اشتباه، ۳۰٪ از امتیاز شما می‌سوزد).
             </p>
             <div className={styles.vaultActions}>
@@ -1172,14 +917,14 @@ export function StreetVibeArena({ level, onClose, onNextLevel, onOpenLeaderboard
       )}
 
       {/* ----------------------------------------------------------------------
-          SUDDEN-DEATH VAULT QUESTION MODAL
+          OPTIONAL BONUS QUESTION
           ---------------------------------------------------------------------- */}
       {isVaultQuestionActive && (
         <div className={styles.vaultOverlay}>
           <div className={styles.vaultModal} style={{ maxWidth: 700 }}>
             <span style={{ fontSize: "2.5rem" }}>⚡</span>
             <h3 style={{ color: "#d97706", margin: 0, fontWeight: 900 }}>
-              چالش تک‌سوال مرگ ناگهانی صندوق!
+              سؤال اختیاری صندوق
             </h3>
             <p style={{ color: "#1e293b", fontSize: "1.1rem", fontWeight: 700 }}>
               {stage.vaultQuestion.npcAvatar} {stage.vaultQuestion.npcName}: &quot;
@@ -1191,13 +936,13 @@ export function StreetVibeArena({ level, onClose, onNextLevel, onOpenLeaderboard
               type="button"
               style={{ margin: "0.25rem auto 1rem", display: "inline-flex" }}
             >
-              {isPlayingAudio ? "⏹️ توقف صدا" : "🔊 شنیدن سوال غول مرحله"}
+              {isPlayingAudio ? "⏹️ توقف صدا" : "🔊 شنیدن سؤال صندوق"}
             </button>
             <div className={styles.playerTemplateBubble}>
               {stage.vaultQuestion.playerTemplate}
             </div>
             <div className={styles.optionsGrid}>
-              {stage.vaultQuestion.options.map((opt, idx) => (
+              {deck.vault.map((opt, idx) => (
                 <button
                   key={idx}
                   className={styles.optionBtn}
@@ -1231,8 +976,20 @@ export function StreetVibeArena({ level, onClose, onNextLevel, onOpenLeaderboard
             </div>
 
             <h2 className={styles.celebrationTitle}>
-              {celebrationData.stars >= 2 ? "تبریک! رکورد عالی ثبت شد 🏆" : "آفرین! استیج به پایان رسید ✨"}
+              {celebrationData.passed ? "مرحله را با موفقیت تمام کردی!" : "مرحله را دوباره تمرین کن"}
             </h2>
+            <p>
+              {celebrationData.valid
+                ? <>{celebrationData.wordsLearned} پاسخ درست از ۱۳ نوبت · حداقل لازم ۱۰ پاسخ درست</>
+                : "زمان ثبت‌شده معتبر نبود. برای ثبت نتیجه، مرحله را دوباره انجام بده."}
+              {vaultSelectedChoice !== null && <>
+                <br />
+                {deck.vault[vaultSelectedChoice].isCorrect ? "پاسخ صندوق درست بود، ۵۰٪ امتیاز بیشتر گرفتی." : "پاسخ صندوق اشتباه بود، ۳۰٪ امتیاز کم شد."}
+                <br />
+                <span dir="ltr">{stage.vaultQuestion.playerTemplate.replace("___", deck.vault.find(o => o.isCorrect)!.text)}</span>
+              </>}
+            </p>
+            <button className={styles.vaultBankBtn} type="button" onClick={onRetry}>تلاش دوباره</button>
 
             <div className={styles.statsGrid}>
               <div className={styles.statCard}>
@@ -1273,7 +1030,7 @@ export function StreetVibeArena({ level, onClose, onNextLevel, onOpenLeaderboard
                 بازگشت به نقشه شهر
               </button>
 
-              {onNextLevel && level.levelNumber < 10 && (
+              {celebrationData.passed && onNextLevel && level.levelNumber < 10 && (
                 <button
                   style={{
                     flex: 1,
