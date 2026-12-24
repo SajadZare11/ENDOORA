@@ -472,6 +472,119 @@
 
 .primaryButton:disabled { cursor: wait; opacity: 0.68; transform: none; }
 
+/* Hero Quick-Jump Goal Selector */
+.heroQuickGoals {
+  margin-block-start: var(--space-6);
+  padding-block-start: var(--space-5);
+  border-block-start: 1px solid color-mix(in srgb, var(--color-border) 72%, transparent);
+  display: grid;
+  gap: 0.65rem;
+}
+
+.heroQuickGoalsLabel {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--color-muted);
+}
+
+.heroQuickChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.heroQuickChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.42rem 0.85rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border);
+  background: color-mix(in srgb, var(--color-surface) 92%, transparent);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+}
+
+.heroQuickChip:hover {
+  transform: translateY(-1.5px);
+  border-color: color-mix(in srgb, var(--color-action) 45%, var(--color-border));
+  box-shadow: 0 6px 16px -4px rgba(15, 23, 42, 0.1);
+}
+
+.heroQuickChip[data-chip-theme="general"]:hover,
+.heroQuickChip[data-chip-theme="general"][data-active="true"] {
+  border-color: rgba(37, 99, 235, 0.48);
+  background: rgba(37, 99, 235, 0.09);
+  color: #1d4ed8;
+}
+
+.heroQuickChip[data-chip-theme="school"]:hover,
+.heroQuickChip[data-chip-theme="school"][data-active="true"] {
+  border-color: rgba(109, 40, 217, 0.48);
+  background: rgba(109, 40, 217, 0.09);
+  color: #6d28d9;
+}
+
+.heroQuickChip[data-chip-theme="ielts"]:hover,
+.heroQuickChip[data-chip-theme="ielts"][data-active="true"] {
+  border-color: rgba(159, 18, 57, 0.48);
+  background: rgba(159, 18, 57, 0.09);
+  color: #9f1239;
+}
+
+.heroQuickChip[data-chip-theme="skills"]:hover,
+.heroQuickChip[data-chip-theme="skills"][data-active="true"] {
+  border-color: rgba(4, 120, 87, 0.48);
+  background: rgba(4, 120, 87, 0.09);
+  color: #047857;
+}
+
+.heroQuickChip[data-chip-theme="kids"]:hover,
+.heroQuickChip[data-chip-theme="kids"][data-active="true"] {
+  border-color: rgba(234, 88, 12, 0.48);
+  background: rgba(234, 88, 12, 0.09);
+  color: #c2410c;
+}
+
+:global([data-theme="dark"]) .heroQuickChip {
+  background: rgba(15, 23, 42, 0.65);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+:global([data-theme="dark"]) .heroQuickChip[data-chip-theme="general"][data-active="true"],
+:global([data-theme="dark"]) .heroQuickChip[data-chip-theme="general"]:hover {
+  color: #93c5fd;
+  background: rgba(37, 99, 235, 0.22);
+}
+
+:global([data-theme="dark"]) .heroQuickChip[data-chip-theme="school"][data-active="true"],
+:global([data-theme="dark"]) .heroQuickChip[data-chip-theme="school"]:hover {
+  color: #c4b5fd;
+  background: rgba(124, 58, 237, 0.24);
+}
+
+:global([data-theme="dark"]) .heroQuickChip[data-chip-theme="ielts"][data-active="true"],
+:global([data-theme="dark"]) .heroQuickChip[data-chip-theme="ielts"]:hover {
+  color: #fda4af;
+  background: rgba(190, 18, 60, 0.24);
+}
+
+:global([data-theme="dark"]) .heroQuickChip[data-chip-theme="skills"][data-active="true"],
+:global([data-theme="dark"]) .heroQuickChip[data-chip-theme="skills"]:hover {
+  color: #6ee7b7;
+  background: rgba(16, 185, 129, 0.22);
+}
+
+:global([data-theme="dark"]) .heroQuickChip[data-chip-theme="kids"][data-active="true"],
+:global([data-theme="dark"]) .heroQuickChip[data-chip-theme="kids"]:hover {
+  color: #fdba74;
+  background: rgba(234, 88, 12, 0.24);
+}
+
 /* ==========================================================================
    FLOATING INTERACTIVE APP SHOWCASE (Aurora Glassmorphism)
    ========================================================================== */
@@ -1588,6 +1701,678 @@
   flex-wrap: wrap;
   gap: var(--space-3);
   margin-block-start: var(--space-4);
+}
+
+/* ==========================================================================
+   GOAL-TO-JOURNEY NAVIGATOR (Interactive Goal-Based Roadmap)
+   ========================================================================== */
+.navigatorSection {
+  --goal-accent: #2563eb;
+  --goal-accent-2: #0d9488;
+  --goal-text-accent: #1d4ed8;
+  --goal-soft: rgba(37, 99, 235, 0.08);
+  --goal-border: rgba(37, 99, 235, 0.28);
+  --goal-glow: rgba(37, 99, 235, 0.16);
+  position: relative;
+  transition: background 0.35s ease;
+}
+
+.navigatorSection[data-goal-theme="school"] {
+  --goal-accent: #6d28d9;
+  --goal-accent-2: #7c3aed;
+  --goal-text-accent: #6d28d9;
+  --goal-soft: rgba(109, 40, 217, 0.08);
+  --goal-border: rgba(109, 40, 217, 0.3);
+  --goal-glow: rgba(109, 40, 217, 0.17);
+}
+
+.navigatorSection[data-goal-theme="ielts"] {
+  --goal-accent: #9f1239;
+  --goal-accent-2: #d97706;
+  --goal-text-accent: #9f1239;
+  --goal-soft: rgba(159, 18, 57, 0.08);
+  --goal-border: rgba(159, 18, 57, 0.3);
+  --goal-glow: rgba(159, 18, 57, 0.17);
+}
+
+.navigatorSection[data-goal-theme="skills"] {
+  --goal-accent: #047857;
+  --goal-accent-2: #10b981;
+  --goal-text-accent: #047857;
+  --goal-soft: rgba(4, 120, 87, 0.08);
+  --goal-border: rgba(4, 120, 87, 0.3);
+  --goal-glow: rgba(16, 185, 129, 0.17);
+}
+
+.navigatorSection[data-goal-theme="kids"] {
+  --goal-accent: #ea580c;
+  --goal-accent-2: #f59e0b;
+  --goal-text-accent: #c2410c;
+  --goal-soft: rgba(234, 88, 12, 0.09);
+  --goal-border: rgba(234, 88, 12, 0.3);
+  --goal-glow: rgba(234, 88, 12, 0.17);
+}
+
+:global([data-theme="dark"]) .navigatorSection {
+  --goal-text-accent: #93c5fd;
+  --goal-soft: rgba(37, 99, 235, 0.18);
+  --goal-border: rgba(96, 165, 250, 0.36);
+  --goal-glow: rgba(56, 189, 248, 0.22);
+}
+
+:global([data-theme="dark"]) .navigatorSection[data-goal-theme="school"] {
+  --goal-text-accent: #c4b5fd;
+  --goal-soft: rgba(124, 58, 237, 0.2);
+  --goal-border: rgba(167, 139, 250, 0.38);
+  --goal-glow: rgba(139, 92, 246, 0.24);
+}
+
+:global([data-theme="dark"]) .navigatorSection[data-goal-theme="ielts"] {
+  --goal-text-accent: #fda4af;
+  --goal-soft: rgba(190, 18, 60, 0.2);
+  --goal-border: rgba(251, 113, 133, 0.38);
+  --goal-glow: rgba(244, 63, 94, 0.22);
+}
+
+:global([data-theme="dark"]) .navigatorSection[data-goal-theme="skills"] {
+  --goal-text-accent: #6ee7b7;
+  --goal-soft: rgba(16, 185, 129, 0.18);
+  --goal-border: rgba(52, 211, 153, 0.36);
+  --goal-glow: rgba(16, 185, 129, 0.22);
+}
+
+:global([data-theme="dark"]) .navigatorSection[data-goal-theme="kids"] {
+  --goal-text-accent: #fdba74;
+  --goal-soft: rgba(234, 88, 12, 0.2);
+  --goal-border: rgba(251, 146, 60, 0.38);
+  --goal-glow: rgba(249, 115, 22, 0.22);
+}
+
+.navigatorInner {
+  max-width: var(--content-width);
+  margin-inline: auto;
+}
+
+.navigatorHeader {
+  max-width: 50rem;
+  margin-block-end: clamp(var(--space-6), 3.5vw, var(--space-8));
+}
+
+.navigatorHeader .sectionLabel {
+  color: var(--goal-text-accent);
+  transition: color 0.3s ease;
+}
+
+.navigatorHeader h2 {
+  margin-block: var(--space-3) 0;
+  color: var(--color-text);
+  font-size: clamp(1.7rem, 2.75vw, 2.45rem);
+  font-weight: 850;
+  letter-spacing: -0.025em;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+.navigatorHeader > p {
+  max-width: 64ch;
+  margin-block: var(--space-3) 0;
+  color: var(--color-muted);
+  font-size: 0.96rem;
+  line-height: 1.85;
+}
+
+/* Goal Selector Tabs */
+.goalTabsRow {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-block-end: var(--space-6);
+}
+
+.goalTabButton {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.9rem 1rem;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--color-border);
+  background: color-mix(in srgb, var(--color-surface) 92%, transparent);
+  color: var(--color-text);
+  font-family: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 0.25s ease,
+              box-shadow 0.25s ease,
+              background-color 0.25s ease;
+}
+
+.goalTabButton:hover {
+  transform: translateY(-2px);
+  border-color: var(--goal-border);
+  box-shadow: 0 10px 24px -8px rgba(15, 23, 42, 0.1);
+}
+
+.goalTabButton[data-active="true"] {
+  border-color: var(--goal-accent);
+  background: linear-gradient(145deg, var(--goal-soft), var(--color-surface));
+  box-shadow:
+    0 12px 28px -8px var(--goal-glow),
+    inset 0 0 0 1px var(--goal-border);
+  transform: translateY(-2px);
+}
+
+.goalTabIcon {
+  inline-size: 2.55rem;
+  block-size: 2.55rem;
+  border-radius: 0.85rem;
+  display: grid;
+  place-items: center;
+  font-size: 1.3rem;
+  flex-shrink: 0;
+  background: color-mix(in srgb, var(--color-canvas) 75%, var(--color-surface));
+  border: 1px solid var(--color-border);
+  transition: transform 0.25s ease, background-color 0.25s ease, border-color 0.25s ease;
+}
+
+.goalTabButton[data-active="true"] .goalTabIcon {
+  background: linear-gradient(135deg, var(--goal-accent), var(--goal-accent-2));
+  border-color: transparent;
+  box-shadow: 0 6px 14px -3px var(--goal-glow);
+  transform: scale(1.05);
+}
+
+.goalTabCopy {
+  display: grid;
+  gap: 0.2rem;
+  min-inline-size: 0;
+}
+
+.goalTabCopy strong {
+  font-size: 0.88rem;
+  font-weight: 800;
+  line-height: 1.35;
+  color: var(--color-text);
+}
+
+.goalTabButton[data-active="true"] .goalTabCopy strong {
+  color: var(--goal-text-accent);
+}
+
+.goalTabCopy small {
+  font-size: 0.72rem;
+  color: var(--color-muted);
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Journey Panel */
+.journeyPanel {
+  display: grid;
+  gap: var(--space-6);
+}
+
+/* Summary Strip with Start from Step 1 CTA */
+.journeySummaryBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  padding: 1.1rem 1.35rem;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--goal-border);
+  background: linear-gradient(135deg, var(--goal-soft), color-mix(in srgb, var(--color-surface) 94%, transparent));
+  box-shadow: 0 10px 28px -12px var(--goal-glow);
+}
+
+.journeySummaryCopy {
+  display: grid;
+  gap: 0.35rem;
+  flex: 1 1 22rem;
+}
+
+.journeyStepCountPill {
+  width: fit-content;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.22rem 0.72rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  border: 1px solid var(--goal-border);
+  color: var(--goal-text-accent);
+  font-size: 0.74rem;
+  font-weight: 800;
+}
+
+.journeySummaryCopy p {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-text);
+  line-height: 1.7;
+}
+
+.goalAccentButton {
+  background: linear-gradient(135deg, var(--goal-accent), var(--goal-accent-2));
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow: 0 8px 22px -4px var(--goal-glow);
+}
+
+.goalAccentButton:hover {
+  background: linear-gradient(135deg, var(--goal-accent), var(--goal-accent-2));
+  filter: brightness(1.07);
+  box-shadow: 0 12px 28px -4px var(--goal-glow);
+}
+
+/* Connected 4-Stop Visual Stepper */
+.journeyStepper {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+/* Horizontal Connecting Gradient Track Line */
+.journeyStepper::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 2.35rem;
+  inset-inline: 5%;
+  block-size: 3px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(
+    90deg,
+    var(--goal-accent),
+    var(--goal-accent-2),
+    var(--goal-border)
+  );
+  opacity: 0.45;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.journeyStationCard {
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.25rem 1.15rem 1.05rem;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--color-border);
+  background: color-mix(in srgb, var(--color-surface) 96%, transparent);
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 0.3s ease,
+              box-shadow 0.3s ease,
+              background-color 0.3s ease;
+}
+
+.journeyStationCard::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  block-size: 3px;
+  background: linear-gradient(90deg, var(--goal-accent), var(--goal-accent-2));
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.journeyStationCard:hover {
+  transform: translateY(-4px);
+  border-color: var(--goal-border);
+  box-shadow: 0 16px 34px -10px var(--goal-glow);
+}
+
+.journeyStationCard[data-active="true"] {
+  transform: translateY(-4px);
+  border-color: var(--goal-accent);
+  background: linear-gradient(180deg, var(--goal-soft), var(--color-surface) 58%);
+  box-shadow:
+    0 18px 38px -10px var(--goal-glow),
+    inset 0 0 0 1px var(--goal-border);
+}
+
+.journeyStationCard[data-active="true"]::before {
+  opacity: 1;
+}
+
+.stationTopRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.stationNumberOrb {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 2.15rem;
+  block-size: 2.15rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-canvas) 75%, var(--color-surface));
+  border: 2px solid var(--goal-border);
+  color: var(--goal-text-accent);
+  font: 850 0.78rem/1 var(--font-family-latin);
+  transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+}
+
+.journeyStationCard[data-active="true"] .stationNumberOrb,
+.journeyStationCard[data-passed="true"] .stationNumberOrb {
+  background: linear-gradient(135deg, var(--goal-accent), var(--goal-accent-2));
+  border-color: transparent;
+  color: #ffffff;
+  box-shadow: 0 4px 12px -2px var(--goal-glow);
+}
+
+.journeyStationCard[data-active="true"] .stationNumberOrb {
+  transform: scale(1.08);
+}
+
+.stationMenuBadge {
+  font-size: 0.7rem;
+  font-weight: 750;
+  padding: 0.2rem 0.55rem;
+  border-radius: var(--radius-pill);
+  background: var(--goal-soft);
+  color: var(--goal-text-accent);
+  border: 1px solid var(--goal-border);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-inline-size: 100%;
+}
+
+.stationHeaderRow {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.stationIconBubble {
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  border-radius: 0.75rem;
+  display: grid;
+  place-items: center;
+  font-size: 1.3rem;
+  flex-shrink: 0;
+  background: color-mix(in srgb, var(--color-canvas) 80%, var(--color-surface));
+  border: 1px solid var(--color-border);
+  transition: transform 0.25s ease;
+}
+
+.journeyStationCard:hover .stationIconBubble,
+.journeyStationCard[data-active="true"] .stationIconBubble {
+  transform: scale(1.07);
+}
+
+.stationTitle {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--color-text);
+  line-height: 1.35;
+}
+
+.stationShortDesc {
+  margin: 0;
+  font-size: 0.81rem;
+  color: var(--color-muted);
+  line-height: 1.65;
+  flex: 1;
+}
+
+.stationCardFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-block-start: 0.65rem;
+  border-block-start: 1px dashed color-mix(in srgb, var(--color-border) 80%, transparent);
+}
+
+.stationInspectHint {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--color-muted);
+}
+
+.journeyStationCard[data-active="true"] .stationInspectHint {
+  color: var(--goal-text-accent);
+}
+
+.stationDirectLink {
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: var(--goal-text-accent);
+  text-decoration: none;
+  padding: 0.22rem 0.55rem;
+  border-radius: var(--radius-control);
+  background: var(--goal-soft);
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.stationDirectLink:hover {
+  background: var(--goal-border);
+  transform: translateY(-1px);
+}
+
+/* Goal-Themed Dynamic Detail Showcase */
+.goalShowcase {
+  margin-block-start: 0;
+  border-color: var(--goal-border);
+  box-shadow:
+    0 18px 45px rgba(15, 23, 42, 0.08),
+    0 0 28px var(--goal-glow);
+}
+
+.goalShowcase::before {
+  background: linear-gradient(90deg, var(--goal-accent), var(--goal-accent-2));
+}
+
+.goalShowcase .showcaseBadge {
+  background: var(--goal-soft);
+  color: var(--goal-text-accent);
+  border-color: var(--goal-border);
+}
+
+.goalShowcase .showcaseBookLevel {
+  color: var(--goal-text-accent);
+}
+
+.goalShowcase .showcaseHighlightItem::before {
+  color: var(--goal-accent);
+}
+
+.showcaseMetaRow {
+  margin-block-end: 0.25rem;
+}
+
+.showcaseMenuLocation {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.73rem;
+  font-weight: 800;
+  color: var(--goal-text-accent);
+  background: var(--goal-soft);
+  padding: 0.16rem 0.6rem;
+  border-radius: var(--radius-pill);
+}
+
+.detailBoxHeader {
+  margin-block-end: 0.8rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.detailBoxHeader strong {
+  font-size: 0.92rem;
+  color: var(--color-text);
+}
+
+.detailBoxHeader small {
+  color: var(--color-muted);
+  font-size: 0.78rem;
+}
+
+.detailCardDesc {
+  color: var(--color-muted);
+  font-size: 0.76rem;
+  line-height: 1.5;
+}
+
+.detailCardLink {
+  margin-block-start: 0.35rem;
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: var(--goal-text-accent);
+}
+
+.clickableDetailCard {
+  text-decoration: none;
+  color: inherit;
+}
+
+.clickableDetailCard:hover {
+  border-color: var(--goal-accent);
+  box-shadow: 0 8px 20px -8px var(--goal-glow);
+}
+
+.skillChipGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.2rem, 1fr));
+  gap: 0.6rem;
+}
+
+.detailCards2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  gap: 0.75rem;
+}
+
+.detailCards3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 0.75rem;
+}
+
+.detailCards4 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 0.75rem;
+}
+
+.showcaseCtaGroup {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.nextStationButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.55rem 1rem;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--goal-border);
+  background: var(--goal-soft);
+  color: var(--goal-text-accent);
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+}
+
+.nextStationButton:hover {
+  background: var(--goal-border);
+  border-color: var(--goal-accent);
+  transform: translateY(-1px);
+}
+
+:global([data-theme="dark"]) .goalTabButton,
+:global([data-theme="dark"]) .journeyStationCard {
+  background: rgba(15, 23, 42, 0.72);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+:global([data-theme="dark"]) .goalTabButton[data-active="true"],
+:global([data-theme="dark"]) .journeyStationCard[data-active="true"] {
+  background: linear-gradient(160deg, var(--goal-soft), rgba(15, 23, 42, 0.92));
+  border-color: var(--goal-border);
+}
+
+:global([data-theme="dark"]) .journeySummaryBar {
+  background: linear-gradient(135deg, var(--goal-soft), rgba(15, 23, 42, 0.85));
+}
+
+:global([data-theme="dark"]) .journeyStepCountPill {
+  background: rgba(15, 23, 42, 0.85);
+}
+
+@media (max-width: 72rem) {
+  .goalTabsRow {
+    grid-template-columns: repeat(auto-fit, minmax(12.5rem, 1fr));
+  }
+  .journeyStepper {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .journeyStepper::before {
+    display: none;
+  }
+}
+
+@media (max-width: 44rem) {
+  .goalTabsRow {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    padding-block-end: 0.35rem;
+    scrollbar-width: thin;
+  }
+  .goalTabButton {
+    flex: 0 0 14.5rem;
+    scroll-snap-align: start;
+  }
+  .journeyStepper {
+    grid-template-columns: 1fr;
+    padding-inline-start: 1.25rem;
+    gap: var(--space-3);
+  }
+  .journeyStepper::before {
+    display: block;
+    inset-block: 1.5rem;
+    inset-inline-start: 0.35rem;
+    inset-inline-end: auto;
+    inline-size: 3px;
+    block-size: auto;
+    background: linear-gradient(180deg, var(--goal-accent), var(--goal-accent-2));
+  }
+  .journeySummaryBar {
+    padding: 1rem;
+  }
+  .showcaseCtaGroup,
+  .nextStationButton {
+    width: 100%;
+    justify-content: center;
+  }
 }
 
 .featuresSection { padding-block-end: clamp(6rem, 11vw, 10rem); }
