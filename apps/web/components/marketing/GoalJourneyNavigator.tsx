@@ -8,7 +8,7 @@ import {
 } from "../../lib/public-site";
 import styles from "./marketing.module.css";
 
-export type GoalKey = "general" | "school" | "ielts" | "self-study" | "kids";
+export type GoalKey = "general" | "school" | "ielts" | "self-study";
 
 export type DetailWidgetKey =
   | "placement6"
@@ -24,10 +24,7 @@ export type DetailWidgetKey =
   | "ieltsMockAndTeacher"
   | "skillsHub"
   | "dailyMission"
-  | "aiLabs"
-  | "kidsAges"
-  | "kidsBooks"
-  | "kidsHabit";
+  | "aiLabs";
 
 export interface JourneyStation {
   number: string;
@@ -56,7 +53,7 @@ export interface JourneyStation {
 
 export interface GoalTrack {
   id: GoalKey;
-  theme: "general" | "school" | "ielts" | "skills" | "kids";
+  theme: "general" | "school" | "ielts" | "skills";
   icon: string;
   labelFa: string;
   labelEn: string;
@@ -680,155 +677,6 @@ export const GOAL_TRACKS: GoalTrack[] = [
       },
     ],
   },
-  {
-    id: "kids",
-    theme: "kids",
-    icon: "🧒",
-    labelFa: "کودکان و نوجوانان",
-    labelEn: "Kids & Juniors (4–12)",
-    quickChipFa: "کودکان و نوجوانان",
-    quickChipEn: "Kids (4–12)",
-    taglineFa: "مسیر شاد و بدون استرس برای ۴ تا ۷ و ۸ تا ۱۲ سال",
-    taglineEn: "Playful phonics, stories & live classes for ages 4–12",
-    summaryFa:
-      "می‌خوای فرزندت با علاقه، شعر، داستان و بدون فشار زبان رو از پایه درست یاد بگیره؟ این ۴ قدم رو دنبال کن:",
-    summaryEn:
-      "Want your child to build natural English confidence through stories, songs, and friendly teachers? Follow these 4 steps:",
-    startCtaFa: "ساخت پروفایل رایگان کودک",
-    startCtaEn: "Create Free Learner Profile",
-    stations: [
-      {
-        number: "01",
-        key: "kids-age",
-        titleFa: "انتخاب گروه سنی و ثبت‌نام",
-        titleEn: "Age Bracket & Profile Setup",
-        menuBadgeFa: "شروع سریع · ثبت‌نام",
-        menuBadgeEn: "Quick Start · Profile",
-        shortDescFa: "بگو فرزندت در رده ۴–۷ سال (خردسال) هست یا ۸–۱۲ سال (کودک و نوجوان).",
-        shortDescEn: "Calibrate the journey for early learners (4–7) or juniors (8–12).",
-        fullBodyFa:
-          "روش یادگیری یک کودک ۵ ساله با یک نوجوان ۱۱ ساله کاملاً فرق داره. در اولین قدم با ثبت‌نام رایگان و انتخاب گروه سنی، فضای آموزشی و محتوای کاملاً متناسب با سن فرزندت آماده می‌شه.",
-        fullBodyEn:
-          "A 5-year-old and an 11-year-old learn very differently. Start with free registration and age calibration so books, games, and classroom pacing match your child from day one.",
-        badgeFa: "ایستگاه ۱ · تنظیم بر اساس سن",
-        badgeEn: "Stop 1 · Age Calibration",
-        icon: "🎈",
-        href: "/auth/register",
-        ctaFa: "ثبت‌نام رایگان و انتخاب سن",
-        ctaEn: "Start Free Registration",
-        highlightsFa: [
-          "خردسالان (۴ تا ۷ سال): شعر، بازی، داستان مصور و تلفظ صوتی حروف",
-          "کودکان و نوجوانان (۸ تا ۱۲ سال): داستان‌های ماجراجویی و اعتمادبه‌نفس مکالمه",
-          "محیط امن، جذاب و بدون فشار امتحانی",
-        ],
-        highlightsEn: [
-          "Ages 4–7: songs, picture stories, and strong phonics foundations",
-          "Ages 8–12: curiosity-driven stories and spoken confidence",
-          "Safe, joyful, pressure-free learning environment",
-        ],
-        detailWidget: "kidsAges",
-      },
-      {
-        number: "02",
-        key: "kids-books",
-        titleFa: "کتاب‌های استاندارد کودک و نوجوان",
-        titleEn: "Standard Kids Coursebooks",
-        menuBadgeFa: "منو: کتاب‌ها",
-        menuBadgeEn: "Menu: Books",
-        shortDescFa: "معتبرترین مجموعه‌های آکسفورد و کمبریج مثل Family & Friends و Oxford Discover.",
-        shortDescEn: "World-class series like Family & Friends, Oxford Discover & Super Minds.",
-        fullBodyFa:
-          "توی بخش «کتاب‌ها»، منابع استاندارد بین‌المللی مخصوص هر سن (از Family & Friends برای خردسالان تا Oxford Discover، Super Minds و Fly High برای نوجوانان) به‌صورت ساختارمند پیش می‌ره.",
-        fullBodyEn:
-          "Our Books catalog maps each age group to proven international kids' series—Family and Friends for phonics & early speech, and Oxford Discover, Super Minds, or Fly High for juniors.",
-        badgeFa: "ایستگاه ۲ · منابع استاندارد سنی",
-        badgeEn: "Stop 2 · Age-Matched Books",
-        icon: "📖",
-        href: "/books",
-        ctaFa: "مشاهده کتاب‌های کودک و نوجوان",
-        ctaEn: "Explore Kids Books",
-        highlightsFa: [
-          "Family and Friends برای یادگیری اصولی فونیکس و مکالمه پایه",
-          "Oxford Discover و Super Minds برای پرورش تفکر و مکالمه روان",
-          "پیشروی درس‌به‌درس همراه با گزارش واضح برای والدین",
-        ],
-        highlightsEn: [
-          "Family and Friends for phonics, songs, and starter fluency",
-          "Oxford Discover & Super Minds for inquiry and real conversation",
-          "Unit-by-unit roadmap visible to parents at every step",
-        ],
-        detailWidget: "kidsBooks",
-      },
-      {
-        number: "03",
-        key: "kids-classes",
-        titleFa: "کلاس آنلاین با استاد متخصص کودک",
-        titleEn: "Live Class with Kids Tutors",
-        menuBadgeFa: "منو: کلاس‌ها و مدرس‌ها",
-        menuBadgeEn: "Menu: Classes & Teachers",
-        shortDescFa: "کلاس تک‌نفره یا گروهی ۲ تا ۴ نفره با هم‌سن و هم‌سطح‌های خودش.",
-        shortDescEn: "Private 1-on-1 or joyful small groups of 2–4 same-age peers.",
-        fullBodyFa:
-          "توی بخش «کلاس‌ها» و «مدرس‌ها»، می‌تونی کلاس خصوصی یا گروه صمیمی ۲ تا ۴ نفره هم‌سن انتخاب کنی تا فرزندت در محیطی شاد و تعاملی، بدون خجالت شروع به انگلیسی صحبت کردن کنه.",
-        fullBodyEn:
-          "Book a private 1-on-1 tutor or a cheerful small cohort of 2–4 same-age peers in our Classes & Teachers section so your child enjoys speaking English naturally without shyness.",
-        badgeFa: "ایستگاه ۳ · کلاس شاد و تعاملی",
-        badgeEn: "Stop 3 · Interactive Class",
-        icon: "👩‍🏫",
-        href: "/classes",
-        ctaFa: "دیدن کلاس‌های آنلاین",
-        ctaEn: "Explore Live Classes",
-        secondaryHref: "/teachers",
-        secondaryLabelFa: "آشنایی با مدرس‌ها",
-        secondaryLabelEn: "Meet Teachers",
-        highlightsFa: [
-          "گروه‌بندی هوشمند فقط با هم‌سن‌ها و هم‌سطح‌ها (حداکثر ۴ نفر)",
-          "انتخاب روز و ساعت کلاس مطابق برنامه مدرسه و خانواده",
-          "گزارش منظم استاد از پیشرفت هر جلسه برای والدین",
-        ],
-        highlightsEn: [
-          "Smart cohort matching with same-age peers (max 4 students)",
-          "Schedule smoothly around school and family routines",
-          "Clear post-session lesson notes and homework for parents",
-        ],
-        detailWidget: "liveClass",
-      },
-      {
-        number: "04",
-        key: "kids-habit",
-        titleFa: "بازی‌ها و تمرین کوتاه روزانه",
-        titleEn: "Games & Short Daily Practice",
-        menuBadgeFa: "منو: یادگیری و مهارت‌ها",
-        menuBadgeEn: "Menu: Learn & Skills",
-        shortDescFa: "فقط ۱۰ دقیقه تمرین و بازی در روز تا کلمات با شادی تو ذهنش موندگار بشن.",
-        shortDescEn: "Just 10 playful minutes a day to reinforce homework and new words.",
-        fullBodyFa:
-          "بعد از هر جلسه کلاس، تکالیف کوتاه و بازی‌گونه توی «مأموریت امروز» و بخش «مهارت‌ها» میاد تا فرزندت با روزی ۱۰ دقیقه تمرین شاد، بدون دلزدگی کلمات جدید رو برای همیشه یاد بگیره.",
-        fullBodyEn:
-          "Between live classes, bite-sized 10-minute missions and interactive skill games reinforce the teacher's latest lesson so children build a joyful daily habit with zero burnout.",
-        badgeFa: "ایستگاه ۴ · تثبیت با بازی",
-        badgeEn: "Stop 4 · Playful Retention",
-        icon: "🎮",
-        href: "/today",
-        ctaFa: "مشاهده مأموریت روزانه",
-        ctaEn: "View Daily Mission",
-        secondaryHref: "/skills",
-        secondaryLabelFa: "دیدن بازی‌ها و مهارت‌ها",
-        secondaryLabelEn: "Explore Skill Games",
-        highlightsFa: [
-          "تمرین‌های ۱۰ دقیقه‌ای کوتاه و متناسب با تمرکز کودک",
-          "انجام راحت تکالیف استاد با بازخورد فوری و تشویقی",
-          "تثبیت لغات و تلفظ از طریق بازی و تکرار هوشمند",
-        ],
-        highlightsEn: [
-          "10-minute sessions designed for young attention spans",
-          "Teacher homework with friendly instant encouragement",
-          "Game-like repetition for effortless vocabulary retention",
-        ],
-        detailWidget: "kidsHabit",
-      },
-    ],
-  },
 ];
 
 function StationDetailWidget({
@@ -1285,21 +1133,19 @@ function StationDetailWidget({
     );
   }
 
-  if (widget === "dailyMission" || widget === "kidsHabit") {
+  if (widget === "dailyMission") {
     return (
       <div className={styles.showcaseInteractiveBox}>
         <div className={styles.detailBoxHeader}>
           <strong>
-            {widget === "kidsHabit"
-              ? isFa ? "🎮 چطور روزی ۱۰ دقیقه برای کودک عادت شیرین می‌شه؟" : "🎮 How 10 Playful Minutes Build Lasting Habits"
-              : isFa ? "⚡ برنامه روزانه‌ت چطوری چیده می‌شه؟" : "⚡ How Your 10–15 Min Daily Mission Works"}
+            {isFa ? "⚡ برنامه روزانه‌ت چطوری چیده می‌شه؟" : "⚡ How Your 10–15 Min Daily Mission Works"}
           </strong>
         </div>
         <div className={styles.detailCards3}>
           <div className={styles.showcaseBookCard}>
             <span className={styles.showcaseBookLevel}>{isFa ? "⭐ اولویت اول" : "⭐ Priority #1"}</span>
             <strong className={styles.showcaseBookTitle}>
-              {widget === "kidsHabit" ? (isFa ? "تکالیف جذاب کلاس" : "Fun Class Follow-Up") : (isFa ? "تمرین و ویدیوی روز" : "Priority Homework & Videos")}
+              {isFa ? "تمرین و ویدیوی روز" : "Priority Homework & Videos"}
             </strong>
             <small className={styles.detailCardDesc}>
               {isFa ? "تمرین‌های کوتاه همسو با آخرین درسی که خوندی یا استادت داده." : "Short exercises aligned directly with your latest lesson."}
@@ -1319,68 +1165,6 @@ function StationDetailWidget({
               {isFa ? "کوتاه و جمع‌وجور تا بدون خستگی هر روز استمرار داشته باشی." : "Bite-sized sessions built for effortless daily consistency."}
             </small>
           </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (widget === "kidsAges") {
-    return (
-      <div className={styles.showcaseInteractiveBox}>
-        <div className={styles.detailBoxHeader}>
-          <strong>{isFa ? "🎈 دو مسیر کاملاً جدا بر اساس سن فرزند شما" : "🎈 Two Age-Calibrated Tracks for Young Learners"}</strong>
-        </div>
-        <div className={styles.detailCards2}>
-          <div className={styles.showcaseBookCard}>
-            <span className={styles.showcaseBookLevel}>{isFa ? "۴ تا ۷ سال · خردسالان" : "Ages 4–7 · Early Childhood"}</span>
-            <strong className={styles.showcaseBookTitle}>{isFa ? "شعر، بازی و آشنایی با صداها (Phonics)" : "Songs, Picture Stories & Phonics"}</strong>
-            <small className={styles.detailCardDesc}>
-              {isFa ? "علاقه‌مند کردن کودک به انگلیسی از طریق آهنگ، داستان مصور و بازی‌های شاد بدون هیچ فشار نوشتاری." : "Sparking joy for English through playful songs, illustrated stories, and strong phonetic foundations."}
-            </small>
-          </div>
-          <div className={styles.showcaseBookCard}>
-            <span className={styles.showcaseBookLevel}>{isFa ? "۸ تا ۱۲ سال · کودک و نوجوان" : "Ages 8–12 · Juniors"}</span>
-            <strong className={styles.showcaseBookTitle}>{isFa ? "داستان‌های ماجراجویی و اعتمادبه‌نفس مکالمه" : "Discovery Stories & Spoken Confidence"}</strong>
-            <small className={styles.detailCardDesc}>
-              {isFa ? "پروژه‌های جذاب، کلمات کاربردی و تمرین صحبت کردن روان در جمع هم‌سن‌ها." : "Curiosity-driven themes, active vocabulary, and natural conversation with same-age peers."}
-            </small>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (widget === "kidsBooks") {
-    const books = [
-      {
-        level: isFa ? "۴ تا ۷ سال" : "Ages 4–7",
-        book: "Family and Friends (Oxford)",
-        desc: isFa ? "آهنگ‌های شاد، داستان مصور و آموزش اصولی صداها و حروف الفبا" : "Joyful songs, stories & strong phonics mastery",
-      },
-      {
-        level: isFa ? "۸ تا ۱۲ سال" : "Ages 8–12",
-        book: "Oxford Discover",
-        desc: isFa ? "یادگیری زبان از طریق پرسشگری، داستان و پروژه‌های خلاقانه" : "Inquiry-based discovery & real-world communication",
-      },
-      {
-        level: isFa ? "۸ تا ۱۲ سال" : "Ages 8–12",
-        book: "Super Minds / Fly High",
-        desc: isFa ? "تقویت اعتمادبه‌نفس مکالمه، بازی‌های فکری و گرامر روان" : "Spoken confidence, creative stories & structured progression",
-      },
-    ];
-    return (
-      <div className={styles.showcaseInteractiveBox}>
-        <div className={styles.detailBoxHeader}>
-          <strong>{isFa ? "📖 کتاب‌های بین‌المللی کودک و نوجوان در ایندورا" : "📖 International Kids & Juniors Series"}</strong>
-        </div>
-        <div className={styles.detailCards3}>
-          {books.map((b) => (
-            <div key={b.book} className={styles.showcaseBookCard}>
-              <span className={styles.showcaseBookLevel}>{b.level}</span>
-              <strong className={styles.showcaseBookTitle} dir="ltr">{b.book}</strong>
-              <small className={styles.detailCardDesc}>{b.desc}</small>
-            </div>
-          ))}
         </div>
       </div>
     );

@@ -166,7 +166,7 @@ export const publicPages: Record<PublicPageKey, Localized<CopyBlock>> = {
       sections: [
         {
           title: "۱. ورود و هدف‌گذاری آموزشی (Onboarding & Profiling)",
-          body: "شناخت رده سنی (خردسال ۴-۷، کودک و نوجوان ۸-۱۲، بزرگسال) و هدف اصلی یادگیری (مکالمه عمومی، آزمون‌های بین‌المللی آیلتس/تافل یا مهاجرت) برای شخصی‌سازی از نخستین قدم.",
+          body: "انتخاب هدف اصلی یادگیری (مکالمه عمومی، زبان دبیرستان و امتحان نهایی، آزمون‌های بین‌المللی آیلتس/تافل یا یادگیری خودخوان) برای شخصی‌سازی مسیر از نخستین قدم.",
         },
         {
           title: "۲. آزمون جامع تعیین سطح ۶ مهارتی (6-Skill Placement)",
@@ -178,7 +178,7 @@ export const publicPages: Record<PublicPageKey, Localized<CopyBlock>> = {
         },
         {
           title: "۴. مسیر اختصاصی و انتخاب خودکار کتاب آموزشی (Personalized Path & Books)",
-          body: "سیستم بر اساس سطح دقیق زبان‌آموز، معتبرترین کتاب درسی استاندارد را اختصاص می‌دهد (American English File Starter تا 5، Family & Friends، Oxford Discover یا منابع تخصصی Cambridge IELTS و Barron's TOEFL) و نمودار مسیر پیشرفت، سرفصل‌ها، گرامر و اهداف مکالمه را نمایش می‌دهد.",
+          body: "سیستم بر اساس سطح دقیق زبان‌آموز، معتبرترین کتاب درسی استاندارد را اختصاص می‌دهد (American English File Starter تا 5، کتب زبان دبیرستان یا منابع تخصصی Cambridge IELTS و Barron's TOEFL) و نمودار مسیر پیشرفت، سرفصل‌ها، گرامر و اهداف مکالمه را نمایش می‌دهد.",
         },
         {
           title: "۵. ثبت‌نام در کلاس آنلاین زنده و اتصال به مدرس (Live Class Enrollment)",
@@ -201,7 +201,7 @@ export const publicPages: Record<PublicPageKey, Localized<CopyBlock>> = {
       sections: [
         {
           title: "1. Onboarding & Goal Profiling",
-          body: "Establish learner age brackets (young learners 4–7, 8–12, or adult) and core goals (General English, IELTS, TOEFL, or migration) to calibrate the roadmap from day one.",
+          body: "Choose your core learning goal (General English, High School exams, IELTS/TOEFL, or self-study skill mastery) to calibrate your personalized roadmap from day one.",
         },
         {
           title: "2. 6-Skill Diagnostic Placement Test",
@@ -213,7 +213,7 @@ export const publicPages: Record<PublicPageKey, Localized<CopyBlock>> = {
         },
         {
           title: "4. Personalized Path & Automated Textbook Mapping",
-          body: "The engine automatically maps the learner's diagnosed level to standard coursebooks (American English File Starter to 5, Family & Friends, Oxford Discover, or Cambridge IELTS/Barron's TOEFL) and generates dynamic graphs of present and future milestones.",
+          body: "The engine automatically maps the learner's diagnosed level to standard coursebooks (American English File Starter to 5, High School curriculum, or Cambridge IELTS/Barron's TOEFL) and generates dynamic graphs of present and future milestones.",
         },
         {
           title: "5. Live Online Class Enrollment & Teacher Matching",
