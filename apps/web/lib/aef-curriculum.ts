@@ -20462,7 +20462,8 @@ export const AEF_LESSONS: AEFVideoLesson[] = [
     "transcript": [
       {
         "id": 1,
-        "seconds": 16,
+        "seconds": 16.15,
+        "endSeconds": 18.63,
         "timeDisplay": "0:16",
         "speaker": "Interviewer",
         "textEn": "What were you hoping to do by making the film Trashed?",
@@ -20470,115 +20471,291 @@ export const AEF_LESSONS: AEFVideoLesson[] = [
       },
       {
         "id": 2,
-        "seconds": 19,
+        "seconds": 19.55,
+        "endSeconds": 27.33,
         "timeDisplay": "0:19",
         "speaker": "Candida Brady",
-        "textEn": "Well, I think, um, the role of the film, um, for me was to raise awareness, um, on the topic and get it into the press so that people could start having a…a meaningful conversation about waste, which, um, is not a particularly, um, attractive subject, let's say.",
-        "textFa": "خب، به نظرم نقش فیلم برای من این بود که درباره این موضوع آگاهی‌بخشی کنم و اون رو به رسانه‌ها بکشونم تا مردم بتونن گفتگوی معناداری رو درباره زباله شروع کنند، موضوعی که خب بگیم چندان جذاب و خوشایند نیست."
+        "textEn": "Well, I think the role of the film for me was to raise awareness on the topic and get it into the press,",
+        "textFa": "خب، به نظرم نقش فیلم برای من این بود که درباره این موضوع آگاهی‌بخشی کنم و آن را به رسانه‌ها بکشانم،"
       },
       {
         "id": 3,
-        "seconds": 42,
-        "timeDisplay": "0:42",
+        "seconds": 27.33,
+        "endSeconds": 31.85,
+        "timeDisplay": "0:27",
+        "speaker": "Candida Brady",
+        "textEn": "so that people could start having a meaningful conversation about waste,",
+        "textFa": "تا مردم بتوانند گفت‌وگوی معناداری درباره زباله شروع کنند،"
+      },
+      {
+        "id": 4,
+        "seconds": 31.91,
+        "endSeconds": 37.67,
+        "timeDisplay": "0:31",
+        "speaker": "Candida Brady",
+        "textEn": "which is not a particularly attractive subject, let's say.",
+        "textFa": "موضوعی که بیایید بگوییم چندان جذاب و خوشایند نیست."
+      },
+      {
+        "id": 5,
+        "seconds": 38.13,
+        "endSeconds": 39.67,
+        "timeDisplay": "0:38",
         "speaker": "Interviewer",
         "textEn": "How many countries did you film in?",
         "textFa": "در چند کشور فیلم‌برداری کردید؟"
       },
       {
-        "id": 4,
-        "seconds": 50,
-        "timeDisplay": "0:50",
-        "speaker": "Candida Brady",
-        "textEn": "We ended up actually filming in 11 countries, um, but the stories that I've chosen are universal, and obviously I spoke to… to people in communities, um, in more countries, um, than we actually filmed in.",
-        "textFa": "ما در نهایت در ۱۱ کشور فیلم‌برداری کردیم، اما داستان‌هایی که انتخاب کردم جهان‌شمول هستند، و طبیعتاً با مردمی در جوامع مختلف در کشورهای بیشتری نسبت به جاهایی که واقعاً فیلم‌برداری کردیم صحبت کردم."
-      },
-      {
-        "id": 5,
-        "seconds": 52,
-        "timeDisplay": "0:52",
-        "speaker": "Candida Brady",
-        "textEn": "Um, but their stories are certainly not isolated: they were repeated around the world, sadly, wherever you kind of want to pick, actually.",
-        "textFa": "اما داستان‌های اون‌ها مسلماً موارد تک‌افتاده نبودند: متأسفانه در سراسر جهان تکرار می‌شدند، هر جا رو که به دلخواه انتخاب کنید."
-      },
-      {
         "id": 6,
-        "seconds": 107,
-        "timeDisplay": "1:47",
-        "speaker": "Interviewer",
-        "textEn": "How did you persuade Jeremy Irons to get involved in the film?",
-        "textFa": "چطور جرمی آیرونز رو متقاعد کردید که در این فیلم مشارکت کنه؟"
+        "seconds": 40.67,
+        "endSeconds": 43.19,
+        "timeDisplay": "0:40",
+        "speaker": "Candida Brady",
+        "textEn": "We ended up actually filming in 11 countries.",
+        "textFa": "در نهایت واقعاً در ۱۱ کشور فیلم‌برداری کردیم."
       },
       {
         "id": 7,
-        "seconds": 127,
-        "timeDisplay": "2:07",
+        "seconds": 43.19,
+        "endSeconds": 47.49,
+        "timeDisplay": "0:43",
         "speaker": "Candida Brady",
-        "textEn": "I had worked with Jeremy some years ago on a…on a different film, and I was generally aware that he doesn't like waste, either.",
-        "textFa": "من چند سال قبل با جرمی روی فیلم دیگری همکاری کرده بودم و به‌طور کلی می‌دونستم که اون هم از اسراف و زباله بیزاره."
+        "textEn": "But the stories that I've chosen are universal,",
+        "textFa": "اما داستان‌هایی که انتخاب کرده‌ام جهان‌شمول هستند،"
       },
       {
         "id": 8,
-        "seconds": 129,
-        "timeDisplay": "2:09",
+        "seconds": 48.03,
+        "endSeconds": 53.95,
+        "timeDisplay": "0:48",
         "speaker": "Candida Brady",
-        "textEn": "Um, he will, you know, wear his jumpers until they're worn out; he'll keep his cars until they're falling apart, you know; he'll repair everything - so he's always seen, you know, the value in reusing things.",
-        "textFa": "اون پلیورهاش رو تا وقتی کاملاً کهنه و مندرس بشن می‌پوشه؛ ماشین‌هاش رو تا وقتی دارن از هم می‌پاشن نگه می‌داره؛ همه‌چیز رو تعمیر می‌کنه - بنابراین همیشه ارزش استفاده دوباره از وسایل رو درک کرده."
+        "textEn": "and obviously I spoke to people in communities in more countries than we actually filmed in.",
+        "textFa": "و طبیعتاً با مردم جوامع مختلف در کشورهای بیشتری نسبت به جاهایی که فیلم‌برداری کردیم صحبت کردم."
       },
       {
         "id": 9,
-        "seconds": 131,
-        "timeDisplay": "2:11",
+        "seconds": 54.61,
+        "endSeconds": 57.29,
+        "timeDisplay": "0:54",
         "speaker": "Candida Brady",
-        "textEn": "It's just something natural to him as well, so he just felt like a natural, um, first approach, and…and so I sent him the treatment and amazingly he…he loved it.",
-        "textFa": "این ویژگی براش کاملاً طبیعی بود، برای همین حس کردم رویکرد اولیه طبیعیه و خلاصه فیلم‌نامه رو براش فرستادم و به‌طرز شگفت‌انگیزی عاشقش شد."
+        "textEn": "But their stories are certainly not isolated.",
+        "textFa": "اما داستان‌های آن‌ها مسلماً موارد تک‌افتاده نیستند."
       },
       {
         "id": 10,
-        "seconds": 133,
-        "timeDisplay": "2:13",
-        "speaker": "Interviewer",
-        "textEn": "How did you get Vangelis to write the soundtrack?",
-        "textFa": "چطور وانجلیس رو قانع کردید که موسیقی متن فیلم رو بنویسه؟"
+        "seconds": 57.47,
+        "endSeconds": 61.73,
+        "timeDisplay": "0:57",
+        "speaker": "Candida Brady",
+        "textEn": "They're repeated around the world, sadly, wherever you kind of want to pick, actually.",
+        "textFa": "متأسفانه در سراسر جهان تکرار می‌شوند، واقعاً هر نقطه‌ای را که بخواهید انتخاب کنید."
       },
       {
         "id": 11,
-        "seconds": 135,
-        "timeDisplay": "2:15",
-        "speaker": "Candida Brady",
-        "textEn": "Well, Jeremy and Vangelis have been friends for years, so, um, Jeremy sent him the rough cut of the film and Vangelis absolutely loved it.",
-        "textFa": "خب، جرمی و وانجلیس سال‌هاست با هم دوست هستند، بنابراین جرمی نسخه اولیه فیلم رو براش فرستاد و وانجلیس کاملاً عاشق فیلم شد."
+        "seconds": 64.26,
+        "endSeconds": 67.28,
+        "timeDisplay": "1:04",
+        "speaker": "Interviewer",
+        "textEn": "How did you persuade Jeremy Irons to get involved in the film?",
+        "textFa": "چطور جرمی آیرونز را متقاعد کردید در این فیلم مشارکت کند؟"
       },
       {
         "id": 12,
-        "seconds": 137,
-        "timeDisplay": "2:17",
+        "seconds": 68.13,
+        "endSeconds": 72.33,
+        "timeDisplay": "1:08",
         "speaker": "Candida Brady",
-        "textEn": "He…he is also a committed environmentalist, so he's always been aware.",
-        "textFa": "اون خودش هم یک فعال محیط‌زیست متعهد هست، بنابراین همیشه آگاهی داشته."
+        "textEn": "I had worked with Jeremy some years ago on a different film,",
+        "textFa": "چند سال قبل با جرمی روی یک فیلم دیگر کار کرده بودم،"
       },
       {
         "id": 13,
-        "seconds": 137,
-        "timeDisplay": "2:17",
+        "seconds": 72.33,
+        "endSeconds": 76.73,
+        "timeDisplay": "1:12",
         "speaker": "Candida Brady",
-        "textEn": "Um, he was aware because he worked with, um, Cousteau - sort of various people, you know - he was aware of issues for the seas and so on, um, but generally, again, he was very shocked, um, by the film and really wanted to get involved, so…",
-        "textFa": "اون به این خاطر آگاه بود که با افرادی مثل کوستو و افراد مختلف همکاری داشت، از مسائل مربوط به دریاها و غیره باخبر بود، اما باز هم به‌طور کلی از فیلم بسیار شوکه شد و واقعاً می‌خواست مشارکت کنه..."
+        "textEn": "and I was generally aware that he doesn't like waste, either.",
+        "textFa": "و به‌طور کلی خبر داشتم که او هم از اسراف و زباله خوشش نمی‌آید."
       },
       {
         "id": 14,
-        "seconds": 139,
-        "timeDisplay": "2:19",
+        "seconds": 77.51,
+        "endSeconds": 80.95,
+        "timeDisplay": "1:17",
+        "speaker": "Candida Brady",
+        "textEn": "He will wear his jumpers until they're worn out,",
+        "textFa": "او پلیورهایش را تا زمانی که کاملاً کهنه شوند می‌پوشد،"
+      },
+      {
+        "id": 15,
+        "seconds": 81.09,
+        "endSeconds": 84.01,
+        "timeDisplay": "1:21",
+        "speaker": "Candida Brady",
+        "textEn": "he'll keep his cars until they're falling apart, he'll repair everything.",
+        "textFa": "ماشین‌هایش را تا وقتی از هم بپاشند نگه می‌دارد و همه چیز را تعمیر می‌کند."
+      },
+      {
+        "id": 16,
+        "seconds": 84.35,
+        "endSeconds": 88.03,
+        "timeDisplay": "1:24",
+        "speaker": "Candida Brady",
+        "textEn": "So he's always seen the value in reusing things.",
+        "textFa": "بنابراین همیشه ارزش استفاده مجدد از وسایل را درک کرده است."
+      },
+      {
+        "id": 17,
+        "seconds": 88.47,
+        "endSeconds": 90.11,
+        "timeDisplay": "1:28",
+        "speaker": "Candida Brady",
+        "textEn": "It's just something natural to him as well.",
+        "textFa": "این کار برای او کاملاً طبیعی است."
+      },
+      {
+        "id": 18,
+        "seconds": 90.23,
+        "endSeconds": 93.59,
+        "timeDisplay": "1:30",
+        "speaker": "Candida Brady",
+        "textEn": "So he just felt like a natural first approach,",
+        "textFa": "پس به‌نظرم طبیعی‌ترین گزینه اول برای پیشنهاد دادن بود،"
+      },
+      {
+        "id": 19,
+        "seconds": 93.95,
+        "endSeconds": 97.17,
+        "timeDisplay": "1:33",
+        "speaker": "Candida Brady",
+        "textEn": "and so I sent him the treatment, and amazingly he loved it.",
+        "textFa": "بنابراین طرح فیلم را برایش فرستادم و به‌طرز شگفت‌انگیزی عاشقش شد."
+      },
+      {
+        "id": 20,
+        "seconds": 97.17,
+        "endSeconds": 102.69,
+        "timeDisplay": "1:37",
+        "speaker": "Jeremy Irons (Film Clip)",
+        "textEn": "...bits of wood. But in the 50 years since then, things have changed.",
+        "textFa": "...تکه‌های چوب. اما در ۵۰ سالی که از آن زمان گذشته، اوضاع تغییر کرده است."
+      },
+      {
+        "id": 21,
+        "seconds": 103.89,
+        "endSeconds": 107.15,
+        "timeDisplay": "1:43",
+        "speaker": "Jeremy Irons (Film Clip)",
+        "textEn": "The treasure I used to find in the sand has been replaced by trash.",
+        "textFa": "گنجینه‌هایی که قبلاً در شن‌ها پیدا می‌کردم، حالا جای خود را به زباله داده‌اند."
+      },
+      {
+        "id": 22,
+        "seconds": 107.86,
+        "endSeconds": 109.88,
+        "timeDisplay": "1:47",
+        "speaker": "Interviewer",
+        "textEn": "How did you get Vangelis to write the soundtrack?",
+        "textFa": "چطور ونجلیس را راضی کردید موسیقی متن فیلم را بسازد؟"
+      },
+      {
+        "id": 23,
+        "seconds": 110.76,
+        "endSeconds": 113.48,
+        "timeDisplay": "1:50",
+        "speaker": "Candida Brady",
+        "textEn": "Well, Jeremy and Vangelis have been friends for years,",
+        "textFa": "خب، جرمی و ونجلیس سال‌هاست با هم دوست هستند،"
+      },
+      {
+        "id": 24,
+        "seconds": 113.7,
+        "endSeconds": 118.02,
+        "timeDisplay": "1:53",
+        "speaker": "Candida Brady",
+        "textEn": "so Jeremy sent him the rough cut of the film,",
+        "textFa": "بنابراین جرمی نسخه تدوین اولیه فیلم را برای او فرستاد،"
+      },
+      {
+        "id": 25,
+        "seconds": 118.63,
+        "endSeconds": 121.01,
+        "timeDisplay": "1:58",
+        "speaker": "Candida Brady",
+        "textEn": "and Vangelis absolutely loved it.",
+        "textFa": "و ونجلیس فوق‌العاده آن را دوست داشت."
+      },
+      {
+        "id": 26,
+        "seconds": 121.13,
+        "endSeconds": 125.33,
+        "timeDisplay": "2:01",
+        "speaker": "Candida Brady",
+        "textEn": "He is also a committed environmentalist, so he's always been aware.",
+        "textFa": "او خودش هم یک فعال متعهد محیط زیست است، بنابراین همیشه آگاه بوده است."
+      },
+      {
+        "id": 27,
+        "seconds": 125.97,
+        "endSeconds": 131.18,
+        "timeDisplay": "2:05",
+        "speaker": "Candida Brady",
+        "textEn": "He was aware because he'd worked with Cousteau and various people,",
+        "textFa": "او به این دلیل آگاه بود که با ژاک کوستو و افراد مختلف دیگری کار کرده بود،"
+      },
+      {
+        "id": 28,
+        "seconds": 131.36,
+        "endSeconds": 134.56,
+        "timeDisplay": "2:11",
+        "speaker": "Candida Brady",
+        "textEn": "so he was aware of issues for the seas and so on.",
+        "textFa": "بنابراین از مشکلات دریاها و مسائل مشابه باخبر بود."
+      },
+      {
+        "id": 29,
+        "seconds": 135.44,
+        "endSeconds": 140.9,
+        "timeDisplay": "2:15",
+        "speaker": "Candida Brady",
+        "textEn": "But generally, again, he was very shocked by the film and really wanted to get involved.",
+        "textFa": "اما به‌طور کلی باز هم از دیدن فیلم بسیار شوکه شد و واقعاً خواست در آن مشارکت کند."
+      },
+      {
+        "id": 30,
+        "seconds": 154.03,
+        "endSeconds": 156.73,
+        "timeDisplay": "2:34",
         "speaker": "Interviewer",
         "textEn": "What research did you do before you started making the film?",
         "textFa": "قبل از شروع ساخت فیلم چه تحقیقاتی انجام دادید؟"
       },
       {
-        "id": 15,
-        "seconds": 169,
-        "timeDisplay": "2:49",
+        "id": 31,
+        "seconds": 157.52,
+        "endSeconds": 162.2,
+        "timeDisplay": "2:37",
         "speaker": "Candida Brady",
-        "textEn": "I spent about a year, um, talking to communities, talking to experts, um, you know, obviously reading an awful lot, um, and, um, just ingesting it all, because obviously, again, it's such an enormous topic to take on.",
-        "textFa": "حدود یک سال وقت صرف صحبت با جوامع محلی، گفتگو با کارشناسان، و مسلماً مطالعه بسیار زیاد و هضم همه این اطلاعات کردم، چون مشخصاً پرداختن به چنین موضوع عظیمی کار بسیار بزرگیه."
+        "textEn": "I spent about a year talking to communities, talking to experts,",
+        "textFa": "حدود یک سال وقت صرف صحبت با جوامع محلی و گفت‌وگو با کارشناسان کردم،"
+      },
+      {
+        "id": 32,
+        "seconds": 162.7,
+        "endSeconds": 165.64,
+        "timeDisplay": "2:42",
+        "speaker": "Candida Brady",
+        "textEn": "and obviously reading an awful lot,",
+        "textFa": "و طبیعتاً مطالعه فوق‌العاده زیادی داشتم،"
+      },
+      {
+        "id": 33,
+        "seconds": 167.24,
+        "endSeconds": 172.48,
+        "timeDisplay": "2:47",
+        "speaker": "Candida Brady",
+        "textEn": "and just ingesting it all because, obviously, again, it's such an enormous topic to take on.",
+        "textFa": "و فقط همه این اطلاعات را هضم می‌کردم، چون مشخصاً پرداختن به چنین موضوع عظیمی کار بسیار بزرگی است."
       }
     ],
     "questions": {
@@ -20782,147 +20959,246 @@ export const AEF_LESSONS: AEFVideoLesson[] = [
     "transcript": [
       {
         "id": 1,
-        "seconds": 15,
+        "seconds": 15.03,
+        "endSeconds": 17.15,
         "timeDisplay": "0:15",
         "speaker": "Interviewer",
-        "textEn": "Trash isn't very attractive visually.",
-        "textFa": "زباله از لحاظ بصری چندان جذاب نیست."
+        "textEn": "Rubbish isn't very attractive visually.",
+        "textFa": "زباله از نظر بصری چندان جذاب نیست."
       },
       {
         "id": 2,
-        "seconds": 17,
+        "seconds": 17.69,
+        "endSeconds": 19.13,
         "timeDisplay": "0:17",
         "speaker": "Interviewer",
         "textEn": "Was that a problem for you as a filmmaker?",
-        "textFa": "آیا این موضوع برای شما به‌عنوان یک فیلم‌ساز یک چالش بود؟"
+        "textFa": "آیا این موضوع برای شما به‌عنوان یک فیلم‌ساز مشکل‌ساز بود؟"
       },
       {
         "id": 3,
-        "seconds": 21,
+        "seconds": 21.53,
+        "endSeconds": 22.65,
         "timeDisplay": "0:21",
         "speaker": "Candida Brady",
-        "textEn": "Uh…yes and no, um, strangely enough.",
-        "textFa": "اوه... بله و خیر، در کمال شگفتی."
+        "textEn": "Yes and no.",
+        "textFa": "هم بله و هم نه."
       },
       {
         "id": 4,
-        "seconds": 25,
-        "timeDisplay": "0:25",
+        "seconds": 23.97,
+        "endSeconds": 28.27,
+        "timeDisplay": "0:23",
         "speaker": "Candida Brady",
-        "textEn": "Obviously, I had a wonderful, um, DOP - Director of Photography - so, um, he can pretty much make anything look beautiful, I think.",
-        "textFa": "مشخصاً من یک مدیر فیلم‌برداری فوق‌العاده داشتم، بنابراین اون تقریباً می‌تونه کاری کنه که هر چیزی زیبا به نظر برسه."
+        "textEn": "Strangely enough, obviously, I had a wonderful DOP, director of photography,",
+        "textFa": "به‌طرز عجیبی، خب من یک مدیر فیلم‌برداری (DOP) فوق‌العاده داشتم،"
       },
       {
         "id": 5,
-        "seconds": 113,
-        "timeDisplay": "1:53",
+        "seconds": 28.49,
+        "endSeconds": 32.37,
+        "timeDisplay": "0:28",
         "speaker": "Candida Brady",
-        "textEn": "But, um, I wanted to choose - as…as I've said earlier, um, you know, I did a lot of research, and so sadly, these things were repeatable and… and in every country around the world - so I wanted to choose, um, beautiful places wherever possible, um, that had been ruined, unfortunately, by, um, man-made rubbish.",
-        "textFa": "اما می‌خواستم انتخاب کنم - همون‌طور که قبلاً گفتم، من تحقیقات زیادی کردم و متأسفانه این اتفاقات تکرارپذیر بودند و در همه کشورهای دنیا وجود داشتند - بنابراین می‌خواستم تا جای ممکن مکان‌های زیبایی رو انتخاب کنم که متأسفانه توسط زباله‌های دست‌ساز بشر تخریب شده بودند."
+        "textEn": "so he can pretty much make anything look beautiful, I think.",
+        "textFa": "پس به نظرم او تقریباً می‌تواند هر چیزی را زیبا به تصویر بکشد."
       },
       {
         "id": 6,
-        "seconds": 115,
-        "timeDisplay": "1:55",
+        "seconds": 32.79,
+        "endSeconds": 37.59,
+        "timeDisplay": "0:32",
         "speaker": "Candida Brady",
-        "textEn": "So, um, the ancient port of Saida in Lebanon - um, the fact that, you know, you've got this huge mountain of waste which was formerly a flat sandy beach.",
-        "textFa": "مثلاً بندر باستانی صیدا در لبنان - این واقعیت که این کوه عظیم زباله وجود داره که قبلاً یک ساحل شنی صاف و مسطح بوده."
+        "textEn": "But I wanted to choose—as I've said earlier,",
+        "textFa": "اما می‌خواستم انتخاب کنم—همانطور که قبلاً گفتم،"
       },
       {
         "id": 7,
-        "seconds": 117,
-        "timeDisplay": "1:57",
-        "speaker": "Interviewer",
-        "textEn": "Documentaries about how we're destroying the planet can be very depressing.",
-        "textFa": "مستندهایی درباره نحوه نابودی سیاره زمین می‌تونن بسیار افسرده‌کننده باشند."
+        "seconds": 37.59,
+        "endSeconds": 45.31,
+        "timeDisplay": "0:37",
+        "speaker": "Candida Brady",
+        "textEn": "I did a lot of research, and so sadly these things were repeatable in every country around the world.",
+        "textFa": "تحقیق زیادی انجام دادم و متأسفانه این مشکلات در هر کشوری در سراسر دنیا تکرار می‌شدند."
       },
       {
         "id": 8,
-        "seconds": 119,
-        "timeDisplay": "1:59",
+        "seconds": 45.77,
+        "endSeconds": 56.19,
+        "timeDisplay": "0:45",
+        "speaker": "Candida Brady",
+        "textEn": "So I wanted to choose beautiful places wherever possible that have been ruined, unfortunately, by man-made rubbish.",
+        "textFa": "بنابراین هر جا که ممکن بود، مکان‌های زیبایی را انتخاب کردم که متأسفانه با زباله‌های ساخت بشر ویران شده‌اند."
+      },
+      {
+        "id": 9,
+        "seconds": 56.81,
+        "endSeconds": 62.67,
+        "timeDisplay": "0:56",
+        "speaker": "Candida Brady",
+        "textEn": "So the ancient port of Saida in Lebanon, the fact that, you know,",
+        "textFa": "مثلاً بندر باستانی صیدا در لبنان، این واقعیت که می‌دانید،"
+      },
+      {
+        "id": 10,
+        "seconds": 62.67,
+        "endSeconds": 68.93,
+        "timeDisplay": "1:02",
+        "speaker": "Candida Brady",
+        "textEn": "you've got this huge mountain of waste, which was formerly a flat sandy beach.",
+        "textFa": "با این کوه عظیم زباله روبه‌رو هستید که قبلاً یک ساحل شنی هموار بوده است."
+      },
+      {
+        "id": 11,
+        "seconds": 69.78,
+        "endSeconds": 80.77,
+        "timeDisplay": "1:09",
+        "speaker": "Jeremy Irons (Film Clip)",
+        "textEn": "What was a sandy beach has been replaced by a trash mountain, well over 40 metres in height.",
+        "textFa": "آنچه روزگاری یک ساحل شنی بود، حالا جای خود را به کوهی از زباله با ارتفاعی بیش از ۴۰ متر داده است."
+      },
+      {
+        "id": 12,
+        "seconds": 82.6,
+        "endSeconds": 85.94,
+        "timeDisplay": "1:22",
+        "speaker": "Interviewer",
+        "textEn": "Documentaries about how we're destroying the planet can be very depressing.",
+        "textFa": "مستندهایی درباره اینکه چطور سیاره را نابود می‌کنیم می‌توانند بسیار افسرده‌کننده باشند."
+      },
+      {
+        "id": 13,
+        "seconds": 86.34,
+        "endSeconds": 88.1,
+        "timeDisplay": "1:26",
         "speaker": "Interviewer",
         "textEn": "Was that also a challenge for you?",
         "textFa": "آیا این هم برای شما یک چالش بود؟"
       },
       {
-        "id": 9,
-        "seconds": 121,
-        "timeDisplay": "2:01",
+        "id": 14,
+        "seconds": 88.1,
+        "endSeconds": 90.25,
+        "timeDisplay": "1:28",
         "speaker": "Candida Brady",
         "textEn": "A huge challenge, yes.",
-        "textFa": "یک چالش بسیار بزرگ، بله."
-      },
-      {
-        "id": 10,
-        "seconds": 123,
-        "timeDisplay": "2:03",
-        "speaker": "Candida Brady",
-        "textEn": "Um, I would have preferred to make a much more cheerful, um, documentary than, um, I think Trashed is.",
-        "textFa": "من ترجیح می‌دادم مستندی بسیار شادتر و امیدوارکننده‌تر از چیزی که فکر می‌کنم Trashed هست بسازم."
-      },
-      {
-        "id": 11,
-        "seconds": 125,
-        "timeDisplay": "2:05",
-        "speaker": "Candida Brady",
-        "textEn": "I think it has got hope, um, I think 'cause we were very much aware that we wanted to offer solutions at the end of it, but you are…um, the subject is not a cheerful subject.",
-        "textFa": "فکر می‌کنم امید داره، چون ما کاملاً آگاه بودیم که می‌خواستیم در انتهای فیلم راه‌حل‌هایی ارائه بدیم، اما خود موضوع اصلاً موضوع شادی‌بخشی نیست."
-      },
-      {
-        "id": 12,
-        "seconds": 145,
-        "timeDisplay": "2:25",
-        "speaker": "Candida Brady",
-        "textEn": "Um, I could have gone further, I think, with it, but I didn't want to because actually, you know, you could sort of end up feeling that you just want to go and shoot yourself, which is not what I wanted.",
-        "textFa": "فکر می‌کنم می‌تونستم باهاش پیش‌تر هم برم، اما نخواستم چون واقعاً آدم ممکنه در نهایت حس کنه فقط دلش می‌خواد بره خودش رو بکشه، که چیزی نبود که من می‌خواستم."
-      },
-      {
-        "id": 13,
-        "seconds": 147,
-        "timeDisplay": "2:27",
-        "speaker": "Candida Brady",
-        "textEn": "I wanted to feel that, you know, people feel that they can make a difference to this topic.",
-        "textFa": "می‌خواستم مردم حس کنند که می‌تونن تفاوتی در این موضوع ایجاد کنند."
-      },
-      {
-        "id": 14,
-        "seconds": 149,
-        "timeDisplay": "2:29",
-        "speaker": "Interviewer",
-        "textEn": "In the film, you focus on air pollution, land pollution, and water pollution - which do you think is the most worrying?",
-        "textFa": "در فیلم، شما روی آلودگی هوا، آلودگی زمین و آلودگی آب تمرکز می‌کنید - به نظر شما کدوم‌یک نگران‌کننده‌تره؟"
+        "textFa": "چالش بسیار بزرگی بود، بله."
       },
       {
         "id": 15,
-        "seconds": 151,
-        "timeDisplay": "2:31",
+        "seconds": 91.37,
+        "endSeconds": 98.57,
+        "timeDisplay": "1:31",
         "speaker": "Candida Brady",
-        "textEn": "Um, if I had to pick one, um, which I would be reluctant to do… uh…it would be water, without a doubt.",
-        "textFa": "اگر قرار بود یکی رو انتخاب کنم، که البته تمایلی به این کار ندارم... بدون شک آب خواهد بود."
+        "textEn": "I would have preferred to make a much more cheerful documentary than I think Trashed is.",
+        "textFa": "ترجیح می‌دادم مستندی بسیار شادتر از آنچه فکر می‌کنم Trashed هست بسازم."
       },
       {
         "id": 16,
-        "seconds": 170,
-        "timeDisplay": "2:50",
+        "seconds": 98.67,
+        "endSeconds": 105.63,
+        "timeDisplay": "1:38",
         "speaker": "Candida Brady",
-        "textEn": "I think that what has happened to all of the oceans - and beaches, actually, as well - um, in the world in the last thirty years is astonishing in the scale and the speed.",
-        "textFa": "فکر می‌کنم اتفاقی که برای همه اقیانوس‌ها - و در واقع سواحل جهان - در سی سال گذشته افتاده، از نظر مقیاس و سرعت حیرت‌آوره."
+        "textEn": "I think it has got hope, because we were very much aware that we wanted to offer solutions at the end of it.",
+        "textFa": "فکر می‌کنم امید در آن وجود دارد، چون کاملاً آگاه بودیم که می‌خواهیم در پایان فیلم راه‌حل ارائه دهیم."
       },
       {
         "id": 17,
-        "seconds": 172,
-        "timeDisplay": "2:52",
+        "seconds": 106.27,
+        "endSeconds": 110.37,
+        "timeDisplay": "1:46",
         "speaker": "Candida Brady",
-        "textEn": "Um, you know, there are certain places in the world, that, you know…that you have to dig down on a beach, um, over a foot before you'll find sand that doesn't have plastic in it.",
-        "textFa": "می‌دونید، جاهایی در دنیا هست که در ساحل باید بیش از یک پا زمین رو حفر کنید تا به شنی برسید که پلاستیک داخلش نباشه."
+        "textEn": "But the subject is not a cheerful subject.",
+        "textFa": "اما موضوع، موضوع شادی نیست."
       },
       {
         "id": 18,
-        "seconds": 185,
-        "timeDisplay": "3:05",
+        "seconds": 111.49,
+        "endSeconds": 119.44,
+        "timeDisplay": "1:51",
         "speaker": "Candida Brady",
-        "textEn": "Unfortunately, what's happened with the way that soft plastic degrades in water is that, um, the pieces become so fragmented that they're the same size as the zooplankton, um, which obviously is in the food chain.",
-        "textFa": "متأسفانه اتفاقی که با تجزیه پلاستیک‌های نرم در آب رخ می‌ده اینه که این قطعات اون‌قدر خرد و تکه‌تکه می‌شن که هم‌اندازه زئوپلانکتون‌ها می‌شن، که مشخصاً در زنجیره غذایی قرار دارند."
+        "textEn": "I could have gone further with it, but I didn't want to because you could sort of end up feeling like you just want to go and shoot yourself,",
+        "textFa": "می‌توانستم آن را تلخ‌تر هم پیش ببرم، اما نخواستم چون ممکن بود در نهایت حس ناامیدی مطلق به مخاطب دست بدهد،"
+      },
+      {
+        "id": 19,
+        "seconds": 119.54,
+        "endSeconds": 121.66,
+        "timeDisplay": "1:59",
+        "speaker": "Candida Brady",
+        "textEn": "which is not what I wanted.",
+        "textFa": "که اصلاً هدف من این نبود."
+      },
+      {
+        "id": 20,
+        "seconds": 121.8,
+        "endSeconds": 127.03,
+        "timeDisplay": "2:01",
+        "speaker": "Candida Brady",
+        "textEn": "I wanted people to feel that they can make a difference to this topic.",
+        "textFa": "می‌خواستم مردم احساس کنند که می‌توانند در این موضوع تغییری ایجاد کنند."
+      },
+      {
+        "id": 21,
+        "seconds": 129.56,
+        "endSeconds": 134.42,
+        "timeDisplay": "2:09",
+        "speaker": "Interviewer",
+        "textEn": "In the film, you focus on air pollution, land pollution and water pollution.",
+        "textFa": "در فیلم روی آلودگی هوا، آلودگی خاک و آلودگی آب تمرکز کرده‌اید."
+      },
+      {
+        "id": 22,
+        "seconds": 135.26,
+        "endSeconds": 136.76,
+        "timeDisplay": "2:15",
+        "speaker": "Interviewer",
+        "textEn": "Which do you think is the most worrying?",
+        "textFa": "به نظر شما کدام‌یک نگران‌کننده‌تر است؟"
+      },
+      {
+        "id": 23,
+        "seconds": 138.52,
+        "endSeconds": 146.0,
+        "timeDisplay": "2:18",
+        "speaker": "Candida Brady",
+        "textEn": "If I had to pick one, which I would be reluctant to do, it would be water, without a doubt.",
+        "textFa": "اگر مجبور به انتخاب یکی باشم—که تمایلی به این کار ندارم—بدون شک آب خواهد بود."
+      },
+      {
+        "id": 24,
+        "seconds": 146.2,
+        "endSeconds": 159.54,
+        "timeDisplay": "2:26",
+        "speaker": "Candida Brady",
+        "textEn": "I think that what has happened to all of the oceans and beaches in the world in the last 30 years is astonishing in the scale and the speed.",
+        "textFa": "فکر می‌کنم اتفاقی که در ۳۰ سال گذشته برای همه اقیانوس‌ها و سواحل دنیا افتاده، از نظر وسعت و سرعت حیرت‌انگیز است."
+      },
+      {
+        "id": 25,
+        "seconds": 160.8,
+        "endSeconds": 171.01,
+        "timeDisplay": "2:40",
+        "speaker": "Candida Brady",
+        "textEn": "There are certain places in the world where you have to dig down on a beach over a foot before you will find sand that doesn't have plastic in it.",
+        "textFa": "جاهایی در دنیا هست که باید بیش از سی سانتی‌متر در ساحل حفر کنید تا به شنی برسید که در آن پلاستیک نباشد."
+      },
+      {
+        "id": 26,
+        "seconds": 171.73,
+        "endSeconds": 176.81,
+        "timeDisplay": "2:51",
+        "speaker": "Candida Brady",
+        "textEn": "Unfortunately, what's happened with the way that soft plastic degrades in water",
+        "textFa": "متأسفانه اتفاقی که در نحوه تجزیه پلاستیک‌های نرم در آب افتاده این است که"
+      },
+      {
+        "id": 27,
+        "seconds": 177.33,
+        "endSeconds": 185.74,
+        "timeDisplay": "2:57",
+        "speaker": "Candida Brady",
+        "textEn": "is that the pieces become so fragmented that they're the same size as the zooplankton, which obviously is in the food chain.",
+        "textFa": "تکه‌ها آن‌قدر خرد می‌شوند که هم‌اندازه زئوپلانکتون‌ها می‌شوند، و این موضوع طبیعتاً وارد زنجیره غذایی می‌شود."
       }
     ],
     "questions": {
@@ -21126,83 +21402,219 @@ export const AEF_LESSONS: AEFVideoLesson[] = [
     "transcript": [
       {
         "id": 1,
-        "seconds": 14,
+        "seconds": 14.73,
+        "endSeconds": 17.99,
         "timeDisplay": "0:14",
         "speaker": "Interviewer",
         "textEn": "Who do you think is mostly to blame for the problems we have with waste?",
-        "textFa": "به نظر شما چه کسی بیشترین تقصیر رو در مشکلات مربوط به زباله داره؟"
+        "textFa": "به نظر شما بیشترین تقصیر بابت مشکلاتی که با زباله داریم متوجه چه کسی است؟"
       },
       {
         "id": 2,
-        "seconds": 19,
+        "seconds": 19.14,
+        "endSeconds": 27.42,
         "timeDisplay": "0:19",
         "speaker": "Candida Brady",
-        "textEn": "I tried very hard, actually, not to blame one person or things, um, in the film - actually quite deliberately, because I think in a way, um, it lets us off the hook, um, and it also, um…I think we all need to work on the…the problem together because it's too complicated to blame one person or one thing or one act, or, um, you know, I think it's…it's multi-faceted, unfortunately.",
-        "textFa": "من واقعاً سعی کردم در فیلم عمداً یک شخص یا یک چیز خاص رو مقصر ندونم، چون فکر می‌کنم به‌نوعی ما رو از زیر بار مسئولیت رها می‌کنه، و معتقدم همه ما باید با هم روی این مشکل کار کنیم چون این موضوع پیچیده‌تر از اونه که بشه یک نفر یا یک چیز رو سرزنش کرد، متأسفانه چندوجهی هست."
+        "textEn": "I tried very hard not to blame one person or thing in the film, quite deliberately,",
+        "textFa": "در فیلم کاملاً عمداً بسیار تلاش کردم که فقط یک شخص یا یک عامل را مقصر ندانم،"
       },
       {
         "id": 3,
-        "seconds": 49,
-        "timeDisplay": "0:49",
-        "speaker": "Interviewer",
-        "textEn": "Your film finishes on an optimistic note with the example of San Francisco's zero-waste policy.",
-        "textFa": "فیلم شما با یک نکته خوش‌بینانه و با مثالی از سیاست بدون‌پسماند سان‌فرانسیسکو به پایان می‌رسه."
+        "seconds": 28.01,
+        "endSeconds": 34.44,
+        "timeDisplay": "0:28",
+        "speaker": "Candida Brady",
+        "textEn": "because I think in a way it lets us off the hook.",
+        "textFa": "چون فکر می‌کنم به نوعی باعث می‌شود خودمان را از مسئولیت مبرا کنیم."
       },
       {
         "id": 4,
-        "seconds": 83,
-        "timeDisplay": "1:23",
-        "speaker": "Interviewer",
-        "textEn": "Do you think that that is achievable on a large scale?",
-        "textFa": "آیا فکر می‌کنید این کار در مقیاس بزرگ قابل دست‌یابیه؟"
+        "seconds": 35.71,
+        "endSeconds": 40.97,
+        "timeDisplay": "0:35",
+        "speaker": "Candida Brady",
+        "textEn": "I think we all need to work on the problem together because it's too complicated to blame",
+        "textFa": "فکر می‌کنم همه ما باید با هم روی این مشکل کار کنیم، چون مسئله پیچیده‌تر از آن است که"
       },
       {
         "id": 5,
-        "seconds": 85,
-        "timeDisplay": "1:25",
+        "seconds": 40.97,
+        "endSeconds": 47.31,
+        "timeDisplay": "0:40",
         "speaker": "Candida Brady",
-        "textEn": "I do, and I think zero-waste policies can be achieved.",
-        "textFa": "من این‌طور فکر می‌کنم، و واقعاً معتقدم سیاست‌های بدون پسماند می‌تونن به اجرا دربیان."
+        "textEn": "one person or one thing or one act. I think it's multifaceted, unfortunately.",
+        "textFa": "یک فرد یا یک چیز یا یک اقدام را مقصر بدانیم. متأسفانه به نظرم موضوعی چندوجهی است."
       },
       {
         "id": 6,
-        "seconds": 87,
-        "timeDisplay": "1:27",
-        "speaker": "Candida Brady",
-        "textEn": "When you go and stay in San Francisco in your hotel room, you'll have four different bins, and you'll have signs on the wall of what goes into each bin, so it's very, very easy to…to recycle, and I think that's a huge part of what we should be doing.",
-        "textFa": "وقتی در سان‌فرانسیسکو به اتاق هتلتون می‌رید، چهار سطل زباله مختلف می‌بینید و روی دیوار علامت‌هایی هست که نشون می‌ده چه چیزی در کدوم سطل ریخته بشه، بنابراین بازیافت بسیار بسیار آسونه، و فکر می‌کنم این بخش بزرگی از کاریه که ما باید انجام بدیم."
+        "seconds": 48.49,
+        "endSeconds": 54.29,
+        "timeDisplay": "0:48",
+        "speaker": "Interviewer",
+        "textEn": "Your film finishes on an optimistic note with the example of San Francisco's zero-waste policy.",
+        "textFa": "فیلم شما با نگاهی خوش‌بینانه و مثال سیاست «زباله صفر» سانفرانسیسکو تمام می‌شود."
       },
       {
         "id": 7,
-        "seconds": 88,
-        "timeDisplay": "1:28",
+        "seconds": 54.51,
+        "endSeconds": 55.93,
+        "timeDisplay": "0:54",
         "speaker": "Interviewer",
-        "textEn": "Has the film changed your own habits regarding waste?",
-        "textFa": "آیا این فیلم عادات شخصی شما رو در رابطه با زباله تغییر داد؟"
+        "textEn": "Can you tell us a bit about that?",
+        "textFa": "می‌توانید کمی درباره آن برای ما توضیح دهید؟"
       },
       {
         "id": 8,
-        "seconds": 91,
-        "timeDisplay": "1:31",
+        "seconds": 56.41,
+        "endSeconds": 62.03,
+        "timeDisplay": "0:56",
         "speaker": "Candida Brady",
-        "textEn": "I don't think the film has particularly changed my own habits dramatically, um, because I've always been thrifty, um, by nature because, um, I was lucky enough to spend a lot of time with my grandparents when I was growing up, and the post-war, sort of, philosophy of never wasting anything, it just, you know, it was instilled in me.",
-        "textFa": "فکر نمی‌کنم فیلم به شکل چشمگیری عادات من رو تغییر داده باشه، چون من ذاتاً همیشه مقتصد و صرفه‌جو بودم، چون این شانس رو داشتم که در کودکی زمان زیادی رو با پدربزرگ و مادربزرگم بگذرونم و اون فلسفه پس از جنگ درباره هرگز هدر ندادن وسایل در من نهادینه شده بود."
+        "textEn": "Well, in the film I ended up using San Francisco as the example",
+        "textFa": "خب، در فیلم در نهایت از سانفرانسیسکو به‌عنوان الگو استفاده کردم،"
       },
       {
         "id": 9,
-        "seconds": 128,
-        "timeDisplay": "2:08",
+        "seconds": 62.03,
+        "endSeconds": 68.69,
+        "timeDisplay": "1:02",
         "speaker": "Candida Brady",
-        "textEn": "I ride the same bicycle that I've had since I was fifteen years old, and over the years obviously had it repaired and repaired, but",
-        "textFa": "من هنوز همون دوچرخه‌ای رو سوار می‌شم که از پانزده سالگی داشتم، و در طول سال‌ها مسلماً بارها و بارها تعمیرش کردم، اما..."
+        "textEn": "because I wanted to show that zero waste could be achieved on a big scale.",
+        "textFa": "چون می‌خواستم نشان دهم که رسیدن به «زباله صفر» در مقیاس بزرگ هم شدنی است."
       },
       {
         "id": 10,
-        "seconds": 139,
+        "seconds": 68.69,
+        "endSeconds": 76.16,
+        "timeDisplay": "1:08",
+        "speaker": "Candida Brady",
+        "textEn": "When you go and stay in San Francisco, in your hotel room you'll have four different bins,",
+        "textFa": "وقتی به سانفرانسیسکو می‌روید و اقامت می‌کنید، در اتاق هتلتان چهار سطل زباله مختلف دارید،"
+      },
+      {
+        "id": 11,
+        "seconds": 76.16,
+        "endSeconds": 80.16,
+        "timeDisplay": "1:16",
+        "speaker": "Candida Brady",
+        "textEn": "and you'll have signs on the wall of what goes into each bin.",
+        "textFa": "و روی دیوار علائمی هست که نشان می‌دهد هر چیزی باید در کدام سطل ریخته شود."
+      },
+      {
+        "id": 12,
+        "seconds": 80.64,
+        "endSeconds": 86.72,
+        "timeDisplay": "1:20",
+        "speaker": "Candida Brady",
+        "textEn": "So it's very, very easy to recycle, and I think that's a huge part of what we should be doing.",
+        "textFa": "بنابراین بازیافت بسیار بسیار آسان است و فکر می‌کنم این بخش بزرگی از کاری است که باید انجام دهیم."
+      },
+      {
+        "id": 13,
+        "seconds": 87.95,
+        "endSeconds": 90.27,
+        "timeDisplay": "1:27",
+        "speaker": "Interviewer",
+        "textEn": "Has the film changed your own habits regarding waste?",
+        "textFa": "آیا این فیلم عادت‌های شخصی خود شما را درباره زباله تغییر داده است؟"
+      },
+      {
+        "id": 14,
+        "seconds": 91.87,
+        "endSeconds": 95.93,
+        "timeDisplay": "1:31",
+        "speaker": "Candida Brady",
+        "textEn": "I don't think the film has particularly changed my own habits dramatically,",
+        "textFa": "فکر نمی‌کنم فیلم به‌طور چشمگیری عادت‌های خود من را تغییر داده باشد،"
+      },
+      {
+        "id": 15,
+        "seconds": 97.03,
+        "endSeconds": 101.01,
+        "timeDisplay": "1:37",
+        "speaker": "Candida Brady",
+        "textEn": "because I've always been thrifty by nature,",
+        "textFa": "چون من ذاتاً همیشه صرفه‌جو بوده‌ام،"
+      },
+      {
+        "id": 16,
+        "seconds": 101.01,
+        "endSeconds": 106.31,
+        "timeDisplay": "1:41",
+        "speaker": "Candida Brady",
+        "textEn": "because I was lucky enough to spend a lot of time with my grandparents when I was growing up,",
+        "textFa": "چون این شانس را داشتم که در دوران کودکی وقت زیادی را با پدربزرگ و مادربزرگم بگذرانم،"
+      },
+      {
+        "id": 17,
+        "seconds": 106.31,
+        "endSeconds": 112.37,
+        "timeDisplay": "1:46",
+        "speaker": "Candida Brady",
+        "textEn": "and the post-war philosophy of never wasting anything",
+        "textFa": "و آن فلسفه دوران پس از جنگ که هیچ چیز نباید هدر برود،"
+      },
+      {
+        "id": 18,
+        "seconds": 112.37,
+        "endSeconds": 116.31,
+        "timeDisplay": "1:52",
+        "speaker": "Candida Brady",
+        "textEn": "was just instilled in me.",
+        "textFa": "در وجود من نهادینه شد."
+      },
+      {
+        "id": 19,
+        "seconds": 116.69,
+        "endSeconds": 120.97,
+        "timeDisplay": "1:56",
+        "speaker": "Candida Brady",
+        "textEn": "I ride the same bicycle that I've had since I was 15 years old,",
+        "textFa": "من هنوز همان دوچرخه‌ای را سوار می‌شوم که از ۱۵ سالگی داشته‌ام،"
+      },
+      {
+        "id": 20,
+        "seconds": 120.97,
+        "endSeconds": 123.75,
+        "timeDisplay": "2:00",
+        "speaker": "Candida Brady",
+        "textEn": "and over the years I've obviously had it repaired and repaired.",
+        "textFa": "و طی سال‌ها طبیعتاً بارها و بارها آن را تعمیر کرده‌ام."
+      },
+      {
+        "id": 21,
+        "seconds": 123.75,
+        "endSeconds": 129.63,
+        "timeDisplay": "2:03",
+        "speaker": "Candida Brady",
+        "textEn": "But I take tremendous pride in the fact that I've always ridden the same bike,",
+        "textFa": "اما افتخار فوق‌العاده‌ای می‌کنم به اینکه همیشه همان دوچرخه را سوار شده‌ام،"
+      },
+      {
+        "id": 22,
+        "seconds": 130.21,
+        "endSeconds": 134.51,
+        "timeDisplay": "2:10",
+        "speaker": "Candida Brady",
+        "textEn": "and I have lovely memories of it and with it.",
+        "textFa": "و خاطرات بسیار شیرینی از آن و با آن دارم."
+      },
+      {
+        "id": 23,
+        "seconds": 135.17,
+        "endSeconds": 139.79,
+        "timeDisplay": "2:15",
+        "speaker": "Candida Brady",
+        "textEn": "So I think we need a slight change of mindset to make things cool",
+        "textFa": "بنابراین فکر می‌کنم به یک تغییر نگرش کوچک نیاز داریم تا وسایل هرچه بیشتر برایمان باحال و ارزشمند شوند"
+      },
+      {
+        "id": 24,
+        "seconds": 139.79,
+        "endSeconds": 145.29,
         "timeDisplay": "2:19",
         "speaker": "Candida Brady",
-        "textEn": "I take tremendous pride in the fact that I've always, um, ridden the same bike, and, you know, I have lovely memories of it, so - and with it - so, um, I think…I think we need a slight change of mindset to make things cool the longer you have them, in a way, than actually this perpetual thing of buying new things for the sake of it.",
-        "textFa": "به این واقعیت افتخار می‌کنم که همیشه همون دوچرخه رو سوار شدم و خاطرات قشنگی ازش دارم؛ فکر می‌کنم نیاز به تغییر طرز تفکر داریم تا هرچه بیشتر چیزی رو نگه می‌داریم باحال‌تر به نظر برسه، تا اینکه مدام وسایل جدید بخریم."
+        "textEn": "the longer you have them, rather than this perpetual thing of buying new things for the sake of it.",
+        "textFa": "هرچه مدت طولانی‌تری آن‌ها را نگه می‌دارید، نه این چرخه همیشگی خریدن وسایل جدید فقط به صرف خریدن."
       }
     ],
     "questions": {
@@ -21406,147 +21818,273 @@ export const AEF_LESSONS: AEFVideoLesson[] = [
     "transcript": [
       {
         "id": 1,
-        "seconds": 14,
+        "seconds": 14.85,
+        "endSeconds": 17.78,
         "timeDisplay": "0:14",
         "speaker": "Interviewer",
         "textEn": "What first drew you to advertising as a career choice?",
-        "textFa": "چه چیزی اولین بار شما رو به سمت تبلیغات به‌عنوان یک انتخاب شغلی جذب کرد؟"
+        "textFa": "چه چیزی ابتدا شما را به عنوان یک انتخاب شغلی به سمت تبلیغات کشاند؟"
       },
       {
         "id": 2,
-        "seconds": 18,
+        "seconds": 18.87,
+        "endSeconds": 22.59,
         "timeDisplay": "0:18",
         "speaker": "George Tannenbaum",
-        "textEn": "What drew me to advertising was, actually, in a weird way, I had no choice - I'm a third-generation advertising guy.",
-        "textFa": "چیزی که من رو به تبلیغات جذب کرد در واقع، به شکل عجیبی، این بود که چاره دیگه‌ای نداشتم - من نسل سوم یک خانواده اهل تبلیغات هستم."
+        "textEn": "What drew me to advertising was actually, in a weird way, I had no choice.",
+        "textFa": "چیزی که مرا به تبلیغات کشاند، به شکل عجیبی این بود که انتخاب دیگری نداشتم."
       },
       {
         "id": 3,
-        "seconds": 27,
-        "timeDisplay": "0:27",
+        "seconds": 24.33,
+        "endSeconds": 34.87,
+        "timeDisplay": "0:24",
         "speaker": "George Tannenbaum",
-        "textEn": "My father's brother - my uncle - who was fifteen years older than he, was in advertising, believe it or not, in the 1940s in Philadelphia.",
-        "textFa": "برادر پدرم - یعنی عموی من - که ۱۵ سال از اون بزرگ‌تر بود، باورتون بشه یا نه در دهه ۱۹۴۰ در فیلادلفیا در کار تبلیغات بود."
+        "textEn": "I'm a third-generation advertising guy. My father's brother—my uncle, who was 15 years older than he—was in advertising, believe it or not, in the 1940s.",
+        "textFa": "من نسل سوم تبلیغات در خانواده‌ام هستم. برادر پدرم—عمویم که ۱۵ سال از او بزرگ‌تر بود—باور کنید یا نه، در دهه ۱۹۴۰ در کار تبلیغات بود."
       },
       {
         "id": 4,
-        "seconds": 88,
-        "timeDisplay": "1:28",
+        "seconds": 35.21,
+        "endSeconds": 43.83,
+        "timeDisplay": "0:35",
         "speaker": "George Tannenbaum",
-        "textEn": "My father kind of took the baton from him, was in advertising, and",
-        "textFa": "پدرم به‌نوعی مشعل رو از اون تحویل گرفت و وارد کار تبلیغات شد، و..."
+        "textEn": "In Philadelphia my father kind of took the baton from him and was in advertising, and I grew up with it.",
+        "textFa": "در فیلادلفیا پدرم به نوعی این مسیر را از او تحویل گرفت و وارد تبلیغات شد، و من هم با همین فضا بزرگ شدم."
       },
       {
         "id": 5,
-        "seconds": 90,
-        "timeDisplay": "1:30",
+        "seconds": 44.21,
+        "endSeconds": 50.81,
+        "timeDisplay": "0:44",
         "speaker": "George Tannenbaum",
-        "textEn": "I grew up with it, so I've been making a living in the business since 1984.",
-        "textFa": "من هم باهاش بزرگ شدم، بنابراین از سال ۱۹۸۴ دارم از این حرفه امرار معاش می‌کنم."
+        "textEn": "So I've been making a living in the business since 1984. It's a long time—it's 30 years.",
+        "textFa": "بنابراین از سال ۱۹۸۴ از این حرفه کسب درآمد می‌کنم. زمان زیادی است—۳۰ سال می‌شود."
       },
       {
         "id": 6,
-        "seconds": 92,
-        "timeDisplay": "1:32",
-        "speaker": "George Tannenbaum",
-        "textEn": "It's a long time. It's thirty years.",
-        "textFa": "مدت‌زمان زیادیه؛ ۳۰ سال است."
+        "seconds": 52.03,
+        "endSeconds": 54.53,
+        "timeDisplay": "0:52",
+        "speaker": "Interviewer",
+        "textEn": "Do you still remember any commercials from your childhood?",
+        "textFa": "آیا هنوز هم آگهی‌های بازرگانی دوران کودکی‌تان را به یاد دارید؟"
       },
       {
         "id": 7,
-        "seconds": 94,
-        "timeDisplay": "1:34",
-        "speaker": "Interviewer",
-        "textEn": "Do you still remember any commercials from your childhood?",
-        "textFa": "آیا هنوز تبلیغاتی از دوران کودکی‌تون به یاد دارید؟"
+        "seconds": 55.35,
+        "endSeconds": 58.53,
+        "timeDisplay": "0:55",
+        "speaker": "George Tannenbaum",
+        "textEn": "So I remember a lot of commercials.",
+        "textFa": "بله، من آگهی‌های بازرگانی زیادی را به خاطر دارم."
       },
       {
         "id": 8,
-        "seconds": 107,
-        "timeDisplay": "1:47",
+        "seconds": 58.59,
+        "endSeconds": 64.9,
+        "timeDisplay": "0:58",
         "speaker": "George Tannenbaum",
-        "textEn": "So I remember a lot of commercials. You know, growing up in an advertising household as we did, TV was more of a social event in those days - there wasn't a TV in every room, like, the family would gather to watch television.",
-        "textFa": "من تبلیغات زیادی رو یادمه؛ با بزرگ شدن در یک خانواده اهل تبلیغات، تلویزیون در اون روزها بیشتر یک رویداد اجتماعی بود و خانواده برای تماشای تلویزیون دور هم جمع می‌شدند."
+        "textEn": "Growing up in an advertising household, as we did,",
+        "textFa": "با توجه به اینکه در یک خانواده تبلیغاتی بزرگ شدیم،"
       },
       {
         "id": 9,
-        "seconds": 109,
-        "timeDisplay": "1:49",
+        "seconds": 65.12,
+        "endSeconds": 71.0,
+        "timeDisplay": "1:05",
         "speaker": "George Tannenbaum",
-        "textEn": "And, we were told not to talk, you know, during the commercials. We could talk during the shows, so I grew up kind of watching commercials.",
-        "textFa": "به ما گفته می‌شد که موقع پخش تبلیغات حرف نزنیم ولی موقع خود برنامه‌ها می‌تونستیم حرف بزنیم، برای همین با تماشای تبلیغات بزرگ شدم."
+        "textEn": "TV was more of a social event in those days. There wasn't a TV in every room—the family would gather to watch television.",
+        "textFa": "آن روزها تلویزیون بیشتر یک رویداد اجتماعی بود. در هر اتاقی تلویزیون نبود—خانواده دور هم جمع می‌شدند تا تلویزیون تماشا کنند."
       },
       {
         "id": 10,
-        "seconds": 152,
-        "timeDisplay": "2:32",
+        "seconds": 71.0,
+        "endSeconds": 77.68,
+        "timeDisplay": "1:11",
         "speaker": "George Tannenbaum",
-        "textEn": "I remember a lot of commercials. I bet you most people of my…uh… generation would remember a lot of…I feel kind of guilty saying this, because they are usually decried as not very creative, but you remember a lot of jingles.",
-        "textFa": "بیشتر هم‌نسل‌های من شعرهای ریتمیک تبلیغاتی (جینگل‌ها) زیادی رو به یاد دارند، هرچند معمولاً به نداشتن خلاقیت متهم می‌شن."
+        "textEn": "And we were told not to talk during the commercials; we could talk during the shows.",
+        "textFa": "و به ما گفته می‌شد حین پخش آگهی‌های بازرگانی حرف نزنیم؛ اما وسط خود برنامه‌ها اجازه داشتیم صحبت کنیم."
       },
       {
         "id": 11,
-        "seconds": 154,
-        "timeDisplay": "2:34",
-        "speaker": "Interviewer",
-        "textEn": "What do you think makes jingles memorable?",
-        "textFa": "به نظر شما چه چیزی باعث می‌شه جینگل‌ها در یاد بمونند؟"
+        "seconds": 78.08,
+        "endSeconds": 82.48,
+        "timeDisplay": "1:18",
+        "speaker": "George Tannenbaum",
+        "textEn": "So I grew up kind of watching commercials, and I remember a lot of commercials.",
+        "textFa": "بنابراین من عملاً با تماشای تبلیغات بزرگ شدم و خیلی از آن‌ها را به یاد دارم."
       },
       {
         "id": 12,
-        "seconds": 156,
-        "timeDisplay": "2:36",
+        "seconds": 83.58,
+        "endSeconds": 96.16,
+        "timeDisplay": "1:23",
         "speaker": "George Tannenbaum",
-        "textEn": "Among purists in the field, jingles are, you know, laughed at - scoffed at - but God, you remember them. You know they - what do they call them, ear worms?",
-        "textFa": "اصالت‌گرایان این رشته شاید به جینگل‌ها بخندند، اما خدا می‌دونه چقدر در یاد می‌مونند، مثل کرم گوش وارد سرت می‌شن."
+        "textEn": "I bet most people of my generation would remember a lot of—and I feel kind of guilty saying this because they're usually decried as not very creative—but you remember a lot of jingles.",
+        "textFa": "شرط می‌بندم بیشتر افراد هم‌نسل من—هرچند کمی احساس عذاب وجدان دارم این را بگویم چون معمولاً به‌عنوان کارهای کم‌خلاقیت نقد می‌شوند—جینگل‌های تبلیغاتی زیادی را به خاطر می‌آورند."
       },
       {
         "id": 13,
-        "seconds": 158,
-        "timeDisplay": "2:38",
-        "speaker": "George Tannenbaum",
-        "textEn": "They get into your head and you can't get them out sometimes, and you add that to, you know, almost everyday exposure six times a day - it's going to get in there.",
-        "textFa": "وارد ذهنت می‌شن و وقتی روزی ۶ بار در معرضش باشی، کاملاً در ذهنت جا می‌افته."
+        "seconds": 97.57,
+        "endSeconds": 99.31,
+        "timeDisplay": "1:37",
+        "speaker": "Interviewer",
+        "textEn": "What do you think makes jingles memorable?",
+        "textFa": "به نظر شما چه چیزی باعث می‌شود جینگل‌های تبلیغاتی در ذهن بمانند؟"
       },
       {
         "id": 14,
-        "seconds": 162,
-        "timeDisplay": "2:42",
+        "seconds": 100.97,
+        "endSeconds": 108.88,
+        "timeDisplay": "1:40",
         "speaker": "George Tannenbaum",
-        "textEn": "I can do…There was a, you know, there was a… there was a…I could sing one for you; there was a kids' hot cereal, a hot cereal for children called H.O. Farina, and it was an animated cartoon.",
-        "textFa": "یکیش رو می‌تونم براتون بخونم؛ تبلیغ سرلاک و غلات صبحانه گرم برای بچه‌ها به نام H.O. Farina بود که کارتون انیمیشنی داشت."
+        "textEn": "Among purists in the field, jingles are laughed at, scoffed at—but God, do you remember them!",
+        "textFa": "در میان سخت‌گیران این حرفه، جینگل‌ها مسخره و تحقیر می‌شوند—اما خدای من، چقدر در ذهن می‌مانند!"
       },
       {
         "id": 15,
-        "seconds": 164,
-        "timeDisplay": "2:44",
+        "seconds": 109.08,
+        "endSeconds": 113.26,
+        "timeDisplay": "1:49",
         "speaker": "George Tannenbaum",
-        "textEn": "It was very rudimentary. If you saw it today, you wouldn't believe it was a national-broadcast cartoon.",
-        "textFa": "بسیار ابتدایی بود و اگه امروزه می‌دیدید باورتون نمی‌شد کارتون پخش سراسری باشه."
+        "textEn": "What do they call them? Earworms? They get in your head and you can't get them out sometimes.",
+        "textFa": "به آن‌ها چه می‌گویند؟ «کرم گوش» (آهنگ‌های گیرکننده)؟ وارد ذهنتان می‌شوند و گاهی اصلاً نمی‌توانید بیرونشان کنید."
       },
       {
         "id": 16,
-        "seconds": 166,
-        "timeDisplay": "2:46",
+        "seconds": 113.7,
+        "endSeconds": 120.82,
+        "timeDisplay": "1:53",
         "speaker": "George Tannenbaum",
-        "textEn": "And it was a little story of Willie and Wilhelmina, and Willie trips on a rock and he goes, \"Every day I trip over that rock, Wilhelmina. \" And she says, \"Move it, Willie. \" And he says, \"Can't, too big. \"",
-        "textFa": "داستان ویلی و ویلهلمینا بود که ویلی پاش به سنگ گیر می‌کنه و دختره می‌گه جابه‌جاش کن و اون می‌گه نمی‌تونم خیلی بزرگه."
+        "textEn": "And you add that to almost everyday exposure, six times a day—it's going to get in there.",
+        "textFa": "و وقتی این را با پخش تقریباً روزانه، روزی شش بار، ترکیب کنید، حتماً در ذهن حک می‌شود."
       },
       {
         "id": 17,
-        "seconds": 168,
-        "timeDisplay": "2:48",
+        "seconds": 120.96,
+        "endSeconds": 126.79,
+        "timeDisplay": "2:00",
         "speaker": "George Tannenbaum",
-        "textEn": "And I bet you I'm getting this word for word if you could find it. And she says, \"I will. \" And he says, \"Huh, you're a girl. \" And she picks it up and then the jingle comes up and it goes \"Strong Wilhelmina eats her Farina. \"",
-        "textFa": "و دختره سنگ رو برمی‌داره و بعد شعر می‌آد که: ویلهلمینای قوی فاریناش رو می‌خوره."
+        "textEn": "I can sing one for you.",
+        "textFa": "می‌توانم یکی از آن‌ها را برایتان بخوانم."
       },
       {
         "id": 18,
-        "seconds": 170,
+        "seconds": 126.79,
+        "endSeconds": 133.23,
+        "timeDisplay": "2:06",
+        "speaker": "George Tannenbaum",
+        "textEn": "There was a kids' hot cereal, a hot cereal for children called H.O. Farina.",
+        "textFa": "یک غلات صبحانه گرم برای بچه‌ها بود به نام H.O. Farina."
+      },
+      {
+        "id": 19,
+        "seconds": 133.65,
+        "endSeconds": 135.95,
+        "timeDisplay": "2:13",
+        "speaker": "George Tannenbaum",
+        "textEn": "It was an animated cartoon. It was very rudimentary.",
+        "textFa": "یک کارتون انیمیشنی بود. خیلی ابتدایی و ساده بود."
+      },
+      {
+        "id": 20,
+        "seconds": 136.33,
+        "endSeconds": 139.69,
+        "timeDisplay": "2:16",
+        "speaker": "George Tannenbaum",
+        "textEn": "If you saw it today, you wouldn't believe it was a national broadcast cartoon.",
+        "textFa": "اگر امروز آن را می‌دیدید، باورتان نمی‌شد که یک کارتون پخش سراسری بوده است."
+      },
+      {
+        "id": 21,
+        "seconds": 140.15,
+        "endSeconds": 147.72,
+        "timeDisplay": "2:20",
+        "speaker": "George Tannenbaum",
+        "textEn": "It was a little story of Willie and Wilhelmina, and Willie trips on a rock and he goes:",
+        "textFa": "داستان کوتاهی بود درباره ویلی و ویلهلمینا؛ ویلی پایش به سنگی گیر می‌کند و می‌گوید:"
+      },
+      {
+        "id": 22,
+        "seconds": 147.84,
+        "endSeconds": 151.32,
+        "timeDisplay": "2:27",
+        "speaker": "George Tannenbaum",
+        "textEn": "\"Every day I trip over that rock, Wilhelmina!\" And she says, \"Move it, Willie.\"",
+        "textFa": "«هر روز پایم به آن سنگ گیر می‌کند، ویلهلمینا!» و او می‌گوید: «جابه جایش کن، ویلی.»"
+      },
+      {
+        "id": 23,
+        "seconds": 152.07,
+        "endSeconds": 153.59,
+        "timeDisplay": "2:32",
+        "speaker": "George Tannenbaum",
+        "textEn": "And he says, \"Can't, too big.\"",
+        "textFa": "و ویلی می‌گوید: «نمی‌توانم، خیلی بزرگ است.»"
+      },
+      {
+        "id": 24,
+        "seconds": 153.79,
+        "endSeconds": 156.43,
+        "timeDisplay": "2:33",
+        "speaker": "George Tannenbaum",
+        "textEn": "And I bet I'm getting this word for word if you could find it.",
+        "textFa": "شرط می‌بندم اگر پیدایش کنید، دقیقاً کلمه‌به‌کلمه دارم درست می‌گویم."
+      },
+      {
+        "id": 25,
+        "seconds": 156.89,
+        "endSeconds": 158.09,
+        "timeDisplay": "2:36",
+        "speaker": "George Tannenbaum",
+        "textEn": "And she says, \"I will.\"",
+        "textFa": "و دخترک می‌گوید: «من این کار را می‌کنم.»"
+      },
+      {
+        "id": 26,
+        "seconds": 158.37,
+        "endSeconds": 160.27,
+        "timeDisplay": "2:38",
+        "speaker": "George Tannenbaum",
+        "textEn": "And he says, \"Huh, you're a girl!\"",
+        "textFa": "و ویلی می‌گوید: «ها، تو که دختری!»"
+      },
+      {
+        "id": 27,
+        "seconds": 160.63,
+        "endSeconds": 161.41,
+        "timeDisplay": "2:40",
+        "speaker": "George Tannenbaum",
+        "textEn": "And she picks it up.",
+        "textFa": "و او سنگ را بلند می‌کند."
+      },
+      {
+        "id": 28,
+        "seconds": 161.63,
+        "endSeconds": 165.47,
+        "timeDisplay": "2:41",
+        "speaker": "George Tannenbaum",
+        "textEn": "And then the jingle comes up and it goes: \"Strong Wilhelmina eats her Farina!\"",
+        "textFa": "و بعد جینگل پخش می‌شود و می‌خواند: «ویلهلمینای قوی فارینایش را می‌خورد!»"
+      },
+      {
+        "id": 29,
+        "seconds": 166.68,
+        "endSeconds": 170.67,
+        "timeDisplay": "2:46",
+        "speaker": "George Tannenbaum",
+        "textEn": "Like I said, I've probably heard that 500 times, maybe more when I was growing up,",
+        "textFa": "همانطور که گفتم، احتمالاً در دوران کودکی ۵۰۰ بار یا شاید بیشتر این را شنیده‌ام،"
+      },
+      {
+        "id": 30,
+        "seconds": 170.69,
+        "endSeconds": 174.16,
         "timeDisplay": "2:50",
         "speaker": "George Tannenbaum",
-        "textEn": "Like I said, I probably heard that five hundred times, maybe more, when I was growing up, because it was…it was every weekend for about eight years.",
-        "textFa": "احتمالاً ۵۰۰ بار یا بیشتر در کودکی این رو شنیدم، چون حدود ۸ سال هر آخر هفته پخش می‌شد."
+        "textEn": "because it was on every weekend for about eight years.",
+        "textFa": "چون تقریباً به مدت هشت سال، هر آخر هفته پخش می‌شد."
       }
     ],
     "questions": {
@@ -21750,99 +22288,273 @@ export const AEF_LESSONS: AEFVideoLesson[] = [
     "transcript": [
       {
         "id": 1,
-        "seconds": 14,
-        "timeDisplay": "0:14",
+        "seconds": 15.11,
+        "endSeconds": 18.07,
+        "timeDisplay": "0:15",
         "speaker": "Interviewer",
         "textEn": "What elements of a commercial are the most important?",
-        "textFa": "کدام عناصر یک پیام بازرگانی مهم‌ترین هستند؟"
+        "textFa": "کدام عناصر در یک آگهی بازرگانی از همه مهم‌تر هستند؟"
       },
       {
         "id": 2,
-        "seconds": 19,
+        "seconds": 19.37,
+        "endSeconds": 26.0,
         "timeDisplay": "0:19",
         "speaker": "George Tannenbaum",
-        "textEn": "To me, a commercial basically is built in three parts. If you think of it as a pyramid, the top part of the pyramid I would say is impact.",
-        "textFa": "به نظر من یک آگهی بازرگانی از سه بخش تشکیل شده و رأس هرم آن اثرگذاری و جلب توجه است."
+        "textEn": "To me, a commercial basically is built in three parts.",
+        "textFa": "به نظر من، یک آگهی بازرگانی اساساً از سه بخش ساخته می‌شود."
       },
       {
         "id": 3,
-        "seconds": 31,
-        "timeDisplay": "0:31",
+        "seconds": 26.36,
+        "endSeconds": 30.88,
+        "timeDisplay": "0:26",
         "speaker": "George Tannenbaum",
-        "textEn": "I have to intrude upon your life because you are probably working on your computer while you're watching TV or you're doing something, and when I'm talking about a TV commercial, it's the same for a web ad or an app. So, you have to get impact, you have to intrude, you have to kind of knock on the door.",
-        "textFa": "تبلیغ باید وارد زندگی شما بشه و در بزنه، چون شما احتمالاً سرگرم کار دیگری هستید."
+        "textEn": "If you think of it as a pyramid, the top part of the pyramid, I would say, is impact.",
+        "textFa": "اگر آن را مثل یک هرم تصور کنید، به نظرم بخش بالایی هرم «تأثیرگذاری» (Impact) است."
       },
       {
         "id": 4,
-        "seconds": 56,
-        "timeDisplay": "0:56",
+        "seconds": 31.42,
+        "endSeconds": 32.92,
+        "timeDisplay": "0:31",
         "speaker": "George Tannenbaum",
-        "textEn": "The second thing is communication - what do you want the person to know? And…and that needs to be clear and precise.",
-        "textFa": "عنصر دوم، پیام‌رسانی است: می‌خواهید مخاطب چه چیزی بداند؟ و این باید شفاف و دقیق باشد."
+        "textEn": "I have to intrude upon your life.",
+        "textFa": "من باید وارد فضای روزمره زندگی شما شوم و توجهتان را جلب کنم."
       },
       {
         "id": 5,
-        "seconds": 63,
-        "timeDisplay": "1:03",
+        "seconds": 33.18,
+        "endSeconds": 37.39,
+        "timeDisplay": "0:33",
         "speaker": "George Tannenbaum",
-        "textEn": "And the third thing is the hardest: it's persuasion, because ultimately, you're running a commercial to get people to do something, so it's that amalgamation.",
-        "textFa": "و سومی که سخت‌ترین است، ترغیب و متقاعدسازی است؛ هدف نهایی این است که مخاطب اقدامی انجام دهد."
+        "textEn": "Because you're probably working on your computer while you're watching TV, or you're doing something else.",
+        "textFa": "چون احتمالاً هنگام تماشای تلویزیون مشغول کار با کامپیوترتان هستید یا کار دیگری انجام می‌دهید."
       },
       {
         "id": 6,
-        "seconds": 74,
-        "timeDisplay": "1:14",
+        "seconds": 38.01,
+        "endSeconds": 43.27,
+        "timeDisplay": "0:38",
         "speaker": "George Tannenbaum",
-        "textEn": "Another way of talking about it - and this is old school - but there's an acronym, that probably comes from Mad Men era, that is called AIDA - you know, like the opera: Attention, Interest, Desire, Action.",
-        "textFa": "یک مدل کلاسیک هم مخفف AIDA است: توجه، علاقه، اشتیاق، و اقدام."
+        "textEn": "And when I'm talking about a TV commercial, it's the same for a web ad or an app.",
+        "textFa": "و وقتی از آگهی تلویزیونی حرف می‌زنم، همین قاعده برای تبلیغ اینترنتی یا اپلیکیشن هم صدق می‌کند."
       },
       {
         "id": 7,
-        "seconds": 94,
-        "timeDisplay": "1:34",
-        "speaker": "Interviewer",
-        "textEn": "How do you feel about using celebrities to sell things?",
-        "textFa": "نظرتان درباره استفاده از افراد مشهور در تبلیغات چیست؟"
+        "seconds": 43.53,
+        "endSeconds": 46.43,
+        "timeDisplay": "0:43",
+        "speaker": "George Tannenbaum",
+        "textEn": "You have to get impact. You have to intrude. You have to kind of knock on the door.",
+        "textFa": "باید تأثیر بگذارید. باید ورود کنید. به نوعی باید در بزنید و توجه را بگیرید."
       },
       {
         "id": 8,
-        "seconds": 99,
-        "timeDisplay": "1:39",
+        "seconds": 46.95,
+        "endSeconds": 49.69,
+        "timeDisplay": "0:46",
         "speaker": "George Tannenbaum",
-        "textEn": "Sometimes it's a shortcut to intrusion, because people pay attention to celebrities. Hopefully, it's a celebrity that has some bearing on the brand.",
-        "textFa": "گاهی استفاده از سلبریتی میان‌بری برای جلب توجه است و امیدوارانه سلبریتی با برند تناسب داشته باشد."
+        "textEn": "The second thing is communication. What do you want the person to know?",
+        "textFa": "مورد دوم «ارتباط و انتقال پیام» است. می‌خواهید مخاطب چه چیزی بداند؟"
       },
       {
         "id": 9,
-        "seconds": 105,
-        "timeDisplay": "1:45",
+        "seconds": 51.43,
+        "endSeconds": 54.43,
+        "timeDisplay": "0:51",
         "speaker": "George Tannenbaum",
-        "textEn": "I don't think if I was working on a depilatory, I'd want to use Tommy Lee Jones, but, um, that would just be gross. But, you know, if you find the right person, they can have special meaning, and we do live in a celebrity culture.",
-        "textFa": "مثلاً برای کرم موبر از تامی لی جونز استفاده نمی‌کنید چون چندش‌آور است! ولی فرد مناسب می‌تواند معنای خاصی بیافریند."
+        "textEn": "And that needs to be clear and precise.",
+        "textFa": "و این پیام باید شفاف و دقیق باشد."
       },
       {
         "id": 10,
-        "seconds": 127,
-        "timeDisplay": "2:07",
+        "seconds": 55.55,
+        "endSeconds": 59.01,
+        "timeDisplay": "0:55",
         "speaker": "George Tannenbaum",
-        "textEn": "So, if you go back to that pyramid I drew, it's a way of getting impact. I'm not a giant fan of it, but sometimes you do things you're not a giant fan of.",
-        "textFa": "این راهی برای رسیدن به اثرگذاری در آن هرم است؛ شخصاً طرفدارش نیستم اما گاهی لازم است."
+        "textEn": "And the third thing is the hardest. It's persuasion.",
+        "textFa": "و مورد سوم از همه سخت‌تر است: «متقاعدسازی»."
       },
       {
         "id": 11,
-        "seconds": 139,
-        "timeDisplay": "2:19",
-        "speaker": "Interviewer",
-        "textEn": "On your website you say I can make people laugh. How important is humor in advertising?",
-        "textFa": "در وب‌سایتتان نوشته‌اید من می‌توانم مردم را بخندانم؛ شوخ‌طبعی چقدر در تبلیغات اهمیت دارد؟"
+        "seconds": 59.45,
+        "endSeconds": 62.29,
+        "timeDisplay": "0:59",
+        "speaker": "George Tannenbaum",
+        "textEn": "Because ultimately, you're running a commercial to get people to do something.",
+        "textFa": "چون در نهایت شما آگهی پخش می‌کنید تا مردم را وادار به انجام کاری کنید."
       },
       {
         "id": 12,
-        "seconds": 146,
+        "seconds": 62.85,
+        "endSeconds": 64.83,
+        "timeDisplay": "1:02",
+        "speaker": "George Tannenbaum",
+        "textEn": "So it's that amalgamation.",
+        "textFa": "بنابراین ترکیبی از این سه عنصر است."
+      },
+      {
+        "id": 13,
+        "seconds": 65.09,
+        "endSeconds": 69.1,
+        "timeDisplay": "1:05",
+        "speaker": "George Tannenbaum",
+        "textEn": "Another way of talking about it—and this is old school—",
+        "textFa": "یک راه دیگر برای توضیح آن—که البته روش قدیمی‌تری است—"
+      },
+      {
+        "id": 14,
+        "seconds": 69.71,
+        "endSeconds": 76.81,
+        "timeDisplay": "1:09",
+        "speaker": "George Tannenbaum",
+        "textEn": "there's an acronym that probably comes from the Mad Men era called AIDA, like the opera:",
+        "textFa": "یک سرواژه است که احتمالاً به دوران «مد من» برمی‌گردد به نام AIDA، شبیه نام آن اپرا:"
+      },
+      {
+        "id": 15,
+        "seconds": 79.15,
+        "endSeconds": 81.25,
+        "timeDisplay": "1:19",
+        "speaker": "George Tannenbaum",
+        "textEn": "Attention, Interest, Desire, Action.",
+        "textFa": "توجه (Attention)، علاقه (Interest)، اشتیاق (Desire)، اقدام (Action)."
+      },
+      {
+        "id": 16,
+        "seconds": 82.11,
+        "endSeconds": 84.75,
+        "timeDisplay": "1:22",
+        "speaker": "Interviewer",
+        "textEn": "How do you feel about using celebrities to sell things?",
+        "textFa": "نظرتان درباره استفاده از سلبریتی‌ها برای فروش محصولات چیست؟"
+      },
+      {
+        "id": 17,
+        "seconds": 86.13,
+        "endSeconds": 95.11,
+        "timeDisplay": "1:26",
+        "speaker": "George Tannenbaum",
+        "textEn": "Sometimes using a celebrity is a shortcut to intrusion, because people pay attention to celebrities.",
+        "textFa": "گاهی استفاده از یک سلبریتی میان‌بری برای جلب توجه است، چون مردم به افراد مشهور توجه می‌کنند."
+      },
+      {
+        "id": 18,
+        "seconds": 95.81,
+        "endSeconds": 105.66,
+        "timeDisplay": "1:35",
+        "speaker": "George Tannenbaum",
+        "textEn": "Hopefully it's a celebrity that has some bearing on the brand—I don't think if I was working on a depilatory, I'd want to use Tommy Lee Jones.",
+        "textFa": "امیدواریم سلبریتی‌ای باشد که ربطی به برند داشته باشد—فکر نمی‌کنم اگر روی تبلیغ کرم موبر کار می‌کردم، می‌خواستم از تامی لی جونز استفاده کنم!"
+      },
+      {
+        "id": 19,
+        "seconds": 106.5,
+        "endSeconds": 108.84,
+        "timeDisplay": "1:46",
+        "speaker": "George Tannenbaum",
+        "textEn": "That would just be gross.",
+        "textFa": "این کار فقط ناخوشایند و ناجور می‌شد."
+      },
+      {
+        "id": 20,
+        "seconds": 109.44,
+        "endSeconds": 116.14,
+        "timeDisplay": "1:49",
+        "speaker": "George Tannenbaum",
+        "textEn": "But if you find the right person, they can have special meaning, I think.",
+        "textFa": "اما اگر فرد مناسب را پیدا کنید، به نظرم می‌تواند معنای ویژه‌ای ایجاد کند."
+      },
+      {
+        "id": 21,
+        "seconds": 116.38,
+        "endSeconds": 124.94,
+        "timeDisplay": "1:56",
+        "speaker": "George Tannenbaum",
+        "textEn": "And we do live in a celebrity culture, and people's ears perk up when they see a celebrity.",
+        "textFa": "و واقعیت این است که در فرهنگ سلبریتی‌محور زندگی می‌کنیم، و مردم با دیدن یک فرد مشهور گوش‌هایشان تیز می‌شود."
+      },
+      {
+        "id": 22,
+        "seconds": 125.16,
+        "endSeconds": 131.36,
+        "timeDisplay": "2:05",
+        "speaker": "George Tannenbaum",
+        "textEn": "So if you go back to that pyramid I drew, it's a way of getting impact.",
+        "textFa": "پس اگر به همان هرمی که ترسیم کردم برگردیم، این روشی برای ایجاد «تأثیرگذاری» است."
+      },
+      {
+        "id": 23,
+        "seconds": 132.57,
+        "endSeconds": 136.59,
+        "timeDisplay": "2:12",
+        "speaker": "George Tannenbaum",
+        "textEn": "I'm not a giant fan of it, but sometimes you do things you're not a giant fan of.",
+        "textFa": "طرفدار پرپاقرص این روش نیستم، اما گاهی کارهایی انجام می‌دهید که خیلی طرفدارش نیستید."
+      },
+      {
+        "id": 24,
+        "seconds": 137.58,
+        "endSeconds": 140.52,
+        "timeDisplay": "2:17",
+        "speaker": "Interviewer",
+        "textEn": "On your website you say, \"I can make people laugh.\"",
+        "textFa": "در وب‌سایتتان نوشته‌اید: «من می‌توانم مردم را بخندانم.»"
+      },
+      {
+        "id": 25,
+        "seconds": 141.04,
+        "endSeconds": 142.96,
+        "timeDisplay": "2:21",
+        "speaker": "Interviewer",
+        "textEn": "How important is humour in advertising?",
+        "textFa": "طنز در تبلیغات چقدر اهمیت دارد؟"
+      },
+      {
+        "id": 26,
+        "seconds": 143.74,
+        "endSeconds": 146.65,
+        "timeDisplay": "2:23",
+        "speaker": "George Tannenbaum",
+        "textEn": "I tend not to be funny in TV commercials,",
+        "textFa": "من معمولاً در آگهی‌های تلویزیونی خیلی طنزآمیز عمل نمی‌کنم،"
+      },
+      {
+        "id": 27,
+        "seconds": 146.88,
+        "endSeconds": 153.62,
         "timeDisplay": "2:26",
         "speaker": "George Tannenbaum",
-        "textEn": "I tend not to be funny in TV commercials - partly because I am a cerebral guy, and I wind up using that more than humor, but I think humor is incredibly important in the business, and a lot of the commercials that really resonate with people are funny.",
-        "textFa": "من خودم بیشتر فکری هستم تا شوخ، اما طنز در تبلیغات فوق‌العاده مؤثر است و آگهی‌هایی که در ذهن مردم ماندگار می‌شوند اغلب خنده‌دارند."
+        "textEn": "partly because I'm kind of a cerebral guy and I wind up having to use that more than humour.",
+        "textFa": "تا حدی به این دلیل که آدم نسبتاً فکری و تحلیلی هستم و در نهایت بیشتر از آن جنبه استفاده می‌کنم تا طنز."
+      },
+      {
+        "id": 28,
+        "seconds": 154.0,
+        "endSeconds": 157.57,
+        "timeDisplay": "2:34",
+        "speaker": "George Tannenbaum",
+        "textEn": "But I think humour is incredibly important in the business.",
+        "textFa": "اما به نظرم طنز در این صنعت فوق‌العاده مهم است."
+      },
+      {
+        "id": 29,
+        "seconds": 158.0,
+        "endSeconds": 162.09,
+        "timeDisplay": "2:38",
+        "speaker": "George Tannenbaum",
+        "textEn": "And a lot of the commercials that really resonate with people, I think, are funny.",
+        "textFa": "و به نظرم بسیاری از تبلیغاتی که واقعاً در دل و ذهن مردم می‌نشینند، خنده‌دار هستند."
+      },
+      {
+        "id": 30,
+        "seconds": 162.86,
+        "endSeconds": 165.12,
+        "timeDisplay": "2:42",
+        "speaker": "George Tannenbaum",
+        "textEn": "A lot of movies, a lot of everything, you know.",
+        "textFa": "خیلی از فیلم‌ها، خیلی از چیزهای دیگر هم همین‌طور هستند، می‌دانید."
       }
     ],
     "questions": {
@@ -22046,99 +22758,300 @@ export const AEF_LESSONS: AEFVideoLesson[] = [
     "transcript": [
       {
         "id": 1,
-        "seconds": 13,
+        "seconds": 13.94,
+        "endSeconds": 20.16,
         "timeDisplay": "0:13",
         "speaker": "Interviewer",
-        "textEn": "With all the technology, viral advertising, etc., do you think billboards and TV commercials have had their day?",
-        "textFa": "با فناوری‌های نو و تبلیغات ویروسی، آیا دوران بیلبوردها و آگهی‌های تلویزیونی سر آمده؟"
+        "textEn": "With all the technology, viral advertising, et cetera, do you think billboards and TV commercials have had their day?",
+        "textFa": "با وجود تمام این فناوری‌ها، تبلیغات ویروسی و غیره، آیا فکر می‌کنید دوره بیلبوردها و آگهی‌های تلویزیونی به سر آمده است؟"
       },
       {
         "id": 2,
-        "seconds": 21,
+        "seconds": 21.72,
+        "endSeconds": 23.98,
         "timeDisplay": "0:21",
         "speaker": "George Tannenbaum",
-        "textEn": "Have billboards and TV commercials had their day? You know what, I don't think so.",
-        "textFa": "دورانشان تمام شده؟ اصلاً این‌طور فکر نمی‌کنم."
+        "textEn": "Have billboards and TV commercials had their day?",
+        "textFa": "آیا دوره بیلبوردها و آگهی‌های تلویزیونی تمام شده است؟"
       },
       {
         "id": 3,
-        "seconds": 26,
-        "timeDisplay": "0:26",
+        "seconds": 24.38,
+        "endSeconds": 25.74,
+        "timeDisplay": "0:24",
         "speaker": "George Tannenbaum",
-        "textEn": "I mean, I can tell you empirically and rationally that 75 percent of all media dollars is spent on broadcast, and I know it's like current to say, \"I never watch TV, \" but people do. The fact is, TV viewership is at an all-time high.",
-        "textFa": "۷۵ درصد بودجه رسانه‌ای هنوز صرف پخش تلویزیونی می‌شود و تماشای تلویزیون در بالاترین سطح تاریخ خود است."
+        "textEn": "You know what? I don't think so.",
+        "textFa": "می‌دانید چیست؟ من این‌طور فکر نمی‌کنم."
       },
       {
         "id": 4,
-        "seconds": 46,
-        "timeDisplay": "0:46",
+        "seconds": 26.52,
+        "endSeconds": 32.85,
+        "timeDisplay": "0:26",
         "speaker": "George Tannenbaum",
-        "textEn": "So I don't think TV is dead and I don't think billboards will be dead as long as the highways are crowded, because you've got a captive audience. And until we can pixelize ourselves and beam ourselves to work, I think there will be billboards.",
-        "textFa": "تا زمانی که بزرگراه‌ها شلوغند، بیلبوردها اثرگذار خواهند بود چون رانندگان مخاطب ناگزیر هستند."
+        "textEn": "I mean, I can tell you empirically, I can tell you rationally, that 75% of all media dollars are spent on broadcast.",
+        "textFa": "یعنی می‌توانم بر اساس آمار و منطق به شما بگویم که ۷۵ درصد کل بودجه رسانه‌ای همچنان صرف پخش تلویزیونی و رادیویی می‌شود."
       },
       {
         "id": 5,
-        "seconds": 66,
-        "timeDisplay": "1:06",
-        "speaker": "Interviewer",
-        "textEn": "As a consumer, and obviously as an advertiser, does advertising influence the decisions you make?",
-        "textFa": "به‌عنوان مصرف‌کننده و تبلیغات‌چی، آیا تبلیغات روی تصمیمات خودتان اثر می‌گذارد؟"
+        "seconds": 33.75,
+        "endSeconds": 41.15,
+        "timeDisplay": "0:33",
+        "speaker": "George Tannenbaum",
+        "textEn": "And I know it's current to say, \"I don't have a TV\" or \"I never watch TV,\" but people do.",
+        "textFa": "می‌دانم الان مد شده که مردم بگویند «من تلویزیون ندارم» یا «اصلاً تلویزیون نمی‌بینم»، اما واقعیت این است که می‌بینند."
       },
       {
         "id": 6,
-        "seconds": 73,
-        "timeDisplay": "1:13",
+        "seconds": 41.15,
+        "endSeconds": 46.32,
+        "timeDisplay": "0:41",
         "speaker": "George Tannenbaum",
-        "textEn": "Yeah, you know, I'm very susceptible to advertising. I think 'cause I tend to notice it. I think I am very sensitive to stuff that isn't true. But when I see something that's well-crafted and appeals to both my head and my heart, I register those things.",
-        "textFa": "بله، من خیلی تحت تأثیر قرار می‌گیرم چون به آن توجه می‌کنم؛ به ادعاهای دروغین حساسم اما کار خوش‌ساخت در قلب و ذهنم می‌نشیند."
+        "textEn": "The fact is, TV viewership is at an all-time high.",
+        "textFa": "حقیقت این است که میزان تماشای تلویزیون در بالاترین سطح تاریخ خود قرار دارد."
       },
       {
         "id": 7,
-        "seconds": 103,
-        "timeDisplay": "1:43",
-        "speaker": "Interviewer",
-        "textEn": "Is there an existing advertising campaign you wish you'd come up with, and why do you think it is so effective?",
-        "textFa": "کمپینی هست که آرزو می‌کردید شما خلق کرده بودید؟"
+        "seconds": 46.84,
+        "endSeconds": 48.06,
+        "timeDisplay": "0:46",
+        "speaker": "George Tannenbaum",
+        "textEn": "So I don't think TV's dead.",
+        "textFa": "بنابراین فکر نمی‌کنم تلویزیون مرده باشد."
       },
       {
         "id": 8,
-        "seconds": 116,
-        "timeDisplay": "1:56",
+        "seconds": 48.74,
+        "endSeconds": 56.54,
+        "timeDisplay": "0:48",
         "speaker": "George Tannenbaum",
-        "textEn": "Um, I think the stuff that is being done for Nike, just in general for thirty years, has been exemplary. They tapped into a mindset, and they made everyone feel like they were athletic, and they became the gold standard.",
-        "textFa": "کارهای ۳۰ ساله نایک نمونه بارز است؛ آن‌ها احساس ورزشکار بودن را به همه القا کردند و تبدیل به معیار طلایی شدند."
+        "textEn": "And I don't think something as kind of passé as a billboard will be dead as long as the highways are crowded,",
+        "textFa": "و فکر نمی‌کنم چیزی به‌ظاهر قدیمی مثل بیلبورد هم تا وقتی بزرگراه‌ها شلوغ هستند از بین برود،"
       },
       {
         "id": 9,
-        "seconds": 143,
-        "timeDisplay": "2:23",
+        "seconds": 56.84,
+        "endSeconds": 58.18,
+        "timeDisplay": "0:56",
         "speaker": "George Tannenbaum",
-        "textEn": "Same thing with Apple, though people are just stressed in the industry about the latest direction Apple has been taking, which seems less sincere.",
-        "textFa": "اپل هم همین‌طور بود، هرچند رویکردهای اخیرش کمتر صمیمانه به نظر می‌رسد."
+        "textEn": "because you've got a captive audience.",
+        "textFa": "چون مخاطب در ترافیک ناچار به دیدن آن است."
       },
       {
         "id": 10,
-        "seconds": 153,
-        "timeDisplay": "2:33",
-        "speaker": "Interviewer",
-        "textEn": "Why do you think the Apple campaign is so effective?",
-        "textFa": "چرا کمپین اپل این‌قدر مؤثر است؟"
+        "seconds": 58.66,
+        "endSeconds": 64.44,
+        "timeDisplay": "0:58",
+        "speaker": "George Tannenbaum",
+        "textEn": "And until we can kind of pixelize ourselves and beam ourselves to work, I think there'll be billboards.",
+        "textFa": "و تا زمانی که نتوانیم خودمان را پیکسلی کنیم و مثل فیلم‌های علمی-تخیلی به محل کار تله‌پورت شویم، به نظرم بیلبوردها باقی خواهند ماند."
       },
       {
         "id": 11,
-        "seconds": 163,
-        "timeDisplay": "2:43",
+        "seconds": 64.62,
+        "endSeconds": 65.78,
+        "timeDisplay": "1:04",
         "speaker": "George Tannenbaum",
-        "textEn": "Apple looked at an industry and said, \"Here's what's wrong with the industry, and everything that that industry does, we're going to do differently. \" While the industry talked about megahertz and megabytes of RAM, Apple just said, \"It works. \"",
-        "textFa": "اپل گفت هر کاری این صنعت می‌کند ما متفاوتش را انجام می‌دهیم؛ وقتی بقیه از مگاهرتز و رم می‌گفتند، اپل فقط گفت: این دستگاه کار می‌کند و تو را خلاق می‌سازد."
+        "textEn": "I mean, they can be effective.",
+        "textFa": "یعنی می‌توانند کاملاً مؤثر باشند."
       },
       {
         "id": 12,
-        "seconds": 196,
+        "seconds": 66.76,
+        "endSeconds": 72.25,
+        "timeDisplay": "1:06",
+        "speaker": "Interviewer",
+        "textEn": "As a consumer and obviously as an advertiser, does advertising influence the decisions you make?",
+        "textFa": "به‌عنوان یک مصرف‌کننده و طبیعتاً به‌عنوان یک فعال حوزه تبلیغات، آیا تبلیغات بر تصمیم‌هایی که می‌گیرید اثر می‌گذارد؟"
+      },
+      {
+        "id": 13,
+        "seconds": 72.95,
+        "endSeconds": 77.09,
+        "timeDisplay": "1:12",
+        "speaker": "George Tannenbaum",
+        "textEn": "Yeah, you know, I'm very susceptible to advertising.",
+        "textFa": "بله، می‌دانید، من خیلی تحت تأثیر تبلیغات قرار می‌گیرم."
+      },
+      {
+        "id": 14,
+        "seconds": 77.77,
+        "endSeconds": 80.01,
+        "timeDisplay": "1:17",
+        "speaker": "George Tannenbaum",
+        "textEn": "I think because I tend to notice it.",
+        "textFa": "فکر می‌کنم به این دلیل که معمولاً به تبلیغات دقت می‌کنم."
+      },
+      {
+        "id": 15,
+        "seconds": 80.19,
+        "endSeconds": 92.55,
+        "timeDisplay": "1:20",
+        "speaker": "George Tannenbaum",
+        "textEn": "I think I'm very sensitive to stuff that isn't true.",
+        "textFa": "فکر می‌کنم نسبت به چیزهایی که واقعی و صادقانه نیستند بسیار حساسم."
+      },
+      {
+        "id": 16,
+        "seconds": 92.91,
+        "endSeconds": 103.47,
+        "timeDisplay": "1:32",
+        "speaker": "George Tannenbaum",
+        "textEn": "But when I see something that's well-crafted and appeals to both my head and my heart, I think I register those things.",
+        "textFa": "اما وقتی چیزی را می‌بینم که استادانه ساخته شده و هم ذهن و هم قلبم را تحت تأثیر قرار می‌دهد، به نظرم آن را در ذهنم ثبت می‌کنم."
+      },
+      {
+        "id": 17,
+        "seconds": 104.33,
+        "endSeconds": 107.61,
+        "timeDisplay": "1:44",
+        "speaker": "Interviewer",
+        "textEn": "Is there an existing advertising campaign you wish you'd come up with?",
+        "textFa": "آیا کمپین تبلیغاتی موجودی هست که آرزو می‌کردید ایده شما می‌بود؟"
+      },
+      {
+        "id": 18,
+        "seconds": 108.03,
+        "endSeconds": 109.75,
+        "timeDisplay": "1:48",
+        "speaker": "Interviewer",
+        "textEn": "And why do you think it is so effective?",
+        "textFa": "و چرا فکر می‌کنید این‌قدر مؤثر است؟"
+      },
+      {
+        "id": 19,
+        "seconds": 111.14,
+        "endSeconds": 116.72,
+        "timeDisplay": "1:51",
+        "speaker": "George Tannenbaum",
+        "textEn": "Is there an existing advertising campaign that I wish I did? There's a few.",
+        "textFa": "کمپین تبلیغاتی موجودی که آرزو داشتم من ساخته باشم؟ چندتایی هست."
+      },
+      {
+        "id": 20,
+        "seconds": 117.7,
+        "endSeconds": 127.05,
+        "timeDisplay": "1:57",
+        "speaker": "George Tannenbaum",
+        "textEn": "I think the stuff that has been done for Nike, just in general, for 30 years has been exemplary.",
+        "textFa": "به نظرم کارهایی که به‌طور کلی طی ۳۰ سال گذشته برای نایکی انجام شده، مثال‌زدنی بوده است."
+      },
+      {
+        "id": 21,
+        "seconds": 128.39,
+        "endSeconds": 140.49,
+        "timeDisplay": "2:08",
+        "speaker": "George Tannenbaum",
+        "textEn": "They tapped into a mindset and they made everyone feel like they were athletic, and they became kind of the gold standard.",
+        "textFa": "آن‌ها به یک طرز فکر خاص دست یافتند و به همه حس ورزشکار بودن دادند، و به نوعی تبدیل به استاندارد طلایی شدند."
+      },
+      {
+        "id": 22,
+        "seconds": 140.91,
+        "endSeconds": 142.93,
+        "timeDisplay": "2:20",
+        "speaker": "George Tannenbaum",
+        "textEn": "And they rarely hit a false note.",
+        "textFa": "و به‌ندرت اشتباه یا ناهماهنگی در کارشان دیده می‌شود."
+      },
+      {
+        "id": 23,
+        "seconds": 143.45,
+        "endSeconds": 151.13,
+        "timeDisplay": "2:23",
+        "speaker": "George Tannenbaum",
+        "textEn": "Same thing with Apple, though people are distressed in the industry about the latest direction Apple's been taking, which seems less sincere.",
+        "textFa": "درباره اپل هم همین‌طور است، هرچند افراد صنعت تبلیغات از مسیر اخیر اپل که کمتر صادقانه به نظر می‌رسد کمی نگران‌اند."
+      },
+      {
+        "id": 24,
+        "seconds": 152.77,
+        "endSeconds": 155.25,
+        "timeDisplay": "2:32",
+        "speaker": "Interviewer",
+        "textEn": "Why do you think the Apple campaign is so effective?",
+        "textFa": "چرا فکر می‌کنید کمپین اپل این‌قدر مؤثر بوده است؟"
+      },
+      {
+        "id": 25,
+        "seconds": 155.25,
+        "endSeconds": 167.86,
+        "timeDisplay": "2:35",
+        "speaker": "George Tannenbaum",
+        "textEn": "I think Apple is effective because they looked at an industry and they said, \"Here's what's wrong with the industry.\"",
+        "textFa": "فکر می‌کنم اپل به این دلیل موفق است که به کل یک صنعت نگاه کرد و گفت: «این ایراد این صنعت است.»"
+      },
+      {
+        "id": 26,
+        "seconds": 169.69,
+        "endSeconds": 174.91,
+        "timeDisplay": "2:49",
+        "speaker": "George Tannenbaum",
+        "textEn": "\"And everything that that industry does, we're going to do differently.\"",
+        "textFa": "«و هر کاری که این صنعت انجام می‌دهد، ما قرار است متفاوت انجام دهیم.»"
+      },
+      {
+        "id": 27,
+        "seconds": 175.77,
+        "endSeconds": 185.48,
+        "timeDisplay": "2:55",
+        "speaker": "George Tannenbaum",
+        "textEn": "So that industry, for years and years, was talking about speeds and feeds, and 697 megahertz and four",
+        "textFa": "آن صنعت سال‌های سال فقط درباره سرعت‌ها و مشخصات فنی، ۶۹۷ مگاهرتز و چهار"
+      },
+      {
+        "id": 28,
+        "seconds": 186.47,
+        "endSeconds": 189.17,
+        "timeDisplay": "3:06",
+        "speaker": "George Tannenbaum",
+        "textEn": "megabytes of RAM or gigabytes of RAM, whatever it is.",
+        "textFa": "مگابایت رم یا گیگابایت رم—هر چه که هست—صحبت می‌کرد."
+      },
+      {
+        "id": 29,
+        "seconds": 189.55,
+        "endSeconds": 190.87,
+        "timeDisplay": "3:09",
+        "speaker": "George Tannenbaum",
+        "textEn": "And Apple just said, \"It works.\"",
+        "textFa": "و اپل فقط گفت: «کار می‌کند.»"
+      },
+      {
+        "id": 30,
+        "seconds": 191.43,
+        "endSeconds": 194.25,
+        "timeDisplay": "3:11",
+        "speaker": "George Tannenbaum",
+        "textEn": "And what they did was they said, \"You want to be creative?\"",
+        "textFa": "و کاری که کردند این بود که گفتند: «می‌خواهید خلاق باشید؟»"
+      },
+      {
+        "id": 31,
+        "seconds": 194.67,
+        "endSeconds": 195.89,
+        "timeDisplay": "3:14",
+        "speaker": "George Tannenbaum",
+        "textEn": "\"This machine makes you creative.\"",
+        "textFa": "«این دستگاه شما را خلاق می‌کند.»"
+      },
+      {
+        "id": 32,
+        "seconds": 196.55,
+        "endSeconds": 197.73,
         "timeDisplay": "3:16",
         "speaker": "George Tannenbaum",
-        "textEn": "And they simplified, and they were compelling, and they never lied, yeah.",
-        "textFa": "آن‌ها پیام را ساده و جذاب کردند و هیچ‌گاه دروغ نگفتند."
+        "textEn": "And they simplified.",
+        "textFa": "و همه‌چیز را ساده کردند."
+      },
+      {
+        "id": 33,
+        "seconds": 198.17,
+        "endSeconds": 205.65,
+        "timeDisplay": "3:18",
+        "speaker": "George Tannenbaum",
+        "textEn": "They simplified, they were compelling, and they never lied. Yeah.",
+        "textFa": "ساده‌سازی کردند، متقاعدکننده بودند و هرگز دروغ نگفتند. بله."
       }
     ],
     "questions": {
@@ -22342,91 +23255,282 @@ export const AEF_LESSONS: AEFVideoLesson[] = [
     "transcript": [
       {
         "id": 1,
-        "seconds": 12,
-        "timeDisplay": "0:12",
+        "seconds": 13.08,
+        "endSeconds": 14.1,
+        "timeDisplay": "0:13",
         "speaker": "Jeff Neil",
-        "textEn": "My name is Jeff Neil. I'm a career coach, and I help people discover the right career for them and actually go get that job.",
-        "textFa": "نام من جف نیل است. من مربی شغلی هستم و به افراد کمک می‌کنم شغل مناسبشان را پیدا کنند و عملاً به آن برسند."
+        "textEn": "My name is Jeff Neil.",
+        "textFa": "نام من جف نیل است."
       },
       {
         "id": 2,
-        "seconds": 21,
-        "timeDisplay": "0:21",
-        "speaker": "Interviewer",
-        "textEn": "How important is the résumé when you're applying for a job?",
-        "textFa": "رزومه کاری هنگام درخواست یک شغل چقدر اهمیت دارد؟"
+        "seconds": 14.42,
+        "endSeconds": 19.6,
+        "timeDisplay": "0:14",
+        "speaker": "Jeff Neil",
+        "textEn": "I'm a career coach, and I help people discover the right career for them and then actually go get that job.",
+        "textFa": "من مربی شغلی هستم و به افراد کمک می‌کنم مسیر شغلی مناسب خود را پیدا کنند و سپس واقعاً آن شغل را به دست آورند."
       },
       {
         "id": 3,
-        "seconds": 24,
-        "timeDisplay": "0:24",
-        "speaker": "Jeff Neil",
-        "textEn": "The résumé is really important because it represents you. It's often the first presentation of your skills and abilities to an employer before they actually have a chance to talk with you.",
-        "textFa": "رزومه بسیار مهم است زیرا نماینده شماست و اولین معرفی مهارت‌هایتان پیش از مصاحبه حضوری است."
+        "seconds": 20.95,
+        "endSeconds": 23.53,
+        "timeDisplay": "0:20",
+        "speaker": "Interviewer",
+        "textEn": "How important is the resume when you're applying for a job?",
+        "textFa": "رزومه هنگام درخواست دادن برای یک شغل چقدر اهمیت دارد؟"
       },
       {
         "id": 4,
-        "seconds": 34,
-        "timeDisplay": "0:34",
-        "speaker": "Interviewer",
-        "textEn": "What are some mistakes that people make with their résumés?",
-        "textFa": "اشتباهات رایج افراد در نوشتن رزومه چیست؟"
+        "seconds": 24.32,
+        "endSeconds": 27.34,
+        "timeDisplay": "0:24",
+        "speaker": "Jeff Neil",
+        "textEn": "The resume is really important because it represents you.",
+        "textFa": "رزومه واقعاً مهم است چون معرف و نماینده شماست."
       },
       {
         "id": 5,
-        "seconds": 38,
-        "timeDisplay": "0:38",
+        "seconds": 27.54,
+        "endSeconds": 33.46,
+        "timeDisplay": "0:27",
         "speaker": "Jeff Neil",
-        "textEn": "Some of the biggest mistakes that I've seen that people make on their résumé is they include everything. As an employer, I don't care what you did 20 or 30 years ago. My recommendation is that they only go back about 15 years.",
-        "textFa": "بزرگ‌ترین اشتباه آوردن تمام سوابق است؛ سوابق ۲۰ یا ۳۰ سال پیش اهمیتی برای کارفرما ندارد و توصیه من برگشتن به حداکثر ۱۵ سال قبل است."
+        "textEn": "It's often the first presentation of your skills and abilities to an employer before they actually have a chance to talk with you.",
+        "textFa": "اغلب اولین تصویر از مهارت‌ها و توانایی‌های شما برای کارفرماست، پیش از آنکه اصلاً فرصتی برای گفت‌وگو با شما داشته باشد."
       },
       {
         "id": 6,
-        "seconds": 66,
-        "timeDisplay": "1:06",
+        "seconds": 34.53,
+        "endSeconds": 36.73,
+        "timeDisplay": "0:34",
+        "speaker": "Interviewer",
+        "textEn": "What are some mistakes that people make with their resumes?",
+        "textFa": "برخی از اشتباهاتی که افراد در رزومه‌هایشان مرتکب می‌شوند چیست؟"
+      },
+      {
+        "id": 7,
+        "seconds": 38.13,
+        "endSeconds": 43.67,
+        "timeDisplay": "0:38",
+        "speaker": "Jeff Neil",
+        "textEn": "Some of the biggest mistakes that I've seen people make on their resume is that they include everything, right?",
+        "textFa": "یکی از بزرگ‌ترین اشتباهاتی که دیده‌ام افراد در رزومه‌شان می‌کنند این است که همه‌چیز را در آن می‌گنجانند."
+      },
+      {
+        "id": 8,
+        "seconds": 43.85,
+        "endSeconds": 47.87,
+        "timeDisplay": "0:43",
+        "speaker": "Jeff Neil",
+        "textEn": "As an employer, I don't care what you did 20 years ago or 30 years ago.",
+        "textFa": "به‌عنوان کارفرما، برایم مهم نیست که ۲۰ یا ۳۰ سال پیش چه کار کرده‌اید."
+      },
+      {
+        "id": 9,
+        "seconds": 47.97,
+        "endSeconds": 55.07,
+        "timeDisplay": "0:47",
+        "speaker": "Jeff Neil",
+        "textEn": "You may have been a star at something that you did 25 years ago, but as an employer I'm thinking this has no relevancy to me.",
+        "textFa": "ممکن است ۲۵ سال پیش در کاری ستاره بوده باشید، اما به‌عنوان کارفرما با خودم می‌گویم این موضوع هیچ ربطی به نیاز الان من ندارد."
+      },
+      {
+        "id": 10,
+        "seconds": 55.19,
+        "endSeconds": 58.35,
+        "timeDisplay": "0:55",
+        "speaker": "Jeff Neil",
+        "textEn": "You've changed over 25 years. The world has changed over 25 years.",
+        "textFa": "شما طی ۲۵ سال تغییر کرده‌اید. دنیا طی ۲۵ سال تغییر کرده است."
+      },
+      {
+        "id": 11,
+        "seconds": 58.93,
+        "endSeconds": 62.33,
+        "timeDisplay": "0:58",
+        "speaker": "Jeff Neil",
+        "textEn": "So people include far too much information in their resumes.",
+        "textFa": "بنابراین افراد اطلاعات بیش از حد زیادی در رزومه‌هایشان قرار می‌دهند."
+      },
+      {
+        "id": 12,
+        "seconds": 62.49,
+        "endSeconds": 65.13,
+        "timeDisplay": "1:02",
+        "speaker": "Jeff Neil",
+        "textEn": "My recommendation is that they only go back about 15 years.",
+        "textFa": "توصیه من این است که فقط تا حدود ۱۵ سال گذشته را ذکر کنند."
+      },
+      {
+        "id": 13,
+        "seconds": 65.68,
+        "endSeconds": 67.0,
+        "timeDisplay": "1:05",
         "speaker": "Interviewer",
         "textEn": "Are there any other mistakes?",
         "textFa": "آیا اشتباهات دیگری هم وجود دارد؟"
       },
       {
-        "id": 7,
-        "seconds": 68,
+        "id": 14,
+        "seconds": 68.36,
+        "endSeconds": 74.6,
         "timeDisplay": "1:08",
         "speaker": "Jeff Neil",
-        "textEn": "Another completely unforgivable mistake is grammatical errors, bad punctuation, and spelling errors. When I see a résumé that has more than one error, it's done. Word processing has spell check, there's just no reason to have something misspelled.",
-        "textFa": "اشتباه نابخشودنی دیگر خطاهای نگارشی و املایی است؛ با وجود تصحیح خودکار در رایانه‌ها، هیچ توجیهی برای غلط املایی وجود ندارد."
+        "textEn": "Another completely unforgivable mistake is grammatical errors, bad punctuation, and spelling errors.",
+        "textFa": "یک اشتباه کاملاً نابخشودنی دیگر، غلط‌های گرامری، نشانه‌گذاری نادرست و غلط‌های املایی است."
       },
       {
-        "id": 8,
-        "seconds": 90,
-        "timeDisplay": "1:30",
+        "id": 15,
+        "seconds": 75.22,
+        "endSeconds": 79.3,
+        "timeDisplay": "1:15",
+        "speaker": "Jeff Neil",
+        "textEn": "When I see a resume that has more than one error, it's done.",
+        "textFa": "وقتی رزومه‌ای می‌بینم که بیش از یک غلط دارد، کارش تمام است (رد می‌شود)."
+      },
+      {
+        "id": 16,
+        "seconds": 79.74,
+        "endSeconds": 83.34,
+        "timeDisplay": "1:19",
+        "speaker": "Jeff Neil",
+        "textEn": "We live in a world where resumes are expected to be perfect.",
+        "textFa": "ما در دنیایی زندگی می‌کنیم که انتظار می‌رود رزومه‌ها بی‌نقص باشند."
+      },
+      {
+        "id": 17,
+        "seconds": 84.06,
+        "endSeconds": 89.02,
+        "timeDisplay": "1:24",
+        "speaker": "Jeff Neil",
+        "textEn": "Word processing has spell check on it. There's just no reason to have something misspelled.",
+        "textFa": "نرم‌افزارهای واژه‌پرداز قابلیت بررسی املا دارند. واقعاً هیچ دلیلی برای داشتن غلط املایی وجود ندارد."
+      },
+      {
+        "id": 18,
+        "seconds": 89.99,
+        "endSeconds": 92.23,
+        "timeDisplay": "1:29",
         "speaker": "Interviewer",
         "textEn": "How important is a candidate's social media presence?",
-        "textFa": "حضور فرد در شبکه‌های اجتماعی چقدر اهمیت دارد؟"
+        "textFa": "حضور یک متقاضی در شبکه‌های اجتماعی چقدر مهم است؟"
       },
       {
-        "id": 9,
-        "seconds": 93,
+        "id": 19,
+        "seconds": 93.45,
+        "endSeconds": 101.41,
         "timeDisplay": "1:33",
         "speaker": "Jeff Neil",
-        "textEn": "In today's world, almost all hiring managers will look for you online before they interview you. So your online profile can either help you get an interview, or stop you from getting an interview. You want to be really careful about public information.",
-        "textFa": "مدیران استخدام پیش از مصاحبه شما را در اینترنت جستجو می‌کنند؛ بنابراین پروفایل عمومی‌تان می‌تواند به نفع یا علیه شما باشد."
+        "textEn": "In today's world, almost all hiring managers and HR staff will look for you online before they interview you.",
+        "textFa": "در دنیای امروز، تقریباً تمام مدیران استخدام و کارکنان منابع انسانی پیش از مصاحبه، نام شما را آنلاین جست‌وجو می‌کنند."
       },
       {
-        "id": 10,
-        "seconds": 125,
-        "timeDisplay": "2:05",
+        "id": 20,
+        "seconds": 101.91,
+        "endSeconds": 108.55,
+        "timeDisplay": "1:41",
+        "speaker": "Jeff Neil",
+        "textEn": "So your online profile can actually either help you get an interview or it can stop you from getting an interview.",
+        "textFa": "بنابراین پروفایل آنلاین شما عملاً می‌تواند یا به گرفتن مصاحبه کمکتان کند، یا مانع دعوت شدن شما به مصاحبه شود."
+      },
+      {
+        "id": 21,
+        "seconds": 109.13,
+        "endSeconds": 113.39,
+        "timeDisplay": "1:49",
+        "speaker": "Jeff Neil",
+        "textEn": "So for your social media, you want to be really careful, particularly when you're looking for a job.",
+        "textFa": "پس در مورد شبکه‌های اجتماعی، به‌ویژه وقتی دنبال کار هستید، باید خیلی مراقب باشید."
+      },
+      {
+        "id": 22,
+        "seconds": 113.49,
+        "endSeconds": 119.77,
+        "timeDisplay": "1:53",
+        "speaker": "Jeff Neil",
+        "textEn": "You want to be really careful about what pictures you're showing and what conversations or postings are public information.",
+        "textFa": "باید خیلی دقت کنید که چه عکس‌هایی نمایش می‌دهید و چه گفت‌وگوها یا پست‌هایی به‌صورت عمومی قابل مشاهده هستند."
+      },
+      {
+        "id": 23,
+        "seconds": 120.23,
+        "endSeconds": 123.35,
+        "timeDisplay": "2:00",
+        "speaker": "Jeff Neil",
+        "textEn": "You also want to do a Google search on your own name.",
+        "textFa": "همچنین بهتر است نام خودتان را در گوگل جست‌وجو کنید."
+      },
+      {
+        "id": 24,
+        "seconds": 124.76,
+        "endSeconds": 128.5,
+        "timeDisplay": "2:04",
         "speaker": "Interviewer",
         "textEn": "Assuming a candidate gets an interview, how do you help them to prepare for it?",
-        "textFa": "اگر داوطلب دعوت به مصاحبه شود، چگونه او را آماده می‌کنید؟"
+        "textFa": "با فرض اینکه متقاضی به مصاحبه دعوت شود، چطور به او کمک می‌کنید تا برایش آماده شود؟"
       },
       {
-        "id": 11,
-        "seconds": 132,
-        "timeDisplay": "2:12",
+        "id": 25,
+        "seconds": 129.7,
+        "endSeconds": 135.34,
+        "timeDisplay": "2:09",
         "speaker": "Jeff Neil",
-        "textEn": "I have them take the job advertisement or description, and circle what skills and abilities are required. Then make three columns on paper: required skills in the first column, where they used those skills in the second, and actual stories demonstrating those skills in the third.",
-        "textFa": "از آن‌ها می‌خواهم مهارت‌های خواسته شده در آگهی را مشخص کنند، سپس در یک جدول سه ستونه مهارت‌ها، سوابق قبلی، و داستان‌های واقعی اثبات‌کننده آن مهارت‌ها را تنظیم نمایند."
+        "textEn": "The way I help candidates prepare for interviews is I have them take the job advertisement.",
+        "textFa": "روشی که به متقاضیان برای آمادگی مصاحبه کمک می‌کنم این است که از آن‌ها می‌خواهم آگهی شغلی را بردارند."
+      },
+      {
+        "id": 26,
+        "seconds": 135.66,
+        "endSeconds": 141.02,
+        "timeDisplay": "2:15",
+        "speaker": "Jeff Neil",
+        "textEn": "They can get the job advertisement if it's posted online, or a job description from the HR office.",
+        "textFa": "می‌توانند آگهی شغلی را اگر آنلاین منتشر شده یا شرح شغل را از بخش منابع انسانی تهیه کنند."
+      },
+      {
+        "id": 27,
+        "seconds": 141.56,
+        "endSeconds": 148.32,
+        "timeDisplay": "2:21",
+        "speaker": "Jeff Neil",
+        "textEn": "And go through it and simply circle: what are the skills and abilities that are required to do that kind of job?",
+        "textFa": "و آن را بخوانند و به سادگی دور این موارد خط بکشند: چه مهارت‌ها و توانایی‌هایی برای انجام این نوع شغل لازم است؟"
+      },
+      {
+        "id": 28,
+        "seconds": 148.7,
+        "endSeconds": 152.5,
+        "timeDisplay": "2:28",
+        "speaker": "Jeff Neil",
+        "textEn": "Then take an eight-and-a-half sheet of paper and make three columns.",
+        "textFa": "بعد یک برگ کاغذ بردارند و آن را به سه ستون تقسیم کنند."
+      },
+      {
+        "id": 29,
+        "seconds": 152.81,
+        "endSeconds": 156.93,
+        "timeDisplay": "2:32",
+        "speaker": "Jeff Neil",
+        "textEn": "In the first column, list the key skills and abilities that are required to do that position.",
+        "textFa": "در ستون اول، مهارت‌ها و توانایی‌های کلیدی مورد نیاز برای آن جایگاه شغلی را فهرست کنند."
+      },
+      {
+        "id": 30,
+        "seconds": 157.67,
+        "endSeconds": 163.19,
+        "timeDisplay": "2:37",
+        "speaker": "Jeff Neil",
+        "textEn": "Then in the second column, list where they've used those skills and abilities in different roles in their career.",
+        "textFa": "سپس در ستون دوم، بنویسند در کدام نقش‌های مختلف مسیر شغلی‌شان از آن مهارت‌ها و توانایی‌ها استفاده کرده‌اند."
+      },
+      {
+        "id": 31,
+        "seconds": 164.07,
+        "endSeconds": 171.31,
+        "timeDisplay": "2:44",
+        "speaker": "Jeff Neil",
+        "textEn": "And then in the third column, actually create stories that demonstrate how they've used those skills in those different companies.",
+        "textFa": "و در نهایت در ستون سوم، داستان‌ها و نمونه‌های واقعی بسازند که نشان دهد چطور از آن مهارت‌ها در شرکت‌های مختلف استفاده کرده‌اند."
       }
     ],
     "questions": {
@@ -22630,59 +23734,183 @@ export const AEF_LESSONS: AEFVideoLesson[] = [
     "transcript": [
       {
         "id": 1,
-        "seconds": 13,
+        "seconds": 13.8,
+        "endSeconds": 16.26,
         "timeDisplay": "0:13",
         "speaker": "Interviewer",
-        "textEn": "What tips can you give a candidate for the day itself? For example, how should people dress for an interview?",
-        "textFa": "چه توصیه‌هایی برای روز مصاحبه دارید؟ مثلاً چگونه باید لباس بپوشند؟"
+        "textEn": "What tips can you give a candidate for the day itself?",
+        "textFa": "چه نکاتی می‌توانید برای خود روز مصاحبه به یک متقاضی بگویید؟"
       },
       {
         "id": 2,
-        "seconds": 21,
-        "timeDisplay": "0:21",
-        "speaker": "Jeff Neil",
-        "textEn": "It's important to dress appropriately, because if you're underdressed it shows a lack of respect. I encourage clients to actually overdress a little bit for an interview.",
-        "textFa": "پوشش نامناسب نشانه بی‌احترامی تلقی می‌شود؛ من توصیه می‌کنم افراد کمی رسمی‌تر از معمول لباس بپوشند."
+        "seconds": 16.96,
+        "endSeconds": 19.58,
+        "timeDisplay": "0:16",
+        "speaker": "Interviewer",
+        "textEn": "For example, how should people dress for an interview?",
+        "textFa": "مثلاً افراد باید برای یک مصاحبه شغلی چه لباسی بپوشند؟"
       },
       {
         "id": 3,
-        "seconds": 43,
-        "timeDisplay": "0:43",
+        "seconds": 21.21,
+        "endSeconds": 27.95,
+        "timeDisplay": "0:21",
         "speaker": "Jeff Neil",
-        "textEn": "You might get on a company's LinkedIn page and look at their photos to get a sense of that company's style. Or you can stake out the front door a couple days ahead to see how employees dress.",
-        "textFa": "با دیدن عکس‌های لینکدین یا رفت‌وآمد کارمندان دم در شرکت می‌توانید سبک پوشش شرکت را بسنجید."
+        "textEn": "It's important to dress appropriately for an interview, because if you're underdressed for an interview, it shows a lack of respect, right?",
+        "textFa": "مهم است که برای مصاحبه لباس مناسب بپوشید، چون اگر بیش از حد غیررسمی بپوشید، نشانه بی‌احترامی است، درست است؟"
       },
       {
         "id": 4,
-        "seconds": 70,
-        "timeDisplay": "1:10",
-        "speaker": "Interviewer",
-        "textEn": "Obviously you shouldn't be late, but how early should you get there?",
-        "textFa": "چقدر زودتر باید به مصاحبه رسید؟"
+        "seconds": 28.37,
+        "endSeconds": 34.17,
+        "timeDisplay": "0:28",
+        "speaker": "Jeff Neil",
+        "textEn": "Companies and employers are going to look at that and say, \"This person's not taking this interview seriously.\"",
+        "textFa": "شرکت‌ها و کارفرمایان به این موضوع نگاه می‌کنند و می‌گویند: «این شخص این مصاحبه را جدی نگرفته است.»"
       },
       {
         "id": 5,
-        "seconds": 75,
-        "timeDisplay": "1:15",
+        "seconds": 34.85,
+        "endSeconds": 39.43,
+        "timeDisplay": "0:34",
         "speaker": "Jeff Neil",
-        "textEn": "Show up about 5 minutes early. If you get there earlier, just grab a cup of coffee nearby. When you walk in, make sure your headphones are off and your cell phone is turned off.",
-        "textFa": "حدود ۵ دقیقه زودتر حاضر شوید؛ اگر زودتر رسیدید در کافه‌ای منتظر بمانید و هنگام ورود حتماً گوشی را خاموش کنید و هدفون در نیاورید."
+        "textEn": "I encourage my clients to actually overdress a little bit for an interview.",
+        "textFa": "من مراجعانم را تشویق می‌کنم که در واقع برای مصاحبه کمی رسمی‌تر از حد معمول لباس بپوشند."
       },
       {
         "id": 6,
-        "seconds": 93,
-        "timeDisplay": "1:33",
-        "speaker": "Interviewer",
-        "textEn": "Do you have any other tips before the interview starts?",
-        "textFa": "توصیه دیگری قبل از شروع مصاحبه دارید؟"
+        "seconds": 39.77,
+        "endSeconds": 42.95,
+        "timeDisplay": "0:39",
+        "speaker": "Jeff Neil",
+        "textEn": "Now, how can you determine the best way to dress for an interview?",
+        "textFa": "حالا چطور می‌توانید بهترین نوع پوشش برای مصاحبه را تشخیص دهید؟"
       },
       {
         "id": 7,
-        "seconds": 97,
-        "timeDisplay": "1:37",
+        "seconds": 43.39,
+        "endSeconds": 51.13,
+        "timeDisplay": "0:43",
         "speaker": "Jeff Neil",
-        "textEn": "As soon as you walk into the building, you've already begun the interview. The receptionist and security are all part of the interview process. If you don't treat them properly, your chances can be eliminated.",
-        "textFa": "به محض ورود به ساختمان، مصاحبه آغاز شده است؛ برخورد شما با منشی و نگهبانی در نتیجه تأثیر مستقیم دارد و بی‌احترامی شانس استخدام را می‌سوزاند."
+        "textEn": "You might actually get on a company's LinkedIn page and look at their LinkedIn photos, because that'll give you a sense of that company's style.",
+        "textFa": "می‌توانید به صفحه لینکدین شرکت سر بزنید و عکس‌های لینکدین آن‌ها را ببینید، چون این کار دید خوبی از سبک پوشش آن شرکت به شما می‌دهد."
+      },
+      {
+        "id": 8,
+        "seconds": 51.27,
+        "endSeconds": 55.11,
+        "timeDisplay": "0:51",
+        "speaker": "Jeff Neil",
+        "textEn": "Are they all dressed in suits and really formal? Are they more relaxed?",
+        "textFa": "آیا همه کت‌وشلوار پوشیده‌اند و خیلی رسمی‌اند؟ یا پوشششان راحت‌تر است؟"
+      },
+      {
+        "id": 9,
+        "seconds": 55.96,
+        "endSeconds": 62.52,
+        "timeDisplay": "0:55",
+        "speaker": "Jeff Neil",
+        "textEn": "Another way, outside of a big city, is that you can often stake out the front door",
+        "textFa": "یک راه دیگر، در شهرهای کوچک‌تر، این است که می‌توانید جلوی در ورودی شرکت را زیر نظر بگیرید"
+      },
+      {
+        "id": 10,
+        "seconds": 62.52,
+        "endSeconds": 68.72,
+        "timeDisplay": "1:02",
+        "speaker": "Jeff Neil",
+        "textEn": "a couple of days ahead of time and see how employees are actually going into that office. How are they dressed?",
+        "textFa": "چند روز قبل از مصاحبه، و ببینید کارمندان دقیقاً با چه پوششی وارد آن اداره می‌شوند. چه لباسی به تن دارند؟"
+      },
+      {
+        "id": 11,
+        "seconds": 70.01,
+        "endSeconds": 73.27,
+        "timeDisplay": "1:10",
+        "speaker": "Interviewer",
+        "textEn": "Obviously, you shouldn't be late, but how early should you get there?",
+        "textFa": "طبیعتاً نباید دیر برسید، اما چقدر زودتر باید آنجا حاضر شوید؟"
+      },
+      {
+        "id": 12,
+        "seconds": 74.42,
+        "endSeconds": 77.4,
+        "timeDisplay": "1:14",
+        "speaker": "Jeff Neil",
+        "textEn": "You want to show up at an interview about five minutes early.",
+        "textFa": "بهتر است حدود پنج دقیقه زودتر در محل مصاحبه حاضر شوید."
+      },
+      {
+        "id": 13,
+        "seconds": 77.6,
+        "endSeconds": 82.78,
+        "timeDisplay": "1:17",
+        "speaker": "Jeff Neil",
+        "textEn": "If you get there earlier than that, just grab a cup of coffee in a nearby restaurant or shop.",
+        "textFa": "اگر زودتر از آن رسیدید، فقط در یک رستوران یا کافی‌شاپ نزدیک یک فنجان قهوه بنوشید."
+      },
+      {
+        "id": 14,
+        "seconds": 82.78,
+        "endSeconds": 87.89,
+        "timeDisplay": "1:22",
+        "speaker": "Jeff Neil",
+        "textEn": "And when you walk into the interview, you don't want to have your headphones on.",
+        "textFa": "و وقتی وارد محل مصاحبه می‌شوید، نباید هدفون روی گوشتان باشد."
+      },
+      {
+        "id": 15,
+        "seconds": 88.37,
+        "endSeconds": 92.85,
+        "timeDisplay": "1:28",
+        "speaker": "Jeff Neil",
+        "textEn": "You want to make sure your cell phone is turned off. You don't want to have any interruptions.",
+        "textFa": "مطمئن شوید تلفن همراهتان خاموش است. نباید هیچ وقفه‌ای در مصاحبه ایجاد شود."
+      },
+      {
+        "id": 16,
+        "seconds": 93.5,
+        "endSeconds": 95.86,
+        "timeDisplay": "1:33",
+        "speaker": "Interviewer",
+        "textEn": "Do you have any other tips before the interview starts?",
+        "textFa": "آیا نکته دیگری برای پیش از شروع مصاحبه دارید؟"
+      },
+      {
+        "id": 17,
+        "seconds": 96.81,
+        "endSeconds": 101.42,
+        "timeDisplay": "1:36",
+        "speaker": "Jeff Neil",
+        "textEn": "As soon as you walk into the building for a job interview, you've already begun the interview.",
+        "textFa": "به محض اینکه برای مصاحبه شغلی وارد ساختمان می‌شوید، مصاحبه شما از همان لحظه آغاز شده است."
+      },
+      {
+        "id": 18,
+        "seconds": 101.92,
+        "endSeconds": 111.48,
+        "timeDisplay": "1:41",
+        "speaker": "Jeff Neil",
+        "textEn": "The way that you greet people—the receptionist at the front desk, and security if there is security—all those people are part of the interview process,",
+        "textFa": "نحوه سلام و احوالپرسی شما با افراد—مسئول پذیرش در میز ورودی و نگهبانی اگر وجود داشته باشد—همه این افراد بخشی از فرایند مصاحبه هستند،"
+      },
+      {
+        "id": 19,
+        "seconds": 111.48,
+        "endSeconds": 120.96,
+        "timeDisplay": "1:51",
+        "speaker": "Jeff Neil",
+        "textEn": "because if you don't handle it in the right way, they may tell the person that you're interviewing with how you approached them, and your chances of getting the job can actually be eliminated.",
+        "textFa": "چون اگر برخورد مناسبی نداشته باشید، ممکن است به مصاحبه‌کننده شما بگویند چطور با آن‌ها رفتار کردید و شانس استخدام شما عملاً از بین برود."
+      },
+      {
+        "id": 20,
+        "seconds": 121.62,
+        "endSeconds": 126.52,
+        "timeDisplay": "2:01",
+        "speaker": "Jeff Neil",
+        "textEn": "So it's important that you treat everyone that you meet in the building as part of the interview process.",
+        "textFa": "بنابراین مهم است با هر کسی که در ساختمان ملاقات می‌کنید طوری رفتار کنید که گویی بخشی از فرایند مصاحبه است."
       }
     ],
     "questions": {
@@ -22886,59 +24114,237 @@ export const AEF_LESSONS: AEFVideoLesson[] = [
     "transcript": [
       {
         "id": 1,
-        "seconds": 13,
+        "seconds": 13.06,
+        "endSeconds": 16.96,
         "timeDisplay": "0:13",
         "speaker": "Interviewer",
-        "textEn": "Is it OK for a candidate to talk about money or salary during an interview?",
-        "textFa": "آیا صحبت درباره حقوق در طول مصاحبه درست است؟"
+        "textEn": "Is it okay for a candidate to talk about money or salary during an interview?",
+        "textFa": "آیا برای یک متقاضی اشکالی ندارد که در طول مصاحبه درباره پول یا حقوق صحبت کند؟"
       },
       {
         "id": 2,
-        "seconds": 17,
+        "seconds": 17.7,
+        "endSeconds": 24.76,
         "timeDisplay": "0:17",
         "speaker": "Jeff Neil",
-        "textEn": "It is OK, but the answer of when to talk about it is late. Candidates often focus too much on their own needs rather than communicating the value they deliver to the employer.",
-        "textFa": "اشکالی ندارد اما زمان آن در پایان است؛ متقاضیان نباید پیش از اثبات شایستگی خود بر نیازهای شخصی تمرکز کنند."
+        "textEn": "It is okay for a candidate to talk about money and salary during an interview, but the real question is: when should they talk about money and salary?",
+        "textFa": "صحبت کردن درباره پول و حقوق در مصاحبه اشکالی ندارد، اما سؤال اصلی این است که چه زمانی باید درباره آن صحبت کرد؟"
       },
       {
         "id": 3,
-        "seconds": 52,
-        "timeDisplay": "0:52",
+        "seconds": 25.22,
+        "endSeconds": 26.76,
+        "timeDisplay": "0:25",
         "speaker": "Jeff Neil",
-        "textEn": "Once an employer believes you're the right candidate and offers the position, that's the right time to start talking about money and benefits, letting the employer raise it first.",
-        "textFa": "وقتی کارفرما پیشنهاد کار را ارائه داد، بهترین زمان برای مذاکره حقوق و مزایاست و بهتر است کارفرما پیش‌قدم شود."
+        "textEn": "And the answer is: late.",
+        "textFa": "و پاسخ این است: در مراحل پایانی."
       },
       {
         "id": 4,
-        "seconds": 65,
-        "timeDisplay": "1:05",
-        "speaker": "Interviewer",
-        "textEn": "Do you have any other tips for candidates during the interview?",
-        "textFa": "نکته دیگری برای جلسه مصاحبه دارید؟"
+        "seconds": 27.44,
+        "endSeconds": 33.34,
+        "timeDisplay": "0:27",
+        "speaker": "Jeff Neil",
+        "textEn": "One of the biggest mistakes that job candidates make is they focus too much on their own needs, right?",
+        "textFa": "یکی از بزرگ‌ترین اشتباهاتی که متقاضیان کار مرتکب می‌شوند این است که بیش از حد روی نیازهای خودشان تمرکز می‌کنند."
       },
       {
         "id": 5,
-        "seconds": 102,
-        "timeDisplay": "1:42",
+        "seconds": 33.74,
+        "endSeconds": 42.24,
+        "timeDisplay": "0:33",
         "speaker": "Jeff Neil",
-        "textEn": "Body language and eye contact are really, really important. Leaning forward, maintaining eye contact, and having a confident tone of voice communicate that you are motivated and capable.",
-        "textFa": "زبان بدن و ارتباط چشمی فوق‌العاده تعیین‌کننده‌اند؛ نشستن استوار و لحن محکم، اعتمادبه‌نفس و انگیزه شما را نشان می‌دهد."
+        "textEn": "Work-life balance is important, the number of hours I'm going to work, the amount of vacation I'm going to get, the pay and the benefits—they're all very important.",
+        "textFa": "تعادل کار و زندگی مهم است، تعداد ساعات کاری، میزان مرخصی، حقوق و مزایا—همه این‌ها بسیار مهم هستند."
       },
       {
         "id": 6,
-        "seconds": 121,
-        "timeDisplay": "2:01",
-        "speaker": "Interviewer",
-        "textEn": "And just to finish, did you ever ask extreme questions during interviews when you worked in HR?",
-        "textFa": "آیا تاکنون سوالات عجیب در مصاحبه‌ها پرسیده‌اید؟"
+        "seconds": 42.78,
+        "endSeconds": 46.44,
+        "timeDisplay": "0:42",
+        "speaker": "Jeff Neil",
+        "textEn": "But we have to understand that the employer is giving us money.",
+        "textFa": "اما باید درک کنیم که این کارفرماست که قرار است به ما پول بدهد."
       },
       {
         "id": 7,
-        "seconds": 128,
-        "timeDisplay": "2:08",
+        "seconds": 46.9,
+        "endSeconds": 52.16,
+        "timeDisplay": "0:46",
         "speaker": "Jeff Neil",
-        "textEn": "Sometimes I would ask, if you could be any kind of tree in the world, what kind would you be? Oak represents strong and steady; apple represents fruitful; cactus shows persistence and survival.",
-        "textFa": "گاهی می‌پرسیدم اگر درخت بودید چه درختی می‌شدید؟ بلوط نشانه استواری، سیب نشانه ثمربخشی و کاکتوس نشانه سرسختی و بقاست."
+        "textEn": "What's most important is that I want to communicate that I can deliver enough value for this position so that you offer me the job.",
+        "textFa": "مهم‌ترین چیز این است که نشان دهم می‌توانم ارزش کافی برای این جایگاه ایجاد کنم تا شغل را به من پیشنهاد دهید."
+      },
+      {
+        "id": 8,
+        "seconds": 52.86,
+        "endSeconds": 60.2,
+        "timeDisplay": "0:52",
+        "speaker": "Jeff Neil",
+        "textEn": "Once an employer believes that I'm the right candidate and they offer me the position, that's the right time to start talking about money and benefits.",
+        "textFa": "وقتی کارفرما باور کرد که من گزینه مناسب هستم و شغل را پیشنهاد داد، آن زمان وقت مناسب برای گفت‌وگو درباره حقوق و مزایاست."
+      },
+      {
+        "id": 9,
+        "seconds": 60.68,
+        "endSeconds": 64.26,
+        "timeDisplay": "1:00",
+        "speaker": "Jeff Neil",
+        "textEn": "However, I wouldn't raise the topic. I would let the employer raise it first.",
+        "textFa": "با این حال، من خودم موضوع را پیش نمی‌کشیدم؛ اجازه می‌دادم اول کارفرما آن را مطرح کند."
+      },
+      {
+        "id": 10,
+        "seconds": 65.23,
+        "endSeconds": 67.99,
+        "timeDisplay": "1:05",
+        "speaker": "Interviewer",
+        "textEn": "Do you have any other tips for candidates during the interview?",
+        "textFa": "آیا نکته دیگری برای متقاضیان در حین مصاحبه دارید؟"
+      },
+      {
+        "id": 11,
+        "seconds": 68.99,
+        "endSeconds": 73.15,
+        "timeDisplay": "1:08",
+        "speaker": "Jeff Neil",
+        "textEn": "Body image and body language are really, really important in an interview.",
+        "textFa": "ظاهر و زبان بدن در یک مصاحبه واقعاً بسیار مهم هستند."
+      },
+      {
+        "id": 12,
+        "seconds": 73.77,
+        "endSeconds": 79.39,
+        "timeDisplay": "1:13",
+        "speaker": "Jeff Neil",
+        "textEn": "I can remember interviewing someone who was slouched back and down, and their energy was really, really low.",
+        "textFa": "یادم می‌آید با کسی مصاحبه کردم که روی صندلی لم داده و خمیده بود و انرژی‌اش واقعاً بسیار پایین بود."
+      },
+      {
+        "id": 13,
+        "seconds": 79.81,
+        "endSeconds": 85.01,
+        "timeDisplay": "1:19",
+        "speaker": "Jeff Neil",
+        "textEn": "That just communicated to me: this person doesn't really want this job. They didn't feel motivated.",
+        "textFa": "این فقط یک پیام به من می‌داد: این شخص واقعاً این شغل را نمی‌خواهد. هیچ انگیزه‌ای حس نمی‌شد."
+      },
+      {
+        "id": 14,
+        "seconds": 85.43,
+        "endSeconds": 93.73,
+        "timeDisplay": "1:25",
+        "speaker": "Jeff Neil",
+        "textEn": "And I can remember talking with candidates who are leaning forward, their voice is stronger, and they're making a lot of eye contact directly with me.",
+        "textFa": "و یادم می‌آید با متقاضیانی صحبت کرده‌ام که کمی به جلو متمایل هستند، صدای رساتری دارند و تماس چشمی مستقیم و خوبی با من برقرار می‌کنند."
+      },
+      {
+        "id": 15,
+        "seconds": 93.73,
+        "endSeconds": 101.85,
+        "timeDisplay": "1:33",
+        "speaker": "Jeff Neil",
+        "textEn": "I can tell that they're really listening to what I'm saying, hearing what I'm saying, and that they want to learn about this job to help me understand their value.",
+        "textFa": "می‌توانم بفهمم که واقعاً به حرف‌هایم گوش می‌دهند و می‌خواهند درباره این شغل بیشتر بدانند تا ارزش خودشان را به من نشان دهند."
+      },
+      {
+        "id": 16,
+        "seconds": 102.41,
+        "endSeconds": 105.11,
+        "timeDisplay": "1:42",
+        "speaker": "Jeff Neil",
+        "textEn": "So body language and eye contact are really, really important.",
+        "textFa": "بنابراین زبان بدن و تماس چشمی واقعاً اهمیت زیادی دارند."
+      },
+      {
+        "id": 17,
+        "seconds": 105.59,
+        "endSeconds": 114.15,
+        "timeDisplay": "1:45",
+        "speaker": "Jeff Neil",
+        "textEn": "The tone of voice is also really important, because when we're unsure and less confident, we tend not only to slouch, but our voice goes down.",
+        "textFa": "لحن صدا هم بسیار مهم است، چون وقتی مطمئن نیستیم و اعتمادبه‌نفس کمتری داریم، نه‌تنها قوز می‌کنیم، بلکه صدایمان هم افت می‌کند."
+      },
+      {
+        "id": 18,
+        "seconds": 114.55,
+        "endSeconds": 120.29,
+        "timeDisplay": "1:54",
+        "speaker": "Jeff Neil",
+        "textEn": "And that's not communicating that you're confident in your skills and abilities.",
+        "textFa": "و این حالت نشان نمی‌دهد که به مهارت‌ها و توانایی‌های خودتان اطمینان دارید."
+      },
+      {
+        "id": 19,
+        "seconds": 120.95,
+        "endSeconds": 126.03,
+        "timeDisplay": "2:00",
+        "speaker": "Interviewer",
+        "textEn": "And just to finish, did you ever ask extreme questions during interviews when you worked in HR?",
+        "textFa": "و به‌عنوان آخرین سؤال، زمانی که در منابع انسانی کار می‌کردید، آیا تا به حال در مصاحبه‌ها سؤالات عجیب و غیرمعمول (extreme) پرسیده‌اید؟"
+      },
+      {
+        "id": 20,
+        "seconds": 127.38,
+        "endSeconds": 135.28,
+        "timeDisplay": "2:07",
+        "speaker": "Jeff Neil",
+        "textEn": "As a director of HR, sometimes I would ask extreme questions such as, \"If you could be any kind of tree in the world, what kind of tree would you want to be?\"",
+        "textFa": "به‌عنوان مدیر منابع انسانی، گاهی سؤالات غیرمعمولی می‌پرسیدم، مثلاً: «اگر می‌توانستید هر نوع درختی در دنیا باشید، دوست داشتید چه درختی باشید؟»"
+      },
+      {
+        "id": 21,
+        "seconds": 135.82,
+        "endSeconds": 138.24,
+        "timeDisplay": "2:15",
+        "speaker": "Jeff Neil",
+        "textEn": "Because I want to see what it reveals about someone's personality.",
+        "textFa": "چون می‌خواستم ببینم این پاسخ چه چیزی از شخصیت فرد آشکار می‌کند."
+      },
+      {
+        "id": 22,
+        "seconds": 139.0,
+        "endSeconds": 140.22,
+        "timeDisplay": "2:19",
+        "speaker": "Interviewer",
+        "textEn": "What would a good answer be?",
+        "textFa": "یک پاسخ خوب چه می‌تواند باشد؟"
+      },
+      {
+        "id": 23,
+        "seconds": 141.1,
+        "endSeconds": 146.17,
+        "timeDisplay": "2:21",
+        "speaker": "Jeff Neil",
+        "textEn": "One good answer could be: \"I'd like to be an oak tree, because it's strong and it's steady.\"",
+        "textFa": "یک پاسخ خوب می‌تواند این باشد: «دوست دارم درخت بلوط باشم، چون قوی و استوار است.»"
+      },
+      {
+        "id": 24,
+        "seconds": 146.75,
+        "endSeconds": 153.42,
+        "timeDisplay": "2:26",
+        "speaker": "Jeff Neil",
+        "textEn": "Another good answer could be: \"I'd like to be an apple tree, because it's beautiful when it's blooming and it gives fruit to people that they would enjoy.\"",
+        "textFa": "پاسخ خوب دیگر می‌تواند این باشد: «دوست دارم درخت سیب باشم، چون هنگام شکوفه دادن زیباست و میوه‌ای می‌دهد که مردم از آن لذت می‌برند.»"
+      },
+      {
+        "id": 25,
+        "seconds": 154.68,
+        "endSeconds": 162.13,
+        "timeDisplay": "2:34",
+        "speaker": "Jeff Neil",
+        "textEn": "Another answer could be: \"I'd like to be a cactus, because cactuses don't need a lot of support and they're very, very persistent.\"",
+        "textFa": "پاسخ دیگر می‌تواند این باشد: «دوست دارم کاکتوس باشم، چون کاکتوس‌ها به حمایت زیادی نیاز ندارند و بسیار بسیار مقاوم‌اند.»"
+      },
+      {
+        "id": 26,
+        "seconds": 162.38,
+        "endSeconds": 162.98,
+        "timeDisplay": "2:42",
+        "speaker": "Jeff Neil",
+        "textEn": "\"They can survive.\"",
+        "textFa": "«می‌توانند دوام بیاورند و زنده بمانند.»"
       }
     ],
     "questions": {
@@ -23142,75 +24548,201 @@ export const AEF_LESSONS: AEFVideoLesson[] = [
     "transcript": [
       {
         "id": 1,
-        "seconds": 12,
-        "timeDisplay": "0:12",
+        "seconds": 13.29,
+        "endSeconds": 18.47,
+        "timeDisplay": "0:13",
         "speaker": "Marion Pomeranc",
-        "textEn": "My name is Marion Pomeranc. I'm the manager of Literary Programs at Learning Leaders in New York City, and I have written three children's books.",
-        "textFa": "من ماریون پومرانس هستم، مدیر برنامه‌های ادبی در سازمان Learning Leaders نیویورک و نویسنده سه کتاب کودک."
+        "textEn": "My name is Marion Pomeranc. I'm the manager of literary programs at a non-profit in New York",
+        "textFa": "نام من ماریون پومرانک است. من مدیر برنامه‌های ادبی در یک مؤسسه غیرانتفاعی در شهر نیویورک"
       },
       {
         "id": 2,
-        "seconds": 24,
-        "timeDisplay": "0:24",
-        "speaker": "Interviewer",
-        "textEn": "What was your favorite book when you were a child?",
-        "textFa": "کتاب محبوب کودکی‌تان چه بود؟"
+        "seconds": 18.47,
+        "endSeconds": 23.0,
+        "timeDisplay": "0:18",
+        "speaker": "Marion Pomeranc",
+        "textEn": "City called Learning Leaders, and I also have written three children's books.",
+        "textFa": "به نام Learning Leaders هستم و همچنین سه کتاب کودک نوشته‌ام."
       },
       {
         "id": 3,
-        "seconds": 26,
-        "timeDisplay": "0:26",
-        "speaker": "Marion Pomeranc",
-        "textEn": "My favorite book was If I Ran the Circus by Dr. Seuss. It was the first children's book in my home, and I loved his wonderful, playful use of language.",
-        "textFa": "کتاب «اگر من سیرک را اداره می‌کردم» از دکتر سوس، اولین کتاب خانه‌مان بود و عاشق زبان شاداب و کلمات آهنگینش بودم."
+        "seconds": 24.16,
+        "endSeconds": 25.84,
+        "timeDisplay": "0:24",
+        "speaker": "Interviewer",
+        "textEn": "What was your favorite book when you were a child?",
+        "textFa": "وقتی کودک بودید، کتاب مورد علاقه‌تان چه بود؟"
       },
       {
         "id": 4,
-        "seconds": 55,
-        "timeDisplay": "0:55",
-        "speaker": "Interviewer",
-        "textEn": "Who read to you when you were a child?",
-        "textFa": "چه کسی در کودکی برایتان کتاب می‌خواند؟"
+        "seconds": 26.52,
+        "endSeconds": 29.78,
+        "timeDisplay": "0:26",
+        "speaker": "Marion Pomeranc",
+        "textEn": "My favorite book was If I Ran the Circus by Dr. Seuss.",
+        "textFa": "کتاب مورد علاقه من «اگر سیرک را اداره می‌کردم» (If I Ran the Circus) نوشته دکتر سوس بود."
       },
       {
         "id": 5,
-        "seconds": 59,
-        "timeDisplay": "0:59",
+        "seconds": 30.94,
+        "endSeconds": 40.0,
+        "timeDisplay": "0:30",
         "speaker": "Marion Pomeranc",
-        "textEn": "My parents didn't speak English when I was growing up, so I helped them with language and introduced books to our home.",
-        "textFa": "والدینم انگلیسی صحبت نمی‌کردند و من خودم با زبان به آن‌ها کمک کردم و کتاب‌ها را به خانه آوردم."
+        "textEn": "It was the first book in my home that was for children, and it was just so exciting to have it, to hold it, to read it, and I still have it.",
+        "textFa": "اولین کتاب کودک در خانه ما بود و داشتنش، در دست گرفتنش و خواندنش برایم فوق‌العاده هیجان‌انگیز بود، و هنوز هم آن را دارم."
       },
       {
         "id": 6,
-        "seconds": 74,
-        "timeDisplay": "1:14",
+        "seconds": 41.5,
+        "endSeconds": 43.4,
+        "timeDisplay": "0:41",
         "speaker": "Interviewer",
-        "textEn": "Did you read to your son?",
-        "textFa": "آیا برای پسرتان کتاب می‌خواندید؟"
+        "textEn": "What was it that you liked about Dr. Seuss?",
+        "textFa": "چه چیزی در آثار دکتر سوس برایتان جذاب بود؟"
       },
       {
         "id": 7,
-        "seconds": 84,
-        "timeDisplay": "1:24",
+        "seconds": 44.62,
+        "endSeconds": 47.12,
+        "timeDisplay": "0:44",
         "speaker": "Marion Pomeranc",
-        "textEn": "Yes, we read together every night when he was young, books like Stella Luna and Corduroy.",
-        "textFa": "بله، هر شب با هم کتاب‌هایی مثل استلا لونا و کوردروی می‌خواندیم."
+        "textEn": "What I love about Dr. Seuss is his use of language,",
+        "textFa": "چیزی که درباره دکتر سوس عاشقش هستم، نحوه استفاده او از زبان است،"
       },
       {
         "id": 8,
-        "seconds": 94,
-        "timeDisplay": "1:34",
-        "speaker": "Interviewer",
-        "textEn": "How has writing for children changed over time?",
-        "textFa": "نویسندگی کودکان چه تغییری کرده است؟"
+        "seconds": 47.5,
+        "endSeconds": 54.82,
+        "timeDisplay": "0:47",
+        "speaker": "Marion Pomeranc",
+        "textEn": "the words, the made-up words, the way the words flow together and sound—it just brought me to a different place, and I love that.",
+        "textFa": "کلمات، واژه‌های ساختگی، و شیوه کنار هم قرار گرفتن و آهنگ کلمات—مرا به دنیای دیگری می‌برد و عاشق این ویژگی‌ام."
       },
       {
         "id": 9,
-        "seconds": 102,
-        "timeDisplay": "1:42",
+        "seconds": 55.76,
+        "endSeconds": 59.14,
+        "timeDisplay": "0:55",
+        "speaker": "Interviewer",
+        "textEn": "Who read to you when you were a child, your mom or dad or both?",
+        "textFa": "در کودکی چه کسی برایتان کتاب می‌خواند؛ مادرتان، پدرتان یا هر دو؟"
+      },
+      {
+        "id": 10,
+        "seconds": 59.38,
+        "endSeconds": 66.08,
+        "timeDisplay": "0:59",
         "speaker": "Marion Pomeranc",
-        "textEn": "Authors now write more honest, realistic stories about real children and diverse backgrounds, which is a great thing.",
-        "textFa": "امروزه نویسندگان داستان‌های واقعی‌تر و صادقانه‌تری از زندگی واقعی کودکان می‌نویسند که بسیار عالی است."
+        "textEn": "My parents didn't speak English when I was growing up. They were English learners as I was growing up,",
+        "textFa": "والدینم وقتی بزرگ می‌شدم انگلیسی صحبت نمی‌کردند. هم‌زمان با رشد من، آن‌ها هم در حال یادگیری انگلیسی بودند،"
+      },
+      {
+        "id": 11,
+        "seconds": 66.08,
+        "endSeconds": 69.96,
+        "timeDisplay": "1:06",
+        "speaker": "Marion Pomeranc",
+        "textEn": "and I kind of helped them with language, and I think I introduced books to the home, really.",
+        "textFa": "و من به نوعی در یادگیری زبان به آن‌ها کمک می‌کردم و در واقع فکر می‌کنم من بودم که کتاب را وارد خانه کردم."
+      },
+      {
+        "id": 12,
+        "seconds": 70.8,
+        "endSeconds": 72.92,
+        "timeDisplay": "1:10",
+        "speaker": "Marion Pomeranc",
+        "textEn": "They became readers down the road.",
+        "textFa": "آن‌ها به مرور زمان اهل کتاب خواندن شدند."
+      },
+      {
+        "id": 13,
+        "seconds": 73.64,
+        "endSeconds": 75.64,
+        "timeDisplay": "1:13",
+        "speaker": "Interviewer",
+        "textEn": "You have a son, right? Did you read to him?",
+        "textFa": "شما یک پسر دارید، درست است؟ آیا برای او کتاب می‌خواندید؟"
+      },
+      {
+        "id": 14,
+        "seconds": 77.18,
+        "endSeconds": 84.64,
+        "timeDisplay": "1:17",
+        "speaker": "Marion Pomeranc",
+        "textEn": "I have one son, and as a child, books were very important to me, and I think they became important to him because of that.",
+        "textFa": "من یک پسر دارم؛ در کودکی کتاب‌ها برایم بسیار مهم بودند و فکر می‌کنم به همین دلیل برای او هم مهم شدند."
+      },
+      {
+        "id": 15,
+        "seconds": 85.08,
+        "endSeconds": 86.28,
+        "timeDisplay": "1:25",
+        "speaker": "Marion Pomeranc",
+        "textEn": "We read together every night.",
+        "textFa": "ما هر شب با هم کتاب می‌خواندیم."
+      },
+      {
+        "id": 16,
+        "seconds": 86.79,
+        "endSeconds": 93.71,
+        "timeDisplay": "1:26",
+        "speaker": "Marion Pomeranc",
+        "textEn": "We read books like Stellaluna and Corduroy when he was young, and continued to read together—mostly fiction.",
+        "textFa": "وقتی کوچک بود کتاب‌هایی مثل «استلالونا» و «کوردوروی» می‌خواندیم و به کتاب خواندن با هم ادامه دادیم—بیشتر داستان و رمان."
+      },
+      {
+        "id": 17,
+        "seconds": 94.48,
+        "endSeconds": 98.86,
+        "timeDisplay": "1:34",
+        "speaker": "Interviewer",
+        "textEn": "How has writing for children changed over time, maybe in the last 50 years?",
+        "textFa": "نویسندگی برای کودکان در طول زمان، مثلاً در ۵۰ سال گذشته، چه تغییری کرده است؟"
+      },
+      {
+        "id": 18,
+        "seconds": 99.89,
+        "endSeconds": 106.79,
+        "timeDisplay": "1:39",
+        "speaker": "Marion Pomeranc",
+        "textEn": "I think books have changed in that authors are more cognizant of writing about real children and real issues.",
+        "textFa": "فکر می‌کنم کتاب‌ها از این نظر تغییر کرده‌اند که نویسندگان بیشتر متوجه اهمیت نوشتن درباره کودکان واقعی و مسائل واقعی شده‌اند."
+      },
+      {
+        "id": 19,
+        "seconds": 107.45,
+        "endSeconds": 117.5,
+        "timeDisplay": "1:47",
+        "speaker": "Marion Pomeranc",
+        "textEn": "I grew up with stories like Nancy Drew, who lived in this fictional America where everyone was white and everyone had a mommy and a daddy,",
+        "textFa": "من با داستان‌هایی مثل «نانسی درو» بزرگ شدم که در آمریکای خیالی زندگی می‌کرد که همه سفیدپوست بودند و همه یک مامان و بابا داشتند،"
+      },
+      {
+        "id": 20,
+        "seconds": 117.5,
+        "endSeconds": 124.27,
+        "timeDisplay": "1:57",
+        "speaker": "Marion Pomeranc",
+        "textEn": "and now they write about more honest and true stories of what children's lives are really like.",
+        "textFa": "اما حالا داستان‌های صادقانه‌تر و واقعی‌تری درباره زندگی حقیقی کودکان می‌نویسند."
+      },
+      {
+        "id": 21,
+        "seconds": 124.93,
+        "endSeconds": 125.79,
+        "timeDisplay": "2:04",
+        "speaker": "Interviewer",
+        "textEn": "And that's a good thing?",
+        "textFa": "و این اتفاق خوبی است؟"
+      },
+      {
+        "id": 22,
+        "seconds": 125.89,
+        "endSeconds": 126.69,
+        "timeDisplay": "2:05",
+        "speaker": "Marion Pomeranc",
+        "textEn": "And that's a great thing.",
+        "textFa": "و این یک اتفاق عالی است."
       }
     ],
     "questions": {
@@ -23414,67 +24946,228 @@ export const AEF_LESSONS: AEFVideoLesson[] = [
     "transcript": [
       {
         "id": 1,
-        "seconds": 13,
+        "seconds": 13.47,
+        "endSeconds": 16.33,
         "timeDisplay": "0:13",
         "speaker": "Interviewer",
         "textEn": "Do you have any thoughts about getting teenagers to read more?",
-        "textFa": "راهکاری برای ترغیب نوجوانان به مطالعه بیشتر دارید؟"
+        "textFa": "آیا ایده‌ای درباره اینکه چطور نوجوانان را به کتاب خواندن بیشتر تشویق کنیم دارید؟"
       },
       {
         "id": 2,
-        "seconds": 22,
-        "timeDisplay": "0:22",
+        "seconds": 17.2,
+        "endSeconds": 17.7,
+        "timeDisplay": "0:17",
         "speaker": "Marion Pomeranc",
-        "textEn": "Give them control over what they read, without telling them what they must read. Anything counts as reading, from subway ads to cereal boxes.",
-        "textFa": "حق انتخاب را به خودشان بدهید؛ هر متنی از تبلیغات مترو گرفته تا نوشته‌های روی خوراکی‌ها مطالعه به حساب می‌آید."
+        "textEn": "I do.",
+        "textFa": "بله، دارم."
       },
       {
         "id": 3,
-        "seconds": 45,
-        "timeDisplay": "0:45",
-        "speaker": "Interviewer",
-        "textEn": "Do good films encourage teenagers to read?",
-        "textFa": "آیا فیلم‌های خوب نوجوانان را به کتاب‌خوانی تشویق می‌کنند؟"
+        "seconds": 17.88,
+        "endSeconds": 28.75,
+        "timeDisplay": "0:17",
+        "speaker": "Marion Pomeranc",
+        "textEn": "I think teenagers would read if they were given more control over what they can read, if the choices were their own and they weren't told what they had to read.",
+        "textFa": "فکر می‌کنم نوجوانان کتاب می‌خوانند اگر اختیار بیشتری روی انتخاب کتاب‌هایشان داشته باشند، اگر انتخاب با خودشان باشد و به آن‌ها تحمیل نشود چه چیزی بخوانند."
       },
       {
         "id": 4,
-        "seconds": 50,
-        "timeDisplay": "0:50",
+        "seconds": 29.29,
+        "endSeconds": 32.55,
+        "timeDisplay": "0:29",
         "speaker": "Marion Pomeranc",
-        "textEn": "Yes, far from putting them off, good movies often lead teenagers to read the original book, like what happened with The Beach.",
-        "textFa": "بله، فیلم‌های خوب نوجوانان را به خواندن رمان اصلی ترغیب می‌کنند، مثل اتفاقی که برای رمان «ساحل» افتاد."
+        "textEn": "If they were told they were allowed to put a book down and start something else.",
+        "textFa": "اگر به آن‌ها گفته شود اجازه دارند کتابی را کنار بگذارند و سراغ کتاب دیگری بروند."
       },
       {
         "id": 5,
-        "seconds": 69,
-        "timeDisplay": "1:09",
-        "speaker": "Interviewer",
-        "textEn": "What is the key to getting a very young person to start reading?",
-        "textFa": "کلید شروع کتاب‌خوانی در خردسالان چیست؟"
+        "seconds": 33.61,
+        "endSeconds": 37.09,
+        "timeDisplay": "0:33",
+        "speaker": "Marion Pomeranc",
+        "textEn": "And you can read anything. You can read the ads on the subway.",
+        "textFa": "و می‌توان هر چیزی خواند. می‌توانید تبلیغات داخل مترو را بخوانید."
       },
       {
         "id": 6,
-        "seconds": 103,
-        "timeDisplay": "1:43",
+        "seconds": 37.27,
+        "endSeconds": 42.65,
+        "timeDisplay": "0:37",
         "speaker": "Marion Pomeranc",
-        "textEn": "Start young, surround them with books, visit libraries and bookstores. If you are excited about books, they will be too.",
-        "textFa": "از خردسالی شروع کنید و خانه را پر از کتاب کنید؛ اشتیاق شما مستقیماً به کودک سرایت می‌کند."
+        "textEn": "You can read a magazine article. You can read the side of a cereal box. I mean, that's all reading.",
+        "textFa": "می‌توانید یک مقاله مجله بخوانید. می‌توانید نوشته‌های روی جعبه غلات صبحانه را بخوانید. یعنی همه این‌ها خواندن محسوب می‌شود."
       },
       {
         "id": 7,
-        "seconds": 109,
-        "timeDisplay": "1:49",
+        "seconds": 43.44,
+        "endSeconds": 47.9,
+        "timeDisplay": "0:43",
         "speaker": "Interviewer",
-        "textEn": "What kind of books do children enjoy?",
-        "textFa": "کودکان چه نوع کتاب‌هایی را می‌پسندند؟"
+        "textEn": "Are there good authors or books in pop culture now whose material has encouraged teenagers to read?",
+        "textFa": "آیا اکنون نویسندگان یا کتاب‌های خوبی در فرهنگ عامه وجود دارند که آثارشان نوجوانان را به مطالعه ترغیب کرده باشد؟"
       },
       {
         "id": 8,
-        "seconds": 120,
-        "timeDisplay": "2:00",
+        "seconds": 48.96,
+        "endSeconds": 57.82,
+        "timeDisplay": "0:48",
         "speaker": "Marion Pomeranc",
-        "textEn": "Books where adults are a bit goofy and kids solve the problems, giving them a sense of empowerment.",
-        "textFa": "کتاب‌هایی که بچه‌ها در آن باهوش‌تر از بزرگ‌ترها هستند و مسائل را حل می‌کنند به آن‌ها حس قدرت می‌دهد."
+        "textEn": "I think that the series books that are really popular these days have helped teenagers want to read, like the Twilight series, the Harry Potter series.",
+        "textFa": "فکر می‌کنم مجموعه کتاب‌هایی که این روزها خیلی محبوب هستند، مثل مجموعه «گرگ‌ومیش» و «هری پاتر»، به نوجوانان کمک کرده‌اند به مطالعه علاقه‌مند شوند."
+      },
+      {
+        "id": 9,
+        "seconds": 58.58,
+        "endSeconds": 63.44,
+        "timeDisplay": "0:58",
+        "speaker": "Marion Pomeranc",
+        "textEn": "Kids like to go back. They like to become familiar with a character and the story.",
+        "textFa": "بچه‌ها دوست دارند به آن دنیا برگردند. دوست دارند با یک شخصیت و داستانش اُنس بگیرند."
+      },
+      {
+        "id": 10,
+        "seconds": 63.72,
+        "endSeconds": 65.94,
+        "timeDisplay": "1:03",
+        "speaker": "Marion Pomeranc",
+        "textEn": "And I think those books have been successful because of that.",
+        "textFa": "و فکر می‌کنم آن کتاب‌ها به همین دلیل موفق بوده‌اند."
+      },
+      {
+        "id": 11,
+        "seconds": 67.37,
+        "endSeconds": 71.79,
+        "timeDisplay": "1:07",
+        "speaker": "Interviewer",
+        "textEn": "Going back to kids, what is the key to getting a very young person to start reading?",
+        "textFa": "اگر به کودکان برگردیم، کلید شروع کتاب‌خوانی برای یک کودک خیلی کم‌سن‌وسال چیست؟"
+      },
+      {
+        "id": 12,
+        "seconds": 72.85,
+        "endSeconds": 77.09,
+        "timeDisplay": "1:12",
+        "speaker": "Marion Pomeranc",
+        "textEn": "I think to get a child to start reading, the key is really starting when they're young.",
+        "textFa": "فکر می‌کنم برای اینکه کودکی شروع به کتاب خواندن کند، کلید کار این است که از سنین خیلی کم شروع کنید."
+      },
+      {
+        "id": 13,
+        "seconds": 77.92,
+        "endSeconds": 80.68,
+        "timeDisplay": "1:17",
+        "speaker": "Marion Pomeranc",
+        "textEn": "Have books around your home. Have a library card.",
+        "textFa": "در خانه دوروبرتان کتاب داشته باشید. کارت عضویت کتابخانه بگیرید."
+      },
+      {
+        "id": 14,
+        "seconds": 81.65,
+        "endSeconds": 86.87,
+        "timeDisplay": "1:21",
+        "speaker": "Marion Pomeranc",
+        "textEn": "Share the books that you read with them. Talk about the books at dinner.",
+        "textFa": "کتاب‌هایی را که می‌خوانید با آن‌ها به اشتراک بگذارید. سر میز شام درباره کتاب‌ها صحبت کنید."
+      },
+      {
+        "id": 15,
+        "seconds": 87.67,
+        "endSeconds": 91.19,
+        "timeDisplay": "1:27",
+        "speaker": "Marion Pomeranc",
+        "textEn": "Know what they're reading and talk about their books.",
+        "textFa": "بدانید چه کتابی می‌خوانند و درباره کتاب‌هایشان گفت‌وگو کنید."
+      },
+      {
+        "id": 16,
+        "seconds": 91.69,
+        "endSeconds": 97.59,
+        "timeDisplay": "1:31",
+        "speaker": "Marion Pomeranc",
+        "textEn": "Take a trip to a publishing house and see what goes into making a book.",
+        "textFa": "به یک انتشارات سر بزنید و ببینید پشت صحنه ساخت یک کتاب چه می‌گذرد."
+      },
+      {
+        "id": 17,
+        "seconds": 97.71,
+        "endSeconds": 103.25,
+        "timeDisplay": "1:37",
+        "speaker": "Marion Pomeranc",
+        "textEn": "Meet an author if you can do that. Go to a bookstore and hear someone who's written a book talk about a book.",
+        "textFa": "اگر می‌توانید با یک نویسنده دیدار کنید. به کتاب‌فروشی بروید و پای صحبت کسی بنشینید که کتابی نوشته و درباره آن حرف می‌زند."
+      },
+      {
+        "id": 18,
+        "seconds": 103.61,
+        "endSeconds": 108.81,
+        "timeDisplay": "1:43",
+        "speaker": "Marion Pomeranc",
+        "textEn": "I think you have to just get the excitement of books across. If you're excited about books, they'll get excited about books.",
+        "textFa": "فکر می‌کنم باید هیجان و شوق کتاب‌ها را منتقل کنید. اگر شما برای کتاب‌ها ذوق داشته باشید، آن‌ها هم مشتاق کتاب می‌شوند."
+      },
+      {
+        "id": 19,
+        "seconds": 109.77,
+        "endSeconds": 112.01,
+        "timeDisplay": "1:49",
+        "speaker": "Interviewer",
+        "textEn": "What kind of books do you think young people enjoy reading?",
+        "textFa": "به نظر شما کودکان و نوجوانان از خواندن چه نوع کتاب‌هایی لذت می‌برند؟"
+      },
+      {
+        "id": 20,
+        "seconds": 113.46,
+        "endSeconds": 119.23,
+        "timeDisplay": "1:53",
+        "speaker": "Marion Pomeranc",
+        "textEn": "The kind of books that children like to read are books maybe with a little subversion in them,",
+        "textFa": "کتاب‌هایی که بچه‌ها دوست دارند بخوانند شاید کتاب‌هایی باشد که کمی شیطنت و سنت‌شکنی در آن‌هاست،"
+      },
+      {
+        "id": 21,
+        "seconds": 119.36,
+        "endSeconds": 123.03,
+        "timeDisplay": "1:59",
+        "speaker": "Marion Pomeranc",
+        "textEn": "books where maybe the adults are a little goofy and the kids solve the problems.",
+        "textFa": "کتاب‌هایی که بزرگ‌ترها در آن‌ها کمی دست‌وپاچلفتی و بامزه‌اند و این بچه‌ها هستند که مشکلات را حل می‌کنند."
+      },
+      {
+        "id": 22,
+        "seconds": 123.59,
+        "endSeconds": 126.69,
+        "timeDisplay": "2:03",
+        "speaker": "Marion Pomeranc",
+        "textEn": "Children want to relate. They want to feel they have a little bit of power.",
+        "textFa": "کودکان می‌خواهند همذات‌پنداری کنند. می‌خواهند احساس کنند کمی قدرت و اختیار دارند."
+      },
+      {
+        "id": 23,
+        "seconds": 126.91,
+        "endSeconds": 130.16,
+        "timeDisplay": "2:06",
+        "speaker": "Marion Pomeranc",
+        "textEn": "I think young children feel that way. Middle schoolers feel that way.",
+        "textFa": "فکر می‌کنم بچه‌های کوچک این حس را دارند و دانش‌آموزان دوره راهنمایی هم همین‌طور."
+      },
+      {
+        "id": 24,
+        "seconds": 130.52,
+        "endSeconds": 133.52,
+        "timeDisplay": "2:10",
+        "speaker": "Marion Pomeranc",
+        "textEn": "And I think if you look carefully at books that kids really like,",
+        "textFa": "و فکر می‌کنم اگر با دقت به کتاب‌هایی نگاه کنید که بچه‌ها واقعاً دوستشان دارند،"
+      },
+      {
+        "id": 25,
+        "seconds": 133.88,
+        "endSeconds": 140.12,
+        "timeDisplay": "2:13",
+        "speaker": "Marion Pomeranc",
+        "textEn": "it's the ones where youth dominates and kind of rules the world a little bit.",
+        "textFa": "آن‌هایی هستند که در آن نسل جوان نقش اصلی را دارد و به نوعی کمی بر دنیا فرمانروایی می‌کند."
       }
     ],
     "questions": {
@@ -23678,83 +25371,246 @@ export const AEF_LESSONS: AEFVideoLesson[] = [
     "transcript": [
       {
         "id": 1,
-        "seconds": 13,
+        "seconds": 13.7,
+        "endSeconds": 16.17,
         "timeDisplay": "0:13",
         "speaker": "Interviewer",
-        "textEn": "Do you prefer paper books or e-books, and why?",
-        "textFa": "کتاب چاپی را ترجیح می‌دهید یا الکترونیکی؟"
+        "textEn": "Do you prefer paper books or e-books? And why?",
+        "textFa": "کتاب‌های کاغذی را ترجیح می‌دهید یا کتاب‌های الکترونیکی را؟ و چرا؟"
       },
       {
         "id": 2,
-        "seconds": 20,
-        "timeDisplay": "0:20",
+        "seconds": 17.37,
+        "endSeconds": 21.69,
+        "timeDisplay": "0:17",
         "speaker": "Marion Pomeranc",
-        "textEn": "I prefer reading on my Kindle now because it is intimate, customizable, and allows me to carry hundreds of books at all times.",
-        "textFa": "کیندل را به خاطر راحتی، صمیمیت، و قابلیت حمل همزمان صدها کتاب ترجیح می‌دهم."
+        "textEn": "So I now prefer to read books on an e-reader, on my Kindle.",
+        "textFa": "خب، من الان ترجیح می‌دهم کتاب‌ها را روی کتاب‌خوان الکترونیکی، یعنی کیندل خودم بخوانم."
       },
       {
         "id": 3,
-        "seconds": 46,
-        "timeDisplay": "0:46",
-        "speaker": "Interviewer",
-        "textEn": "Do you think e-readers are helpful for children?",
-        "textFa": "آیا کتاب‌خوان‌ها برای کودکان مفیدند؟"
+        "seconds": 22.27,
+        "endSeconds": 27.45,
+        "timeDisplay": "0:22",
+        "speaker": "Marion Pomeranc",
+        "textEn": "I have tons of books in my house, and I haven't bought a book in three years.",
+        "textFa": "در خانه‌ام انبوهی کتاب دارم و سه سال است که کتاب کاغذی نخریده‌ام."
       },
       {
         "id": 4,
-        "seconds": 106,
-        "timeDisplay": "1:46",
+        "seconds": 27.97,
+        "endSeconds": 33.85,
+        "timeDisplay": "0:27",
         "speaker": "Marion Pomeranc",
-        "textEn": "Yes, kids love technology and instant access, so having their own digital library can encourage reading.",
-        "textFa": "بله، بچه‌ها عاشق فناوری هستند و کتابخانه دیجیتال دسترسی سریع به کتاب را ممکن می‌سازد."
+        "textEn": "I only read on my Kindle and love it, because to me it's more intimate than a book.",
+        "textFa": "فقط روی کیندلم می‌خوانم و عاشقش هستم، چون برای من صمیمی‌تر از کتاب معمولی است."
       },
       {
         "id": 5,
-        "seconds": 108,
-        "timeDisplay": "1:48",
-        "speaker": "Interviewer",
-        "textEn": "Has social media affected literacy?",
-        "textFa": "آیا شبکه‌های اجتماعی بر سوادآموزی اثر گذاشته‌اند؟"
+        "seconds": 34.31,
+        "endSeconds": 41.93,
+        "timeDisplay": "0:34",
+        "speaker": "Marion Pomeranc",
+        "textEn": "I've chosen the type of print, so it's just me and the word, and the fact that I",
+        "textFa": "نوع و اندازه فونت را خودم انتخاب کرده‌ام، بنابراین فقط من هستم و کلمات؛ و این واقعیت که"
       },
       {
         "id": 6,
-        "seconds": 110,
-        "timeDisplay": "1:50",
+        "seconds": 41.93,
+        "endSeconds": 45.07,
+        "timeDisplay": "0:41",
         "speaker": "Marion Pomeranc",
-        "textEn": "It exposes children to diverse ideas and encourages writing, even if they read slightly fewer traditional books.",
-        "textFa": "بچه‌ها را با مفاهیم گوناگون آشنا می‌کند و مهارت نوشتن را تقویت می‌نماید."
+        "textEn": "can carry a hundred books with me at all times is a thrill.",
+        "textFa": "می‌توانم همیشه صد کتاب را با خودم حمل کنم فوق‌العاده هیجان‌انگیز است."
       },
       {
         "id": 7,
-        "seconds": 112,
-        "timeDisplay": "1:52",
+        "seconds": 46.37,
+        "endSeconds": 49.85,
+        "timeDisplay": "0:46",
         "speaker": "Interviewer",
-        "textEn": "Will books survive modern technology?",
-        "textFa": "آیا کتاب‌ها دوام خواهند آورد؟"
+        "textEn": "Do you think e-readers are helpful for kids or teens who want to get into reading?",
+        "textFa": "آیا فکر می‌کنید کتاب‌خوان‌های الکترونیکی برای کودکان یا نوجوانانی که می‌خواهند به مطالعه علاقه‌مند شوند مفیدند؟"
       },
       {
         "id": 8,
-        "seconds": 114,
-        "timeDisplay": "1:54",
+        "seconds": 50.43,
+        "endSeconds": 53.79,
+        "timeDisplay": "0:50",
         "speaker": "Marion Pomeranc",
-        "textEn": "Absolutely. People will always cherish personal moments with a good book.",
-        "textFa": "قطعاً؛ مردم همواره خلوت لذت‌بخش با کتاب خوب را گرامی می‌دارند."
+        "textEn": "I think it would be wonderful for every child to have an e-reader.",
+        "textFa": "فکر می‌کنم فوق‌العاده خواهد بود اگر هر کودکی یک کتاب‌خوان الکترونیکی داشته باشد."
       },
       {
         "id": 9,
-        "seconds": 118,
-        "timeDisplay": "1:58",
-        "speaker": "Interviewer",
-        "textEn": "Do you still read daily for pleasure?",
-        "textFa": "آیا هنوز روزانه برای لذت مطالعه می‌کنید؟"
+        "seconds": 54.53,
+        "endSeconds": 59.15,
+        "timeDisplay": "0:54",
+        "speaker": "Marion Pomeranc",
+        "textEn": "We're a technological society and we're used to pushing buttons and getting things instantly,",
+        "textFa": "ما جامعه فناوری‌محوری هستیم و عادت داریم دکمه‌ای را بزنیم و همه‌چیز را فوری دریافت کنیم،"
       },
       {
         "id": 10,
-        "seconds": 122,
-        "timeDisplay": "2:02",
+        "seconds": 60.19,
+        "endSeconds": 66.46,
+        "timeDisplay": "1:00",
         "speaker": "Marion Pomeranc",
-        "textEn": "Yes, I read daily on the subway, before bed, reading several books simultaneously.",
-        "textFa": "بله، روزانه در مترو و قبل از خواب همزمان چند کتاب را مطالعه می‌کنم."
+        "textEn": "and I think it might be really helpful for children to have their own e-readers and",
+        "textFa": "و فکر می‌کنم خیلی مفید باشد که بچه‌ها کتاب‌خوان مخصوص خودشان را داشته باشند و"
+      },
+      {
+        "id": 11,
+        "seconds": 66.46,
+        "endSeconds": 72.34,
+        "timeDisplay": "1:06",
+        "speaker": "Marion Pomeranc",
+        "textEn": "start their own collection of books that way—you can see every book you've read and go back to it in two seconds, so why not?",
+        "textFa": "کلکسیون کتاب خودشان را این‌طور بسازند—هر کتابی را که خوانده‌اید می‌بینید و ظرف دو ثانیه به آن برمی‌گردید، پس چرا که نه؟"
+      },
+      {
+        "id": 12,
+        "seconds": 72.41,
+        "endSeconds": 76.37,
+        "timeDisplay": "1:12",
+        "speaker": "Interviewer",
+        "textEn": "Do you think social media has decreased or increased people's literacy?",
+        "textFa": "به نظر شما شبکه‌های اجتماعی سواد و مهارت خواندن و نوشتن مردم را کاهش داده یا افزایش داده است؟"
+      },
+      {
+        "id": 13,
+        "seconds": 77.11,
+        "endSeconds": 80.83,
+        "timeDisplay": "1:17",
+        "speaker": "Marion Pomeranc",
+        "textEn": "I think social media has had a positive effect on children.",
+        "textFa": "فکر می‌کنم شبکه‌های اجتماعی تأثیر مثبتی بر کودکان داشته است."
+      },
+      {
+        "id": 14,
+        "seconds": 80.93,
+        "endSeconds": 84.03,
+        "timeDisplay": "1:20",
+        "speaker": "Marion Pomeranc",
+        "textEn": "I think they're exposed to many, many more things.",
+        "textFa": "فکر می‌کنم آن‌ها در معرض موضوعات بسیار بسیار بیشتری قرار می‌گیرند."
+      },
+      {
+        "id": 15,
+        "seconds": 84.23,
+        "endSeconds": 87.99,
+        "timeDisplay": "1:24",
+        "speaker": "Marion Pomeranc",
+        "textEn": "They can go online and get information on just about anything.",
+        "textFa": "می‌توانند آنلاین شوند و تقریباً درباره هر چیزی اطلاعات به دست آورند."
+      },
+      {
+        "id": 16,
+        "seconds": 89.11,
+        "endSeconds": 94.65,
+        "timeDisplay": "1:29",
+        "speaker": "Marion Pomeranc",
+        "textEn": "I'm not afraid of the changes that any kind of social media brings to kids.",
+        "textFa": "از تغییراتی که انواع شبکه‌های اجتماعی برای بچه‌ها به همراه می‌آورند نمی‌ترسم."
+      },
+      {
+        "id": 17,
+        "seconds": 94.77,
+        "endSeconds": 96.15,
+        "timeDisplay": "1:34",
+        "speaker": "Marion Pomeranc",
+        "textEn": "They have to read. They have to write.",
+        "textFa": "آن‌ها مجبورند بخوانند. مجبورند بنویسند."
+      },
+      {
+        "id": 18,
+        "seconds": 96.84,
+        "endSeconds": 103.15,
+        "timeDisplay": "1:36",
+        "speaker": "Marion Pomeranc",
+        "textEn": "Maybe they'll read a few less books, but maybe they'll write some amazing things about their adventures online.",
+        "textFa": "شاید چند کتاب کمتر بخوانند، اما شاید چیزهای شگفت‌انگیزی درباره ماجراهایشان در فضای آنلاین بنویسند."
+      },
+      {
+        "id": 19,
+        "seconds": 103.49,
+        "endSeconds": 104.49,
+        "timeDisplay": "1:43",
+        "speaker": "Marion Pomeranc",
+        "textEn": "I think it's great.",
+        "textFa": "به نظرم فوق‌العاده است."
+      },
+      {
+        "id": 20,
+        "seconds": 106.11,
+        "endSeconds": 108.91,
+        "timeDisplay": "1:46",
+        "speaker": "Interviewer",
+        "textEn": "Do you think despite all the technology, books will survive?",
+        "textFa": "فکر می‌کنید با وجود تمام این فناوری‌ها، کتاب‌ها همچنان پابرجا خواهند ماند؟"
+      },
+      {
+        "id": 21,
+        "seconds": 109.58,
+        "endSeconds": 113.9,
+        "timeDisplay": "1:49",
+        "speaker": "Marion Pomeranc",
+        "textEn": "Yes, I think there's a great future for books. I think they'll be around for a long time.",
+        "textFa": "بله، فکر می‌کنم کتاب‌ها آینده درخشانی دارند. به نظرم تا مدت‌های طولانی باقی خواهند ماند."
+      },
+      {
+        "id": 22,
+        "seconds": 114.26,
+        "endSeconds": 117.74,
+        "timeDisplay": "1:54",
+        "speaker": "Marion Pomeranc",
+        "textEn": "I think we all like to have our moments with a book, so sure.",
+        "textFa": "فکر می‌کنم همه ما دوست داریم لحظات خلوت خودمان را با یک کتاب داشته باشیم، پس حتماً همین‌طور است."
+      },
+      {
+        "id": 23,
+        "seconds": 118.54,
+        "endSeconds": 121.04,
+        "timeDisplay": "1:58",
+        "speaker": "Interviewer",
+        "textEn": "Do you still read for pleasure, and if so, how much?",
+        "textFa": "آیا هنوز هم برای لذت بردن کتاب می‌خوانید، و اگر بله، چقدر؟"
+      },
+      {
+        "id": 24,
+        "seconds": 121.98,
+        "endSeconds": 125.06,
+        "timeDisplay": "2:01",
+        "speaker": "Marion Pomeranc",
+        "textEn": "I read daily. I read on the subway.",
+        "textFa": "هر روز کتاب می‌خوانم. در مترو می‌خوانم."
+      },
+      {
+        "id": 25,
+        "seconds": 125.36,
+        "endSeconds": 128.48,
+        "timeDisplay": "2:05",
+        "speaker": "Marion Pomeranc",
+        "textEn": "I read before I go to sleep. I read to relax.",
+        "textFa": "قبل از خواب می‌خوانم. برای آرامش پیدا کردن می‌خوانم."
+      },
+      {
+        "id": 26,
+        "seconds": 128.81,
+        "endSeconds": 130.87,
+        "timeDisplay": "2:08",
+        "speaker": "Marion Pomeranc",
+        "textEn": "I'm usually reading three or four books at a time.",
+        "textFa": "معمولاً هم‌زمان در حال خواندن سه یا چهار کتاب هستم."
+      },
+      {
+        "id": 27,
+        "seconds": 131.44,
+        "endSeconds": 134.08,
+        "timeDisplay": "2:11",
+        "speaker": "Marion Pomeranc",
+        "textEn": "Whatever pleases me I go to. I'm always reading.",
+        "textFa": "هر کدام که آن لحظه برایم خوشایند باشد سراغش می‌روم. من همیشه در حال کتاب خواندنم."
       }
     ],
     "questions": {
@@ -23958,67 +25814,255 @@ export const AEF_LESSONS: AEFVideoLesson[] = [
     "transcript": [
       {
         "id": 1,
-        "seconds": 15,
-        "timeDisplay": "0:15",
+        "seconds": 16.04,
+        "endSeconds": 17.74,
+        "timeDisplay": "0:16",
         "speaker": "Interviewer",
         "textEn": "How did you get into acting?",
-        "textFa": "چطور وارد بازیگری شدید؟"
+        "textFa": "چطور وارد دنیای بازیگری شدید؟"
       },
       {
         "id": 2,
-        "seconds": 27,
-        "timeDisplay": "0:27",
+        "seconds": 18.8,
+        "endSeconds": 20.48,
+        "timeDisplay": "0:18",
         "speaker": "Simon Callow",
-        "textEn": "I was eighteen, working in the box office of the Old Vic theater, and sneaking into rehearsals made me fascinated by theater work.",
-        "textFa": "در ۱۸ سالگی در باجه بلیط تئاتر اولد ویک کار می‌کردم و تماشای مخفیانه تمرینات مرا مجذوب دنیای تئاتر کرد."
+        "textEn": "I was about 18.",
+        "textFa": "حدود ۱۸ سالم بود."
       },
       {
         "id": 3,
-        "seconds": 51,
-        "timeDisplay": "0:51",
-        "speaker": "Interviewer",
-        "textEn": "What in particular fascinated you?",
-        "textFa": "چه چیزی مشخصاً شما را شیفته کرد؟"
+        "seconds": 21.24,
+        "endSeconds": 31.75,
+        "timeDisplay": "0:21",
+        "speaker": "Simon Callow",
+        "textEn": "It was my first real job, and it was a very unusual job because I was working in the box office of the Old Vic Theatre.",
+        "textFa": "اولین شغل واقعی من بود، و شغل بسیار غیرمعمولی بود چون در باجه بلیت‌فروشی تئاتر «اولد ویک» کار می‌کردم."
       },
       {
         "id": 4,
-        "seconds": 66,
-        "timeDisplay": "1:06",
+        "seconds": 32.63,
+        "endSeconds": 45.33,
+        "timeDisplay": "0:32",
         "speaker": "Simon Callow",
-        "textEn": "Seeing actors and directors wrestle with scenes and gradually make characters come to life seemed like the most wonderful job in the world.",
-        "textFa": "تلاش بازیگران و کارگردان برای جان بخشیدن به نقش‌ها شگفت‌انگیزترین کار دنیا به نظرم آمد."
+        "textEn": "Then not only did I get to see an awful lot of plays, but I also met the actors and I was able to sneak into rehearsals in the theatre quite illegally.",
+        "textFa": "در آنجا نه‌تنها فرصت داشتم تعداد بسیار زیادی نمایش ببینم، بلکه با بازیگران هم آشنا شدم و می‌توانستم کاملاً مخفیانه و غیرمجاز به جلسات تمرین تئاتر سرک بکشم."
       },
       {
         "id": 5,
-        "seconds": 121,
-        "timeDisplay": "2:01",
-        "speaker": "Interviewer",
-        "textEn": "What was the most challenging thing about playing Mozart in Amadeus?",
-        "textFa": "چالش اصلی بازی در نقش موتزارت چه بود؟"
+        "seconds": 46.33,
+        "endSeconds": 50.09,
+        "timeDisplay": "0:46",
+        "speaker": "Simon Callow",
+        "textEn": "And I became fascinated by the work of the theatre.",
+        "textFa": "و شیفته کار و هنر تئاتر شدم."
       },
       {
         "id": 6,
-        "seconds": 123,
-        "timeDisplay": "2:03",
-        "speaker": "Simon Callow",
-        "textEn": "Reconciling Peter Shaffer's depiction of Mozart as an eccentric, hysterical child with the sublime genius who composed The Marriage of Figaro.",
-        "textFa": "پیوند دادن شخصیت پرخاشگر نمایشنامه با نبوغ آهنگ‌سازی که شاهکار عروسی فیگارو را خلق کرده بود دشوارترین چالش بود."
+        "seconds": 51.35,
+        "endSeconds": 53.21,
+        "timeDisplay": "0:51",
+        "speaker": "Interviewer",
+        "textEn": "What in particular fascinated you?",
+        "textFa": "به طور خاص چه چیزی شما را شیفته کرد؟"
       },
       {
         "id": 7,
-        "seconds": 172,
-        "timeDisplay": "2:52",
-        "speaker": "Interviewer",
-        "textEn": "Was Mozart one of your most satisfying roles?",
-        "textFa": "آیا موتزارت رضایت‌بخش‌ترین نقش شما بود؟"
+        "seconds": 53.65,
+        "endSeconds": 61.49,
+        "timeDisplay": "0:53",
+        "speaker": "Simon Callow",
+        "textEn": "The thing that fascinated me, as I said, was when I was in rehearsals—it was the work of the theatre, the sort of work it was.",
+        "textFa": "چیزی که مرا مجذوب کرد، همانطور که گفتم، زمان حضورم در تمرین‌ها بود—خودِ ماهیت کار تئاتر و جنس این کار."
       },
       {
         "id": 8,
-        "seconds": 178,
+        "seconds": 62.83,
+        "endSeconds": 67.03,
+        "timeDisplay": "1:02",
+        "speaker": "Simon Callow",
+        "textEn": "So I'd stand at the back of the Old Vic Theatre when the actors were rehearsing.",
+        "textFa": "بنابراین انتهای سالن تئاتر اولد ویک می‌ایستادم وقتی بازیگران تمرین می‌کردند."
+      },
+      {
+        "id": 9,
+        "seconds": 67.49,
+        "endSeconds": 75.17,
+        "timeDisplay": "1:07",
+        "speaker": "Simon Callow",
+        "textEn": "Mostly it consisted of people sitting rather glumly about saying, \"Well, I don't know how to do this. I don't know how to make this scene work.\"",
+        "textFa": "بیشتر اوقات شامل آدم‌هایی بود که نسبتاً گرفته و کلافه نشسته بودند و می‌گفتند: «خب، نمی‌دانم این را چطور اجرا کنم. نمی‌دانم چطور این صحنه را دربیاورم.»"
+      },
+      {
+        "id": 10,
+        "seconds": 75.59,
+        "endSeconds": 76.95,
+        "timeDisplay": "1:15",
+        "speaker": "Simon Callow",
+        "textEn": "\"I don't understand my character.\"",
+        "textFa": "«شخصیتم را درک نمی‌کنم.»"
+      },
+      {
+        "id": 11,
+        "seconds": 77.43,
+        "endSeconds": 90.15,
+        "timeDisplay": "1:17",
+        "speaker": "Simon Callow",
+        "textEn": "And the director would try to help them understand the character, or suggest a move here or a move there, or maybe they'd try walking in a different way or putting on a different hat.",
+        "textFa": "و کارگردان تلاش می‌کرد به آن‌ها در درک شخصیت کمک کند، یا حرکتی اینجا و آنجا پیشنهاد می‌داد، یا شاید راه رفتن به شکلی دیگر یا گذاشتن کلاه دیگری را امتحان می‌کردند."
+      },
+      {
+        "id": 12,
+        "seconds": 90.79,
+        "endSeconds": 95.77,
+        "timeDisplay": "1:30",
+        "speaker": "Simon Callow",
+        "textEn": "And bit by bit it started to fall into place, and I thought, \"What a wonderful job!\"",
+        "textFa": "و کم‌کم همه‌چیز سر جای خودش می‌نشست، و من با خودم فکر می‌کردم: «چه شغل فوق‌العاده‌ای!»"
+      },
+      {
+        "id": 13,
+        "seconds": 96.55,
+        "endSeconds": 107.05,
+        "timeDisplay": "1:36",
+        "speaker": "Simon Callow",
+        "textEn": "\"What a fantastic, interesting job to wrestle with these kinds of problems—trying to understand the characters, trying to find out how best to express them and show them off.\"",
+        "textFa": "«چه شغل شگفت‌انگیز و جذابی که با چنین چالش‌هایی دست‌وپنجه نرم کنی—تلاش برای درک شخصیت‌ها و یافتن بهترین راه برای بیان و نمایش آن‌ها.»"
+      },
+      {
+        "id": 14,
+        "seconds": 107.09,
+        "endSeconds": 110.01,
+        "timeDisplay": "1:47",
+        "speaker": "Simon Callow",
+        "textEn": "So I came to acting very much from that point of view.",
+        "textFa": "بنابراین من دقیقاً از همین زاویه دید وارد بازیگری شدم."
+      },
+      {
+        "id": 15,
+        "seconds": 111.18,
+        "endSeconds": 119.68,
+        "timeDisplay": "1:51",
+        "speaker": "Interviewer",
+        "textEn": "The role that first made you famous as a young actor was playing Mozart in the original theatre production of Amadeus, which later went on to become a film.",
+        "textFa": "نقشی که برای اولین بار شما را به عنوان یک بازیگر جوان مشهور کرد، بازی در نقش موتسارت در اجرای تئاتری اصلی «آمادئوس» بود که بعدها فیلم شد."
+      },
+      {
+        "id": 16,
+        "seconds": 120.96,
+        "endSeconds": 124.12,
+        "timeDisplay": "2:00",
+        "speaker": "Interviewer",
+        "textEn": "What was the most challenging thing about playing the part of Mozart?",
+        "textFa": "چالش‌برانگیزترین بخش بازی در نقش موتسارت چه بود؟"
+      },
+      {
+        "id": 17,
+        "seconds": 124.98,
+        "endSeconds": 137.5,
+        "timeDisplay": "2:04",
+        "speaker": "Simon Callow",
+        "textEn": "What was a challenge was that Mozart was a person who'd actually lived, and was indeed one of the greatest artistic geniuses of the whole of Western civilisation.",
+        "textFa": "چالش این بود که موتسارت انسانی بود که واقعاً زندگی کرده بود، و در حقیقت یکی از بزرگ‌ترین نوابغ هنری کل تمدن غرب بود."
+      },
+      {
+        "id": 18,
+        "seconds": 138.3,
+        "endSeconds": 142.5,
+        "timeDisplay": "2:18",
+        "speaker": "Simon Callow",
+        "textEn": "And I was a great lover and admirer of Mozart's music.",
+        "textFa": "و من خودم عاشق و تحسین‌کننده بزرگ موسیقی موتسارت بودم."
+      },
+      {
+        "id": 19,
+        "seconds": 142.8,
+        "endSeconds": 150.4,
+        "timeDisplay": "2:22",
+        "speaker": "Simon Callow",
+        "textEn": "So there was a tremendous challenge to bridge the character that Peter Shaffer had written.",
+        "textFa": "بنابراین چالش عظیمی بود که بتوانم میان این جایگاه و شخصیتی که پیتر شفر نوشته بود پل بزنم."
+      },
+      {
+        "id": 20,
+        "seconds": 150.56,
+        "endSeconds": 163.8,
+        "timeDisplay": "2:30",
+        "speaker": "Simon Callow",
+        "textEn": "And Peter Shaffer knows all about Mozart, so Mozart was sort of a smutty, hysterical child, really, in a lot of the play.",
+        "textFa": "پیتر شفر همه‌چیز را درباره موتسارت می‌داند؛ و موتسارت در بخش زیادی از نمایشنامه‌اش در واقع شبیه کودکی بی‌ادب و هیستریک تصویر شده بود."
+      },
+      {
+        "id": 21,
+        "seconds": 165.18,
+        "endSeconds": 168.36,
+        "timeDisplay": "2:45",
+        "speaker": "Simon Callow",
+        "textEn": "My job was to reconcile that with the fact that he wrote The Marriage of Figaro.",
+        "textFa": "وظیفه من این بود که آن رفتار را با این واقعیت که او خالق «ازدواج فیگارو» است آشتی دهم."
+      },
+      {
+        "id": 22,
+        "seconds": 169.63,
+        "endSeconds": 171.51,
+        "timeDisplay": "2:49",
+        "speaker": "Simon Callow",
+        "textEn": "And that was tremendously hard.",
+        "textFa": "و این کار به شکل فوق‌العاده‌ای دشوار بود."
+      },
+      {
+        "id": 23,
+        "seconds": 172.76,
+        "endSeconds": 175.32,
+        "timeDisplay": "2:52",
+        "speaker": "Interviewer",
+        "textEn": "Was Mozart one of your most satisfying roles?",
+        "textFa": "آیا موتسارت یکی از رضایت‌بخش‌ترین نقش‌های شما بود؟"
+      },
+      {
+        "id": 24,
+        "seconds": 176.41,
+        "endSeconds": 178.45,
+        "timeDisplay": "2:56",
+        "speaker": "Simon Callow",
+        "textEn": "No, I wouldn't say that that was the most satisfying.",
+        "textFa": "نه، نمی‌گویم رضایت‌بخش‌ترین نقش بود."
+      },
+      {
+        "id": 25,
+        "seconds": 178.59,
+        "endSeconds": 179.39,
         "timeDisplay": "2:58",
         "speaker": "Simon Callow",
-        "textEn": "It was the most exciting because of the immense controversy and seeing figures like Paul Newman and Margaret Thatcher in the auditorium.",
-        "textFa": "هیجان‌انگیزترین بود به خاطر جنجال بزرگ نمایش و حضور چهره‌های نامداری چون پل نیومن و تاچر در سالن."
+        "textEn": "It was the most exciting.",
+        "textFa": "هیجان‌انگیزترین نقش بود."
+      },
+      {
+        "id": 26,
+        "seconds": 180.13,
+        "endSeconds": 194.09,
+        "timeDisplay": "3:00",
+        "speaker": "Simon Callow",
+        "textEn": "Because its fame, almost from the moment it was announced, was overwhelmingly greater than anything I had ever done—or, to be honest, ever have done since.",
+        "textFa": "چون شهرتش تقریباً از همان لحظه‌ای که اعلام شد، به‌مراتب عظیم‌تر از هر کاری بود که پیش از آن انجام داده بودم—یا راستش را بخواهید، از آن زمان به بعد انجام داده‌ام."
+      },
+      {
+        "id": 27,
+        "seconds": 194.55,
+        "endSeconds": 204.41,
+        "timeDisplay": "3:14",
+        "speaker": "Simon Callow",
+        "textEn": "The fact that the play was very, very controversial when it opened, and proved to be very shocking for many people, only increased the excitement around it.",
+        "textFa": "این واقعیت که نمایش هنگام افتتاح بسیار جنجالی بود و برای خیلی‌ها شوکه‌کننده از آب درآمد، فقط هیجان پیرامون آن را بیشتر کرد."
+      },
+      {
+        "id": 28,
+        "seconds": 204.77,
+        "endSeconds": 224.16,
+        "timeDisplay": "3:24",
+        "speaker": "Simon Callow",
+        "textEn": "And it was astonishing to look out into the auditorium every night and see Paul Newman, or Robert Redford, or Ava Gardner, or Margaret Thatcher sitting out there, because everybody had to see that play.",
+        "textFa": "و شگفت‌انگیز بود که هر شب به سالن تماشاگران نگاه کنی و ببینی پل نیومن، رابرت ردفورد، اوا گاردنر یا مارگارت تاچر آنجا نشسته‌اند، چون همه باید آن نمایش را می‌دیدند."
       }
     ],
     "questions": {
@@ -24222,67 +26266,237 @@ export const AEF_LESSONS: AEFVideoLesson[] = [
     "transcript": [
       {
         "id": 1,
-        "seconds": 20,
-        "timeDisplay": "0:20",
+        "seconds": 14.47,
+        "endSeconds": 19.85,
+        "timeDisplay": "0:14",
         "speaker": "Interviewer",
-        "textEn": "Which do you prefer, theater or film acting?",
-        "textFa": "تئاتر را ترجیح می‌دهید یا بازی در فیلم؟"
+        "textEn": "Over your career you have acted in the theatre and you have also acted in many films.",
+        "textFa": "در طول دوران حرفه‌ای‌تان هم در تئاتر بازی کرده‌اید و هم در فیلم‌های سینمایی زیادی."
       },
       {
         "id": 2,
-        "seconds": 30,
-        "timeDisplay": "0:30",
-        "speaker": "Simon Callow",
-        "textEn": "They are completely different. Theater has the live audience where every single performance is unique.",
-        "textFa": "کاملاً متفاوتند؛ تئاتر تماشاگر زنده دارد و هر اجرای آن بی‌همتاست."
+        "seconds": 20.34,
+        "endSeconds": 21.36,
+        "timeDisplay": "0:20",
+        "speaker": "Interviewer",
+        "textEn": "Which do you prefer?",
+        "textFa": "کدام‌یک را ترجیح می‌دهید؟"
       },
       {
         "id": 3,
-        "seconds": 57,
-        "timeDisplay": "0:57",
-        "speaker": "Interviewer",
-        "textEn": "How do you motivate yourself night after night?",
-        "textFa": "چطور هر شب انگیزه تکرار نقش را پیدا می‌کنید؟"
+        "seconds": 22.12,
+        "endSeconds": 24.77,
+        "timeDisplay": "0:22",
+        "speaker": "Simon Callow",
+        "textEn": "They're absolutely different media.",
+        "textFa": "این دو کاملاً رسانه‌های متفاوتی هستند."
       },
       {
         "id": 4,
-        "seconds": 64,
-        "timeDisplay": "1:04",
+        "seconds": 25.59,
+        "endSeconds": 27.91,
+        "timeDisplay": "0:25",
         "speaker": "Simon Callow",
-        "textEn": "You realize you never get it completely right, so you return every night striving for a better performance.",
-        "textFa": "هیچ نقشی کامل نمی‌شود، بنابراین هر شب با تلاش برای اجرای بهتر روی صحنه می‌روید."
+        "textEn": "They require different things from you as an actor.",
+        "textFa": "چیزهای متفاوتی از شما به‌عنوان یک بازیگر می‌طلبند."
       },
       {
         "id": 5,
-        "seconds": 99,
-        "timeDisplay": "1:39",
-        "speaker": "Interviewer",
-        "textEn": "What is the main difference with film acting?",
-        "textFa": "تفاوت اصلی با سینما چیست؟"
+        "seconds": 28.35,
+        "endSeconds": 31.45,
+        "timeDisplay": "0:28",
+        "speaker": "Simon Callow",
+        "textEn": "I love them both, but each of them is completely different.",
+        "textFa": "عاشق هر دوی آن‌ها هستم، اما هر کدام کاملاً با دیگری فرق دارد."
       },
       {
         "id": 6,
-        "seconds": 113,
-        "timeDisplay": "1:53",
+        "seconds": 32.05,
+        "endSeconds": 33.89,
+        "timeDisplay": "0:32",
         "speaker": "Simon Callow",
-        "textEn": "In film, the director and editor hold immense power to shape tone, meaning the actor has much less control.",
-        "textFa": "در سینما تدوین‌گر و کارگردان قدرت بالایی در شکل دادن به بازی بازیگر دارند."
+        "textEn": "You bring completely different things to them.",
+        "textFa": "توانایی‌ها و رویکردهای کاملاً متفاوتی به هر کدام می‌آورید."
       },
       {
         "id": 7,
-        "seconds": 146,
-        "timeDisplay": "2:26",
-        "speaker": "Interviewer",
-        "textEn": "Anything else that makes film hard?",
-        "textFa": "سختی دیگر بازیگری در فیلم چیست؟"
+        "seconds": 34.41,
+        "endSeconds": 42.53,
+        "timeDisplay": "0:34",
+        "speaker": "Simon Callow",
+        "textEn": "Obviously the crucial difference with the theatre is that there's an audience there, and that's such an important aspect of it in every way.",
+        "textFa": "مسلماً تفاوت کلیدی در تئاتر این است که تماشاگر آنجا حضور دارد، و این از هر نظر جنبه بسیار مهمی است."
       },
       {
         "id": 8,
-        "seconds": 153,
-        "timeDisplay": "2:33",
+        "seconds": 43.15,
+        "endSeconds": 49.8,
+        "timeDisplay": "0:43",
         "speaker": "Simon Callow",
-        "textEn": "It is supposedly naturalistic, yet cameras and equipment stare right into your face during emotional scenes.",
-        "textFa": "با اینکه واقع‌گرایانه خوانده می‌شود، وجود دوربین‌ها روبروی چهره هنگام اجرای صحنه‌های احساسی کار را سخت می‌کند."
+        "textEn": "It's very important because you have to reach out to them, make sure that everybody can hear and see what you're doing.",
+        "textFa": "بسیار مهم است چون باید با آن‌ها ارتباط برقرار کنید و مطمئن شوید همه می‌توانند صدای شما را بشنوند و کارتان را ببینند."
+      },
+      {
+        "id": 9,
+        "seconds": 50.06,
+        "endSeconds": 56.62,
+        "timeDisplay": "0:50",
+        "speaker": "Simon Callow",
+        "textEn": "The beauty of the theatre is that every single performance is utterly different from every other one.",
+        "textFa": "زیبایی تئاتر در این است که هر اجرا کاملاً با تمام اجراهای دیگر متفاوت است."
+      },
+      {
+        "id": 10,
+        "seconds": 57.96,
+        "endSeconds": 62.28,
+        "timeDisplay": "0:57",
+        "speaker": "Interviewer",
+        "textEn": "How do you motivate yourself to play the same character again night after night?",
+        "textFa": "چطور به خودتان انگیزه می‌دهید که شب به شب دوباره همان شخصیت را بازی کنید؟"
+      },
+      {
+        "id": 11,
+        "seconds": 63.1,
+        "endSeconds": 69.59,
+        "timeDisplay": "1:03",
+        "speaker": "Simon Callow",
+        "textEn": "I think as you get older you realise that you never get it right.",
+        "textFa": "فکر می‌کنم هرچه سنتان بالاتر می‌رود، متوجه می‌شوید که هیچ‌وقت به اجرای بی‌نقص نمی‌رسید."
+      },
+      {
+        "id": 12,
+        "seconds": 71.47,
+        "endSeconds": 78.92,
+        "timeDisplay": "1:11",
+        "speaker": "Simon Callow",
+        "textEn": "I mean, probably about half a dozen times in my 40 years of acting have I thought, \"Well, that was a really good performance.\"",
+        "textFa": "یعنی احتمالاً در ۴۰ سال بازیگری‌ام فقط حدود شش بار با خودم فکر کرده‌ام: «خب، این واقعاً اجرای خیلی خوبی بود.»"
+      },
+      {
+        "id": 13,
+        "seconds": 80.06,
+        "endSeconds": 81.42,
+        "timeDisplay": "1:20",
+        "speaker": "Simon Callow",
+        "textEn": "But it can always be better.",
+        "textFa": "اما همیشه می‌تواند بهتر باشد."
+      },
+      {
+        "id": 14,
+        "seconds": 82.22,
+        "endSeconds": 91.21,
+        "timeDisplay": "1:22",
+        "speaker": "Simon Callow",
+        "textEn": "And so one goes to the theatre every day hoping that it'll be in some way better.",
+        "textFa": "و به همین دلیل هر روز با این امید به تئاتر می‌روید که اجرا به شکلی بهتر از قبل شود."
+      },
+      {
+        "id": 15,
+        "seconds": 92.47,
+        "endSeconds": 94.93,
+        "timeDisplay": "1:32",
+        "speaker": "Simon Callow",
+        "textEn": "There's always the possibility you might get it right.",
+        "textFa": "همیشه این احتمال وجود دارد که این بار درست و بی‌نقص اجرا کنید."
+      },
+      {
+        "id": 16,
+        "seconds": 95.21,
+        "endSeconds": 96.69,
+        "timeDisplay": "1:35",
+        "speaker": "Simon Callow",
+        "textEn": "I mean, you never do—you never can.",
+        "textFa": "البته هرگز این اتفاق نمی‌افتد—هرگز ممکن نیست."
+      },
+      {
+        "id": 17,
+        "seconds": 98.62,
+        "endSeconds": 101.5,
+        "timeDisplay": "1:38",
+        "speaker": "Interviewer",
+        "textEn": "So what for you is the main difference with film acting?",
+        "textFa": "پس از نظر شما تفاوت اصلی در بازیگری سینما چیست؟"
+      },
+      {
+        "id": 18,
+        "seconds": 103.08,
+        "endSeconds": 115.77,
+        "timeDisplay": "1:43",
+        "speaker": "Simon Callow",
+        "textEn": "In movies—or television film, which is what television is nowadays—a lot of those responsibilities lie with the director and the editor.",
+        "textFa": "در سینما—یا فیلم‌های تلویزیونی که امروزه تلویزیون همین است—بخش بزرگی از آن مسئولیت‌ها بر عهده کارگردان و تدوین‌گر است."
+      },
+      {
+        "id": 19,
+        "seconds": 116.37,
+        "endSeconds": 127.35,
+        "timeDisplay": "1:56",
+        "speaker": "Simon Callow",
+        "textEn": "And having directed film myself, I know perfectly well that you can make a sad scene funny, or make a slow scene fast, in the editing suite.",
+        "textFa": "و چون خودم هم فیلم کارگردانی کرده‌ام، کاملاً می‌دانم که در اتاق تدوین می‌توانید یک صحنه غمگین را خنده‌دار کنید یا یک صحنه کند را سریع جلوه دهید."
+      },
+      {
+        "id": 20,
+        "seconds": 127.59,
+        "endSeconds": 132.85,
+        "timeDisplay": "2:07",
+        "speaker": "Simon Callow",
+        "textEn": "It's an astonishing power that a director and editor have.",
+        "textFa": "قدرت حیرت‌انگیزی است که یک کارگردان و تدوین‌گر در اختیار دارند."
+      },
+      {
+        "id": 21,
+        "seconds": 135.25,
+        "endSeconds": 142.75,
+        "timeDisplay": "2:15",
+        "speaker": "Simon Callow",
+        "textEn": "You can make a character seem stupid just by editing them in a certain way, or make them seem brilliant by editing them in a different way.",
+        "textFa": "فقط با نوع خاصی از تدوین می‌توانید شخصیتی را احمق جلوه دهید، یا با تدوینی متفاوت او را درخشان و باهوش نشان دهید."
+      },
+      {
+        "id": 22,
+        "seconds": 143.19,
+        "endSeconds": 145.07,
+        "timeDisplay": "2:23",
+        "speaker": "Simon Callow",
+        "textEn": "So in that sense the actor is rather powerless.",
+        "textFa": "بنابراین از این نظر بازیگر تا حد زیادی بدون اختیار است."
+      },
+      {
+        "id": 23,
+        "seconds": 146.49,
+        "endSeconds": 147.13,
+        "timeDisplay": "2:26",
+        "speaker": "Interviewer",
+        "textEn": "Anything else?",
+        "textFa": "چیز دیگری هم هست؟"
+      },
+      {
+        "id": 24,
+        "seconds": 148.19,
+        "endSeconds": 154.89,
+        "timeDisplay": "2:28",
+        "speaker": "Simon Callow",
+        "textEn": "The other thing that's very hard about acting on film is that, hilariously, it's regarded as a sort of naturalistic medium.",
+        "textFa": "نکته بسیار دشوار دیگر درباره بازی در سینما این است که به‌طرز خنده‌داری، آن را نوعی رسانه واقع‌گرایانه و طبیعی می‌دانند."
+      },
+      {
+        "id": 25,
+        "seconds": 155.14,
+        "endSeconds": 157.82,
+        "timeDisplay": "2:35",
+        "speaker": "Simon Callow",
+        "textEn": "But in no sense is it that for the actor.",
+        "textFa": "اما برای بازیگر به هیچ وجه این‌طور نیست."
+      },
+      {
+        "id": 26,
+        "seconds": 158.48,
+        "endSeconds": 169.49,
+        "timeDisplay": "2:38",
+        "speaker": "Simon Callow",
+        "textEn": "Because first of all there are some little metal objects right in front of you sort of staring at you as you're doing your love scene or whatever else it might be.",
+        "textFa": "چون اول از همه تعدادی اشیای فلزی کوچک (دوربین‌ها و تجهیزات) دقیقاً روبه‌روی شما هستند و موقع اجرای صحنه عاشقانه یا هر صحنه دیگری به شما خیره شده‌اند."
       }
     ],
     "questions": {
@@ -24486,83 +26700,201 @@ export const AEF_LESSONS: AEFVideoLesson[] = [
     "transcript": [
       {
         "id": 1,
-        "seconds": 15,
+        "seconds": 15.4,
+        "endSeconds": 17.79,
         "timeDisplay": "0:15",
         "speaker": "Interviewer",
         "textEn": "Do you enjoy watching other actors acting?",
-        "textFa": "از تماشای بازی سایر بازیگران لذت می‌برید؟"
+        "textFa": "آیا از تماشای بازی دیگر بازیگران لذت می‌برید؟"
       },
       {
         "id": 2,
-        "seconds": 29,
-        "timeDisplay": "0:29",
+        "seconds": 18.54,
+        "endSeconds": 23.2,
+        "timeDisplay": "0:18",
         "speaker": "Simon Callow",
-        "textEn": "I adore watching other actors when it is good, but when it is not, it is very painful.",
-        "textFa": "عاشق تماشای بازیگری خوب هستم، اما وقتی بد باشد برایم عذاب‌آور است."
+        "textEn": "Well, I love watching other actors acting. I've been obsessed by acting since I was a child,",
+        "textFa": "خب، من عاشق تماشای بازی دیگر بازیگرانم. از کودکی شیفته و مجذوب بازیگری بوده‌ام،"
       },
       {
         "id": 3,
-        "seconds": 39,
-        "timeDisplay": "0:39",
-        "speaker": "Interviewer",
-        "textEn": "Who were the legendary actors you saw in your youth?",
-        "textFa": "کدام بازیگران افسانه‌ای را در جوانی دیدید؟"
+        "seconds": 23.2,
+        "endSeconds": 30.14,
+        "timeDisplay": "0:23",
+        "speaker": "Simon Callow",
+        "textEn": "and I'm a great connoisseur of it and I think I'm quite a good judge of it.",
+        "textFa": "و خبره و علاقه‌مند جدی آن هستم و به نظرم داور نسبتاً خوبی در این زمینه محسوب می‌شوم."
       },
       {
         "id": 4,
-        "seconds": 48,
-        "timeDisplay": "0:48",
+        "seconds": 30.14,
+        "endSeconds": 37.27,
+        "timeDisplay": "0:30",
         "speaker": "Simon Callow",
-        "textEn": "I was fortunate to see Olivier, Gielgud, Richardson, and Edith Evans doing extraordinary, unforgettable stage work.",
-        "textFa": "شانس تماشای غول‌های بازیگری چون اولیویه، گیلگود و ریچاردسون را روی صحنه داشتم."
+        "textEn": "So I adore watching other actors work when it's good—when it's not, it's a great pain to me.",
+        "textFa": "بنابراین عاشق تماشای کار دیگر بازیگران هستم وقتی خوب باشد—اما وقتی خوب نباشد، برایم عذاب بزرگی است."
       },
       {
         "id": 5,
-        "seconds": 93,
-        "timeDisplay": "1:33",
+        "seconds": 39.09,
+        "endSeconds": 41.33,
+        "timeDisplay": "0:39",
         "speaker": "Interviewer",
-        "textEn": "Do modern actors compare?",
-        "textFa": "بازیگران امروزی چطور؟"
+        "textEn": "Who were the first great actors you saw?",
+        "textFa": "اولین بازیگران بزرگی که دیدید چه کسانی بودند؟"
       },
       {
         "id": 6,
-        "seconds": 103,
-        "timeDisplay": "1:43",
+        "seconds": 41.53,
+        "endSeconds": 48.73,
+        "timeDisplay": "0:41",
         "speaker": "Simon Callow",
-        "textEn": "Daniel Day-Lewis approaches roles with a similar dedication and depth.",
-        "textFa": "دنیل دی-لوئیس با همان تعهد و عمق به نقش‌ها نزدیک می‌شود."
+        "textEn": "As a young man and a boy, I was extraordinarily lucky to see that fabled generation of actors:",
+        "textFa": "در نوجوانی و جوانی به‌طرز فوق‌العاده‌ای خوش‌شانس بودم که آن نسل افسانه‌ای بازیگران را دیدم:"
       },
       {
         "id": 7,
-        "seconds": 114,
-        "timeDisplay": "1:54",
-        "speaker": "Interviewer",
-        "textEn": "Is there anything you dislike about acting?",
-        "textFa": "از چه چیزی در بازیگری بدتان می‌آید؟"
+        "seconds": 48.73,
+        "endSeconds": 59.01,
+        "timeDisplay": "0:48",
+        "speaker": "Simon Callow",
+        "textEn": "Gielgud, Richardson, Olivier, Edith Evans, Peggy Ashcroft—people now almost all completely forgotten.",
+        "textFa": "گیلگد، ریچاردسون، اولیویه، ادیت ایوانز، پگی اشکرافت—افرادی که امروز تقریباً همگی به‌کل فراموش شده‌اند."
       },
       {
         "id": 8,
-        "seconds": 117,
-        "timeDisplay": "1:57",
+        "seconds": 61.13,
+        "endSeconds": 69.47,
+        "timeDisplay": "1:01",
         "speaker": "Simon Callow",
-        "textEn": "I hate wearing heavy makeup and avoid it as much as possible.",
-        "textFa": "از گریم‌های سنگین بیزارم و تا جای ممکن از آن فرار می‌کنم."
+        "textEn": "Even if they made movies, it's unlikely that people of a younger generation know who they are,",
+        "textFa": "حتی اگر فیلم‌هایی هم ساخته باشند، بعید است نسل جوان‌تر بشناسد آن‌ها چه کسانی بودند،"
       },
       {
         "id": 9,
-        "seconds": 128,
-        "timeDisplay": "2:08",
-        "speaker": "Interviewer",
-        "textEn": "Do you still get stage fright?",
-        "textFa": "آیا هنوز دچار اضطراب صحنه می‌شوید؟"
+        "seconds": 69.47,
+        "endSeconds": 85.49,
+        "timeDisplay": "1:09",
+        "speaker": "Simon Callow",
+        "textEn": "but when they were alive and kicking and doing their extraordinary work on stage, it was something quite, quite remarkable.",
+        "textFa": "اما زمانی که زنده و پرانرژی بودند و کارهای خارق‌العاده‌شان را روی صحنه اجرا می‌کردند، اتفاقی واقعاً بی‌نظیر و شگفت‌انگیز بود."
       },
       {
         "id": 10,
-        "seconds": 133,
-        "timeDisplay": "2:13",
+        "seconds": 85.89,
+        "endSeconds": 90.97,
+        "timeDisplay": "1:25",
         "speaker": "Simon Callow",
-        "textEn": "I get self-conscious on opening nights knowing people are judging, but like surgery, once it is over you feel better.",
-        "textFa": "در شب‌های افتتاحیه با دانستن قضاوت تماشاگران معذب می‌شوم، اما مانند یک جراحی پس از پایانش احساس سبکی می‌کنید."
+        "textEn": "I mean, it was the sort of thing that nobody attempts anymore.",
+        "textFa": "یعنی کاری از آن جنس بود که دیگر هیچ‌کس حتی امتحانش هم نمی‌کند."
+      },
+      {
+        "id": 11,
+        "seconds": 93.75,
+        "endSeconds": 96.77,
+        "timeDisplay": "1:33",
+        "speaker": "Interviewer",
+        "textEn": "Do any modern actors come close to that golden generation?",
+        "textFa": "آیا هیچ‌یک از بازیگران امروزی به آن نسل طلایی نزدیک می‌شوند؟"
+      },
+      {
+        "id": 12,
+        "seconds": 97.5,
+        "endSeconds": 111.97,
+        "timeDisplay": "1:37",
+        "speaker": "Simon Callow",
+        "textEn": "In movies, not always, but sometimes Daniel Day-Lewis does, I think, probably approach a role in the way that a Laughton might have approached it.",
+        "textFa": "در سینما—نه همیشه، اما گاهی—به نظرم دنیل دی-لوئیس احتمالاً به همان شیوه‌ای به یک نقش نزدیک می‌شود که بازیگری مثل چارلز لاتن به آن می‌پرداخت."
+      },
+      {
+        "id": 13,
+        "seconds": 114.09,
+        "endSeconds": 115.93,
+        "timeDisplay": "1:54",
+        "speaker": "Interviewer",
+        "textEn": "Is there anything you don't like about acting?",
+        "textFa": "آیا چیزی در بازیگری هست که دوست نداشته باشید؟"
+      },
+      {
+        "id": 14,
+        "seconds": 116.85,
+        "endSeconds": 118.81,
+        "timeDisplay": "1:56",
+        "speaker": "Simon Callow",
+        "textEn": "I don't much like wearing makeup.",
+        "textFa": "خیلی از گریم و آرایش داشتن خوشم نمی‌آید."
+      },
+      {
+        "id": 15,
+        "seconds": 119.6,
+        "endSeconds": 123.78,
+        "timeDisplay": "1:59",
+        "speaker": "Simon Callow",
+        "textEn": "I sweat a lot, it comes off, it's uncomfortable, it's sticky, you know.",
+        "textFa": "زیاد عرق می‌کنم، پاک می‌شود، آزاردهنده و چسبناک است، می‌دانید."
+      },
+      {
+        "id": 16,
+        "seconds": 124.16,
+        "endSeconds": 126.76,
+        "timeDisplay": "2:04",
+        "speaker": "Simon Callow",
+        "textEn": "And I do everything I can to avoid wearing makeup.",
+        "textFa": "و هر کاری از دستم بربیاید انجام می‌دهم تا از گریم کردن دوری کنم."
+      },
+      {
+        "id": 17,
+        "seconds": 128.67,
+        "endSeconds": 129.91,
+        "timeDisplay": "2:08",
+        "speaker": "Interviewer",
+        "textEn": "Do you still get stage fright?",
+        "textFa": "آیا هنوز هم دچار اضطراب صحنه می‌شوید؟"
+      },
+      {
+        "id": 18,
+        "seconds": 129.91,
+        "endSeconds": 136.2,
+        "timeDisplay": "2:09",
+        "speaker": "Simon Callow",
+        "textEn": "I don't get stage fright, but I do get self-conscious, and I hate that, and I wish I didn't.",
+        "textFa": "دچار اضطراب صحنه نمی‌شوم، اما احساس معذب بودن و خودآگاهی بیش از حد به من دست می‌دهد، و از این حس متنفرم و کاش این‌طور نبودم."
+      },
+      {
+        "id": 19,
+        "seconds": 136.66,
+        "endSeconds": 148.23,
+        "timeDisplay": "2:16",
+        "speaker": "Simon Callow",
+        "textEn": "Particularly at events like First Nights, because it's impossible to ignore the fact that there are at least a hundred people sitting out there judging you.",
+        "textFa": "به‌ویژه در رویدادهایی مثل شب افتتاحیه، چون غیرممکن است این واقعیت را نادیده بگیرید که دست‌کم صد نفر آنجا نشسته‌اند و شما را قضاوت می‌کنند."
+      },
+      {
+        "id": 20,
+        "seconds": 149.61,
+        "endSeconds": 156.81,
+        "timeDisplay": "2:29",
+        "speaker": "Simon Callow",
+        "textEn": "I think almost all actors feel tremendous longing for the First Night to be over, but it has to happen.",
+        "textFa": "فکر می‌کنم تقریباً همه بازیگران آرزوی عمیقی دارند که شب افتتاحیه هرچه زودتر تمام شود، اما به هر حال باید اتفاق بیفتد."
+      },
+      {
+        "id": 21,
+        "seconds": 157.33,
+        "endSeconds": 161.02,
+        "timeDisplay": "2:37",
+        "speaker": "Simon Callow",
+        "textEn": "It's like a sort of operation: you know it's got to happen,",
+        "textFa": "مثل یک جور عمل جراحی است: می‌دانید که باید انجام شود،"
+      },
+      {
+        "id": 22,
+        "seconds": 161.22,
+        "endSeconds": 163.44,
+        "timeDisplay": "2:41",
+        "speaker": "Simon Callow",
+        "textEn": "it's going to hurt, but you will feel better afterwards.",
+        "textFa": "قرار است درد داشته باشد، اما بعدش حالتان بهتر خواهد شد."
       }
     ],
     "questions": {

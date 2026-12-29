@@ -73,7 +73,44 @@ export default function VideoLessonPlayer({
   const videoSectionRef = useRef<HTMLDivElement | null>(null);
   const transcriptListRef = useRef<HTMLDivElement | null>(null);
   const activeLineRef = useRef<HTMLDivElement | null>(null);
+  const pendingSeekRef = useRef<number | null>(null);
+  const pendingPlayRef = useRef<boolean>(false);
   const [videoHeight, setVideoHeight] = useState<number | undefined>(undefined);
+  const [actualDuration, setActualDuration] = useState<number | null>(null);
+
+  useEffect(() => {
+    setActualDuration(null);
+    pendingSeekRef.current = null;
+    pendingPlayRef.current = false;
+  }, [lesson.videoUrl, lesson.id]);
+
+  const effectiveDuration = actualDuration && actualDuration > 0 ? actualDuration : lesson.durationSec;
+
+  const seekVideoTo = (targetSec: number, autoPlay: boolean) => {
+    const maxDur = effectiveDuration > 0 ? effectiveDuration : targetSec;
+    const clamped = Math.max(0, Math.min(maxDur, Number(targetSec.toFixed(2))));
+    onTimeChange(clamped);
+    const video = videoElementRef.current;
+    if (video) {
+      if (video.readyState >= 1) {
+        pendingSeekRef.current = null;
+        pendingPlayRef.current = false;
+        video.currentTime = clamped;
+        if (autoPlay) {
+          video.play().catch((err) => {
+            console.warn("Video play interrupted:", err);
+          });
+        }
+      } else {
+        pendingSeekRef.current = clamped;
+        pendingPlayRef.current = autoPlay;
+        video.load();
+      }
+    }
+    if (autoPlay) {
+      setIsPlaying(true);
+    }
+  };
 
   // Synchronize transcript column height with video section height
   useEffect(() => {
@@ -143,21 +180,32 @@ export default function VideoLessonPlayer({
   // Handle external seek requests (e.g. from quiz replay button)
   useEffect(() => deferSetup(() => {
     if (typeof seekTarget === "number") {
-      onTimeChange(seekTarget);
-      if (videoElementRef.current) {
-        videoElementRef.current.currentTime = seekTarget;
-      }
-      setIsPlaying(true);
+      seekVideoTo(seekTarget, true);
       if (onSeekHandled) onSeekHandled();
     }
-  }), [seekTarget, onTimeChange, onSeekHandled]);
+  }), [seekTarget, onSeekHandled]);
 
-  // Find active transcript line
-  const activeTranscriptIndex = lesson.transcript.findIndex((line, idx) => {
-    const start = line.seconds;
-    const end = line.endSeconds ?? (lesson.transcript[idx + 1]?.seconds ?? lesson.durationSec);
-    return currentTime >= start && currentTime < end;
-  });
+  // Find active transcript line with sub-second accuracy
+  const activeTranscriptIndex = (() => {
+    const lines = lesson.transcript;
+    if (!lines.length) return -1;
+    for (let idx = 0; idx < lines.length; idx++) {
+      const line = lines[idx];
+      const prevLine = idx > 0 ? lines[idx - 1] : null;
+      const prevEnd = prevLine ? (prevLine.endSeconds ?? line.seconds) : 0;
+      const start = Math.max(prevEnd, Number((line.seconds - 0.1).toFixed(2)));
+      const nextStart = lines[idx + 1]?.seconds;
+      const end = line.endSeconds ?? nextStart ?? effectiveDuration;
+      const isLast = idx === lines.length - 1;
+      if (
+        currentTime >= start &&
+        (isLast ? currentTime <= Math.max(end, effectiveDuration) : currentTime < end)
+      ) {
+        return idx;
+      }
+    }
+    return -1;
+  })();
 
   // Smooth scroll ONLY the internal transcript container during playback
   useEffect(() => {
@@ -185,7 +233,7 @@ export default function VideoLessonPlayer({
     const rect = e.currentTarget.getBoundingClientRect();
     const clickX = e.clientX - rect.left;
     const ratio = Math.max(0, Math.min(1, clickX / rect.width));
-    const newSeconds = Math.floor(ratio * lesson.durationSec);
+    const newSeconds = Number((ratio * effectiveDuration).toFixed(2));
 
     // Anti-skipping check: cannot seek beyond maxWatchedSeconds + 3 before 80% watch
     if (!allowForwardScrubbing && watchPercentage < 80 && newSeconds > maxWatchedSeconds + 3) {
@@ -194,54 +242,38 @@ export default function VideoLessonPlayer({
       return;
     }
 
-    onTimeChange(newSeconds);
-    if (videoElementRef.current) {
-      videoElementRef.current.currentTime = newSeconds;
-    }
+    seekVideoTo(newSeconds, false);
   };
 
   const handleStepForward = () => {
-    const target = Math.min(lesson.durationSec, currentTime + 5);
+    const target = Math.min(effectiveDuration, Number((currentTime + 5).toFixed(2)));
     if (!allowForwardScrubbing && watchPercentage < 80 && target > maxWatchedSeconds + 3) {
       setSkipWarning(true);
       setTimeout(() => setSkipWarning(false), 3500);
       return;
     }
-    onTimeChange(target);
-    if (videoElementRef.current) {
-      videoElementRef.current.currentTime = target;
-    }
+    seekVideoTo(target, false);
   };
 
   const handleStepBackward = () => {
-    const target = Math.max(0, currentTime - 5);
-    onTimeChange(target);
-    if (videoElementRef.current) {
-      videoElementRef.current.currentTime = target;
-    }
+    const target = Math.max(0, Number((currentTime - 5).toFixed(2)));
+    seekVideoTo(target, false);
   };
 
   const jumpToLine = (seconds: number, prevEnd?: number) => {
-    // 0.3s safe audio pre-roll buffer to prevent cutting off the initial syllable,
-    // but never bleed into previous speaker's speech.
-    const preRoll = 0.3;
+    // 0.08s tight audio pre-roll buffer prevents clipping the initial consonant,
+    // while never bleeding into the previous speaker or flashing the previous line.
+    const preRoll = 0.08;
     let safeTarget = Number((seconds - preRoll).toFixed(2));
     if (typeof prevEnd === "number" && prevEnd > 0) {
       safeTarget = Math.max(safeTarget, Number(prevEnd.toFixed(2)));
     }
     safeTarget = Math.max(0, safeTarget);
-    onTimeChange(safeTarget);
-    if (videoElementRef.current) {
-      videoElementRef.current.currentTime = safeTarget;
-      videoElementRef.current.play().catch((err) => {
-        console.warn("Video play interrupted:", err);
-      });
-    }
-    setIsPlaying(true);
+    seekVideoTo(safeTarget, true);
   };
 
-  const progressPercent = Math.min(100, (currentTime / (lesson.durationSec || 1)) * 100);
-  const maxWatchBarPercent = Math.min(100, (maxWatchedSeconds / (lesson.durationSec || 1)) * 100);
+  const progressPercent = Math.min(100, (currentTime / (effectiveDuration || 1)) * 100);
+  const maxWatchBarPercent = Math.min(100, (maxWatchedSeconds / (effectiveDuration || 1)) * 100);
 
   // Check if direct video exists
   const isDirectVideo = lesson.videoUrl && (lesson.videoUrl.endsWith(".mp4") || lesson.videoUrl.endsWith(".webm") || lesson.embedType === "direct");
@@ -308,8 +340,31 @@ export default function VideoLessonPlayer({
               disablePictureInPicture={drmPolicy.block_pip}
               style={{ width: "100%", height: "100%", objectFit: "contain", background: "#000000", cursor: "pointer", display: "block" }}
               onClick={togglePlayPause}
+              onLoadedMetadata={(e) => {
+                const vid = e.currentTarget;
+                if (Number.isFinite(vid.duration) && vid.duration > 0) {
+                  setActualDuration(Number(vid.duration.toFixed(2)));
+                }
+                if (pendingSeekRef.current !== null) {
+                  const target = Math.max(0, Math.min(vid.duration || pendingSeekRef.current, pendingSeekRef.current));
+                  pendingSeekRef.current = null;
+                  vid.currentTime = target;
+                  onTimeChange(Number(target.toFixed(2)));
+                  if (pendingPlayRef.current) {
+                    pendingPlayRef.current = false;
+                    vid.play().catch((err) => {
+                      console.warn("Video play interrupted:", err);
+                    });
+                  }
+                }
+              }}
               onTimeUpdate={(e) => {
-                const sec = Math.floor(e.currentTarget.currentTime);
+                if (pendingSeekRef.current !== null) return;
+                const sec = Number(e.currentTarget.currentTime.toFixed(2));
+                onTimeChange(sec);
+              }}
+              onSeeked={(e) => {
+                const sec = Number(e.currentTarget.currentTime.toFixed(2));
                 onTimeChange(sec);
               }}
               onPlay={() => setIsPlaying(true)}
