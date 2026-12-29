@@ -1,10 +1,11 @@
 from __future__ import annotations
 
+import json
 import logging
 from typing import Optional, List, Dict, Any
 from django.conf import settings
 from django.core.exceptions import PermissionDenied, ValidationError
-from django.db import transaction
+from django.db import connection, transaction
 from django.db.models import Q, F, Count, Exists, OuterRef, Prefetch, Subquery
 from django.utils import timezone
 
@@ -23,6 +24,17 @@ logger = logging.getLogger(__name__)
 
 class CommunityService:
     @staticmethod
+    def can_access_teacher_room(user) -> bool:
+        if not user or not user.is_authenticated:
+            return False
+        role = getattr(user, 'role', None)
+        return (
+            role == 'teacher'
+            or bool(getattr(user, 'is_superuser', False))
+            or (bool(getattr(user, 'is_staff', False)) and role == 'administrator')
+        )
+
+    @staticmethod
     def hidden_authors(user):
         if not user or not user.is_authenticated:
             return set()
@@ -31,10 +43,12 @@ class CommunityService:
         return set(hidden) | set(reverse)
 
     @staticmethod
-    def visible_comments(post, user=None, *, hidden=None):
+    def visible_comments(post, user=None, *, hidden=None, with_author: bool = False):
         if hidden is None:
             hidden = CommunityService.hidden_authors(user)
         comments = PostComment.objects.filter(status=PostStatus.PUBLISHED).exclude(author_id__in=hidden)
+        if with_author:
+            comments = comments.select_related('author')
         if post is not None:
             comments = comments.filter(post=post)
         # A reply must not expose the context of a hidden parent.
@@ -43,10 +57,20 @@ class CommunityService:
     @staticmethod
     def with_feed_details(posts, user):
         # Batch visible previews and counts rather than issuing queries for each post.
-        comments = CommunityService.visible_comments(None, user)
+        hidden = CommunityService.hidden_authors(user)
+        comments = CommunityService.visible_comments(None, user, hidden=hidden)
+        preview_qs = CommunityService.visible_comments(None, user, hidden=hidden, with_author=True)
         totals = comments.filter(post_id=OuterRef('pk')).order_by().values('post_id').annotate(n=Count('pk'))
-        posts = posts.annotate(visible_count=Subquery(totals.values('n'))).prefetch_related(
-            Prefetch('comments', queryset=comments.order_by('created_at', 'pk')[:5], to_attr='preview_comments')
+        teacher_replies = comments.filter(
+            post_id=OuterRef('pk'),
+            author__role='teacher',
+            author__is_teacher_verified=True,
+        )
+        posts = posts.annotate(
+            visible_count=Subquery(totals.values('n')),
+            has_teacher_reply=Exists(teacher_replies),
+        ).prefetch_related(
+            Prefetch('comments', queryset=preview_qs.order_by('created_at', 'pk')[:5], to_attr='preview_comments')
         )
         if user.is_authenticated:
             posts = posts.annotate(reacted=Exists(PostReaction.objects.filter(post_id=OuterRef('pk'), user=user)))
@@ -64,6 +88,7 @@ class CommunityService:
         tag: Optional[str] = None,
         query: Optional[str] = None,
         featured_only: bool = False,
+        pinned_only: bool = False,
     ):
         """
         Lists community posts.
@@ -73,9 +98,9 @@ class CommunityService:
         allowed = Q(audience=PostAudience.ALL)
         if user and user.is_authenticated:
             allowed |= Q(author=user)
-            if user.role == 'teacher':
+            if CommunityService.can_access_teacher_room(user):
                 allowed |= Q(audience=PostAudience.TEACHERS)
-            elif user.role == 'learner':
+            if getattr(user, 'role', None) == 'learner':
                 allowed |= Q(audience=PostAudience.LEARNERS)
         qs = CommunityPost.objects.filter(allowed, status=PostStatus.PUBLISHED).exclude(
             author_id__in=CommunityService.hidden_authors(user)
@@ -85,13 +110,27 @@ class CommunityService:
             qs = qs.filter(post_type=post_type)
 
         if audience and audience != 'all':
-            qs = qs.filter(Q(audience=audience) | Q(audience=PostAudience.ALL))
+            if audience == PostAudience.TEACHERS:
+                qs = qs.filter(audience=PostAudience.TEACHERS)
+            else:
+                qs = qs.filter(Q(audience=audience) | Q(audience=PostAudience.ALL))
 
         if featured_only:
             qs = qs.filter(is_monthly_featured=True)
 
-        if tag:
-            qs = qs.filter(tags__contains=[tag])
+        if pinned_only:
+            qs = qs.filter(is_pinned=True)
+
+        if tag and tag.strip():
+            clean_tag = tag.strip()
+            if connection.features.supports_json_field_contains:
+                qs = qs.filter(tags__contains=[clean_tag])
+            else:
+                encoded_ascii = json.dumps(clean_tag, ensure_ascii=True)
+                encoded_unicode = json.dumps(clean_tag, ensure_ascii=False)
+                qs = qs.filter(
+                    Q(tags__icontains=encoded_ascii) | Q(tags__icontains=encoded_unicode)
+                )
 
         if query and query.strip():
             clean_q = query.strip()
@@ -126,6 +165,10 @@ class CommunityService:
 
         author_name = user.get_full_name() or 'کاربر ایندورا'
         author_role = getattr(user, 'role', 'learner')
+        audience = data.get('audience', PostAudience.ALL)
+
+        if audience == PostAudience.TEACHERS and not CommunityService.can_access_teacher_room(user):
+            raise PermissionDenied('انتشار نوشته در اتاق اساتید فقط برای مدرسان مجاز است.')
 
         is_verified_teacher = author_role == 'teacher' and user.is_teacher_verified
 
@@ -135,7 +178,7 @@ class CommunityService:
             author_role=author_role,
             is_verified_teacher=is_verified_teacher,
             post_type=data.get('post_type', PostType.LEARNER_POST),
-            audience=data.get('audience', PostAudience.ALL),
+            audience=audience,
             title_fa=data.get('title_fa', '').strip(),
             title_en=data.get('title_en', '').strip(),
             content_fa=data.get('content_fa', '').strip(),

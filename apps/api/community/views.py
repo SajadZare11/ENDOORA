@@ -26,6 +26,7 @@ def posts_list_create_view(request):
         tag = request.query_params.get('tag')
         query = request.query_params.get('q')
         featured_only = request.query_params.get('featured') == 'true'
+        pinned_only = request.query_params.get('pinned') == 'true'
 
         posts = CommunityService.list_posts(
             user=request.user if request.user.is_authenticated else None,
@@ -34,6 +35,7 @@ def posts_list_create_view(request):
             tag=tag,
             query=query,
             featured_only=featured_only,
+            pinned_only=pinned_only,
         )
         posts = CommunityService.with_feed_details(posts, request.user)
         serializer = CommunityPostSerializer(posts, many=True, context={'request': request})
@@ -110,7 +112,7 @@ def post_comments_view(request, post_id):
     if request.method == 'GET':
         try:
             post = CommunityService.list_posts(request.user).get(id=post_id)
-            comments = CommunityService.visible_comments(post, request.user).order_by('created_at')
+            comments = CommunityService.visible_comments(post, request.user, with_author=True).order_by('created_at')
             serializer = PostCommentSerializer(comments, many=True)
             return Response({
                 'enabled': CommunityService.are_comments_enabled(),

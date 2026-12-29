@@ -254,3 +254,128 @@ class CommunityTests(TestCase):
 
         UserBlock.objects.create(blocker=self.learner, blocked_user=post.author)
         self.assertIsNone(CommunityService.get_monthly_featured_post(user=self.learner))
+
+    def test_verified_teacher_reply_metadata_and_flag(self):
+        from community.serializers import CommunityPostSerializer, PostCommentSerializer
+
+        self.teacher.is_teacher_verified = True
+        self.teacher.save(update_fields=['is_teacher_verified'])
+
+        question = CommunityPost.objects.create(
+            author=self.learner,
+            author_name='سارا احمدی',
+            post_type=PostType.QUESTION,
+            title_fa='تفاوت since و for در گرامر دوازدهم',
+            content_fa='در تمرین تا ۲۰ همیشه بین این دو شک می‌کنم.',
+            tags=['دوازدهم', 'گرامر'],
+            status=PostStatus.PUBLISHED,
+        )
+
+        learner_comment = CommunityService.add_comment(question.id, self.other_user, 'من هم همین سوال رو دارم.')
+        learner_serialized = PostCommentSerializer(learner_comment).data
+        self.assertEqual(learner_serialized['author_role'], 'learner')
+        self.assertFalse(learner_serialized['is_verified_teacher'])
+
+        posts_before = CommunityService.with_feed_details(
+            CommunityService.list_posts(user=self.learner),
+            self.learner,
+        )
+        self.assertFalse(CommunityPostSerializer(posts_before.first()).data['has_verified_teacher_reply'])
+
+        teacher_comment = CommunityService.add_comment(
+            question.id,
+            self.teacher,
+            'since برای نقطه شروع زمان و for برای طول مدت به کار می‌رود.',
+        )
+        teacher_serialized = PostCommentSerializer(teacher_comment).data
+        self.assertEqual(teacher_serialized['author_role'], 'teacher')
+        self.assertTrue(teacher_serialized['is_verified_teacher'])
+
+        posts_after = CommunityService.with_feed_details(
+            CommunityService.list_posts(user=self.learner),
+            self.learner,
+        )
+        serialized_post = CommunityPostSerializer(posts_after.first()).data
+        self.assertTrue(serialized_post['has_verified_teacher_reply'])
+        self.assertTrue(any(c['is_verified_teacher'] for c in serialized_post['comments']))
+
+    def test_teacher_room_isolation_and_permissions(self):
+        public_post = CommunityPost.objects.create(
+            author=self.learner,
+            author_name='سارا احمدی',
+            audience=PostAudience.ALL,
+            post_type=PostType.QUESTION,
+            title_fa='سوال عمومی آیلتس',
+            content_fa='چطور رایتینگ تسک ۲ را شروع کنیم؟',
+            status=PostStatus.PUBLISHED,
+        )
+        teacher_post = CommunityPost.objects.create(
+            author=self.teacher,
+            author_name='استاد کیانی',
+            author_role='teacher',
+            is_verified_teacher=True,
+            audience=PostAudience.TEACHERS,
+            post_type=PostType.LESSON_PLAN,
+            title_fa='طرح درس مکالمه سطح B1',
+            content_fa='ساختار ۴۵ دقیقه‌ای تمرین Small Talk در کلاس.',
+            lesson_plan_metadata={
+                'license_type': LicenseType.CC_BY_SA,
+                'copyright_attribution': 'استاد کیانی',
+                'file_format': 'pdf',
+                'grade_level': 'B1',
+            },
+            status=PostStatus.PUBLISHED,
+        )
+
+        # Learner cannot create a post in Teachers Room
+        with self.assertRaises(PermissionDenied):
+            CommunityService.create_post(self.learner, {
+                'post_type': PostType.QUESTION,
+                'audience': PostAudience.TEACHERS,
+                'title_fa': 'تست غیرمجاز',
+                'content_fa': 'نباید ثبت شود.',
+            })
+
+        # Filtering audience=teachers returns only teacher room posts for teachers
+        teacher_feed = list(CommunityService.list_posts(user=self.teacher, audience=PostAudience.TEACHERS))
+        self.assertEqual([p.id for p in teacher_feed], [teacher_post.id])
+        self.assertNotIn(public_post.id, [p.id for p in teacher_feed])
+
+        # Learners and anonymous visitors see empty list for audience=teachers
+        self.assertEqual(CommunityService.list_posts(user=self.learner, audience=PostAudience.TEACHERS).count(), 0)
+        self.assertEqual(CommunityService.list_posts(user=None, audience=PostAudience.TEACHERS).count(), 0)
+
+    def test_persian_and_english_tag_and_pinned_filters(self):
+        pinned_challenge = CommunityPost.objects.create(
+            author=self.staff_editor,
+            author_name='تحریریه ایندورا',
+            post_type=PostType.LEARNER_POST,
+            title_fa='چالش هفته: معرفی شهر خود در ۵ جمله',
+            title_en='Weekly Challenge: Describe your city in 5 sentences',
+            content_fa='پاسخ انگلیسی خود را همراه با توضیح کوتاه ارسال کنید.',
+            tags=['چالش-هفتگی', 'IELTS Writing'],
+            is_pinned=True,
+            status=PostStatus.PUBLISHED,
+        )
+        regular_post = CommunityPost.objects.create(
+            author=self.learner,
+            author_name='سارا احمدی',
+            post_type=PostType.QUESTION,
+            title_fa='سوال گرامر درس اول دوازدهم',
+            content_fa='مجهول در زمان گذشته ساده چطور ساخته می‌شود؟',
+            tags=['دوازدهم'],
+            is_pinned=False,
+            status=PostStatus.PUBLISHED,
+        )
+
+        challenge_posts = list(CommunityService.list_posts(tag='چالش-هفتگی'))
+        self.assertEqual([p.id for p in challenge_posts], [pinned_challenge.id])
+
+        ielts_posts = list(CommunityService.list_posts(tag='IELTS Writing'))
+        self.assertEqual([p.id for p in ielts_posts], [pinned_challenge.id])
+
+        grade12_posts = list(CommunityService.list_posts(tag='دوازدهم'))
+        self.assertEqual([p.id for p in grade12_posts], [regular_post.id])
+
+        pinned_posts = list(CommunityService.list_posts(pinned_only=True))
+        self.assertEqual([p.id for p in pinned_posts], [pinned_challenge.id])

@@ -15,6 +15,8 @@ from .models import (
 
 class PostCommentSerializer(serializers.ModelSerializer):
     author_avatar = serializers.SerializerMethodField()
+    author_role = serializers.SerializerMethodField()
+    is_verified_teacher = serializers.SerializerMethodField()
 
     class Meta:
         model = PostComment
@@ -25,21 +27,42 @@ class PostCommentSerializer(serializers.ModelSerializer):
             'author',
             'author_name',
             'author_avatar',
+            'author_role',
+            'is_verified_teacher',
             'content',
             'status',
             'created_at',
             'updated_at',
         ]
-        read_only_fields = ['id', 'author', 'author_name', 'status', 'created_at', 'updated_at']
+        read_only_fields = [
+            'id',
+            'author',
+            'author_name',
+            'author_role',
+            'is_verified_teacher',
+            'status',
+            'created_at',
+            'updated_at',
+        ]
 
     def get_author_avatar(self, obj) -> str:
         return f"/avatars/{obj.author_id}.svg"
+
+    def get_author_role(self, obj) -> str:
+        return getattr(obj.author, 'role', 'learner')
+
+    def get_is_verified_teacher(self, obj) -> bool:
+        return (
+            getattr(obj.author, 'role', '') == 'teacher'
+            and bool(getattr(obj.author, 'is_teacher_verified', False))
+        )
 
 
 class CommunityPostSerializer(serializers.ModelSerializer):
     comments = serializers.SerializerMethodField()
     is_user_reacted = serializers.SerializerMethodField()
     comments_count = serializers.SerializerMethodField()
+    has_verified_teacher_reply = serializers.SerializerMethodField()
 
     class Meta:
         model = CommunityPost
@@ -61,9 +84,11 @@ class CommunityPostSerializer(serializers.ModelSerializer):
             'lesson_plan_metadata',
             'is_monthly_featured',
             'featured_at',
+            'editorial_review_notes',
             'view_count',
             'reactions_count',
             'comments_count',
+            'has_verified_teacher_reply',
             'is_suitable_for_minors',
             'is_pinned',
             'created_at',
@@ -79,28 +104,38 @@ class CommunityPostSerializer(serializers.ModelSerializer):
             'is_verified_teacher',
             'is_monthly_featured',
             'featured_at',
+            'editorial_review_notes',
             'view_count',
             'reactions_count',
             'comments_count',
+            'has_verified_teacher_reply',
             'created_at',
             'updated_at',
         ]
 
-    def visible_comments(self, obj):
+    def visible_comments(self, obj, *, with_author: bool = False):
         if 'hidden' not in self.context:
             request = self.context.get('request')
             self.context['hidden'] = CommunityService.hidden_authors(request.user if request else None)
-        return CommunityService.visible_comments(obj, hidden=self.context['hidden'])
+        return CommunityService.visible_comments(obj, hidden=self.context['hidden'], with_author=with_author)
 
     def get_comments_count(self, obj):
         if hasattr(obj, 'visible_count'):
             return obj.visible_count or 0
         return self.visible_comments(obj).count()
 
+    def get_has_verified_teacher_reply(self, obj) -> bool:
+        if hasattr(obj, 'has_teacher_reply'):
+            return bool(obj.has_teacher_reply)
+        return self.visible_comments(obj).filter(
+            author__role='teacher',
+            author__is_teacher_verified=True,
+        ).exists()
+
     def get_comments(self, obj) -> list:
         if hasattr(obj, 'preview_comments'):
             return PostCommentSerializer(obj.preview_comments, many=True).data
-        comments = self.visible_comments(obj).order_by('created_at')[:5]
+        comments = self.visible_comments(obj, with_author=True).order_by('created_at')[:5]
         return PostCommentSerializer(comments, many=True).data
 
     def get_is_user_reacted(self, obj) -> bool:

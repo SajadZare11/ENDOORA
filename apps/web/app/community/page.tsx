@@ -5,139 +5,182 @@ import Link from "next/link";
 import { Button, Input } from "@endoora/ui";
 import { PublicShell } from "@/components/marketing/PublicShell";
 import { endooraApi, EndooraApiError, apiErrorMessages } from "@/lib/endoora-api";
-import { MyCommunityControls, ReportControls } from "./CommunityControls";
+import { MyCommunityControls } from "./CommunityControls";
+import { CommunityComposer } from "./CommunityComposer";
+import { CommunityPostCard } from "./CommunityPostCard";
+import { CommunityClosedView } from "./CommunityClosedView";
+import {
+  COMMUNITY_PILLARS,
+  CURRICULUM_TOPICS,
+  PUBLIC_POST_TYPES,
+  WEEKLY_CHALLENGE_GUIDE,
+  WEEKLY_CHALLENGE_TAG,
+  canAccessTeacherRoom,
+  type CommentItem,
+  type CommunityPillar,
+  type CommunityPost,
+  type CurrentUserProfile,
+} from "./community-config";
+import styles from "./community.module.css";
 
-interface CommentItem {
-  id: string;
-  author: string;
-  author_name: string;
-  content: string;
-  created_at: string;
+interface MeResponse {
+  id: number | string;
+  role?: string;
+  is_staff?: boolean;
+  is_superuser?: boolean;
+  capabilities?: {
+    teacher_verified?: boolean;
+  };
 }
 
-interface CommunityPost {
-  id: string;
-  author: string;
-  author_name: string;
-  author_role: string;
-  is_verified_teacher: boolean;
-  post_type: string;
-  audience: string;
-  title_fa: string;
-  title_en?: string;
-  content_fa: string;
-  content_en?: string;
-  tags: string[];
-  reactions_count: number;
-  comments_count: number;
-  is_user_reacted: boolean;
-  is_monthly_featured: boolean;
-  created_at: string;
-  comments?: CommentItem[];
+interface FeedFilterState {
+  pillar: CommunityPillar;
+  postType: string;
+  tag: string;
+  query: string;
+  revision: number;
 }
-
-const POST_TYPES = [
-  { key: "", label: "همه موضوعات" },
-  { key: "question", label: "پرسش درسی" },
-  { key: "learner_post", label: "جزوه و نکته مطالعه" },
-  { key: "teacher_experience", label: "تجربه تدریس اساتید" },
-  { key: "resource", label: "نقد و معرفی منبع" },
-];
 
 export default function CommunityPage() {
   const [posts, setPosts] = useState<CommunityPost[]>([]);
   const [featured, setFeatured] = useState<CommunityPost | null>(null);
+  const [pinnedChallenge, setPinnedChallenge] = useState<CommunityPost | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [userId, setUserId] = useState("");
-  const isAuthenticated = Boolean(userId);
+  const [currentUser, setCurrentUser] = useState<CurrentUserProfile | null>(null);
   const [blockRevision, setBlockRevision] = useState(0);
-
-  // Filters
-  const [filter, setFilter] = useState({ type: "", query: "" });
-  const [searchQuery, setSearchQuery] = useState("");
   const [closed, setClosed] = useState(false);
 
-  // Composer state
+  // Navigation & filter state
+  const [filter, setFilter] = useState<FeedFilterState>({
+    pillar: "all",
+    postType: "",
+    tag: "",
+    query: "",
+    revision: 0,
+  });
+  const [searchInput, setSearchInput] = useState("");
+
+  // Composer & feedback
   const [composerOpen, setComposerOpen] = useState(false);
-  const [newTitle, setNewTitle] = useState("");
-  const [newContent, setNewContent] = useState("");
-  const [newPostType, setNewPostType] = useState("question");
-  const [newTags, setNewTags] = useState("");
-  const [submitting, setSubmitting] = useState(false);
+  const [composerPillar, setComposerPillar] = useState<CommunityPillar>("all");
   const [feedback, setFeedback] = useState<string | null>(null);
 
-  // Comments drawer per post
+  // Comments drawer state
   const [openCommentsPostId, setOpenCommentsPostId] = useState<string | null>(null);
   const [commentText, setCommentText] = useState<Record<string, string>>({});
+
+  const isAuthenticated = Boolean(currentUser?.id);
+  const teacherRoomAllowed = canAccessTeacherRoom(currentUser);
+  const activeTopic = CURRICULUM_TOPICS.find((topic) => topic.tag === filter.tag) || null;
 
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
+
     const params = new URLSearchParams();
-    if (filter.type) params.set("post_type", filter.type);
-    if (filter.query) params.set("q", filter.query);
-    const query = params.size ? "?" + params.toString() : "";
+    if (filter.pillar === "qa") {
+      params.set("post_type", filter.postType || "question");
+    } else if (filter.pillar === "challenge") {
+      params.set("tag", WEEKLY_CHALLENGE_TAG);
+      if (filter.postType) params.set("post_type", filter.postType);
+    } else if (filter.pillar === "teachers") {
+      params.set("audience", "teachers");
+      if (filter.postType) params.set("post_type", filter.postType);
+    } else {
+      if (filter.postType) params.set("post_type", filter.postType);
+    }
+
+    if (filter.tag && filter.pillar !== "challenge") {
+      params.set("tag", filter.tag);
+    }
+    if (filter.query) {
+      params.set("q", filter.query);
+    }
+
+    const queryString = params.size ? `?${params.toString()}` : "";
+    const challengeQuery = `?tag=${encodeURIComponent(WEEKLY_CHALLENGE_TAG)}&pinned=true`;
+
     void Promise.allSettled([
-      endooraApi<CommunityPost[]>(`/community/posts/${query}`, { signal }),
+      endooraApi<CommunityPost[]>(`/community/posts/${queryString}`, { signal }),
       endooraApi<{ featured_post: CommunityPost | null }>("/community/posts/featured/", { signal }),
-      endooraApi<{ id: number | string }>("/auth/me/", { signal }),
-    ]).then(([postsRes, featuredRes, meRes]) => {
+      endooraApi<MeResponse>("/auth/me/", { signal }),
+      endooraApi<CommunityPost[]>(`/community/posts/${challengeQuery}`, { signal }),
+    ]).then(([postsRes, featuredRes, meRes, challengeRes]) => {
       if (signal.aborted) return;
+
       if (postsRes.status === "fulfilled") {
         setPosts(Array.isArray(postsRes.value) ? postsRes.value : []);
-      } else if (postsRes.reason instanceof EndooraApiError && postsRes.reason.status === 404 &&
-          featuredRes.status === "rejected" && featuredRes.reason instanceof EndooraApiError &&
-          featuredRes.reason.status === 404) {
+        setError(null);
+      } else if (
+        postsRes.reason instanceof EndooraApiError &&
+        postsRes.reason.status === 404 &&
+        featuredRes.status === "rejected" &&
+        featuredRes.reason instanceof EndooraApiError &&
+        featuredRes.reason.status === 404
+      ) {
         setClosed(true);
       } else {
         setError(apiErrorMessages(postsRes.reason, "fa").join(" "));
       }
-      setFeatured(featuredRes.status === "fulfilled" ? featuredRes.value.featured_post || null : null);
-      setUserId(meRes.status === "fulfilled" && postsRes.status === "fulfilled" ? String(meRes.value.id) : "");
+
+      setFeatured(
+        featuredRes.status === "fulfilled" ? featuredRes.value.featured_post || null : null,
+      );
+
+      if (challengeRes.status === "fulfilled" && Array.isArray(challengeRes.value)) {
+        setPinnedChallenge(challengeRes.value[0] || null);
+      } else {
+        setPinnedChallenge(null);
+      }
+
+      if (meRes.status === "fulfilled" && postsRes.status === "fulfilled") {
+        setCurrentUser({
+          id: String(meRes.value.id),
+          role: String(meRes.value.role || "learner"),
+          isStaff: Boolean(meRes.value.is_staff),
+          isSuperuser: Boolean(meRes.value.is_superuser),
+          isVerifiedTeacher: Boolean(meRes.value.capabilities?.teacher_verified),
+        });
+      } else {
+        setCurrentUser(null);
+      }
+
       setLoading(false);
     });
+
     return () => controller.abort();
   }, [filter]);
 
-  function loadFeed(type = filter.type) {
+  function updateFilter(patch: Partial<FeedFilterState>) {
     setLoading(true);
     setError(null);
-    setFilter({ type, query: searchQuery.trim() });
+    setFilter((prev) => ({
+      ...prev,
+      ...patch,
+      revision: prev.revision + 1,
+    }));
   }
 
-  async function handleCreatePost(e: React.FormEvent) {
-    e.preventDefault();
-    if (!newTitle.trim() || !newContent.trim()) return;
-    setSubmitting(true);
+  function selectPillar(pillar: CommunityPillar) {
+    setComposerPillar(pillar);
+    updateFilter({
+      pillar,
+      postType: "",
+      tag: pillar === "challenge" ? WEEKLY_CHALLENGE_TAG : "",
+      query: searchInput.trim(),
+    });
+  }
+
+  function openComposerFor(pillar: CommunityPillar) {
+    setComposerPillar(pillar);
+    setComposerOpen(true);
     setFeedback(null);
-    try {
-      const tags = newTags
-        .split(/[,،]+/)
-        .map((t) => t.trim())
-        .filter(Boolean)
-        .slice(0, 6);
-      const created = await endooraApi<CommunityPost>("/community/posts/", {
-        method: "POST",
-        json: {
-          post_type: newPostType,
-          audience: "all",
-          title_fa: newTitle.trim(),
-          content_fa: newContent.trim(),
-          tags,
-        },
-      });
-      setPosts((prev) => [created, ...prev]);
-      setNewTitle("");
-      setNewContent("");
-      setNewTags("");
-      setComposerOpen(false);
-      setFeedback("نوشته شما با موفقیت در کامیونیتی منتشر شد.");
-    } catch (err) {
-      setFeedback(apiErrorMessages(err, "fa").join(" "));
-    } finally {
-      setSubmitting(false);
-    }
+  }
+
+  function handlePostCreated(created: CommunityPost) {
+    setPosts((prev) => [created, ...prev]);
+    setComposerOpen(false);
   }
 
   async function handleToggleReaction(postId: string) {
@@ -147,14 +190,41 @@ export default function CommunityPage() {
         { method: "POST", json: { reaction_type: "like" } },
       );
       setPosts((prev) =>
-        prev.map((p) =>
-          p.id === postId
+        prev.map((post) =>
+          post.id === postId
             ? {
-                ...p,
+                ...post,
                 is_user_reacted: res.action === "added",
                 reactions_count: res.reactions_count,
               }
-            : p,
+            : post,
+        ),
+      );
+    } catch (err) {
+      setFeedback(apiErrorMessages(err, "fa").join(" "));
+    }
+  }
+
+  async function handleToggleComments(post: CommunityPost) {
+    if (openCommentsPostId === post.id) {
+      setOpenCommentsPostId(null);
+      return;
+    }
+    setOpenCommentsPostId(post.id);
+    try {
+      const { comments } = await endooraApi<{ comments: CommentItem[] }>(
+        `/community/posts/${post.id}/comments/`,
+      );
+      setPosts((rows) =>
+        rows.map((item) =>
+          item.id === post.id
+            ? {
+                ...item,
+                comments,
+                comments_count: comments.length,
+                has_verified_teacher_reply: comments.some((c) => c.is_verified_teacher),
+              }
+            : item,
         ),
       );
     } catch (err) {
@@ -171,14 +241,16 @@ export default function CommunityPage() {
         json: { content },
       });
       setPosts((prev) =>
-        prev.map((p) =>
-          p.id === postId
+        prev.map((post) =>
+          post.id === postId
             ? {
-                ...p,
-                comments_count: p.comments_count + 1,
-                comments: [...(p.comments || []), created],
+                ...post,
+                comments_count: post.comments_count + 1,
+                has_verified_teacher_reply:
+                  Boolean(post.has_verified_teacher_reply) || Boolean(created.is_verified_teacher),
+                comments: [...(post.comments || []), created],
               }
-            : p,
+            : post,
         ),
       );
       setCommentText((prev) => ({ ...prev, [postId]: "" }));
@@ -188,310 +260,390 @@ export default function CommunityPage() {
   }
 
   function refreshBlocks() {
-    setBlockRevision(n => n + 1);
+    setBlockRevision((n) => n + 1);
     setFeatured(null);
     setFeedback("فهرست مسدودیت‌ها به‌روز شد.");
-    loadFeed();
+    updateFilter({ query: searchInput.trim() });
   }
 
-  async function showComments(post: CommunityPost) {
-    if (openCommentsPostId === post.id) { setOpenCommentsPostId(null); return; }
-    setOpenCommentsPostId(post.id);
-    try {
-      const { comments } = await endooraApi<{ comments: CommentItem[] }>(`/community/posts/${post.id}/comments/`);
-      setPosts(rows => rows.map(item => item.id === post.id ? { ...item, comments, comments_count: comments.length } : item));
-    } catch (err) { setFeedback(apiErrorMessages(err, "fa").join(" ")); }
+  function handleSelectTag(tag: string) {
+    if (tag === WEEKLY_CHALLENGE_TAG) {
+      selectPillar("challenge");
+      return;
+    }
+    const nextTag = filter.tag === tag ? "" : tag;
+    updateFilter({
+      pillar: filter.pillar === "challenge" ? "all" : filter.pillar,
+      tag: nextTag,
+      query: searchInput.trim(),
+    });
   }
 
   if (closed) {
-    return <PublicShell locale="fa" currentPath="/community">
-      <main className="account-panel" dir="rtl" lang="fa">
-        <h1>انجمن فعلاً در دسترس نیست</h1>
-        <p>برای پرسش درباره دوره یا پیگیری درخواست، از مرکز پشتیبانی استفاده کنید.</p>
-        <Link href="/support">مرکز پشتیبانی</Link>
-        <MyCommunityControls closed/>
-      </main>
-    </PublicShell>;
+    return (
+      <PublicShell locale="fa" currentPath="/community">
+        <CommunityClosedView />
+      </PublicShell>
+    );
   }
+
+  const showCurriculumBar = filter.pillar === "all" || filter.pillar === "qa";
+  const showDualSpotlight = filter.pillar === "all" || filter.pillar === "challenge";
+  const showTeacherGate = filter.pillar === "teachers" && !teacherRoomAllowed;
+
+  const subTypeOptions =
+    filter.pillar === "teachers"
+      ? [
+          { key: "", label: "همه مطالب اتاق اساتید" },
+          { key: "lesson_plan", label: "طرح درس استاندارد" },
+          { key: "teacher_experience", label: "تجربه تدریس" },
+          { key: "resource", label: "منبع آموزشی" },
+        ]
+      : PUBLIC_POST_TYPES;
 
   return (
     <PublicShell locale="fa" currentPath="/community">
-      <main dir="rtl" style={{ maxWidth: "960px", margin: "0 auto", padding: "2rem 1rem", display: "grid", gap: "1.5rem" }}>
-        <header style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "1rem", flexWrap: "wrap" }}>
-          <div>
-            <h1 style={{ margin: 0, fontSize: "1.75rem", fontWeight: 800 }}>انجمن و تبادل تجربه آموزشی ایندورا</h1>
-            <p style={{ margin: "0.4rem 0 0", color: "var(--color-muted, #64748b)" }}>
-              پرسش‌وپاسخ زبان‌آموزان، یادداشت‌های تدریس اساتید تأییدشده و نکات آزمون‌های آیلتس و نهایی
-            </p>
+      <main className={styles.container} dir="rtl" lang="fa">
+        {/* Hero Header */}
+        <header className={styles.hero}>
+          <div className={styles.heroTopRow}>
+            <div className={styles.heroCopy}>
+              <span className={styles.heroBadge}>جامعه یادگیری هدفمند ایندورا</span>
+              <h1 className={styles.heroTitle}>انجمن و تبادل تجربه آموزشی ایندورا</h1>
+              <p className={styles.heroSubtitle}>
+                رفع اشکال درسی با پاسخ مدرسان تأییدشده، چالش‌های هفتگی Writing و Small Talk، و اتاق تخصصی طرح درس اساتید.
+              </p>
+            </div>
+            <div className={styles.heroActions}>
+              {isAuthenticated ? (
+                <Button
+                  type="button"
+                  onClick={() => {
+                    if (composerOpen) {
+                      setComposerOpen(false);
+                    } else {
+                      openComposerFor(filter.pillar === "teachers" && !teacherRoomAllowed ? "all" : filter.pillar);
+                    }
+                  }}
+                >
+                  {composerOpen ? "بستن فرم ارسال" : "✍️ ارسال نوشته جدید"}
+                </Button>
+              ) : (
+                <Link href="/auth/login" className={styles.loginLink}>
+                  ورود برای ارسال نظر و پرسش ←
+                </Link>
+              )}
+            </div>
           </div>
-          {isAuthenticated ? (
-            <Button onClick={() => setComposerOpen((prev) => !prev)}>
-              {composerOpen ? "بستن فرم ارسال" : "✍️ ارسال نوشته جدید"}
-            </Button>
-          ) : (
-            <Link href="/auth/login" style={{ fontWeight: 700, color: "var(--color-primary, #2563eb)" }}>
-              ورود برای ارسال نظر و پرسش ←
-            </Link>
-          )}
+
+          {/* 3-Pillar Navigation Grid */}
+          <nav className={styles.pillarGrid} aria-label="ستون‌های جامعه آموزشی ایندورا">
+            {COMMUNITY_PILLARS.map((pillar) => {
+              const active = filter.pillar === pillar.key;
+              return (
+                <button
+                  key={pillar.key}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => selectPillar(pillar.key)}
+                  className={`${styles.pillarCard} ${active ? styles.pillarCardActive : ""}`}
+                >
+                  <div className={styles.pillarHead}>
+                    <span className={styles.pillarIcon} aria-hidden="true">
+                      {pillar.icon}
+                    </span>
+                    <span className={styles.pillarBadge}>{pillar.badgeFa}</span>
+                  </div>
+                  <strong className={styles.pillarTitle}>{pillar.titleFa}</strong>
+                  <p className={styles.pillarDesc}>{pillar.shortDescFa}</p>
+                </button>
+              );
+            })}
+          </nav>
         </header>
-        {isAuthenticated && <MyCommunityControls key={blockRevision} closed={false} changed={refreshBlocks}/>}
+
+        {isAuthenticated && (
+          <MyCommunityControls key={blockRevision} closed={false} changed={refreshBlocks} />
+        )}
 
         {feedback && (
-          <div
-            role="status"
-            style={{
-              padding: "0.85rem 1rem",
-              borderRadius: "10px",
-              background: "var(--color-surface-elevated, #f1f5f9)",
-              border: "1px solid var(--color-border, #cbd5e1)",
-              fontWeight: 600,
-            }}
-          >
+          <div role="status" className={styles.toast}>
             {feedback}
           </div>
         )}
 
-        {composerOpen && (
-          <form
-            onSubmit={handleCreatePost}
-            style={{
-              padding: "1.25rem",
-              borderRadius: "14px",
-              border: "1px solid var(--color-border, #cbd5e1)",
-              display: "grid",
-              gap: "0.85rem",
-            }}
-          >
-            <h2 style={{ margin: 0, fontSize: "1.1rem" }}>ایجاد نوشته جدید</h2>
-            <select
-              aria-label="نوع نوشته"
-              value={newPostType}
-              onChange={(e) => setNewPostType(e.target.value)}
-              style={{ padding: "0.55rem", borderRadius: "8px", border: "1px solid var(--color-border, #cbd5e1)" }}
-            >
-              {POST_TYPES.filter((type) => type.key).map((type) => (
-                <option key={type.key} value={type.key}>{type.label}</option>
-              ))}
-            </select>
-            <Input
-              aria-label="عنوان نوشته"
-              placeholder="عنوان پرسش یا یادداشت..."
-              value={newTitle}
-              onChange={(e) => setNewTitle(e.target.value)}
-              required
-            />
-            <textarea
-              aria-label="متن نوشته"
-              rows={4}
-              placeholder="متن کامل پرسش یا نکته آموزشی..."
-              value={newContent}
-              onChange={(e) => setNewContent(e.target.value)}
-              required
-              style={{ padding: "0.75rem", borderRadius: "8px", border: "1px solid var(--color-border, #cbd5e1)" }}
-            />
-            <Input
-              aria-label="برچسب‌های نوشته"
-              placeholder="برچسب‌ها (با کاما جدا کنید، مثال: IELTS, Writing)"
-              value={newTags}
-              onChange={(e) => setNewTags(e.target.value)}
-            />
-            <div style={{ display: "flex", gap: "0.75rem" }}>
-              <Button type="submit" disabled={submitting}>
-                {submitting ? "در حال انتشار..." : "انتشار نوشته"}
-              </Button>
-            </div>
-          </form>
+        {/* Smart Pillar-Aware Composer */}
+        {composerOpen && currentUser && (
+          <CommunityComposer
+            key={`${composerPillar}:${filter.tag}`}
+            pillar={composerPillar}
+            user={currentUser}
+            presetTag={filter.tag || undefined}
+            onCreated={handlePostCreated}
+            onCancel={() => setComposerOpen(false)}
+            onFeedback={setFeedback}
+          />
         )}
 
-        {/* Filter & Search Bar */}
-        <section style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap", alignItems: "center" }}>
-          <div style={{ display: "flex", gap: "0.45rem", flexWrap: "wrap" }}>
-            {POST_TYPES.map((t) => (
+        {/* Pillar 1: Curriculum Topic Chips & Module Bridge */}
+        {showCurriculumBar && (
+          <section className={styles.topicStrip} aria-label="فیلتر برچسب‌های درسی">
+            <div className={styles.topicStripHeader}>
+              <h2 className={styles.topicStripTitle}>
+                🎯 مسیرهای سریع رفع اشکال درسی (با برجسته‌سازی پاسخ مدرس تأییدشده)
+              </h2>
+              {activeTopic ? (
+                <Link href={activeTopic.href} className={styles.topicBridgeLink}>
+                  {activeTopic.linkLabelFa} ←
+                </Link>
+              ) : (
+                <Link href="/high-school/grade-12/tamrin20" className={styles.topicBridgeLink}>
+                  ورود به تمرین تا ۲۰ ←
+                </Link>
+              )}
+            </div>
+            <div className={styles.topicChips}>
               <button
-                key={t.key || "all"}
                 type="button"
-                onClick={() => loadFeed(t.key)}
-                aria-pressed={filter.type === t.key}
-                style={{
-                  padding: "0.45rem 0.9rem",
-                  borderRadius: "999px",
-                  border: "1px solid var(--color-border, #cbd5e1)",
-                  background: filter.type === t.key ? "var(--color-primary, #2563eb)" : "transparent",
-                  color: filter.type === t.key ? "#ffffff" : "inherit",
-                  cursor: "pointer",
-                  fontWeight: 600,
-                }}
+                aria-pressed={filter.tag === ""}
+                onClick={() => updateFilter({ tag: "", query: searchInput.trim() })}
+                className={`${styles.topicChip} ${filter.tag === "" ? styles.topicChipActive : ""}`}
               >
-                {t.label}
+                همه درس‌ها
               </button>
-            ))}
-          </div>
-          <div style={{ display: "flex", gap: "0.5rem", marginInlineStart: "auto" }}>
-            <Input
-              aria-label="جستجو در انجمن"
-              placeholder="جستجو در انجمن..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-            />
-            <Button type="button" onClick={() => void loadFeed()}>
-              جستجو
-            </Button>
-          </div>
-        </section>
-
-        {/* Featured Editorial Highlight */}
-        {featured && (
-          <section
-            style={{
-              padding: "1.25rem",
-              borderRadius: "14px",
-              border: "2px solid var(--color-primary, #2563eb)",
-              display: "grid",
-              gap: "0.5rem",
-            }}
-          >
-            <span style={{ fontSize: "0.85rem", fontWeight: 700, color: "var(--color-primary, #2563eb)" }}>
-              ⭐ منتخب تحریریه ماه
-            </span>
-            <h2 style={{ margin: 0 }}>{featured.title_fa}</h2>
-            <p style={{ margin: 0, lineHeight: 1.7 }}>{featured.content_fa}</p>
+              {CURRICULUM_TOPICS.map((topic) => {
+                const selected = filter.tag === topic.tag;
+                return (
+                  <button
+                    key={topic.tag}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => handleSelectTag(topic.tag)}
+                    className={`${styles.topicChip} ${selected ? styles.topicChipActive : ""}`}
+                  >
+                    #{topic.labelFa}
+                  </button>
+                );
+              })}
+            </div>
           </section>
         )}
 
-        {/* Posts Feed */}
-        {loading ? (
-          <p>در حال دریافت نوشته‌های کامیونیتی...</p>
-        ) : error ? (
-          <div style={{ color: "#dc2626", fontWeight: 600 }}>
-            <p>{error}</p>
-            <Button onClick={() => void loadFeed()}>تلاش مجدد</Button>
-          </div>
-        ) : posts.length === 0 ? (
-          <div
-            style={{
-              padding: "2rem",
-              borderRadius: "14px",
-              border: "1px dashed var(--color-border, #cbd5e1)",
-              textAlign: "center",
-            }}
-          >
-            <p style={{ margin: 0 }}>هنوز نوشته‌ای در این بخش منتشر نشده است.</p>
-          </div>
-        ) : (
-          <section style={{ display: "grid", gap: "1rem" }}>
-            {posts.map((post) => (
-              <article
-                key={post.id}
-                id={`post-${post.id}`}
-                style={{
-                  padding: "1.25rem",
-                  borderRadius: "14px",
-                  border: "1px solid var(--color-border, #cbd5e1)",
-                  display: "grid",
-                  gap: "0.75rem",
-                }}
-              >
-                <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: "0.5rem" }}>
-                  <div>
-                    <strong>{post.author_name || "کاربر ایندورا"}</strong>
-                    {post.is_verified_teacher && (
-                      <span style={{ marginInlineStart: "0.5rem", fontSize: "0.82rem", color: "#059669", fontWeight: 700 }}>
-                        ✓ مدرس تأییدشده
-                      </span>
-                    )}
-                  </div>
-                  <span style={{ fontSize: "0.82rem", color: "var(--color-muted, #64748b)" }}>
-                    {new Date(post.created_at).toLocaleDateString("fa-IR")}
-                  </span>
-                </div>
-
-                <h3 style={{ margin: 0, fontSize: "1.15rem" }}>{post.title_fa}</h3>
-                <p style={{ margin: 0, lineHeight: 1.75, whiteSpace: "pre-wrap" }}>{post.content_fa}</p>
-
-                {Array.isArray(post.tags) && post.tags.length > 0 && (
-                  <div style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap" }}>
-                    {post.tags.map((tag) => (
-                      <span
-                        key={tag}
-                        style={{
-                          fontSize: "0.8rem",
-                          padding: "0.2rem 0.6rem",
-                          borderRadius: "999px",
-                          background: "var(--color-surface-elevated, #f1f5f9)",
-                        }}
-                      >
-                        #{tag}
-                      </span>
-                    ))}
-                  </div>
+        {/* Pillar 2: Weekly Challenge + Monthly Featured Editorial Spotlight */}
+        {showDualSpotlight && (
+          <section className={styles.spotlightGrid} aria-label="چالش هفتگی و منتخب ماه">
+            <article className={styles.challengeCard}>
+              <div className={styles.spotlightHeader}>
+                <span className={styles.challengePill}>
+                  🏆 {WEEKLY_CHALLENGE_GUIDE.badgeFa}
+                </span>
+                {pinnedChallenge && (
+                  <span className={styles.postTime}>چالش فعال تحریریه</span>
                 )}
+              </div>
 
-                <div style={{ display: "flex", gap: "1rem", alignItems: "center", flexWrap: "wrap", paddingTop: "0.25rem" }}>
-                  <button
-                    type="button"
-                    disabled={!isAuthenticated}
-                    aria-label="پسندیدن نوشته"
-                    aria-pressed={Boolean(post.is_user_reacted)}
-                    onClick={() => void handleToggleReaction(post.id)}
-                    style={{
-                      background: "transparent",
-                      border: "1px solid var(--color-border, #cbd5e1)",
-                      borderRadius: "8px",
-                      padding: "0.35rem 0.75rem",
-                      cursor: "pointer",
-                    }}
-                  >
-                    {post.is_user_reacted ? "❤️" : "🤍"} {post.reactions_count}
-                  </button>
-                  <button
-                    type="button"
-                    aria-expanded={openCommentsPostId === post.id}
-                    onClick={() => void showComments(post)}
-                    style={{
-                      background: "transparent",
-                      border: "1px solid var(--color-border, #cbd5e1)",
-                      borderRadius: "8px",
-                      padding: "0.35rem 0.75rem",
-                      cursor: "pointer",
-                    }}
-                  >
-                    💬 دیدگاه‌ها ({post.comments_count})
-                  </button>
-                  {isAuthenticated && post.author !== userId &&
-                    <ReportControls target={post} kind="post" changed={refreshBlocks}/>}
+              <h2 className={styles.spotlightTitle}>
+                {pinnedChallenge ? pinnedChallenge.title_fa : WEEKLY_CHALLENGE_GUIDE.titleFa}
+              </h2>
 
-                </div>
-
-                {openCommentsPostId === post.id && (
-                  <div style={{ borderTop: "1px solid var(--color-border, #cbd5e1)", paddingTop: "0.75rem", display: "grid", gap: "0.65rem" }}>
-                    {(post.comments || []).map((c) => (
-                      <div key={c.id} style={{ padding: "0.5rem 0.75rem", borderRadius: "8px", background: "var(--color-surface-elevated, #f8fafc)" }}>
-                        <strong>{c.author_name}: </strong>
-                        <span>{c.content}</span>
-                        {isAuthenticated && c.author !== userId &&
-                          <ReportControls target={c} kind="comment" changed={refreshBlocks}/>}
-                      </div>
+              {pinnedChallenge ? (
+                <>
+                  <p className={styles.spotlightBody}>{pinnedChallenge.content_fa}</p>
+                  {pinnedChallenge.content_en && (
+                    <div className={styles.englishPromptBox}>{pinnedChallenge.content_en}</div>
+                  )}
+                </>
+              ) : (
+                <>
+                  <div className={styles.englishPromptBox}>{WEEKLY_CHALLENGE_GUIDE.promptEn}</div>
+                  <ul className={styles.challengeTips}>
+                    {WEEKLY_CHALLENGE_GUIDE.tipsFa.map((tip) => (
+                      <li key={tip}>{tip}</li>
                     ))}
-                    {isAuthenticated && (
-                      <div style={{ display: "flex", gap: "0.5rem" }}>
-                        <Input
-                          aria-label="متن دیدگاه"
-                          placeholder="دیدگاه خود را بنویسید..."
-                          value={commentText[post.id] || ""}
-                          onChange={(e) =>
-                            setCommentText((prev) => ({ ...prev, [post.id]: e.target.value }))
-                          }
-                        />
-                        <Button type="button" onClick={() => void handleAddComment(post.id)}>
-                          ارسال
-                        </Button>
-                      </div>
-                    )}
+                  </ul>
+                </>
+              )}
+
+              <div className={styles.heroActions}>
+                {isAuthenticated ? (
+                  <button
+                    type="button"
+                    className={styles.primaryBtn}
+                    onClick={() => openComposerFor("challenge")}
+                  >
+                    شرکت در چالش این هفته
+                  </button>
+                ) : (
+                  <Link href="/auth/login" className={styles.primaryBtn}>
+                    ورود برای شرکت در چالش
+                  </Link>
+                )}
+                {filter.pillar !== "challenge" && (
+                  <button
+                    type="button"
+                    className={styles.secondaryBtn}
+                    onClick={() => selectPillar("challenge")}
+                  >
+                    مشاهده پاسخ‌های چالش
+                  </button>
+                )}
+              </div>
+            </article>
+
+            {featured && (
+              <article className={styles.featuredCard}>
+                <div className={styles.spotlightHeader}>
+                  <span className={styles.featuredPill}>⭐ منتخب تحریریه ماه</span>
+                  {featured.is_verified_teacher && (
+                    <span className={styles.teacherBadge}>✓ مدرس تأییدشده</span>
+                  )}
+                </div>
+                <h2 className={styles.spotlightTitle}>{featured.title_fa}</h2>
+                <p className={styles.spotlightBody}>{featured.content_fa}</p>
+                {featured.content_en && (
+                  <div className={styles.englishPromptBox}>{featured.content_en}</div>
+                )}
+                {featured.editorial_review_notes && (
+                  <div className={styles.featuredNotes}>
+                    <strong>چرا تحریریه این نوشته را برگزید؟</strong>
+                    <span>{featured.editorial_review_notes}</span>
                   </div>
                 )}
               </article>
-            ))}
+            )}
           </section>
+        )}
+
+        {/* Pillar 3: Teachers Room Gate for Learners/Guests */}
+        {showTeacherGate ? (
+          <section className={styles.teacherGateCard} aria-label="معرفی اتاق اساتید">
+            <span className={styles.teachersOnlyPill}>🎓 ویژه مدرسان تأییدشده ایندورا</span>
+            <h2 className={styles.spotlightTitle}>اتاق اساتید؛ فضای اختصاصی طرح درس و تجربه تدریس</h2>
+            <p className={styles.spotlightBody}>
+              این بخش فقط برای حساب‌های مدرسان ایندورا در دسترس است تا طرح درس‌های استاندارد، فایل‌های کلاسی و تجربه‌های تدریس خود را در محیطی حرفه‌ای به اشتراک بگذارند.
+            </p>
+
+            <div className={styles.teacherGateFeatures}>
+              <div className={styles.teacherGateItem}>
+                <strong>📄 اشتراک طرح درس با لایسنس</strong>
+                <span>انتشار طرح درس (PDF، DOCX، صوتی) با ثبت نام مؤلف، سطح CEFR و لایسنس Creative Commons.</span>
+              </div>
+              <div className={styles.teacherGateItem}>
+                <strong>💡 تجربه‌های واقعی تدریس</strong>
+                <span>تبادل روش‌های مؤثر برای رفع خطاهای فارسی‌زبان‌ها، مدیریت کلاس آنلاین و آماده‌سازی آیلتس و نهایی.</span>
+              </div>
+              <div className={styles.teacherGateItem}>
+                <strong>✓ نشان مدرس تأییدشده در Q&A</strong>
+                <span>پاسخ مدرسان تأییدشده به پرسش‌های زبان‌آموزان با کادر ویژه در بالای دیدگاه‌ها برجسته می‌شود.</span>
+              </div>
+            </div>
+
+            <div className={styles.heroActions}>
+              <Link href="/teach" className={styles.primaryBtn}>
+                درخواست عضویت و تدریس در ایندورا ←
+              </Link>
+              {!isAuthenticated && (
+                <Link href="/auth/login" className={styles.secondaryBtn}>
+                  ورود به حساب مدرس
+                </Link>
+              )}
+            </div>
+          </section>
+        ) : (
+          <>
+            {/* Filter & Search Bar */}
+            <section className={styles.controlsBar} aria-label="فیلتر و جستجو">
+              {(filter.pillar === "all" || filter.pillar === "teachers") && (
+                <div className={styles.typeTabs}>
+                  {subTypeOptions.map((typeOption) => (
+                    <button
+                      key={typeOption.key || "all"}
+                      type="button"
+                      onClick={() =>
+                        updateFilter({
+                          postType: typeOption.key,
+                          query: searchInput.trim(),
+                        })
+                      }
+                      aria-pressed={filter.postType === typeOption.key}
+                      className={`${styles.typeTab} ${
+                        filter.postType === typeOption.key ? styles.typeTabActive : ""
+                      }`}
+                    >
+                      {typeOption.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              <div className={styles.searchGroup}>
+                <Input
+                  aria-label="جستجو در انجمن"
+                  placeholder="جستجو در انجمن..."
+                  value={searchInput}
+                  onChange={(event) => setSearchInput(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter") {
+                      event.preventDefault();
+                      updateFilter({ query: searchInput.trim() });
+                    }
+                  }}
+                />
+                <Button
+                  type="button"
+                  onClick={() => updateFilter({ query: searchInput.trim() })}
+                >
+                  جستجو
+                </Button>
+              </div>
+            </section>
+
+            {/* Posts Feed */}
+            {loading ? (
+              <p className={styles.loadingText}>در حال دریافت نوشته‌های کامیونیتی...</p>
+            ) : error ? (
+              <div className={styles.errorBox}>
+                <p className={styles.resetMargin}>{error}</p>
+                <Button type="button" onClick={() => updateFilter({ query: searchInput.trim() })}>
+                  تلاش مجدد
+                </Button>
+              </div>
+            ) : posts.length === 0 ? (
+              <div className={styles.emptyState}>
+                <p className={styles.resetMargin}>هنوز نوشته‌ای در این بخش منتشر نشده است.</p>
+                {isAuthenticated && (
+                  <button
+                    type="button"
+                    className={styles.secondaryBtn}
+                    onClick={() => openComposerFor(filter.pillar)}
+                  >
+                    اولین نوشته این بخش را شما ثبت کنید
+                  </button>
+                )}
+              </div>
+            ) : (
+              <section className={styles.feedGrid} aria-label="فهرست نوشته‌های انجمن">
+                {posts.map((post) => (
+                  <CommunityPostCard
+                    key={post.id}
+                    post={post}
+                    userId={currentUser?.id || ""}
+                    isAuthenticated={isAuthenticated}
+                    commentsOpen={openCommentsPostId === post.id}
+                    commentDraft={commentText[post.id] || ""}
+                    onToggleReaction={(postId) => void handleToggleReaction(postId)}
+                    onToggleComments={(item) => void handleToggleComments(item)}
+                    onCommentDraftChange={(postId, value) =>
+                      setCommentText((prev) => ({ ...prev, [postId]: value }))
+                    }
+                    onAddComment={(postId) => void handleAddComment(postId)}
+                    onSelectTag={handleSelectTag}
+                    onBlocksChanged={refreshBlocks}
+                  />
+                ))}
+              </section>
+            )}
+          </>
         )}
       </main>
     </PublicShell>
