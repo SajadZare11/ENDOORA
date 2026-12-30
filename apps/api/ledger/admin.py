@@ -157,3 +157,21 @@ class CommissionAuditLogAdmin(admin.ModelAdmin):
         "reason",
         "created_at",
     ]
+
+
+from ledger.models import TeacherInviteCode, TeacherLearnerAttribution
+
+
+@admin.register(TeacherInviteCode)
+class TeacherInviteCodeAdmin(admin.ModelAdmin):
+    list_display = ["code", "teacher", "is_active", "created_at"]
+    list_filter = ["is_active"]
+    search_fields = ["code", "teacher__email"]
+
+
+@admin.register(TeacherLearnerAttribution)
+class TeacherLearnerAttributionAdmin(admin.ModelAdmin):
+    list_display = ["teacher", "learner", "channel", "invite_code_used", "locked_at"]
+    list_filter = ["channel"]
+    search_fields = ["teacher__email", "learner__email", "invite_code_used"]
+    readonly_fields = ["teacher", "learner", "channel", "invite_code_used", "locked_at"]

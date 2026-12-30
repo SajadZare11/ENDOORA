@@ -1,5 +1,6 @@
 "use client";
 
+import { usePracticeSync } from "@/lib/skills/use-practice-sync";
 import { deferSetup } from "@/lib/defer-setup";
 import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
@@ -15,6 +16,7 @@ import { playEnglishSpeech } from "@/lib/speech";
 import styles from "./leitner.module.css";
 
 export const LeitnerStudyArena: React.FC = () => {
+  const ready = usePracticeSync() !== "loading";
   const [sessionCards, setSessionCards] = useState<LeitnerCard[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
@@ -45,8 +47,8 @@ export const LeitnerStudyArena: React.FC = () => {
   }, []);
 
   useEffect(() => deferSetup(() => {
-    initDeck();
-  }), [initDeck]);
+    if (ready) initDeck();
+  }), [initDeck, ready]);
 
   const currentCard: LeitnerCard | undefined = sessionCards[currentIndex];
 

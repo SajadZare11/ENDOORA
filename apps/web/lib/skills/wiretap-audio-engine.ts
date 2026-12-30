@@ -182,7 +182,7 @@ export class WiretapAudioEngine {
 
   /**
    * Plays stage audio from high-fidelity Neural MP3 asset.
-   * Gracefully falls back to browser SpeechSynthesis if asset is unavailable.
+   * Uses the Endoora speech service if asset is unavailable.
    */
   public playStageAudio(
     audioUrl: string | undefined,
@@ -231,10 +231,6 @@ export class WiretapAudioEngine {
     this.speakScript(fallbackText, accent, rate, onWordBoundary, onEnd, onStart, onFailure);
   }
 
-  public get usingSpeechFallback(): boolean {
-    return false;
-  }
-
   public setPlaybackRate(rate: number): void {
     if (this.currentAudio) {
       this.currentAudio.defaultPlaybackRate = Math.max(0.7, Math.min(1.5, rate));
@@ -265,6 +261,7 @@ export class WiretapAudioEngine {
     const audio = new Audio(`/api/speech/synthesize?${qs.toString()}`);
     audio.defaultPlaybackRate = Math.max(0.7, Math.min(1.5, rate));
     audio.playbackRate = audio.defaultPlaybackRate;
+    audio.preservesPitch = true;
     this.currentAudio = audio;
 
     const finish = (callback?: () => void) => {

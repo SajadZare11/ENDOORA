@@ -83,6 +83,8 @@ def record_confirmed_refund(payment_id, reference):
     grant.save(update_fields=["revoked_at", "refund_reference"])
     payment.status = PaymentTransactionStatus.REFUNDED
     payment.save(update_fields=["status", "updated_at"])
+    from .entitlements import revoke_entitlements_for_payment
+    revoke_entitlements_for_payment(payment)
     recalculate(payment.user_id, payment.is_sandbox)
 
 

@@ -22,9 +22,24 @@ import {
   fetchAdminPayoutRequests,
   processAdminPayoutRequest,
 } from "@/lib/marketplace";
+import {
+  fetchAdminPublicClasses,
+  reviewAdminPublicClass,
+  type AdminPublicClassesResponse,
+  type PublicCourseItem,
+} from "@/lib/public-classes";
+import { errorMessage } from "@/lib/error-message";
 
 export default function MarketplaceAdminPage() {
-  const [activeTab, setActiveTab] = useState<"disputes" | "onboarding" | "reviews" | "pricing" | "payouts">("disputes");
+  const [activeTab, setActiveTab] = useState<"disputes" | "onboarding" | "public_courses" | "reviews" | "pricing" | "payouts">("disputes");
+
+  // Public Courses Review state
+  const [publicCourses, setPublicCourses] = useState<PublicCourseItem[]>([]);
+  const [publicCourseStats, setPublicCourseStats] = useState<AdminPublicClassesResponse["stats"] | null>(null);
+  const [publicCourseFilter, setPublicCourseFilter] = useState("pending_review");
+  const [selectedCourse, setSelectedCourse] = useState<PublicCourseItem | null>(null);
+  const [courseReviewAction, setCourseReviewAction] = useState<"approve" | "request_changes" | "reject" | "suspend">("approve");
+  const [courseReviewFeedback, setCourseReviewFeedback] = useState("");
 
   // Payouts state (Day 42)
   const [payouts, setPayouts] = useState<TeacherPayoutRequest[]>([]);
@@ -79,6 +94,10 @@ export default function MarketplaceAdminPage() {
       } else if (activeTab === "onboarding") {
         const res = await fetchAdminTeacherApplications({ status: onboardingFilter === "all" ? undefined : onboardingFilter });
         setApplications(res.applications || []);
+      } else if (activeTab === "public_courses") {
+        const res = await fetchAdminPublicClasses({ status: publicCourseFilter === "all" ? undefined : publicCourseFilter });
+        setPublicCourses(res.courses || []);
+        setPublicCourseStats(res.stats || null);
       } else if (activeTab === "reviews") {
         const res = await fetchAdminModerationReviews({ status: reviewFilter === "all" ? undefined : reviewFilter });
         setReviews(res.reviews || []);
@@ -95,7 +114,7 @@ export default function MarketplaceAdminPage() {
     } finally {
       setLoading(false);
     }
-  }, [activeTab, disputeFilter, onboardingFilter, reviewFilter, payoutFilter]);
+  }, [activeTab, disputeFilter, onboardingFilter, publicCourseFilter, reviewFilter, payoutFilter]);
 
   useEffect(() => {
     let cancelled = false;
@@ -107,6 +126,12 @@ export default function MarketplaceAdminPage() {
         } else if (activeTab === "onboarding") {
           const res = await fetchAdminTeacherApplications({ status: onboardingFilter === "all" ? undefined : onboardingFilter });
           if (!cancelled) setApplications(res.applications || []);
+        } else if (activeTab === "public_courses") {
+          const res = await fetchAdminPublicClasses({ status: publicCourseFilter === "all" ? undefined : publicCourseFilter });
+          if (!cancelled) {
+            setPublicCourses(res.courses || []);
+            setPublicCourseStats(res.stats || null);
+          }
         } else if (activeTab === "reviews") {
           const res = await fetchAdminModerationReviews({ status: reviewFilter === "all" ? undefined : reviewFilter });
           if (!cancelled) setReviews(res.reviews || []);
@@ -132,7 +157,31 @@ export default function MarketplaceAdminPage() {
     return () => {
       cancelled = true;
     };
-  }, [activeTab, disputeFilter, onboardingFilter, reviewFilter, payoutFilter]);
+  }, [activeTab, disputeFilter, onboardingFilter, publicCourseFilter, reviewFilter, payoutFilter]);
+
+  const handleReviewPublicCourseSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedCourse) return;
+    if (courseReviewAction !== "approve" && !courseReviewFeedback.trim()) {
+      alert("برای درخواست اصلاح، رد یا تعلیق دوره، نوشتن دلیل و بازخورد الزامی است.");
+      return;
+    }
+
+    startTransition(async () => {
+      try {
+        const res = await reviewAdminPublicClass(selectedCourse.id, {
+          action: courseReviewAction,
+          feedback: courseReviewFeedback.trim(),
+        });
+        setSuccessMsg(res.message_fa || "وضعیت دوره عمومی با موفقیت به‌روزرسانی شد.");
+        setSelectedCourse(null);
+        setCourseReviewFeedback("");
+        void loadData();
+      } catch (err: unknown) {
+        alert(errorMessage(err) || "خطا در ثبت تصمیم بازبینی دوره عمومی.");
+      }
+    });
+  };
 
   // Handle Dispute Resolution
   const handleResolveDispute = (e: React.FormEvent) => {
@@ -332,6 +381,12 @@ export default function MarketplaceAdminPage() {
           🎓 تایید صلاحیت و مدارک اساتید
           {applications.filter((a) => a.status === "pending").length > 0 && (
             <span className={styles.badgePill}>{applications.filter((a) => a.status === "pending").length}</span>
+          )}
+        </Button>
+        <Button type="button" variant="secondary" onClick={() => setActiveTab("public_courses")} className={`${styles.tabBtn} ${activeTab === "public_courses" ? styles.tabActive : ""}`}>
+          🌐 بررسی دوره‌های عمومی (/classes)
+          {publicCourseStats && publicCourseStats.pending_review > 0 && (
+            <span className={styles.badgePill}>{publicCourseStats.pending_review}</span>
           )}
         </Button>
         <Button type="button" variant="secondary" onClick={() => setActiveTab("reviews")} className={`${styles.tabBtn} ${activeTab === "reviews" ? styles.tabActive : ""}`}>
@@ -1080,6 +1135,205 @@ export default function MarketplaceAdminPage() {
               </Table>
             </div>
           )}
+        </div>
+      )}
+
+      {/* TAB: PUBLIC COURSES REVIEW (/classes) */}
+      {activeTab === "public_courses" && (
+        <div className={styles.contentCard}>
+          <div className={styles.filterBar}>
+            <div className={styles.filterGroup}>
+              <label htmlFor="public-course-filter" className={styles.modalLabel}>فیلتر وضعیت انتشار:</label>
+              <select
+                id="public-course-filter"
+                value={publicCourseFilter}
+                onChange={(e) => setPublicCourseFilter(e.target.value)}
+                className={styles.selectInput}
+              >
+                <option value="pending_review">در انتظار بازبینی ({publicCourseStats?.pending_review ?? 0})</option>
+                <option value="published">منتشرشده روی /classes ({publicCourseStats?.published ?? 0})</option>
+                <option value="changes_requested">نیازمند اصلاح ({publicCourseStats?.changes_requested ?? 0})</option>
+                <option value="rejected">رد شده ({publicCourseStats?.rejected ?? 0})</option>
+                <option value="closed">بسته‌شده ({publicCourseStats?.closed ?? 0})</option>
+                <option value="suspended">تعلیق‌شده ({publicCourseStats?.suspended ?? 0})</option>
+                <option value="all">همه دوره‌های عمومی ({publicCourseStats?.total ?? 0})</option>
+              </select>
+            </div>
+            <Button type="button" variant="secondary" onClick={() => void loadData()} className={styles.btnSecondary}>
+              🔄 به‌روزرسانی لیست
+            </Button>
+          </div>
+
+          {loading ? (
+            <div className={styles.emptyState}>در حال بارگذاری دوره‌های عمومی...</div>
+          ) : publicCourses.length === 0 ? (
+            <div className={styles.emptyState}>هیچ دوره عمومی در این وضعیت وجود ندارد.</div>
+          ) : (
+            <div className={styles.tableWrapper}>
+              <Table>
+                <thead>
+                  <tr>
+                    <th>دوره و دسته‌بندی</th>
+                    <th>مدرس</th>
+                    <th>سطح / فرمت / ظرفیت</th>
+                    <th>زمان‌بندی و جلسات</th>
+                    <th>شهریه</th>
+                    <th>وضعیت</th>
+                    <th>عملیات</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {publicCourses.map((course) => (
+                    <tr key={course.id}>
+                      <td>
+                        <div style={{ fontWeight: 700 }}>{course.title_fa}</div>
+                        <div style={{ fontSize: "var(--font-size-xs)", color: "var(--color-text-muted)", marginTop: "2px", maxWidth: "260px" }}>
+                          {course.description_fa}
+                        </div>
+                        <div style={{ fontSize: "0.75rem", color: "#2563eb", marginTop: "4px" }}>
+                          {course.category_label_fa} · کد {course.code}
+                        </div>
+                      </td>
+                      <td>
+                        <div style={{ fontWeight: 600 }}>{course.teacher.name_fa}</div>
+                        <div style={{ fontSize: "0.75rem", color: "var(--color-text-muted)", direction: "ltr" }}>
+                          {course.teacher_email}
+                        </div>
+                        <div style={{ fontSize: "0.75rem", color: course.teacher.verified ? "#059669" : "#dc2626" }}>
+                          {course.teacher.verified ? "✓ تأیید ۳ مرحله‌ای" : "⚠ تأیید نشده"}
+                        </div>
+                      </td>
+                      <td>
+                        <div><strong>{course.level_required}</strong> ({course.require_placement ? "تعیین سطح الزامی" : "آزاد"})</div>
+                        <div style={{ fontSize: "0.75rem", color: "var(--color-text-muted)" }}>{course.format_label_fa}</div>
+                        <div style={{ fontSize: "0.75rem" }}>
+                          ثبت‌نامی: {course.enrolled_count}/{course.max_capacity}
+                          {course.waitlist_count > 0 ? ` (انتظار: ${course.waitlist_count})` : ""}
+                        </div>
+                      </td>
+                      <td>
+                        <div>{course.schedule_days.join(" و ")}</div>
+                        <div style={{ fontSize: "0.75rem" }}>{course.schedule_time}</div>
+                        <div style={{ fontSize: "0.75rem", color: "var(--color-text-muted)" }}>
+                          {course.total_sessions} جلسه ({course.session_duration_minutes} دقیقه) · شروع: {course.start_date_fa}
+                        </div>
+                      </td>
+                      <td>
+                        <strong>
+                          {course.price_toman > 0 ? `${course.price_toman.toLocaleString("fa-IR")} تومان` : "رایگان"}
+                        </strong>
+                      </td>
+                      <td>
+                        <span
+                          className={`${styles.statusBadge} ${
+                            course.public_status === "published"
+                              ? styles.badgeResolved
+                              : course.public_status === "pending_review"
+                              ? styles.badgeUnderReview
+                              : styles.badgeOpen
+                          }`}
+                        >
+                          {course.public_status_display}
+                        </span>
+                        {course.public_review_feedback ? (
+                          <div style={{ fontSize: "0.72rem", color: "#64748b", marginTop: "4px", maxWidth: "180px" }}>
+                            {course.public_review_feedback}
+                          </div>
+                        ) : null}
+                      </td>
+                      <td>
+                        <Button
+                          type="button"
+                          variant="primary"
+                          size="sm"
+                          className={styles.btnPrimary}
+                          onClick={() => {
+                            setSelectedCourse(course);
+                            setCourseReviewAction(course.public_status === "published" ? "suspend" : "approve");
+                            setCourseReviewFeedback(course.public_review_feedback || "");
+                          }}
+                        >
+                          بررسی و تصمیم ⚖️
+                        </Button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </Table>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Public Course Review Modal */}
+      {selectedCourse && (
+        <div className={styles.modalOverlay}>
+          <div className={styles.modalCard}>
+            <div className={styles.modalHeader}>
+              <h3 className={styles.modalTitle}>بازبینی دوره عمومی مدرس</h3>
+              <Button type="button" variant="tertiary" size="sm" onClick={() => setSelectedCourse(null)} className={styles.closeBtn}>
+                ✕
+              </Button>
+            </div>
+
+            <form onSubmit={handleReviewPublicCourseSubmit} className={styles.modalBody}>
+              <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-2)", background: "var(--color-surface-subtle)", padding: "var(--space-3)", borderRadius: "var(--radius-sm)", fontSize: "var(--font-size-xs)" }}>
+                <div><strong>عنوان دوره:</strong> {selectedCourse.title_fa}</div>
+                <div><strong>توضیح روی کارت:</strong> {selectedCourse.description_fa}</div>
+                <div><strong>مدرس:</strong> {selectedCourse.teacher.name_fa} ({selectedCourse.teacher_email})</div>
+                <div><strong>دسته‌بندی و سطح:</strong> {selectedCourse.category_label_fa} · {selectedCourse.level_badge_fa}</div>
+                <div><strong>زمان‌بندی:</strong> {selectedCourse.schedule_days.join(" و ")} | {selectedCourse.schedule_time} | {selectedCourse.total_sessions} جلسه ({selectedCourse.session_duration_minutes} دقیقه)</div>
+                <div><strong>ظرفیت و شهریه:</strong> {selectedCourse.format_label_fa} · {selectedCourse.price_toman > 0 ? `${selectedCourse.price_toman.toLocaleString("fa-IR")} تومان` : "رایگان"}</div>
+                {selectedCourse.prerequisite_note_fa && (
+                  <div><strong>پیش‌نیاز:</strong> {selectedCourse.prerequisite_note_fa}</div>
+                )}
+              </div>
+
+              <div>
+                <label htmlFor="course-review-action" className={styles.modalLabel}>تصمیم ادمین:</label>
+                <select
+                  id="course-review-action"
+                  value={courseReviewAction}
+                  onChange={(e) => setCourseReviewAction(e.target.value as "approve" | "request_changes" | "reject" | "suspend")}
+                  className={styles.selectInput}
+                  style={{ inlineSize: "100%" }}
+                >
+                  <option value="approve">✓ تأیید و انتشار روی صفحه /classes</option>
+                  <option value="request_changes">✏️ درخواست اصلاح (ارسال بازخورد به مدرس)</option>
+                  <option value="reject">✕ رد دوره</option>
+                  <option value="suspend">⏸ تعلیق و مخفی‌سازی از /classes</option>
+                </select>
+              </div>
+
+              <div>
+                <label htmlFor="course-review-feedback" className={styles.modalLabel}>
+                  {courseReviewAction === "approve" ? "یادداشت اختیاری برای مدرس:" : "دلیل و نکات اصلاحی (الزامی، به مدرس نمایش داده می‌شود):"}
+                </label>
+                <textarea
+                  id="course-review-feedback"
+                  value={courseReviewFeedback}
+                  onChange={(e) => setCourseReviewFeedback(e.target.value)}
+                  placeholder="مثال: لطفاً سرفصل جلسات را شفاف‌تر بنویسید یا ساعت شروع و پایان را دقیق‌تر تنظیم کنید."
+                  className={styles.textareaInput}
+                  required={courseReviewAction !== "approve"}
+                />
+              </div>
+
+              <div className={styles.modalActions}>
+                <Button type="button" variant="secondary" onClick={() => setSelectedCourse(null)} className={styles.btnSecondary} disabled={isPending}>
+                  انصراف
+                </Button>
+                <Button
+                  type="submit"
+                  variant={courseReviewAction === "approve" ? "primary" : "destructive"}
+                  className={courseReviewAction === "approve" ? styles.btnPrimary : styles.btnDanger}
+                  disabled={isPending}
+                >
+                  {isPending ? "در حال ثبت..." : courseReviewAction === "approve" ? "تأیید و انتشار دوره ✓" : "ثبت تصمیم بازبینی"}
+                </Button>
+              </div>
+            </form>
+          </div>
         </div>
       )}
 

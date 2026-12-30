@@ -193,6 +193,92 @@ def can_access_learning(user) -> bool:
     return False
 
 
+STAGE_TIER_AI_DAILY_LIMITS: dict[int, int] = {
+    0: 2,   # Before Stage 1 approval (sandbox preview)
+    1: 10,  # After Stage 1 (English video approved)
+    2: 15,  # After Stage 2 (National ID approved)
+    3: 30,  # After Stage 3 (Full 3-stage verified)
+}
+
+STAGE_TIER_LABELS_FA: dict[int, str] = {
+    0: "مرحله ۰ (پیش‌نمایش تا تأیید ویدیو)",
+    1: "مرحله ۱ تأییدشده (ویدیوی انگلیسی ✓)",
+    2: "مرحله ۲ تأییدشده (کارت ملی ✓)",
+    3: "تأییدشده ۳ مرحله‌ای (دسترسی کامل ✓)",
+}
+
+
+def get_teacher_stage_tier(user, *, application=None, application_loaded: bool = False) -> int:
+    """
+    Returns progressive unlock tier for a teacher:
+      - 3: Full 3-stage verified (is_teacher_verified == True)
+      - 2: Stage 2 (National ID) approved, awaiting Stage 3 online interview
+      - 1: Stage 1 (English video) approved, awaiting Stage 2 National ID
+      - 0: Unverified / awaiting Stage 1 / rejected / suspended
+    """
+    if not user or not getattr(user, "is_authenticated", False):
+        return 0
+    if getattr(user, "is_staff", False) or getattr(user, "is_superuser", False):
+        return 3
+    if getattr(user, "role", None) != "teacher":
+        return 0
+    if bool(getattr(user, "is_teacher_verified", False)):
+        return 3
+
+    if not application_loaded and application is None:
+        try:
+            application = user.onboarding_application
+        except Exception:
+            application = None
+
+    if application is None:
+        return 0
+
+    if getattr(application, "status", "") == "suspended":
+        return 0
+    if getattr(application, "stage_2_status", "") == "approved":
+        return 2
+    if getattr(application, "stage_1_status", "") == "approved":
+        return 1
+    return 0
+
+
+def get_teacher_stage_permissions(user, *, application=None, application_loaded: bool = False) -> dict:
+    """Single source of truth for the 4-tier progressive teacher permissions matrix."""
+    tier = get_teacher_stage_tier(user, application=application, application_loaded=application_loaded)
+    return {
+        "tier": tier,
+        "tier_label_fa": STAGE_TIER_LABELS_FA[tier],
+        "ai_daily_limit": STAGE_TIER_AI_DAILY_LIMITS[tier],
+        "question_bank": {0: "read_only", 1: "draft", 2: "draft", 3: "full"}[tier],
+        "online_exams": {0: "read_only", 1: "draft", 2: "draft", 3: "full"}[tier],
+        "resources": {0: "preview", 1: "interview_prep", 2: "full_view", 3: "full"}[tier],
+        "availability": {0: "locked", 1: "locked", 2: "draft", 3: "published"}[tier],
+        "classes": "full" if tier >= 3 else "locked",
+        "grading": "full" if tier >= 3 else "locked",
+        "gradebook": "full" if tier >= 3 else "locked",
+        "marketplace": "full" if tier >= 3 else "locked",
+        "learning_hub": "full" if tier >= 3 else "locked",
+    }
+
+
+def require_teacher_stage_tier(user, min_tier: int, feature_name_fa: str) -> None:
+    """Raises PermissionDenied if a teacher has not reached min_tier (1, 2, or 3)."""
+    if getattr(user, "is_staff", False) or getattr(user, "is_superuser", False):
+        return
+    tier = get_teacher_stage_tier(user)
+    if tier >= min_tier:
+        return
+    unlock_hint = {
+        1: "پس از تأیید مرحله ۱ (ویدیوی انگلیسی)",
+        2: "پس از تأیید مرحله ۲ (احراز هویت کارت ملی)",
+        3: "پس از تکمیل تأیید ۳ مرحله‌ای (مصاحبه آنلاین)",
+    }.get(min_tier, "پس از تکمیل مراحل تأیید")
+    raise PermissionDenied(
+        f"دسترسی به «{feature_name_fa}» {unlock_hint} فعال می‌شود. لطفاً فرآیند تأیید ۳ مرحله‌ای را تکمیل کنید."
+    )
+
+
 def get_teacher_approved_scope(user, *, application=None, application_loaded: bool = False) -> dict:
     """Returns verification state plus explicitly approved CEFR levels & age groups for a teacher."""
     verified = is_teacher_three_stage_verified(user)

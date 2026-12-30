@@ -129,19 +129,18 @@ test("a low-signal solve unlocks the next case with the same stars and XP shown 
 });
 
 test("a cancelled play promise cannot start a second voice, replay, or unlock a new round", async () => {
-  let fallback = 0, starts = 0, ends = 0;
+  let failures = 0, starts = 0, ends = 0;
   const players = [];
-  globalThis.window = { speechSynthesis: { getVoices: () => [], speak: () => {fallback++;}, cancel() {} } };
-  globalThis.SpeechSynthesisUtterance = window.SpeechSynthesisUtterance = class {};
+  globalThis.window = {};
   globalThis.Audio = class {
-    constructor() { players.push(this); }
+    constructor(url) { this.url = url; players.push(this); }
     set src(url) { this.playbackRate = this.defaultPlaybackRate; }
     play() { return new Promise((_, reject) => { this.fail = reject; }); }
     pause() {}
   };
   try {
     const engine = new WiretapAudioEngine();
-    const play = () => engine.playStageAudio("test.mp3","Hello","en-GB",0.9,undefined,()=>ends++,()=>starts++);
+    const play = () => engine.playStageAudio("test.mp3","Hello","en-GB",0.9,undefined,()=>ends++,()=>starts++,()=>failures++);
     play();
     assert.equal(players[0].playbackRate, 0.9);
     engine.setPlaybackRate(1.15);
@@ -152,21 +151,37 @@ test("a cancelled play promise cannot start a second voice, replay, or unlock a 
     late();
     players[0].fail();
     await Promise.resolve();
-    assert.equal(fallback, 0);
+    assert.equal(players.length, 2);
     assert.equal(starts, 0);
     players[1].onplaying();
     assert.equal(starts, 1);
     players[1].onerror();
     players[1].fail();
     await Promise.resolve();
-    assert.equal(fallback, 1);
-    assert.ok(engine.usingSpeechFallback);
+    // The fallback is now an MP3 from Endoora's own speech service.
+    assert.equal(players.length, 3);
+    assert.equal(players[2].url, "/api/speech/synthesize?text=Hello&lang=en-GB");
+    assert.equal(players[2].playbackRate, 0.9);
+    engine.setPlaybackRate(1.15);
+    assert.equal(players[2].playbackRate, 1.15);
     assert.equal(ends, 0);
+    players[2].onerror();
+    players[2].fail();
+    await Promise.resolve();
+    assert.equal(failures, 1);
+    assert.equal(ends, 0);
+    play();
+    players[3].onerror();
+    const delayed = players[4].onplaying;
     engine.dispose();
-    assert.ok(!engine.usingSpeechFallback);
+    delayed();
+    players[4].fail();
+    await Promise.resolve();
+    assert.equal(failures, 1);
+    assert.equal(starts, 1);
+    assert.equal(ends, 0);
   } finally {
     delete globalThis.window;
     delete globalThis.Audio;
-    delete globalThis.SpeechSynthesisUtterance;
   }
 });

@@ -1,5 +1,8 @@
 'use client';
 
+import { Feedback, VoiceReview } from "@/components/ielts/Feedback";
+import { ListeningSheet } from "@/components/ielts/ListeningSheet";
+import { Interview } from "@/components/ielts/Interview";
 import { Button } from "@endoora/ui";
 
 import { usePracticeDraftSave } from "@/lib/use-practice-draft-save";
@@ -98,7 +101,7 @@ function IELTSSpeakingRoomContent({ searchParams }: { searchParams: URLSearchPar
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const speechRecRef = useRef<any>(null);
 
-  // Exam clock (15 minutes total standard duration)
+  // Exam clock (14 minutes total standard duration)
   const [secondsRemaining, setSecondsRemaining] = useState<number>(14 * 60);
 
   // Accessibility
@@ -147,7 +150,7 @@ function IELTSSpeakingRoomContent({ searchParams }: { searchParams: URLSearchPar
   useEffect(() => {
     async function init() {
       try {
-        const [prompt] = await fetchSpeakingPrompts(examIdParam || undefined);
+        let [prompt] = await fetchSpeakingPrompts(examIdParam || undefined);
         if (!prompt) throw new Error("Missing speaking prompt");
         setPrompts([prompt]);
         const setId = examIdParam ? prompt.test_id ?? undefined : undefined;
@@ -162,14 +165,18 @@ function IELTSSpeakingRoomContent({ searchParams }: { searchParams: URLSearchPar
           throw err;
         });
         if (draftIdParam && draft?.status !== "draft") throw new Error("Draft unavailable");
+        if (!examIdParam && draft?.practice_set) {
+          [prompt] = await fetchSpeakingPrompts(draft.practice_set);
+        }
         const matches = draft && (!setId || draft.practice_set === setId) && draft.part2_cue_card_prompt.trim() === prompt.part2.cue_card_prompt.trim()
           && JSON.stringify(draft.part1_questions) === JSON.stringify(prompt.part1.questions)
+          && JSON.stringify(draft.part2_bullet_points) === JSON.stringify(prompt.part2.bullet_points)
           && JSON.stringify(draft.part3_questions) === JSON.stringify(prompt.part3.questions);
         if (draftIdParam && examIdParam && !matches) throw new Error("Different exam");
         if (draft && (!examIdParam || matches)) {
           setPracticeSet(draft.practice_set);
           setPrompts([{
-            ...prompt,
+            ...prompt, sheets: matches ? prompt.sheets : undefined,
             part1: { ...prompt.part1, title: draft.part1_prompt_title || prompt.part1.title,
               questions: draft.part1_questions.length ? draft.part1_questions : prompt.part1.questions },
             part2: { ...prompt.part2, title: draft.part2_cue_card_title || prompt.part2.title,
@@ -391,10 +398,14 @@ function IELTSSpeakingRoomContent({ searchParams }: { searchParams: URLSearchPar
         }
       }
 
-      // Duration counter
+      const started = window.performance.now();
       recordingTimerRef.current = setInterval(() => {
         if (activePart === 1) setPart1Duration((d) => d + 1);
-        else if (activePart === 2) setPart2Duration((d) => d + 1);
+        else if (activePart === 2) {
+          const seconds = Math.round((window.performance.now() - started)/1000);
+          setPart2Duration(Math.min(120, seconds));
+          if (seconds >= 120 && mediaRecorderRef.current === mediaRecorder) stopRecording();
+        }
         else setPart3Duration((d) => d + 1);
       }, 1000);
     } catch {
@@ -479,7 +490,15 @@ function IELTSSpeakingRoomContent({ searchParams }: { searchParams: URLSearchPar
 
   return (
     <PublicShell locale="fa" currentPath="/ielts/speaking">
-      <p role="note" lang="fa" dir="rtl">متن به‌صورت خودکار ذخیره می‌شود. برای نگهداری صدا در حساب، پس از ضبط «ذخیره صدا» را بزنید. <span lang="en" dir="ltr">Choose Save audio to keep a recording in your account. Assessment submission and scoring are currently unavailable.</span></p>
+      <p role="note" lang="fa" dir="rtl">متن به‌صورت خودکار ذخیره می‌شود. برای نگهداری صدا در حساب، پس از ضبط «ذخیره صدا» را بزنید.</p>
+      <Feedback skill="speaking" texts={[part1Transcript,part2Transcript,part3Transcript]}
+        urls={[part1AudioUrl,part2AudioUrl,part3AudioUrl].map((local,i)=>local ||
+          (submissionId && recorded.includes(i+1) ? "/backend/api/ielts/speaking/draft/"+submissionId+"/audio/"+(i+1)+"/" : ""))}
+        prompts={[currentPrompt.part1.questions.join(" "),
+          [currentPrompt.part2.cue_card_prompt,...currentPrompt.part2.bullet_points].join(" "),
+          currentPrompt.part3.questions.join(" ")]}
+        durations={[part1Duration,part2Duration,part3Duration]} />
+      {activeAudioUrl && <VoiceReview key={activeAudioUrl} url={activeAudioUrl} />}
       <div className={containerClass}>
         {/* Exam Header */}
         <div className={styles.examHeader} role="region" aria-label="شبیه‌ساز مکالمه آیلتس">
@@ -588,6 +607,13 @@ function IELTSSpeakingRoomContent({ searchParams }: { searchParams: URLSearchPar
         <main className={styles.workspace}>
           {/* Left Pane: Prompt & Guidelines */}
           <section className={styles.promptPane} aria-label="Speaking Prompt Pane">
+            <Interview key={activePart} part={activePart} recording={recordingState !== "idle" && recordingState !== "recorded"}
+              prompts={activePart === 1 ? currentPrompt.part1.questions : activePart === 3 ? currentPrompt.part3.questions :
+                [currentPrompt.part2.cue_card_prompt, ...currentPrompt.part2.bullet_points]} />
+            {currentPrompt.sheets?.[activePart-1] && <details>
+              <summary>مشاهدهٔ صفحهٔ کتاب</summary>
+              <ListeningSheet task key={activePart} title={currentPrompt.title} pages={[currentPrompt.sheets[activePart-1]]} />
+            </details>}
             {activePart === 1 && (
               <div className={styles.promptCard}>
                 <div className={styles.promptHeaderLtr} lang="en" dir="ltr">

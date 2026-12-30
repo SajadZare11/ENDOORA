@@ -255,6 +255,12 @@ def create_session_booking(
             payload_hash=calculated_payload_hash,
             meeting_url=meeting_url,
         )
+        from ledger.payouts import ensure_platform_lead_attribution
+        ensure_platform_lead_attribution(
+            teacher=teacher,
+            learner=learner,
+            notes="قفل منبع آشنایی در اولین رزرو جلسه",
+        )
     return booking
 
 
@@ -1200,9 +1206,10 @@ def get_teacher_weekly_schedule(teacher_id) -> list[dict]:
 
 def save_teacher_weekly_schedule(teacher: User, slots_data: list[dict]) -> list[dict]:
     from marketplace.models import TeacherAvailabilitySlot, DayOfWeek
+    from marketplace.verification import get_teacher_stage_tier
 
-    if not (teacher.is_teacher_verified and teacher.marketplace_eligible):
-        raise PermissionDenied("تنها مدرسان ارزیابی‌شده و تأییدشده مجاز به تنظیم تقویم دسترسی هستند.")
+    if get_teacher_stage_tier(teacher) < 2:
+        raise PermissionDenied("تنظیم تقویم دسترسی پس از تأیید مرحله ۲ (کارت ملی) فعال می‌شود.")
 
     validated_slots = []
     # Group by day to check internal collisions
@@ -1291,9 +1298,10 @@ def add_teacher_time_off(
     is_full_day: bool = False,
 ):
     from marketplace.models import TeacherTimeOff, SessionBooking, BookingStatus
+    from marketplace.verification import get_teacher_stage_tier
 
-    if not (teacher.is_teacher_verified and teacher.marketplace_eligible):
-        raise PermissionDenied("تنها مدرسان معتبر مجاز به ثبت مرخصی و بلاک زمانی هستند.")
+    if get_teacher_stage_tier(teacher) < 2:
+        raise PermissionDenied("ثبت مرخصی و بلاک زمانی پس از تأیید مرحله ۲ (کارت ملی) فعال می‌شود.")
 
     if start_datetime >= end_datetime:
         raise ValidationError("زمان پایان باید بعد از زمان آغاز باشد.")
@@ -1878,72 +1886,458 @@ def moderate_review(
 
 
 def get_active_pricing_plans():
-    from marketplace.models import PlatformPricingPlan
+    from datetime import datetime, timezone as dt_timezone
+    from marketplace.models import (
+        CreditType,
+        PlatformPricingPlan,
+        PricingProductFamily,
+    )
+    from marketplace.entitlements import (
+        IELTS_PRO_AI_DAILY_LIMIT,
+        PLUS_AI_DAILY_LIMIT,
+        SCOPE_ALL_ACCESS,
+        SCOPE_HS_10,
+        SCOPE_HS_11,
+        SCOPE_HS_12,
+        SCOPE_IELTS_PRO,
+        SCOPE_INSTITUTE_PRO,
+        SCOPE_SELF_STUDY,
+        SCOPE_TAMRIN20_12,
+        SCOPE_TEACHER_PRO,
+    )
 
-    golden_defaults = [
+    # End of Tir 1406 (1406/04/31 23:59:59 Asia/Tehran = 2027-07-22 20:29:59 UTC)
+    tir_1406_end = datetime(2027, 7, 22, 20, 29, 59, tzinfo=dt_timezone.utc)
+    # End of Bahman 1405 (1405/11/30 23:59:59 Asia/Tehran = 2027-02-19 20:29:59 UTC)
+    bahman_1405_end = datetime(2027, 2, 19, 20, 29, 59, tzinfo=dt_timezone.utc)
+
+    # Deactivate legacy single-tier plans (golden_* and launch_premium_90d) without deleting history
+    PlatformPricingPlan.objects.filter(
+        code__in=["golden_1m", "golden_3m", "golden_6m", "launch_premium_90d"],
+        is_active=True,
+    ).update(is_active=False)
+
+    catalog_defaults = [
+        # --- Motor 2: General English (sort_order 10-30; plus_1m first for legacy test compatibility) ---
         {
-            "code": "golden_1m",
-            "name_fa": "اشتراک طلایی ۱ ماهه",
-            "name_en": "1-Month Golden Plan",
+            "code": "plus_1m",
+            "product_family": PricingProductFamily.SELF_STUDY,
+            "name_fa": "اشتراک زبان عمومی — ۱ ماهه",
+            "name_en": "General English — 1 Month",
             "duration_days": 30,
-            "price_toman": Decimal("299000"),
+            "fixed_expires_at": None,
+            "price_toman": Decimal("199000"),
+            "promo_price_toman": None,
+            "promo_ends_at": None,
+            "entitlement_scopes": [SCOPE_SELF_STUDY],
+            "credit_type": "",
+            "credits_granted": 0,
+            "ai_daily_limit": PLUS_AI_DAILY_LIMIT,
+            "badge_fa": "مناسب برای شروع",
+            "sort_order": 10,
             "is_active": True,
             "is_featured": False,
             "features_fa": [
-                "دسترسی آزاد به تمام دروس زبان دبیرستان (دهم، یازدهم، دوازدهم)",
-                "دسترسی کامل به تمامی تمرین‌های تمرین تا ۲۰",
-                "دسترسی کامل به تمامی سطوح مهارت‌ها (A1 تا C2)",
-                "دسترسی به مدرس‌ها و امکان رزرو کلاس‌ها",
-                "دسترسی به سیستم جامع یادگیری و لایتنر هوشمند",
-                "دسترسی به دوره‌های ویدیویی (Speakout, American English File)",
-                "دسترسی کامل به بخش و شبیه‌ساز آزمون آیلتس (IELTS)",
+                "آموزش کامل هر ۶ مهارت (شنیداری، خواندن، مکالمه، نگارش، گرامر و واژگان) از مبتدی A1 تا پیشرفته C2",
+                "بیش از ۳۰ داستان تعاملی، ۶ بازی آموزشی و درس‌های مکالمه روزمره و فرهنگ انگلیسی",
+                "دوره‌های ویدیویی با زیرنویس دوزبانه همزمان، توضیح فارسی و تمرین تعاملی",
+                "جعبه لایتنر هوشمند برای مرور لغات بدون محدودیت تعداد کارت (در نسخه رایگان تا ۳۰ کارت)",
+                "روزی ۲۰ بار تمرین با هوش مصنوعی (تصحیح متن و گرامر، مکالمه تعاملی و بررسی تلفظ)",
             ],
-            "note_fa": "پلن طلایی ۳۰ روزه با دسترسی نامحدود به تمامی بخش‌ها",
-            "note_en": "30-day golden plan with full platform access",
+            "note_fa": "یک ماه کامل همه بخش‌های زبان عمومی براتون باز می‌شه تا بدون محدودیت تمرین کنید.",
+            "note_en": "30-day General English plan with 20 daily AI sessions",
         },
         {
-            "code": "golden_3m",
-            "name_fa": "اشتراک طلایی ۳ ماهه (پیشنهاد ویژه)",
-            "name_en": "3-Month Golden Plan",
+            "code": "plus_3m",
+            "product_family": PricingProductFamily.SELF_STUDY,
+            "name_fa": "اشتراک زبان عمومی — ۳ ماهه",
+            "name_en": "General English — 3 Months",
             "duration_days": 90,
-            "price_toman": Decimal("799000"),
+            "fixed_expires_at": None,
+            "price_toman": Decimal("490000"),
+            "promo_price_toman": None,
+            "promo_ends_at": None,
+            "entitlement_scopes": [SCOPE_SELF_STUDY],
+            "credit_type": "",
+            "credits_granted": 0,
+            "ai_daily_limit": PLUS_AI_DAILY_LIMIT,
+            "badge_fa": "محبوب‌ترین • ۱۸٪ ارزان‌تر",
+            "sort_order": 20,
             "is_active": True,
             "is_featured": True,
             "features_fa": [
-                "دسترسی آزاد و نامحدود به تمامی امکانات پلتفرم ایندورا",
-                "۱۱٪ صرفه‌جویی اقتصادی نسبت به تهیه اشتراک ماهانه",
-                "دسترسی کامل به تمام پایه‌های زبان دبیرستان و تمرین تا ۲۰",
-                "دسترسی به کلاس‌ها و مدرسین اختصاصی",
-                "دسترسی به تمامی سطوح مهارت‌ها، یادگیری، ویدیوها و آیلتس",
+                "۹۰ روز دسترسی کامل به هر ۶ مهارت زبان عمومی از مبتدی A1 تا پیشرفته C2",
+                "بیش از ۳۰ داستان تعاملی، ۶ بازی آموزشی، مکالمه روزمره و دوره‌های ویدیویی با توضیح فارسی",
+                "جعبه لایتنر هوشمند نامحدود برای مرور لغات + ثبت و یادآوری اشتباه‌های پرتکرار شما",
+                "روزی ۲۰ بار تمرین با هوش مصنوعی (تصحیح متن و گرامر، مکالمه تعاملی و بررسی تلفظ)",
+                "۱۸٪ ارزان‌تر از خرید ماهانه (ماهی ۱۶۳ هزار تومان) — بدون تمدید خودکار",
             ],
-            "note_fa": "محبوب‌ترین پلن با ۱۱٪ تخفیف اقتصادی",
-            "note_en": "Most popular 90-day plan with 11% savings",
+            "note_fa": "بهترین انتخاب برای اینکه طی ۹۰ روز واقعاً پیشرفت سطح زبان خودتون رو حس کنید.",
+            "note_en": "Most popular 90-day General English plan (18% savings)",
         },
         {
-            "code": "golden_6m",
-            "name_fa": "اشتراک طلایی ۶ ماهه (بیشترین صرفه)",
-            "name_en": "6-Month Golden Plan",
-            "duration_days": 180,
-            "price_toman": Decimal("1699000"),
+            "code": "plus_12m",
+            "product_family": PricingProductFamily.SELF_STUDY,
+            "name_fa": "اشتراک زبان عمومی — ۱۲ ماهه",
+            "name_en": "General English — 12 Months",
+            "duration_days": 365,
+            "fixed_expires_at": None,
+            "price_toman": Decimal("1490000"),
+            "promo_price_toman": None,
+            "promo_ends_at": None,
+            "entitlement_scopes": [SCOPE_SELF_STUDY],
+            "credit_type": "",
+            "credits_granted": 0,
+            "ai_daily_limit": PLUS_AI_DAILY_LIMIT,
+            "badge_fa": "به‌صرفه‌ترین • ۳۸٪ ارزان‌تر",
+            "sort_order": 30,
             "is_active": True,
             "is_featured": False,
             "features_fa": [
-                "دسترسی آزاد و نامحدود به تمامی بخش‌های پلتفرم",
-                "بیشترین صرفه اقتصادی (۱۵٪ تخفیف کل دوره)",
-                "دسترسی بدون وقفه به دوره‌های ویدیویی، آیلتس و امتحانات نهایی",
+                "یک سال کامل دسترسی به هر ۶ مهارت زبان عمومی از مبتدی A1 تا پیشرفته C2",
+                "همه داستان‌های تعاملی، بازی‌های آموزشی، مکالمه‌های روزمره و دوره‌های ویدیویی با زیرنویس دوزبانه",
+                "جعبه لایتنر هوشمند نامحدود + گزارش پیشرفت و یادآوری اشتباه‌های پرتکرار شما",
+                "روزی ۲۰ بار تمرین با هوش مصنوعی (رایتینگ، گرامر، مکالمه و تلفظ)",
+                "۳۸٪ ارزان‌تر از خرید ماهانه (ماهی ۱۲۴ هزار تومان) + دسترسی به درس‌های جدیدی که اضافه می‌شه",
             ],
-            "note_fa": "بیشترین صرفه‌جویی اقتصادی برای یادگیری مستمر",
-            "note_en": "Best value 180-day plan for continuous learning",
+            "note_fa": "یک سال کامل با خیال راحت و کمترین هزینه ماهانه زبان انگلیسی تمرین کنید.",
+            "note_en": "Best value 365-day General English plan (38% savings)",
+        },
+        # --- Motor 1: High School & Final Exam One-Time Packages (valid until end of Tir 1406) ---
+        {
+            "code": "hs_grade10_1405",
+            "product_family": PricingProductFamily.HIGH_SCHOOL,
+            "name_fa": "بسته کامل زبان دهم (Vision 1)",
+            "name_en": "Grade 10 Full Package (Vision 1)",
+            "duration_days": 210,
+            "fixed_expires_at": tir_1406_end,
+            "price_toman": Decimal("249000"),
+            "promo_price_toman": None,
+            "promo_ends_at": None,
+            "entitlement_scopes": [SCOPE_HS_10],
+            "credit_type": "",
+            "credits_granted": 0,
+            "ai_daily_limit": 10,
+            "badge_fa": "یک‌بار پرداخت تا تیر ۱۴۰۶",
+            "sort_order": 40,
+            "is_active": True,
+            "is_featured": False,
+            "features_fa": [
+                "هر ۴ درس کتاب Vision 1 کامل باز می‌شه (هر درس شامل ۷ بخش: شروع درس، واژگان، مکالمه، خواندن، گرامر، شنیداری و نگارش)",
+                "آموزش خط‌به‌خط گرامر و متن‌های کتاب با توضیح ساده فارسی و تمرین تعاملی",
+                "فایل صوتی، تلفظ درست و تمرین‌های شنیداری و نگارش برای امتحان مدرسه",
+                "روزی ۱۰ بار تمرین با هوش مصنوعی (رفع اشکال گرامر، تصحیح متن و تمرین مکالمه)",
+                "فقط یک بار پرداخت می‌کنید — بدون اشتراک ماهانه تا پایان امتحانات تیر ۱۴۰۶",
+            ],
+            "note_fa": "یک بار پرداخت می‌کنید و تا پایان امتحانات تیر ۱۴۰۶، کل کتاب زبان دهم کامل براتون باز می‌مونه.",
+            "note_en": "One-time academic-year package for Grade 10 valid through Tir 1406",
+        },
+        {
+            "code": "hs_grade11_1405",
+            "product_family": PricingProductFamily.HIGH_SCHOOL,
+            "name_fa": "بسته کامل زبان یازدهم (Vision 2)",
+            "name_en": "Grade 11 Full Package (Vision 2)",
+            "duration_days": 210,
+            "fixed_expires_at": tir_1406_end,
+            "price_toman": Decimal("249000"),
+            "promo_price_toman": None,
+            "promo_ends_at": None,
+            "entitlement_scopes": [SCOPE_HS_11],
+            "credit_type": "",
+            "credits_granted": 0,
+            "ai_daily_limit": 10,
+            "badge_fa": "یک‌بار پرداخت تا تیر ۱۴۰۶",
+            "sort_order": 50,
+            "is_active": True,
+            "is_featured": False,
+            "features_fa": [
+                "هر ۳ درس کتاب Vision 2 کامل باز می‌شه (هر درس شامل ۷ بخش: شروع درس، واژگان، مکالمه، خواندن، گرامر، شنیداری و نگارش)",
+                "آموزش ساده و قدم‌به‌قدم گرامر، متن‌های درس، مکالمه و نگارش کتاب",
+                "تمرین‌های صوتی و تلفظ برای آمادگی کامل امتحانات کلاسی و نوبت اول و دوم",
+                "روزی ۱۰ بار تمرین با هوش مصنوعی (رفع اشکال گرامر، تصحیح متن و تمرین مکالمه)",
+                "فقط یک بار پرداخت می‌کنید — بدون اشتراک ماهانه تا پایان امتحانات تیر ۱۴۰۶",
+            ],
+            "note_fa": "یک بار پرداخت می‌کنید و تا پایان امتحانات تیر ۱۴۰۶، کل کتاب زبان یازدهم کامل براتون باز می‌مونه.",
+            "note_en": "One-time academic-year package for Grade 11 valid through Tir 1406",
+        },
+        {
+            "code": "hs_grade12_1405",
+            "product_family": PricingProductFamily.HIGH_SCHOOL,
+            "name_fa": "بسته کامل زبان دوازدهم + تمرین تا ۲۰",
+            "name_en": "Grade 12 Final Exam Package + Tamrin20",
+            "duration_days": 210,
+            "fixed_expires_at": tir_1406_end,
+            "price_toman": Decimal("490000"),
+            "promo_price_toman": Decimal("390000"),
+            "promo_ends_at": bahman_1405_end,
+            "entitlement_scopes": [SCOPE_HS_12, SCOPE_TAMRIN20_12],
+            "credit_type": "",
+            "credits_granted": 0,
+            "ai_daily_limit": 10,
+            "badge_fa": "پرفروش‌ترین • پیش‌فروش تا پایان بهمن",
+            "sort_order": 60,
+            "is_active": True,
+            "is_featured": True,
+            "features_fa": [
+                "۹۸۰ سوال استاندارد امتحان نهایی «تمرین تا ۲۰» در ۵ مهارت (شنیداری، واژگان، گرامر، درک مطلب و نگارش)",
+                "تصحیح فوری، پاسخ تشریحی کامل فارسی، نکات امتحانی و کارنامه نقاط ضعف شما",
+                "هر ۳ درس کتاب Vision 3 کامل باز می‌شه (هر ۷ بخش درس از واژگان و گرامر تا نگارش)",
+                "روزی ۱۰ بار تمرین با هوش مصنوعی برای تصحیح رایتینگ و رفع اشکال گرامر",
+                "فقط یک بار پرداخت می‌کنید — معتبر تا پایان امتحانات خرداد و شهریور ۱۴۰۶",
+            ],
+            "note_fa": "قیمت پیش‌فروش ۳۹۰ هزار تومان تا پایان بهمن (قیمت اصلی ۴۹۰ هزار تومان) — یک بار پرداخت می‌کنید و تا پایان تیر ۱۴۰۶ خیالتون از امتحان نهایی راحته.",
+            "note_en": "Flagship Grade 12 & Tamrin20 one-time package valid through Tir 1406",
+        },
+        # --- Motor 3: IELTS Pro Subscriptions + Mock Packs ---
+        {
+            "code": "ielts_pro_1m",
+            "product_family": PricingProductFamily.IELTS,
+            "name_fa": "اشتراک کامل آیلتس (IELTS Pro) — ۱ ماهه",
+            "name_en": "IELTS Pro — 1 Month",
+            "duration_days": 30,
+            "fixed_expires_at": None,
+            "price_toman": Decimal("390000"),
+            "promo_price_toman": None,
+            "promo_ends_at": None,
+            "entitlement_scopes": [SCOPE_IELTS_PRO],
+            "credit_type": "",
+            "credits_granted": 0,
+            "ai_daily_limit": IELTS_PRO_AI_DAILY_LIMIT,
+            "badge_fa": "جمع‌بندی فشرده",
+            "sort_order": 70,
+            "is_active": True,
+            "is_featured": False,
+            "features_fa": [
+                "تمام کارگاه‌ها و کلینیک‌های رفع اشکال آیلتس (تله‌های شنیداری، ریدینگ، رایتینگ و اسپیکینگ)",
+                "آزمون آزمایشی کامپیوتری کامل شبیه آزمون اصلی (CD-IELTS) با کارنامه هر ۴ مهارت",
+                "روزی ۴۰ بار تصحیح و نمره‌دهی رایتینگ (Task 1 و Task 2) و اسپیکینگ با هوش مصنوعی",
+                "گزارش دقیق بر اساس ۴ معیار اصلی نمره‌دهی آیلتس و تخمین نمره (Band Score)",
+            ],
+            "note_fa": "اگر تا آزمون اصلی آیلتس حدود یک ماه وقت دارید و می‌خواهید هر روز فشرده تمرین کنید و نمره بگیرید.",
+            "note_en": "30-day intensive IELTS Pro subscription with 40 daily AI evaluations",
+        },
+        {
+            "code": "ielts_pro_3m",
+            "product_family": PricingProductFamily.IELTS,
+            "name_fa": "اشتراک کامل آیلتس (IELTS Pro) — ۳ ماهه",
+            "name_en": "IELTS Pro — 3 Months",
+            "duration_days": 90,
+            "fixed_expires_at": None,
+            "price_toman": Decimal("990000"),
+            "promo_price_toman": None,
+            "promo_ends_at": None,
+            "entitlement_scopes": [SCOPE_IELTS_PRO],
+            "credit_type": "",
+            "credits_granted": 0,
+            "ai_daily_limit": IELTS_PRO_AI_DAILY_LIMIT,
+            "badge_fa": "پیشنهاد داوطلبان • ۱۵٪ ارزان‌تر",
+            "sort_order": 80,
+            "is_active": True,
+            "is_featured": True,
+            "features_fa": [
+                "۹۰ روز دسترسی کامل به همه کارگاه‌ها، کلینیک‌های رفع اشکال و تمرین‌های ۴ مهارت آیلتس",
+                "دسترسی کامل به آزمون آزمایشی کامپیوتری (CD-IELTS) همراه با تاریخچه و نمودار پیشرفت",
+                "روزی ۴۰ بار تصحیح و نمره‌دهی رایتینگ و اسپیکینگ با هوش مصنوعی",
+                "نمایش اشتباه‌های پرتکرار شما برای جلوگیری از تکرارشون در روز آزمون",
+                "۱۵٪ ارزان‌تر از خرید ماهانه (ماهی ۳۳۰ هزار تومان) — بدون تمدید خودکار",
+            ],
+            "note_fa": "دوره استاندارد ۳ ماهه برای تمرین منظم و بالا بردن ۱ تا ۱.۵ نمره آیلتس.",
+            "note_en": "90-day IELTS Pro subscription (15% savings)",
+        },
+        {
+            "code": "ielts_mock_3",
+            "product_family": PricingProductFamily.IELTS_PACK,
+            "name_fa": "بسته ۳ آزمون آزمایشی (ماک) آیلتس",
+            "name_en": "IELTS 3-Mock Credit Pack",
+            "duration_days": 180,
+            "fixed_expires_at": None,
+            "price_toman": Decimal("390000"),
+            "promo_price_toman": None,
+            "promo_ends_at": None,
+            "entitlement_scopes": [],
+            "credit_type": CreditType.IELTS_MOCK,
+            "credits_granted": 3,
+            "ai_daily_limit": 0,
+            "badge_fa": "بدون نیاز به اشتراک",
+            "sort_order": 90,
+            "is_active": True,
+            "is_featured": False,
+            "features_fa": [
+                "۳ بار شرکت در آزمون آزمایشی کامل ۴ مهارته شبیه آزمون کامپیوتری اصلی (CD-IELTS)",
+                "کارنامه کامل با تخمین نمره (Band Score) و تحلیل عملکرد در هر ۴ مهارت",
+                "۶ ماه فرصت استفاده دارید — هر وقت آماده بودید آزمون بدید، بدون اشتراک ماهانه",
+            ],
+            "note_fa": "اگر اشتراک ماهانه نمی‌خواهید و فقط می‌خواهید قبل از آزمون اصلی ۳ بار خودتون رو در محیط واقعی بسنجید (هر آزمون ۱۳۰ هزار تومان).",
+            "note_en": "3 full IELTS computer-delivered mocks valid for 180 days",
+        },
+        {
+            "code": "ielts_mock_6",
+            "product_family": PricingProductFamily.IELTS_PACK,
+            "name_fa": "بسته ۶ آزمون آزمایشی (ماک) آیلتس",
+            "name_en": "IELTS 6-Mock Credit Pack",
+            "duration_days": 365,
+            "fixed_expires_at": None,
+            "price_toman": Decimal("690000"),
+            "promo_price_toman": None,
+            "promo_ends_at": None,
+            "entitlement_scopes": [],
+            "credit_type": CreditType.IELTS_MOCK,
+            "credits_granted": 6,
+            "ai_daily_limit": 0,
+            "badge_fa": "۲۳٪ ارزان‌تر",
+            "sort_order": 100,
+            "is_active": True,
+            "is_featured": True,
+            "features_fa": [
+                "۶ بار شرکت در آزمون آزمایشی کامل ۴ مهارته شبیه آزمون کامپیوتری اصلی (CD-IELTS)",
+                "کارنامه تحلیلی دقیق و تخمین نمره برای هر ۶ آزمون تا روند پیشرفتتون رو ببینید",
+                "یک سال کامل فرصت استفاده دارید — بدون نیاز به خرید اشتراک ماهانه",
+            ],
+            "note_fa": "مناسب داوطلبانی که می‌خواهند با تمرین چندباره، استرس روز آزمون رو کامل از بین ببرند (هر آزمون فقط ۱۱۵ هزار تومان).",
+            "note_en": "6 full IELTS mocks valid for 365 days (23% per-mock savings)",
+        },
+        # --- Price Anchor: All-Access VIP Bundle ---
+        {
+            "code": "all_access_3m",
+            "product_family": PricingProductFamily.ALL_ACCESS,
+            "name_fa": "بسته جامع VIP (همه بخش‌های سایت با هم) — ۳ ماهه",
+            "name_en": "All-Access VIP Bundle — 3 Months",
+            "duration_days": 90,
+            "fixed_expires_at": None,
+            "price_toman": Decimal("1390000"),
+            "promo_price_toman": None,
+            "promo_ends_at": None,
+            "entitlement_scopes": [SCOPE_ALL_ACCESS],
+            "credit_type": CreditType.IELTS_MOCK,
+            "credits_granted": 2,
+            "ai_daily_limit": IELTS_PRO_AI_DAILY_LIMIT,
+            "badge_fa": "همه‌چیز باز می‌شود",
+            "sort_order": 110,
+            "is_active": True,
+            "is_featured": False,
+            "features_fa": [
+                "کل اشتراک زبان عمومی (سطوح A1 تا C2، داستان‌ها، بازی‌ها و دوره‌های ویدیویی)",
+                "کل اشتراک کامل آیلتس (IELTS Pro) + ۲ آزمون آزمایشی کامل هدیه",
+                "هر ۳ پایه زبان دبیرستان (دهم، یازدهم و دوازدهم) + کل ۹۸۰ سوال تمرین تا ۲۰",
+                "جعبه لایتنر نامحدود + روزی ۴۰ بار تمرین با هوش مصنوعی در تمام بخش‌ها",
+            ],
+            "note_fa": "با یک خرید، تمام بخش‌های ایندورا به مدت ۹۰ روز کامل براتون باز می‌شه — عالی برای خانواده‌ها یا کسانی که چند هدف هم‌زمان دارند.",
+            "note_en": "Unified 90-day VIP access to every Endoora product",
+        },
+        # --- Motor 4 / Phase 5: Teacher Pro & Institute SaaS Plans ---
+        {
+            "code": "teacher_pro_1m",
+            "product_family": PricingProductFamily.TEACHER_SAAS,
+            "name_fa": "پنل مدرس حرفه‌ای (Teacher Pro) — ماهانه",
+            "name_en": "Teacher Pro SaaS — Monthly",
+            "duration_days": 30,
+            "fixed_expires_at": None,
+            "price_toman": Decimal("290000"),
+            "promo_price_toman": None,
+            "promo_ends_at": None,
+            "entitlement_scopes": [SCOPE_TEACHER_PRO],
+            "credit_type": "",
+            "credits_granted": 0,
+            "ai_daily_limit": 20,
+            "badge_fa": "محبوب مدرسان فعال",
+            "sort_order": 120,
+            "is_active": True,
+            "is_featured": True,
+            "features_fa": [
+                "مدیریت تا ۳۰ شاگرد فعال هم‌زمان در کلاس‌های خصوصی و گروهی (در نسخه رایگان تا ۵ شاگرد)",
+                "ساخت و انتشار نامحدود آزمون آنلاین ضدتقلب با بانک سوال (در نسخه رایگان تا ۲ آزمون فعال)",
+                "صدور خودکار گزارش ماهانه پیشرفت دانش‌آموزان قابل ارسال برای والدین و مدیر مدرسه",
+                "لینک دعوت اختصاصی با کارمزد فقط ۳٪ برای شاگردهای شخصی شما + تصحیح هوشمند تکالیف",
+            ],
+            "note_fa": "مناسب اساتید و دبیرانی که بیش از ۵ شاگرد فعال دارند و می‌خواهند کلاس و آزمون‌هاشون رو یکجا و حرفه‌ای مدیریت کنند.",
+            "note_en": "Monthly Teacher Pro SaaS plan up to 30 active students and unlimited online exams",
+        },
+        {
+            "code": "institute_pro_1m",
+            "product_family": PricingProductFamily.TEACHER_SAAS,
+            "name_fa": "پنل آموزشگاه و مدرسه (Institute Pro) — ماهانه",
+            "name_en": "Institute Pro SaaS — Monthly",
+            "duration_days": 30,
+            "fixed_expires_at": None,
+            "price_toman": Decimal("990000"),
+            "promo_price_toman": None,
+            "promo_ends_at": None,
+            "entitlement_scopes": [SCOPE_INSTITUTE_PRO, SCOPE_TEACHER_PRO],
+            "credit_type": "",
+            "credits_granted": 0,
+            "ai_daily_limit": 40,
+            "badge_fa": "ظرفیت نامحدود سازمانی",
+            "sort_order": 130,
+            "is_active": True,
+            "is_featured": False,
+            "features_fa": [
+                "ظرفیت کاملاً نامحدود شاگرد فعال در همه کلاس‌ها و پایه‌های تحصیلی",
+                "ساخت و برگزاری نامحدود آزمون آنلاین ضدتقلب با کارنامه تحلیلی گروهی کلاس",
+                "گزارش ماهانه اختصاصی پیشرفت دانش‌آموزان برای ارسال به والدین و مدیریت مدرسه",
+                "امکان خرید کدهای لایسنس گروهی «زبان دبیرستان و تمرین تا ۲۰» با ۴۰ تا ۵۰ درصد تخفیف سازمانی",
+            ],
+            "note_fa": "مناسب مدارس غیرانتفاعی، دبیرستان‌ها و آموزشگاه‌های زبان که بیش از ۳۰ دانش‌آموز فعال دارند.",
+            "note_en": "Monthly Institute Pro SaaS plan with unlimited students, exams, and school reporting",
         },
     ]
 
-    for plan_data in golden_defaults:
-        PlatformPricingPlan.objects.get_or_create(
-            code=plan_data["code"],
+    legacy_copy_markers = (
+        "خودخوان Plus",
+        "پاس کامل",
+        "پاس نهایی",
+        "اشتراک تخصصی IELTS Pro",
+        "پکیج ۳ آزمون",
+        "پکیج ۶ آزمون",
+        "همه‌چیز با هم",
+    )
+
+    for plan_data in catalog_defaults:
+        code = plan_data["code"]
+        obj, created = PlatformPricingPlan.objects.get_or_create(
+            code=code,
             defaults=plan_data,
         )
+        if not created:
+            update_fields: list[str] = []
+            # Backfill newly added metadata columns on existing rows without overwriting admin price edits
+            if not obj.entitlement_scopes and plan_data["entitlement_scopes"]:
+                obj.product_family = plan_data["product_family"]
+                obj.entitlement_scopes = plan_data["entitlement_scopes"]
+                obj.fixed_expires_at = plan_data["fixed_expires_at"]
+                obj.credit_type = plan_data["credit_type"]
+                obj.credits_granted = plan_data["credits_granted"]
+                obj.ai_daily_limit = plan_data["ai_daily_limit"]
+                obj.sort_order = plan_data["sort_order"]
+                update_fields.extend([
+                    "product_family",
+                    "entitlement_scopes",
+                    "fixed_expires_at",
+                    "credit_type",
+                    "credits_granted",
+                    "ai_daily_limit",
+                    "sort_order",
+                ])
+            # Upgrade legacy seeded Persian copy to plain, consistent v2 copy (never overwrites prices)
+            if any(marker in (obj.name_fa or "") for marker in legacy_copy_markers):
+                obj.name_fa = plan_data["name_fa"]
+                obj.name_en = plan_data["name_en"]
+                obj.badge_fa = plan_data["badge_fa"]
+                obj.note_fa = plan_data["note_fa"]
+                obj.note_en = plan_data["note_en"]
+                obj.features_fa = plan_data["features_fa"]
+                update_fields.extend([
+                    "name_fa",
+                    "name_en",
+                    "badge_fa",
+                    "note_fa",
+                    "note_en",
+                    "features_fa",
+                ])
+            if update_fields:
+                update_fields.append("updated_at")
+                obj.save(update_fields=update_fields)
 
-    return list(PlatformPricingPlan.objects.filter(is_active=True).order_by("price_toman"))
+    return list(PlatformPricingPlan.objects.filter(is_active=True).order_by("sort_order", "price_toman"))
 
 
 def update_pricing_plan(
@@ -1963,6 +2357,13 @@ def update_pricing_plan(
 
     if "price_toman" in data:
         plan.price_toman = Decimal(str(data["price_toman"]))
+    if "promo_price_toman" in data:
+        val = data["promo_price_toman"]
+        plan.promo_price_toman = Decimal(str(val)) if val not in (None, "") else None
+    if "promo_ends_at" in data:
+        plan.promo_ends_at = data["promo_ends_at"] or None
+    if "fixed_expires_at" in data:
+        plan.fixed_expires_at = data["fixed_expires_at"] or None
     if "is_active" in data:
         plan.is_active = bool(data["is_active"])
     if "is_featured" in data:
@@ -1973,6 +2374,10 @@ def update_pricing_plan(
         plan.name_en = str(data["name_en"])
     if "duration_days" in data:
         plan.duration_days = int(data["duration_days"])
+    if "badge_fa" in data:
+        plan.badge_fa = str(data["badge_fa"])
+    if "ai_daily_limit" in data:
+        plan.ai_daily_limit = int(data["ai_daily_limit"])
 
     plan.save()
     return plan
@@ -2262,6 +2667,25 @@ def refund_booking_escrow(
         return escrow
 
 
+PLAN_ORDER_TYPES = (
+    PaymentOrderType.SUBSCRIPTION_PLAN,
+    PaymentOrderType.PRODUCT_PASS,
+    PaymentOrderType.CREDIT_PACK,
+)
+
+
+def _resolve_active_plan(order_id: str):
+    from marketplace.models import PlatformPricingPlan
+    try:
+        uuid.UUID(str(order_id))
+        return PlatformPricingPlan.objects.get(id=order_id, is_active=True)
+    except (ValueError, TypeError, PlatformPricingPlan.DoesNotExist):
+        try:
+            return PlatformPricingPlan.objects.get(code=order_id, is_active=True)
+        except PlatformPricingPlan.DoesNotExist:
+            raise ValidationError("پلن یا محصول انتخابی معتبر نیست.")
+
+
 def initiate_checkout(
     user: User,
     order_type: str,
@@ -2270,10 +2694,19 @@ def initiate_checkout(
     gateway_provider: str = PaymentGatewayProvider.ZARINPAL,
     callback_url: str = "",
     idempotency_key: Optional[str] = None,
+    voucher_code: str = "",
 ) -> dict:
-    args = dict(user=user, order_type=order_type, order_id=order_id, amount_toman=amount_toman,
-                gateway_provider=gateway_provider, callback_url=callback_url, idempotency_key=idempotency_key)
-    if order_type != PaymentOrderType.SUBSCRIPTION_PLAN:
+    args = dict(
+        user=user,
+        order_type=order_type,
+        order_id=order_id,
+        amount_toman=amount_toman,
+        gateway_provider=gateway_provider,
+        callback_url=callback_url,
+        idempotency_key=idempotency_key,
+        voucher_code=voucher_code,
+    )
+    if order_type not in PLAN_ORDER_TYPES:
         if order_type == PaymentOrderType.WALLET_TOPUP and gateway_provider == PaymentGatewayProvider.WALLET:
             raise ValidationError("Wallet top-ups require an external payment.")
         if not user.is_authenticated:
@@ -2326,7 +2759,7 @@ def initiate_checkout(
     if not user.is_authenticated:
         raise PermissionDenied("Sign in to purchase a subscription.")
     if not getattr(settings, "ENDOORA_SUBSCRIPTION_SALES_OPEN", True):
-        raise ValidationError("فروش اشتراک فعلاً بسته است.")
+        raise ValidationError("فروش اشتراک و محصولات آموزشی فعلاً بسته است.")
     if gateway_provider == PaymentGatewayProvider.SANDBOX and not settings.ZARINPAL_SANDBOX:
         raise ValidationError("پرداخت آزمایشی در این محیط غیرفعال است.")
     from marketplace.subscriptions import lock_account
@@ -2336,7 +2769,10 @@ def initiate_checkout(
         if idempotency_key:
             old = PaymentTransaction.objects.filter(idempotency_key=idempotency_key).first()
             if old:
-                if (old.user_id != user.pk or str(old.plan_id) != str(order_id) or
+                plan_matches = str(old.plan_id) == str(order_id) or (
+                    old.plan is not None and old.plan.code == str(order_id)
+                )
+                if (old.user_id != user.pk or not plan_matches or
                         old.gateway_provider != gateway_provider or old.order_type != order_type or
                         old.is_sandbox != settings.ZARINPAL_SANDBOX or
                         old.status not in [PaymentTransactionStatus.PAID, PaymentTransactionStatus.PENDING]):
@@ -2365,12 +2801,16 @@ def _initiate_checkout_once(
     gateway_provider: str = PaymentGatewayProvider.ZARINPAL,
     callback_url: str = "",
     idempotency_key: Optional[str] = None,
+    voucher_code: str = "",
 ) -> dict:
     """
     Initialize checkout payment process via ZarinPal, Sandbox, or Internal Wallet.
     """
     from marketplace.subscriptions import grant_purchase
-    from marketplace.models import PlatformPricingPlan
+    from marketplace.entitlements import (
+        grant_entitlements_for_payment,
+        validate_voucher_for_checkout,
+    )
 
     if not user.is_authenticated:
         raise PermissionDenied("کاربر وارد سیستم نشده است.")
@@ -2380,6 +2820,12 @@ def _initiate_checkout_once(
 
     booking = None
     plan = None
+    session_package = None
+    human_review_order = None
+    public_class_enrollment = None
+    voucher = None
+    original_amount = Decimal("0")
+    discount_amount = Decimal("0")
     amount = Decimal("0")
     description = ""
 
@@ -2398,25 +2844,104 @@ def _initiate_checkout_once(
             raise ValidationError("پرداخت برای این جلسه امکان‌پذیر نیست.")
         if amount_toman not in (None, 0) and Decimal(str(amount_toman)) != booking.rate_toman:
             raise ValidationError("The session price has changed. Reload the booking.")
+        original_amount = booking.rate_toman
         amount = booking.rate_toman
         description = f"رزرو جلسه آموزشی ایندورا: {booking.get_target_skill_display()} با استاد {booking.teacher.get_full_name() or booking.teacher.email}"
 
-    elif order_type == PaymentOrderType.SUBSCRIPTION_PLAN:
+    elif order_type == PaymentOrderType.SESSION_PACKAGE:
+        from marketplace.models import SessionPackageStatus
         if not order_id:
-            raise ValidationError("شناسه پلن اشتراک الزامی است.")
+            raise ValidationError("شناسه بسته جلسات برای پرداخت الزامی است.")
         try:
-            plan = PlatformPricingPlan.objects.get(id=order_id, is_active=True)
-        except PlatformPricingPlan.DoesNotExist:
-            raise ValidationError("پلن اشتراک انتخابی معتبر نیست.")
-        if amount_toman is not None and Decimal(str(amount_toman)) != plan.price_toman:
+            session_package = LearnerSessionPackage.objects.select_for_update().select_related("teacher").get(id=order_id)
+        except LearnerSessionPackage.DoesNotExist:
+            raise ValidationError("بسته جلسات مورد نظر یافت نشد.")
+        if session_package.learner_id != user.id:
+            raise PermissionDenied("فقط خریدار بسته می‌تواند هزینه آن را پرداخت کند.")
+        if session_package.status != SessionPackageStatus.PENDING_PAYMENT:
+            raise ValidationError("این بسته جلسات در وضعیت قابل پرداخت نیست.")
+        expected_amount = session_package.total_price_toman
+        if expected_amount <= 0:
+            raise ValidationError("مبلغ بسته جلسات معتبر نیست.")
+        if amount_toman not in (None, 0) and Decimal(str(amount_toman)) != expected_amount:
+            raise ValidationError("مبلغ بسته جلسات تغییر کرده است. لطفاً صفحه را تازه کنید.")
+        original_amount = expected_amount
+        amount = expected_amount
+        t_name = (session_package.teacher.get_full_name() or session_package.teacher.email) if session_package.teacher else "مدرس"
+        description = f"خرید بسته {session_package.total_sessions} جلسه‌ای با استاد {t_name}"
+
+    elif order_type == PaymentOrderType.IELTS_HUMAN_REVIEW:
+        from marketplace.models import HumanReviewStatus, IeltsHumanReviewOrder
+        if not order_id:
+            raise ValidationError("شناسه سفارش تصحیح انسانی الزامی است.")
+        try:
+            human_review_order = IeltsHumanReviewOrder.objects.select_for_update().get(id=order_id)
+        except IeltsHumanReviewOrder.DoesNotExist:
+            raise ValidationError("سفارش تصحیح انسانی یافت نشد.")
+        if human_review_order.learner_id != user.id:
+            raise PermissionDenied("فقط ثبت‌کننده سفارش می‌تواند هزینه آن را پرداخت کند.")
+        if human_review_order.status != HumanReviewStatus.PENDING_PAYMENT:
+            raise ValidationError("این سفارش تصحیح انسانی قبلاً پرداخت شده یا لغو شده است.")
+        expected_amount = human_review_order.price_toman
+        if amount_toman not in (None, 0) and Decimal(str(amount_toman)) != expected_amount:
+            raise ValidationError("مبلغ سفارش تصحیح انسانی معتبر نیست.")
+        original_amount = expected_amount
+        amount = expected_amount
+        description = f"تصحیح انسانی {human_review_order.get_skill_display()} در ایندورا"
+
+    elif order_type == PaymentOrderType.PUBLIC_CLASS_ENROLLMENT:
+        from teachers.models import PublicClassEnrollment, PublicEnrollmentStatus
+        if not order_id:
+            raise ValidationError("شناسه ثبت‌نام دوره الزامی است.")
+        try:
+            public_class_enrollment = (
+                PublicClassEnrollment.objects.select_for_update()
+                .select_related("teacher_class", "teacher_class__teacher")
+                .get(id=order_id)
+            )
+        except PublicClassEnrollment.DoesNotExist:
+            raise ValidationError("سفارش ثبت‌نام دوره یافت نشد.")
+        if public_class_enrollment.learner_id != user.id:
+            raise PermissionDenied("فقط متقاضی ثبت‌نام می‌تواند شهریه دوره را پرداخت کند.")
+        if public_class_enrollment.status != PublicEnrollmentStatus.PENDING_PAYMENT:
+            raise ValidationError("این ثبت‌نام در وضعیت در انتظار پرداخت قرار ندارد.")
+        expected_amount = Decimal(str(public_class_enrollment.price_toman))
+        if expected_amount <= 0:
+            raise ValidationError("مبلغ شهریه دوره برای درگاه پرداخت معتبر نیست.")
+        if amount_toman not in (None, 0) and Decimal(str(amount_toman)) != expected_amount:
+            raise ValidationError("شهریه دوره تغییر کرده است. لطفاً صفحه را تازه کنید.")
+        original_amount = expected_amount
+        amount = expected_amount
+        description = f"ثبت‌نام دوره آنلاین «{public_class_enrollment.teacher_class.title}» در ایندورا"
+
+    elif order_type in PLAN_ORDER_TYPES:
+        if not order_id:
+            raise ValidationError("شناسه پلن یا محصول الزامی است.")
+        plan = _resolve_active_plan(order_id)
+        original_amount = plan.effective_price_toman
+        expected_amount = original_amount
+
+        if voucher_code and voucher_code.strip():
+            v_res = validate_voucher_for_checkout(
+                user=user,
+                code=voucher_code,
+                plan=plan,
+                base_amount_toman=original_amount,
+            )
+            voucher = v_res["voucher"]
+            discount_amount = Decimal(str(v_res["discount_toman"]))
+            expected_amount = Decimal(str(v_res["final_amount_toman"]))
+
+        if amount_toman not in (None, 0) and Decimal(str(amount_toman)) != expected_amount:
             raise ValidationError("The subscription price has changed. Reload the plan.")
-        amount = plan.price_toman
+        amount = expected_amount
         description = f"خرید {plan.name_fa} در ایندورا"
 
     elif order_type == PaymentOrderType.WALLET_TOPUP:
         if not amount_toman or Decimal(str(amount_toman)) < 10000:
             raise ValidationError("حداقل مبلغ شارژ کیف پول ۱۰,۰۰۰ تومان است.")
-        amount = Decimal(str(amount_toman))
+        original_amount = Decimal(str(amount_toman))
+        amount = original_amount
         description = f"شارژ حساب کیف پول کاربر {user.email} در ایندورا"
     else:
         raise ValidationError("نوع سفارش نامعتبر است.")
@@ -2427,6 +2952,7 @@ def _initiate_checkout_once(
         "order_id": str(order_id or ""),
         "gateway_provider": str(gateway_provider),
         "amount_toman": str(amount),
+        "voucher_code": (voucher_code or "").strip().upper(),
     })
 
     # Wallet 1-Click Pay
@@ -2445,9 +2971,15 @@ def _initiate_checkout_once(
                 order_type=order_type,
                 booking=booking,
                 plan=plan,
+                session_package=session_package,
+                human_review_order=human_review_order,
+                public_class_enrollment=public_class_enrollment,
                 subscription_days=plan.duration_days if plan else None,
                 gateway_provider=PaymentGatewayProvider.WALLET,
                 amount_toman=amount,
+                original_amount_toman=original_amount,
+                discount_toman=discount_amount,
+                voucher=voucher,
                 amount_rial=toman_to_rial(amount),
                 status=PaymentTransactionStatus.PAID,
                 ref_id=wallet_tx.tracking_code,
@@ -2458,8 +2990,10 @@ def _initiate_checkout_once(
                 verified_at=timezone.now(),
             )
 
-            if plan:
+            if plan and order_type == PaymentOrderType.SUBSCRIPTION_PLAN:
                 grant_purchase(tx)
+            if plan and order_type in PLAN_ORDER_TYPES:
+                grant_entitlements_for_payment(tx)
 
             # Apply order fulfillment
             if order_type == PaymentOrderType.BOOKING_SESSION and booking:
@@ -2468,6 +3002,15 @@ def _initiate_checkout_once(
                     booking.status = BookingStatus.CONFIRMED
                 booking.save(update_fields=["is_paid", "status", "updated_at"])
                 create_booking_escrow(booking)
+            elif order_type == PaymentOrderType.SESSION_PACKAGE and session_package:
+                from marketplace.phase4_services import activate_session_package_for_payment
+                activate_session_package_for_payment(session_package, tx)
+            elif order_type == PaymentOrderType.IELTS_HUMAN_REVIEW and human_review_order:
+                from marketplace.phase4_services import activate_human_review_for_payment
+                activate_human_review_for_payment(human_review_order, tx)
+            elif order_type == PaymentOrderType.PUBLIC_CLASS_ENROLLMENT and public_class_enrollment:
+                from teachers.public_classes_service import activate_public_class_enrollment_for_payment
+                activate_public_class_enrollment_for_payment(public_class_enrollment, tx)
             elif order_type == PaymentOrderType.SUBSCRIPTION_PLAN and plan:
                 fulfill_subscription_payment(user=user, plan=plan, tx=tx)
 
@@ -2475,6 +3018,8 @@ def _initiate_checkout_once(
                 "transaction_id": str(tx.id),
                 "order_type": order_type,
                 "amount_toman": int(amount),
+                "original_amount_toman": int(original_amount),
+                "discount_toman": int(discount_amount),
                 "amount_rial": toman_to_rial(amount),
                 "status": tx.status,
                 "paid_via_wallet": True,
@@ -2509,9 +3054,15 @@ def _initiate_checkout_once(
         order_type=order_type,
         booking=booking,
         plan=plan,
+        session_package=session_package,
+        human_review_order=human_review_order,
+        public_class_enrollment=public_class_enrollment,
         subscription_days=plan.duration_days if plan else None,
         gateway_provider=gateway_provider,
         amount_toman=amount,
+        original_amount_toman=original_amount,
+        discount_toman=discount_amount,
+        voucher=voucher,
         amount_rial=amount_rial,
         authority=authority,
         status=PaymentTransactionStatus.PENDING,
@@ -2527,6 +3078,8 @@ def _initiate_checkout_once(
         "authority": authority,
         "payment_url": payment_url,
         "amount_toman": int(amount),
+        "original_amount_toman": int(original_amount),
+        "discount_toman": int(discount_amount),
         "amount_rial": amount_rial,
         "status": tx.status,
         "is_sandbox": is_sandbox,
@@ -2609,6 +3162,14 @@ def verify_checkout_payment(authority: str, status_param: str = "OK") -> dict:
 
         # Idempotent response if already verified
         if tx.status == PaymentTransactionStatus.PAID:
+            public_class_id = None
+            public_class_title = None
+            classroom_url = None
+            if tx.public_class_enrollment_id and tx.public_class_enrollment:
+                cls = tx.public_class_enrollment.teacher_class
+                public_class_id = str(cls.id)
+                public_class_title = cls.title
+                classroom_url = cls.effective_meeting_url
             return {
                 "transaction_id": str(tx.id),
                 "status": tx.status,
@@ -2617,6 +3178,9 @@ def verify_checkout_payment(authority: str, status_param: str = "OK") -> dict:
                 "amount_toman": int(tx.amount_toman),
                 "order_type": tx.order_type,
                 "booking_id": str(tx.booking_id) if tx.booking_id else None,
+                "public_class_id": public_class_id,
+                "public_class_title": public_class_title,
+                "classroom_url": classroom_url,
                 "already_verified": True,
             }
 
@@ -2663,6 +3227,9 @@ def verify_checkout_payment(authority: str, status_param: str = "OK") -> dict:
         if tx.order_type == PaymentOrderType.SUBSCRIPTION_PLAN:
             from marketplace.subscriptions import grant_purchase
             grant_purchase(tx)
+        if tx.order_type in PLAN_ORDER_TYPES and tx.plan:
+            from marketplace.entitlements import grant_entitlements_for_payment
+            grant_entitlements_for_payment(tx)
 
         # Fulfillment
         if booking is not None:
@@ -2682,8 +3249,26 @@ def verify_checkout_payment(authority: str, status_param: str = "OK") -> dict:
                     reference_id=ref_id,
                     description=f"شارژ آنلاین حساب کاربری با تراکنش شماره {ref_id}",
                 )
+        elif tx.order_type == PaymentOrderType.SESSION_PACKAGE and tx.session_package:
+            from marketplace.phase4_services import activate_session_package_for_payment
+            activate_session_package_for_payment(tx.session_package, tx)
+        elif tx.order_type == PaymentOrderType.IELTS_HUMAN_REVIEW and tx.human_review_order:
+            from marketplace.phase4_services import activate_human_review_for_payment
+            activate_human_review_for_payment(tx.human_review_order, tx)
+        elif tx.order_type == PaymentOrderType.PUBLIC_CLASS_ENROLLMENT and tx.public_class_enrollment:
+            from teachers.public_classes_service import activate_public_class_enrollment_for_payment
+            activate_public_class_enrollment_for_payment(tx.public_class_enrollment, tx)
         elif tx.order_type == PaymentOrderType.SUBSCRIPTION_PLAN and tx.plan:
             fulfill_subscription_payment(user=tx.user, plan=tx.plan, tx=tx)
+
+        public_class_id = None
+        public_class_title = None
+        classroom_url = None
+        if tx.public_class_enrollment_id and tx.public_class_enrollment:
+            cls = tx.public_class_enrollment.teacher_class
+            public_class_id = str(cls.id)
+            public_class_title = cls.title
+            classroom_url = cls.effective_meeting_url
 
         return {
             "transaction_id": str(tx.id),
@@ -2693,6 +3278,9 @@ def verify_checkout_payment(authority: str, status_param: str = "OK") -> dict:
             "amount_toman": int(tx.amount_toman),
             "order_type": tx.order_type,
             "booking_id": str(tx.booking_id) if tx.booking_id else None,
+            "public_class_id": public_class_id,
+            "public_class_title": public_class_title,
+            "classroom_url": classroom_url,
             "already_verified": False,
         }
 

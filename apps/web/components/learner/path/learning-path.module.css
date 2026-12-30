@@ -1017,6 +1017,31 @@
    INTERACTIVE LESSON RUNNER MODAL
    ============================================================================= */
 
+.modalOverlay[data-persian] :is(.interactiveModalCard,.modalContent) {
+  background: var(--paper); color: var(--color-text); border-radius: var(--panel-radius);
+  max-height: 92dvh; overflow-wrap: anywhere;
+}
+.modalOverlay[data-persian] :is(.runnerHeader,.victoryCard,.quizCard,.optionLabel,.exampleAudioBox,.conceptExplainBox,.questionCard) {
+  background: var(--paper); border-color: var(--line); box-shadow: none;
+}
+.modalOverlay[data-persian] :is(.runnerPrimaryActionBtn,.victoryFinishBtn,.nextStepBtn) {
+  background: var(--panel-action); color: white; border-radius: .75rem; min-height: 48px; box-shadow: none;
+}
+.modalOverlay[data-persian] :is(.audioPlayBtn,.playAudioBtn,.quizBadge,.optionSelected) {
+  color: var(--blue); background: var(--soft); border-color: var(--blue); box-shadow: none;
+}
+.modalOverlay[data-persian] :is(.audioPlayBtn,.playAudioBtn,.closeBtn,.optionLabel) { min-height: 44px; }
+.modalOverlay[data-persian] :is(.runnerTitle,.modalTitle) { color: inherit; font-size: var(--panel-section); }
+.modalOverlay[data-persian] :is(.runnerUnitTag,.runnerSubEn) { color: var(--sub); }
+.modalOverlay[data-persian] :is(.stepPill,.stepPillActive) { padding: .3rem .55rem; font-size: .85rem; }
+.modalOverlay[data-persian] :is(.victoryCard,.runnerStageContent) { line-height: 1.8; }
+.modalOverlay[data-persian] :is(.stepperTrack,.modalFooter,.audioBar) { flex-wrap: wrap; }
+.modalOverlay[data-persian] :is(.runnerFooter,.victoryActionRow) { padding-bottom: env(safe-area-inset-bottom); }
+.modalOverlay[data-persian] .victoryCard p { margin-block: .6rem; }
+:global([data-theme="dark"]) .modalOverlay[data-persian] :is(.quizCard p,.modalContent form > p,.quizCard > div,.exampleSentenceEn,.conceptExplainText,.quizQuestionEn,.optionLabel) {
+  color: var(--color-text) !important;
+}
+
 .modalOverlay {
   position: fixed;
   inset: 0;

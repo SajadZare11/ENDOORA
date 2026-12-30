@@ -461,8 +461,8 @@ export function TeacherDashboard() {
               <span aria-hidden="true">{fa ? "←" : "→"}</span>
             </Link>
 
-            <Link href="/teacher/fixed-classes/new" className="teacher-action-btn teacher-action-btn--secondary">
-              <span>+ {localText(locale, "تعریف کلاس جدید", "New Cohort")}</span>
+            <Link href="/teacher/classes?create=public" className="teacher-action-btn teacher-action-btn--secondary">
+              <span>+ {localText(locale, "ایجاد دوره عمومی / کلاس جدید", "New Course / Class")}</span>
             </Link>
           </div>
         </div>

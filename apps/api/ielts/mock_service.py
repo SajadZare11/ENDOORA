@@ -6,7 +6,7 @@ from django.utils import timezone
 
 from .models import FullMock, IELTSQuestionType, IELTSTest
 from .scoring import calculate_ielts_band
-from .services import REQUIRED_QUALITY_CHECKLIST_KEYS, evaluate_ielts_answer, normalize_ielts_answer
+from .services import REQUIRED_QUALITY_CHECKLIST_KEYS, grade_question_set, has_answer, normalize_ielts_answer
 
 SKILLS = ("listening", "reading", "writing", "speaking")
 
@@ -91,9 +91,17 @@ def eligible(test):
 
 def grade_objective(mock, section):
     answers = mock.answers.get(section.section_type, {})
-    correct = sum(evaluate_ielts_answer(q, answers.get(str(q.pk), ""))[0] for q in questions(section))
-    return {"correct": correct, "total": 40,
-            "band": float(calculate_ielts_band(correct, 40, section.section_type, mock.test.test_type))}
+    breakdown = []
+    for task in tasks(section):
+        items = [q for group in task.question_groups.all() for q in group.questions.all()]
+        marks = [correct for correct, _ in grade_question_set(items, answers).values()]
+        blank = sum(not has_answer(answers.get(str(q.pk))) for q in items)
+        breakdown.append({"part": task.order, "total": len(items), "correct": sum(marks), "blank": blank})
+    correct = sum(row["correct"] for row in breakdown)
+    blank = sum(row["blank"] for row in breakdown)
+    total = sum(row["total"] for row in breakdown)
+    band = calculate_ielts_band(correct, total, section.section_type, mock.test.test_type, attempted=blank < total)
+    return {"correct": correct, "total": total, "blank": blank, "parts": breakdown, "band": float(band)}
 
 
 def advance(mock, sections, now, expired=False):

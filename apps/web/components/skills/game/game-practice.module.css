@@ -1,0 +1,25 @@
+.practice {
+  margin-block: 1rem;
+  padding: 1rem 1.2rem;
+  border: 1px solid #0d948877;
+  background: #0d94880c;
+  border-radius: 1rem;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+}
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+.row strong { margin-inline-end: auto; }
+.practice button {
+  border: none;
+  border-radius: .75rem;
+  padding: .5rem 1rem;
+  min-height: 44px;
+  color: white;
+  background: #0f766e;
+  font: inherit;
+  cursor: pointer;
+}
+.practice button:hover { background: #115e59; }
+.practice button + button { background: #334155; }
+.card { border-top: 1px solid #0d948844; margin-top: .75rem; padding-top: .75rem; }
+.card audio { display: block; max-width: 100%; }

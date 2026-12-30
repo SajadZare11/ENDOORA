@@ -133,13 +133,15 @@ if (failures.length === 0) {
     if (!page.includes(route) || !sitemap.includes(route)) failures.push(`Current route reconciliation missing: ${route}`);
   }
 
-  const twinPreview = home.split('className={styles.floatingShowcase}')[1]?.split('className={styles.milestoneFooter}')[0] ?? "";
-  if (!twinPreview.includes("Learner Twin evidence preview") ||
-      !twinPreview.includes("Awaiting assessment") || !twinPreview.includes("در انتظار ارزیابی") ||
-      /[0-9۰-۹]+(?:[.٫][0-9۰-۹]+)?[%٪]/.test(twinPreview)) {
-    failures.push("Homepage Learner Twin preview contains fabricated score precision or lacks its honest preview label");
+  const report = home.match(/<dialog\b[\s\S]*?<\/dialog>/)?.[0] ?? "";
+  const navigator = read("apps/web/components/marketing/GoalJourneyNavigator.tsx");
+  if (!report.includes("Sample report") || !report.includes("نمونهٔ کارنامه") ||
+      !report.includes("fictional learner") || !report.includes("این مثال فرضی است") ||
+      /[0-9۰-۹]+(?:[.٫][0-9۰-۹]+)?[%٪]/.test(report)) {
+    failures.push("The sample report must identify fictional results in both languages and avoid invented percentages");
   }
-  if (!home.includes("step.bodyFa : step.bodyEn") || !twinPreview.includes("skill.textFa : skill.textEn")) {
+  if (!navigator.includes("step.doFa : step.doEn") || !navigator.includes("step.whereFa : step.whereEn") ||
+      !report.includes("skill.fa : skill.en") || !home.includes("<GoalJourneyNavigator")) {
     failures.push("Homepage learning-loop or feature descriptions are not localized for English");
   }
   if (!persianHomeRoute.includes('<PublicShell locale="fa"') || !englishHomeRoute.includes('<PublicShell locale="en"')) {

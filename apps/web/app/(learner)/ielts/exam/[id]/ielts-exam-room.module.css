@@ -759,3 +759,25 @@
 @media (max-height: 530px) {
   .examContainer { min-height: 32rem; }
 }
+
+.storageError {
+  max-width: 36rem;
+  margin: 12vh auto;
+  padding: 1.5rem;
+  line-height: 2;
+}
+.storageError h1 { font-size: 1.3rem; }
+.storageError button { margin-top: 1rem; }
+
+.splitScreenArea .passagePane:has([aria-label$="question sheet"]) {
+  display: flex;
+  flex-direction: column;
+  padding: .3rem;
+}
+.passagePane [aria-label$="question sheet"] { max-height: none; overscroll-behavior-y: auto; }
+@media (max-width: 760px) {
+  .splitScreenArea .passagePane:has([aria-label$="question sheet"]) {
+    height: 49%; max-height: 49%;
+  }
+  .audioNote { display: none; }
+}

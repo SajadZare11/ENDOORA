@@ -317,7 +317,8 @@ def evaluate_writing_hybrid(
         "gra": fuse_criterion_band(obj_scores["gra"], llm_out.criteria_bands.get("gra"), ceilings["gra"]),
     }
     avg_band = (fused["tr"] + fused["cc"] + fused["lr"] + fused["gra"]) / 4.0
-    fused["band"] = round_half_band(min(ceilings["overall"], avg_band))
+    raw_band = min(ceilings["overall"], avg_band)
+    fused["band"] = round_half_band(raw_band)
 
     merged_issues = _merge_issues(features.issues, layer2.grammar_issues, llm_out.issues, task=task_number)
     layers_used = ["layer1-linguistic-l1", *layer2.layers_used]
@@ -353,6 +354,7 @@ def evaluate_writing_hybrid(
         "sufficient": True,
         "features": features,
         "scores": fused,
+        "unrounded_band": raw_band,
         "objective_scores": obj_scores,
         "cefr_level": cefr,
         "issues": merged_issues,

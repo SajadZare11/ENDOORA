@@ -3,6 +3,13 @@
 import { deferSetup } from "@/lib/defer-setup";
 import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { Button } from "@endoora/ui";
+import { useSearchParams } from "next/navigation";
+import { useLearnerHome } from "@/components/learner/LearnerShell";
+import { digits } from "@/lib/student-learning";
+import panel from "./persian-practice.module.css";
+import { PersianSession, type Round } from "./PersianSession";
+import { SaveStatus } from "../learner/PersianStudy";
+import questions from "@/data/placement/core-items.json";
 import {
   loadStaticQuestionBank,
   useAdaptiveQuestion,
@@ -30,6 +37,11 @@ const SECTION_OPTIONS = [
   { id: "listening", labelFa: "شنیداری", labelEn: "Listening", icon: "🎧" },
 ] as const;
 
+const comprehension = new Map(questions.flatMap(item =>
+  (item.section === "reading" || item.section === "listening") && item.options
+    ? [[item.id, { ...item, options: item.options }] as const] : []
+));
+
 const TRAP_META: Record<TrapCategory, { nameFa: string; nameEn: string; icon: string; color: string }> = {
   phonetic_ortho: { nameFa: "تله شباهت آوایی و املایی", nameEn: "Phonetic/Ortho Trap", icon: "🔊", color: "#3b82f6" },
   semantic_siamese: { nameFa: "تله معنایی شبه‌مترادف", nameEn: "Semantic Siamese Trap", icon: "🧠", color: "#8b5cf6" },
@@ -37,18 +49,32 @@ const TRAP_META: Record<TrapCategory, { nameFa: string; nameEn: string; icon: st
   l1_persian: { nameFa: "تله تداخل زبان مادری (فارسی)", nameEn: "L1 Persian Interference", icon: "🇮🇷", color: "#f59e0b" },
 };
 
-export default function AdaptivePracticeHub({
+export default function AdaptivePracticeHub(props: AdaptivePracticeHubProps) {
+  const { locale } = useLearnerHome();
+  const query = useSearchParams();
+  const student = locale === "fa" && props.locale !== "en";
+  const requested = student && !props.aiFocused ? query.get("skill") : null;
+  const section = SECTION_OPTIONS.find(option => option.id === requested)?.id ?? props.initialSection;
+  if (student) return <PersianSession key={section} initial={section ?? "all"}>
+    {round => <PracticeSession {...props} student round={round} />}
+  </PersianSession>;
+  return <PracticeSession key={section} {...props} initialSection={section} student={false} />;
+}
+
+function PracticeSession({
   initialSection = "all",
   aiFocused = false,
   locale = "fa",
-}: AdaptivePracticeHubProps) {
+  student,
+  round,
+}: AdaptivePracticeHubProps & { student: boolean; round?: Round }) {
   const isFa = locale === "fa";
 
   // Section and level filtering
-  const [section, setSection] = useState<string>(initialSection);
-  const [cefrLevel, setCefrLevel] = useState<string>("adaptive");
+  const [section, setSection] = useState<string>(round?.session.skill ?? initialSection);
+  const [cefrLevel, setCefrLevel] = useState<string>(round?.session.level ?? "adaptive");
   const [alpha, setAlpha] = useState<number>(0.5);
-  const [showTelemetryDrawer, setShowTelemetryDrawer] = useState<boolean>(aiFocused);
+  const [showTelemetryDrawer, setShowTelemetryDrawer] = useState<boolean>(aiFocused && !student);
 
   // Question bank loading and queue
   const allQuestionsMap = useMemo(() => loadStaticQuestionBank(), []);
@@ -62,12 +88,15 @@ export default function AdaptivePracticeHub({
     });
   }, [allQuestionsList, section, cefrLevel]);
 
-  const [questionIndex, setQuestionIndex] = useState<number>(0);
+  const [questionIndex, setQuestionIndex] = useState<number>(round?.session.answers.length ?? 0);
+  const queue = round?.session.queue;
+  const questionRef = useRef<HTMLHeadingElement>(null);
+  const feedbackRef = useRef<HTMLDivElement>(null);
   const activePayload: AdaptiveQuestionPayload | undefined = useMemo(() => {
     if (!filteredQuestions.length) return undefined;
-    const safeIndex = questionIndex % filteredQuestions.length;
+    const safeIndex = (queue?.[questionIndex] ?? questionIndex) % filteredQuestions.length;
     return filteredQuestions[safeIndex];
-  }, [filteredQuestions, questionIndex]);
+  }, [filteredQuestions, questionIndex, queue]);
 
   // Session Statistics
   const [sessionStats, setSessionStats] = useState({
@@ -107,6 +136,7 @@ export default function AdaptivePracticeHub({
   // Dual feedback callback
   const handleAnswerFeedback = useCallback((res: AdaptiveInteractionResult) => {
     stopLiveTimer();
+    round?.record(res.isCorrect);
     setSessionStats((prev) => {
       const isCor = res.isCorrect;
       const newStreak = isCor ? prev.streak + 1 : 0;
@@ -119,9 +149,11 @@ export default function AdaptivePracticeHub({
         lastLatencyMs: res.latencyMs,
       };
     });
-  }, [stopLiveTimer]);
+  }, [stopLiveTimer, round]);
 
   // Adaptive Question Hook (LinUCB + DKT-Forget + Telemetry)
+  const source = student && activePayload ? comprehension.get(activePayload.id) : undefined;
+  const Arena = student ? "section" : "main";
   const {
     assembledQuestion,
     options,
@@ -136,6 +168,7 @@ export default function AdaptivePracticeHub({
     resetQuestion,
   } = useAdaptiveQuestion({
     question: activePayload,
+    authoredChoices: source,
     alpha,
     autoUpdateBandit: true,
     autoUpdateDkt: true,
@@ -143,18 +176,29 @@ export default function AdaptivePracticeHub({
   });
 
   // Next question navigation
+  useEffect(() => {
+    if (!student) return;
+    const target = isAnswered ? feedbackRef.current : questionRef.current;
+    if (isAnswered || questionIndex > 0) {
+      target?.focus({ preventScroll: true });
+      target?.scrollIntoView({ block: "center" });
+    }
+  }, [student, isAnswered, questionIndex]);
+
   const handleNext = useCallback(() => {
     if (!filteredQuestions.length) return;
     const nextIdx = questionIndex + 1;
+    if (round && nextIdx >= round.session.queue.length) { round.finish(); return; }
     setQuestionIndex(nextIdx);
-    const nextPayload = filteredQuestions[nextIdx % filteredQuestions.length];
+    const nextPayload = filteredQuestions[(queue?.[nextIdx] ?? nextIdx) % filteredQuestions.length];
     resetQuestion(nextPayload);
     startLiveTimer();
-  }, [questionIndex, filteredQuestions, resetQuestion, startLiveTimer]);
+  }, [questionIndex, filteredQuestions, resetQuestion, startLiveTimer, queue, round]);
 
   // Keyboard shortcut listener (Space or Enter for next question)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (student && e.target instanceof Element && e.target.closest("button,select,input,audio,a")) return;
       if (isAnswered && (e.key === "Enter" || e.key === " ")) {
         e.preventDefault();
         handleNext();
@@ -162,7 +206,7 @@ export default function AdaptivePracticeHub({
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isAnswered, handleNext]);
+  }, [isAnswered, handleNext, student]);
 
   // LinUCB arm states for telemetry panel
   const banditArms = (() => {
@@ -189,7 +233,7 @@ export default function AdaptivePracticeHub({
     : 100;
 
   return (
-    <div className="aph-hub-container" dir={isFa ? "rtl" : "ltr"}>
+    <div className={student ? `aph-hub-container ${panel.practice}` : "aph-hub-container"} dir={isFa ? "rtl" : "ltr"}>
       <style>{`
         .aph-hub-container {
           max-inline-size: 72rem;
@@ -655,22 +699,26 @@ export default function AdaptivePracticeHub({
 
       {/* Top Header */}
       <header className="aph-hub-header">
-        <div className="aph-header-badge">
+        {!student && <div className="aph-header-badge">
           <span>⚡</span>
           <span>{isFa ? "موتور انطباقی LinUCB + DKT-Forget" : "LinUCB Bandit + DKT Neural Engine"}</span>
-        </div>
+        </div>}
         <h1 className="aph-header-title">
-          {isFa ? "هاب تمرین تعاملی و انطباقی زبان" : "Adaptive Practice Hub"}
+          {student ? "تمرین مهارت‌ها" : isFa ? "هاب تمرین تعاملی و انطباقی زبان" : "Adaptive Practice Hub"}
         </h1>
         <p className="aph-header-subtitle">
-          {isFa
+          {student ? "گزینه درست را انتخاب کن. بعد از هر پاسخ، دلیلش را می‌بینی." : isFa
             ? "چینش هوشمند تله‌های گزینه‌ای متناسب با نقاط ضعف ذهنی شما با سرعت زیر ۰.۲ میلی‌ثانیه و پایش بلادرنگ تسلط"
             : "Dynamic distractor trap assembly tailored to your cognitive vulnerabilities in <0.2ms with live retention tracking."}
         </p>
       </header>
 
       {/* Filter and Control Bar */}
-      <div className="aph-control-bar">
+      {round ? <div className={panel.session}>
+        <button onClick={round.pause}>خروج و ذخیره</button>
+        <SaveStatus />
+        <progress aria-label="پیشرفت تمرین" value={round.session.answers.length} max={round.session.queue.length} />
+      </div> : <div className="aph-control-bar">
         <div className="aph-section-tabs" role="tablist">
           {SECTION_OPTIONS.map((sec) => (
             <button
@@ -684,7 +732,7 @@ export default function AdaptivePracticeHub({
                 setQuestionIndex(0);
               }}
             >
-              <span>{sec.icon}</span>
+              {!student && <span>{sec.icon}</span>}
               <span>{isFa ? sec.labelFa : sec.labelEn}</span>
             </button>
           ))}
@@ -703,7 +751,7 @@ export default function AdaptivePracticeHub({
             }}
             className="aph-level-select"
           >
-            <option value="adaptive">{isFa ? "🎯 انطباقی هوشمند (Adaptive)" : "🎯 Smart Adaptive"}</option>
+            <option value="adaptive">{student ? "انتخاب خودکار" : isFa ? "🎯 انطباقی هوشمند (Adaptive)" : "🎯 Smart Adaptive"}</option>
             <option value="A1">A1 · Starter</option>
             <option value="A2">A2 · Elementary</option>
             <option value="B1">B1 · Intermediate</option>
@@ -712,10 +760,13 @@ export default function AdaptivePracticeHub({
             <option value="C2">C2 · Mastery</option>
           </select>
         </div>
-      </div>
+      </div>}
 
       {/* Live Cognitive HUD Bar */}
       <div className="aph-hud-bar">
+        {student ? <span aria-live="polite">
+          {round && round.session.answers.length ? `${digits(round.session.answers.filter(Boolean).length)} پاسخ درست از ${digits(round.session.answers.length)} سؤال` : "گزینه درست را انتخاب کن."}
+        </span> : <>
         <div className="aph-hud-item">
           <span className="aph-hud-label">{isFa ? "دقت نشست:" : "Accuracy:"}</span>
           <strong className="aph-hud-value">{accuracy}٪</strong>
@@ -747,21 +798,28 @@ export default function AdaptivePracticeHub({
           </strong>
         </div>
 
+        </>}
         <button
           type="button"
           className="aph-telemetry-toggle-btn"
+          aria-expanded={showTelemetryDrawer}
           onClick={() => setShowTelemetryDrawer((prev) => !prev)}
         >
-          {showTelemetryDrawer ? (isFa ? "بستن پنل تله‌متری ✕" : "Close Telemetry ✕") : (isFa ? "نمودار هوش مصنوعی ⚙️" : "AI Diagnostics ⚙️")}
+          {student ? (showTelemetryDrawer ? "بستن جزئیات فنی" : "جزئیات فنی") :
+            showTelemetryDrawer ? (isFa ? "بستن پنل تله‌متری ✕" : "Close Telemetry ✕") : (isFa ? "نمودار هوش مصنوعی ⚙️" : "AI Diagnostics ⚙️")}
         </button>
       </div>
 
       {/* Main Question Arena */}
-      <main className="aph-arena-card">
-        {isLoading && (
+      <Arena className="aph-arena-card">
+        {student && !activePayload && <div role="status">
+          <p>برای این سطح سؤالی در دسترس نیست.</p>
+          <Button onClick={() => setCefrLevel("adaptive")}>دیدن همه سطح‌ها</Button>
+        </div>}
+        {isLoading && (!student || activePayload) && (
           <div className="aph-loading-state">
             <div className="aph-spinner" />
-            <p>{isFa ? "در حال محاسبه UCB و مونتاژ انطباقی سوال..." : "Calculating UCB & assembling distractors..."}</p>
+            <p>{student ? "در حال آماده‌سازی سؤال…" : isFa ? "در حال محاسبه UCB و مونتاژ انطباقی سوال..." : "Calculating UCB & assembling distractors..."}</p>
           </div>
         )}
 
@@ -778,13 +836,13 @@ export default function AdaptivePracticeHub({
             <div className="aph-question-meta-header">
               <div className="aph-question-tags">
                 <span className="aph-section-badge">
-                  {activePayload.section?.toUpperCase() || "GENERAL"}
+                  {student ? SECTION_OPTIONS.find(option => option.id === activePayload.section)?.labelFa || "تمرین" : activePayload.section?.toUpperCase() || "GENERAL"}
                 </span>
                 <span className="aph-cefr-badge">
                   CEFR {activePayload.cefr_level || activePayload.cefrLevel || "B1"}
                 </span>
                 <span className="aph-counter-badge">
-                  {isFa
+                  {round ? `سؤال ${digits(questionIndex + 1)} از ${digits(round.session.queue.length)}` : isFa
                     ? `سوال ${questionIndex + 1} از ${filteredQuestions.length}`
                     : `Question ${questionIndex + 1} of ${filteredQuestions.length}`}
                 </span>
@@ -794,14 +852,19 @@ export default function AdaptivePracticeHub({
             {/* Persian Guidance Prompt */}
             {activePayload.prompt_fa && (
               <div className="aph-persian-guide-box">
-                <span>💡</span>
+                {!student && <span>💡</span>}
                 <p>{activePayload.prompt_fa}</p>
               </div>
             )}
 
+            {source?.passage && <p className={panel.passage} dir="ltr" lang="en">{source.passage}</p>}
+            {source?.audio_url && (
+              <audio className={panel.audio} key={source.id} aria-label="پخش فایل شنیداری"
+                controls preload="metadata" src={source.audio_url} />
+            )}
             {/* English Prompt */}
             <div className="aph-english-prompt-box" dir="ltr">
-              <h2 className="aph-prompt-text">
+              <h2 ref={questionRef} tabIndex={student ? -1 : undefined} className="aph-prompt-text">
                 {assembledQuestion.prompt}
               </h2>
             </div>
@@ -836,9 +899,9 @@ export default function AdaptivePracticeHub({
                         {isFa ? "پاسخ صحیح ✓" : "Correct ✓"}
                       </span>
                     )}
-                    {isAnswered && isSelected && !opt.isCorrect && opt.trapCategory && (
+                    {isAnswered && isSelected && !opt.isCorrect && (student || opt.trapCategory) && (
                       <span className="aph-trap-pill">
-                        {TRAP_META[opt.trapCategory]?.nameFa || "تله انطباقی"}
+                        {student ? "پاسخ تو" : opt.trapCategory && (TRAP_META[opt.trapCategory]?.nameFa || "تله انطباقی")}
                       </span>
                     )}
                   </button>
@@ -849,13 +912,13 @@ export default function AdaptivePracticeHub({
             {/* Post-Answer Feedback Banner & Explanations */}
             {isAnswered && (
               <div className={`aph-feedback-card ${isCorrect ? "aph-feedback-correct" : "aph-feedback-incorrect"}`}>
-                <div className="aph-feedback-header">
+                <div className="aph-feedback-header" ref={feedbackRef} tabIndex={student ? -1 : undefined}>
                   <div className="aph-feedback-title-row">
-                    <span>{isCorrect ? "✅" : "⚠️"}</span>
+                    {!student && <span>{isCorrect ? "✅" : "⚠️"}</span>}
                     <h3>
                       {isCorrect
                         ? (isFa ? "آفرین! پاسخ کاملاً درست است." : "Excellent! Correct Answer.")
-                        : (isFa ? "به تله انطباقی برخوردید!" : "Distractor Trap Triggered!")}
+                        : (student ? "این گزینه درست نیست." : isFa ? "به تله انطباقی برخوردید!" : "Distractor Trap Triggered!")}
                     </h3>
                   </div>
                   <Button
@@ -863,7 +926,7 @@ export default function AdaptivePracticeHub({
                     size="md"
                     onClick={handleNext}
                   >
-                    <span>{isFa ? "سوال بعدی" : "Next Question"}</span>
+                    <span>{round ? (questionIndex + 1 === round.session.queue.length ? "دیدن نتیجه" : "سؤال بعدی") : isFa ? "سوال بعدی" : "Next Question"}</span>
                     <span aria-hidden="true">{isFa ? "←" : "→"}</span>
                     <kbd className="aph-key-hint">[Space]</kbd>
                   </Button>
@@ -871,18 +934,19 @@ export default function AdaptivePracticeHub({
 
                 <div className="aph-explanation-body" dir={isFa ? "rtl" : "ltr"}>
                   <strong className="aph-explanation-label">
-                    {isFa ? "توضیحات تکمیلی و آموزشی:" : "Educational Explanation:"}
+                    {student ? "راهنمای پاسخ" : isFa ? "توضیحات تکمیلی و آموزشی:" : "Educational Explanation:"}
                   </strong>
                   <p className="aph-explanation-text">
                     {activePayload.explanation_fa || activePayload.explanationFa ||
-                      (isCorrect
+                      (student ? (source ? "پاسخ درست را با متن مقایسه کن." : "جمله را یک بار با گزینه درست بخوان.") : isCorrect
                         ? "گزینه انتخابی شما از نظر معنایی و ساختار دستوری کاملاً دقیق است."
                         : "این گزینه یکی از تله‌های رایج آزمون‌های بین‌المللی است که ساختار ظاهری موجهی دارد اما پاسخ هدف نیست.")}
                   </p>
                 </div>
 
+                {source?.transcript && <p className={panel.passage} dir="ltr" lang="en">{source.transcript}</p>}
                 {/* LinUCB Distractor Analysis Box */}
-                {assembledQuestion.selectedDistractors.length > 0 && (
+                {(!student || showTelemetryDrawer) && assembledQuestion.selectedDistractors.length > 0 && (
                   <div className="aph-distractor-breakdown-box">
                     <span className="aph-distractor-breakdown-title">
                       🎯 {isFa ? "تله‌های مهندسی‌شده با هوش مصنوعی در این سوال:" : "AI Disjoint Distractor Analysis:"}
@@ -903,7 +967,7 @@ export default function AdaptivePracticeHub({
             )}
           </div>
         )}
-      </main>
+      </Arena>
 
       {/* Deep Cognitive & Bandit Telemetry Drawer */}
       {showTelemetryDrawer && (

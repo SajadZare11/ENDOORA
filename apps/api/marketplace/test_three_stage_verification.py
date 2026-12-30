@@ -364,3 +364,139 @@ class TeacherThreeStageVerificationTests(TestCase):
             format="json",
         )
         self.assertEqual(retry.status_code, 400)
+
+    def test_progressive_four_tier_permissions_across_stages(self):
+        # --- TIER 0: Unverified fresh teacher ---
+        dash0 = self.teacher_client.get("/api/teachers/dashboard/")
+        self.assertEqual(dash0.status_code, 200)
+        self.assertEqual(dash0.data["stage_permissions"]["tier"], 0)
+        self.assertEqual(dash0.data["stage_permissions"]["ai_daily_limit"], 2)
+
+        usage0 = self.teacher_client.get("/api/teachers/usage/")
+        self.assertEqual(usage0.status_code, 200)
+        self.assertEqual(usage0.data["daily_limit"], 2)
+
+        # Tier 0 cannot create online exams, save custom materials, open grading queue, or set availability
+        self.assertEqual(
+            self.teacher_client.post(
+                "/api/online-exams/",
+                {"title": "Draft Exam Tier 0", "exam_type": "quiz"},
+                format="json",
+            ).status_code,
+            403,
+        )
+        self.assertEqual(
+            self.teacher_client.post(
+                "/api/teachers/materials/",
+                {"title": "Sample Lesson", "material_type": "lesson"},
+                format="json",
+            ).status_code,
+            403,
+        )
+        self.assertEqual(self.teacher_client.get("/api/teachers/submissions/queue/").status_code, 403)
+        self.assertEqual(self.teacher_client.get("/api/marketplace/teacher/availability/").status_code, 403)
+
+        # --- TIER 1: Stage 1 (English video) approved ---
+        s1 = self.teacher_client.post(
+            "/api/marketplace/teacher/verification/stage-1/",
+            {"sample_teaching_url": "https://example.com/video-stage1.mp4"},
+            format="json",
+        )
+        self.assertEqual(s1.status_code, 200)
+        app_id = s1.data["application"]["id"]
+        self.assertEqual(
+            self.admin_client.post(
+                f"/api/marketplace/admin/teachers/{app_id}/review-stage-1/",
+                {"decision": "approve"},
+                format="json",
+            ).status_code,
+            200,
+        )
+
+        usage1 = self.teacher_client.get("/api/teachers/usage/")
+        self.assertEqual(usage1.data["daily_limit"], 10)
+        self.assertEqual(usage1.data["stage_tier"], 1)
+
+        # Tier 1 CAN create draft online exam & save draft material, CANNOT publish exam or download PDF/DOCX or set availability
+        exam_res = self.teacher_client.post(
+            "/api/online-exams/",
+            {"title": "Draft Exam Tier 1", "exam_type": "quiz"},
+            format="json",
+        )
+        self.assertEqual(exam_res.status_code, 201)
+        exam_id = exam_res.data["id"]
+        self.assertEqual(
+            self.teacher_client.post(f"/api/online-exams/{exam_id}/publish/").status_code,
+            403,
+        )
+
+        mat_res = self.teacher_client.post(
+            "/api/teachers/materials/",
+            {"title": "Draft Lesson Tier 1", "material_type": "lesson", "raw_markdown": "# Intro"},
+            format="json",
+        )
+        self.assertEqual(mat_res.status_code, 201)
+        mat_id = mat_res.data["id"]
+        self.assertEqual(
+            self.teacher_client.get(f"/api/teachers/materials/{mat_id}/export/pdf/").status_code,
+            403,
+        )
+        self.assertEqual(self.teacher_client.get("/api/marketplace/teacher/availability/").status_code, 403)
+
+        # --- TIER 2: Stage 2 (National ID) approved ---
+        s2 = self.teacher_client.post(
+            "/api/marketplace/teacher/verification/stage-2/",
+            {"national_id_number": "0012345678", "id_card_file": self._sample_id_card()},
+            format="multipart",
+        )
+        self.assertEqual(s2.status_code, 200)
+        self.assertEqual(
+            self.admin_client.post(
+                f"/api/marketplace/admin/teachers/{app_id}/review-stage-2/",
+                {"decision": "approve"},
+                format="json",
+            ).status_code,
+            200,
+        )
+
+        usage2 = self.teacher_client.get("/api/teachers/usage/")
+        self.assertEqual(usage2.data["daily_limit"], 15)
+        self.assertEqual(usage2.data["stage_tier"], 2)
+
+        # Tier 2 CAN prepare draft availability schedule, STILL blocked from grading queue & PDF export
+        avail2 = self.teacher_client.get("/api/marketplace/teacher/availability/")
+        self.assertEqual(avail2.status_code, 200)
+        self.assertEqual(avail2.data["availability_mode"], "draft")
+        self.assertEqual(
+            self.teacher_client.put(
+                "/api/marketplace/teacher/availability/",
+                {"slots": [{"day_of_week": 0, "start_time": "10:00", "end_time": "12:00"}]},
+                format="json",
+            ).status_code,
+            200,
+        )
+        self.assertEqual(self.teacher_client.get("/api/teachers/submissions/queue/").status_code, 403)
+
+        # --- TIER 3: Stage 3 (Online interview + scope) approved ---
+        self.assertEqual(
+            self.admin_client.post(
+                f"/api/marketplace/admin/teachers/{app_id}/review-stage-3/",
+                {
+                    "decision": "approve",
+                    "approved_levels": ["A1", "A2"],
+                    "approved_age_groups": ["kids"],
+                },
+                format="json",
+            ).status_code,
+            200,
+        )
+
+        usage3 = self.teacher_client.get("/api/teachers/usage/")
+        self.assertEqual(usage3.data["daily_limit"], 30)
+        self.assertEqual(usage3.data["stage_tier"], 3)
+
+        avail3 = self.teacher_client.get("/api/marketplace/teacher/availability/")
+        self.assertEqual(avail3.status_code, 200)
+        self.assertEqual(avail3.data["availability_mode"], "published")
+        self.assertEqual(self.teacher_client.get("/api/teachers/submissions/queue/").status_code, 200)
+        self.assertEqual(self.teacher_client.get(f"/api/teachers/materials/{mat_id}/export/pdf/").status_code, 200)

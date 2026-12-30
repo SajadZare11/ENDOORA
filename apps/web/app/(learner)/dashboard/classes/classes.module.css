@@ -1,3 +1,66 @@
+.container[dir="rtl"] .classesGrid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+}
+.container[dir="rtl"] .joinCodeSection[hidden] { display: none; }
+.container[dir="rtl"] .assignmentsCard {
+  flex-wrap: wrap;
+  background: var(--color-surface);
+  border-color: var(--line);
+  box-shadow: none;
+  gap: .75rem;
+}
+.container[dir="rtl"] :is(.assignmentsIcon,.assignmentsDesc),
+.container[dir="rtl"] .assignmentsActions a > span:first-child { display: none; }
+.container[dir="rtl"] .assignmentsCard::before { display: none; }
+.container[dir="rtl"] :is(.assignmentsTitle,.classTitle,.joinCodeTitle) { color: var(--color-text); }
+.container[dir="rtl"] :is(.joinCodeSection,.classCardPast) { background: var(--soft); border-color: var(--line); }
+.container[dir="rtl"] :is(.marketplaceBtn,.assignmentsSecondaryBtn) { color: var(--blue); background: var(--paper); border-color: var(--line); cursor: pointer; }
+.container[dir="rtl"] { max-width: var(--panel-width); padding: 0; }
+.container[dir="rtl"] .title { font-size: var(--panel-title); }
+.container[dir="rtl"] .headerCard { padding: 0; background: none; border: 0; box-shadow: none; }
+.container[dir="rtl"] :is(.classCard,.assignmentsCard,.emptyState) {
+  border-radius: var(--panel-radius); border-color: var(--line); background: var(--paper); box-shadow: none; transform: none;
+}
+.container[dir="rtl"] :is(.description,.teacherInfo,.scheduleRow,.scheduleRowPast,.codeLabel,.emptyState,.tabBtn) { color: var(--sub); }
+.container[dir="rtl"] :is(.tabsContainer,.scheduleBox,.scheduleBoxPast) { border-color: var(--line); background: none; }
+.container[dir="rtl"] :is(.tabBtn:hover,.tabBtnActive) { color: var(--blue); border-bottom-color: var(--blue); }
+.container[dir="rtl"] :is(.badge,.tabCount,.codeBox,.codeDigits,.liveGatePillLocked,.assignmentsBadgeAlert) {
+  background: var(--soft); color: var(--blue); border-color: transparent;
+}
+.container[dir="rtl"] :is(.liveGatePillActive,.assignmentsBadgeSuccess) { background: var(--paper); color: var(--green); border-color: var(--green); }
+.container[dir="rtl"] :is(.liveGatePill,.codeBox) { white-space: normal; font-size: .9rem; }
+.container[dir="rtl"] :is(.scheduleRow,.scheduleRowPast) span, .container[dir="rtl"] .copyCodeBtn {
+  display: inline-flex; gap: .45rem; align-items: center;
+}
+.container[dir="rtl"] :is(.scheduleRow,.scheduleRowPast) strong { color: var(--color-text); }
+.container[dir="rtl"] :is(.joinOnlineBtn,.copyCodeBtn,.marketplaceBtn,.assignmentsActions a) {
+  min-height: 44px; border-radius: .75rem; font-size: .94rem; box-shadow: none; transform: none;
+}
+.container[dir="rtl"] :is(.joinOnlineBtn,.copyCodeBtn) { color: var(--blue); background: var(--paper); border: 1px solid var(--line); }
+.container[dir="rtl"] :is(.joinOnlineBtn,.copyCodeBtn):hover { border-color: var(--blue); }
+.container[dir="rtl"] :is(.joinOnlineBtn[data-open],.assignmentsPrimaryBtn) { background: var(--panel-action); color: white; }
+.container[dir="rtl"] :is(.joinOnlineBtn[data-open],.assignmentsPrimaryBtn):hover { background: var(--panel-hover); }
+.container[dir="rtl"] :is(.scheduleRow,.codeBox) { flex-wrap: wrap; gap: .4rem; }
+.container[dir="rtl"] .classCard { overflow-wrap: anywhere; }
+.container[dir="rtl"] .classesGrid:has(> :only-child) { grid-template-columns: minmax(0,1fr); }
+@media (min-width: 65rem) {
+  .container[dir="rtl"] .classCard:only-child {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0,1fr));
+    align-items: center;
+  }
+}
+.container[dir="rtl"] .assignmentsActions { max-width: 100%; }
+@media (max-width: 48rem) {
+  .container[dir="rtl"] { padding: 0; gap: .85rem; }
+  .container[dir="rtl"] :is(.joinCodeSection,.classCard) { padding: .85rem; }
+  .container[dir="rtl"] .tabBtn { padding: .7rem .2rem; flex: 1; font-size: .85rem; }
+  .container[dir="rtl"] .joinCodeForm { flex-direction: column; }
+  .container[dir="rtl"] .assignmentsActions { flex-direction: row; margin-top: 0; gap: .5rem; }
+  .container[dir="rtl"] .assignmentsActions a { flex: 1; padding-inline: .5rem; }
+  .container[dir="rtl"] .description { display: none; }
+  .container[dir="rtl"] .joinCodeForm input { width: 100%; min-height: 44px; }
+}
 .container {
   display: flex;
   flex-direction: column;

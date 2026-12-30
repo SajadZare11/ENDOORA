@@ -16,7 +16,7 @@ from rest_framework import status
 from rest_framework.authentication import SessionAuthentication
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
-from rest_framework.throttling import ScopedRateThrottle
+from rest_framework.throttling import ScopedRateThrottle, UserRateThrottle
 from rest_framework.views import APIView
 
 from security.pow import enforce_pow_if_required
@@ -53,8 +53,14 @@ def bilingual_error(code: str, fa: str, en: str, *, http_status: int):
     )
 
 
+class CsrfTokenThrottle(UserRateThrottle):
+    scope = "csrf_token"
+    rate = "30/min"
+
+
 class CsrfTokenView(APIView):
-    authentication_classes = []
+    authentication_classes = [SessionAuthentication]
+    throttle_classes = [CsrfTokenThrottle]
     permission_classes = [AllowAny]
 
     def get(self, request):
@@ -96,8 +102,12 @@ class LoginView(APIView):
                 http_status=status.HTTP_400_BAD_REQUEST,
             )
 
+        # Django rotates anonymous sessions and flushes a different account's
+        # session. Only a re-login that retained its key needs another rotation.
+        previous_key = request.session.session_key
         login(request, user)
-        request.session.cycle_key()
+        if previous_key and request.session.session_key == previous_key:
+            request.session.cycle_key()
         return Response(AccountSerializer(user).data)
 
 

@@ -307,7 +307,6 @@ class LearnerSafeSectionSerializer(serializers.ModelSerializer):
             "instructions_en",
             "instructions_fa",
             "audio_media_url",
-            "audio_script",
             "passages_tasks",
         ]
         read_only_fields = fields

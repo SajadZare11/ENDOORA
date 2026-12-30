@@ -1,117 +1,160 @@
-"""Generate pure PNG and SVG icons for Endoora PWA without external dependencies."""
+"""Generate Endoora browser favicons, Apple Touch icon, and PWA icons from endoora-mark.png."""
+from __future__ import annotations
+
 import os
-import struct
-import zlib
+from PIL import Image, ImageDraw, ImageFilter
 
-def make_png(width: int, height: int, bg_color=(15, 23, 42), fg_color=(13, 148, 136), accent_color=(6, 182, 212)) -> bytes:
-    """Generate RGBA PNG bytes with stylized Endoora portal/door emblem."""
-    raw_rows = []
-    cx, cy = width / 2.0, height / 2.0
-    r_outer = min(width, height) * 0.42
-    r_inner = r_outer * 0.65
 
-    for y in range(height):
-        row = bytearray([0])  # filter byte: 0 (None)
-        for x in range(width):
-            dx = x - cx
-            dy = y - cy
-            dist = (dx * dx + dy * dy) ** 0.5
+ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+WEB_DIR = os.path.join(ROOT_DIR, "apps", "web")
+SOURCE_MARK_PATH = os.path.join(WEB_DIR, "public", "images", "endoora-mark.png")
+APP_DIR = os.path.join(WEB_DIR, "app")
+PUBLIC_ICONS_DIR = os.path.join(WEB_DIR, "public", "icons")
 
-            # Default to background
-            r, g, b, a = bg_color[0], bg_color[1], bg_color[2], 255
+WHITE_BG = (255, 255, 255, 255)
 
-            # Check if within outer circle ring
-            if dist <= r_outer:
-                # Gradient factor from top to bottom
-                t = (y / height)
-                cr = int(accent_color[0] * (1 - t) + fg_color[0] * t)
-                cg = int(accent_color[1] * (1 - t) + fg_color[1] * t)
-                cb = int(accent_color[2] * (1 - t) + fg_color[2] * t)
-                
-                # Arch doorway cutout: arch top + rectangle bottom
-                is_doorway = False
-                door_w = r_inner * 0.7
-                door_h = r_inner * 1.1
-                arch_cy = cy - (door_h * 0.2)
 
-                # Upper arch
-                if dy <= -(door_h * 0.2):
-                    arch_dist = (dx * dx + (y - arch_cy) ** 2) ** 0.5
-                    if arch_dist <= door_w:
-                        is_doorway = True
-                # Lower door rectangle
-                elif abs(dx) <= door_w and (y - arch_cy) <= door_h:
-                    is_doorway = True
+def load_cropped_mark(path: str) -> Image.Image:
+    """Load the transparent Endoora mark and crop to its visible alpha bounding box."""
+    mark = Image.open(path).convert("RGBA")
+    alpha = mark.getchannel("A")
+    visible_mask = alpha.point(lambda p: 255 if p > 15 else 0)
+    bbox = visible_mask.getbbox()
+    if bbox:
+        mark = mark.crop(bbox)
+    return mark
 
-                if is_doorway:
-                    # Door interior: glowing teal/white
-                    glow = max(0.0, 1.0 - (dist / r_inner))
-                    r = int(cr * (1 - glow * 0.4) + 255 * glow * 0.4)
-                    g = int(cg * (1 - glow * 0.4) + 255 * glow * 0.4)
-                    b = int(cb * (1 - glow * 0.4) + 255 * glow * 0.4)
-                else:
-                    # Outer emblem frame
-                    r, g, b = cr, cg, cb
 
-            row.extend([r, g, b, a])
-        raw_rows.append(bytes(row))
+def make_badge_icon(
+    mark: Image.Image,
+    size: int,
+    *,
+    rounded: bool = True,
+    corner_ratio: float = 0.22,
+    mark_scale: float = 0.76,
+    sharpen_small: bool = False,
+) -> Image.Image:
+    """Render the Endoora mark centered inside a crisp white rounded or full square."""
+    # Supersample at 4x for smooth antialiased rounded corners and crisp downsampling
+    ss = max(4, 256 // max(size, 1)) if size <= 64 else 2
+    hi = size * ss
 
-    raw_data = b"".join(raw_rows)
-    compressed = zlib.compress(raw_data, 9)
+    canvas = Image.new("RGBA", (hi, hi), (0, 0, 0, 0))
+    if rounded:
+        mask = Image.new("L", (hi, hi), 0)
+        draw = ImageDraw.Draw(mask)
+        radius = int(round(hi * corner_ratio))
+        draw.rounded_rectangle([(0, 0), (hi - 1, hi - 1)], radius=radius, fill=255)
+        bg = Image.new("RGBA", (hi, hi), WHITE_BG)
+        canvas.paste(bg, (0, 0), mask)
+    else:
+        canvas.paste(WHITE_BG, (0, 0, hi, hi))
 
-    # PNG signature
-    png = b"\x89PNG\r\n\x1a\n"
+    # Scale mark preserving aspect ratio to fit within mark_scale * hi
+    max_dim = int(round(hi * mark_scale))
+    mw, mh = mark.size
+    scale = min(max_dim / mw, max_dim / mh)
+    target_w = max(1, int(round(mw * scale)))
+    target_h = max(1, int(round(mh * scale)))
+    resized_mark = mark.resize((target_w, target_h), Image.Resampling.LANCZOS)
 
-    # IHDR
-    ihdr_data = struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0)
-    ihdr_crc = zlib.crc32(b"IHDR" + ihdr_data)
-    png += struct.pack(">I", len(ihdr_data)) + b"IHDR" + ihdr_data + struct.pack(">I", ihdr_crc)
+    offset_x = (hi - target_w) // 2
+    offset_y = (hi - target_h) // 2
+    canvas.alpha_composite(resized_mark, dest=(offset_x, offset_y))
 
-    # IDAT
-    idat_crc = zlib.crc32(b"IDAT" + compressed)
-    png += struct.pack(">I", len(compressed)) + b"IDAT" + compressed + struct.pack(">I", idat_crc)
+    out = canvas.resize((size, size), Image.Resampling.LANCZOS)
+    if sharpen_small and size <= 48:
+        # Gentle unsharp mask keeps the blue door, doorknob, and E-bars crisp in 16px/32px tabs
+        rgb = out.convert("RGB").filter(ImageFilter.UnsharpMask(radius=0.6, percent=95, threshold=2))
+        r, g, b = rgb.split()
+        out = Image.merge("RGBA", (r, g, b, out.getchannel("A")))
+    return out
 
-    # IEND
-    iend_crc = zlib.crc32(b"IEND")
-    png += struct.pack(">I", 0) + b"IEND" + struct.pack(">I", iend_crc)
 
-    return png
-
-def make_svg(width=512, height=512) -> str:
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}">
+def make_svg() -> str:
+    """Crisp vector SVG icon: white rounded square with the Endoora open door + E mark."""
+    return """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <defs>
-    <linearGradient id="endooraGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#06B6D4" />
-      <stop offset="100%" stop-color="#0D9488" />
+    <linearGradient id="endooraDoor" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#004DA8" />
+      <stop offset="100%" stop-color="#00317A" />
     </linearGradient>
-    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
-      <feGaussianBlur stdDeviation="8" result="blur" />
-      <feComposite in="SourceGraphic" in2="blur" operator="over" />
-    </filter>
+    <linearGradient id="endooraBars" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#389BFF" />
+      <stop offset="100%" stop-color="#1E7CE8" />
+    </linearGradient>
   </defs>
-  <rect width="100%" height="100%" fill="#0F172A" rx="112" />
-  <circle cx="256" cy="256" r="190" fill="none" stroke="url(#endooraGrad)" stroke-width="24" filter="url(#glow)" />
-  <path d="M 180 340 L 180 230 A 76 76 0 0 1 332 230 L 332 340 Z" fill="url(#endooraGrad)" />
-  <circle cx="296" cy="285" r="10" fill="#0F172A" />
-</svg>'''
+  <rect width="512" height="512" rx="112" fill="#FFFFFF" />
+  <g transform="translate(88, 62)">
+    <!-- Open Door -->
+    <path d="M 14 58 C 14 48 20 42 30 38 L 154 6 C 164 3 172 10 172 20 L 172 368 C 172 378 164 384 154 381 L 30 330 C 20 326 14 318 14 308 Z" fill="url(#endooraDoor)" />
+    <!-- Doorknob -->
+    <circle cx="131" cy="194" r="16" fill="#FFFFFF" />
+    <!-- Top Flourish -->
+    <path d="M 196 66 C 228 56 266 44 294 14 L 294 36 C 294 48 286 58 274 63 L 206 86 Z" fill="url(#endooraBars)" opacity="0.88" />
+    <!-- Top E Bar -->
+    <path d="M 206 108 C 206 96 213 88 224 84 L 302 58 C 314 54 322 60 322 72 L 322 108 C 322 120 314 130 302 134 L 206 164 Z" fill="url(#endooraBars)" />
+    <!-- Middle E Bar -->
+    <path d="M 206 192 L 304 166 C 314 163 320 169 320 180 L 320 212 C 320 223 313 231 302 234 L 206 254 Z" fill="url(#endooraBars)" />
+    <!-- Bottom E Bar -->
+    <path d="M 206 282 L 306 270 C 316 269 322 276 322 287 L 322 332 C 322 341 315 347 306 346 L 206 332 Z" fill="url(#endooraBars)" />
+  </g>
+</svg>
+"""
 
-def main():
-    target_dir = os.path.join(os.path.dirname(__file__), "..", "apps", "web", "public", "icons")
-    os.makedirs(target_dir, exist_ok=True)
 
-    with open(os.path.join(target_dir, "icon-192.png"), "wb") as f:
-        f.write(make_png(192, 192))
+def main() -> None:
+    if not os.path.exists(SOURCE_MARK_PATH):
+        raise FileNotFoundError(f"Source brand mark not found: {SOURCE_MARK_PATH}")
 
-    with open(os.path.join(target_dir, "icon-512.png"), "wb") as f:
-        f.write(make_png(512, 512))
+    os.makedirs(PUBLIC_ICONS_DIR, exist_ok=True)
+    mark = load_cropped_mark(SOURCE_MARK_PATH)
 
-    with open(os.path.join(target_dir, "icon-maskable.png"), "wb") as f:
-        f.write(make_png(512, 512, bg_color=(11, 15, 25)))
+    # 1. Multi-size favicon.ico in apps/web/app/ (served at /favicon.ico by Next.js)
+    ico_sizes = [16, 32, 48]
+    ico_frames = [
+        make_badge_icon(mark, s, rounded=True, corner_ratio=0.22, mark_scale=0.80, sharpen_small=True)
+        for s in ico_sizes
+    ]
+    favicon_path = os.path.join(APP_DIR, "favicon.ico")
+    ico_frames[-1].save(
+        favicon_path,
+        format="ICO",
+        sizes=[(s, s) for s in ico_sizes],
+        append_images=ico_frames[:-1],
+    )
 
-    with open(os.path.join(target_dir, "icon.svg"), "w", encoding="utf-8") as f:
-        f.write(make_svg(512, 512))
+    # 2. Next.js App Router PNG icon (apps/web/app/icon.png)
+    app_icon = make_badge_icon(mark, 512, rounded=True, corner_ratio=0.22, mark_scale=0.76)
+    app_icon.save(os.path.join(APP_DIR, "icon.png"), format="PNG", optimize=True)
 
-    print(f"Generated icons in {target_dir}")
+    # 3. Apple Touch Icon (apps/web/app/apple-icon.png) — solid full-bleed white square for iOS masking
+    apple_icon = make_badge_icon(mark, 180, rounded=False, mark_scale=0.72).convert("RGB")
+    apple_icon.save(os.path.join(APP_DIR, "apple-icon.png"), format="PNG", optimize=True)
+
+    # 4. PWA & manifest icons (apps/web/public/icons/)
+    icon_192 = make_badge_icon(mark, 192, rounded=True, corner_ratio=0.22, mark_scale=0.76)
+    icon_192.save(os.path.join(PUBLIC_ICONS_DIR, "icon-192.png"), format="PNG", optimize=True)
+
+    icon_512 = make_badge_icon(mark, 512, rounded=True, corner_ratio=0.22, mark_scale=0.76)
+    icon_512.save(os.path.join(PUBLIC_ICONS_DIR, "icon-512.png"), format="PNG", optimize=True)
+
+    # Maskable icon: full-bleed white background with mark inside 80% safe circle
+    icon_maskable = make_badge_icon(mark, 512, rounded=False, mark_scale=0.60).convert("RGB")
+    icon_maskable.save(os.path.join(PUBLIC_ICONS_DIR, "icon-maskable.png"), format="PNG", optimize=True)
+
+    with open(os.path.join(PUBLIC_ICONS_DIR, "icon.svg"), "w", encoding="utf-8") as f:
+        f.write(make_svg())
+
+    print("Generated Endoora icons:")
+    print(f"  - {favicon_path}")
+    print(f"  - {os.path.join(APP_DIR, 'icon.png')}")
+    print(f"  - {os.path.join(APP_DIR, 'apple-icon.png')}")
+    print(f"  - {os.path.join(PUBLIC_ICONS_DIR, 'icon-192.png')}")
+    print(f"  - {os.path.join(PUBLIC_ICONS_DIR, 'icon-512.png')}")
+    print(f"  - {os.path.join(PUBLIC_ICONS_DIR, 'icon-maskable.png')}")
+    print(f"  - {os.path.join(PUBLIC_ICONS_DIR, 'icon.svg')}")
+
 
 if __name__ == "__main__":
     main()

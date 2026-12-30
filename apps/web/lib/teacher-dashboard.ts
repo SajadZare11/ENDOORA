@@ -17,12 +17,28 @@ export type TeacherCountSummary = {
   note_en: string;
 };
 
+export type TeacherStagePermissions = {
+  tier: 0 | 1 | 2 | 3;
+  tier_label_fa: string;
+  ai_daily_limit: number;
+  question_bank: "read_only" | "draft" | "full";
+  online_exams: "read_only" | "draft" | "full";
+  resources: "preview" | "interview_prep" | "full_view" | "full";
+  availability: "locked" | "draft" | "published";
+  classes: "locked" | "full";
+  grading: "locked" | "full";
+  gradebook: "locked" | "full";
+  marketplace: "locked" | "full";
+  learning_hub: "locked" | "full";
+};
+
 export type TeacherHome = {
   user_id: string;
   greeting_name: string;
   preferred_locale: TeacherLocale;
   verification_status: "verified" | "unverified";
   verification_stage?: number;
+  stage_permissions?: TeacherStagePermissions;
   approved_levels?: string[];
   approved_age_groups?: string[];
   profile_completeness_percent: number;

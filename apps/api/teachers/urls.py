@@ -99,6 +99,16 @@ from .curriculum_views import (
     TeacherStudentRecordMasteryView,
     TeacherStudentSendHomeworkView,
 )
+from .public_classes_views import (
+    PublicClassCatalogView,
+    MyPublicEnrollmentsView,
+    PublicClassEnrollView,
+    PublicClassWaitlistView,
+    TeacherClassWaitlistView,
+    TeacherClassPublicActionView,
+    AdminPublicClassListView,
+    AdminPublicClassReviewView,
+)
 
 app_name = "teachers"
 
@@ -107,6 +117,14 @@ urlpatterns = [
     path("dashboard/", TeacherDashboardView.as_view(), name="dashboard"),
     path("dashboard/events/", TeacherDashboardEventView.as_view(), name="dashboard-events"),
 
+    # Public Courses Catalog (/classes), Enrollment, Waitlist & Admin Review
+    path("public-classes/", PublicClassCatalogView.as_view(), name="public-class-catalog"),
+    path("public-classes/my-enrollments/", MyPublicEnrollmentsView.as_view(), name="public-class-my-enrollments"),
+    path("public-classes/<uuid:pk>/enroll/", PublicClassEnrollView.as_view(), name="public-class-enroll"),
+    path("public-classes/<uuid:pk>/waitlist/", PublicClassWaitlistView.as_view(), name="public-class-waitlist"),
+    path("admin/public-classes/", AdminPublicClassListView.as_view(), name="admin-public-class-list"),
+    path("admin/public-classes/<uuid:pk>/review/", AdminPublicClassReviewView.as_view(), name="admin-public-class-review"),
+
     # Classes & Roster (Day 33 & 7-digit code)
     path("classes/", TeacherClassListCreateView.as_view(), name="class-list-create"),
     path("classes/lookup-by-code/", ClassByCodeLookupView.as_view(), name="class-lookup-by-code"),
@@ -114,6 +132,8 @@ urlpatterns = [
     path("classes/join-by-code/", LearnerJoinClassByCodeView.as_view(), name="class-join-by-code"),
     path("classes/join/", LearnerJoinClassByCodeView.as_view(), name="class-join"),
     path("classes/<uuid:pk>/", TeacherClassDetailView.as_view(), name="class-detail"),
+    path("classes/<uuid:pk>/waitlist/", TeacherClassWaitlistView.as_view(), name="class-waitlist"),
+    path("classes/<uuid:pk>/public-action/", TeacherClassPublicActionView.as_view(), name="class-public-action"),
     path("classes/<uuid:pk>/invite/", TeacherLearnerInviteView.as_view(), name="class-invite-learner"),
     path("classes/<uuid:class_pk>/sessions/", ClassSessionListCreateView.as_view(), name="class-session-list-create"),
     path("classes/<uuid:class_pk>/learners/<uuid:learner_pk>/overview/", TeacherLearnerOverviewView.as_view(), name="class-learner-overview"),

@@ -6,8 +6,9 @@ import type {
   LeaderboardEntry,
   LeaderboardPeriod,
 } from "../../data/skills/games/types";
+import { getWritingDailyBounty } from "../../data/skills/games/writing-clue-curriculum.ts";
 import { vocabularyResult } from "./vocabulary-rules.ts";
-import { scopedLocalStorage } from "../client-storage.ts";
+import { getActiveUserId, scopedLocalStorage } from "../client-storage.ts";
 
 const STORAGE_KEY = "endoora_skills_progress_v1";
 const LEADERBOARD_USER_KEY = "endoora_skills_user_profile_v1";
@@ -94,7 +95,25 @@ export function loadAllSkillsProgress(): AllSkillsProgress {
     const raw = scopedLocalStorage.getItem(STORAGE_KEY);
     if (!raw) return getDefaultProgress();
     const parsed = JSON.parse(raw);
-    return { ...getDefaultProgress(), ...parsed };
+    const all = getDefaultProgress();
+    for (const skill of Object.keys(all) as SkillKey[]) {
+      for (const level of CEFR_ORDER) {
+        const saved = parsed?.[skill]?.[level];
+        if (!saved) continue;
+        const tier = all[skill][level];
+        if (Number.isInteger(saved.unlockedLevel)) tier.unlockedLevel = Math.min(10, Math.max(1, saved.unlockedLevel));
+        if (Number.isFinite(saved.totalXp) && saved.totalXp >= 0) tier.totalXp = saved.totalXp;
+        for (const key of ["stars", "highScores", "bestPoints"] as const) {
+          const values: Record<number, number> = {};
+          for (let stage = 1; stage <= 10; stage++) {
+            const n = saved[key]?.[stage];
+            if (Number.isFinite(n) && n >= 0 && (key !== "stars" || (Number.isInteger(n) && n <= 3))) values[stage] = n;
+          }
+          tier[key] = values;
+        }
+      }
+    }
+    return all;
   } catch {
     return getDefaultProgress();
   }
@@ -117,8 +136,15 @@ export function getSkillProgress(skill: SkillKey, cefr: CefrLevel): SkillProgres
 // ==========================================
 // 3. DAILY RECORD & BEST POINTS TRACKING
 // ==========================================
-export function getTodayKey(): string {
-  const d = new Date();
+// Use the same calendar as the XP ledger for accounts. Guest play uses the device calendar.
+function gameDate() {
+  const date = new Date();
+  if (!getActiveUserId()) return date;
+  const day = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Tehran" }).format(date);
+  return new Date(day + "T12:00:00");
+}
+
+export function getTodayKey(d = gameDate()): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
@@ -126,7 +152,8 @@ export function getDailyRecords(): Record<string, number> {
   if (typeof window === "undefined") return {};
   try {
     const raw = scopedLocalStorage.getItem(DAILY_RECORDS_KEY);
-    return raw ? JSON.parse(raw) : {};
+    const records = raw ? JSON.parse(raw) : {};
+    return Object.fromEntries(Object.entries(records).filter(([, n]) => Number.isFinite(n))) as Record<string, number>;
   } catch {
     return {};
   }
@@ -138,19 +165,38 @@ export function getLevelDailyHighScore(skill: SkillKey, cefr: CefrLevel): number
   return records[key] || 0;
 }
 
-export function saveLevelDailyHighScore(skill: SkillKey, cefr: CefrLevel, score: number): boolean {
+// Keep calendar days in local time, including across daylight-saving changes.
+function periodDays(period: LeaderboardPeriod) {
+  const today = gameDate();
+  return Array.from({ length: period === "weekly" ? 7 : 1 }, (_, offset) =>
+    getTodayKey(new Date(today.getFullYear(), today.getMonth(), today.getDate() - offset)));
+}
+
+export function saveLevelDailyHighScore(
+  skill: SkillKey, cefr: CefrLevel, score: number,
+  details: { xp?: number; seconds?: number; streak?: number } = {}
+): boolean {
   if (typeof window === "undefined") return false;
   try {
     const records = getDailyRecords();
-    const key = `${getTodayKey()}_${skill}_${cefr}`;
+    const days = periodDays("weekly");
+    const key = `${days[0]}_${skill}_${cefr}`;
     const previous = records[key] || 0;
-    if (score > previous) {
-      records[key] = score;
-      scopedLocalStorage.setItem(DAILY_RECORDS_KEY, JSON.stringify(records));
-      return true; // Broke daily record!
+    records[key] = Math.max(score, previous);
+    const xpKey = days[0] + "_xp";
+    records[xpKey] = (records[xpKey] ?? 0) + (details.xp ?? 0);
+    if (details.seconds && details.seconds > 0) {
+      records[key + "_time"] = Math.min(records[key + "_time"] || Infinity, details.seconds);
     }
-  } catch {}
-  return false;
+    if (details.streak) records[key + "_streak"] = Math.max(records[key + "_streak"] || 0, details.streak);
+    for (const id of Object.keys(records)) {
+      if (id.slice(0, 10) < days[6]) delete records[id];
+    }
+    scopedLocalStorage.setItem(DAILY_RECORDS_KEY, JSON.stringify(records));
+    return score > previous;
+  } catch {
+    return false;
+  }
 }
 
 export function getStageBestPoints(skill: SkillKey, cefr: CefrLevel, stageNum: number): number {
@@ -218,13 +264,41 @@ export function formatStopwatchTime(seconds: number): string {
   if (!seconds || seconds <= 0) return "00:00.0";
   const mins = Math.floor(seconds / 60);
   const secs = Math.floor(seconds % 60);
-  const tenths = Math.floor((seconds % 1) * 10);
+  const tenths = Math.floor(seconds * 10) % 10;
   return `${mins.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}.${tenths}`;
 }
 
 // ==========================================
 // 4. LEVEL & RUSH COMPLETION HANDLERS
 // ==========================================
+// One durable entry per successful round. Separate keys avoid lost updates between tabs.
+export const ROUND_PREFIX = "endoora_skills_outbox_";
+export const ROUND_EVENT = "endoora:skill-round";
+export type Attempt = { id?: string; ticket?: string; steps: number[][] };
+// The end of a quick round can race the response to its start request.
+export const pendingTickets = new Map<string, Promise<string | undefined>>();
+export function queueSkillRound(result: {
+  attempt?: Attempt;
+  skill: SkillKey; cefr: CefrLevel; stage: number; accuracy: number; score: number;
+  correct?: number; attempts?: number; improvement?: number; streak?: number;
+  seconds?: number; decisions?: Record<number, string>; ending?: string; hearts?: number;
+}) {
+  if (typeof window === "undefined" || !getActiveUserId() || !window.dispatchEvent) return;
+  const {attempt, ...round} = result;
+  const id = attempt?.id ?? crypto.randomUUID();
+  const key = ROUND_PREFIX + Date.now() + "_" + id;
+  const owner = getActiveUserId();
+  const serialized = JSON.stringify({ ...round, ...attempt, id });
+  scopedLocalStorage.setItem(key, serialized, owner);
+  // Another tab may hold the sync lock while the signed receipt arrives.
+  if (!attempt?.ticket) void pendingTickets.get(id)?.then(ticket => {
+    if (ticket && scopedLocalStorage.getItem(key, owner) === serialized) {
+      scopedLocalStorage.setItem(key, JSON.stringify({ ...JSON.parse(serialized), ticket }), owner);
+    }
+  });
+  window.dispatchEvent(new CustomEvent(ROUND_EVENT, { detail: scopedLocalStorage.getItem(key, owner) === serialized }));
+}
+
 export interface SaveOutcome {
   unlockedNextLevel: boolean;
   unlockedNextCefr: boolean;
@@ -243,38 +317,22 @@ export function recordVocabRushCompletion(
   correctCount: number,
   totalAnswered: number,
   baseXp: number,
-  gameResult?: { passed: boolean; stars: number; bonusXp?: number }
+  gameResult?: { attempt?: Attempt; passed: boolean; stars: number; bonusXp?: number; improvement?: number; seconds?: number; streak?: number }
 ): SaveOutcome {
   const all = loadAllSkillsProgress();
   const currentSkillCefr = all[skill]?.[cefr] || { ...DEFAULT_SKILL_PROGRESS, unlockedLevel: cefr === "A1" ? 1 : 0 };
 
-  // An incomplete vocabulary round cannot unlock a stage or set a record.
-  if (skill === "vocabulary" && gameResult && (!gameResult.passed || levelNumber > Math.max(1, currentSkillCefr.unlockedLevel || 1))) {
+  const passed = gameResult?.passed ?? (accuracy >= 70 && totalAnswered >= 5);
+  if (!passed || !Number.isInteger(levelNumber) || levelNumber < 1 || levelNumber > currentSkillCefr.unlockedLevel) {
     return { unlockedNextLevel: false, unlockedNextCefr: false, newStarsEarned: 0, xpEarned: 0,
       newTotalXp: calculateGrandTotalXp(all), isDailyRecord: false };
   }
-  const passed = gameResult?.passed ?? (accuracy >= 70 && totalAnswered >= 5);
 
-  let stars = 0;
-  if (gameResult) stars = passed ? gameResult.stars : 0;
-  else if (accuracy >= 95 && finalScore >= 1200) stars = 3;
-  else if (accuracy >= 85 || finalScore >= 800) stars = 2;
-  else if (passed) stars = 1;
-
+  const stars = gameResult?.stars ?? (accuracy >= 95 && finalScore >= 1200 ? 3 : accuracy >= 85 || finalScore >= 800 ? 2 : 1);
   const previousStars = currentSkillCefr.stars[levelNumber] || 0;
   const newStarsEarned = Math.max(0, stars - previousStars);
-
-  // Proportional XP scaled by performance and accuracy
-  let xpEarned = 0;
-  if (passed) {
-    const multiplier = accuracy / 100;
-    xpEarned = Math.round(baseXp * multiplier + Math.min(finalScore * 0.1, 80));
-  } else {
-    // Consolation XP for effort
-    xpEarned = Math.max(10, Math.round(finalScore * 0.05));
-  }
-
-  if (passed) xpEarned += gameResult?.bonusXp ?? 0;
+  const practice = gameResult?.attempt && getActiveUserId() && !gameResult.attempt.ticket;
+  const xpEarned = practice ? 0 : Math.round(baseXp * (accuracy / 100) + Math.min(finalScore * 0.1, 80)) + (gameResult?.bonusXp ?? 0);
 
   // Update stars and scores
   currentSkillCefr.stars[levelNumber] = Math.max(previousStars, stars);
@@ -289,7 +347,9 @@ export function recordVocabRushCompletion(
   saveStageBestPoints(skill, cefr, levelNumber, finalScore);
 
   // Check if daily record was broken
-  const isDailyRecord = saveLevelDailyHighScore(skill, cefr, finalScore);
+  const isDailyRecord = saveLevelDailyHighScore(skill, cefr, finalScore, {
+    xp: xpEarned, seconds: gameResult?.seconds, streak: gameResult?.streak,
+  });
 
   let unlockedNextLevel = false;
   let unlockedNextCefr = false;
@@ -315,6 +375,14 @@ export function recordVocabRushCompletion(
 
   all[skill][cefr] = currentSkillCefr;
   saveAllSkillsProgress(all);
+  if (skill !== "reading") {
+    queueSkillRound({
+      skill, cefr, stage: levelNumber, score: finalScore, accuracy, attempt: gameResult?.attempt,
+      ...(skill === "vocabulary" ? { correct: correctCount, attempts: totalAnswered } : {}),
+      ...(skill === "speaking" ? { decisions: savedDecisions(cefr) } : {}),
+      seconds: gameResult?.seconds, streak: gameResult?.streak, improvement: gameResult?.improvement,
+    });
+  }
 
   return {
     unlockedNextLevel,
@@ -334,7 +402,7 @@ export function recordSpeedDialogueCompletion(
   accuracy: number,
   correctTurns: number,
   totalTurns: number,
-  baseXp: number = 150
+  baseXp: number = 150, attempt?: Attempt
 ): SaveOutcome & { isTimeRecord: boolean; timeString: string } {
   // Speed calculation: faster completion yields higher points for universal progression
   // Baseline ~60s yields ~1000pts; Sub-30s yields ~1600pts
@@ -349,7 +417,7 @@ export function recordSpeedDialogueCompletion(
     correctTurns,
     totalTurns,
     baseXp,
-    result
+    { ...result, seconds: finalTimeSeconds, attempt }
   );
   const isTimeRecord = result.passed && outcome.xpEarned > 0 && saveStageBestTime(skill, cefr, levelNumber, finalTimeSeconds);
 
@@ -385,6 +453,7 @@ export function recordGrammarHexCompletion(
   result: {
     finalScore: number;
     cleanStreak: number;
+    attempt?: Attempt;
     speedrunSeconds: number;
     passed: boolean;
     accuracy: number;
@@ -393,7 +462,7 @@ export function recordGrammarHexCompletion(
   baseXp: number = 100
 ): SaveOutcome {
   const all = loadAllSkillsProgress();
-  if (!result.passed || levelNumber > Math.max(1, all.grammar[cefr].unlockedLevel)) {
+  if (!result.passed || !Number.isInteger(levelNumber) || levelNumber < 1 || levelNumber > Math.max(1, all.grammar[cefr].unlockedLevel)) {
     return {
       unlockedNextLevel: false, unlockedNextCefr: false, newStarsEarned: 0, xpEarned: 0,
       newTotalXp: calculateGrandTotalXp(all), isDailyRecord: false,
@@ -408,8 +477,14 @@ export function recordGrammarHexCompletion(
   }
   return recordVocabRushCompletion(
     "grammar", cefr, levelNumber, result.finalScore, result.accuracy, result.cleanStreak, 0, baseXp,
-    { passed: true, stars: result.stars }
+    { passed: true, stars: result.stars, seconds: result.speedrunSeconds, streak: result.cleanStreak, attempt: result.attempt }
   );
+}
+
+export function savedDecisions(cefr: CefrLevel): Record<number, string> {
+  try {
+    return JSON.parse(scopedLocalStorage.getItem("endoora_sherlock_" + cefr.toLowerCase() + "_decisions") || "{}");
+  } catch { return {}; }
 }
 
 export function recordSpeakingMissionCompletion(
@@ -419,9 +494,10 @@ export function recordSpeakingMissionCompletion(
   accuracyPct: number,
   fluencyPct: number,
   wpm: number,
-  baseXp: number = 80
+  baseXp: number = 80, attempt?: Attempt
 ): SaveOutcome {
-  saveStageBestPoints("speaking", cefr, levelNumber, finalScore);
+  // Sherlock validates the dialogue and final decision score before calling this.
+  // Hints affect stars, without revoking a completed episode.
   return recordVocabRushCompletion(
     "speaking",
     cefr,
@@ -430,7 +506,8 @@ export function recordSpeakingMissionCompletion(
     accuracyPct,
     Math.round((accuracyPct / 100) * 10),
     10,
-    baseXp
+    baseXp,
+    { passed: true, attempt, stars: accuracyPct >= 95 && finalScore >= 1200 ? 3 : accuracyPct >= 85 ? 2 : 1 }
   );
 }
 
@@ -519,8 +596,22 @@ export function getWritingSolvedCases(cefr: CefrLevel): string[] {
 
 const WRITING_BOUNTY_KEY = "endoora_writing_daily_bounty_v1";
 
-export function writingBountyClaimed(today = new Date()): boolean {
+export function writingBountyClaimed(today = gameDate()): boolean {
   return typeof window !== "undefined" && scopedLocalStorage.getItem(WRITING_BOUNTY_KEY) === today.toDateString();
+}
+
+// Remember the unlock limit before the first case is solved today. Unlocking
+// a different case must not move the advertised target halfway through the day.
+const WRITING_LIMIT_KEY = "endoora_writing_bounty_limit_v1";
+
+export function currentWritingBounty(writing = loadAllSkillsProgress().writing, today = gameDate()) {
+  if (writingBountyClaimed(today)) return null;
+  const pick = getWritingDailyBounty(today, writing);
+  const [day, stored] = scopedLocalStorage.getItem(WRITING_LIMIT_KEY)?.split(":") ?? [];
+  const limit = Number(stored);
+  if (day !== getTodayKey(today) || !Number.isInteger(limit) || limit < 1 ||
+      limit >= writing[pick.cefr].unlockedLevel) return pick;
+  return getWritingDailyBounty(today, { ...writing, [pick.cefr]: { unlockedLevel: limit } });
 }
 
 export function recordWritingCaseCompletion(
@@ -534,20 +625,28 @@ export function recordWritingCaseCompletion(
     passed: boolean;
     baseXp: number;
     improvementXp: number;
+    attempt?: Attempt;
     masteryXp: number;
-    dailyXp: number;
   }
 ): SaveOutcome & { dailyXp: number } {
   const progress = loadAllSkillsProgress();
   const tier = progress.writing[cefr];
-  if (!result.passed || levelNumber > Math.max(1, tier.unlockedLevel)) {
+  if (!result.passed || !Number.isInteger(levelNumber) || levelNumber < 1 || levelNumber > Math.max(1, tier.unlockedLevel)) {
     return {
       unlockedNextLevel: false, unlockedNextCefr: false, newStarsEarned: 0, xpEarned: 0,
       newTotalXp: calculateGrandTotalXp(progress), isDailyRecord: false, dailyXp: 0,
     };
   }
 
-  const dailyXp = writingBountyClaimed() ? 0 : result.dailyXp;
+  const today = gameDate();
+  const bounty = currentWritingBounty(progress.writing, today);
+  const practice = result.attempt && getActiveUserId() && !result.attempt.ticket;
+  const dailyXp = !practice && bounty && bounty.cefr === cefr && bounty.levelNumber === levelNumber &&
+    bounty.caseCode === result.caseCode ? bounty.bountyBonusXp : 0;
+  const day = getTodayKey(today);
+  if (bounty && !scopedLocalStorage.getItem(WRITING_LIMIT_KEY)?.startsWith(day + ":")) {
+    scopedLocalStorage.setItem(WRITING_LIMIT_KEY, day + ":" + progress.writing[bounty.cefr].unlockedLevel);
+  }
   // Store solved case code
   if (typeof window !== "undefined" && result.passed) {
     try {
@@ -565,9 +664,9 @@ export function recordWritingCaseCompletion(
   const outcome = recordVocabRushCompletion(
     "writing", cefr, levelNumber, result.finalScore, result.accuracyPct,
     Math.round(result.accuracyPct / 10), 10, result.baseXp,
-    { passed: true, stars: result.stars, bonusXp: result.improvementXp + result.masteryXp + dailyXp }
+    { passed: true, stars: result.stars, improvement: result.improvementXp, attempt: result.attempt, bonusXp: result.improvementXp + result.masteryXp + dailyXp }
   );
-  if (dailyXp) scopedLocalStorage.setItem(WRITING_BOUNTY_KEY, new Date().toDateString());
+  if (dailyXp) scopedLocalStorage.setItem(WRITING_BOUNTY_KEY, today.toDateString());
   return { ...outcome, dailyXp };
 }
 
@@ -593,11 +692,17 @@ export function recordWiretapCompletion(
     finalScore: number;
     accuracyPct: number;
     signalIntegrity: number;
+    attempt?: Attempt;
     stars: number;
     passed: boolean;
     baseXp?: number;
   }
 ): SaveOutcome {
+  const all = loadAllSkillsProgress();
+  if (!result.passed || !Number.isInteger(levelNumber) || levelNumber < 1 || levelNumber > all.listening[cefr].unlockedLevel) {
+    return { unlockedNextLevel: false, unlockedNextCefr: false, newStarsEarned: 0, xpEarned: 0,
+      newTotalXp: calculateGrandTotalXp(all), isDailyRecord: false };
+  }
   if (typeof window !== "undefined" && result.passed) {
     try {
       const raw = scopedLocalStorage.getItem(WIRETAP_CASES_STORAGE_KEY);
@@ -621,7 +726,7 @@ export function recordWiretapCompletion(
     Math.round((result.accuracyPct / 100) * 10),
     10,
     baseXp,
-    { passed: result.passed, stars: result.stars }
+    { passed: result.passed, stars: result.stars, attempt: result.attempt }
   );
 }
 
@@ -741,6 +846,7 @@ export function calculateCefrTotalXp(cefr: CefrLevel, all?: AllSkillsProgress): 
 // 5. USER PROFILE & DUAL LEADERBOARD SYSTEM
 // ==========================================
 export interface LocalUserProfile {
+  visible?: boolean;
   nickname: string;
   avatar: string;
   city: string;
@@ -1272,16 +1378,10 @@ export function getLevelLeaderboard(
 
   const totalWeighted = calculateLevelTotalWeightedScore(skill, cefr, allProgress);
 
-  // Calculate user's score for this level and period
-  let userScore = 0;
-  if (period === "daily") {
-    userScore = getLevelDailyHighScore(skill, cefr);
-  } else if (period === "weekly") {
-    userScore = Math.round(totalWeighted * 0.85) || currentSkillCefr.totalXp;
-  } else {
-    // All-time: Sum of all 10 weighted stage records
-    userScore = totalWeighted || currentSkillCefr.totalXp * 2;
-  }
+  const records = period === "all-time" ? {} : getDailyRecords();
+  const keys = periodDays(period).map(day => `${day}_${skill}_${cefr}`);
+  const userScore = period === "all-time" ? totalWeighted
+    : keys.reduce((sum, key) => sum + (records[key] || 0), 0);
 
   // Daily multiplier modifier (adds slight dynamic daily jitter so daily records feel alive)
   const todayDateNum = new Date().getDate();
@@ -1329,13 +1429,17 @@ export function getLevelLeaderboard(
 
   // Look up best completion time for user
   let userBestTime: number | undefined = undefined;
-  if (skill === "grammar" || skill === "reading" || ((cefr === "C1" || cefr === "C2") && (skill === "vocabulary" || skill === "speaking"))) {
-    let minTime = 0;
-    for (let st = 1; st <= 10; st++) {
-      const t = getStageBestTime(skill, cefr, st);
-      if (t > 0 && (minTime === 0 || t < minTime)) minTime = t;
+  if (skill === "grammar" || skill === "reading" || ((cefr === "C1" || cefr === "C2") && skill === "vocabulary")) {
+    let minTime = Infinity;
+    if (period === "all-time") {
+      for (let st = 1; st <= 10; st++) {
+        const t = getStageBestTime(skill, cefr, st);
+        if (t > 0) minTime = Math.min(minTime, t);
+      }
+    } else {
+      minTime = Math.min(...keys.map(key => records[key + "_time"] || Infinity));
     }
-    if (minTime > 0) userBestTime = minTime;
+    if (minTime > 0 && Number.isFinite(minTime)) userBestTime = minTime;
   }
 
   // Current user entry
@@ -1347,13 +1451,15 @@ export function getLevelLeaderboard(
     cefrLevel: cefr,
     score: userScore,
     totalXp: currentSkillCefr.totalXp,
-    starsCount: calculateTotalStars(allProgress),
-    streakDays: userScore > 0 ? 3 : 1,
+    starsCount: Object.values(currentSkillCefr.stars).reduce((sum, n) => sum + n, 0),
+    streakDays: 0,
     rank: 0,
     isCurrentUser: true,
     bestStreak: skill === "grammar"
-      ? Number(scopedLocalStorage.getItem("endoora_grammar_streak_" + cefr) ?? 0)
-      : Math.round(userScore / 140),
+      ? period === "all-time"
+        ? Number(scopedLocalStorage.getItem("endoora_grammar_streak_" + cefr) ?? 0)
+        : Math.max(...keys.map(key => records[key + "_streak"] || 0))
+      : undefined,
     bestTimeSeconds: userBestTime,
   };
 
@@ -1370,18 +1476,20 @@ export function getLevelLeaderboard(
       const streakB = b.bestStreak || 0;
       if (streakB !== streakA) return streakB - streakA;
 
-      const timeA = a.bestTimeSeconds || 999;
-      const timeB = b.bestTimeSeconds || 999;
+      const timeA = a.bestTimeSeconds || Infinity;
+      const timeB = b.bestTimeSeconds || Infinity;
       if (timeA !== timeB) return timeA - timeB;
 
       return b.score - a.score;
     });
+  } else if (skill === "vocabulary" && (cefr === "C1" || cefr === "C2")) {
+    entries.sort((a, b) => (a.bestTimeSeconds ?? Infinity) - (b.bestTimeSeconds ?? Infinity) || b.score - a.score);
   } else if (skill === "reading") {
     // Reading Tie-Breaker: Score descending -> Lower completion time ascending
     entries.sort((a, b) => {
       if (b.score !== a.score) return b.score - a.score;
-      const timeA = a.bestTimeSeconds || 999;
-      const timeB = b.bestTimeSeconds || 999;
+      const timeA = a.bestTimeSeconds || Infinity;
+      const timeB = b.bestTimeSeconds || Infinity;
       return timeA - timeB;
     });
   } else {
@@ -1409,14 +1517,14 @@ export function getLevelLeaderboard(
 
     return {
       ...item,
-      rank: idx + 1,
+      rank: item.isCurrentUser && !item.score ? 0 : idx + 1,
       honoraryBadge,
       grammarTitle,
     };
   });
 
   const userRankItem = rankedEntries.find((e) => e.isCurrentUser);
-  const userRank = userRankItem?.rank || rankedEntries.length;
+  const userRank = userRankItem?.rank ?? 0;
   const topScore = rankedEntries[0]?.score || 0;
   const pointsToLeader = Math.max(0, topScore - userScore);
 
@@ -1429,6 +1537,7 @@ export function getLevelLeaderboard(
 
 export interface BestSkillRankResult {
   bestRank: number;
+  period: LeaderboardPeriod;
   bestSkill: SkillKey;
   skillTitleFa: string;
 }
@@ -1438,7 +1547,8 @@ export interface BestSkillRankResult {
  */
 export function getBestSkillRankForCefr(
   cefr: CefrLevel,
-  allProgress?: AllSkillsProgress
+  allProgress?: AllSkillsProgress,
+  accountRank?: (skill: SkillKey, period: "daily" | "all-time") => number
 ): BestSkillRankResult {
   const skills: SkillKey[] = ["grammar", "vocabulary", "speaking", "listening", "reading", "writing"];
   const skillNamesFa: Record<SkillKey, string> = {
@@ -1451,27 +1561,25 @@ export function getBestSkillRankForCefr(
   };
 
   const progress = allProgress || loadAllSkillsProgress();
-  let bestRank = 999;
+  let bestRank = 0;
   let bestSkill: SkillKey = "grammar";
+  let period: LeaderboardPeriod = "daily";
 
   for (const skill of skills) {
-    const dailyRank = getLevelLeaderboard(skill, cefr, "daily", progress).userRank;
-    const allTimeRank = getLevelLeaderboard(skill, cefr, "all-time", progress).userRank;
-    const skillBestRank = Math.min(dailyRank, allTimeRank);
-
-    if (skillBestRank < bestRank) {
-      bestRank = skillBestRank;
-      bestSkill = skill;
+    for (const range of ["daily", "all-time"] as const) {
+      const userRank = accountRank ? accountRank(skill, range) : getLevelLeaderboard(skill, cefr, range, progress).userRank;
+      if (userRank && (!bestRank || userRank < bestRank)) {
+        bestRank = userRank;
+        bestSkill = skill;
+        period = range;
+      }
     }
-  }
-
-  if (bestRank > 7 || bestRank === 999) {
-    bestRank = 7;
   }
 
   return {
     bestRank,
     bestSkill,
+    period,
     skillTitleFa: skillNamesFa[bestSkill] || "مهارت‌ها",
   };
 }
@@ -1547,7 +1655,9 @@ export function getGlobalLeaderboard(period: LeaderboardPeriod = "all-time"): {
     rank: 0,
   }));
 
-  const userGlobalScore = Math.round(grandTotalXp * factor);
+  const records = getDailyRecords();
+  const userGlobalScore = period === "all-time" ? grandTotalXp
+    : periodDays(period).reduce((sum, day) => sum + (records[day + "_xp"] || 0), 0);
 
   entries.push({
     id: "current-user",
@@ -1558,7 +1668,7 @@ export function getGlobalLeaderboard(period: LeaderboardPeriod = "all-time"): {
     score: userGlobalScore,
     totalXp: userGlobalScore,
     starsCount: totalStars,
-    streakDays: grandTotalXp > 0 ? 3 : 1,
+    streakDays: 0,
     rank: 0,
     isCurrentUser: true,
   });
@@ -1567,12 +1677,12 @@ export function getGlobalLeaderboard(period: LeaderboardPeriod = "all-time"): {
 
   const rankedEntries = entries.map((item, idx) => ({
     ...item,
-    rank: idx + 1,
+    rank: item.isCurrentUser && !item.score ? 0 : idx + 1,
   }));
 
   const podiumTop3 = rankedEntries.slice(0, 3);
   const userRankItem = rankedEntries.find((e) => e.isCurrentUser);
-  const userRank = userRankItem?.rank || rankedEntries.length;
+  const userRank = userRankItem?.rank ?? 0;
 
   return {
     entries: rankedEntries,

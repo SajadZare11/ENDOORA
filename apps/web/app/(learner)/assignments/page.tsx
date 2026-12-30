@@ -3,10 +3,14 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { Button } from "@endoora/ui";
+import { useLearnerHome } from "@/components/learner/LearnerShell";
+import { PersianAssignments } from "@/components/learner/PersianAssignments";
+import { needsSubmission } from "@/lib/student-plan";
 import styles from "./learner-assignments.module.css";
 import { fetchLearnerAssignments, LearnerAssignmentItem } from "@/lib/teacher-assignments";
 
 export default function LearnerAssignmentsPage() {
+  const isFa = useLearnerHome().locale === "fa";
   const [assignments, setAssignments] = useState<LearnerAssignmentItem[]>([]);
   const [activeTab, setActiveTab] = useState<"pending" | "completed">("pending");
   const [loading, setLoading] = useState(false);
@@ -41,7 +45,9 @@ export default function LearnerAssignmentsPage() {
     };
   }, []);
 
+  if (isFa) return <PersianAssignments rows={assignments} loading={loading} error={error} />;
   const pendingList = assignments.filter((a) => {
+    if (isFa) return needsSubmission(a);
     const hasAttemptsLeft = a.attempts_used < a.max_attempts;
     return (a.is_open && hasAttemptsLeft) || a.in_progress_attempt_id !== null;
   });
@@ -53,14 +59,14 @@ export default function LearnerAssignmentsPage() {
   const displayList = activeTab === "pending" ? pendingList : completedList;
 
   return (
-    <div className={styles.container}>
+    <div className={styles.container} dir={isFa ? "rtl" : undefined}>
       {/* Header Card */}
       <div className={styles.headerCard}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "var(--space-4)" }}>
           <div>
             <h1 className={styles.title}>تکالیف و ارزیابی‌های کلاسی من</h1>
             <p className={styles.description}>
-              مشاهده، انجام و پیگیری تکالیف محول شده توسط مدرسین، زمان‌بندی ددلاین‌ها و بررسی کارنامه‌های خودکار.
+              {isFa ? "مهلت هر تکلیف را ببین و بعد از ارسال، نمره و بازخوردت را بررسی کن." : "مشاهده، انجام و پیگیری تکالیف محول شده توسط مدرسین، زمان‌بندی ددلاین‌ها و بررسی کارنامه‌های خودکار."}
             </p>
           </div>
           <Link
@@ -68,7 +74,7 @@ export default function LearnerAssignmentsPage() {
             className={styles.primaryButton}
             style={{ inlineSize: "auto", textDecoration: "none", whiteSpace: "nowrap" }}
           >
-            کارنامه جامع من (My Grades) 📊
+            {isFa ? "کارنامه من" : "کارنامه جامع من (My Grades) 📊"}
           </Link>
         </div>
 
@@ -80,7 +86,7 @@ export default function LearnerAssignmentsPage() {
             variant={activeTab === "pending" ? "primary" : "secondary"}
             onClick={() => setActiveTab("pending")}
           >
-            تکالیف پیش‌رو و فعال ({pendingList.length})
+            {isFa ? `در انتظار انجام (${pendingList.length.toLocaleString("fa-IR")})` : `تکالیف پیش‌رو و فعال (${pendingList.length})`}
           </Button>
           <Button
             type="button"
@@ -88,7 +94,7 @@ export default function LearnerAssignmentsPage() {
             variant={activeTab === "completed" ? "primary" : "secondary"}
             onClick={() => setActiveTab("completed")}
           >
-            تکمیل شده و نمرات ({completedList.length})
+            {isFa ? `ارسال‌شده (${completedList.length.toLocaleString("fa-IR")})` : `تکمیل شده و نمرات (${completedList.length})`}
           </Button>
         </div>
       </div>
@@ -101,7 +107,7 @@ export default function LearnerAssignmentsPage() {
           </div>
         )}
 
-        {loading ? (
+        {isFa && error ? null : loading ? (
           <div className={styles.emptyState}>
             <p style={{ color: "var(--color-muted)" }}>در حال بارگذاری تکالیف...</p>
           </div>
@@ -129,9 +135,9 @@ export default function LearnerAssignmentsPage() {
                   <div>
                     <div className={styles.cardHeader}>
                       <span className={styles.classBadge}>
-                        {item.class_title} ({item.teacher_name})
+                        {item.class_title} {(!isFa || item.teacher_name) && `(${item.teacher_name})`}
                       </span>
-                      <span
+                      {(!isFa || item.target_cefr) && <span
                         style={{
                           fontSize: "var(--font-size-caption)",
                           fontWeight: 700,
@@ -144,7 +150,7 @@ export default function LearnerAssignmentsPage() {
                         }}
                       >
                         {item.target_cefr}
-                      </span>
+                      </span>}
                     </div>
 
                     <h2 className={styles.cardTitle}>{item.title}</h2>
@@ -183,7 +189,7 @@ export default function LearnerAssignmentsPage() {
                         </span>
                       </div>
 
-                      {item.best_score !== null && (
+                      {item.best_score !== null && (!isFa || (Number.isFinite(item.best_score) && Number.isFinite(item.total_points))) && (
                         <div className={styles.cardMetaItem}>
                           <span>بهترین نمره:</span>
                           <strong style={{ color: "var(--color-learning-teal)" }}>
@@ -204,6 +210,11 @@ export default function LearnerAssignmentsPage() {
                   </div>
 
                   <div>
+                    {isFa && activeTab === "completed" && item.is_open && attemptsLeft > 0 && !hasInProgress && (
+                      <Link href={`/assignments/${item.id}`} className={styles.primaryButton}>
+                        شروع تلاش دوباره
+                      </Link>
+                    )}
                     {activeTab === "completed" && item.latest_result_id ? (
                       <Link href={`/assignments/${item.id}/results/${item.latest_result_id}`} className={styles.secondaryButton}>
                         مشاهده کارنامه و بازخورد

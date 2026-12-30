@@ -1,0 +1,77 @@
+.reveal,
+.revealGroup {
+  --reveal-y: 20px;
+  --reveal-y-mobile: 12px;
+  --reveal-duration: 480ms;
+  --reveal-duration-mobile: 360ms;
+  --reveal-delay: 0ms;
+  --reveal-delay-mobile: 0ms;
+  --reveal-stagger: 55ms;
+  --reveal-ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.reveal[data-reveal="hidden"] {
+  opacity: 0;
+  transform: translate3d(0, var(--reveal-y), 0);
+  will-change: opacity, transform;
+}
+
+.reveal[data-reveal="visible"] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition:
+    opacity var(--reveal-duration) var(--reveal-ease) var(--reveal-delay),
+    transform var(--reveal-duration) var(--reveal-ease) var(--reveal-delay);
+  will-change: opacity, transform;
+}
+
+/* Desktop: stagger direct children inside a reveal group */
+@media (min-width: 54.0625rem) {
+  .revealGroup[data-reveal="hidden"] > * {
+    opacity: 0;
+    transform: translate3d(0, var(--reveal-y), 0);
+    will-change: opacity, transform;
+  }
+
+  .revealGroup[data-reveal="visible"] > * {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    transition:
+      opacity var(--reveal-duration) var(--reveal-ease)
+        calc(var(--reveal-delay) + (var(--reveal-item-index, 0) * var(--reveal-stagger))),
+      transform var(--reveal-duration) var(--reveal-ease)
+        calc(var(--reveal-delay) + (var(--reveal-item-index, 0) * var(--reveal-stagger)));
+    will-change: opacity, transform;
+  }
+}
+
+/* Mobile: shorter travel, snappier timing, unified group reveal for horizontal scrollers */
+@media (max-width: 54rem) {
+  .reveal[data-reveal="hidden"],
+  .revealGroup[data-reveal="hidden"] {
+    opacity: 0;
+    transform: translate3d(0, var(--reveal-y-mobile), 0);
+    will-change: opacity, transform;
+  }
+
+  .reveal[data-reveal="visible"],
+  .revealGroup[data-reveal="visible"] {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    transition:
+      opacity var(--reveal-duration-mobile) var(--reveal-ease) var(--reveal-delay-mobile),
+      transform var(--reveal-duration-mobile) var(--reveal-ease) var(--reveal-delay-mobile);
+    will-change: opacity, transform;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal[data-reveal],
+  .revealGroup[data-reveal],
+  .revealGroup[data-reveal] > * {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+    will-change: auto !important;
+  }
+}

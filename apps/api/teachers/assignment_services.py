@@ -371,7 +371,7 @@ class AssignmentService:
 
     @staticmethod
     @transaction.atomic
-    def start_learner_attempt(learner: Any, assignment_id: str) -> AssignmentAttempt:
+    def start_learner_attempt(learner: Any, assignment_id: str, *, resume_id: str = "") -> AssignmentAttempt:
         """Starts a new learner attempt or resumes an active in-progress attempt."""
         assignment = Assignment.objects.select_for_update().filter(id=assignment_id).first()
         if not assignment:
@@ -399,11 +399,16 @@ class AssignmentService:
             status=AttemptStatus.IN_PROGRESS,
         ).first()
 
+        if resume_id and (not active_attempt or str(active_attempt.pk) != resume_id):
+            raise ValidationError("این تلاش دیگر فعال نیست. وضعیت تکلیف را دوباره بررسی کن.")
         if active_attempt:
             if active_attempt.is_time_expired():
                 # Auto-close expired attempt
                 active_attempt.status = AttemptStatus.TIMED_OUT
                 active_attempt.save(update_fields=["status", "updated_at"])
+                if resume_id:
+                    # Resume cannot silently spend a new try after a timer expires.
+                    return active_attempt
             else:
                 return active_attempt
 

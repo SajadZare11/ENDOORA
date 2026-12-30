@@ -1884,429 +1884,246 @@
 /* Journey Panel */
 .journeyPanel {
   display: grid;
-  gap: var(--space-6);
-}
-
-/* Summary Strip with Start from Step 1 CTA */
-.journeySummaryBar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
   gap: var(--space-4);
-  padding: 1.1rem 1.35rem;
+  padding: clamp(1.1rem, 2.5vw, 1.75rem);
   border-radius: var(--radius-card);
   border: 1px solid var(--goal-border);
-  background: linear-gradient(135deg, var(--goal-soft), color-mix(in srgb, var(--color-surface) 94%, transparent));
-  box-shadow: 0 10px 28px -12px var(--goal-glow);
+  background: color-mix(in srgb, var(--color-surface) 96%, transparent);
+  box-shadow: 0 14px 36px -18px var(--goal-glow);
 }
 
-.journeySummaryCopy {
-  display: grid;
-  gap: 0.35rem;
-  flex: 1 1 22rem;
-}
-
-.journeyStepCountPill {
-  width: fit-content;
-  display: inline-flex;
-  align-items: center;
-  padding: 0.22rem 0.72rem;
-  border-radius: var(--radius-pill);
-  background: var(--color-surface);
-  border: 1px solid var(--goal-border);
-  color: var(--goal-text-accent);
-  font-size: 0.74rem;
-  font-weight: 800;
-}
-
-.journeySummaryCopy p {
+.routeSummary {
   margin: 0;
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: var(--color-text);
+  color: var(--goal-text-accent);
+  font-size: 0.98rem;
+  font-weight: 800;
   line-height: 1.7;
 }
 
-.goalAccentButton {
-  background: linear-gradient(135deg, var(--goal-accent), var(--goal-accent-2));
-  border-color: rgba(255, 255, 255, 0.18);
-  box-shadow: 0 8px 22px -4px var(--goal-glow);
-}
-
-.goalAccentButton:hover {
-  background: linear-gradient(135deg, var(--goal-accent), var(--goal-accent-2));
-  filter: brightness(1.07);
-  box-shadow: 0 12px 28px -4px var(--goal-glow);
-}
-
-/* Connected 4-Stop Visual Stepper */
-.journeyStepper {
-  position: relative;
-  margin: 0;
-  padding: 0;
+.routeSteps {
   list-style: none;
+  padding: 0;
+  margin: 0;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--space-4);
-}
-
-/* Horizontal Connecting Gradient Track Line */
-.journeyStepper::before {
-  content: "";
-  position: absolute;
-  inset-block-start: 2.35rem;
-  inset-inline: 5%;
-  block-size: 3px;
-  border-radius: var(--radius-pill);
-  background: linear-gradient(
-    90deg,
-    var(--goal-accent),
-    var(--goal-accent-2),
-    var(--goal-border)
-  );
-  opacity: 0.45;
-  z-index: 0;
-  pointer-events: none;
-}
-
-.journeyStationCard {
-  position: relative;
-  z-index: 1;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
   gap: 0.75rem;
-  padding: 1.25rem 1.15rem 1.05rem;
-  border-radius: var(--radius-card);
+}
+
+.routeStep {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-4);
+  padding: 1rem 1.15rem;
+  border-radius: calc(var(--radius-card) - 2px);
   border: 1px solid var(--color-border);
-  background: color-mix(in srgb, var(--color-surface) 96%, transparent);
-  cursor: pointer;
-  user-select: none;
-  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
-              border-color 0.3s ease,
-              box-shadow 0.3s ease,
-              background-color 0.3s ease;
+  background: var(--color-surface);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.journeyStationCard::before {
-  content: "";
-  position: absolute;
-  inset-block-start: 0;
-  inset-inline: 0;
-  block-size: 3px;
-  background: linear-gradient(90deg, var(--goal-accent), var(--goal-accent-2));
-  opacity: 0;
-  transition: opacity 0.25s ease;
+@keyframes routeStepSwap {
+  from {
+    opacity: 0;
+    transform: translate3d(0, var(--step-swap-y, 10px), 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
 }
 
-.journeyStationCard:hover {
-  transform: translateY(-4px);
+.routeStepSwap {
+  --step-swap-y: 10px;
+  --step-swap-duration: 280ms;
+  --step-swap-stagger: 40ms;
+  animation: routeStepSwap var(--step-swap-duration) cubic-bezier(0.16, 1, 0.3, 1)
+    calc(var(--step-index, 0) * var(--step-swap-stagger)) both;
+}
+
+.routeStep:hover {
   border-color: var(--goal-border);
-  box-shadow: 0 16px 34px -10px var(--goal-glow);
+  box-shadow: 0 8px 22px -14px var(--goal-glow);
 }
 
-.journeyStationCard[data-active="true"] {
-  transform: translateY(-4px);
-  border-color: var(--goal-accent);
-  background: linear-gradient(180deg, var(--goal-soft), var(--color-surface) 58%);
-  box-shadow:
-    0 18px 38px -10px var(--goal-glow),
-    inset 0 0 0 1px var(--goal-border);
+.routeStep[data-teacher="true"] {
+  border-color: var(--goal-border);
+  border-inline-start: 3px solid var(--goal-accent);
+  background: linear-gradient(
+    135deg,
+    var(--goal-soft),
+    color-mix(in srgb, var(--color-surface) 95%, transparent)
+  );
 }
 
-.journeyStationCard[data-active="true"]::before {
-  opacity: 1;
-}
-
-.stationTopRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-}
-
-.stationNumberOrb {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-inline-size: 2.15rem;
-  block-size: 2.15rem;
+.routeStepNumber {
+  inline-size: 2.2rem;
+  block-size: 2.2rem;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--color-canvas) 75%, var(--color-surface));
-  border: 2px solid var(--goal-border);
+  display: grid;
+  place-items: center;
+  align-self: start;
+  flex-shrink: 0;
+  background: var(--goal-soft);
+  border: 1px solid var(--goal-border);
   color: var(--goal-text-accent);
-  font: 850 0.78rem/1 var(--font-family-latin);
-  transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+  font-size: 0.92rem;
+  font-weight: 850;
 }
 
-.journeyStationCard[data-active="true"] .stationNumberOrb,
-.journeyStationCard[data-passed="true"] .stationNumberOrb {
+.routeStep[data-teacher="true"] .routeStepNumber {
   background: linear-gradient(135deg, var(--goal-accent), var(--goal-accent-2));
   border-color: transparent;
   color: #ffffff;
-  box-shadow: 0 4px 12px -2px var(--goal-glow);
 }
 
-.journeyStationCard[data-active="true"] .stationNumberOrb {
-  transform: scale(1.08);
+.routeStepBody {
+  display: grid;
+  gap: 0.4rem;
+  min-inline-size: 0;
 }
 
-.stationMenuBadge {
-  font-size: 0.7rem;
-  font-weight: 750;
-  padding: 0.2rem 0.55rem;
-  border-radius: var(--radius-pill);
-  background: var(--goal-soft);
-  color: var(--goal-text-accent);
-  border: 1px solid var(--goal-border);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-inline-size: 100%;
-}
-
-.stationHeaderRow {
+.routeStepHead {
   display: flex;
   align-items: center;
-  gap: 0.65rem;
+  flex-wrap: wrap;
+  gap: 0.5rem;
 }
 
-.stationIconBubble {
-  inline-size: 2.5rem;
-  block-size: 2.5rem;
-  border-radius: 0.75rem;
-  display: grid;
-  place-items: center;
-  font-size: 1.3rem;
-  flex-shrink: 0;
-  background: color-mix(in srgb, var(--color-canvas) 80%, var(--color-surface));
-  border: 1px solid var(--color-border);
-  transition: transform 0.25s ease;
+.routeStepIcon {
+  font-size: 1.15rem;
+  line-height: 1;
 }
 
-.journeyStationCard:hover .stationIconBubble,
-.journeyStationCard[data-active="true"] .stationIconBubble {
-  transform: scale(1.07);
-}
-
-.stationTitle {
+.routeStepHead h3 {
   margin: 0;
-  font-size: 0.96rem;
+  font-size: 1.03rem;
   font-weight: 800;
   color: var(--color-text);
-  line-height: 1.35;
+  line-height: 1.4;
 }
 
-.stationShortDesc {
-  margin: 0;
-  font-size: 0.81rem;
-  color: var(--color-muted);
-  line-height: 1.65;
-  flex: 1;
-}
-
-.stationCardFooter {
-  display: flex;
+.routeTeacherTag {
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  padding-block-start: 0.65rem;
+  padding: 0.18rem 0.65rem;
+  border-radius: var(--radius-pill);
+  background: var(--goal-soft);
+  border: 1px solid var(--goal-border);
+  color: var(--goal-text-accent);
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+
+.routeStepDo,
+.routeStepWhere,
+.routeStepNote {
+  margin: 0;
+  line-height: 1.75;
+}
+
+.routeStepDo {
+  font-size: 0.93rem;
+  color: var(--color-text);
+}
+
+.routeStepWhere {
+  font-size: 0.87rem;
+  color: var(--color-muted);
+}
+
+.routeStepWhere strong {
+  color: var(--goal-text-accent);
+  font-weight: 800;
+}
+
+.routeStepNote {
+  font-size: 0.84rem;
+  color: var(--color-muted);
+  padding-block-start: 0.35rem;
   border-block-start: 1px dashed color-mix(in srgb, var(--color-border) 80%, transparent);
 }
 
-.stationInspectHint {
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--color-muted);
-}
-
-.journeyStationCard[data-active="true"] .stationInspectHint {
-  color: var(--goal-text-accent);
-}
-
-.stationDirectLink {
-  font-size: 0.76rem;
-  font-weight: 800;
-  color: var(--goal-text-accent);
-  text-decoration: none;
-  padding: 0.22rem 0.55rem;
-  border-radius: var(--radius-control);
-  background: var(--goal-soft);
-  transition: background-color 0.2s ease, transform 0.2s ease;
-}
-
-.stationDirectLink:hover {
-  background: var(--goal-border);
-  transform: translateY(-1px);
-}
-
-/* Goal-Themed Dynamic Detail Showcase */
-.goalShowcase {
-  margin-block-start: 0;
-  border-color: var(--goal-border);
-  box-shadow:
-    0 18px 45px rgba(15, 23, 42, 0.08),
-    0 0 28px var(--goal-glow);
-}
-
-.goalShowcase::before {
-  background: linear-gradient(90deg, var(--goal-accent), var(--goal-accent-2));
-}
-
-.goalShowcase .showcaseBadge {
-  background: var(--goal-soft);
-  color: var(--goal-text-accent);
-  border-color: var(--goal-border);
-}
-
-.goalShowcase .showcaseBookLevel {
-  color: var(--goal-text-accent);
-}
-
-.goalShowcase .showcaseHighlightItem::before {
-  color: var(--goal-accent);
-}
-
-.showcaseMetaRow {
-  margin-block-end: 0.25rem;
-}
-
-.showcaseMenuLocation {
+.routeStepButton {
   display: inline-flex;
   align-items: center;
-  font-size: 0.73rem;
-  font-weight: 800;
-  color: var(--goal-text-accent);
-  background: var(--goal-soft);
-  padding: 0.16rem 0.6rem;
-  border-radius: var(--radius-pill);
-}
-
-.detailBoxHeader {
-  margin-block-end: 0.8rem;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
+  justify-content: center;
   gap: 0.5rem;
-}
-
-.detailBoxHeader strong {
-  font-size: 0.92rem;
-  color: var(--color-text);
-}
-
-.detailBoxHeader small {
-  color: var(--color-muted);
-  font-size: 0.78rem;
-}
-
-.detailCardDesc {
-  color: var(--color-muted);
-  font-size: 0.76rem;
-  line-height: 1.5;
-}
-
-.detailCardLink {
-  margin-block-start: 0.35rem;
-  font-size: 0.76rem;
+  padding: 0.6rem 1.05rem;
+  min-block-size: 44px;
+  white-space: nowrap;
+  font-size: 0.87rem;
   font-weight: 800;
   color: var(--goal-text-accent);
-}
-
-.clickableDetailCard {
-  text-decoration: none;
-  color: inherit;
-}
-
-.clickableDetailCard:hover {
-  border-color: var(--goal-accent);
-  box-shadow: 0 8px 20px -8px var(--goal-glow);
-}
-
-.skillChipGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(9.2rem, 1fr));
-  gap: 0.6rem;
-}
-
-.detailCards2 {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
-  gap: 0.75rem;
-}
-
-.detailCards3 {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
-  gap: 0.75rem;
-}
-
-.detailCards4 {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
-  gap: 0.75rem;
-}
-
-.showcaseCtaGroup {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-}
-
-.nextStationButton {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.55rem 1rem;
-  border-radius: var(--radius-control);
-  border: 1px solid var(--goal-border);
   background: var(--goal-soft);
-  color: var(--goal-text-accent);
-  font-family: inherit;
-  font-size: 0.85rem;
-  font-weight: 800;
-  cursor: pointer;
-  transition: background-color 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+  border: 1px solid var(--goal-border);
+  border-radius: var(--radius-control);
+  text-decoration: none;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease, filter 0.2s ease;
 }
 
-.nextStationButton:hover {
+.routeStepButton:hover {
   background: var(--goal-border);
   border-color: var(--goal-accent);
   transform: translateY(-1px);
 }
 
-:global([data-theme="dark"]) .goalTabButton,
-:global([data-theme="dark"]) .journeyStationCard {
+.routeStep[data-teacher="true"] .routeStepButton {
+  background: linear-gradient(135deg, var(--goal-accent), var(--goal-accent-2));
+  border-color: transparent;
+  color: #ffffff;
+  box-shadow: 0 8px 20px -6px var(--goal-glow);
+}
+
+.routeStep[data-teacher="true"] .routeStepButton:hover {
+  filter: brightness(1.07);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+:global([data-theme="dark"]) .goalTabButton {
   background: rgba(15, 23, 42, 0.72);
   border-color: rgba(255, 255, 255, 0.1);
 }
 
-:global([data-theme="dark"]) .goalTabButton[data-active="true"],
-:global([data-theme="dark"]) .journeyStationCard[data-active="true"] {
+:global([data-theme="dark"]) .goalTabButton[data-active="true"] {
   background: linear-gradient(160deg, var(--goal-soft), rgba(15, 23, 42, 0.92));
   border-color: var(--goal-border);
 }
 
-:global([data-theme="dark"]) .journeySummaryBar {
-  background: linear-gradient(135deg, var(--goal-soft), rgba(15, 23, 42, 0.85));
+:global([data-theme="dark"]) .journeyPanel {
+  background: rgba(15, 23, 42, 0.72);
 }
 
-:global([data-theme="dark"]) .journeyStepCountPill {
-  background: rgba(15, 23, 42, 0.85);
+:global([data-theme="dark"]) .routeStep {
+  background: rgba(15, 23, 42, 0.84);
+  border-color: rgba(255, 255, 255, 0.09);
+}
+
+:global([data-theme="dark"]) .routeStep[data-teacher="true"] {
+  background: linear-gradient(135deg, var(--goal-soft), rgba(15, 23, 42, 0.92));
+  border-color: var(--goal-border);
 }
 
 @media (max-width: 72rem) {
   .goalTabsRow {
     grid-template-columns: repeat(auto-fit, minmax(12.5rem, 1fr));
   }
-  .journeyStepper {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (max-width: 48rem) {
+  .routeStep {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.75rem;
+    padding: 0.9rem 0.95rem;
   }
-  .journeyStepper::before {
-    display: none;
+  .routeStepButton {
+    grid-column: 2;
+    justify-self: start;
   }
 }
 
@@ -2322,27 +2139,13 @@
     flex: 0 0 14.5rem;
     scroll-snap-align: start;
   }
-  .journeyStepper {
-    grid-template-columns: 1fr;
-    padding-inline-start: 1.25rem;
-    gap: var(--space-3);
+  .journeyPanel {
+    padding: 0.95rem;
   }
-  .journeyStepper::before {
-    display: block;
-    inset-block: 1.5rem;
-    inset-inline-start: 0.35rem;
-    inset-inline-end: auto;
-    inline-size: 3px;
-    block-size: auto;
-    background: linear-gradient(180deg, var(--goal-accent), var(--goal-accent-2));
-  }
-  .journeySummaryBar {
-    padding: 1rem;
-  }
-  .showcaseCtaGroup,
-  .nextStationButton {
-    width: 100%;
-    justify-content: center;
+  .routeStepSwap {
+    --step-swap-y: 8px;
+    --step-swap-duration: 240ms;
+    --step-swap-stagger: 30ms;
   }
 }
 
@@ -2706,4 +2509,5 @@
   .secondaryButton,
   .faqList summary::before,
   .faqList summary::after { transition: none; }
+  .routeStepSwap { animation: none; }
 }

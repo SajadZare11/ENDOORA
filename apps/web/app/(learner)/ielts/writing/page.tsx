@@ -1,5 +1,7 @@
 'use client';
 
+import { Feedback } from "@/components/ielts/Feedback";
+import { ListeningSheet } from "@/components/ielts/ListeningSheet";
 import { usePracticeDraftSave } from "@/lib/use-practice-draft-save";
 import { EndooraApiError } from "@/lib/endoora-api";
 import { Button } from "@endoora/ui";
@@ -43,7 +45,7 @@ function IELTSWritingRoomContent({ searchParams }: { searchParams: URLSearchPara
   const [loadError, setLoadError] = useState(false);
   const [isGuest, setIsGuest] = useState(false);
   const [authRequiredError, setAuthRequiredError] = useState(false);
-  const [diagramFailed, setDiagramFailed] = useState(false);
+
 
   // Draft text and telemetry
   const [task1Text, setTask1Text] = useState("");
@@ -63,8 +65,8 @@ function IELTSWritingRoomContent({ searchParams }: { searchParams: URLSearchPara
     async function initWritingRoom() {
       try {
         const available = await fetchWritingPrompts(examIdParam || undefined);
-        const first = available.find((p) => p.task_type !== "writing_task2_essay");
-        const second = available.find((p) => p.task_type === "writing_task2_essay" && p.test_id === first?.test_id);
+        let first = available.find((p) => p.task_type !== "writing_task2_essay");
+        let second = available.find((p) => p.task_type === "writing_task2_essay" && p.test_id === first?.test_id);
         if (!first || !second) throw new Error("Incomplete writing prompts");
         setPrompts([first, second]);
         let guestMode = false;
@@ -89,6 +91,9 @@ function IELTSWritingRoomContent({ searchParams }: { searchParams: URLSearchPara
           return;
         }
         if (draftIdParam && draft?.status !== "draft") throw new Error("Draft unavailable");
+        if (!examIdParam && draft?.practice_set) {
+          [first, second] = await fetchWritingPrompts(draft.practice_set);
+        }
         const matches = draft && (!setId || draft.practice_set === setId) && draft.task1_prompt_text.trim() === first.content_text.trim()
           && draft.task2_prompt_text.trim() === second.content_text.trim();
         if (draftIdParam && examIdParam && !matches) throw new Error("Different exam");
@@ -99,7 +104,8 @@ function IELTSWritingRoomContent({ searchParams }: { searchParams: URLSearchPara
               content_text: draft.task1_prompt_text || first.content_text,
               media_image_url: matches ? first.media_image_url : undefined },
             { ...second, title: draft.task2_prompt_title || second.title,
-              content_text: draft.task2_prompt_text || second.content_text },
+              content_text: draft.task2_prompt_text || second.content_text,
+              media_image_url: matches ? second.media_image_url : undefined },
           ]);
           setInitialKey(JSON.stringify([draft.task1_text, draft.task2_text]));
           setSubmissionId(draft.id);
@@ -212,7 +218,8 @@ function IELTSWritingRoomContent({ searchParams }: { searchParams: URLSearchPara
 
   return (
     <PublicShell locale="fa" currentPath="/ielts/writing">
-      <p role="note" lang="fa" dir="rtl">این صفحه پیش‌نویس متن را در حساب شما ذخیره می‌کند. ارسال برای ارزیابی و نمره‌دهی فعلاً فعال نیست. <span lang="en" dir="ltr">Writing drafts can be saved. Assessment submission and scoring are currently unavailable.</span></p>
+      {!isGuest && <Feedback skill="writing" texts={[task1Text,task2Text]} general={letter}
+        prompts={[prompts[0]?.content_text ?? "",prompts[1]?.content_text ?? ""]} durations={[task1Time,task2Time]} />}
       <div
         className={`${styles.container} ${contrastTheme === "dark" ? styles.containerDark : ""} ${
           fontScale === "large" ? styles.fontLarge : fontScale === "xl" ? styles.fontXl : ""
@@ -334,7 +341,9 @@ function IELTSWritingRoomContent({ searchParams }: { searchParams: URLSearchPara
               {activeTask === 1 ? (letter ? "Writing Task 1 — Letter" : "Writing Task 1 — Report") : "Writing Task 2 — Essay"}
             </h2>
 
-            <div className={styles.promptCard} dir="ltr" lang="en">
+            {currentPrompt?.media_image_url ?
+              <ListeningSheet key={currentPrompt.id} title={currentPrompt.title} pages={[currentPrompt.media_image_url]} task />
+              : <div className={styles.promptCard} dir="ltr" lang="en">
               {promptBody}
               {rows && <div className={styles.dataTable}>
                 <table>
@@ -345,24 +354,7 @@ function IELTSWritingRoomContent({ searchParams }: { searchParams: URLSearchPara
                   )}</tbody>
                 </table>
               </div>}
-            </div>
-
-            {activeTask === 1 && currentPrompt?.media_image_url && (
-              <div className={styles.diagramBox}>
-                <span style={{ fontSize: "var(--font-size-xs)", fontWeight: 700 }}>نمودار منبع (Source Diagram)</span>
-                {diagramFailed ? (
-                  <p role="status">نمودار بارگذاری نشد. می‌توانید تمرین را با تسک ۲ ادامه دهید.</p>
-                ) : (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={currentPrompt.media_image_url}
-                    alt="IELTS Task 1 Diagram"
-                    className={styles.diagramImage}
-                    onError={() => setDiagramFailed(true)}
-                  />
-                )}
-              </div>
-            )}
+            </div>}
 
             <div className={styles.requirementsBox}>
               <strong>نکات ضروری اگزمینر:</strong>

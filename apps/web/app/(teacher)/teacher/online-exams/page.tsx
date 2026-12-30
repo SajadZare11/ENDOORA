@@ -11,12 +11,14 @@ import {
   closeOnlineExam,
   type OnlineExamListItem,
 } from "@/lib/online-exams";
+import { fetchTeacherSaasStatus, type TeacherSaasQuota } from "@/lib/marketplace";
 
 export default function TeacherOnlineExamsPage() {
   const { locale } = useTeacherHome();
   const isFa = locale === "fa";
 
   const [exams, setExams] = useState<OnlineExamListItem[]>([]);
+  const [saasQuota, setSaasQuota] = useState<TeacherSaasQuota | null>(null);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
@@ -26,8 +28,12 @@ export default function TeacherOnlineExamsPage() {
     async function load() {
       try {
         setLoading(true);
-        const data = await listTeacherExams();
+        const [data, quota] = await Promise.all([
+          listTeacherExams(),
+          fetchTeacherSaasStatus().catch(() => null),
+        ]);
         setExams(data);
+        if (quota) setSaasQuota(quota);
       } catch (err) {
         console.error("Failed to load exams:", err);
       } finally {
@@ -101,6 +107,30 @@ export default function TeacherOnlineExamsPage() {
         </div>
 
         <div className={styles.actions}>
+          {saasQuota && saasQuota.active_exams_limit !== null && (
+            <Link
+              href="/pricing?tab=b2b"
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "0.4rem",
+                padding: "0.5rem 0.9rem",
+                borderRadius: "var(--radius-control)",
+                background: "var(--color-warning-bg)",
+                border: "1px solid var(--color-achievement-amber)",
+                color: "var(--color-warning-text)",
+                fontSize: "0.8rem",
+                fontWeight: 800,
+                textDecoration: "none",
+              }}
+            >
+              <span>
+                آزمون فعال: {saasQuota.active_exams_count.toLocaleString("fa-IR")} از{" "}
+                {saasQuota.active_exams_limit.toLocaleString("fa-IR")} (نسخه رایگان)
+              </span>
+              <span>• ارتقا ←</span>
+            </Link>
+          )}
           <Link href="/teacher/online-exams/create" style={{ textDecoration: "none" }}>
             <button
               type="button"

@@ -1,5 +1,6 @@
 "use client";
 
+import { useGameAttempt } from "./use-game-attempt";
 import { getSpeechRecognitionCtor, type SpeechRecognitionLike } from "@/lib/speech-recognition";
 import { deferSetup } from "@/lib/defer-setup";
 import React, { useState, useEffect, useRef, useMemo } from "react";
@@ -32,6 +33,15 @@ interface Props {
   onOpenLeaderboard?: () => void;
 }
 
+function shuffledResponses(responses: readonly string[]) {
+  const choices = [...responses];
+  for (let i = choices.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [choices[i], choices[j]] = [choices[j], choices[i]];
+  }
+  return choices;
+}
+
 export function SherlockSpeakingArena({
   level,
   onClose,
@@ -39,6 +49,10 @@ export function SherlockSpeakingArena({
   onGoToEpisode,
   onOpenLeaderboard,
 }: Props) {
+  const attempt = useGameAttempt(level);
+  const startedAt = useRef(0);
+  const duration = useRef(0);
+  const [pace, setPace] = useState(0);
   // Load official Sherlock Detective Stage (1 to 10) for active CEFR level
   const stage: DetectiveStage = getSherlockStage(level.levelNumber, level.cefr);
 
@@ -97,26 +111,26 @@ export function SherlockSpeakingArena({
   // Recognition refs
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const accumulatedTranscriptRef = useRef<string>("");
-  const silenceTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const [speechError, setSpeechError] = useState("");
+  const [processing, setProcessing] = useState(false);
+  const [fallbackChoices, setFallbackChoices] = useState<string[]>([]);
 
   // Cleanup audio & recognition on unmount
   useEffect(() => {
     return () => {
       stopEnglishSpeech();
-      if (silenceTimeoutRef.current) {
-        clearTimeout(silenceTimeoutRef.current);
-      }
-      if (recognitionRef.current) {
-        try {
-          recognitionRef.current.abort();
-        } catch {}
-      }
+      const active = recognitionRef.current;
+      recognitionRef.current = null;
+      active?.abort();
     };
   }, []);
 
   // Reset task state when task changes
   useEffect(() => deferSetup(() => {
     setTranscript("");
+    setSpeechError("");
+    setFallbackChoices([]);
+    setPace(0);
     accumulatedTranscriptRef.current = "";
     setTaskHasMistake(false);
     setIsTaskSuccess(false);
@@ -126,84 +140,66 @@ export function SherlockSpeakingArena({
 
   // Handle Speech Recognition toggle
   const handleToggleListening = () => {
+    if (processing) return;
     if (isListening) {
-      // User manually stopped speaking: trigger evaluation
-      if (silenceTimeoutRef.current) {
-        clearTimeout(silenceTimeoutRef.current);
-      }
-      if (recognitionRef.current) {
-        try {
-          recognitionRef.current.stop();
-        } catch {}
-      }
+      setProcessing(true);
       setIsListening(false);
+      recognitionRef.current?.stop();
       return;
     }
 
+    if (!fallbackChoices.length) setFallbackChoices(shuffledResponses(currentTask.fallbackChoices));
+    const unavailable = () => {
+      recognitionRef.current = null;
+      twinAssessmentRef.current = null;
+      setIsListening(false);
+      setProcessing(false);
+      setSpeechError("صدا دریافت نشد. می‌توانی دوباره تلاش کنی یا یکی از پاسخ‌های زیر را انتخاب کنی.");
+    };
     const SpeechRec = getSpeechRecognitionCtor();
-
-    if (!SpeechRec) {
-      setTaskHasMistake(true);
-      return;
-    }
+    if (!SpeechRec) return unavailable();
 
     try {
       const recognition = new SpeechRec();
       recognition.lang = "en-US";
-      recognition.continuous = true;
-      recognition.interimResults = true;
+      // The Whisper adapter detects silence only in single-turn mode.
+      recognition.continuous = false;
       accumulatedTranscriptRef.current = "";
       setTranscript("");
-
-      recognition.onresult = (event) => {
-        let interimText = "";
-        for (let i = event.resultIndex; i < event.results.length; ++i) {
-          if (event.results[i].isFinal) {
-            accumulatedTranscriptRef.current += (accumulatedTranscriptRef.current ? " " : "") + event.results[i][0].transcript;
-          } else {
-            interimText += event.results[i][0].transcript;
-          }
-        }
-
-        const currentLiveText = (accumulatedTranscriptRef.current + " " + interimText).trim();
-        setTranscript(currentLiveText);
-
-        // DO NOT evaluate mid-sentence! Reset a silence timeout of 2 seconds
-        if (silenceTimeoutRef.current) {
-          clearTimeout(silenceTimeoutRef.current);
-        }
-        silenceTimeoutRef.current = setTimeout(() => {
-          // Silence detected: stop recognition gracefully and evaluate!
-          if (recognitionRef.current) {
-            try {
-              recognitionRef.current.stop();
-            } catch {}
-          }
-        }, 2200);
+      setSpeechError("");
+      recognition.onstart = () => { startedAt.current = performance.now(); };
+      duration.current = 0;
+      recognition.onaudioend = () => {
+        duration.current = performance.now() - startedAt.current;
+        if (recognitionRef.current !== recognition) return;
+        setIsListening(false);
+        setProcessing(true);
       };
-
+      recognition.onresult = event => {
+        if (recognitionRef.current !== recognition) return;
+        const text = event.results[0]?.[0]?.transcript.trim() ?? "";
+        accumulatedTranscriptRef.current = text;
+        setTranscript(text);
+      };
       recognition.onerror = () => {
-        if (silenceTimeoutRef.current) clearTimeout(silenceTimeoutRef.current);
-        setIsListening(false);
+        if (recognitionRef.current === recognition) unavailable();
       };
-
       recognition.onend = () => {
-        if (silenceTimeoutRef.current) clearTimeout(silenceTimeoutRef.current);
+        if (recognitionRef.current !== recognition) return;
+        const text = accumulatedTranscriptRef.current;
+        if (!text) return unavailable();
+        recognitionRef.current = null;
+        setProcessing(false);
         setIsListening(false);
-
-        const finalText = (accumulatedTranscriptRef.current || transcript).trim();
-        if (finalText) {
-          evaluateSpokenText(finalText);
-        }
+        evaluateSpokenText(text);
       };
 
       recognitionRef.current = recognition;
-      twinAssessmentRef.current=beginTwinAssessment('sherlock_deduction',currentTask.id);
-      recognition.start();
+      twinAssessmentRef.current = beginTwinAssessment("sherlock_deduction", currentTask.id);
       setIsListening(true);
+      recognition.start();
     } catch {
-      setIsListening(false);
-      setTaskHasMistake(true);
+      unavailable();
     }
   };
 
@@ -211,6 +207,9 @@ export function SherlockSpeakingArena({
   const evaluateSpokenText = (spoken: string) => {
     const totalKeywords = currentTask.targetKeywords.length;
     const { matched: matchedKeywordsCount, accepted } = matchSherlockSpeech(currentTask, spoken);
+    attempt.add(accepted ? 1 : 2, matchedKeywordsCount);
+    const wordCount = spoken.trim().split(/\s+/).length;
+    setPace(wordCount >= 4 && duration.current > 1000 ? Math.round(wordCount * 60000 / duration.current) : 0);
     // This is keyword evidence from Sherlock; it is not a BERT semantic score.
     finishTwinAssessment(twinAssessmentRef.current,totalKeywords?matchedKeywordsCount/totalKeywords:0);
     twinAssessmentRef.current=null;
@@ -239,6 +238,9 @@ export function SherlockSpeakingArena({
 
   // On Mistake: White provides friendly guidance in colloquial Persian, keywords and choices appear
   const triggerTaskMistake = () => {
+    attempt.miss(currentTask.id + "-" + (decisions[level.levelNumber] ?? decisions[level.levelNumber-1] ?? ""),
+      currentTask.speakerPromptEn + " · " + currentTask.taskInstructionFa, currentTask.idealVoiceResponseEn,
+      currentTask.targetKeywords.map(k => k.phrase + " · " + k.hintFa).join(" / "));
     soundSynth.playWrong();
     setHearts((prev) => Math.max(1, prev - 1));
     setScore((prev) => Math.max(300, prev - 150));
@@ -255,6 +257,9 @@ export function SherlockSpeakingArena({
 
   // User chooses a fallback multiple-choice option (available only after mistake)
   const handleSelectFallback = (choice: string) => {
+    if (isTaskSuccess || processing || isListening || !currentTask.fallbackChoices.includes(choice)) return;
+    attempt.add(0, currentTask.fallbackChoices.indexOf(choice));
+    setPace(0);
     if (choice === currentTask.fallbackChoices[0]) {
       setAccuracyHistory((prev) => [...prev, 50]); // Fallback capped at 50%
       triggerTaskSuccess(choice);
@@ -305,9 +310,9 @@ export function SherlockSpeakingArena({
       level.levelNumber,
       score,
       finalAccuracy,
-      hearts === 3 ? 95 : 82,
-      120,
-      150
+      0,
+      pace,
+      150, attempt.result()
     );
   };
 
@@ -566,7 +571,7 @@ export function SherlockSpeakingArena({
             <button
               type="button"
               className={styles.bubbleAudioBtn}
-              disabled={isListening}
+              disabled={isListening || processing}
               onClick={() => setIsCutsceneOpen(true)}
               title="مشاهده مجدد صحنه داستانی و دیالوگ‌ها"
             >
@@ -834,6 +839,11 @@ export function SherlockSpeakingArena({
                     </div>
                   </div>
 
+                  {pace > 0 && <small>سرعت تقریبی با مکث‌ها {pace.toLocaleString("fa-IR")} واژه در دقیقه است. برای تمرین تلفظ، نمونه را بشنو و تکرار کن.</small>}
+                  <button type="button" className={styles.bubbleAudioBtn}
+                    onClick={() => playEnglishSpeech(currentTask.idealVoiceResponseEn, {accent: "en-GB", rate: 0.85})}>
+                    شنیدن آهستهٔ نمونه
+                  </button>
                   {/* Section 2: Key words for this situation */}
                   <div className={styles.section2KeywordsBox}>
                     <span style={{ fontSize: "0.85rem", fontWeight: 800, color: "#b45309", display: "block", marginBottom: "0.5rem" }}>
@@ -942,13 +952,14 @@ export function SherlockSpeakingArena({
                       type="button"
                       className={`${styles.giantMicBtn} ${isListening ? styles.listening : ""}`}
                       onClick={handleToggleListening}
-                      title={isListening ? "برای پایان صحبت کلیک کن" : "روی میکروفون بزن و صحبت کن"}
+                      disabled={processing}
+                      title={processing ? "در حال بررسی پاسخ…" : isListening ? "برای پایان صحبت کلیک کن" : "روی میکروفون بزن و صحبت کن"}
                     >
                       {isListening ? "🔴" : "🎙️"}
                     </button>
 
                     <span className={styles.micPromptText}>
-                      {isListening
+                      {processing ? "در حال بررسی پاسخ…" : isListening
                         ? "در حال شنیدن صحبت‌های شما... وقتی صحبتت تمام شد، دوباره روی میکروفون بزن یا ۲ ثانیه سکوت کن!"
                         : "روی میکروفون بزن و جمله‌ات را کامل به انگلیسی بگو!"}
                     </span>
@@ -961,7 +972,8 @@ export function SherlockSpeakingArena({
                   </div>
 
                   {/* ERROR STATE: DETECTIVE WHITE'S HINT + KEYWORDS + FALLBACK CHOICES REVEALED */}
-                  {taskHasMistake && (
+                  {speechError && <p role="status">{speechError}</p>}
+                  {(taskHasMistake || speechError) && !isListening && !processing && (
                     <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
                       {/* Detective White / Watson Guidance Banner */}
                       <div className={styles.whiteHintCard}>
@@ -993,7 +1005,7 @@ export function SherlockSpeakingArena({
                         <span className={styles.fallbackHeaderTitle}>
                           یا می‌تونی با دقت یکی از این جملات رو انتخاب کنی:
                         </span>
-                        {currentTask.fallbackChoices.map((choice, i) => (
+                        {fallbackChoices.map((choice, i) => (
                           <button
                             key={i}
                             type="button"

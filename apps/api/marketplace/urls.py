@@ -60,6 +60,21 @@ from .views import (
     teacher_payout_requests_view,
     admin_payout_requests_list_view,
     admin_payout_process_view,
+    my_entitlements_view,
+    validate_voucher_view,
+    redeem_voucher_view,
+    admin_voucher_batches_view,
+    admin_voucher_batch_codes_view,
+    session_package_quote_view,
+    session_package_create_view,
+    session_package_detail_view,
+    my_session_packages_view,
+    ielts_human_review_availability_view,
+    ielts_human_review_orders_view,
+    ielts_human_review_order_detail_view,
+    ielts_human_review_complete_view,
+    teacher_saas_status_view,
+    teacher_monthly_progress_report_view,
 )
 
 urlpatterns = [
@@ -132,4 +147,22 @@ urlpatterns = [
     path("teacher/payouts/", teacher_payout_requests_view, name="marketplace_teacher_payouts"),
     path("admin/payouts/", admin_payout_requests_list_view, name="marketplace_admin_payouts"),
     path("admin/payouts/<uuid:payout_id>/process/", admin_payout_process_view, name="marketplace_admin_payout_process"),
+    # Unified Entitlements, Credits, Vouchers & B2B School Seat Codes
+    path("entitlements/me/", my_entitlements_view, name="marketplace_my_entitlements"),
+    path("vouchers/validate/", validate_voucher_view, name="marketplace_validate_voucher"),
+    path("vouchers/redeem/", redeem_voucher_view, name="marketplace_redeem_voucher"),
+    path("admin/vouchers/batches/", admin_voucher_batches_view, name="marketplace_admin_voucher_batches"),
+    path("admin/vouchers/batches/<uuid:batch_id>/codes/", admin_voucher_batch_codes_view, name="marketplace_admin_voucher_batch_codes"),
+    # Phase 4: Multi-Session Packages (4 / 8 / 12) & IELTS Human Review
+    path("packages/quote/", session_package_quote_view, name="marketplace_session_package_quote"),
+    path("packages/create/", session_package_create_view, name="marketplace_session_package_create"),
+    path("packages/me/", my_session_packages_view, name="marketplace_my_session_packages"),
+    path("packages/<uuid:package_id>/", session_package_detail_view, name="marketplace_session_package_detail"),
+    path("ielts/human-review/availability/", ielts_human_review_availability_view, name="marketplace_ielts_human_review_availability"),
+    path("ielts/human-review/orders/", ielts_human_review_orders_view, name="marketplace_ielts_human_review_orders"),
+    path("ielts/human-review/orders/<uuid:order_id>/", ielts_human_review_order_detail_view, name="marketplace_ielts_human_review_order_detail"),
+    path("ielts/human-review/orders/<uuid:order_id>/complete/", ielts_human_review_complete_view, name="marketplace_ielts_human_review_complete"),
+    # Phase 5: Teacher Pro / Institute SaaS Quotas & Monthly Parent/School Reports
+    path("teacher/saas-status/", teacher_saas_status_view, name="marketplace_teacher_saas_status"),
+    path("teacher/monthly-progress-report/", teacher_monthly_progress_report_view, name="marketplace_teacher_monthly_report"),
 ]

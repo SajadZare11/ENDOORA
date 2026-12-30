@@ -1,10 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import ui from "@/components/learner/persian-exercises.module.css";
+import { PersianSpeaking } from "@/components/learner/PersianSpeaking";
 import { useEffect, useState } from "react";
 import { useLearnerHome } from "../../../components/learner/LearnerShell";
 import { Button, Input } from "@endoora/ui";
 import { endooraWithCsrf } from "@/lib/endoora-api";
+import { scopedLocalStorage } from "@/lib/client-storage";
 import styles from "./roleplay.module.css";
 
 interface CharacterInfo {
@@ -445,8 +448,10 @@ const FALLBACK_SCENARIOS: Scenario[] = [
 ];
 
 export default function RoleplayPage() {
-  const { locale } = useLearnerHome();
+  const { locale, data: home } = useLearnerHome();
   const isFa = locale === "fa";
+  const PromptShelf = isFa ? "details" : "div";
+  const PromptTitle = isFa ? "summary" : "span";
 
   // Catalog state
   const [scenarios, setScenarios] = useState<Scenario[]>(FALLBACK_SCENARIOS);
@@ -465,9 +470,50 @@ export default function RoleplayPage() {
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [report, setReport] = useState<RoleplayReport | null>(null);
   const [actionFeedback, setActionFeedback] = useState<string | null>(null);
+  const [failedSave, setFailedSave] = useState<string | null>(null);
+
+  // Keep the last confirmed turn and the unsent text together. Never replay a
+  // message automatically when a browser is restored during a network request.
+  const bookmarkKey = "persian_roleplay_v1";
+  const [resume] = useState(() => {
+    if (!isFa) return null;
+    try {
+      const saved = JSON.parse(scopedLocalStorage.getItem(bookmarkKey, home.user_id) || "null");
+      if (saved?.scenario?.character && Array.isArray(saved.scenario.goals) &&
+          Array.isArray(saved.messages) && Array.isArray(saved.goalsCompleted) &&
+          typeof saved.inputText === "string" && Number.isInteger(saved.turnCount)) {
+        return saved as { scenario: Scenario; sessionId: number | null; inputText: string;
+          messages: Message[]; turnCount: number; goalsCompleted: string[]; maxTurns: number };
+      }
+    } catch { /* An incomplete bookmark should not block the catalog. */ }
+    return null;
+  });
+  const [restoring, setRestoring] = useState(!!resume);
+  useEffect(() => {
+    if (!isFa) return;
+    if (sessionStatus === "completed") scopedLocalStorage.removeItem(bookmarkKey, home.user_id);
+    if (sessionStatus !== "active" || isSubmitting) return;
+    scopedLocalStorage.setItem(bookmarkKey, JSON.stringify({
+      scenario: activeScenario, sessionId, inputText, messages, turnCount, goalsCompleted, maxTurns,
+    }), home.user_id);
+  }, [isFa, home.user_id, sessionStatus, isSubmitting, activeScenario, sessionId, inputText, messages, turnCount, goalsCompleted, maxTurns]);
 
   // Load backend scenario catalog if available
   useEffect(() => {
+    if (restoring && resume) {
+      const timer = setTimeout(() => {
+        setActiveScenario(resume.scenario);
+        setSessionId(resume.sessionId);
+        setMessages(resume.messages);
+        setInputText(resume.inputText);
+        setGoalsCompleted(resume.goalsCompleted);
+        setTurnCount(resume.turnCount);
+        setMaxTurns(resume.maxTurns);
+        setSessionStatus("active");
+        setRestoring(false);
+      }, 0);
+      return () => clearTimeout(timer);
+    }
     async function fetchScenarios() {
       try {
         const res = await fetch("/api/roleplay/scenarios/");
@@ -475,7 +521,7 @@ export default function RoleplayPage() {
           const data = await res.json();
           if (Array.isArray(data) && data.length > 0) {
             setScenarios(data);
-            setActiveScenario(data[0]);
+            if (!isFa) setActiveScenario(data[0]);
           }
         }
       } catch {
@@ -483,7 +529,7 @@ export default function RoleplayPage() {
       }
     }
     fetchScenarios();
-  }, []);
+  }, [restoring, resume, isFa]);
 
   // Filter scenarios by CEFR level
   const filteredScenarios = scenarios.filter((sc) => {
@@ -493,6 +539,8 @@ export default function RoleplayPage() {
 
   // Start or resume roleplay session
   const handleSelectScenario = async (scenario: Scenario) => {
+    setFailedSave(null);
+    if (isFa) setInputText("");
     setActiveScenario(scenario);
     setMaxTurns(scenario.max_turns || 8);
     setHint(null);
@@ -537,7 +585,7 @@ export default function RoleplayPage() {
     }
 
     // Local client session setup
-    setSessionId(1);
+    setSessionId(isFa ? null : 1);
     setTurnCount(0);
     setGoalsCompleted([]);
     setMessages([
@@ -604,6 +652,14 @@ export default function RoleplayPage() {
       // Fallback local simulation
     }
 
+    if (isFa && sessionId) {
+      setMessages(messages);
+      setInputText(boundedText);
+      setIsSubmitting(false);
+      setActionFeedback("ارسال پیام تأیید نشد. متن را بررسی کن و دوباره تلاش کن.");
+      return;
+    }
+
     // Local fallback turn evaluation
     const newTurn = turnCount + 1;
     setTurnCount(newTurn);
@@ -632,6 +688,13 @@ export default function RoleplayPage() {
         content: replyText,
       };
       setMessages((prev) => [...prev, charMsg]);
+
+      // Offline practice has no assessment or account rewards.
+      if (isFa) {
+        setSessionStatus("completed");
+        setIsSubmitting(false);
+        return;
+      }
 
       // Generate client report
       setReport({
@@ -712,7 +775,12 @@ export default function RoleplayPage() {
 
   // Manually complete session
   const handleManualComplete = async () => {
+    if (isFa && inputText.trim() && !window.confirm("پیام ارسال‌نشده پاک می‌شود. مکالمه را تمام می‌کنی؟")) return;
     if (sessionId) {
+      if (isFa) {
+        setActionFeedback(null);
+        setIsSubmitting(true);
+      }
       try {
         const res = await endooraWithCsrf(`/api/roleplay/sessions/${sessionId}/complete/`, {
           method: "POST",
@@ -720,12 +788,19 @@ export default function RoleplayPage() {
         });
         if (res.ok) {
           const data = await res.json();
+          if (isFa && !data.report) throw new Error("Missing session report");
           if (data.report) setReport(data.report);
           setSessionStatus("completed");
           return;
         }
       } catch {
-        // Fallback
+        // Keep the last confirmed conversation available for a retry.
+      } finally {
+        if (isFa) setIsSubmitting(false);
+      }
+      if (isFa) {
+        setActionFeedback("گزارش دریافت نشد. برای دریافت گزارش دوباره «پایان و گزارش» را بزن.");
+        return;
       }
     }
     setSessionStatus("completed");
@@ -733,6 +808,10 @@ export default function RoleplayPage() {
 
   // Accept deferred mistake -> sync with Mistake Genome
   const handleAcceptMistake = async (mistakeId: string) => {
+    if (isFa) {
+      setFailedSave(null);
+      setActionFeedback(null);
+    }
     if (sessionId) {
       try {
         const res = await endooraWithCsrf(`/api/roleplay/sessions/${sessionId}/accept-mistake/`, {
@@ -745,7 +824,7 @@ export default function RoleplayPage() {
           setReport(updated);
           setActionFeedback(
             isFa
-              ? "خطا با موفقیت در ژنوم اشتباهات شما ذخیره شد."
+              ? "اشتباه برای مرور ذخیره شد."
               : "Mistake saved to your Mistake Genome."
           );
           return;
@@ -755,21 +834,25 @@ export default function RoleplayPage() {
       }
     }
 
+    if (isFa) {
+      setFailedSave(`mistake-${mistakeId}`);
+      return;
+    }
     if (report) {
       const updatedMistakes = report.feedback_mistakes.map((m) =>
         m.id === mistakeId ? { ...m, accepted: true } : m
       );
       setReport({ ...report, feedback_mistakes: updatedMistakes });
-      setActionFeedback(
-        isFa
-          ? "خطا در ژنوم اشتباهات شما ذخیره شد."
-          : "Mistake saved to your Mistake Genome."
-      );
+      setActionFeedback("Mistake saved to your Mistake Genome.");
     }
   };
 
   // Save target vocabulary word -> sync with SRS Deck
   const handleSaveSrsWord = async (lemma: string) => {
+    if (isFa) {
+      setFailedSave(null);
+      setActionFeedback(null);
+    }
     if (sessionId) {
       try {
         const res = await endooraWithCsrf(`/api/roleplay/sessions/${sessionId}/save-srs-word/`, {
@@ -782,7 +865,7 @@ export default function RoleplayPage() {
           setReport(updated);
           setActionFeedback(
             isFa
-              ? `واژه "${lemma}" به جعبه مرور لغات (SRS) اضافه شد.`
+              ? `واژهٔ «${lemma}» برای مرور ذخیره شد.`
               : `Word "${lemma}" added to your SRS Vocabulary Deck.`
           );
           return;
@@ -792,6 +875,10 @@ export default function RoleplayPage() {
       }
     }
 
+    if (isFa) {
+      setFailedSave(`word-${lemma}`);
+      return;
+    }
     if (report) {
       const updatedVocab = report.vocabulary_extracted.map((v) =>
         (v.lemma || v.word.toLowerCase()) === lemma.toLowerCase()
@@ -799,17 +886,31 @@ export default function RoleplayPage() {
           : v
       );
       setReport({ ...report, vocabulary_extracted: updatedVocab });
-      setActionFeedback(
-        isFa
-          ? `واژه "${lemma}" به جعبه مرور لغات (SRS) اضافه شد.`
-          : `Word "${lemma}" added to your SRS Vocabulary Deck.`
-      );
+      setActionFeedback(`Word "${lemma}" added to your SRS Vocabulary Deck.`);
     }
   };
 
   return (
-    <div className={styles.container}>
-      {/* Navigation Breadcrumb */}
+    <div className={isFa ? ui.page : styles.container}>
+      {isFa ? <>
+        <PersianSpeaking />
+        {restoring && <p role="status">در حال بازیابی مکالمه…</p>}
+        {!restoring && sessionStatus === "catalog" && <>
+          <div className={ui.heading}><h2>یک موقعیت انتخاب کن</h2><Link href="/roleplay/voice">مکالمه صوتی</Link></div>
+          <div className={ui.row}>{["all","A2","B1","B2","C1"].map(level =>
+            <button key={level} aria-pressed={selectedLevel === level} onClick={() => setSelectedLevel(level)}>
+              {level === "all" ? "همه" : level}</button>)}</div>
+          <section className={ui.columns}>
+            {filteredScenarios.map(sc => <article key={sc.id} className={ui.card}>
+              <div className={ui.heading}><h2>{sc.title_fa}</h2><bdi>{sc.level}</bdi></div>
+              <details><summary>هدف مکالمه</summary><p>{sc.context_fa}</p>
+                <ul>{sc.goals.map(goal => <li key={goal.id}>{goal.description_fa}</li>)}</ul>
+              </details>
+              <button className={ui.primary} onClick={() => handleSelectScenario(sc)}>شروع مکالمه</button>
+            </article>)}
+          </section>
+        </>}
+      </> : <>
       <Link href="/dashboard" className={styles.backLink}>
         {isFa ? "← بازگشت به داشبورد یادگیری" : "← Back to Learner Dashboard"}
       </Link>
@@ -908,8 +1009,25 @@ export default function RoleplayPage() {
           ))}
         </section>
       )}
+      </>}
 
       {/* VIEW 2: ACTIVE LIVE DIALOGUE ARENA */}
+      {isFa && sessionStatus === "active" && <div className={ui.heading}>
+        <small>{sessionId ? "مکالمه در حساب" : "تمرین در این دستگاه، بدون نمره و گزارش"}</small>
+        <button disabled={isSubmitting} onClick={() => {
+          if (inputText.trim() && !window.confirm("پیام ارسال‌نشده پاک می‌شود. موقعیت را تغییر می‌دهی؟")) return;
+          setSessionStatus("catalog");
+          setInputText("");
+          setActionFeedback(null);
+          scopedLocalStorage.removeItem(bookmarkKey, home.user_id);
+        }}>انتخاب موقعیت جدید</button>
+      </div>}
+      {isFa && sessionStatus === "completed" && !report && <div className={ui.card}>
+        <h2>پایان مکالمه</h2>
+        <p>{goalsCompleted.length.toLocaleString("fa-IR")} از {activeScenario.goals.length.toLocaleString("fa-IR")} هدف را انجام دادی.</p>
+        <p>این تمرین فقط روی دستگاه انجام شد. برای دریافت گزارش، با اتصال به اینترنت یک مکالمهٔ جدید شروع کن.</p>
+        <button onClick={() => setSessionStatus("catalog")}>بازگشت به موقعیت‌ها</button>
+      </div>}
       {sessionStatus === "active" && (
         <section className={styles.arenaCard}>
           {/* Header */}
@@ -922,7 +1040,7 @@ export default function RoleplayPage() {
                 </h2>
                 <p className={styles.characterHeaderSubtitle}>
                   {isFa
-                    ? `${activeScenario.character.role_fa} • لحن: ${activeScenario.character.tone}`
+                    ? activeScenario.character.role_fa
                     : `${activeScenario.character.role_en} • Tone: ${activeScenario.character.tone}`}
                 </p>
               </div>
@@ -932,7 +1050,7 @@ export default function RoleplayPage() {
               <span className={styles.turnCounterBadge}>
                 <span>⏳</span>
                 <span>
-                  {isFa ? `نوبت ${turnCount} از ${maxTurns}` : `Turn ${turnCount} of ${maxTurns}`}
+                  {isFa ? `نوبت ${turnCount.toLocaleString("fa-IR")} از ${maxTurns.toLocaleString("fa-IR")}` : `Turn ${turnCount} of ${maxTurns}`}
                 </span>
               </span>
 
@@ -941,9 +1059,9 @@ export default function RoleplayPage() {
                 <span>{isFa ? "راهنمایی جمله" : "Request Hint"}</span>
               </Button>
 
-              <Button type="button" size="sm" variant="secondary" onClick={handleManualComplete}>
+              <Button type="button" size="sm" variant="secondary" disabled={isFa && isSubmitting} onClick={handleManualComplete}>
                 <span>🏁</span>
-                <span>{isFa ? "پایان و گزارش" : "Conclude"}</span>
+                <span>{isFa ? (sessionId ? "پایان و گزارش" : "پایان تمرین") : "Conclude"}</span>
               </Button>
             </div>
           </div>
@@ -952,11 +1070,11 @@ export default function RoleplayPage() {
           <div className={styles.goalsTrackerBar}>
             <div className={styles.goalsTrackerHeader}>
               <span>
-                {isFa ? "پیشرفت اهداف مکالمه سناریو:" : "Scenario Goal Milestones:"}
+                {isFa ? "هدف‌های مکالمه" : "Scenario Goal Milestones:"}
               </span>
               <span>
-                {goalsCompleted.length} / {activeScenario.goals.length}{" "}
-                {isFa ? "هدف تکمیل شده" : "goals achieved"}
+                {isFa ? `${goalsCompleted.length.toLocaleString("fa-IR")} از ${activeScenario.goals.length.toLocaleString("fa-IR")}`
+                  : `${goalsCompleted.length} / ${activeScenario.goals.length} goals achieved`}
               </span>
             </div>
             <div className={styles.goalsList}>
@@ -1023,10 +1141,10 @@ export default function RoleplayPage() {
           </div>
 
           {/* Suggested Prompts Shelf */}
-          <div className={styles.promptsShelf}>
-            <span className={styles.promptsShelfTitle}>
-              {isFa ? "جملات پیشنهادی برای پاسخ سریع:" : "Suggested Responses For Your Turn:"}
-            </span>
+          <PromptShelf className={styles.promptsShelf}>
+            <PromptTitle className={styles.promptsShelfTitle}>
+              {isFa ? "پاسخ‌های پیشنهادی" : "Suggested Responses For Your Turn:"}
+            </PromptTitle>
             <div className={styles.promptsButtonsGroup}>
               {activeScenario.suggested_prompts.map((p, idx) => (
                 <Button
@@ -1035,18 +1153,28 @@ export default function RoleplayPage() {
                   size="sm"
                   variant="secondary"
                   dir="ltr"
-                  onClick={() => handleSendMessage(p)}
+                  onClick={(event) => {
+                    if (!isFa) return handleSendMessage(p);
+                    if (inputText.trim() && !window.confirm("پاسخ پیشنهادی جایگزین متن فعلی شود؟")) return;
+                    setInputText(p);
+                    const shelf = event.currentTarget.closest("details");
+                    if (shelf) shelf.open = false;
+                    document.getElementById("persian-roleplay-reply")?.focus();
+                  }}
                   disabled={isSubmitting}
                 >
                   &ldquo;{p}&rdquo;
                 </Button>
               ))}
             </div>
-          </div>
+          </PromptShelf>
 
           {/* Input Toolbar */}
+          {isFa && actionFeedback && <p role="alert">{actionFeedback}</p>}
           <div className={styles.inputToolbar}>
             <Input
+              id={isFa ? "persian-roleplay-reply" : undefined}
+              aria-label={isFa ? "پاسخ به انگلیسی" : undefined}
               type="text"
               dir="ltr"
               value={inputText}
@@ -1068,15 +1196,15 @@ export default function RoleplayPage() {
               loading={isSubmitting}
               disabled={!inputText.trim() || isSubmitting}
             >
-              {isSubmitting ? (isFa ? "در حال ارسال..." : "Sending...") : isFa ? "ارسال نوبت" : "Send Turn"}
+              {isSubmitting ? (isFa ? "در حال ارسال..." : "Sending...") : isFa ? "ارسال پیام" : "Send Turn"}
             </Button>
-            <Button
+            {!isFa && <Button
               type="button"
               variant="secondary"
               onClick={() => setSessionStatus("catalog")}
             >
               {isFa ? "تغییر سناریو" : "Switch Scenario"}
-            </Button>
+            </Button>}
           </div>
         </section>
       )}
@@ -1088,7 +1216,7 @@ export default function RoleplayPage() {
           <div className={styles.reportCelebration}>
             <div>
               <h2 className={styles.reportCelebrationTitle}>
-                {isFa ? "گزارش جامع تشخیصی مکالمه (Post-Conversation Report)" : "Post-Conversation Diagnostic Report"}
+                {isFa ? "گزارش مکالمه" : "Post-Conversation Diagnostic Report"}
               </h2>
               <p className={styles.reportCelebrationSubtitle}>
                 {isFa
@@ -1098,7 +1226,7 @@ export default function RoleplayPage() {
             </div>
             <div className={styles.xpBadgeContainer}>
               <span>⭐</span>
-              <span>+50 XP</span>
+              <span>{isFa ? `${report.xp_earned.toLocaleString("fa-IR")} امتیاز` : "+50 XP"}</span>
             </div>
           </div>
 
@@ -1163,11 +1291,11 @@ export default function RoleplayPage() {
           <div className={styles.reportSection}>
             <h3 className={styles.reportSectionTitle}>
               <span>🧬</span>
-              <span>{isFa ? "تحلیل گرامری و خطاهای زبانی (مؤخر)" : "Deferred Grammatical & Structural Feedback:"}</span>
+              <span>{isFa ? "اشتباه‌های مکالمه" : "Deferred Grammatical & Structural Feedback:"}</span>
             </h3>
             <p className={styles.reportSectionSubtitle}>
               {isFa
-                ? "برای حفظ غوطه‌وری و پیوستگی مکالمه، هیچ خطایی در حین صحبت قطع نشد. خطاهای زیر را می‌توانید به ژنوم اشتباهات خود بیفزایید تا در تمرین‌های آینده تقویت شوند."
+                ? "جمله‌ات را با شکل درست آن مقایسه کن. هر موردی را که می‌خواهی دوباره تمرین کنی، برای مرور ذخیره کن."
                 : "Zero mid-turn interruptions occurred during dialogue. Review deferred patterns below and add them to your Mistake Genome for targeted practice."}
             </p>
 
@@ -1188,7 +1316,7 @@ export default function RoleplayPage() {
                       </span>
                       {mst.accepted ? (
                         <span style={{ color: "var(--color-success)", fontSize: "var(--font-size-meta)", fontWeight: 700 }}>
-                          ✓ {isFa ? "در ژنوم ثبت شد" : "Added to Mistake Genome"}
+                          ✓ {isFa ? "برای مرور ذخیره شد" : "Added to Mistake Genome"}
                         </span>
                       ) : (
                         <Button
@@ -1197,11 +1325,12 @@ export default function RoleplayPage() {
                           variant="secondary"
                           onClick={() => handleAcceptMistake(mst.id)}
                         >
-                          {isFa ? "افزودن به ژنوم اشتباهات" : "Add to Mistake Genome"}
+                          {isFa ? "ذخیرهٔ اشتباه برای مرور" : "Add to Mistake Genome"}
                         </Button>
                       )}
                     </div>
 
+                    {failedSave === `mistake-${mst.id}` && <p role="alert">ذخیره تأیید نشد. دوباره تلاش کن.</p>}
                     <div className={styles.mistakeComparison}>
                       <span className={mst.original ? styles.mistakeOriginal : ""}>
                         &ldquo;{mst.original}&rdquo;
@@ -1225,11 +1354,11 @@ export default function RoleplayPage() {
           <div className={styles.reportSection}>
             <h3 className={styles.reportSectionTitle}>
               <span>📚</span>
-              <span>{isFa ? "واژگان کلیدی استخراج‌شده (Target Vocabulary):" : "Extracted Target Vocabulary:"}</span>
+              <span>{isFa ? "واژه‌های کلیدی" : "Extracted Target Vocabulary:"}</span>
             </h3>
             <p className={styles.reportSectionSubtitle}>
               {isFa
-                ? "واژگان هدف استفاده‌شده یا توصیه‌شده در این سناریو را مستقیماً به جعبه مرور لغات (SRS) خود منتقل کنید."
+                ? "واژه‌هایی را که می‌خواهی تمرین کنی به جعبهٔ مرور اضافه کن."
                 : "Save scenario vocabulary directly into your active Spaced Repetition (SRS) deck."}
             </p>
 
@@ -1260,9 +1389,10 @@ export default function RoleplayPage() {
                           style={{ width: "100%" }}
                           onClick={() => handleSaveSrsWord(lemma)}
                         >
-                          {isFa ? "ذخیره در جعبه مرور (SRS)" : "Save to SRS Deck"}
+                          {isFa ? "ذخیره در جعبهٔ مرور" : "Save to SRS Deck"}
                         </Button>
                       )}
+                      {failedSave === `word-${lemma}` && <p role="alert">ذخیره تأیید نشد. دوباره تلاش کن.</p>}
                     </div>
                   </div>
                 );
@@ -1289,7 +1419,7 @@ export default function RoleplayPage() {
       {/* Pedagogical Footer Disclaimer */}
       <footer className={styles.disclaimer}>
         {isFa
-          ? "نکته آموزشی: تمرین نقش‌آفرینی زبانی (Roleplay Universe) برای شبیه‌سازی مکالمات پیش‌بینی‌نشده بین‌المللی با تمرکز بر انتقال پیام، افزایش اعتمادبه‌نفس گفتاری و تحلیل مؤخر بدون تخریب روانی طراحی شده است."
+          ? "به انگلیسی پاسخ بده. اگر نمی‌دانی چه بگویی، از «راهنمایی جمله» کمک بگیر."
           : "Pedagogical Note: Endoora Roleplay Universe prepares learners for spontaneous communication through situational simulation. Turn-by-turn dialogue prioritizes communicative confidence, deferring all diagnostics to protect immersion."}
       </footer>
     </div>

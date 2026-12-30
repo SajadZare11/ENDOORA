@@ -1,0 +1,10 @@
+.card { min-width:0; overflow-wrap:anywhere; padding:clamp(.8rem,2vw,1.35rem); margin:.8rem 0; border-radius:1rem; border:1px solid #cbd5e1; background:#fff; color:#172033; line-height:1.9; text-align:start; }
+.card audio { max-width:100%; }
+.card p { margin:.5rem 0; }
+.card button,.card a { display:inline-block; padding:.45rem .8rem; margin:.2rem; background:#075985; color:white; border:1px solid #075985; border-radius:.6rem; font-weight:600; cursor:pointer; }
+.card button:disabled { opacity:.45; cursor:default; }
+.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:.65rem; margin:.75rem 0; }
+.grid input,.grid select,.card textarea { display:block; border:1px solid #94a3b8; color:#0f172a; background:white; padding:.45rem; border-radius:.4rem; width:100%; min-width:0; }
+.card summary { font-weight:700; cursor:pointer; }
+.card small { display:block; color:#475569; }
+.card progress { width:100%; accent-color:#0f766e; }

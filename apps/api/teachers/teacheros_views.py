@@ -127,6 +127,9 @@ class TeacherMaterialListCreateView(APIView):
         return Response(serializer.data)
 
     def post(self, request):
+        from marketplace.verification import require_teacher_stage_tier
+        require_teacher_stage_tier(request.user, 1, "ساخت و ذخیره پیش‌نویس منابع آموزشی")
+
         serializer = CreateMaterialInputSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
@@ -430,24 +433,36 @@ Discuss with your partner: Which of the situations in Exercise 2 have you experi
 
 
 def get_teacher_usage_metrics(user):
+    from marketplace.verification import get_teacher_stage_permissions
+
     now = timezone.now()
     today_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
 
     # Lookup plan & preferences
     pref, _ = TeacherPedagogicalPreference.objects.get_or_create(teacher=user)
     plan_code = pref.plan_code
-    if plan_code == "free":
-        daily_limit = 5
-        plan_name = "TeacherOS Free"
-        plan_name_fa = "پلن پایه رایگان"
-    elif plan_code == "premium":
-        daily_limit = 999
-        plan_name = "TeacherOS Premium"
-        plan_name_fa = "پلن سازمانی و نامحدود"
+
+    stage_perms = get_teacher_stage_permissions(user)
+    tier = stage_perms["tier"]
+    tier_limit = stage_perms["ai_daily_limit"]
+
+    if tier >= 3:
+        if plan_code == "free":
+            daily_limit = 5
+            plan_name = "TeacherOS Free"
+            plan_name_fa = "پلن پایه رایگان"
+        elif plan_code == "premium":
+            daily_limit = 999
+            plan_name = "TeacherOS Premium"
+            plan_name_fa = "پلن سازمانی و نامحدود"
+        else:
+            daily_limit = 30
+            plan_name = "TeacherOS Pro"
+            plan_name_fa = "پلن حرفه‌ای Pro"
     else:
-        daily_limit = 30
-        plan_name = "TeacherOS Pro"
-        plan_name_fa = "پلن حرفه‌ای Pro"
+        daily_limit = tier_limit
+        plan_name = f"TeacherOS Stage {tier}"
+        plan_name_fa = stage_perms["tier_label_fa"]
 
     today_materials = TeacherMaterial.objects.filter(teacher=user, created_at__gte=today_start)
     used_today = today_materials.count()
@@ -467,6 +482,8 @@ def get_teacher_usage_metrics(user):
         "plan_code": plan_code,
         "plan_name": plan_name,
         "plan_name_fa": plan_name_fa,
+        "stage_tier": tier,
+        "stage_permissions": stage_perms,
         "daily_limit": daily_limit,
         "used_today": used_today,
         "remaining_today": remaining_today,
@@ -491,10 +508,17 @@ class TeacherMaterialGenerateView(APIView):
     def post(self, request):
         metrics = get_teacher_usage_metrics(request.user)
         if metrics["remaining_today"] <= 0:
+            limit = metrics["daily_limit"]
+            tier = metrics.get("stage_tier", 0)
+            upgrade_hint = (
+                " با تکمیل مرحله بعدی تأیید ۳ مرحله‌ای، سهمیه روزانه شما افزایش می‌یابد."
+                if tier < 3
+                else " لطفاً فردا مجدداً تلاش کنید."
+            )
             return Response(
                 {
-                    "detail": "سهمیه تولید روزانه هوش مصنوعی شما (۳۰ مورد در روز) به پایان رسیده است. لطفاً فردا مجدداً تلاش کنید.",
-                    "detail_en": "Your daily AI generation allowance (30 items/day) has been exhausted. Please try again tomorrow.",
+                    "detail": f"سهمیه تولید روزانه هوش مصنوعی شما ({limit} مورد در روز) به پایان رسیده است.{upgrade_hint}",
+                    "detail_en": f"Your daily AI generation allowance ({limit} items/day) has been exhausted.",
                     "code": "quota_exhausted",
                     "usage": metrics,
                 },
@@ -722,6 +746,9 @@ class TeacherMaterialExportDocxView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def get(self, request, pk):
+        from marketplace.verification import require_teacher_stage_tier
+        require_teacher_stage_tier(request.user, 3, "دانلود خروجی Word منابع آموزشی")
+
         material = get_object_or_404(TeacherMaterial, id=pk, teacher=request.user)
         mode = request.query_params.get("mode", "teacher").lower()
         if mode not in ("teacher", "student"):
@@ -741,6 +768,9 @@ class TeacherMaterialExportPdfView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def get(self, request, pk):
+        from marketplace.verification import require_teacher_stage_tier
+        require_teacher_stage_tier(request.user, 3, "دانلود خروجی PDF منابع آموزشی")
+
         material = get_object_or_404(TeacherMaterial, id=pk, teacher=request.user)
         mode = request.query_params.get("mode", "teacher").lower()
         if mode not in ("teacher", "student"):
@@ -860,6 +890,8 @@ class TeacherMaterialAssignView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def post(self, request, pk):
+        from marketplace.verification import require_teacher_stage_tier
+        require_teacher_stage_tier(request.user, 3, "ارسال منبع و تکلیف برای کلاس")
         material = get_object_or_404(TeacherMaterial, id=pk, teacher=request.user)
         serializer = AssignMaterialInputSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)

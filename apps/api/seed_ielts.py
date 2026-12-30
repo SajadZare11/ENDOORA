@@ -44,13 +44,47 @@ def plain_text(text):
     return unescape(re.sub(r"<[^>]*>", "", blocks)).strip()
 
 
+def attach_transcripts(items, directory):
+    """Join private timestamped transcripts to imported drafts by exact track ID."""
+    for item in items:
+        listening = next((m for m in item["modules"] if m["skill"] == "listening"), None)
+        if not listening:
+            continue
+        for part in listening["sections"]:
+            match = re.fullmatch(r"/ielts-papers/(\d+-\d+-([1-4]))\.mp3", part["audio_url"])
+            if not match or int(match[2]) != part["section_number"]:
+                raise ValueError(f"Unexpected track in {item['id']}")
+            segments = json.loads((directory / (match[1] + ".json")).read_text(encoding="utf-8"))
+            if not segments or any(not 0 <= s[0] < s[1] or not isinstance(s[2], str) for s in segments):
+                raise ValueError(f"Invalid transcript for {match[1]}")
+            part["transcript"] = "\n".join(s[2].strip() for s in segments if s[2].strip())
+            if not part["transcript"]:
+                raise ValueError(f"Empty transcript for {match[1]}")
+
+
 @transaction.atomic
 def import_set(item, author):
     # Do not replace editorial changes, active attempts or previously released versions.
-    if IELTSTest.objects.filter(title_en=item["title"]).exists():
+    audio_source = next((m.get("listening_source") for m in item["modules"] if m["skill"] == "listening"), None)
+    title = item["title"] + (" · " + audio_source if audio_source else "")
+    if any(m.get("reading_source") for m in item["modules"]):
+        title += " · Four skills"
+    existing = IELTSTest.objects.select_for_update().filter(title_en=title).first()
+    if existing:
+        if (existing.status == IELTSTestStatus.DRAFT and not existing.is_locked
+                and existing.author_id == getattr(author, "pk", None)
+                and existing.copyright_source.startswith(f"Endoora practice set {item['id']} –")):
+            parts = next((m["sections"] for m in item["modules"] if m["skill"] == "listening"), [])
+            section = existing.sections.select_for_update().filter(section_type="listening", audio_script="").first()
+            if section and len(parts) == 4 and all(p.get("transcript") and p.get("audio_url") for p in parts):
+                tracks = [(t.order, t.metadata.get("audio_url")) for t in
+                          section.passages_tasks.select_for_update().order_by("order")]
+                if tracks == [(p["section_number"], p["audio_url"]) for p in parts]:
+                    section.audio_script = "\n\n".join(p["transcript"] for p in parts)
+                    section.save(update_fields=["audio_script"])
         return False
     test = IELTSTest.objects.create(
-        title_en=item["title"], title_fa=f"تمرین {item['title']}",
+        title_en=title, title_fa=f"تمرین {title}",
         test_type=IELTSTestType.ACADEMIC if item["category"] == "Academic" else IELTSTestType.GENERAL_TRAINING,
         status=IELTSTestStatus.DRAFT, author=author,
         copyright_source=f"Endoora practice set {item['id']} – source and audio review pending",
@@ -62,8 +96,9 @@ def import_set(item, author):
         section = IELTSSection.objects.create(
             test=test, section_type=skill, order=order, duration_minutes=module["duration_minutes"],
             audio_media_url=module.get("audio_url") or "",
-            audio_script="\n\n".join(p["transcript"] for p in parts) if skill == "listening" else "",
-            instructions_en="Play each synthetic recording separately." if skill == "listening" else "",
+            audio_script="\n\n".join(p.get("transcript", "") for p in parts).strip() if skill == "listening" else "",
+            instructions_en="Play each recording separately. Follow the instructions on the question sheets." if skill == "listening" else
+                            "Follow the word limits and instructions on each page." if skill == "reading" else "",
         )
         for part in parts:
             number = part["section_number"]
@@ -71,7 +106,12 @@ def import_set(item, author):
                 section=section, order=number, title=part["passage_title"],
                 content_text=plain_text(part["passage_content"]),
                 word_count=(150 if number == 1 else 250) if skill == "writing" else 0,
-                metadata={"audio_url": part["audio_url"]} if skill == "listening" else {},
+                metadata={
+                    "audio_url": part.get("audio_url", ""),
+                    "paper_pages": part.get("paper_pages", []),
+                    "any_order": {str(q["question_number"]): q["answer_group"] for q in part["questions"]
+                                  if q.get("answer_group")},
+                } if part.get("paper_pages") or skill == "listening" else {},
             )
             if skill in ("writing", "speaking"):
                 continue
@@ -100,6 +140,10 @@ def seed_django_ielts():
         subprocess.run(["node", "--experimental-strip-types", "scripts/seed-ielts.ts", str(export)],
                        cwd=root, check=True)
         items = json.loads(export.read_text(encoding="utf-8"))
+    if directory := os.getenv("ENDOORA_IELTS_TRANSCRIPTS"):
+        attach_transcripts(items, Path(directory))
+    else:
+        print("No private transcript directory configured. Drafts missing audio scripts cannot be released.")
     author = User.objects.filter(is_staff=True).first()
     created = sum(import_set(item, author) for item in items)
     print(f"Imported {created} drafts for review. Skipped {len(items) - created} existing sets.")

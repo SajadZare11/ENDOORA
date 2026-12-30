@@ -20,6 +20,8 @@ export function normalizeAnswer(input: string | null | undefined): string {
   if (input === null || input === undefined) return "";
   let str = String(input).trim().toLowerCase();
 
+  str = str.replace(/[۰-۹٠-٩]/g, digit => String(digit.charCodeAt(0) - (digit >= "۰" ? 0x06f0 : 0x0660))).replace(/٫/g, ".");
+
   // Replace typographic quotes and hyphens
   str = str.replace(/[‘’`]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, "-");
 
@@ -27,7 +29,7 @@ export function normalizeAnswer(input: string | null | undefined): string {
   str = str.replace(/[£$€]/g, "");
 
   // Remove extraneous punctuation except internal hyphen or decimal point
-  str = str.replace(/^[.,\/#!$%\^&\*;:{}=\-_~()"'?]+|[.,\/#!$%\^&\*;:{}=\-_~()"'?]+$/g, "");
+  str = str.replace(/^[,#!%&*;:{}=_~()"'?،؟]+|[.,#!%&*;:{}=_~()"'?،؟]+$/g, "");
 
   // Collapse multiple spaces
   str = str.replace(/\s+/g, " ").trim();
@@ -39,6 +41,15 @@ export function normalizeAnswer(input: string | null | undefined): string {
   }
 
   return str;
+}
+
+// Booklet answers have explicit variants. Preserve articles, currency, phone
+// prefixes and significant clock digits. Do not equate F with "false".
+function paperAnswer(value: string) {
+  return value.trim().toLowerCase()
+    .replace(/[۰-۹٠-٩]/g, digit => String(digit.charCodeAt(0) - (digit >= "۰" ? 0x06f0 : 0x0660)))
+    .replace(/٫/g, ".").replace(/٬/g, ",").replace(/[‘’]/g, "'").replace(/[–—]/g, "-")
+    .replace(/\s+/g, " ").replace(/^0(\d)[:.]([0-5]\d)(?=\s*(?:pm|am)?$)/, "$1:$2");
 }
 
 /**
@@ -83,20 +94,27 @@ export function isAnswerCorrect(
     no: "no",
   };
 
-  const canonicalUser = tfMap[normalizedUser] || normalizedUser;
+  const canonicalUser = Object.hasOwn(tfMap, normalizedUser) ? tfMap[normalizedUser] : normalizedUser;
 
   for (const acc of acceptedAnswers) {
     const normalizedAcc = normalizeAnswer(acc);
-    const canonicalAcc = tfMap[normalizedAcc] || normalizedAcc;
+    const canonicalAcc = Object.hasOwn(tfMap, normalizedAcc) ? tfMap[normalizedAcc] : normalizedAcc;
 
     if (canonicalUser === canonicalAcc) return true;
 
-    // Numerical equivalence (e.g. "8:30" vs "8.30", "6.50" vs "6.5")
-    const cleanNumUser = canonicalUser.replace(":", ".");
-    const cleanNumAcc = canonicalAcc.replace(":", ".");
-    if (cleanNumUser === cleanNumAcc) return true;
-    if (!isNaN(Number(cleanNumUser)) && !isNaN(Number(cleanNumAcc))) {
-      if (parseFloat(cleanNumUser) === parseFloat(cleanNumAcc)) return true;
+    // Clock minutes require two digits. 8:30 can be written as 8.30, never as 8.3.
+    if (canonicalUser.includes(":") || canonicalAcc.includes(":")) {
+      const clock = /^(\d{1,2})[:.]([0-5]\d)$/;
+      const user = clock.exec(canonicalUser);
+      const key = clock.exec(canonicalAcc);
+      if (user && key && Number(user[1]) === Number(key[1]) && user[2] === key[2]) return true;
+      continue;
+    }
+    const decimal = /^-?\d+(?:\.\d+)?$/;
+    if (decimal.test(canonicalAcc) && decimal.test(canonicalUser)) {
+      const trimZeros = (number: string) => number.replace(/^(-?)0+(?=\d)/, "$1")
+        .replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "");
+      if (trimZeros(canonicalAcc) === trimZeros(canonicalUser)) return true;
     }
   }
 
@@ -104,7 +122,7 @@ export function isAnswerCorrect(
 }
 
 /**
- * Official IELTS Raw-to-Band score lookup tables.
+ * Practice estimates using the average thresholds at https://ielts.org/take-a-test/your-results/ielts-scoring-in-detail
  */
 const LISTENING_TABLE: Array<[number, number]> = [
   [39, 9.0],
@@ -147,7 +165,7 @@ const GENERAL_READING_TABLE: Array<[number, number]> = [
   [39, 8.5],
   [37, 8.0],
   [36, 7.5],
-  [34, 7.0],
+  [35, 7.0],
   [32, 6.5],
   [30, 6.0],
   [27, 5.5],
@@ -168,6 +186,7 @@ export function calculateIeltsBandScore(
   skill: IeltsSkill,
   category: IeltsExamCategory = "Academic"
 ): number {
+  if (skill !== "reading" && skill !== "listening") return 0;
   if (rawScore <= 0) return 1.0;
   const clampedRaw = Math.min(40, Math.max(0, Math.round(rawScore)));
 
@@ -217,6 +236,9 @@ export function mapBandToCEFR(band: number): {
   descriptor_en: string;
   descriptor_fa: string;
 } {
+  if (band < 2) {
+    return { level: "", descriptor_en: "Insufficient evidence", descriptor_fa: "شواهد کافی برای تخمین سطح وجود ندارد." };
+  }
   if (band >= 8.5) {
     return {
       level: "C2",
@@ -269,6 +291,10 @@ export function gradeExamModule(
   recommendations: string[];
   cdmDiagnosis?: CdmExamDiagnosticSummary;
 } {
+  if (module.skill !== "reading" && module.skill !== "listening") {
+    throw new Error("Writing and speaking require a rubric review");
+  }
+  const bySection = new Map(module.sections.map(s => [s.id, s]));
   const allQuestions: IeltsQuestion[] = [];
   module.sections.forEach((sec) => {
     sec.questions.forEach((q) => {
@@ -277,7 +303,9 @@ export function gradeExamModule(
   });
 
   const gradingResults: QuestionGradingResult[] = [];
+  const usedKeys = new Set<number>();
   let correctCount = 0;
+  let answeredCount = 0;
   const questionTypeStats: Record<
     string,
     { total: number; correct: number; accuracy: number }
@@ -285,15 +313,49 @@ export function gradeExamModule(
 
   allQuestions.forEach((q) => {
     const userAns = userAnswers[q.question_number];
-    const isCorrect = isAnswerCorrect(userAns, q.accepted_answers);
+    const answered = Array.isArray(userAns) ? userAns.some(a => a.trim()) : Boolean(userAns?.trim());
+    if (answered) answeredCount++;
+    const section = bySection.get(q.section_id);
+    let isCorrect = false;
+    let accepted = q.accepted_answers;
+    if (section?.paper_pages) {
+      // Match letters literally. "F" is a choice, not an abbreviation for False.
+      const options = q.answer_group
+        ? section.questions.filter(other => other.answer_group === q.answer_group)
+        : [q];
+      const input = typeof userAns === "string" ? paperAnswer(userAns) : "";
+      const match = input && options.find(other => !usedKeys.has(other.question_number) &&
+        other.accepted_answers.some(key => paperAnswer(key) === input));
+      if (match) {
+        usedKeys.add(match.question_number);
+        isCorrect = true;
+      }
+      if (q.answer_group) accepted = options.flatMap(option => option.accepted_answers);
+    } else if (answered && q.question_type === "multiple_choice_multiple_answers") {
+      isCorrect = isAnswerCorrect(userAns, q.accepted_answers);
+    } else if (answered && typeof userAns === "string") {
+      if (q.question_type === "fill_in_the_blank") {
+        const oneWord = /\bone word\b/i.test(section?.instructions || "");
+        const unit = userAns.match(/[£$€%]/g) || [];
+        const validUnit = !oneWord || unit.length === 0 || (unit.length === 1 &&
+          (q.prompt.includes(unit[0]) || q.accepted_answers.some(key => key.includes(unit[0]))));
+        const fits = !oneWord || !/\s/.test(userAns.trim().replace(/^[£$€]\s*/, "")) ||
+          q.accepted_answers.some(key => key.toLowerCase() === userAns.trim().toLowerCase());
+        isCorrect = validUnit && fits && isAnswerCorrect(userAns, q.accepted_answers);
+      } else {
+        isCorrect = q.accepted_answers.some(key => key.trim().toLowerCase() === userAns.trim().toLowerCase());
+      }
+    }
 
     if (isCorrect) correctCount++;
 
     gradingResults.push({
       question_number: q.question_number,
       question_id: q.id,
+      prompt: q.prompt.replace(/\[blank_\d+\]/g, "____"),
+      section_number: section?.section_number,
       user_answer: userAns ?? null,
-      accepted_answers: q.accepted_answers,
+      accepted_answers: accepted,
       is_correct: isCorrect,
       score_earned: isCorrect ? 1 : 0,
       max_score: 1,
@@ -303,7 +365,10 @@ export function gradeExamModule(
     });
 
     // Update stats per question type
-    const qType = q.question_type;
+    const qType = section?.paper_pages && q.question_type === "fill_in_the_blank"
+      ? module.skill === "reading" && /^[ivx]+$/.test(q.accepted_answers[0]) ? "matching_headings"
+      : q.answer_group ? "choose_multiple" : /^[A-Z]$/.test(q.accepted_answers[0]) ? "choice_or_matching" : "completion"
+      : q.question_type;
     if (!questionTypeStats[qType]) {
       questionTypeStats[qType] = { total: 0, correct: 0, accuracy: 0 };
     }
@@ -321,28 +386,28 @@ export function gradeExamModule(
 
   const totalQuestions = allQuestions.length || 40;
   const rawScore = correctCount;
-  const bandScore = calculateIeltsBandScore(rawScore, module.skill, category);
+  const bandScore = answeredCount ? calculateIeltsBandScore(rawScore, module.skill, category) : 0;
   const accuracyRate = Math.round((correctCount / totalQuestions) * 100);
 
-  // Diagnostic advice
   const recommendations: string[] = [];
-  if (accuracyRate >= 85) {
-    recommendations.push(
-      "عملکرد کلی شما بسیار برجسته و در رده داوطلبان نمره ۸ به بالا قرار دارد."
-    );
-  } else if (accuracyRate >= 70) {
-    recommendations.push(
-      "تسلط بسیار خوبی دارید؛ با تمرکز بر دام‌های تستی در سوالات تطبیقی می‌توانید نمره خود را به ۸ برسانید."
-    );
-  } else {
-    recommendations.push(
-      "پیشنهاد می‌شود تمرینات هدفمند بر روی تطبیق کلمات کلیدی مترادف (Paraphrasing) انجام دهید."
-    );
+  if (module.skill === "listening") {
+    const numberErrors = allQuestions.filter((q, i) => !gradingResults[i].is_correct &&
+      String(gradingResults[i].user_answer ?? "").trim() && q.accepted_answers.some(key => /^\d+$/.test(key)));
+    if (numberErrors.length) {
+      recommendations.push("برای مرور عددها، ضبط را دوباره گوش کنید و عدد نهایی را با پاسخ خود مقایسه کنید. شمارهٔ سؤال‌ها " +
+        numberErrors.map(q => q.question_number).join("، ") + " است.");
+    }
+  }
+  if (answeredCount < totalQuestions) {
+    recommendations.push(`تعداد سؤال‌های بی‌پاسخ ${totalQuestions - answeredCount} از ${totalQuestions} است. هر سؤال بی‌پاسخ صفر امتیاز دارد.`);
+  }
+  if (correctCount === totalQuestions) {
+    recommendations.push("تمام پاسخ‌ها درست بودند. برای سنجش دوباره، مجموعه‌ای با موضوع متفاوت انتخاب کنید.");
   }
 
   // Type specific recommendations
   if (
-    questionTypeStats["matching_headings"] &&
+    answeredCount > correctCount && questionTypeStats["matching_headings"] &&
     questionTypeStats["matching_headings"].accuracy < 60
   ) {
     recommendations.push(
@@ -350,7 +415,7 @@ export function gradeExamModule(
     );
   }
   if (
-    questionTypeStats["true_false_not_given"] &&
+    answeredCount > correctCount && questionTypeStats["true_false_not_given"] &&
     questionTypeStats["true_false_not_given"].accuracy < 65
   ) {
     recommendations.push(
@@ -358,8 +423,8 @@ export function gradeExamModule(
     );
   }
   if (
-    questionTypeStats["fill_in_the_blank"] &&
-    questionTypeStats["fill_in_the_blank"].accuracy < 70
+    answeredCount > correctCount &&
+    (questionTypeStats.completion ?? questionTypeStats.fill_in_the_blank)?.accuracy < 70
   ) {
     recommendations.push(
       "در سوالات جای خالی، املای کلمات (Spelling) و محدودیت تعداد واژگان (Word Limit) را مجدداً مرور کنید."
@@ -369,14 +434,13 @@ export function gradeExamModule(
   // Engine 4: GAT + NeuralCDM Causal Prerequisite Diagnosis on Module Errors
   let cdmDiagnosis: CdmExamDiagnosticSummary | undefined = undefined;
   try {
-    const cdm = NeuralCdmEngine.getInstance();
-    cdmDiagnosis = cdm.diagnoseIeltsExamResults({
-      examId: module.exam_id,
-      skill: module.skill,
-      gradingResults,
-    });
-    if (cdmDiagnosis?.remediationSummaryFa) {
-      recommendations.unshift(cdmDiagnosis.remediationSummaryFa);
+    if (answeredCount === totalQuestions && correctCount < answeredCount) {
+      const cdm = NeuralCdmEngine.getInstance();
+      cdmDiagnosis = cdm.diagnoseIeltsExamResults({
+        examId: module.exam_id,
+        skill: module.skill,
+        gradingResults,
+      });
     }
   } catch {
     // Safe fallback

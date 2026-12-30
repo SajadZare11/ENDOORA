@@ -3,6 +3,7 @@
 import { Button, Input, Table } from "@endoora/ui";
 import React, { useEffect, useState } from "react";
 import { CommissionManagementPanel } from "@/components/admin/CommissionManagementPanel";
+import { B2BVoucherBatchPanel } from "@/components/admin/B2BVoucherBatchPanel";
 import styles from "./finance.module.css";
 import {
   fetchAdminReconciliationReport,
@@ -15,7 +16,7 @@ import {
 } from "../../../lib/marketplace";
 
 export default function AdminFinancePage() {
-  const [activeTab, setActiveTab] = useState<"reconciliation" | "payouts" | "commission" | "refunds">("reconciliation");
+  const [activeTab, setActiveTab] = useState<"reconciliation" | "payouts" | "commission" | "refunds" | "vouchers">("reconciliation");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
@@ -196,6 +197,9 @@ export default function AdminFinancePage() {
         </Button>
         <Button type="button" variant="secondary" className={`${styles.tabBtn} ${activeTab === "refunds" ? styles.tabBtnActive : ""}`} onClick={() => setActiveTab("refunds")}>
           تسهیم خسارت و استردادها
+        </Button>
+        <Button type="button" variant="secondary" className={`${styles.tabBtn} ${activeTab === "vouchers" ? styles.tabBtnActive : ""}`} onClick={() => setActiveTab("vouchers")}>
+          کدهای لایسنس B2B مدارس
         </Button>
       </div>
 
@@ -399,6 +403,7 @@ export default function AdminFinancePage() {
 
       {/* TAB 3: Dynamic Commission Control Center */}
       {activeTab === "commission" && <CommissionManagementPanel />}
+      {activeTab === "vouchers" && <B2BVoucherBatchPanel />}
 
       {/* TAB 4: Refunds & Dispute Allocations Policy */}
       {activeTab === "refunds" && (

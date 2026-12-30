@@ -3,10 +3,15 @@
 import React, { useMemo } from "react";
 import { useDktAdaptive } from "../../../lib/dkt-engine/useDktAdaptive";
 import type { DktDomainId } from "../../../lib/dkt-engine/types";
+import { DktEngine } from "../../../lib/dkt-engine/dkt-engine";
+import { getSkillProgress } from "../../../lib/skills/game-storage";
+import { getGrammarStageData } from "../../../data/skills/games/grammar-aef-curriculum";
+import type { CefrLevel } from "../../../data/skills/games/types";
 import styles from "./diagnostic-memory-radar.module.css";
 
 interface Props {
-  onStartAdaptiveGame?: () => void;
+  cefr?: CefrLevel;
+  onStartAdaptiveGame?: (stage: number) => void;
   className?: string;
 }
 
@@ -19,7 +24,7 @@ const DOMAIN_ORDER: DktDomainId[] = [
   "discourse",
 ];
 
-export function DiagnosticMemoryRadar({ onStartAdaptiveGame, className = "" }: Props) {
+export function DiagnosticMemoryRadar({ cefr, onStartAdaptiveGame, className = "" }: Props) {
   const { predictions, resetDkt } = useDktAdaptive();
 
   const domainList = useMemo(() => {
@@ -101,6 +106,9 @@ export function DiagnosticMemoryRadar({ onStartAdaptiveGame, className = "" }: P
     return <div className="p-6 text-center text-slate-400">در حال بارگذاری مدل شناختی DKT...</div>;
   }
 
+  const stage = cefr && DktEngine.getInstance().reviewStage(cefr, getSkillProgress("grammar", cefr).unlockedLevel);
+  const review = cefr && stage && getGrammarStageData(cefr, stage);
+
   return (
     <div className={`${styles.radarContainer} ${className}`}>
       {/* Header */}
@@ -110,17 +118,17 @@ export function DiagnosticMemoryRadar({ onStartAdaptiveGame, className = "" }: P
           <div>
             <h3 className={styles.title}>رادار زوال دانش و پایداری حافظه (Memory Decay Radar)</h3>
             <p className={styles.subtitle}>
-              پایش بلادرنگ ۶ حوزه گرامری AEF بر اساس شبکه عصبی بازگشتی و منحنی فراموشی ابینگهاوس
+              درصدها تخمین مدل هستند. برای مباحث تمرین‌نشده، مقدار اولیهٔ مدل نمایش داده می‌شود.
             </p>
           </div>
         </div>
 
         <button
-          onClick={resetDkt}
+          onClick={() => { if (window.confirm("سابقهٔ رادار برای همهٔ سطح‌ها پاک شود؟")) resetDkt(); }}
           className="text-xs text-slate-400 hover:text-rose-400 underline transition-colors"
           title="بازنشانی بردار حالت شناختی به حالت اولیه"
         >
-          بازنشانی پروفایل شناختی
+          بازنشانی سابقهٔ رادار
         </button>
       </div>
 
@@ -133,7 +141,7 @@ export function DiagnosticMemoryRadar({ onStartAdaptiveGame, className = "" }: P
 
         <div className={styles.metricCard}>
           <div className={styles.metricValue}>{predictions.totalInteractions}</div>
-          <div className={styles.metricLabel}>کل تعاملات عصبی ثبت‌شده</div>
+          <div className={styles.metricLabel}>تعداد پاسخ‌های ثبت‌شده</div>
         </div>
 
         <div className={styles.metricCard}>
@@ -286,27 +294,22 @@ export function DiagnosticMemoryRadar({ onStartAdaptiveGame, className = "" }: P
         </div>
       </div>
 
-      {/* Critical ZPD Spaced Retrieval Banner */}
-      {predictions.criticalZpdConcepts.length > 0 && (
-        <div className={styles.zpdAlertCard}>
-          <div>
-            <div className={styles.zpdAlertTitle}>
-              ⚡ هشدار موتور فاصله زمانی: {predictions.criticalZpdConcepts.length} قاعده در آستانه
-              فراموشی قرار دارد!
+      {cefr && onStartAdaptiveGame && <div className={styles.zpdAlertCard}>
+        {stage && review ? (
+          <>
+            <div>
+              <div className={styles.zpdAlertTitle}>مرور پیشنهادی {cefr} • مرحلهٔ {stage} • {review.titleFa}</div>
+              <div className={styles.zpdAlertText}>
+                از میان تمرین‌های قبلی، اولویت با مباحثی است که در آن‌ها اشتباه داشتی.
+                با شروع مرور، دور فعلی تمام می‌شود.
+              </div>
             </div>
-            <div className={styles.zpdAlertText}>
-              حافظه شما اکنون در «منطقه تقریبی رشد (ZPD)» قرار دارد. بازیابی این سازه‌ها در این لحظه
-              بیشترین بازده عصبی را ایجاد می‌کند.
-            </div>
-          </div>
-
-          {onStartAdaptiveGame && (
-            <button onClick={onStartAdaptiveGame} className={styles.actionBtn}>
-              شروع چالش انطباقی در شش‌ضلعی ➔
+            <button type="button" onClick={() => onStartAdaptiveGame(stage)} className={styles.actionBtn}>
+              شروع تمرین پیشنهادی
             </button>
-          )}
-        </div>
-      )}
+          </>
+        ) : <span>برای دریافت پیشنهاد مرور، ابتدا در سطح {cefr} به یک سؤال پاسخ بده.</span>}
+      </div>}
     </div>
   );
 }

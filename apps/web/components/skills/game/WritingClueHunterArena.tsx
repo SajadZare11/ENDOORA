@@ -1,16 +1,19 @@
 "use client";
 
+import { BACKUP, DRAFT, DRAFT_UPDATE, PRACTICE_STATUS, saveDraft } from "@/lib/skills/practice-local";
+import type { PracticeStatus } from "@/lib/skills/practice-sync";
+import { getActiveUserId, scopedLocalStorage } from "../../../lib/client-storage";
+import { useGameAttempt } from "./use-game-attempt";
 import React, { useState, useEffect, useRef } from "react";
 import styles from "./writing-clue.module.css";
 import type { GameLevel } from "../../../data/skills/games/types";
 import {
   getWritingStageCase,
-  getWritingDailyBounty,
 } from "../../../data/skills/games/writing-clue-curriculum";
 import type {
   WritingStageCase,
 } from "../../../data/skills/games/writing-clue-types";
-import { loadAllSkillsProgress, recordWritingCaseCompletion, writingBountyClaimed } from "../../../lib/skills/game-storage";
+import { currentWritingBounty, recordWritingCaseCompletion } from "../../../lib/skills/game-storage";
 import { soundSynth } from "../../../lib/skills/game-audio";
 import { SkillStageBriefingModal } from "./SkillStageBriefingModal";
 import { reviewInputs, type ReviewAnalysis } from "../../../lib/skills/writing-review";
@@ -76,8 +79,14 @@ export function WritingClueHunterArena(props: Props) {
 }
 
 function WritingRound({ level, onClose, onNextLevel, onOpenLeaderboard, activeCase }: Props & { activeCase: WritingStageCase }) {
-  const [isDailyBounty] = useState(() => !writingBountyClaimed()
-    && getWritingDailyBounty(new Date(), loadAllSkillsProgress().writing).caseCode === activeCase.caseCode);
+  const attempt = useGameAttempt(level);
+  const [owner] = useState(getActiveUserId);
+  const code = activeCase.caseCode;
+  const draftKey = DRAFT + code;
+  const [backup, setBackup] = useState(() => scopedLocalStorage.getItem(BACKUP + code, owner));
+  const [draftStatus, setDraftStatus] = useState<PracticeStatus>("synced");
+  const connector = useRef([-1,-1,-1,0,0]);
+  const isDailyBounty = currentWritingBounty()?.caseCode === activeCase.caseCode;
   const [choices] = useState(() => ({
     connectors: shuffle(activeCase.round2.connectorOptions),
     upgrades: shuffle(activeCase.round2.lexicalUpgrade?.upgrades ?? []),
@@ -92,7 +101,7 @@ function WritingRound({ level, onClose, onNextLevel, onOpenLeaderboard, activeCa
   const [currentRound, setCurrentRound] = useState<1 | 2 | 3>(1);
 
   // Main Writing Task States
-  const [draft1Text, setDraft1Text] = useState<string>("");
+  const [draft1Text, setDraft1Text] = useState(() => scopedLocalStorage.getItem(draftKey, owner) ?? "");
   const [draft2Text, setDraft2Text] = useState<string>("");
   const [draft1Eval, setDraft1Eval] = useState<WritingEvaluationOutput | null>(null);
   const [finalEval, setFinalEval] = useState<WritingEvaluationOutput | null>(null);
@@ -187,6 +196,7 @@ function WritingRound({ level, onClose, onNextLevel, onOpenLeaderboard, activeCa
     soundSynth.playClick();
 
     if (chip.isDistractor) {
+      attempt.miss("order", activeCase.round1.promptFa, activeCase.round1.assembledSentence, activeCase.round1.goldenRuleFa);
       // Distractor trap triggered! Shake and show gentle magnifier
       soundSynth.playWrong();
       setShakeDistractorId(chip.id);
@@ -229,9 +239,11 @@ function WritingRound({ level, onClose, onNextLevel, onOpenLeaderboard, activeCa
       setCombo((c) => c + 1);
       setStylePoints((sp) => sp + 30);
 
+      attempt.add(...placedSequence.map(text => activeCase.round1.scrambledChips.findIndex(c => c.text === text)));
       warmupStep.current = "connector";
       setCurrentRound(2);
     } else {
+      attempt.miss("order", activeCase.round1.promptFa, activeCase.round1.assembledSentence, activeCase.round1.goldenRuleFa);
       soundSynth.playWrong();
       setCombo(0);
       setMagnifierInfo({
@@ -251,6 +263,8 @@ function WritingRound({ level, onClose, onNextLevel, onOpenLeaderboard, activeCa
     setSelectedConnectorIdx(idx);
 
     if (option.isCorrect) {
+      connector.current[0] = activeCase.round2.connectorOptions.indexOf(option);
+      connector.current[3] = combo;
       soundSynth.playCorrect();
       setConnectorFeedback("correct");
       const points = 150 + combo * 25;
@@ -262,6 +276,7 @@ function WritingRound({ level, onClose, onNextLevel, onOpenLeaderboard, activeCa
       if (!activeCase.round2.lexicalUpgrade) setCurrentRound(3);
     } else {
       soundSynth.playWrong();
+      attempt.miss("connector", activeCase.round2.targetSlot, choices.connectors.find(c => c.isCorrect)!.text, option.explanationFa);
       setConnectorFeedback("wrong");
       setCombo(0);
       setMagnifierInfo({
@@ -279,11 +294,13 @@ function WritingRound({ level, onClose, onNextLevel, onOpenLeaderboard, activeCa
     if (!upgrade) return;
 
     if (upgrade.isCorrect) {
+      connector.current[1] = activeCase.round2.lexicalUpgrade!.upgrades.indexOf(upgrade);
       soundSynth.playCombo(combo + 1);
       setStylePoints((sp) => sp + 50);
       warmupStep.current = "typing";
       setCurrentRound(3);
     } else {
+      attempt.miss("upgrade", activeCase.round2.lexicalUpgrade!.promptFa, choices.upgrades.find(o => o.isCorrect)!.text, upgrade.explanationFa);
       setCombo(0);
       soundSynth.playWrong();
       setMagnifierInfo({
@@ -307,9 +324,14 @@ function WritingRound({ level, onClose, onNextLevel, onOpenLeaderboard, activeCa
       setScore((s) => s + bonus);
       setCombo((c) => c + 1);
 
+      connector.current[2] = [activeCase.round3.targetBlank, ...activeCase.round3.acceptableAnswers]
+        .findIndex(text => writingAnswerMatches(typedInput, [text]));
+      connector.current[4] = secondsLeft;
+      attempt.add(...connector.current);
       warmupStep.current = "done";
       setPhase("main-draft1");
     } else {
+      attempt.miss("typing", activeCase.round3.templateSentence, activeCase.round3.targetBlank, activeCase.round3.explanationFa);
       soundSynth.playWrong();
       setCombo(0);
       setMagnifierInfo({
@@ -368,11 +390,56 @@ function WritingRound({ level, onClose, onNextLevel, onOpenLeaderboard, activeCa
     setDraft1Text(draft1Text.trim());
     const evaluation = await assess(draft1Text.trim(), "draft1");
     if (!evaluation) return;
+    for (const code of new Set(evaluation.detectedErrors.map(error => error.code))) {
+      const rule = ERROR_TAXONOMY[code];
+      attempt.miss(code, "در ویرایش متن چه نکته‌ای را دربارهٔ " + rule.titleFa + " باید بررسی کنی؟", rule.descriptionFa, stagePromptFa);
+    }
     setDraft1Eval(evaluation);
     setDraft2Text(draft1Text.trim());
     setPhase("self-editing-draft2");
     soundSynth.playClick();
   };
+
+  useEffect(() => {
+    const refresh = (event: Event) => {
+      if ((event as CustomEvent).detail !== code || owner !== getActiveUserId() || submitted.current) return;
+      const text = scopedLocalStorage.getItem(draftKey, owner) ?? "";
+      setBackup(scopedLocalStorage.getItem(BACKUP + code, owner));
+      if (phase === "self-editing-draft2") setDraft2Text(text);
+      else setDraft1Text(text);
+    };
+    const status = (event: Event) => setDraftStatus((event as CustomEvent<PracticeStatus>).detail);
+    window.addEventListener(DRAFT_UPDATE, refresh);
+    window.addEventListener(PRACTICE_STATUS, status);
+    return () => {
+      window.removeEventListener(DRAFT_UPDATE, refresh);
+      window.removeEventListener(PRACTICE_STATUS, status);
+    };
+  }, [code, draftKey, owner, phase]);
+
+  function finishConflict(restore: boolean) {
+    if (restore && backup) {
+      if (phase === "self-editing-draft2") setDraft2Text(backup);
+      else setDraft1Text(backup);
+      saveDraft(code, backup, owner);
+    }
+    scopedLocalStorage.removeItem(BACKUP + code, owner);
+    setBackup(null);
+  }
+
+  const draftNotice = <>
+    <small role="status">{draftStatus === "storage" ? "ذخیره روی دستگاه ممکن نشد. یک کپی از متن نگه دار." :
+      !owner ? "آخرین ویرایش روی این دستگاه تا قبولی در مرحله می‌ماند." :
+      draftStatus === "saving" ? "در حال ذخیرهٔ پیش‌نویس…" :
+      draftStatus === "offline" ? "پیش‌نویس روی این دستگاه است و پس از اتصال همگام می‌شود." :
+      "آخرین ویرایش در حساب شخصی‌ات ذخیره و پس از قبولی یا پاک کردن حذف می‌شود."}</small>
+    {backup && <details>
+      <summary>دو نسخه از متن وجود دارد. مشاهدهٔ نسخهٔ این دستگاه</summary>
+      <p dir="auto" style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{backup}</p>
+      <button type="button" disabled={reviewing} onClick={() => finishConflict(true)}>جایگزینی با نسخهٔ این دستگاه</button>
+      <button type="button" disabled={reviewing} onClick={() => finishConflict(false)}>حفظ متن فعلی و حذف نسخهٔ جایگزین</button>
+    </details>}
+  </>;
 
   // Submit Draft 2 for Final Scoring and Progression
   const handleSubmitDraft2 = async () => {
@@ -383,13 +450,21 @@ function WritingRound({ level, onClose, onNextLevel, onOpenLeaderboard, activeCa
     setFinalEval(evaluation);
 
     const passed = evaluation.isReadyForNextLevel;
+    if (passed) {
+      saveDraft(code, "", owner);
+      attempt.add(evaluation.wordCount, evaluation.sentenceCount, evaluation.usedSuggestedWords.length,
+        evaluation.detectedErrors.length, evaluation.review.relevance, evaluation.review.coherence,
+        draft1Eval && !draft1Eval.issues.length && draft1Eval.review.method === evaluation.review.method ? draft1Eval.score : 0);
+    } else {
+      attempt.miss("revision", stagePromptFa, evaluation.issues[0] ?? "ساختار و پیوستگی جمله‌ها را بررسی کن.",
+        "واژه‌های پیشنهادی " + suggestedWords.join(" · "));
+    }
     const speedBonus = secondsLeft * 3;
     const totalPoints = score + evaluation.score * 5 + speedBonus;
     const stars = writingStars(evaluation.score);
     const masteryXp = stars === 3 ? 50 : 0;
-    const bounty = getWritingDailyBounty(new Date(), loadAllSkillsProgress().writing);
     const outcome = passed ? recordWritingCaseCompletion(level.cefr, level.levelNumber, {
-      caseCode: activeCase.caseCode,
+      caseCode: activeCase.caseCode, attempt: attempt.result(),
       finalScore: totalPoints,
       accuracyPct: evaluation.score,
       stars,
@@ -397,7 +472,6 @@ function WritingRound({ level, onClose, onNextLevel, onOpenLeaderboard, activeCa
       baseXp: activeCase.xpReward,
       improvementXp: evaluation.improvementBonusXp ?? 0,
       masteryXp,
-      dailyXp: bounty.caseCode === activeCase.caseCode ? bounty.bountyBonusXp : 0,
     }) : null;
 
     setSummaryOutcome({
@@ -406,7 +480,7 @@ function WritingRound({ level, onClose, onNextLevel, onOpenLeaderboard, activeCa
       stars,
       xpEarned: outcome?.xpEarned ?? 0,
       dailyXp: outcome?.dailyXp ?? 0,
-      masteryXp,
+      masteryXp: outcome?.xpEarned ? masteryXp : 0,
     });
     if (passed) soundSynth.playFanfare();
     else soundSynth.playWrong();
@@ -883,6 +957,10 @@ function WritingRound({ level, onClose, onNextLevel, onOpenLeaderboard, activeCa
             </div>
 
             {checklist}
+            {draftNotice}
+            <button type="button" disabled={reviewing || !draft1Text} onClick={() => {
+              saveDraft(code, "", owner); setDraft1Text("");
+            }}>پاک کردن پیش‌نویس</button>
             {/* Editor Textarea */}
             <div className={styles.writingEditorWrapper}>
               <textarea
@@ -891,7 +969,7 @@ function WritingRound({ level, onClose, onNextLevel, onOpenLeaderboard, activeCa
                 placeholder={`متن انگلیسی خود را اینجا بنویسید (حداقل ${stageReq.minSentences} جمله و ${stageReq.minWords} کلمه)...`}
                 value={draft1Text}
                 readOnly={reviewing}
-                onChange={(e) => setDraft1Text(e.target.value)}
+                onChange={(e) => { setDraft1Text(e.target.value); saveDraft(code, e.target.value, owner); }}
                 autoFocus
               />
               {counters}
@@ -958,12 +1036,13 @@ function WritingRound({ level, onClose, onNextLevel, onOpenLeaderboard, activeCa
                   <label style={{ fontSize: "0.85rem", fontWeight: 700, color: "#334155" }}>
                     ✏️ پیش‌نویس اصلاح‌شده شما (Draft 2):
                   </label>
+                  {draftNotice}
                   <textarea
                     className={styles.writingTextarea}
                     dir="ltr" lang="en" maxLength={12000}
                     value={draft2Text}
                     readOnly={reviewing}
-                    onChange={(e) => setDraft2Text(e.target.value)}
+                    onChange={(e) => { setDraft2Text(e.target.value); saveDraft(code, e.target.value, owner); }}
                     placeholder="متن اصلاح‌شده خود را اینجا بنویسید..."
                     autoFocus
                   />
@@ -1086,7 +1165,7 @@ function WritingRound({ level, onClose, onNextLevel, onOpenLeaderboard, activeCa
             </div>
 
             {/* Improvement Bonus Banner */}
-            {!!finalEval.improvementBonusXp && (
+            {!!summaryOutcome.xpEarned && !!finalEval.improvementBonusXp && (
               <div className={styles.improvementBanner}>
                 <span>
                   🌟 جهش نمره از {draft1Eval?.score} به {finalEval.score}!

@@ -49,3 +49,4 @@ class LearningPathSerializer(serializers.Serializer):
     limitations_en = serializers.ListField(child=serializers.CharField())
     curriculum_recommendation = serializers.DictField(required=False, default=dict)
     class_status = serializers.DictField(required=False, default=dict)
+    telemetry_profile = serializers.DictField(required=False, default=dict)

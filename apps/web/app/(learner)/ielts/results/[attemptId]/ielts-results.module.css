@@ -60,6 +60,7 @@
 }
 
 .bandCircle {
+  flex-shrink: 0;
   width: 110px;
   height: 110px;
   border-radius: 50%;
@@ -98,7 +99,7 @@
 
 .cefrBadge {
   display: inline-block;
-  background: #10b981;
+  background: #047857;
   color: #ffffff;
   padding: 3px 10px;
   border-radius: 6px;
@@ -177,6 +178,8 @@
 }
 
 .typeStatTop {
+  flex-wrap: wrap;
+  gap: 6px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -222,12 +225,13 @@
 }
 
 .filterPillsRow {
+  flex-wrap: wrap;
   display: flex;
   gap: 8px;
   margin-bottom: 24px;
 }
 
-.filterPill {
+.filterPillsRow .filterPill {
   padding: 6px 16px;
   border-radius: 9999px;
   border: 1px solid #cbd5e1;
@@ -236,10 +240,14 @@
   font-weight: 700;
   font-size: 0.85rem;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: box-shadow 0.15s ease;
 }
 
-.filterPillActive {
+.filterPillsRow .filterPill:hover {
+  box-shadow: inset 0 0 0 1px #be123c;
+}
+
+.filterPillsRow .filterPillActive {
   background: linear-gradient(135deg, #be123c, #9f1239);
   border-color: #9f1239;
   color: #ffffff;
@@ -349,4 +357,12 @@
   font-weight: 700;
   text-decoration: none;
   font-size: 0.95rem;
+}
+
+@media (max-width: 560px) {
+  .heroCard { padding: 24px 16px; }
+  .heroScoreLeft { width: 100%; gap: 16px; flex-direction: column; text-align: center; }
+  .heroMeta { align-items: center; }
+  .filterPillsRow .filterPill { flex: 1 1 42%; padding-inline: 8px; }
+  .reviewSection, .diagSection { padding: 16px; }
 }

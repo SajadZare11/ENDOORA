@@ -1,3 +1,4 @@
+import { adventureCatalog } from "@/data/skills/games/adventures/catalog";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { PublicShell } from "@/components/marketing/PublicShell";
@@ -9,7 +10,7 @@ export const metadata: Metadata = buildMetadata(
   "fa",
   "/skills",
   "آرکید و بازی‌های مهارت‌های زبان انگلیسی | ایندورا",
-  "آموزش تعاملی و پرانرژی مهارت‌های زبان انگلیسی در سطوح A1 تا C2 همراه با چالش‌های واژگان، مترادف‌ها، مکالمه سرعتی و لیدربورد کشوری."
+  "آموزش تعاملی و پرانرژی مهارت‌های زبان انگلیسی در سطوح A1 تا C2 همراه با چالش‌های واژگان، مترادف‌ها، مکالمه سرعتی و مقایسهٔ رکوردها با بازیکنان نمونه."
 );
 
 interface SkillNavLink {
@@ -34,7 +35,7 @@ export default function SkillsHubPage() {
     <PublicShell locale="fa" currentPath="/skills">
       <div className={styles.container} dir="rtl">
         {/* Interactive Skills Games & CEFR Arcade */}
-        <GameHubArcade />
+        <GameHubArcade catalog={adventureCatalog} />
 
         {/* Bottom Skills Hub Quick Navigation & Learning Centers */}
         <nav aria-label="مراکز یادگیری و آموزش مهارت‌ها" className={styles.skillsNavSection}>

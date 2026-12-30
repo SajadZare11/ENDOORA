@@ -32,7 +32,9 @@ def section_data(section):
                     "multiple": group.question_type == "multiple_choice_multiple",
                 })
         part_audio = task.metadata.get("audio_url", "") if isinstance(task.metadata, dict) else ""
-        passages.append({"audio": part_audio if section.section_type == "listening" else "", "id": str(task.pk), "title": task.title, "text": task.content_text,
+        pages = task.metadata.get("paper_pages", []) if isinstance(task.metadata, dict) else []
+        passages.append({"pages": pages,
+                         "audio": part_audio if section.section_type == "listening" else "", "id": str(task.pk), "title": task.title, "text": task.content_text,
                          "image": task.media_image_url, "questions": items, "part": task.order})
     return {"skill": section.section_type, "instructions": section.instructions_en, "tasks": passages,
             "audio": section.audio_media_url if section.section_type == "listening" and not (passages and all(p["audio"] for p in passages)) else ""}
@@ -48,6 +50,7 @@ def receipt(mock, sections):
             scores.update(writing=float(mock.writing_band), speaking=float(mock.speaking_band),
                           overall=float((total / 2).quantize(Decimal("1"), rounding=ROUND_HALF_UP) / 2))
         return Response({**data, "scores": scores, "feedback": mock.feedback, "finished": mock.finished_at,
+                         "general": mock.test.test_type == "general_training",
                          "answers": mock.answers, "sections": [section_data(s) for s in sections]})
     section = sections[mock.section]
     return Response({**data, "current": section_data(section), "deadline": mock.deadline,
@@ -84,6 +87,29 @@ class MockCatalog(APIView):
             return paused_response()
         sections = list(test.sections.all())
         if mock is None:
+            from django.conf import settings as django_settings
+            from marketplace.entitlements import SCOPE_IELTS_PRO, consume_credit, user_has_scope
+            from marketplace.models import CreditType
+
+            if getattr(django_settings, "ENDOORA_ENFORCE_IELTS_ENTITLEMENT", not getattr(django_settings, "TESTING", False)):
+                if not user_has_scope(request.user, SCOPE_IELTS_PRO):
+                    try:
+                        consume_credit(
+                            user=request.user,
+                            credit_type=CreditType.IELTS_MOCK,
+                            reference_id=str(test.pk),
+                            idempotency_key=f"fullmock:{request.user.pk}:{test.pk}:{timezone.now():%Y%m%d%H}",
+                            reason=f"شروع آزمون ماک کامل آیلتس ({test.title_en})",
+                        )
+                    except ValidationError:
+                        return Response(
+                            {
+                                "code": "ielts_entitlement_required",
+                                "detail": "برای شروع آزمون ماک کامل آیلتس، اشتراک IELTS Pro یا اعتبار پکیج ماک نیاز است.",
+                                "upgrade_url": "/pricing?tab=ielts",
+                            },
+                            status=402,
+                        )
             mock = FullMock.objects.create(
                 learner=request.user, test=test,
                 deadline=timezone.now() + timedelta(minutes=sections[0].duration_minutes))

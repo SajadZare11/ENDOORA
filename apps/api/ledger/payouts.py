@@ -14,6 +14,7 @@ from django.utils import timezone
 
 from accounts.models import User
 from ledger.models import (
+    AcquisitionChannel,
     CommissionAuditLog,
     CommissionProductType,
     CommissionRule,
@@ -24,6 +25,8 @@ from ledger.models import (
     PayoutAuditLog,
     PlatformCommissionConfig,
     TeacherCommissionOverride,
+    TeacherInviteCode,
+    TeacherLearnerAttribution,
     TeacherPayableLedgerEntry,
     TeacherTaxIdentity,
 )
@@ -236,6 +239,146 @@ def is_eligible_for_first_session_waiver(
     return True
 
 
+def get_or_create_teacher_invite_code(teacher: User) -> TeacherInviteCode:
+    """Return or create the permanent unique invite code (TCH-XXXXXX) for a teacher."""
+    existing = TeacherInviteCode.objects.filter(teacher=teacher).first()
+    if existing:
+        return existing
+
+    for _ in range(10):
+        candidate = f"TCH-{uuid.uuid4().hex[:6].upper()}"
+        try:
+            with transaction.atomic():
+                return TeacherInviteCode.objects.create(teacher=teacher, code=candidate)
+        except IntegrityError:
+            existing = TeacherInviteCode.objects.filter(teacher=teacher).first()
+            if existing:
+                return existing
+    raise ValidationError("تولید کد دعوت مدرس با خطا مواجه شد. لطفاً دوباره تلاش کنید.")
+
+
+def ensure_platform_lead_attribution(
+    teacher: User,
+    learner: User,
+    notes: str = "",
+) -> TeacherLearnerAttribution:
+    """
+    Lock (teacher, learner) as platform_lead on first platform discovery/booking/request.
+    NEVER overwrites an existing teacher_invite lock.
+    """
+    obj, _ = TeacherLearnerAttribution.objects.get_or_create(
+        teacher=teacher,
+        learner=learner,
+        defaults={
+            "channel": AcquisitionChannel.PLATFORM_LEAD,
+            "notes": notes or "آشنایی از طریق بازارگاه ایندورا",
+        },
+    )
+    return obj
+
+
+def claim_teacher_invite_attribution(
+    learner: User,
+    invite_code: str,
+) -> Dict[str, Any]:
+    """
+    Lock a (teacher, learner) pair as teacher_invite (3% flat commission) using the teacher's
+    invite code. Enforces strict anti-gaming first-touch immutability:
+      - Self-invite is rejected.
+      - If already locked as platform_lead -> refused (cannot downgrade).
+      - If learner already had any prior booking, package, offer, or direct request with this
+        teacher -> locked as platform_lead and refused.
+      - Otherwise -> permanently locked as teacher_invite.
+    """
+    from marketplace.models import LearnerSessionPackage, MarketplaceRequest, TeacherOffer
+
+    clean_code = (invite_code or "").strip().upper()
+    if not clean_code:
+        raise ValidationError("کد دعوت مدرس وارد نشده است.")
+
+    invite_obj = TeacherInviteCode.objects.select_related("teacher").filter(
+        code=clean_code,
+        is_active=True,
+    ).first()
+    if not invite_obj:
+        raise ValidationError("کد دعوت مدرس معتبر نیست یا غیرفعال شده است.")
+
+    teacher = invite_obj.teacher
+    if teacher.id == learner.id:
+        raise ValidationError("امکان استفاده از کد دعوت خودتان وجود ندارد.")
+
+    with transaction.atomic():
+        existing = TeacherLearnerAttribution.objects.select_for_update().filter(
+            teacher=teacher,
+            learner=learner,
+        ).first()
+        if existing:
+            if existing.channel == AcquisitionChannel.TEACHER_INVITE:
+                return {
+                    "attribution": existing,
+                    "channel": existing.channel,
+                    "teacher_id": str(teacher.id),
+                    "teacher_name": teacher.get_full_name() or teacher.email,
+                    "commission_rate_percent": float(get_platform_commission_config().teacher_invite_rate_percent),
+                    "created": False,
+                    "anti_gaming_blocked": False,
+                    "message": "شما پیش‌تر از طریق لینک دعوت اختصاصی این مدرس متصل شده‌اید.",
+                }
+            return {
+                "attribution": existing,
+                "channel": existing.channel,
+                "teacher_id": str(teacher.id),
+                "teacher_name": teacher.get_full_name() or teacher.email,
+                "commission_rate_percent": float(get_platform_commission_config().tier1_rate_percent),
+                "created": False,
+                "anti_gaming_blocked": True,
+                "message": "آشنایی اولیه شما با این مدرس از طریق پلتفرم ایندورا ثبت شده و قابل تغییر نیست.",
+            }
+
+        # Check for any prior platform interaction between this teacher and learner
+        has_prior_interaction = (
+            SessionBooking.objects.filter(teacher=teacher, learner=learner).exists()
+            or LearnerSessionPackage.objects.filter(teacher=teacher, learner=learner).exists()
+            or TeacherOffer.objects.filter(teacher=teacher, request__learner=learner).exists()
+            or MarketplaceRequest.objects.filter(preferred_teacher=teacher, learner=learner).exists()
+        )
+        if has_prior_interaction:
+            locked = TeacherLearnerAttribution.objects.create(
+                teacher=teacher,
+                learner=learner,
+                channel=AcquisitionChannel.PLATFORM_LEAD,
+                notes="قفل خودکار ضد دور زدن: سابقه قبلی تعامل در پلتفرم پیش از کلیک لینک دعوت",
+            )
+            return {
+                "attribution": locked,
+                "channel": locked.channel,
+                "teacher_id": str(teacher.id),
+                "teacher_name": teacher.get_full_name() or teacher.email,
+                "commission_rate_percent": float(get_platform_commission_config().tier1_rate_percent),
+                "created": False,
+                "anti_gaming_blocked": True,
+                "message": "به دلیل وجود سابقه قبلی تعامل با این مدرس در ایندورا، منبع آشنایی روی پلتفرم قفل شد.",
+            }
+
+        created_attr = TeacherLearnerAttribution.objects.create(
+            teacher=teacher,
+            learner=learner,
+            channel=AcquisitionChannel.TEACHER_INVITE,
+            invite_code_used=clean_code,
+            notes=f"اتصال اولیه از طریق کد دعوت {clean_code}",
+        )
+        return {
+            "attribution": created_attr,
+            "channel": created_attr.channel,
+            "teacher_id": str(teacher.id),
+            "teacher_name": teacher.get_full_name() or teacher.email,
+            "commission_rate_percent": float(get_platform_commission_config().teacher_invite_rate_percent),
+            "created": True,
+            "anti_gaming_blocked": False,
+            "message": "اتصال شما از طریق لینک دعوت اختصاصی مدرس با موفقیت ثبت شد.",
+        }
+
+
 def resolve_commission_for_booking(
     teacher: User,
     learner: Optional[User] = None,
@@ -247,11 +390,17 @@ def resolve_commission_for_booking(
 ) -> Dict[str, Any]:
     """
     Central commission resolution engine:
-      1. 0% first-session waiver per unique (teacher, learner) pair (if enabled & eligible)
+      1. 0% first-session waiver per unique (teacher, learner) pair (ONLY if explicitly enabled & eligible)
       2. Active per-teacher custom override
-      3. Active product-type CommissionRule (highest priority in effective window)
-      4. Active GENERAL CommissionRule
-      5. PlatformCommissionConfig.default_commission_rate_percent (default 5.00%)
+      3. Phase 4 Declining Tiered Marketplace Commission (when tiered_commission_enabled=True for session products):
+         - teacher_invite attribution -> flat 3% (teacher_invite_rate_percent)
+         - platform_lead (or unattributed pair):
+             * Session #1-#2 (0-1 prior completed sessions) -> 20% (tier1_rate_percent)
+             * Session #3-#8 (2-7 prior completed sessions) -> 15% (tier2_rate_percent)
+             * Session #9+  (8+ prior completed sessions)   -> 10% (tier3_rate_percent)
+      4. Active product-type CommissionRule (highest priority in effective window)
+      5. Active GENERAL CommissionRule
+      6. PlatformCommissionConfig.default_commission_rate_percent
     """
     ts = at_time or timezone.now()
     gross = Decimal(str(gross_amount_toman or 0))
@@ -262,12 +411,52 @@ def resolve_commission_for_booking(
     matched_rule: Optional[CommissionRule] = None
     source = "platform_default"
     rule_snapshot_id = None
+    acquisition_channel = AcquisitionChannel.PLATFORM_LEAD
+    completed_sessions_count = 0
+
+    session_product_types = {
+        CommissionProductType.SESSION_1ON1,
+        CommissionProductType.GROUP_CLASS,
+        CommissionProductType.TRIAL_SESSION,
+    }
 
     if override:
         base_rate_pct = Decimal(str(override.rate_percentage))
         base_fixed_fee = Decimal(str(override.fixed_fee_toman))
         source = "teacher_override"
         rule_snapshot_id = override.id
+    elif (
+        cfg.tiered_commission_enabled
+        and product_type in session_product_types
+        and learner is not None
+    ):
+        attr = TeacherLearnerAttribution.objects.filter(teacher=teacher, learner=learner).first()
+        if attr and attr.channel == AcquisitionChannel.TEACHER_INVITE:
+            acquisition_channel = AcquisitionChannel.TEACHER_INVITE
+            base_rate_pct = Decimal(str(cfg.teacher_invite_rate_percent))
+            base_fixed_fee = Decimal("0")
+            source = "teacher_invite"
+            rule_snapshot_id = attr.id
+        else:
+            completed_qs = SessionBooking.objects.filter(
+                teacher=teacher,
+                learner=learner,
+                status=BookingStatus.COMPLETED,
+            )
+            if booking is not None and booking.pk:
+                completed_qs = completed_qs.exclude(pk=booking.pk)
+            completed_sessions_count = completed_qs.count()
+            if completed_sessions_count < 2:
+                base_rate_pct = Decimal(str(cfg.tier1_rate_percent))
+                source = "platform_lead_tier1"
+            elif completed_sessions_count < 8:
+                base_rate_pct = Decimal(str(cfg.tier2_rate_percent))
+                source = "platform_lead_tier2"
+            else:
+                base_rate_pct = Decimal(str(cfg.tier3_rate_percent))
+                source = "platform_lead_tier3"
+            base_fixed_fee = Decimal("0")
+            rule_snapshot_id = attr.id if attr else None
     else:
         base_qs = CommissionRule.objects.filter(
             is_active=True,
@@ -368,6 +557,8 @@ def resolve_commission_for_booking(
         "commission_toman": commission_toman,
         "teacher_net_toman": teacher_net_toman,
         "commission_source": effective_source,
+        "acquisition_channel": acquisition_channel,
+        "completed_sessions_count": completed_sessions_count,
         "rule": matched_rule if not waiver_applied else None,
         "override": override if not waiver_applied else None,
         "rule_snapshot_id": effective_rule_id,
@@ -375,6 +566,7 @@ def resolve_commission_for_booking(
         "waived_commission_toman": waived_amount,
         "standard_rate_percentage": base_rate_pct,
         "first_session_waiver_enabled": cfg.first_session_waiver_enabled,
+        "tiered_commission_enabled": cfg.tiered_commission_enabled,
         "dispute_window_hours": cfg.dispute_window_hours,
         "split_payment_metadata": split_meta,
     }
@@ -589,12 +781,18 @@ def process_session_completion_ledger(
                 rule = CommissionRule.objects.filter(id=escrow.commission_rule_id_snapshot).first()
             waiver_note = " (معافیت ۰٪ جلسه اول)" if escrow.is_first_session_waiver else ""
         else:
-            # Fallback if called without an escrow record
+            # Fallback if called without an escrow record (including prepaid multi-session packages)
+            gross_for_session = Decimal(str(booking.rate_toman or 0))
+            if gross_for_session <= 0 and booking.package_id:
+                pkg = booking.package
+                if getattr(pkg, "per_session_settled_toman", 0) and pkg.per_session_settled_toman > 0:
+                    gross_for_session = Decimal(str(pkg.per_session_settled_toman))
+
             resolved = resolve_commission_for_booking(
                 teacher=booking.teacher,
                 learner=booking.learner,
                 product_type=CommissionProductType.SESSION_1ON1,
-                gross_amount_toman=booking.rate_toman,
+                gross_amount_toman=gross_for_session,
                 at_time=booking.scheduled_start,
                 claim_first_session_waiver=False,
                 booking=booking,

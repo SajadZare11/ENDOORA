@@ -241,11 +241,13 @@ class ExamOwnershipAndEnrollmentSecurityTests(APITestCase):
             email='exam_owner@example.com',
             password='Password-123!',
             role=User.Role.TEACHER,
+            is_teacher_verified=True,
         )
         self.other_teacher = User.objects.create_user(
             email='other_teacher@example.com',
             password='Password-123!',
             role=User.Role.TEACHER,
+            is_teacher_verified=True,
         )
         self.student_enrolled = User.objects.create_user(
             email='enrolled_student@example.com',
@@ -574,11 +576,13 @@ class ExamGradesAndAssessmentSecurityTests(APITestCase):
             email='exam_teacher@example.com',
             password='Password-123!',
             role=User.Role.TEACHER,
+            is_teacher_verified=True,
         )
         self.other_teacher = User.objects.create_user(
             email='rival_teacher@example.com',
             password='Password-123!',
             role=User.Role.TEACHER,
+            is_teacher_verified=True,
         )
         self.student = User.objects.create_user(
             email='student_candidate@example.com',
@@ -756,6 +760,7 @@ class ExamQuestionAnswerGradingWritesTests(APITestCase):
             email='author_teacher@example.com',
             password='Password-123!',
             role=User.Role.TEACHER,
+            is_teacher_verified=True,
         )
         self.student = User.objects.create_user(
             email='active_learner@example.com',
@@ -909,6 +914,7 @@ class ProctoringContractSecurityTests(APITestCase):
             email='proctor_teacher@example.com',
             password='Password-123!',
             role=User.Role.TEACHER,
+            is_teacher_verified=True,
         )
         self.student = User.objects.create_user(
             email='proctored_student@example.com',

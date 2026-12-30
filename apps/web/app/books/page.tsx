@@ -3,6 +3,8 @@
 import { deferSetup } from "@/lib/defer-setup";
 import { useState, useMemo, useEffect, useRef } from "react";
 import Link from "next/link";
+import { useEntitlements } from "@/lib/use-entitlements";
+import { PaywallConversionCard } from "@/components/monetization/PaywallConversionCard";
 import styles from "./downloads.module.css";
 import {
   DOWNLOAD_CATEGORIES,
@@ -52,6 +54,8 @@ function Catalogue() {
   const [expandedCardIds, setExpandedCardIds] = useState<Set<string>>(new Set());
 
   // Modals & Feedback
+  const { isAuthenticated, loading: authLoading } = useEntitlements();
+  const [showSignupGate, setShowSignupGate] = useState(false);
   const [previewItem, setPreviewItem] = useState<DownloadItem | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [isRequestModalOpen, setIsRequestModalOpen] = useState(false);
@@ -153,7 +157,16 @@ function Catalogue() {
     }
   };
 
-  const handleDownloadTrigger = (title: string) => {
+  const handleDownloadTrigger = (title: string, e?: React.MouseEvent) => {
+    if (!authLoading && !isAuthenticated) {
+      if (e) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+      setShowSignupGate(true);
+      showToast("دانلود تمام کتاب‌ها رایگان است؛ فقط کافیست وارد حساب رایگان خود شوید.");
+      return;
+    }
     showToast(`دریافت «${title.slice(0, 32)}...» آغاز شد 📥`);
   };
 
@@ -718,7 +731,7 @@ function Catalogue() {
             <a
               href={item.downloadUrl}
               className={styles.actionBtnSecondary}
-              onClick={() => handleDownloadTrigger(item.titleFa)}
+              onClick={(e) => handleDownloadTrigger(item.titleFa, e)}
               title="دانلود فایل اصلی"
               download
             >
@@ -757,7 +770,7 @@ function Catalogue() {
                   <a
                     href={sub.downloadUrl}
                     className={styles.subFileDlBtn}
-                    onClick={() => handleDownloadTrigger(sub.titleFa)}
+                    onClick={(e) => handleDownloadTrigger(sub.titleFa, e)}
                     download
                   >
                     دریافت
@@ -813,7 +826,7 @@ function Catalogue() {
             href={item.downloadUrl}
             className={styles.actionBtnSecondary}
             style={{ padding: "6px 12px", fontSize: "0.8rem" }}
-            onClick={() => handleDownloadTrigger(item.titleFa)}
+            onClick={(e) => handleDownloadTrigger(item.titleFa, e)}
             download
           >
             دانلود
@@ -1230,14 +1243,45 @@ function Catalogue() {
               href={previewItem.downloadUrl}
               className={styles.modalSubmitBtn}
               style={{ display: "block", textAlign: "center", textDecoration: "none" }}
-              onClick={() => {
-                handleDownloadTrigger(previewItem.titleFa);
-                setPreviewItem(null);
+              onClick={(e) => {
+                handleDownloadTrigger(previewItem.titleFa, e);
+                if (isAuthenticated) {
+                  setPreviewItem(null);
+                }
               }}
               download
             >
               📥 دریافت فایل کامل ({previewItem.fileSize})
             </a>
+          </div>
+        </div>
+      )}
+
+      {/* Free Signup Lead Magnet Modal for Anonymous Downloads */}
+      {showSignupGate && (
+        <div
+          className={styles.modalOverlay}
+          role="dialog"
+          aria-modal="true"
+          aria-label="ثبت‌نام رایگان برای دانلود"
+          onClick={() => setShowSignupGate(false)}
+        >
+          <div
+            className={styles.modalBox}
+            onClick={(e) => e.stopPropagation()}
+            style={{ maxWidth: "560px" }}
+          >
+            <div style={{ display: "flex", justifyContent: "flex-end" }}>
+              <button
+                type="button"
+                className={styles.modalCloseBtn}
+                onClick={() => setShowSignupGate(false)}
+                aria-label="بستن"
+              >
+                ✕
+              </button>
+            </div>
+            <PaywallConversionCard variant="books_signup" nextPath="/books" />
           </div>
         </div>
       )}

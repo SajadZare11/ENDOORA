@@ -533,3 +533,86 @@ class PlacementSessionEngineTests(APITestCase):
         self.assertNotIn("efset_score", sum_data)
         self.assertNotIn("efset", str(sum_data).lower())
 
+
+class Psychometric3PLAndHybridScoringTests(APITestCase):
+    def test_3pl_guessing_correction_prevents_lucky_guess_inflation(self):
+        from placement.scoring import estimate_theta_rasch
+
+        # Beginner misses easy items (b=-2.0, -1.5) but luckily guesses two hard items (b=1.5, 2.0)
+        responses_1pl = [
+            {"difficulty_b": -2.0, "is_correct": False},
+            {"difficulty_b": -1.5, "is_correct": False},
+            {"difficulty_b": -0.5, "is_correct": False},
+            {"difficulty_b": 1.5, "is_correct": True},
+            {"difficulty_b": 2.0, "is_correct": True},
+        ]
+        responses_3pl = [{**r, "guessing_c": 0.25} for r in responses_1pl]
+
+        theta_1pl, _ = estimate_theta_rasch(responses_1pl)
+        theta_3pl, se_3pl = estimate_theta_rasch(responses_3pl)
+        self.assertLess(theta_3pl, theta_1pl)
+        self.assertGreater(se_3pl, 0.0)
+
+    def test_continuous_partial_credit_differentiates_writing_proficiency(self):
+        from placement.scoring import estimate_theta_rasch
+
+        strong = [
+            {"difficulty_b": 0.0, "partial_credit": 0.90},
+            {"difficulty_b": 0.8, "partial_credit": 0.85},
+        ]
+        borderline = [
+            {"difficulty_b": 0.0, "partial_credit": 0.55},
+            {"difficulty_b": 0.8, "partial_credit": 0.52},
+        ]
+        t_strong, _ = estimate_theta_rasch(strong)
+        t_border, _ = estimate_theta_rasch(borderline)
+        self.assertGreater(t_strong, t_border + 0.4)
+
+    def test_fisher_information_cat_selects_most_informative_unasked_item(self):
+        from placement.scoring import select_next_adaptive_item, should_stop_cat
+
+        bank = [
+            {"id": "q_a1", "difficulty_b": -2.2, "discrimination_a": 1.0, "guessing_c": 0.25},
+            {"id": "q_b1", "difficulty_b": -0.2, "discrimination_a": 1.0, "guessing_c": 0.25},
+            {"id": "q_c1", "difficulty_b": 1.6, "discrimination_a": 1.2, "guessing_c": 0.25},
+        ]
+        pick = select_next_adaptive_item(theta=1.5, candidate_items=bank, asked_ids=set())
+        self.assertIsNotNone(pick)
+        self.assertEqual(pick["id"], "q_c1")
+
+        # After q_c1 is asked, CAT never repeats it
+        pick2 = select_next_adaptive_item(theta=1.5, candidate_items=bank, asked_ids={"q_c1"})
+        self.assertEqual(pick2["id"], "q_b1")
+
+        self.assertFalse(should_stop_cat(standard_error=0.45, answered_count=8))
+        self.assertTrue(should_stop_cat(standard_error=0.28, answered_count=8))
+
+    def test_placement_writing_evaluator_defeats_keyword_repetition_gaming(self):
+        from assessment.services import evaluate_writing_response
+
+        item = {
+            "min_words": 20,
+            "prompt_en": "Discuss how remote work affects employee productivity and work-life balance.",
+            "target_keywords": ["remote", "work", "productivity", "balance", "flexibility"],
+        }
+        gamed_spam = {
+            "written_text": (
+                "Remote work productivity balance flexibility. Remote work productivity balance flexibility. "
+                "Remote work productivity balance flexibility. Remote work productivity balance flexibility."
+            )
+        }
+        genuine = {
+            "written_text": (
+                "Although remote work requires strong self-discipline, flexible schedules significantly reduce "
+                "commuting stress and help professionals maintain a healthier work-life balance while boosting daily productivity."
+            )
+        }
+        res_spam = evaluate_writing_response(item, gamed_spam)
+        res_good = evaluate_writing_response(item, genuine)
+
+        self.assertTrue(res_spam["anti_gaming_flagged"])
+        self.assertFalse(res_spam["is_correct"])
+        self.assertFalse(res_good["anti_gaming_flagged"])
+        self.assertTrue(res_good["is_correct"])
+        self.assertGreater(res_good["score_percentage"], res_spam["score_percentage"] + 25.0)
+

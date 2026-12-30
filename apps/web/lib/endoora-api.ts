@@ -1,4 +1,4 @@
-import { fetchAndSolvePow, requiresPowForPath } from "./pow";
+import { fetchAndSolvePow, requiresPowForPath } from "./pow.ts";
 
 export type EndooraLocale = "fa" | "en";
 
@@ -64,6 +64,19 @@ function isMutatingMethod(method: string): boolean {
   return !["GET", "HEAD", "OPTIONS"].includes(method);
 }
 
+async function prepareHeaders(headers: Headers, path: string, method: string, refreshCsrf: boolean) {
+  if (!isMutatingMethod(method)) return;
+  // The two independent preflight requests can share the same network round trip.
+  const [csrf, proof] = await Promise.all([
+    refreshCsrf || !headers.has("X-CSRFToken")
+      ? fetchCsrfToken() : null,
+    requiresPowForPath(path, method) && !headers.has("X-Endoora-PoW")
+      ? fetchAndSolvePow() : null,
+  ]);
+  if (csrf) headers.set("X-CSRFToken", csrf);
+  if (proof) headers.set("X-Endoora-PoW", proof);
+}
+
 /**
  * Wrapper around native fetch() for same-origin routes (including Next.js /api/admin/*
  * and direct /api/* calls) that ensures credentials and X-CSRFToken are included
@@ -78,17 +91,8 @@ export async function endooraWithCsrf(
   if (!headers.has("Accept")) {
     headers.set("Accept", "application/json");
   }
-  if (isMutatingMethod(method) && !headers.has("X-CSRFToken")) {
-    const csrfToken = await fetchCsrfToken();
-    headers.set("X-CSRFToken", csrfToken);
-  }
   const targetUrl = typeof input === "string" ? input : input instanceof URL ? input.pathname : input.url;
-  if (requiresPowForPath(targetUrl, method) && !headers.has("X-Endoora-PoW")) {
-    const powToken = await fetchAndSolvePow();
-    if (powToken) {
-      headers.set("X-Endoora-PoW", powToken);
-    }
-  }
+  await prepareHeaders(headers, targetUrl, method, false);
   return fetch(input, {
     ...options,
     method,
@@ -114,23 +118,13 @@ export async function endooraFetch(
     body = JSON.stringify(options.json);
   }
 
-  if (isMutatingMethod(method)) {
-    const csrfToken = await fetchCsrfToken();
-    headers.set("X-CSRFToken", csrfToken);
-  }
-
   const normalizedPath = path.startsWith("/api/")
     ? path.slice(4)
     : path.startsWith("/")
       ? path
       : `/${path}`;
 
-  if (requiresPowForPath(normalizedPath, method) && !headers.has("X-Endoora-PoW")) {
-    const powToken = await fetchAndSolvePow();
-    if (powToken) {
-      headers.set("X-Endoora-PoW", powToken);
-    }
-  }
+  await prepareHeaders(headers, normalizedPath, method, true);
 
   return fetch(`/backend/api${normalizedPath}`, {
     ...options,

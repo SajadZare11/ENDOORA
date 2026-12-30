@@ -1,6 +1,7 @@
 // apps/web/components/phonetics/SpectrogramPronunciationLab.tsx
 'use client';
 
+import ui from "../learner/persian-exercises.module.css";
 import { deferSetup } from "@/lib/defer-setup";
 import React, { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import type {
@@ -22,6 +23,7 @@ export interface SpectrogramPronunciationLabProps {
   targetWords?: TargetWordPhonemes[];
   onAssessmentComplete?: (result: GOPAssessmentPayload) => void;
   className?: string;
+  persianPanel?: boolean;
 }
 
 const STORAGE_KEY_DIAGNOSTICS = 'endoora_phoneme_diagnostic_profile';
@@ -33,8 +35,10 @@ export const SpectrogramPronunciationLab: React.FC<SpectrogramPronunciationLabPr
   moduleSource = 'AEF_Practical_English',
   targetWords: customTargetWords,
   onAssessmentComplete,
-  className
+  className, persianPanel = false
 }) => {
+  const [requesting, setRequesting] = useState(false);
+  const mounted = useRef(true);
   const [isRecording, setIsRecording] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [backendStatus, setBackendStatus] = useState<string>('Initializing Edge AI...');
@@ -268,25 +272,32 @@ export const SpectrogramPronunciationLab: React.FC<SpectrogramPronunciationLabPr
       setIsPlayingAudio(false);
     };
 
-    audio.onerror = () => {
+    const playbackError = () => {
+      if (persianPanel) setWorkerError("نمونه پخش نشد. اتصال را بررسی کن و دوباره تلاش کن.");
       setIsPlayingAudio(false);
     };
-
-    audio.play().catch(() => {
-      setIsPlayingAudio(false);
-    });
-  }, [isPlayingAudio, nativeAudioUrl, sentenceText]);
+    audio.onerror = playbackError;
+    audio.play().catch(playbackError);
+  }, [isPlayingAudio, nativeAudioUrl, sentenceText, persianPanel]);
 
   // Teardown audio when unmounting
   useEffect(() => {
+    mounted.current = true;
     return () => {
+      mounted.current = false;
+      if (persianPanel) {
+        mediaStreamRef.current?.getTracks().forEach(track => track.stop());
+        workletNodeRef.current?.disconnect();
+        if (audioContextRef.current?.state !== "closed") void audioContextRef.current?.close();
+      }
       if (audioInstanceRef.current) {
         audioInstanceRef.current.pause();
       }
     };
-  }, []);
+  }, [persianPanel]);
 
   const startRecording = async () => {
+    if (persianPanel) setRequesting(true);
     try {
       setWorkerError(null);
       twinAssessmentRef.current=beginTwinAssessment('cnn_pronunciation');
@@ -314,6 +325,10 @@ export const SpectrogramPronunciationLab: React.FC<SpectrogramPronunciationLabPr
           noiseSuppression: true
         }
       });
+      if (persianPanel && !mounted.current) {
+        stream.getTracks().forEach(track => track.stop());
+        return;
+      }
       mediaStreamRef.current = stream;
 
       const audioCtx = new AudioContext({ sampleRate: 16000 });
@@ -340,7 +355,13 @@ export const SpectrogramPronunciationLab: React.FC<SpectrogramPronunciationLabPr
       setIsRecording(true);
     } catch (err) {
       console.error('Failed to start microphone or AudioWorklet:', err);
-      alert('دسترسی به میکروفون امکان‌پذیر نشد. لطفاً مجوز میکروفون در مرورگر را بررسی کنید.');
+      if (persianPanel) {
+        mediaStreamRef.current?.getTracks().forEach(track => track.stop());
+        if (audioContextRef.current?.state !== "closed") void audioContextRef.current?.close();
+        setWorkerError("ضبط شروع نشد. دسترسی میکروفون و پشتیبانی مرورگر از ضبط صدا را بررسی کن.");
+      } else alert('دسترسی به میکروفون امکان‌پذیر نشد. لطفاً مجوز میکروفون در مرورگر را بررسی کنید.');
+    } finally {
+      if (persianPanel) setRequesting(false);
     }
   };
 
@@ -360,6 +381,7 @@ export const SpectrogramPronunciationLab: React.FC<SpectrogramPronunciationLabPr
     const numBins = 80;
 
     if (numFrames === 0 || !workerRef.current) {
+      if (persianPanel) setWorkerError("صدای کافی دریافت نشد. دوباره ضبط کن.");
       setIsProcessing(false);
       return;
     }
@@ -401,7 +423,31 @@ export const SpectrogramPronunciationLab: React.FC<SpectrogramPronunciationLabPr
     }
   };
 
-  return (
+  return persianPanel ? <>
+    <p dir="ltr" lang="en" className={ui.sentence}>{sentenceText}</p>
+    <div className={ui.row}>
+      <button disabled={isRecording || requesting} onClick={handleToggleReferenceAudio}>
+        {isPlayingAudio ? "توقف پخش" : "شنیدن نمونه"}
+      </button>
+      <button className={ui.primary} onClick={isRecording ? stopRecordingAndEvaluate : startRecording}
+        disabled={isPlayingAudio || isProcessing || requesting}>
+        {isRecording ? "پایان ضبط و بررسی" : "شروع ضبط"}
+      </button>
+    </div>
+    <small role="status">{requesting ? "در انتظار دسترسی به میکروفون…" : isRecording ? "در حال ضبط صدا…" :
+      isProcessing ? "در حال بررسی تلفظ…" : assessment ? "بررسی انجام شد" : "ابتدا گوش کن و بعد جمله را با صدای خودت تکرار کن."}</small>
+    {workerError && <p role="alert">{workerError}</p>}
+    {assessment && <div>
+      <strong>نتیجه تمرین</strong>
+      <p>وضوح تلفظ {assessment.overallScore.toLocaleString("fa-IR")}٪ · روانی گفتار {assessment.fluencyScore.toLocaleString("fa-IR")}٪</p>
+      {assessment.words.flatMap(word => word.phonemes).filter(sound => sound.status !== "native")
+        .slice(0,2).map((sound,i) => <p key={i}><bdi>/{sound.ipaSymbol}/</bdi> · {sound.diagnosticTipFa}</p>)}
+    </div>}
+    <details className={ui.advanced}><summary>نمودار صدا و جزئیات تلفظ</summary>{details()}</details>
+  </> : details();
+
+  function details() {
+    return (
     <div className={`${styles.container} ${className || ''}`} dir="ltr">
       {/* Header Bar */}
       <div className={styles.headerBar}>
@@ -421,7 +467,7 @@ export const SpectrogramPronunciationLab: React.FC<SpectrogramPronunciationLabPr
       <div className={styles.targetCard}>
         <div className={styles.targetHeader}>
           <span className={styles.targetLabel}>
-            Target Utterance (Click any phoneme for Persian articulatory diagnosis)
+            {persianPanel ? "برای دیدن راهنما یک صدا را انتخاب کن" : "Target Utterance (Click any phoneme for Persian articulatory diagnosis)"}
           </span>
         </div>
 
@@ -477,7 +523,7 @@ export const SpectrogramPronunciationLab: React.FC<SpectrogramPronunciationLabPr
       </div>
 
       {/* Worker Error Notification Banner */}
-      {workerError && (
+      {!persianPanel && workerError && (
         <div
           className="p-3.5 bg-rose-950/50 border border-rose-800/80 rounded-xl text-rose-200 text-sm flex items-center justify-between gap-3 shadow-lg transition-all"
           role="alert"
@@ -498,7 +544,7 @@ export const SpectrogramPronunciationLab: React.FC<SpectrogramPronunciationLabPr
       )}
 
       {/* Controls & Metrics Row */}
-      <div className={styles.controlsRow}>
+      {!persianPanel && <div className={styles.controlsRow}>
         <div className={styles.buttonsGroup}>
           {!isRecording ? (
             <button
@@ -546,7 +592,7 @@ export const SpectrogramPronunciationLab: React.FC<SpectrogramPronunciationLabPr
             <span className={styles.metricLatency}>{assessment.inferenceTimeMs}ms (0% Server Load)</span>
           </div>
         )}
-      </div>
+      </div>}
 
       {/* Persian Articulatory Diagnostic Drawer for Selected Phoneme */}
       {selectedPhoneme && (
@@ -580,7 +626,8 @@ export const SpectrogramPronunciationLab: React.FC<SpectrogramPronunciationLabPr
         </div>
       )}
     </div>
-  );
+    );
+  }
 };
 
 export default SpectrogramPronunciationLab;

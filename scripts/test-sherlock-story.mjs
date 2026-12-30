@@ -42,6 +42,10 @@ function play(level, route) {
       assert.equal(matchSherlockSpeech(task, task.idealVoiceResponseEn.replace(/[^a-z0-9' ]/gi, " ")).accepted, true, task.id);
       assert.ok(task.idealVoiceResponseEn && task.targetKeywords.length);
       assert.equal(task.fallbackChoices[0], task.idealVoiceResponseEn, task.id);
+      assert.equal(new Set(task.fallbackChoices).size, task.fallbackChoices.length, task.id);
+      for (const wrong of task.fallbackChoices.slice(1)) {
+        assert.equal(matchSherlockSpeech(task, wrong).accepted, false, task.id + " " + wrong);
+      }
     }
     const variant = stage.branchVariants?.find(v => Object.values(saved).includes(v.conditionChoiceId));
     if (variant) {

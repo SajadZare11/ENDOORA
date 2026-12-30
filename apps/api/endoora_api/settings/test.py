@@ -58,3 +58,6 @@ CELERY_TASK_ALWAYS_EAGER = True
 
 # Legacy operations fixtures deliberately exercise synthetic telemetry.
 ENDOORA_DEMO_OPERATIONS = True
+# Legacy exam/teacher test suites create >2 exams or >5 students without Teacher Pro;
+# Phase 5 tests explicitly override this to True to test strict SaaS enforcement.
+ENDOORA_ENFORCE_TEACHER_SAAS_LIMITS = False

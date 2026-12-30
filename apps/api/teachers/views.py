@@ -1,6 +1,9 @@
 from __future__ import annotations
 
 import logging
+from datetime import timedelta
+from django.db.models import Q
+from django.utils import timezone
 from decimal import Decimal
 from django.contrib.auth import get_user_model
 from django.core.exceptions import PermissionDenied
@@ -26,6 +29,7 @@ from .serializers import (
     TeacherDashboardSerializer,
     TeacherClassSerializer,
     TeacherLearnerLinkSerializer,
+    PublicClassWaitlistSerializer,
     ClassSessionSerializer,
     TeachingHourLedgerSerializer,
     CreateClassInputSerializer,
@@ -161,6 +165,7 @@ class TeacherClassListCreateView(APIView):
         created_class = TeacherClassService.create_class(
             teacher=request.user,
             title=data["title"],
+            description=data.get("description", ""),
             subject=data["subject"],
             level=data.get("level", "B1"),
             max_capacity=data.get("max_capacity", 1),
@@ -181,6 +186,16 @@ class TeacherClassListCreateView(APIView):
             classroom_provider=data.get("classroom_provider", "livekit"),
             bbb_record_enabled=data.get("bbb_record_enabled", True),
             meeting_url=data.get("meeting_url", ""),
+            is_public=data.get("is_public", False),
+            public_category=data.get("public_category", "fluency"),
+            public_format=data.get("public_format", "group"),
+            total_sessions=data.get("total_sessions", 10),
+            start_date=data.get("start_date"),
+            start_date_label=data.get("start_date_label", ""),
+            price_toman=data.get("price_toman", 0),
+            require_placement=data.get("require_placement", False),
+            prerequisite_note=data.get("prerequisite_note", ""),
+            save_as_draft=data.get("save_as_draft", False),
         )
         return Response(TeacherClassSerializer(created_class).data, status=status.HTTP_201_CREATED)
 
@@ -196,7 +211,7 @@ class TeacherClassDetailView(APIView):
             return error
 
         teacher_class = get_object_or_404(
-            TeacherClass.objects.prefetch_related("enrollments__learner", "sessions"),
+            TeacherClass.objects.prefetch_related("enrollments__learner", "sessions", "waitlist_entries__learner"),
             id=pk,
             teacher=request.user,
         )
@@ -204,11 +219,13 @@ class TeacherClassDetailView(APIView):
         class_data = TeacherClassSerializer(teacher_class).data
         enrollments = TeacherLearnerLinkSerializer(teacher_class.enrollments.all(), many=True).data
         sessions = ClassSessionSerializer(teacher_class.sessions.all(), many=True).data
+        waitlist = PublicClassWaitlistSerializer(teacher_class.waitlist_entries.all(), many=True).data
 
         return Response({
             "class": class_data,
             "enrollments": enrollments,
             "sessions": sessions,
+            "waitlist": waitlist,
         })
 
     def patch(self, request, pk):
@@ -627,6 +644,20 @@ class LearnerLinkedTeachersView(APIView):
         code = (request.query_params.get("code") or request.query_params.get("class_code") or "").strip()
         q = (request.query_params.get("q") or "").strip()
         teachers = TeacherClassService.get_learner_linked_teachers(request.user, code=code, q=q)
+        if request.query_params.get("schedule") == "fa":
+            active = {row["class_id"]: row for row in teachers if not row["is_past"]}
+            now = timezone.now()
+            cancelled = ClassSession.objects.filter(
+                Q(learner=request.user) | Q(learner__isnull=True),
+                teacher_class_id__in=active.keys(),
+                status=SessionStatus.CANCELLED,
+                scheduled_end__gte=now - timedelta(days=7),
+                scheduled_start__lte=now + timedelta(days=14),
+            ).values_list("teacher_class_id", "scheduled_start", "scheduled_end")
+            for class_id, start, end in cancelled:
+                active[str(class_id)].setdefault("cancelled_sessions", []).append(
+                    {"start": start.isoformat(), "end": end.isoformat()}
+                )
         return Response(teachers, status=status.HTTP_200_OK)
 
 

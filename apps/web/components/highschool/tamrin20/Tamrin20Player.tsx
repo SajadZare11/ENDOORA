@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useState, useCallback, useMemo } from "react";
+import React, { useState, useCallback, useMemo, useEffect } from "react";
 import Link from "next/link";
 import type {
   Tamrin20LessonData,
+  Tamrin20Question,
   Tamrin20Skill,
   Tamrin20SkillBatch,
   Tamrin20ProgressRecord,
@@ -18,6 +19,7 @@ import {
   SKILL_TITLES_EN,
   getTamrin20TrackId,
 } from "@/lib/tamrin20-data";
+import { PaywallConversionCard } from "@/components/monetization/PaywallConversionCard";
 import { Tamrin20QuestionCard } from "./Tamrin20QuestionCard";
 import { Tamrin20AudioPlayer } from "./Tamrin20AudioPlayer";
 import styles from "./tamrin20.module.css";
@@ -46,9 +48,48 @@ export const Tamrin20Player: React.FC<Tamrin20PlayerProps> = ({
   className,
 }) => {
   // Resolve skill batch from lesson data or prop
-  const batch = useMemo<Tamrin20SkillBatch>(() => {
+  const initialBatch = useMemo<Tamrin20SkillBatch>(() => {
     return propBatch ?? lesson.skills[skill];
   }, [propBatch, lesson, skill]);
+
+  // Server-gated question bank state (entitled users receive full bank; free users get 10 horizontal preview)
+  const [serverQuestions, setServerQuestions] = useState<Tamrin20Question[]>(
+    () => (Array.isArray(initialBatch?.questions) ? initialBatch.questions : [])
+  );
+  const [hasFullAccess, setHasFullAccess] = useState<boolean>(false);
+  const [lockedCount, setLockedCount] = useState<number>(() =>
+    Math.max(0, (initialBatch?.totalQuestions ?? 0) - (initialBatch?.questions?.length ?? 0))
+  );
+  const [entitlementChecked, setEntitlementChecked] = useState<boolean>(false);
+
+  useEffect(() => {
+    let active = true;
+    fetch(`/api/gated-content/tamrin20/lesson-${lesson.lesson}/${skill}`, {
+      credentials: "include",
+      cache: "no-store",
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active || !data) return;
+        if (Array.isArray(data.questions)) {
+          setServerQuestions(data.questions as Tamrin20Question[]);
+        }
+        setHasFullAccess(Boolean(data.hasFullAccess));
+        setLockedCount(Number(data.lockedCount ?? 0));
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (active) setEntitlementChecked(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, [lesson.lesson, skill]);
+
+  const batch = useMemo<Tamrin20SkillBatch>(() => ({
+    ...initialBatch,
+    questions: serverQuestions,
+  }), [initialBatch, serverQuestions]);
 
   // Progressive loading expansion state
   const [isExpanded, setIsExpanded] = useState<boolean>(initialExpanded);
@@ -329,9 +370,11 @@ export const Tamrin20Player: React.FC<Tamrin20PlayerProps> = ({
         </section>
       )}
 
-      {/* Progressive Loading Section («مایل به حل بیشتر سوال هستم») */}
+      {/* Progressive Loading OR Server-Enforced Horizontal Sample Paywall */}
       <div className={styles.progressiveLoadSection}>
-        {!isExpanded && remainingQuestionsCount > 0 ? (
+        {entitlementChecked && !hasFullAccess && lockedCount > 0 ? (
+          <PaywallConversionCard variant="tamrin20" lockedCount={lockedCount} />
+        ) : !isExpanded && remainingQuestionsCount > 0 ? (
           <>
             <button
               type="button"

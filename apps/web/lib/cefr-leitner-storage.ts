@@ -96,7 +96,7 @@ export function getLevelDeck(level: CEFRLevel): Record<string, CEFRCardState> {
 /**
  * Save raw deck object for a given level
  */
-function saveLevelDeck(level: CEFRLevel, deck: Record<string, CEFRCardState>): void {
+export function saveLevelDeck(level: CEFRLevel, deck: Record<string, CEFRCardState>): void {
   try {
     scopedLocalStorage.setItem(`${STORAGE_KEY_PREFIX}${level}`, JSON.stringify(deck));
     notifyUpdate(level);
@@ -295,6 +295,9 @@ export function resetCardProgress(level: CEFRLevel, wordId: string): void {
   if (deck[wordId]) {
     delete deck[wordId];
     saveLevelDeck(level, deck);
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("endoora:card-reset", { detail: { level, wordId } }));
+    }
   }
 }
 

@@ -49,3 +49,6 @@ apps/api/voice_recordings/
 *.sql
 .agents/
 .cache/
+
+# Local listening booklets and recordings are installed separately.
+/apps/web/public/ielts-papers/

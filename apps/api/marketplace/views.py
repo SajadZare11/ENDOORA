@@ -524,10 +524,16 @@ def flag_review_view(request: Request, review_id: str) -> Response:
 @api_view(["GET", "PUT"])
 @permission_classes([IsAuthenticated])
 def teacher_availability_view(request):
-    """Teacher retrieves or updates their weekly recurring availability schedule."""
+    """Teacher retrieves or updates their weekly recurring availability schedule (draft from Stage 2, published at Stage 3)."""
     from accounts.models import User
-    if not (request.user.is_authenticated and request.user.role == User.Role.TEACHER and getattr(request.user, "is_teacher_verified", False) and getattr(request.user, "marketplace_eligible", False)):
-        return Response({"detail": "فقط اساتید تاییدشده و واجد شرایط مجاز به تنظیم ساعات کاری هستند."}, status=status.HTTP_403_FORBIDDEN)
+    from marketplace.verification import get_teacher_stage_tier
+
+    tier = get_teacher_stage_tier(request.user) if request.user.role == User.Role.TEACHER else 0
+    if not (request.user.is_authenticated and request.user.role == User.Role.TEACHER and tier >= 2):
+        return Response(
+            {"detail": "تنظیم تقویم دسترسی پس از تأیید مرحله ۲ (احراز هویت کارت ملی) فعال می‌شود."},
+            status=status.HTTP_403_FORBIDDEN,
+        )
     from marketplace.services import (
         get_teacher_weekly_schedule,
         save_teacher_weekly_schedule,
@@ -546,6 +552,7 @@ def teacher_availability_view(request):
             "settings": TeacherAvailabilitySettingSerializer(settings_obj).data,
             "is_verified": request.user.is_teacher_verified,
             "marketplace_eligible": request.user.marketplace_eligible,
+            "availability_mode": "published" if tier >= 3 else "draft",
         }, status=status.HTTP_200_OK)
 
     elif request.method == "PUT":
@@ -556,18 +563,29 @@ def teacher_availability_view(request):
         slots_data = ser.validated_data.get("slots", [])
         updated_schedule = save_teacher_weekly_schedule(request.user, slots_data)
         return Response({
-            "message": "برنامه هفتگی دسترسی با موفقیت ذخیره شد.",
+            "message": (
+                "برنامه هفتگی دسترسی با موفقیت ذخیره شد."
+                if tier >= 3
+                else "پیش‌نویس برنامه هفتگی ذخیره شد؛ پس از تأیید مرحله ۳ در بازارچه منتشر می‌شود."
+            ),
             "schedule": updated_schedule,
+            "availability_mode": "published" if tier >= 3 else "draft",
         }, status=status.HTTP_200_OK)
 
 
 @api_view(["GET", "POST"])
 @permission_classes([IsAuthenticated])
 def teacher_time_off_list_create_view(request):
-    """Teacher lists or creates time-off / blackout periods."""
+    """Teacher lists or creates time-off / blackout periods (Stage 2+)."""
     from accounts.models import User
-    if not (request.user.is_authenticated and request.user.role == User.Role.TEACHER and getattr(request.user, "is_teacher_verified", False) and getattr(request.user, "marketplace_eligible", False)):
-        return Response({"detail": "فقط اساتید تاییدشده و واجد شرایط مجاز به ثبت مرخصی هستند."}, status=status.HTTP_403_FORBIDDEN)
+    from marketplace.verification import get_teacher_stage_tier
+
+    tier = get_teacher_stage_tier(request.user) if request.user.role == User.Role.TEACHER else 0
+    if not (request.user.is_authenticated and request.user.role == User.Role.TEACHER and tier >= 2):
+        return Response(
+            {"detail": "ثبت مرخصی و بازه‌های عدم دسترسی پس از تأیید مرحله ۲ (کارت ملی) فعال می‌شود."},
+            status=status.HTTP_403_FORBIDDEN,
+        )
     from marketplace.services import list_teacher_time_off, add_teacher_time_off
     from marketplace.serializers import CreateTimeOffSerializer, TeacherTimeOffSerializer
 
@@ -611,10 +629,16 @@ def teacher_time_off_delete_view(request, time_off_id):
 @api_view(["GET", "PATCH"])
 @permission_classes([IsAuthenticated])
 def teacher_availability_settings_view(request):
-    """Teacher manages availability parameters (lead time, horizon, buffer)."""
+    """Teacher manages availability parameters (Stage 2+ draft, Stage 3 published)."""
     from accounts.models import User
-    if not (request.user.is_authenticated and request.user.role == User.Role.TEACHER and getattr(request.user, "is_teacher_verified", False) and getattr(request.user, "marketplace_eligible", False)):
-        return Response({"detail": "فقط اساتید تاییدشده و واجد شرایط مجاز به تغییر تنظیمات هستند."}, status=status.HTTP_403_FORBIDDEN)
+    from marketplace.verification import get_teacher_stage_tier
+
+    tier = get_teacher_stage_tier(request.user) if request.user.role == User.Role.TEACHER else 0
+    if not (request.user.is_authenticated and request.user.role == User.Role.TEACHER and tier >= 2):
+        return Response(
+            {"detail": "تنظیمات تقویم دسترسی پس از تأیید مرحله ۲ (کارت ملی) فعال می‌شود."},
+            status=status.HTTP_403_FORBIDDEN,
+        )
     from marketplace.services import get_or_create_availability_settings, update_availability_settings
     from marketplace.serializers import TeacherAvailabilitySettingSerializer
 
@@ -1377,6 +1401,7 @@ def checkout_initiate_view(request):
             gateway_provider=data.get("gateway_provider", "zarinpal"),
             callback_url=f"{settings.ENDOORA_PUBLIC_ORIGIN}/checkout/callback",
             idempotency_key=data.get("idempotency_key", ""),
+            voucher_code=data.get("voucher_code", ""),
         )
     except IdempotencyConflictError as e:
         return Response({"detail": str(e.detail if hasattr(e, "detail") else e)}, status=status.HTTP_409_CONFLICT)
@@ -1392,9 +1417,21 @@ def wallet_receipt_view(request, pk):
     from django.shortcuts import get_object_or_404
     from marketplace.models import PaymentTransaction
     tx = get_object_or_404(PaymentTransaction, pk=pk, user=request.user, gateway_provider="wallet")
-    return Response({"result": {"transaction_id": str(tx.pk), "status": tx.status,
-                              "amount_toman": int(tx.amount_toman), "order_type": tx.order_type,
-                              "booking_id": str(tx.booking_id) if tx.booking_id else None, "already_verified": True}})
+    public_class_id = None
+    public_class_title = None
+    if tx.public_class_enrollment_id and tx.public_class_enrollment:
+        public_class_id = str(tx.public_class_enrollment.teacher_class_id)
+        public_class_title = tx.public_class_enrollment.teacher_class.title
+    return Response({"result": {
+        "transaction_id": str(tx.pk),
+        "status": tx.status,
+        "amount_toman": int(tx.amount_toman),
+        "order_type": tx.order_type,
+        "booking_id": str(tx.booking_id) if tx.booking_id else None,
+        "public_class_id": public_class_id,
+        "public_class_title": public_class_title,
+        "already_verified": True,
+    }})
 
 
 @api_view(["POST", "GET"])
@@ -1594,4 +1631,491 @@ def admin_payout_process_view(request, payout_id):
         "message": f"وضعیت درخواست تسویه به '{payout.get_status_display()}' تغییر یافت.",
         "payout": TeacherPayoutRequestSerializer(payout).data,
     }, status=status.HTTP_200_OK)
+
+
+# ---------------------------------------------------------------------------
+# Unified Entitlements, Credits, Vouchers & B2B School Seat Codes
+# ---------------------------------------------------------------------------
+
+@api_view(["GET"])
+@permission_classes([AllowAny])
+def my_entitlements_view(request):
+    """Returns active scopes, IELTS credit balances, daily AI quota, and personal referral code."""
+    from marketplace.entitlements import get_user_entitlement_snapshot
+
+    snapshot = get_user_entitlement_snapshot(request.user)
+    return Response(snapshot, status=status.HTTP_200_OK)
+
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def validate_voucher_view(request):
+    """Validate a discount coupon or referral code for a target plan before checkout."""
+    from decimal import Decimal
+    from marketplace.entitlements import validate_voucher_for_checkout
+    from marketplace.services import _resolve_active_plan
+
+    code = (request.data.get("code") or "").strip()
+    plan_id = (request.data.get("plan_id") or "").strip()
+    if not code:
+        return Response({"detail": "لطفاً کد تخفیف را وارد کنید."}, status=status.HTTP_400_BAD_REQUEST)
+
+    plan = None
+    if plan_id:
+        try:
+            plan = _resolve_active_plan(plan_id)
+            base_amount = plan.effective_price_toman
+        except Exception as exc:
+            return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
+    else:
+        raw_amount = request.data.get("amount_toman")
+        if not raw_amount:
+            return Response({"detail": "شناسه محصول یا مبلغ سفارش الزامی است."}, status=status.HTTP_400_BAD_REQUEST)
+        base_amount = Decimal(str(raw_amount))
+
+    try:
+        res = validate_voucher_for_checkout(
+            user=request.user,
+            code=code,
+            plan=plan,
+            base_amount_toman=base_amount,
+        )
+    except Exception as exc:
+        detail = getattr(exc, "detail", None) or str(exc)
+        if isinstance(detail, list) and detail:
+            detail = str(detail[0])
+        return Response({"detail": str(detail)}, status=status.HTTP_400_BAD_REQUEST)
+
+    return Response({
+        "valid": True,
+        "code": res["code"],
+        "voucher_kind": res["voucher_kind"],
+        "discount_percent": res["discount_percent"],
+        "original_amount_toman": res["original_amount_toman"],
+        "discount_toman": res["discount_toman"],
+        "final_amount_toman": res["final_amount_toman"],
+    }, status=status.HTTP_200_OK)
+
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def redeem_voucher_view(request):
+    """Redeem a B2B school seat activation code or gift entitlement voucher."""
+    from marketplace.entitlements import redeem_entitlement_code
+
+    code = (request.data.get("code") or "").strip()
+    try:
+        res = redeem_entitlement_code(request.user, code)
+    except Exception as exc:
+        detail = getattr(exc, "detail", None) or str(exc)
+        if isinstance(detail, list) and detail:
+            detail = str(detail[0])
+        return Response({"detail": str(detail)}, status=status.HTTP_400_BAD_REQUEST)
+
+    return Response({
+        "success": True,
+        "message": f"کد {res['code']} با موفقیت فعال شد و دسترسی «{res['plan_name_fa']}» برای حساب شما باز شد.",
+        "redemption": res,
+    }, status=status.HTTP_200_OK)
+
+
+@api_view(["GET", "POST"])
+@permission_classes([IsAuthenticated])
+def admin_voucher_batches_view(request):
+    """Admin endpoint to list and bulk-generate B2B school seat code batches."""
+    if not (request.user.is_staff or request.user.is_superuser or getattr(request.user, "role", "") == "administrator"):
+        return Response({"detail": "دسترسی فقط برای مدیران سیستم مجاز است."}, status=status.HTTP_403_FORBIDDEN)
+
+    from marketplace.models import VoucherBatch, VoucherBatchType
+    from marketplace.entitlements import generate_b2b_voucher_batch
+
+    if request.method == "GET":
+        batches = VoucherBatch.objects.select_related("plan").all()[:50]
+        data = []
+        for b in batches:
+            used = b.vouchers.filter(used_count__gte=1).count()
+            data.append({
+                "id": str(b.id),
+                "name": b.name,
+                "organization_name": b.organization_name,
+                "batch_type": b.batch_type,
+                "plan_code": b.plan.code if b.plan else "",
+                "plan_name_fa": b.plan.name_fa if b.plan else "",
+                "total_codes": b.total_codes,
+                "used_codes": used,
+                "remaining_codes": max(0, b.total_codes - used),
+                "expires_at": b.expires_at.isoformat() if b.expires_at else None,
+                "created_at": b.created_at.isoformat(),
+            })
+        return Response({"batches": data, "count": len(data)}, status=status.HTTP_200_OK)
+
+    # POST: generate new batch
+    name = (request.data.get("name") or "").strip()
+    organization_name = (request.data.get("organization_name") or "").strip()
+    plan_code = (request.data.get("plan_code") or "hs_grade12_1405").strip()
+    prefix = (request.data.get("prefix") or "END").strip()
+    batch_type = (request.data.get("batch_type") or VoucherBatchType.B2B_SEAT).strip()
+    notes = (request.data.get("notes") or "").strip()
+    try:
+        count = int(request.data.get("count") or 20)
+    except (TypeError, ValueError):
+        return Response({"detail": "تعداد کد معتبر نیست."}, status=status.HTTP_400_BAD_REQUEST)
+
+    try:
+        batch, codes = generate_b2b_voucher_batch(
+            admin_user=request.user,
+            name=name,
+            organization_name=organization_name,
+            plan_code=plan_code,
+            count=count,
+            prefix=prefix,
+            batch_type=batch_type,
+            notes=notes,
+        )
+    except Exception as exc:
+        detail = getattr(exc, "detail", None) or str(exc)
+        if isinstance(detail, list) and detail:
+            detail = str(detail[0])
+        return Response({"detail": str(detail)}, status=status.HTTP_400_BAD_REQUEST)
+
+    return Response({
+        "success": True,
+        "batch_id": str(batch.id),
+        "name": batch.name,
+        "organization_name": batch.organization_name,
+        "plan_code": batch.plan.code if batch.plan else "",
+        "total_codes": len(codes),
+        "codes": codes,
+    }, status=status.HTTP_201_CREATED)
+
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def admin_voucher_batch_codes_view(request, batch_id):
+    """Admin retrieves all codes and redemption status for a specific B2B batch."""
+    if not (request.user.is_staff or request.user.is_superuser or getattr(request.user, "role", "") == "administrator"):
+        return Response({"detail": "دسترسی فقط برای مدیران سیستم مجاز است."}, status=status.HTTP_403_FORBIDDEN)
+
+    from marketplace.models import VoucherBatch
+
+    try:
+        batch = VoucherBatch.objects.select_related("plan").get(id=batch_id)
+    except VoucherBatch.DoesNotExist:
+        return Response({"detail": "دسته کد مورد نظر یافت نشد."}, status=status.HTTP_404_NOT_FOUND)
+
+    codes = [
+        {
+            "code": v.code,
+            "used_count": v.used_count,
+            "max_uses": v.max_uses,
+            "is_active": v.is_active,
+            "is_redeemed": v.used_count >= v.max_uses,
+        }
+        for v in batch.vouchers.all().order_by("created_at")
+    ]
+    return Response({
+        "batch_id": str(batch.id),
+        "name": batch.name,
+        "organization_name": batch.organization_name,
+        "plan_code": batch.plan.code if batch.plan else "",
+        "codes": codes,
+        "count": len(codes),
+    }, status=status.HTTP_200_OK)
+
+
+# ---------------------------------------------------------------------------
+# Phase 4: Multi-Session Packages (4 / 8 / 12) & IELTS Human Review Endpoints
+# ---------------------------------------------------------------------------
+
+
+def _serialize_session_package(pkg) -> dict:
+    teacher_name = ""
+    if pkg.teacher:
+        teacher_name = pkg.teacher.get_full_name() or pkg.teacher.email
+    return {
+        "id": str(pkg.id),
+        "teacher_id": str(pkg.teacher_id) if pkg.teacher_id else None,
+        "teacher_name": teacher_name,
+        "total_sessions": pkg.total_sessions,
+        "remaining_sessions": pkg.remaining_sessions,
+        "duration_minutes": pkg.duration_minutes,
+        "unit_price_toman": int(pkg.unit_price_toman),
+        "discount_percent": pkg.discount_percent,
+        "subscriber_bonus_discount_percent": pkg.subscriber_bonus_discount_percent,
+        "total_price_toman": int(pkg.total_price_toman),
+        "per_session_settled_toman": int(pkg.per_session_settled_toman),
+        "status": pkg.status,
+        "is_active": pkg.is_active,
+        "expires_at": pkg.expires_at.isoformat() if pkg.expires_at else None,
+        "created_at": pkg.created_at.isoformat(),
+    }
+
+
+@api_view(["GET"])
+@permission_classes([AllowAny])
+def session_package_quote_view(request):
+    """Server-authoritative quote for 4 / 8 / 12 session packages."""
+    from marketplace.phase4_services import calculate_session_package_quote
+
+    teacher_id = (request.query_params.get("teacher_id") or "").strip()
+    if not teacher_id:
+        return Response({"detail": "شناسه مدرس الزامی است."}, status=status.HTTP_400_BAD_REQUEST)
+    try:
+        teacher = User.objects.get(id=teacher_id)
+    except (User.DoesNotExist, ValueError):
+        return Response({"detail": "مدرس مورد نظر یافت نشد."}, status=status.HTTP_404_NOT_FOUND)
+
+    try:
+        total_sessions = int(request.query_params.get("sessions") or 4)
+        duration_minutes = int(request.query_params.get("duration") or 45)
+    except (TypeError, ValueError):
+        return Response({"detail": "تعداد جلسات یا مدت زمان معتبر نیست."}, status=status.HTTP_400_BAD_REQUEST)
+
+    learner = request.user if request.user.is_authenticated else None
+    try:
+        quote = calculate_session_package_quote(
+            teacher=teacher,
+            learner=learner,
+            total_sessions=total_sessions,
+            duration_minutes=duration_minutes,
+        )
+    except Exception as exc:
+        detail = getattr(exc, "detail", None) or str(exc)
+        if isinstance(detail, list) and detail:
+            detail = str(detail[0])
+        return Response({"detail": str(detail)}, status=status.HTTP_400_BAD_REQUEST)
+
+    return Response(quote, status=status.HTTP_200_OK)
+
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def session_package_create_view(request):
+    """Create a pending-payment 4 / 8 / 12 session package order for checkout."""
+    from marketplace.phase4_services import create_session_package_order
+
+    teacher_id = (request.data.get("teacher_id") or "").strip()
+    if not teacher_id:
+        return Response({"detail": "شناسه مدرس الزامی است."}, status=status.HTTP_400_BAD_REQUEST)
+    try:
+        teacher = User.objects.get(id=teacher_id)
+    except (User.DoesNotExist, ValueError):
+        return Response({"detail": "مدرس مورد نظر یافت نشد."}, status=status.HTTP_404_NOT_FOUND)
+
+    try:
+        total_sessions = int(request.data.get("total_sessions") or request.data.get("sessions") or 4)
+        duration_minutes = int(request.data.get("duration_minutes") or request.data.get("duration") or 45)
+    except (TypeError, ValueError):
+        return Response({"detail": "تعداد جلسات یا مدت زمان معتبر نیست."}, status=status.HTTP_400_BAD_REQUEST)
+
+    try:
+        pkg = create_session_package_order(
+            learner=request.user,
+            teacher=teacher,
+            total_sessions=total_sessions,
+            duration_minutes=duration_minutes,
+        )
+    except Exception as exc:
+        detail = getattr(exc, "detail", None) or str(exc)
+        if isinstance(detail, list) and detail:
+            detail = str(detail[0])
+        return Response({"detail": str(detail)}, status=status.HTTP_400_BAD_REQUEST)
+
+    return Response(
+        {
+            "success": True,
+            "package": _serialize_session_package(pkg),
+            "checkout_url": f"/checkout?order_type=session_package&order_id={pkg.id}",
+        },
+        status=status.HTTP_201_CREATED,
+    )
+
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def session_package_detail_view(request, package_id):
+    """Fetch a learner's session package details (for checkout or dashboard)."""
+    from marketplace.models import LearnerSessionPackage
+
+    try:
+        pkg = LearnerSessionPackage.objects.select_related("teacher").get(id=package_id)
+    except LearnerSessionPackage.DoesNotExist:
+        return Response({"detail": "بسته جلسات یافت نشد."}, status=status.HTTP_404_NOT_FOUND)
+
+    if pkg.learner_id != request.user.id and pkg.teacher_id != request.user.id and not request.user.is_staff:
+        return Response({"detail": "اجازه مشاهده این بسته جلسات را ندارید."}, status=status.HTTP_403_FORBIDDEN)
+
+    return Response({"package": _serialize_session_package(pkg)}, status=status.HTTP_200_OK)
+
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def my_session_packages_view(request):
+    """List the authenticated learner's session packages."""
+    from marketplace.models import LearnerSessionPackage
+
+    pkgs = LearnerSessionPackage.objects.select_related("teacher").filter(learner=request.user)[:50]
+    return Response(
+        {"packages": [_serialize_session_package(p) for p in pkgs]},
+        status=status.HTTP_200_OK,
+    )
+
+
+def _serialize_human_review_order(order) -> dict:
+    return {
+        "id": str(order.id),
+        "skill": order.skill,
+        "skill_display": order.get_skill_display(),
+        "status": order.status,
+        "status_display": order.get_status_display(),
+        "price_toman": int(order.price_toman),
+        "examiner_share_percent": order.examiner_share_percent,
+        "platform_share_percent": order.platform_share_percent,
+        "week_key": order.week_key,
+        "band_score": float(order.band_score) if order.band_score is not None else None,
+        "rubric_scores": order.rubric_scores or {},
+        "feedback_fa": order.feedback_fa,
+        "submitted_at": order.submitted_at.isoformat(),
+        "completed_at": order.completed_at.isoformat() if order.completed_at else None,
+    }
+
+
+@api_view(["GET"])
+@permission_classes([AllowAny])
+def ielts_human_review_availability_view(request):
+    """Public availability & weekly capacity for feature-flagged IELTS Human Review."""
+    from marketplace.phase4_services import get_ielts_human_review_availability
+
+    return Response(get_ielts_human_review_availability(), status=status.HTTP_200_OK)
+
+
+@api_view(["GET", "POST"])
+@permission_classes([IsAuthenticated])
+def ielts_human_review_orders_view(request):
+    """List learner's IELTS human review orders or create a new pending order."""
+    from marketplace.models import IeltsHumanReviewOrder
+    from marketplace.phase4_services import create_ielts_human_review_order
+
+    if request.method == "GET":
+        orders = IeltsHumanReviewOrder.objects.filter(learner=request.user)[:30]
+        return Response(
+            {"orders": [_serialize_human_review_order(o) for o in orders]},
+            status=status.HTTP_200_OK,
+        )
+
+    try:
+        order = create_ielts_human_review_order(
+            learner=request.user,
+            skill=(request.data.get("skill") or "writing_task2").strip(),
+            prompt_text=request.data.get("prompt_text") or "",
+            submission_text=request.data.get("submission_text") or "",
+            audio_url=request.data.get("audio_url") or "",
+        )
+    except Exception as exc:
+        detail = getattr(exc, "detail", None) or str(exc)
+        if isinstance(detail, list) and detail:
+            detail = str(detail[0])
+        return Response({"detail": str(detail)}, status=status.HTTP_400_BAD_REQUEST)
+
+    return Response(
+        {
+            "success": True,
+            "order": _serialize_human_review_order(order),
+            "checkout_url": f"/checkout?order_type=ielts_human_review&order_id={order.id}",
+        },
+        status=status.HTTP_201_CREATED,
+    )
+
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def ielts_human_review_order_detail_view(request, order_id):
+    """Fetch a single IELTS human review order (for checkout or viewing completed feedback)."""
+    from marketplace.models import IeltsHumanReviewOrder
+
+    try:
+        order = IeltsHumanReviewOrder.objects.get(id=order_id)
+    except IeltsHumanReviewOrder.DoesNotExist:
+        return Response({"detail": "سفارش تصحیح انسانی یافت نشد."}, status=status.HTTP_404_NOT_FOUND)
+
+    if order.learner_id != request.user.id and order.examiner_id != request.user.id and not request.user.is_staff:
+        return Response({"detail": "اجازه مشاهده این سفارش را ندارید."}, status=status.HTTP_403_FORBIDDEN)
+
+    return Response({"order": _serialize_human_review_order(order)}, status=status.HTTP_200_OK)
+
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def ielts_human_review_complete_view(request, order_id):
+    """Examiner or admin submits Band score, rubric & feedback and receives 65% ledger credit."""
+    from marketplace.phase4_services import complete_ielts_human_review
+
+    try:
+        res = complete_ielts_human_review(
+            examiner=request.user,
+            order_id=str(order_id),
+            band_score=request.data.get("band_score"),
+            rubric_scores=request.data.get("rubric_scores") or {},
+            feedback_fa=request.data.get("feedback_fa") or "",
+        )
+    except PermissionDenied as exc:
+        return Response({"detail": str(exc.detail)}, status=status.HTTP_403_FORBIDDEN)
+    except Exception as exc:
+        detail = getattr(exc, "detail", None) or str(exc)
+        if isinstance(detail, list) and detail:
+            detail = str(detail[0])
+        return Response({"detail": str(detail)}, status=status.HTTP_400_BAD_REQUEST)
+
+    return Response(
+        {
+            "success": True,
+            "order": _serialize_human_review_order(res["order"]),
+            "ledger_reference_code": res["ledger_reference_code"],
+            "examiner_net_toman": res["examiner_net_toman"],
+            "platform_commission_toman": res["platform_commission_toman"],
+        },
+        status=status.HTTP_200_OK,
+    )
+
+
+# ---------------------------------------------------------------------------
+# Phase 5: Teacher Pro / Institute SaaS Quotas & Monthly Parent/School Reports
+# ---------------------------------------------------------------------------
+
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def teacher_saas_status_view(request):
+    """Returns the teacher's current SaaS tier, student/exam quotas, and upgrade links."""
+    from marketplace.phase5_teacher_saas import get_teacher_saas_quota
+
+    if getattr(request.user, "role", "") != "teacher" and not (request.user.is_staff or request.user.is_superuser):
+        return Response({"detail": "فقط مدرسان به اطلاعات پنل مدرس دسترسی دارند."}, status=status.HTTP_403_FORBIDDEN)
+
+    return Response(get_teacher_saas_quota(request.user), status=status.HTTP_200_OK)
+
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def teacher_monthly_progress_report_view(request):
+    """Generates a monthly/term student progress report for parents and school principals."""
+    from marketplace.phase5_teacher_saas import build_monthly_parent_progress_report
+
+    class_id = (request.query_params.get("class_id") or "").strip() or None
+    try:
+        days = int(request.query_params.get("days") or 30)
+    except (TypeError, ValueError):
+        days = 30
+
+    try:
+        report = build_monthly_parent_progress_report(
+            teacher=request.user,
+            class_id=class_id,
+            days=days,
+        )
+    except PermissionDenied as exc:
+        return Response({"detail": str(exc.detail)}, status=status.HTTP_403_FORBIDDEN)
+
+    return Response(report, status=status.HTTP_200_OK)
+
 

@@ -11,6 +11,7 @@ from typing import Optional, List, Dict, Any
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.utils import timezone
+from rest_framework.exceptions import ValidationError as DRFValidationError
 
 from teachers.models import (
     TeacherClass,
@@ -23,6 +24,9 @@ from teachers.models import (
     LinkStatus,
     SessionStatus,
     LedgerStatus,
+    PublicCategory,
+    PublicClassFormat,
+    PublicReviewStatus,
 )
 
 
@@ -51,6 +55,17 @@ class TeacherClassService:
         classroom_provider: str = "livekit",
         bbb_record_enabled: bool = True,
         meeting_url: str = "",
+        description: str = "",
+        is_public: bool = False,
+        public_category: str = "fluency",
+        public_format: str = "group",
+        total_sessions: int = 10,
+        start_date=None,
+        start_date_label: str = "",
+        price_toman: int = 0,
+        require_placement: bool = False,
+        prerequisite_note: str = "",
+        save_as_draft: bool = False,
     ) -> TeacherClass:
         # Enforce 3-stage teacher verification + approved CEFR level & age group scope
         from marketplace.verification import validate_teacher_class_scope
@@ -60,12 +75,44 @@ class TeacherClassService:
         if provider_clean not in ("livekit", "bigbluebutton"):
             provider_clean = "livekit"
 
+        is_public_flag = bool(is_public)
+        fmt_clean = (public_format or "group").strip().lower()
+        if fmt_clean not in (PublicClassFormat.GROUP, PublicClassFormat.SOLO):
+            fmt_clean = PublicClassFormat.GROUP
+
+        cat_clean = (public_category or PublicCategory.FLUENCY).strip().lower()
+        valid_cats = {c[0] for c in PublicCategory.choices}
+        if cat_clean not in valid_cats:
+            cat_clean = PublicCategory.FLUENCY
+
+        cap = int(max_capacity or 1)
+        if is_public_flag:
+            if fmt_clean == PublicClassFormat.SOLO:
+                cap = 1
+            else:
+                if cap < 2 or cap > 30:
+                    raise DRFValidationError("ظرفیت کلاس گروهی عمومی باید بین ۲ تا ۳۰ نفر باشد.")
+            if int(price_toman or 0) < 0:
+                raise DRFValidationError("شهریه دوره نمی‌تواند منفی باشد.")
+            if 0 < int(price_toman or 0) < 10000:
+                raise DRFValidationError("شهریه دوره‌های پولی باید حداقل ۱۰,۰۰۰ تومان باشد (یا برای دوره رایگان ۰ وارد کنید).")
+            if int(total_sessions or 1) < 1 or int(total_sessions or 1) > 100:
+                raise DRFValidationError("تعداد جلسات دوره باید بین ۱ تا ۱۰۰ جلسه باشد.")
+            if not (description or "").strip():
+                raise DRFValidationError("برای دوره‌های عمومی، وارد کردن توضیحات کوتاه کارت دوره الزامی است.")
+            pub_status = PublicReviewStatus.DRAFT if save_as_draft else PublicReviewStatus.PENDING_REVIEW
+            submitted_at = None if save_as_draft else timezone.now()
+        else:
+            pub_status = PublicReviewStatus.PRIVATE
+            submitted_at = None
+
         return TeacherClass.objects.create(
             teacher=teacher,
             title=title.strip(),
+            description=(description or "").strip(),
             subject=subject.strip(),
             level=level.strip(),
-            max_capacity=max_capacity,
+            max_capacity=cap,
             objectives=objectives or [],
             private_notes=private_notes.strip(),
             coursebook=coursebook.strip(),
@@ -83,12 +130,35 @@ class TeacherClassService:
             classroom_provider=provider_clean,
             bbb_record_enabled=bool(bbb_record_enabled),
             meeting_url=(meeting_url or "").strip(),
+            is_public=is_public_flag,
+            public_status=pub_status,
+            public_category=cat_clean,
+            public_format=fmt_clean,
+            total_sessions=max(1, int(total_sessions or 10)),
+            start_date=start_date,
+            start_date_label=(start_date_label or "").strip(),
+            price_toman=max(0, int(price_toman or 0)),
+            require_placement=bool(require_placement),
+            prerequisite_note=(prerequisite_note or "").strip(),
+            public_submitted_at=submitted_at,
             status=ClassStatus.ACTIVE,
         )
 
     @staticmethod
     def update_class(teacher, class_id: str, **kwargs) -> TeacherClass:
+        from teachers.public_classes_service import (
+            CONTRACTUAL_PUBLIC_FIELDS,
+            REVIEW_TRIGGER_PUBLIC_FIELDS,
+        )
+
         teacher_class = TeacherClass.objects.get(id=class_id, teacher=teacher)
+        is_admin = bool(
+            getattr(teacher, "is_staff", False)
+            or getattr(teacher, "is_superuser", False)
+            or getattr(teacher, "role", "") == "administrator"
+        )
+        active_enrolled = teacher_class.active_enrolled_count
+
         if "level" in kwargs or "age_group" in kwargs:
             from marketplace.verification import validate_teacher_class_scope
             validate_teacher_class_scope(
@@ -96,6 +166,40 @@ class TeacherClassService:
                 level=kwargs.get("level") if kwargs.get("level") is not None else None,
                 age_group=kwargs.get("age_group") if kwargs.get("age_group") is not None else None,
             )
+
+        # Enforce contractual locking on public classes once >= 1 learner has enrolled
+        if teacher_class.is_public and active_enrolled > 0 and not is_admin:
+            for field in CONTRACTUAL_PUBLIC_FIELDS:
+                if field in kwargs and kwargs[field] is not None:
+                    current_val = getattr(teacher_class, field)
+                    incoming_val = kwargs[field]
+                    if isinstance(incoming_val, str):
+                        incoming_val = incoming_val.strip()
+                    if current_val != incoming_val:
+                        raise DRFValidationError(
+                            "پس از ثبت‌نام اولین زبان‌آموز، تغییر فیلدهای قراردادی دوره (شهریه، تعداد جلسات، سطح، فرمت، زمان‌بندی یا تاریخ شروع) امکان‌پذیر نیست."
+                        )
+            if "max_capacity" in kwargs and kwargs["max_capacity"] is not None:
+                if int(kwargs["max_capacity"]) < active_enrolled:
+                    raise DRFValidationError(
+                        f"ظرفیت دوره نمی‌تواند کمتر از تعداد زبان‌آموزان ثبت‌نام‌شده فعلی ({active_enrolled} نفر) باشد."
+                    )
+
+        # Validate public capacity / price bounds
+        effective_public = bool(kwargs.get("is_public", teacher_class.is_public))
+        effective_format = kwargs.get("public_format", teacher_class.public_format)
+        if effective_public:
+            if effective_format == PublicClassFormat.SOLO:
+                kwargs["max_capacity"] = 1
+            elif "max_capacity" in kwargs and kwargs["max_capacity"] is not None:
+                new_cap = int(kwargs["max_capacity"])
+                if new_cap < 2 or new_cap > 30:
+                    raise DRFValidationError("ظرفیت کلاس گروهی عمومی باید بین ۲ تا ۳۰ نفر باشد.")
+            if "price_toman" in kwargs and kwargs["price_toman"] is not None:
+                p = int(kwargs["price_toman"])
+                if p < 0 or (0 < p < 10000):
+                    raise DRFValidationError("شهریه دوره‌های پولی باید حداقل ۱۰,۰۰۰ تومان باشد (یا ۰ برای رایگان).")
+
         allowed_fields = {
             "title",
             "description",
@@ -120,17 +224,51 @@ class TeacherClassService:
             "classroom_provider",
             "bbb_record_enabled",
             "meeting_url",
+            "is_public",
+            "public_category",
+            "public_format",
+            "total_sessions",
+            "start_date",
+            "start_date_label",
+            "price_toman",
+            "require_placement",
+            "prerequisite_note",
         }
         update_fields = []
+        triggered_re_review = False
+
         for field, val in kwargs.items():
-            if field in allowed_fields and val is not None:
-                if isinstance(val, str) and field not in ("private_notes", "description"):
+            if field in allowed_fields and (val is not None or field == "start_date"):
+                if isinstance(val, str) and field not in ("private_notes", "description", "prerequisite_note"):
                     val = val.strip()
-                setattr(teacher_class, field, val)
-                update_fields.append(field)
+                old_val = getattr(teacher_class, field)
+                if old_val != val:
+                    setattr(teacher_class, field, val)
+                    update_fields.append(field)
+                    if field in REVIEW_TRIGGER_PUBLIC_FIELDS:
+                        triggered_re_review = True
+
+        # If a private class is switched to public OR a published public class with 0 enrollments edits public fields -> re-review
+        if teacher_class.is_public and not is_admin:
+            if teacher_class.public_status == PublicReviewStatus.PRIVATE:
+                teacher_class.public_status = PublicReviewStatus.PENDING_REVIEW
+                teacher_class.public_submitted_at = timezone.now()
+                update_fields.extend(["public_status", "public_submitted_at"])
+            elif (
+                triggered_re_review
+                and active_enrolled == 0
+                and teacher_class.public_status in (
+                    PublicReviewStatus.PUBLISHED,
+                    PublicReviewStatus.CHANGES_REQUESTED,
+                )
+            ):
+                teacher_class.public_status = PublicReviewStatus.PENDING_REVIEW
+                teacher_class.public_submitted_at = timezone.now()
+                update_fields.extend(["public_status", "public_submitted_at"])
+
         if update_fields:
             update_fields.append("updated_at")
-            teacher_class.save(update_fields=update_fields)
+            teacher_class.save(update_fields=list(dict.fromkeys(update_fields)))
         return teacher_class
 
 
@@ -182,6 +320,9 @@ class TeacherClassService:
         if not teacher_class:
             raise TeacherClass.DoesNotExist(f"No active class found with code {clean_code}.")
 
+        from marketplace.phase5_teacher_saas import enforce_teacher_student_limit
+        enforce_teacher_student_limit(teacher_class.teacher, learner=learner)
+
         active_enrollments = teacher_class.enrollments.filter(status=LinkStatus.ACTIVE)
         if active_enrollments.count() >= teacher_class.max_capacity:
             existing = TeacherLearnerLink.objects.filter(
@@ -214,6 +355,10 @@ class TeacherClassService:
         CRITICAL: Requires explicit learner consent before educational data can be accessed.
         """
         teacher_class = TeacherClass.objects.get(id=class_id, teacher=teacher)
+
+        from marketplace.phase5_teacher_saas import enforce_teacher_student_limit
+        enforce_teacher_student_limit(teacher, learner=learner)
+
         invite_code = secrets.token_urlsafe(16)
 
         link, created = TeacherLearnerLink.objects.update_or_create(

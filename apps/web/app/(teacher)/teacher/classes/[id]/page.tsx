@@ -22,6 +22,8 @@ import {
   type TeacherLearnerLink,
   type ClassSession,
 } from "@/lib/teacher-classes";
+import { PUBLIC_CATEGORY_OPTIONS, type PublicCategory, type PublicClassFormat } from "@/lib/public-classes";
+import { errorMessage } from "@/lib/error-message";
 
 type ClassDetailResponse = Awaited<ReturnType<typeof fetchTeacherClassDetail>>;
 import type {
@@ -114,6 +116,7 @@ export default function ClassHubPage({ params }: { params: Promise<{ id: string 
 
   // Edit Class Form state
   const [editTitle, setEditTitle] = useState("");
+  const [editDescription, setEditDescription] = useState("");
   const [editSubject, setEditSubject] = useState("");
   const [editLevel, setEditLevel] = useState("B1");
   const [editCoursebook, setEditCoursebook] = useState("");
@@ -127,6 +130,14 @@ export default function ClassHubPage({ params }: { params: Promise<{ id: string 
   const [editTargetExams, setEditTargetExams] = useState("");
   const [editCapacity, setEditCapacity] = useState(10);
   const [editPrivateNotes, setEditPrivateNotes] = useState("");
+  const [editPublicCategory, setEditPublicCategory] = useState<PublicCategory>("fluency");
+  const [editPublicFormat, setEditPublicFormat] = useState<PublicClassFormat>("group");
+  const [editTotalSessions, setEditTotalSessions] = useState(10);
+  const [editPriceToman, setEditPriceToman] = useState(0);
+  const [editStartDate, setEditStartDate] = useState("");
+  const [editStartDateLabel, setEditStartDateLabel] = useState("");
+  const [editRequirePlacement, setEditRequirePlacement] = useState(false);
+  const [editPrerequisiteNote, setEditPrerequisiteNote] = useState("");
   const [savingClassProfile, setSavingClassProfile] = useState(false);
 
   // Schedule Session Form state
@@ -184,6 +195,7 @@ export default function ClassHubPage({ params }: { params: Promise<{ id: string 
 
           // Sync Edit Profile initial form values
           setEditTitle(detail.class.title || "");
+          setEditDescription(detail.class.description || "");
           setEditSubject(detail.class.subject || "");
           setEditLevel(detail.class.level || "B1");
           setEditCoursebook(detail.class.coursebook || "");
@@ -197,6 +209,14 @@ export default function ClassHubPage({ params }: { params: Promise<{ id: string 
           setEditTargetExams(detail.class.target_exams || "");
           setEditCapacity(detail.class.max_capacity || 10);
           setEditPrivateNotes(detail.class.private_notes || "");
+          setEditPublicCategory((detail.class.public_category as PublicCategory) || "fluency");
+          setEditPublicFormat((detail.class.public_format as PublicClassFormat) || "group");
+          setEditTotalSessions(detail.class.total_sessions || 10);
+          setEditPriceToman(detail.class.price_toman || 0);
+          setEditStartDate(detail.class.start_date || "");
+          setEditStartDateLabel(detail.class.start_date_label || "");
+          setEditRequirePlacement(Boolean(detail.class.require_placement));
+          setEditPrerequisiteNote(detail.class.prerequisite_note || "");
         }
 
         const [outcomesData, recData, materialsData, srsData] = await Promise.all([
@@ -227,11 +247,13 @@ export default function ClassHubPage({ params }: { params: Promise<{ id: string 
   const handleSaveClassProfile = async (e: React.FormEvent) => {
     e.preventDefault();
     setSavingClassProfile(true);
+    const isPublic = Boolean(classDetail?.class?.is_public);
+    const locked = Boolean(classDetail?.class?.contractual_fields_locked);
     try {
-      await updateTeacherClass(classId, {
+      const payload: Parameters<typeof updateTeacherClass>[1] = {
         title: editTitle,
+        description: editDescription,
         subject: editSubject,
-        level: editLevel,
         coursebook: editCoursebook,
         age_group: editAgeGroup,
         class_size_type: editClassSizeType,
@@ -241,13 +263,27 @@ export default function ClassHubPage({ params }: { params: Promise<{ id: string 
         equipment: editEquipment,
         teaching_preferences: editPreferences,
         target_exams: editTargetExams,
-        max_capacity: editCapacity,
+        max_capacity: isPublic && editPublicFormat === "solo" ? 1 : editCapacity,
         private_notes: editPrivateNotes,
-      });
+        prerequisite_note: editPrerequisiteNote,
+      };
+      if (!locked) {
+        payload.level = editLevel;
+        if (isPublic) {
+          payload.public_category = editPublicCategory;
+          payload.public_format = editPublicFormat;
+          payload.total_sessions = editTotalSessions;
+          payload.price_toman = editPriceToman;
+          payload.start_date = editStartDate.trim() || null;
+          payload.start_date_label = editStartDateLabel.trim();
+          payload.require_placement = editRequirePlacement;
+        }
+      }
+      await updateTeacherClass(classId, payload);
       setShowEditClassModal(false);
       setRefreshKey((k) => k + 1);
-    } catch {
-      alert(isFa ? "خطا در به‌روزرسانی مشخصات کلاس." : "Failed to update class profile.");
+    } catch (err: unknown) {
+      alert(errorMessage(err) || (isFa ? "خطا در به‌روزرسانی مشخصات کلاس." : "Failed to update class profile."));
     } finally {
       setSavingClassProfile(false);
     }
@@ -1312,6 +1348,28 @@ export default function ClassHubPage({ params }: { params: Promise<{ id: string 
             </div>
 
             <form onSubmit={handleSaveClassProfile}>
+              {classDetail?.class?.is_public && (
+                <div
+                  style={{
+                    marginBottom: "1rem",
+                    padding: "10px 14px",
+                    borderRadius: "8px",
+                    background: classDetail.class.contractual_fields_locked ? "#fffbeb" : "#eff6ff",
+                    border: `1px solid ${classDetail.class.contractual_fields_locked ? "#fde68a" : "#bfdbfe"}`,
+                    color: classDetail.class.contractual_fields_locked ? "#92400e" : "#1e3a8a",
+                    fontSize: "0.8125rem",
+                  }}
+                >
+                  {classDetail.class.contractual_fields_locked
+                    ? (isFa
+                      ? "🔒 به دلیل ثبت‌نام زبان‌آموز در این دوره عمومی، فیلدهای قراردادی (شهریه، تعداد جلسات، سطح، فرمت، تاریخ شروع و کاهش ظرفیت زیر تعداد ثبت‌نامی) قفل شده‌اند. افزایش ظرفیت و تنظیمات اجرایی همچنان آزاد است."
+                      : "🔒 Contractual fields are locked because learners have enrolled. Increasing capacity and operational settings remain editable.")
+                    : (isFa
+                      ? "🌐 این کلاس یک دورهٔ عمومی روی /classes است. ویرایش مشخصات عمومی پیش از اولین ثبت‌نام، دوره را مجدداً به صف بازبینی ادمین ارسال می‌کند."
+                      : "🌐 This is a public course on /classes. Editing public details before the first enrollment resets review status to pending admin approval.")}
+                </div>
+              )}
+
               <div className={styles.modalRow}>
                 <div className={styles.formGroup}>
                   <label>{isFa ? "عنوان کلاس:" : "Class Title:"}</label>
@@ -1334,10 +1392,136 @@ export default function ClassHubPage({ params }: { params: Promise<{ id: string 
                 </div>
               </div>
 
+              {classDetail?.class?.is_public && (
+                <>
+                  <div className={styles.formGroup}>
+                    <label>{isFa ? "توضیح کوتاه روی کارت (/classes):" : "Public Card Description:"}</label>
+                    <textarea
+                      rows={2}
+                      value={editDescription}
+                      onChange={(e) => setEditDescription(e.target.value)}
+                      required
+                    />
+                  </div>
+                  <div className={styles.modalRow}>
+                    <div className={styles.formGroup}>
+                      <label>{isFa ? "دسته‌بندی موضوعی:" : "Category:"}</label>
+                      <select
+                        value={editPublicCategory}
+                        disabled={Boolean(classDetail.class.contractual_fields_locked)}
+                        onChange={(e) => setEditPublicCategory(e.target.value as PublicCategory)}
+                      >
+                        {PUBLIC_CATEGORY_OPTIONS.map((opt) => (
+                          <option key={opt.value} value={opt.value}>
+                            {isFa ? opt.labelFa : opt.labelEn}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className={styles.formGroup}>
+                      <label>{isFa ? "فرمت برگزاری:" : "Format:"}</label>
+                      <select
+                        value={editPublicFormat}
+                        disabled={Boolean(classDetail.class.contractual_fields_locked)}
+                        onChange={(e) => {
+                          const fmt = e.target.value as PublicClassFormat;
+                          setEditPublicFormat(fmt);
+                          if (fmt === "solo") setEditCapacity(1);
+                          else if (editCapacity < 2) setEditCapacity(4);
+                        }}
+                      >
+                        <option value="group">{isFa ? "کلاس گروهی (۲ تا ۳۰ نفر)" : "Group (2–30)"}</option>
+                        <option value="solo">{isFa ? "کلاس خصوصی (۱ به ۱)" : "Solo (1-on-1)"}</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div className={styles.modalRow}>
+                    <div className={styles.formGroup}>
+                      <label>{isFa ? "تعداد کل جلسات:" : "Total Sessions:"}</label>
+                      <input
+                        type="number"
+                        min={1}
+                        max={100}
+                        disabled={Boolean(classDetail.class.contractual_fields_locked)}
+                        value={editTotalSessions}
+                        onChange={(e) => setEditTotalSessions(parseInt(e.target.value, 10) || 1)}
+                      />
+                    </div>
+                    <div className={styles.formGroup}>
+                      <label>{isFa ? "شهریه کل دوره (تومان):" : "Tuition (Tomans):"}</label>
+                      <input
+                        type="number"
+                        min={0}
+                        step={10000}
+                        disabled={Boolean(classDetail.class.contractual_fields_locked)}
+                        value={editPriceToman}
+                        onChange={(e) => setEditPriceToman(parseInt(e.target.value, 10) || 0)}
+                      />
+                    </div>
+                  </div>
+                  <div className={styles.modalRow}>
+                    <div className={styles.formGroup}>
+                      <label>{isFa ? "تاریخ شروع دوره:" : "Start Date:"}</label>
+                      <input
+                        type="date"
+                        disabled={Boolean(classDetail.class.contractual_fields_locked)}
+                        value={editStartDate}
+                        onChange={(e) => setEditStartDate(e.target.value)}
+                      />
+                    </div>
+                    <div className={styles.formGroup}>
+                      <label>{isFa ? "برچسب نمایشی شروع:" : "Start Date Label:"}</label>
+                      <input
+                        type="text"
+                        disabled={Boolean(classDetail.class.contractual_fields_locked)}
+                        value={editStartDateLabel}
+                        onChange={(e) => setEditStartDateLabel(e.target.value)}
+                      />
+                    </div>
+                  </div>
+                  <div className={styles.modalRow}>
+                    <div className={styles.formGroup}>
+                      <label>{isFa ? "ظرفیت کل (نفر):" : "Max Capacity:"}</label>
+                      <input
+                        type="number"
+                        min={Math.max(editPublicFormat === "solo" ? 1 : 2, classDetail.class.enrolled_students_count || 1)}
+                        max={editPublicFormat === "solo" ? 1 : 30}
+                        disabled={editPublicFormat === "solo"}
+                        value={editPublicFormat === "solo" ? 1 : editCapacity}
+                        onChange={(e) => setEditCapacity(parseInt(e.target.value, 10) || 1)}
+                      />
+                    </div>
+                    <div className={styles.formGroup} style={{ justifyContent: "center" }}>
+                      <label style={{ display: "flex", alignItems: "center", gap: "8px", cursor: "pointer" }}>
+                        <input
+                          type="checkbox"
+                          disabled={Boolean(classDetail.class.contractual_fields_locked)}
+                          checked={editRequirePlacement}
+                          onChange={(e) => setEditRequirePlacement(e.target.checked)}
+                        />
+                        <span>{isFa ? "الزام آزمون تعیین سطح پیش از ثبت‌نام" : "Require placement test"}</span>
+                      </label>
+                    </div>
+                  </div>
+                  <div className={styles.formGroup}>
+                    <label>{isFa ? "توضیح پیش‌نیاز:" : "Prerequisite Note:"}</label>
+                    <input
+                      type="text"
+                      value={editPrerequisiteNote}
+                      onChange={(e) => setEditPrerequisiteNote(e.target.value)}
+                    />
+                  </div>
+                </>
+              )}
+
               <div className={styles.modalRow}>
                 <div className={styles.formGroup}>
                   <label>{isFa ? "سطح زبانی CEFR:" : "CEFR Level:"}</label>
-                  <select value={editLevel} onChange={(e) => setEditLevel(e.target.value)}>
+                  <select
+                    value={editLevel}
+                    disabled={Boolean(classDetail?.class?.contractual_fields_locked)}
+                    onChange={(e) => setEditLevel(e.target.value)}
+                  >
                     {CEFR_LEVELS.map((lvl) => (
                       <option key={lvl.value} value={lvl.value}>
                         {lvl.label}

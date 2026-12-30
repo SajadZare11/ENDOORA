@@ -510,6 +510,17 @@ class TeacherClassAndHoursManagementTests(TestCase):
         self.assertEqual(len(response.data), 1)
         self.assertEqual(response.data[0]["teacher_email"], self.teacher.email)
         self.assertEqual(response.data[0]["class_title"], self.teacher_class.title)
+        self.assertNotIn("cancelled_sessions", response.data[0])
+        start = timezone.now() + timedelta(hours=1)
+        for learner in (None, self.learner, self.other_learner):
+            ClassSession.objects.create(
+                teacher_class=self.teacher_class, learner=learner, title="Private",
+                scheduled_start=start, scheduled_end=start + timedelta(hours=1),
+                status=SessionStatus.CANCELLED,
+            )
+        response = self.client.get("/api/teachers/my-teachers/?schedule=fa")
+        self.assertEqual(len(response.data[0]["cancelled_sessions"]), 2)
+        self.assertEqual(set(response.data[0]["cancelled_sessions"][0]), {"start", "end"})
 
 
 class TeacherAssignmentDay34Tests(TestCase):
@@ -839,10 +850,28 @@ class TeacherAssignmentDay34Tests(TestCase):
         start_resp = self.client.post(start_url)
         self.assertEqual(start_resp.status_code, 200)
         attempt_id = start_resp.data["attempt_id"]
+        self.assertEqual(self.client.post(f"{start_url}?resume_id=old").status_code, 400)
+        self.assertEqual(self.client.post(f"{start_url}?resume_id={attempt_id}").data["attempt_id"], attempt_id)
+        self.assertEqual(AssignmentAttempt.objects.filter(assignment=assignment).count(), 1)
         set_maintenance(True, reason="Change")
         self.assertEqual(self.client.post(start_url).data["attempt_id"], attempt_id)
         self.assertEqual(start_resp.data["status"], "in_progress")
         self.assertEqual(len(start_resp.data["questions"]), 2)
+
+        # A stale resume request must close the timer without returning questions
+        # or consuming another attempt. Restore the fixture for the grading checks.
+        original_expiry = AssignmentAttempt.objects.get(pk=attempt_id).time_limit_expires_at
+        AssignmentAttempt.objects.filter(pk=attempt_id).update(
+            time_limit_expires_at=timezone.now() - timedelta(seconds=1)
+        )
+        expired = self.client.post(f"{start_url}?resume_id={attempt_id}")
+        self.assertEqual(expired.status_code, 409)
+        self.assertNotIn("questions", expired.data)
+        self.assertEqual(AssignmentAttempt.objects.get(pk=attempt_id).status, "timed_out")
+        self.assertEqual(AssignmentAttempt.objects.filter(assignment=assignment).count(), 1)
+        AssignmentAttempt.objects.filter(pk=attempt_id).update(
+            time_limit_expires_at=original_expiry, status="in_progress"
+        )
 
         # STRICT CONTENT GOVERNANCE: Verify NO answer keys or correct answers in learner payload
         keys_in_payload = collect_keys(start_resp.data)

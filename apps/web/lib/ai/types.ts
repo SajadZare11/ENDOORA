@@ -195,6 +195,8 @@ export interface RenderAdaptiveHexOptions {
  * Configuration options for the useAdaptiveQuestion hook
  */
 export interface UseAdaptiveQuestionOptions {
+  /** Keep comprehension choices paired with their source passage or audio. */
+  authoredChoices?: { id: string; options: string[] };
   /**
    * Question payload (snake_case, camelCase, or question ID string).
    * If a string is provided, it is resolved from the preloaded question bank.

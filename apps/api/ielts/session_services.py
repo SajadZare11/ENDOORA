@@ -20,7 +20,7 @@ from ielts.scoring import (
     map_band_to_cefr,
     generate_pedagogical_advice,
 )
-from ielts.services import evaluate_ielts_answer
+from ielts.services import answer_candidates, grade_question_set, has_answer
 
 
 def start_or_resume_session(
@@ -174,7 +174,7 @@ def submit_session(
     """
     session = get_object_or_404(IELTSTestSession, pk=session_id, learner=learner)
 
-    if session.status == IELTSAttemptStatus.SUBMITTED:
+    if session.status in (IELTSAttemptStatus.SUBMITTED, IELTSAttemptStatus.TIMED_OUT):
         return session
 
     now = timezone.now()
@@ -190,8 +190,11 @@ def submit_session(
 
     total_raw_earned = Decimal("0.00")
 
+    marks = grade_question_set(all_questions, responses)
     for q in all_questions:
         sec_type = q.group.passage_task.section.section_type
+        if sec_type not in (IELTSSectionType.LISTENING, IELTSSectionType.READING):
+            continue
         q_type = q.group.question_type
 
         # Initialize section stat
@@ -200,6 +203,7 @@ def submit_session(
                 "raw_earned": Decimal("0.00"),
                 "total_max": Decimal("0.00"),
                 "question_count": 0,
+                "answered": 0,
                 "correct_count": 0,
             }
 
@@ -211,11 +215,12 @@ def submit_session(
             }
 
         cand_ans = responses.get(str(q.id))
-        is_correct, score = evaluate_ielts_answer(q, cand_ans)
+        is_correct, score = marks[q.pk]
 
         section_scores[sec_type]["raw_earned"] += score
         section_scores[sec_type]["total_max"] += q.max_score
         section_scores[sec_type]["question_count"] += 1
+        section_scores[sec_type]["answered"] += int(has_answer(cand_ans))
         type_diagnostics[q_type]["total"] += 1
 
         if is_correct:
@@ -232,7 +237,7 @@ def submit_session(
     for sec_type, stats in section_scores.items():
         raw = stats["raw_earned"]
         cnt = stats["question_count"]
-        band = calculate_ielts_band(raw, cnt, sec_type, category=test_category)
+        band = calculate_ielts_band(raw, stats["total_max"], sec_type, category=test_category, attempted=bool(stats["answered"]))
         if sec_type in [IELTSSectionType.LISTENING, IELTSSectionType.READING]:
             band_components.append(band)
 
@@ -240,16 +245,17 @@ def submit_session(
             "raw_score": float(raw),
             "max_score": float(stats["total_max"]),
             "question_count": cnt,
+            "blank": cnt - stats["answered"],
             "correct_count": stats["correct_count"],
             "band_score": float(band),
         }
 
     # Overall band is average of objective components (Listening + Reading in V1)
-    if band_components:
+    if any(band_components):
         avg_band = sum(band_components) / Decimal(str(len(band_components)))
         overall_band = round_to_ielts_half_band(avg_band)
     else:
-        overall_band = Decimal("1.0")
+        overall_band = Decimal("0.0")
 
     # Format question type stats with percentages
     formatted_type_diag: dict[str, Any] = {}
@@ -266,6 +272,7 @@ def submit_session(
 
     diagnostics_payload = {
         "cefr": cefr_info,
+        "scope": "objective_skills_only",
         "question_type_stats": formatted_type_diag,
         "advice": advice_list,
     }
@@ -305,9 +312,11 @@ def compile_full_diagnostic_report(session: IELTSTestSession) -> dict[str, Any]:
 
     items: list[dict[str, Any]] = []
 
+    candidates = answer_candidates(all_questions)
+    marks = grade_question_set(all_questions, responses, candidates=candidates)
     for q in all_questions:
         cand_ans = responses.get(str(q.id))
-        is_correct, score = evaluate_ielts_answer(q, cand_ans)
+        is_correct, score = marks[q.pk]
 
         items.append({
             "question_id": str(q.id),
@@ -318,7 +327,7 @@ def compile_full_diagnostic_report(session: IELTSTestSession) -> dict[str, Any]:
             "question_type_display": q.group.get_question_type_display(),
             "prompt_text": q.prompt_text,
             "candidate_answer": cand_ans,
-            "correct_answers": q.correct_answers,
+            "correct_answers": [key for option in candidates[q.pk] for key in option.correct_answers],
             "is_correct": is_correct,
             "score_earned": float(score),
             "max_score": float(q.max_score),

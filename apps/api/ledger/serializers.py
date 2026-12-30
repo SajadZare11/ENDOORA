@@ -187,6 +187,11 @@ class PlatformCommissionConfigSerializer(serializers.ModelSerializer):
         model = PlatformCommissionConfig
         fields = [
             "default_commission_rate_percent",
+            "tiered_commission_enabled",
+            "tier1_rate_percent",
+            "tier2_rate_percent",
+            "tier3_rate_percent",
+            "teacher_invite_rate_percent",
             "first_session_waiver_enabled",
             "max_teacher_cancel_waiver_releases",
             "dispute_window_hours",

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useState } from "react";
+import { PersianProfile } from "@/components/learner/PersianProfile";
 import { useLearnerHome } from "../../../components/learner/LearnerShell";
 import { useTwin } from "../../../components/twin/useTwin";
 import {
@@ -54,6 +55,21 @@ export default function LearnerTwinPage() {
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
+
+  if (isFa) return <PersianProfile advanced={snapshot && <>
+    <details><summary>نمودار مهارت‌ها</summary><TwinRadarChart snapshot={snapshot} isFa /></details>
+    <details><summary>روند احتمالی پیشرفت</summary><TwinFuture snapshot={snapshot} isFa /></details>
+    <details><summary>ارتباط مهارت‌ها</summary><TwinConstellation snapshot={snapshot} isFa /></details>
+  </>}>
+    <details><summary>شبیه‌ساز آزمون</summary><TwinMock isFa /></details>
+    <details><summary>روش محاسبه</summary><TwinPipeline isFa /></details>
+    <Link href="/account/data-controls">تنظیمات داده‌ها</Link>
+    <button onClick={exportModel} disabled={!snapshot}>دریافت نسخه داده‌ها</button>
+    <button onClick={() => setConfirmReset(!confirmReset)}>بازنشانی مدل یادگیری</button>
+    {confirmReset && <div><p>سوابق مدل یادگیری در این مرورگر پاک شود؟</p>
+      <button onClick={() => { resetLearnerTwin(); setConfirmReset(false); }}>بله، پاک شود</button>
+      <button onClick={() => setConfirmReset(false)}>انصراف</button></div>}
+  </PersianProfile>;
 
   const tabs = isFa
     ? [

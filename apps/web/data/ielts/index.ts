@@ -12,7 +12,7 @@ import { CAMBRIDGE_18_GENERAL_TEST_1 } from "./mock-test-3-gen.ts";
 
 const loadedJsonExams = (ieltsMockExamsJson as unknown as IeltsExam[]) || [];
 
-export const FLAGSHIP_AUTHENTIC_EXAMS: IeltsExam[] = [
+const flagshipTemplates: IeltsExam[] = [
   CAMBRIDGE_18_ACADEMIC_TEST_1,
   CAMBRIDGE_17_ACADEMIC_TEST_1,
   CAMBRIDGE_18_GENERAL_TEST_1,
@@ -32,9 +32,11 @@ const remainingJsonExams = loadedJsonExams.filter(
 );
 
 export const ALL_IELTS_EXAMS: IeltsExam[] = buildPracticeSets([
-  ...FLAGSHIP_AUTHENTIC_EXAMS,
+  ...flagshipTemplates,
   ...remainingJsonExams,
 ]);
+
+export const FLAGSHIP_AUTHENTIC_EXAMS = ALL_IELTS_EXAMS.slice(0, flagshipTemplates.length);
 
 const ID_ALIASES: Record<string, string> = {
   "c18-acad-t1": "cambridge-18-academic-test-1",
@@ -84,7 +86,9 @@ export function filterIeltsExams(params?: {
     const q = params.searchQuery.toLowerCase().trim();
     list = list.filter(
       (e) =>
-        e.title.toLowerCase().includes(q) ||
+        e.title.toLowerCase().includes(q) || e.id.includes(q) || e.source.toLowerCase().includes(q) ||
+        e.modules.some(m => [m.listening_source, m.reading_source].some(source =>
+          source?.toLowerCase().replaceAll(" · ", " ").includes(q.replaceAll(" · ", " ")))) ||
         (e.description && e.description.toLowerCase().includes(q))
     );
   }

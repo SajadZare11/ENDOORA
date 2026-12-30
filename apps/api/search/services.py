@@ -19,7 +19,7 @@ from search.models import (
     SearchContentType,
     SearchVisibility,
 )
-from search.local_rank import ranked_page
+from search.local_rank import hybrid_search_documents, ranked_page
 from search.normalizer import normalize_text, tokenize
 
 
@@ -237,33 +237,16 @@ class SearchService:
                 "recent_searches": SearchService.get_recent_searches(user),
             }
 
-        # Multi-term token matching
-        match_query = (
-            Q(normalized_title__icontains=norm_q)
-            | Q(normalized_content__icontains=norm_q)
+        # 3-Signal Hybrid Retrieval (BM25Okapi + Typo-Tolerant Fuzzy + Multilingual ONNX Semantic RRF)
+        # Strictly bounded to the permission-filtered `queryset` above.
+        results, total_count, ranking_meta = hybrid_search_documents(
+            queryset,
+            raw_query=clean_q,
+            norm_q=norm_q,
+            tokens=tokens,
+            start=start,
+            end=end,
         )
-        for token in tokens:
-            match_query |= (
-                Q(normalized_title__icontains=token)
-                | Q(normalized_content__icontains=token)
-            )
-
-        matched_qs = queryset.filter(match_query)
-
-        # Relevance prioritization: exact title match > partial title > content > popularity
-        # Using conditional annotations for ranking
-        annotated_qs = matched_qs.annotate(
-            exact_title_match=models.Case(
-                models.When(normalized_title=norm_q, then=models.Value(100)),
-                models.When(normalized_title__istartswith=norm_q, then=models.Value(50)),
-                models.When(normalized_title__icontains=norm_q, then=models.Value(30)),
-                default=models.Value(10),
-                output_field=models.IntegerField(),
-            )
-        ).order_by("-exact_title_match", "-popularity_score", "-updated_at", "pk")
-
-        total_count = annotated_qs.count()
-        results = ranked_page(annotated_qs, norm_q, start, end)
 
         # 4. Log search query & track zero results
         is_zero = total_count == 0
@@ -299,6 +282,7 @@ class SearchService:
             "zero_result_suggestions": (
                 DEFAULT_POPULAR_SEARCHES if is_zero else []
             ),
+            "ranking_engine": ranking_meta,
         }
 
     @staticmethod

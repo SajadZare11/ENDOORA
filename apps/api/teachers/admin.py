@@ -2,6 +2,8 @@ from django.contrib import admin
 from teachers.models import (
     TeacherClass,
     TeacherLearnerLink,
+    PublicClassEnrollment,
+    PublicClassWaitlist,
     ClassSession,
     TeachingHourLedger,
     TeachingHourAuditLog,
@@ -18,9 +20,22 @@ from teachers.models import (
 
 @admin.register(TeacherClass)
 class TeacherClassAdmin(admin.ModelAdmin):
-    list_display = ["title", "teacher", "subject", "level", "status", "max_capacity", "created_at"]
-    list_filter = ["status", "level", "subject"]
-    search_fields = ["title", "teacher__email", "subject"]
+    list_display = ["title", "teacher", "subject", "level", "is_public", "public_status", "price_toman", "status", "max_capacity", "created_at"]
+    list_filter = ["is_public", "public_status", "public_category", "public_format", "status", "level"]
+    search_fields = ["title", "code", "teacher__email", "subject"]
+
+
+@admin.register(PublicClassEnrollment)
+class PublicClassEnrollmentAdmin(admin.ModelAdmin):
+    list_display = ["teacher_class", "learner", "status", "price_toman", "teacher_net_toman", "payment_ref_id", "paid_at", "created_at"]
+    list_filter = ["status"]
+    search_fields = ["teacher_class__title", "learner__email", "payment_ref_id"]
+
+
+@admin.register(PublicClassWaitlist)
+class PublicClassWaitlistAdmin(admin.ModelAdmin):
+    list_display = ["teacher_class", "learner", "notified_at", "created_at"]
+    search_fields = ["teacher_class__title", "learner__email"]
 
 
 @admin.register(TeacherLearnerLink)

@@ -1,3 +1,16 @@
+.container[dir="rtl"] { max-width: var(--panel-width); margin-inline: auto; }
+.container[dir="rtl"] .title { font-size: var(--panel-title); }
+.container[dir="rtl"] :is(.assignmentCard,.contentCard) {
+  box-shadow: none; border-radius: var(--panel-radius); border-color: var(--line);
+}
+.container[dir="rtl"] .assignmentsGrid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+}
+.container[dir="rtl"] :is(.tabBar,.cardMetaItem,.cardHeader) { flex-wrap: wrap; }
+.container[dir="rtl"] .assignmentCard { overflow-wrap: anywhere; }
+@media (max-width: 38rem) {
+  .container[dir="rtl"] :is(.contentCard,.headerCard,.assignmentCard) { padding: .8rem; }
+}
 .container {
   display: flex;
   flex-direction: column;

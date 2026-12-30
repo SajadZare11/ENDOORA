@@ -5,7 +5,7 @@ from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
 from django.http import HttpResponse
-from django.test import RequestFactory, TestCase
+from django.test import RequestFactory, TestCase, override_settings
 from django.utils import timezone
 from rest_framework.test import APIClient
 
@@ -86,6 +86,8 @@ class FullMockTests(TestCase):
         self.assertEqual(self.client.get(url).data[0]["id"], "default-task1")
 
     def test_audio_per_part_without_script_leak(self):
+        from .serializers import LearnerSafeSectionSerializer
+        self.assertNotIn("audio_script", LearnerSafeSectionSerializer(self.test.sections.first()).data)
         IELTSPassageTask.objects.filter(section__test=self.test, section__section_type="listening").update(
             metadata={"audio_url": "/audio/practice/ielts-v1-0-0.mp3"})
         current = self.start()["current"]
@@ -126,6 +128,8 @@ class FullMockTests(TestCase):
             data = result.data
         self.assertEqual(data["scores"]["listening"]["correct"], 40)
         self.assertEqual(data["scores"]["reading"]["band"], 7)
+        self.assertEqual(data["scores"]["reading"]["blank"], 10)
+        self.assertEqual(data["scores"]["reading"]["parts"][0]["correct"], 30)
         self.assertNotIn("overall", data["scores"])
         mock = FullMock.objects.get()
         mock.writing_band, mock.speaking_band, mock.feedback = Decimal("7.5"), Decimal("7"), "Practice"
@@ -136,6 +140,42 @@ class FullMockTests(TestCase):
         mock.reviewer = self.test.reviewed_by
         mock.save()
         self.assertEqual(self.client.get(self.url).data["scores"]["overall"], 7.5)
+
+    def test_rubric_review_and_empty_skills(self):
+        from .admin import FullMockReviewForm
+        self.start()
+        mock = FullMock.objects.get()
+        mock.deadline = timezone.now() - timedelta(hours=4)
+        mock.save()
+        report = self.client.get(self.url).data
+        for skill in ("listening", "reading"):
+            self.assertEqual(report["scores"][skill]["blank"], 40)
+            self.assertEqual(report["scores"][skill]["band"], 0)
+        self.assertNotIn("overall", report["scores"])
+        mock.refresh_from_db()
+        fields = {"feedback": "Reviewed both tasks and the recording."}
+        for part, marks in [("task1", [4]*4), ("task2", [7]*4), ("speaking", [6, 6, 6, 7])]:
+            fields.update({f"{part}_{i}": str(n) for i, n in enumerate(marks)})
+        self.assertFalse(FullMockReviewForm(fields, instance=mock).is_valid())
+        mock.answers["writing"] = {str(t.pk): "Sample" for t in mock.test.sections.get(section_type="writing").passages_tasks.all()}
+        self.assertFalse(FullMockReviewForm(fields, instance=mock).is_valid())
+        mock.recordings.create(part=1, content=b"bytes", content_type="audio/webm")
+        from django.contrib import admin
+        request = RequestFactory().get("/")
+        request.user = self.test.reviewed_by
+        model_admin = admin.site._registry[FullMock]
+        form_class = model_admin.get_form(request, mock)
+        form = form_class(fields, instance=mock)
+        self.assertTrue(form.is_valid(), form.errors)
+        form.save()
+        scores = self.client.get(self.url).data["scores"]
+        self.assertEqual(scores["writing"], 6)
+        self.assertEqual(scores["speaking"], 6.5)
+        self.assertEqual(scores["rubric"]["speaking"]["Pronunciation"], 7)
+        self.assertEqual(scores["overall"], 3)
+        self.assertEqual(calculate_ielts_band(34, 40, "reading", "general_training"), Decimal("6.5"))
+        self.assertEqual(calculate_ielts_band(35, 40, "reading", "general_training"), Decimal("7"))
+        self.assertEqual(calculate_ielts_band(0, 40, "reading", attempted=True), Decimal("1"))
 
     def test_expiry_and_release(self):
         self.start()
@@ -210,6 +250,122 @@ class FullMockTests(TestCase):
         self.assertEqual(len(self.client.get(self.base).data["tests"]), 1)
         IELTSTest.objects.update(quality_checklist=["invalid"])
         self.assertFalse(self.client.get(self.base).data["tests"])
+
+    @override_settings(ENDOORA_ENFORCE_IELTS_ENTITLEMENT=True)
+    def test_resume_uses_no_additional_credit(self):
+        from marketplace.entitlements import get_credit_balance, grant_credits
+        from marketplace.models import CreditType
+
+        denied = self.client.post(self.base, {"test": str(self.test.pk)}, format="json")
+        self.assertEqual(denied.status_code, 402)
+        self.assertFalse(FullMock.objects.exists())
+        grant_credits(self.owner, CreditType.IELTS_MOCK, 1, reason="Test fixture")
+        started = self.start()
+        self.assertEqual(get_credit_balance(self.owner, CreditType.IELTS_MOCK), 0)
+        self.assertEqual(self.start()["id"], started["id"])
+        self.assertEqual(FullMock.objects.count(), 1)
+
+    def test_practice_answer_equivalence(self):
+        question = IELTSQuestion.objects.first()
+        for key, answer, expected in [
+            ("garden", " The Garden! ", True), ("60", "£۶۰", True),
+            ("6.5", "٦٫٥٠", True), ("8:30", "08.30", True),
+            ("8:30", "8.3", False), ("25", "-25", False),
+            ("25", "2.5e1", False), ("garden", "", False),
+        ]:
+            question.correct_answers = [key]
+            self.assertEqual(evaluate_ielts_answer(question, answer)[0], expected, answer)
+
+    def test_booklet_grading_preserves_digits_units_and_word_limits(self):
+        question = IELTSQuestion.objects.first()
+        question.group.passage_task.metadata = {"paper_pages": ["/ielts-papers/10-3-1-1.webp"]}
+        for keys, answer, expected in [
+            (["8.30", "8:30"], "۰۸:۳۰", True), (["8.30", "8:30"], "8.3", False),
+            (["07788136711"], "7788136711", False), (["2020"], "$2020", False),
+            (["newspaper"], "the newspaper", False), (["F"], "false", False),
+        ]:
+            question.correct_answers = keys
+            self.assertEqual(evaluate_ielts_answer(question, answer)[0], expected, answer)
+
+    def test_reading_sheet_import_and_marking(self):
+        from types import SimpleNamespace
+        from seed_ielts import import_set
+        from .mock_service import grade_objective, questions
+        from .mock_views import section_data
+
+        parts = []
+        for part, (first, last) in enumerate(((1, 14), (15, 27), (28, 40)), 1):
+            items = []
+            for n in range(first, last + 1):
+                items.append({
+                    "question_number": n, "prompt": f"Answer {n}", "explanation": "Review only",
+                    "question_type": "true_false_not_given" if n == 3 else "fill_in_the_blank",
+                    "accepted_answers": {1: ["red"], 2: ["blue"], 3: ["FALSE", "F"]}.get(n, ["F"]),
+                    "answer_group": 1 if n <= 2 else None,
+                })
+            parts.append({"section_number": part, "passage_title": f"Part {part}", "questions": items,
+                          "passage_content": "Test", "paper_pages": [f"/ielts-papers/reading/test-{part}.webp"]})
+        item = {"id": "test", "title": "Mock reading", "category": "General", "total_duration_minutes": 60,
+                "modules": [{"skill": "reading", "reading_source": "test", "sections": parts, "duration_minutes": 60}]}
+        self.assertTrue(import_set(item, self.test.author))
+        self.assertFalse(import_set(item, self.test.author))
+        test = IELTSTest.objects.get(title_en__startswith=item["title"])
+        section = test.sections.get()
+        payload = section_data(section)
+        self.assertEqual([task["pages"] for task in payload["tasks"]], [p["paper_pages"] for p in parts])
+        self.assertTrue(all(not task["audio"] for task in payload["tasks"]))
+        self.assertNotIn("correct_answers", str(payload))
+        self.assertNotIn("any_order", str(payload))
+        ids = {q.question_number: str(q.pk) for q in questions(section)}
+        responses = {ids[n]: "F" for n in range(4, 36)}
+        responses.update({ids[1]: "blue", ids[2]: "red", ids[3]: "False"})
+        mock = SimpleNamespace(test=test, answers={"reading": responses})
+        score = grade_objective(mock, section)
+        self.assertEqual((score["correct"], score["blank"], score["band"]), (35, 5, 7))
+        self.assertEqual([row["correct"] for row in score["parts"]], [14, 13, 8])
+        responses.update({ids[2]: "blue", ids[3]: "No", ids[4]: "False"})
+        self.assertEqual(grade_objective(mock, section)["correct"], 32)
+
+    def test_authentic_pair_order_and_no_double_credit(self):
+        from .services import grade_question_set
+        task = self.test.sections.get(section_type="listening").passages_tasks.first()
+        task.metadata = {"any_order": {"1": 1, "2": 1}, "paper_pages": ["/ielts-papers/18-1-1-1.webp"]}
+        task.save()
+        pair = list(task.question_groups.first().questions.order_by("question_number")[:2])
+        for q, key in zip(pair, ("A", "C")):
+            q.correct_answers = [key]
+            q.save()
+        for candidate, expected in [(("A", "C"), 2), (("c", "a"), 2), (("A", "A"), 1),
+                                     (("C", ""), 1), (("B", "D"), 0), (("the A", "the C"), 0)]:
+            responses = {str(q.pk): v for q, v in zip(pair, candidate)}
+            marks = grade_question_set(pair, responses)
+            self.assertEqual(sum(correct for correct, _ in marks.values()), expected)
+        current = self.start()["current"]
+        self.assertEqual(current["tasks"][0]["pages"], task.metadata["paper_pages"])
+        self.assertNotIn("any_order", str(current))
+
+        from .models import IELTSTestSession, IELTSAttemptStatus
+        from .session_services import compile_full_diagnostic_report
+        session = IELTSTestSession(test=self.test, learner=self.owner, status=IELTSAttemptStatus.SUBMITTED,
+                                   responses={str(pair[0].pk): "C", str(pair[1].pk): "A"})
+        report = compile_full_diagnostic_report(session)
+        for row in report["questions"][:2]:
+            self.assertTrue(row["is_correct"])
+            self.assertEqual(row["correct_answers"], ["A", "C"])
+        duplicates = {str(q.pk): "C" for q in pair}
+        marks = grade_question_set(reversed(pair), duplicates)
+        self.assertTrue(marks[pair[0].pk][0])
+        self.assertFalse(marks[pair[1].pk][0])
+
+    def test_completion_word_limits_and_units(self):
+        question = IELTSQuestion.objects.first()
+        question.group.instructions = "Write ONE WORD AND/OR A NUMBER."
+        question.correct_answers = ["60", "sixty"]
+        question.prompt_text = "Fee (£)"
+        for candidate in ("£ ۶۰", "60", "sixty"):
+            self.assertTrue(evaluate_ielts_answer(question, candidate)[0])
+        for candidate in ("the sixty", "60%", "$60", "60 pounds", "the 60"):
+            self.assertFalse(evaluate_ielts_answer(question, candidate)[0])
 
     def test_multiple_and_boundaries(self):
         question = IELTSQuestion.objects.first()

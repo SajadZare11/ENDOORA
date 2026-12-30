@@ -708,6 +708,30 @@
   gap: 12px;
 }
 
+@media (max-width: 38rem) {
+  :global([data-persian-student]) .cardsGrid { grid-template-columns: minmax(0, 1fr); }
+  :global([data-persian-student]) .layoutContainer { padding-inline: .5rem; }
+  :global([data-persian-student]) .toolbarRightControls {
+    width: 100%;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .6rem;
+  }
+  :global([data-persian-student]) .sortWrapper {
+    flex: 1 1 12rem;
+    min-width: 0;
+  }
+  :global([data-persian-student]) .sortWrapper > span { flex-shrink: 0; }
+  :global([data-persian-student]) .sortSelect {
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    padding-inline: .35rem;
+  }
+  :global([data-persian-student]) .viewModeBtn { min-width: 44px; min-height: 44px; justify-content: center; }
+  :global([data-persian-student]) .guideGrid { grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; }
+}
+
 /* Sort Selector */
 .sortWrapper {
   display: flex;

@@ -1,5 +1,6 @@
 "use client";
 
+import { useGameAttempt } from "./use-game-attempt";
 import { deferSetup } from "@/lib/defer-setup";
 import { getVocabStageTimeLimit, getVocabStagePassThreshold, vocabularyResult } from "../../../lib/skills/vocabulary-rules";
 import { vocabularyStage } from "../../../data/skills/games/vocabulary-game";
@@ -199,8 +200,10 @@ export function WordCascadeArena({ level, onClose, onNextLevel, onOpenLeaderboar
     }, 850);
   }, [delay]);
 
+  const { add, miss, result: proof, reset } = useGameAttempt(level);
   // Initialize board and reserves
   const initializeGame = useCallback(() => {
+    if (finished.current) reset();
     clear();
     finished.current = resolving.current = false;
     setFloatingList([]);
@@ -265,7 +268,7 @@ export function WordCascadeArena({ level, onClose, onNextLevel, onOpenLeaderboar
     setMissedPairs([]);
     setResult(null);
 
-  }, [level, isB1B2, scrambleTilePositions, clear]);
+  }, [level, isB1B2, scrambleTilePositions, clear, reset]);
 
   useEffect(() => deferSetup(initializeGame), [initializeGame]);
 
@@ -302,7 +305,7 @@ export function WordCascadeArena({ level, onClose, onNextLevel, onOpenLeaderboar
     stopEnglishSpeech();
     const verdict = vocabularyResult(level.cefr, level.levelNumber, correctMatches, totalAttempts);
     const outcome = recordVocabRushCompletion(level.skill, level.cefr, level.levelNumber, score,
-      verdict.accuracy, correctMatches, totalAttempts, level.xpReward, verdict);
+      verdict.accuracy, correctMatches, totalAttempts, level.xpReward, { ...verdict, attempt: proof() });
     if (!isMuted) {
       if (verdict.passed) soundSynth.playFanfare();
       else soundSynth.playWrong();
@@ -435,6 +438,12 @@ export function WordCascadeArena({ level, onClose, onNextLevel, onOpenLeaderboar
     // Second tile selected (from opposite side) - check match!
     const isMatch = selectedTile.pairId === clicked.pairId;
 
+    const pool = WEBSITE_BOOKS_VOCAB_BANK.filter(p => p.cefr === level.cefr && p.stageGroup === Math.ceil(level.levelNumber / 2));
+    const english = selectedTile.side === "english" ? selectedTile : clicked;
+    const other = selectedTile.side === "english" ? clicked : selectedTile;
+    const source = pool.find(p => p.id === english.pairId);
+    add(pool.findIndex(p => p.id === english.pairId), pool.findIndex(p => p.id === other.pairId));
+    if (source && !isMatch) miss(source.id, source.english, source.synonym ?? source.match, source.contextFa ?? source.match);
     resolving.current = true;
     setTotalAttempts((prev) => prev + 1);
 
@@ -530,7 +539,7 @@ export function WordCascadeArena({ level, onClose, onNextLevel, onOpenLeaderboar
       triggerFloatingBadge(`-2s ⚠️`, "#ef4444");
 
       // Record in missedPairs for the Mistake Vault
-      const foundSource = WEBSITE_BOOKS_VOCAB_BANK.find((p) => p.id === selectedTile.pairId);
+      const foundSource = source;
       if (foundSource) {
         setMissedPairs((prev) => {
           if (!prev.some((p) => p.id === foundSource.id)) {

@@ -10,12 +10,14 @@ import {
   fetchTeacherLedgerPayouts,
   fetchTeacherTaxIdentity,
   fetchTeacherCommissionPreview,
+  fetchTeacherInviteLink,
   updateTeacherTaxIdentity,
   submitLedgerPayoutRequest,
   TeacherLedgerBalance,
   TeacherStatement,
   TeacherTaxIdentity,
   TeacherCommissionPreview,
+  TeacherInviteLinkInfo,
   LedgerPayoutRequestItem,
   formatTehranDateOnly,
   formatTehranTimeOnly,
@@ -29,6 +31,8 @@ export default function TeacherEarningsPage() {
   const [payouts, setPayouts] = useState<LedgerPayoutRequestItem[]>([]);
   const [taxIdentity, setTaxIdentity] = useState<TeacherTaxIdentity | null>(null);
   const [commissionPreview, setCommissionPreview] = useState<TeacherCommissionPreview | null>(null);
+  const [inviteInfo, setInviteInfo] = useState<TeacherInviteLinkInfo | null>(null);
+  const [copiedInvite, setCopiedInvite] = useState(false);
   const [calcPrice, setCalcPrice] = useState<number>(500000);
   const [calcIsFirstSession, setCalcIsFirstSession] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
@@ -95,14 +99,16 @@ export default function TeacherEarningsPage() {
       fetchTeacherLedgerPayouts(),
       fetchTeacherTaxIdentity(),
       fetchTeacherCommissionPreview({ gross_toman: 500000 }).catch(() => null),
+      fetchTeacherInviteLink().catch(() => null),
     ])
-      .then(([balRes, stmtRes, payRes, taxRes, commRes]) => {
+      .then(([balRes, stmtRes, payRes, taxRes, commRes, invRes]) => {
         if (!ignore) {
           setBalances(balRes);
           setStatement(stmtRes);
           setPayouts(payRes);
           setTaxIdentity(taxRes);
           if (commRes) setCommissionPreview(commRes);
+          if (invRes) setInviteInfo(invRes);
 
           if (balRes.available_toman >= 50000) {
             setPayoutAmount(balRes.available_toman);
@@ -343,6 +349,85 @@ export default function TeacherEarningsPage() {
           </span>
         </div>
       </div>
+
+      {/* Phase 4: Teacher 3% Invite Link & Declining Commission Transparency Card */}
+      {inviteInfo && (
+        <section
+          aria-label="لینک دعوت اختصاصی مدرس با کارمزد ۳ درصد"
+          style={{
+            background: "linear-gradient(135deg, color-mix(in srgb, var(--color-achievement-amber) 12%, var(--color-surface)) 0%, var(--color-surface) 100%)",
+            border: "1.5px solid color-mix(in srgb, var(--color-achievement-amber) 45%, var(--color-border))",
+            borderRadius: "var(--radius-card)",
+            padding: "1.25rem 1.4rem",
+            marginBlock: "1.25rem",
+            display: "flex",
+            flexWrap: "wrap",
+            gap: "1rem",
+            alignItems: "center",
+            justifyContent: "space-between",
+          }}
+        >
+          <div style={{ flex: "1 1 320px", display: "grid", gap: "0.4rem" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>
+              <span
+                style={{
+                  padding: "0.2rem 0.65rem",
+                  borderRadius: "999px",
+                  background: "var(--color-warning-bg)",
+                  color: "var(--color-warning-text)",
+                  fontSize: "0.75rem",
+                  fontWeight: 800,
+                }}
+              >
+                ✨ کارمزد فقط {inviteInfo.rates.teacher_invite_percent.toLocaleString("fa-IR")}٪ برای شاگردهای خودتون
+              </span>
+              <span style={{ fontSize: "0.78rem", color: "var(--color-muted)" }}>
+                کد شما: <strong dir="ltr">{inviteInfo.code}</strong> • شاگردهای دعوت‌شده: <strong>{inviteInfo.invited_learners_count.toLocaleString("fa-IR")}</strong> | شاگردهای ایندورا: <strong>{inviteInfo.platform_learners_count.toLocaleString("fa-IR")}</strong>
+              </span>
+            </div>
+            <h2 style={{ margin: 0, fontSize: "1.05rem", fontWeight: 800, color: "var(--color-text)" }}>
+              لینک دعوت اختصاصی شما برای شاگردهای شخصی
+            </h2>
+            <p style={{ margin: 0, fontSize: "0.86rem", color: "var(--color-muted)", lineHeight: 1.7 }}>
+              هر شاگردی که قبل از رزرو با این لینک وارد پروفایل شما بشه، برای همیشه فقط <strong>{inviteInfo.rates.teacher_invite_percent.toLocaleString("fa-IR")}٪ کارمزد</strong> داره. برای شاگردهایی که خود ایندورا به شما معرفی می‌کنه هم کارمزد پلکانی کم می‌شه: جلسه ۱ و ۲ ({inviteInfo.rates.tier1_percent.toLocaleString("fa-IR")}٪) ← جلسه ۳ تا ۸ ({inviteInfo.rates.tier2_percent.toLocaleString("fa-IR")}٪) ← جلسه ۹ به بعد ({inviteInfo.rates.tier3_percent.toLocaleString("fa-IR")}٪).
+            </p>
+          </div>
+          <div style={{ display: "flex", gap: "0.6rem", alignItems: "center", flexWrap: "wrap" }}>
+            <code
+              dir="ltr"
+              style={{
+                padding: "0.55rem 0.8rem",
+                borderRadius: "var(--radius-control)",
+                background: "var(--color-canvas)",
+                border: "1px solid var(--color-border)",
+                fontSize: "0.82rem",
+                color: "var(--color-text)",
+                maxInlineSize: "280px",
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+                whiteSpace: "nowrap",
+              }}
+            >
+              {typeof window !== "undefined" ? `${window.location.origin}${inviteInfo.share_path}` : inviteInfo.share_path}
+            </code>
+            <Button
+              type="button"
+              variant="primary"
+              onClick={() => {
+                const url =
+                  typeof window !== "undefined"
+                    ? `${window.location.origin}${inviteInfo.share_path}`
+                    : inviteInfo.share_path;
+                navigator.clipboard?.writeText(url).catch(() => undefined);
+                setCopiedInvite(true);
+                setTimeout(() => setCopiedInvite(false), 2500);
+              }}
+            >
+              {copiedInvite ? "✓ کپی شد!" : "کپی لینک دعوت ۳٪"}
+            </Button>
+          </div>
+        </section>
+      )}
 
       {/* Live Transparent Commission & Net-Earnings Calculator */}
       {commissionPreview && (

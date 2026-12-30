@@ -99,15 +99,35 @@ class TeacherScopeUpgradeRequestAdmin(admin.ModelAdmin):
 
 @admin.register(PlatformPricingPlan)
 class PlatformPricingPlanAdmin(admin.ModelAdmin):
-    list_display = ("code", "name_fa", "duration_days", "price_toman", "is_active", "is_featured")
-    list_filter = ("is_active", "is_featured")
+    list_display = (
+        "code",
+        "product_family",
+        "name_fa",
+        "price_toman",
+        "promo_price_toman",
+        "duration_days",
+        "fixed_expires_at",
+        "ai_daily_limit",
+        "is_active",
+        "is_featured",
+        "sort_order",
+    )
+    list_filter = ("product_family", "is_active", "is_featured")
     search_fields = ("code", "name_fa", "name_en")
+    ordering = ("sort_order", "price_toman")
+
+
 from .models import (
     UserWallet,
     WalletTransaction,
     PaymentTransaction,
     BookingEscrow,
     TeacherPayoutRequest,
+    UserEntitlement,
+    UserCreditLedger,
+    VoucherBatch,
+    PromoVoucher,
+    VoucherRedemption,
 )
 
 
@@ -155,6 +175,56 @@ class TeacherPayoutRequestAdmin(admin.ModelAdmin):
     list_filter = ("status", "created_at")
     search_fields = ("teacher__email", "bank_shaba_number", "account_holder_name")
     readonly_fields = ("created_at", "updated_at", "processed_at")
+
+
+@admin.register(UserEntitlement)
+class UserEntitlementAdmin(admin.ModelAdmin):
+    list_display = ("user", "scope", "source_type", "plan", "ai_daily_limit", "starts_at", "ends_at", "revoked_at", "is_sandbox")
+    list_filter = ("scope", "source_type", "is_sandbox")
+    search_fields = ("user__email", "scope", "notes")
+    readonly_fields = ("created_at",)
+
+
+@admin.register(UserCreditLedger)
+class UserCreditLedgerAdmin(admin.ModelAdmin):
+    list_display = ("user", "credit_type", "delta", "reason", "reference_id", "expires_at", "created_at")
+    list_filter = ("credit_type", "created_at")
+    search_fields = ("user__email", "reference_id", "reason")
+    readonly_fields = ("created_at",)
+
+
+@admin.register(VoucherBatch)
+class VoucherBatchAdmin(admin.ModelAdmin):
+    list_display = ("name", "organization_name", "batch_type", "plan", "total_codes", "expires_at", "created_at")
+    list_filter = ("batch_type", "created_at")
+    search_fields = ("name", "organization_name")
+    readonly_fields = ("created_at",)
+
+
+@admin.register(PromoVoucher)
+class PromoVoucherAdmin(admin.ModelAdmin):
+    list_display = ("code", "voucher_kind", "plan", "discount_percent", "discount_amount_toman", "used_count", "max_uses", "is_active", "expires_at")
+    list_filter = ("voucher_kind", "is_active")
+    search_fields = ("code", "owner_user__email")
+    readonly_fields = ("created_at",)
+
+
+@admin.register(VoucherRedemption)
+class VoucherRedemptionAdmin(admin.ModelAdmin):
+    list_display = ("voucher", "user", "discount_toman", "redeemed_at")
+    search_fields = ("voucher__code", "user__email")
+    readonly_fields = ("redeemed_at",)
+
+
+from .models import IeltsHumanReviewOrder
+
+
+@admin.register(IeltsHumanReviewOrder)
+class IeltsHumanReviewOrderAdmin(admin.ModelAdmin):
+    list_display = ("id", "learner", "examiner", "skill", "status", "price_toman", "band_score", "week_key", "submitted_at")
+    list_filter = ("skill", "status", "week_key")
+    search_fields = ("learner__email", "examiner__email", "week_key")
+    readonly_fields = ("submitted_at", "completed_at")
 
 
 from . import subscription_admin  # noqa: F401  Register dated grants and the confirmed-refund form.

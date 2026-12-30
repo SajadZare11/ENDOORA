@@ -1,5 +1,7 @@
 "use client";
 
+import { PersianSpeaking } from "@/components/learner/PersianSpeaking";
+import ui from "@/components/learner/persian-exercises.module.css";
 import { videoCefrLevel } from "@/lib/video-cefr";
 import Link from "next/link";
 import React, { useEffect, useRef, useState } from "react";
@@ -479,8 +481,39 @@ export default function PronunciationLabPage() {
   }
 
   return (
-    <div className={styles.container}>
-      <Link className={styles.backLink} href="/dashboard">
+    <div className={isFa ? ui.page : styles.container}>
+      {isFa ? <>
+        <PersianSpeaking />
+        <section className={ui.card}>
+          <div className={ui.row}>
+            <label htmlFor="target">تمرین امروز</label>
+            <select id="target" dir="ltr" value={activeItem.id} onChange={event => {
+              const item = items.find(row => row.id === event.target.value);
+              if (item) { setActiveItem(item); setDiagnosticResult(null); setGenomeSaveSuccess(false); }
+            }}>
+              {items.map(item => <option key={item.id} value={item.id}>{item.difficulty_level} · {item.target_text}</option>)}
+            </select>
+          </div>
+          <SpectrogramPronunciationLab persianPanel key={activeItem.id} sentenceId={activeItem.id}
+            sentenceText={activeItem.context_sentence || activeItem.target_text}
+            cefrLevel={videoCefrLevel(activeItem.difficulty_level)} moduleSource="Phonetics_Lab" />
+        </section>
+        <details className={ui.card}>
+          <summary>راهنمای تلفظ و تکیه</summary>
+          <p dir="ltr" lang="en">{activeItem.ipa_transcription} · {activeItem.stress_pattern}</p>
+          <p>{activeItem.persian_l1_explanation_fa || activeItem.description_fa}</p>
+          <button onClick={() => handlePlayAudio(activeItem.target_text)}>شنیدن واژه</button>
+        </details>
+        <details className={ui.card}><summary>تمرین پیشرفته و فهرست صداها</summary>
+          {catalog()}
+        </details>
+      </> : catalog()}
+    </div>
+  );
+
+  function catalog() {
+    return <>
+      {!isFa && <><Link className={styles.backLink} href="/dashboard">
         <span aria-hidden="true">{isFa ? "←" : "→"}</span>
         {isFa ? "بازگشت به داشبورد" : "Back to dashboard"}
       </Link>
@@ -534,7 +567,7 @@ export default function PronunciationLabPage() {
               : "Endoora focuses on speech rate, pause intervals, and syllable stress patterns to foster clear global communication. We strictly reject fabricated phoneme scores or native-speaker accent bias."}
           </p>
         </div>
-      </aside>
+      </aside></>}
 
       {/* Category Filter Pills */}
       <div className={styles.filterBar} role="tablist" aria-label={isFa ? "دسته‌بندی‌های آواشناسی" : "Phonetic Categories"}>
@@ -654,6 +687,7 @@ export default function PronunciationLabPage() {
                       variant={isSelected ? "primary" : "secondary"}
                       onClick={() => {
                         setActiveItem(item);
+                        if (isFa) document.getElementById("target")?.focus();
                         setDiagnosticResult(null);
                         setGenomeSaveSuccess(false);
                       }}
@@ -668,7 +702,7 @@ export default function PronunciationLabPage() {
         </section>
 
         {/* Right Column: Workbench & Recorder */}
-        <section aria-label={isFa ? "میزکار ضبط و سنجش گفتار" : "Acoustic Practice Workbench"}>
+        {(!isFa || workbenchMode === "standard") && <section aria-label={isFa ? "بررسی ریتم گفتار" : "Acoustic Practice Workbench"}>
           <div className={styles.workbenchCard}>
             <h2 className={styles.workbenchTitle}>
               <span aria-hidden="true">🎙️</span>
@@ -702,7 +736,7 @@ export default function PronunciationLabPage() {
                 variant={workbenchMode === "neural_gop" ? "primary" : "secondary"}
                 onClick={() => setWorkbenchMode("neural_gop")}
               >
-                ⚡ {isFa ? "طیف‌نگاره صوتی و GOP عصبی (Edge AI)" : "Spectrogram Neural GOP (Edge AI)"}
+                ⚡ {isFa ? "تمرین تلفظ" : "Spectrogram Neural GOP (Edge AI)"}
               </Button>
               <Button
                 type="button"
@@ -710,7 +744,7 @@ export default function PronunciationLabPage() {
                 variant={workbenchMode === "standard" ? "primary" : "secondary"}
                 onClick={() => setWorkbenchMode("standard")}
               >
-                📊 {isFa ? "تحلیل کلاسیک استرس و WPM" : "Classic Stress & WPM"}
+                📊 {isFa ? "ریتم و سرعت گفتار" : "Classic Stress & WPM"}
               </Button>
             </div>
 
@@ -874,7 +908,7 @@ export default function PronunciationLabPage() {
                     href="/mistakes"
                     style={{ fontSize: "var(--font-size-meta)", color: "var(--color-link)", fontWeight: 700 }}
                   >
-                    {isFa ? "مشاهده ژنوم ←" : "View Genome →"}
+                    {isFa ? "مشاهده اشتباهات" : "View Genome →"}
                   </Link>
                 </div>
               </div>
@@ -882,11 +916,12 @@ export default function PronunciationLabPage() {
             </>
             )}
           </div>
-        </section>
+        </section>}
       </div>
-
-      {/* Shadowing Studio Guide */}
-      <section className={styles.shadowingSection}>
+      {isFa && <button onClick={() => setWorkbenchMode(workbenchMode === "standard" ? "neural_gop" : "standard")}>
+        {workbenchMode === "standard" ? "بستن بررسی ریتم" : "بررسی ریتم و سرعت گفتار"}
+      </button>}
+      {!isFa && <><section className={styles.shadowingSection}>
         <h2 className={styles.shadowingTitle}>
           {isFa ? "استودیو سایه‌زنی گفتاری (Shadowing Studio Guide)" : "The Shadowing Practice Method"}
         </h2>
@@ -942,7 +977,7 @@ export default function PronunciationLabPage() {
         {isFa
           ? "نکته آموزشی ایندورا: تنوع لهجه‌ها در زبان انگلیسی امری طبیعی است. هدف این آزمایشگاه وضوح کلام، استرس صحیح و انتقال روان پیام در سطح بین‌المللی است."
           : "Pedagogical Note: All international English varieties are respected. Endoora prioritizes intelligibility, stress clarity, and communicative confidence."}
-      </footer>
-    </div>
-  );
+      </footer></>}
+    </>;
+  }
 }

@@ -6,6 +6,11 @@ import { endooraApi, EndooraApiError } from "@/lib/endoora-api";
 import { Button, Input } from "@endoora/ui";
 import { useLearnerHome } from "../../../components/learner/LearnerShell";
 import { playEnglishSpeech } from "@/lib/speech";
+import { PersianReview } from "@/components/learner/PersianReview";
+import { useOptionalStudy } from "@/components/learner/PersianStudy";
+import { PanelIcon } from "@/components/learner/PersianPanel";
+import faStyles from "@/components/learner/persian-learning.module.css";
+import { digits } from "@/lib/student-learning";
 import styles from "../learner-subpages.module.css";
 const ratings = { again: 1, hard: 2, good: 3, easy: 4 } as const;
 type Rating = keyof typeof ratings;
@@ -26,6 +31,7 @@ interface ReviewCard {
 }
 
 export default function ReviewPage() {
+  const study = useOptionalStudy();
   const { locale } = useLearnerHome();
   const isFa = locale === "fa";
 
@@ -66,7 +72,7 @@ export default function ReviewPage() {
         setReviewedCounts(prev => ({ ...prev, [rating]: prev[rating] + 1 }));
         setShowAnswer(false);
         if (currentIndex + 1 < cards.length) setCurrentIndex(currentIndex + 1);
-        else setCompleted(true);
+        else { setCompleted(true); study?.change({ completed: "words" }); }
       } else {
         const card = await endooraApi<ReviewCard>(`/srs/items/${currentCard.id}/`, {
           method: "PATCH", json: { meaning_fa: editedMeaning.trim() },
@@ -91,8 +97,8 @@ export default function ReviewPage() {
     setEditedMeaning(currentCard.meaning_fa);
   }
 
-  return (
-    <div className={styles.container}>
+  const header = (
+    <>
       <Link className={styles.backLink} href="/dashboard">
         <span aria-hidden="true">{isFa ? "←" : "→"}</span>
         {isFa ? "بازگشت به داشبورد" : "Back to dashboard"}
@@ -127,46 +133,56 @@ export default function ReviewPage() {
         </div>
       </section>
 
-      {/* SRS Flashcard Screen */}
-      <section className={styles.card}>
+    </>
+  );
+  const flashcards = (
+      <section className={isFa ? faStyles.words : styles.card}>
         {error && <div role="alert">
-          {error === "save" ? (isFa ? "ذخیره تأیید نشد. دوباره تلاش کنید." : "Save not confirmed. Try again.")
+          {error === "save" ? (isFa ? "ذخیره تأیید نشد. دوباره تلاش کن." : "Save not confirmed. Try again.")
             : error === "stale" ? (isFa ? "برنامه مرور تغییر کرده است." : "This card’s schedule has changed.")
             : (isFa ? "دریافت واژه‌ها انجام نشد." : "Could not load your cards.")}
           <Button type="button" onClick={() => window.location.reload()}>{isFa ? "بارگیری دوباره" : "Reload cards"}</Button>
         </div>}
         {loading ? <p role="status">{isFa ? "در حال دریافت واژه‌ها…" : "Loading cards…"}</p>
           : error === "load" || error === "stale" ? null
-          : !cards.length ? <p role="status">{isFa ? "اکنون کارتی برای مرور ندارید." : "No cards are due right now."}</p>
+          : !cards.length ? isFa ? (
+            <div className={faStyles.box}>
+              <p role="status">فعلاً واژه‌ای برای مرور نداری.</p>
+              <div className={faStyles.links}>
+                <Link href="/vocabulary">افزودن واژه</Link><Link href="/mistakes">مرور اشتباهات</Link>
+              </div>
+            </div>
+          ) : <p role="status">No cards are due right now.</p>
           : !completed && currentCard ? (
           <div>
             {/* Header progress & interval */}
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBlockEnd: "var(--space-3)", flexWrap: "wrap", gap: "var(--space-2)" }}>
               <span style={{ fontSize: "var(--font-size-meta)", fontWeight: 700, color: "var(--color-muted)" }}>
-                {isFa ? `کارت ${currentIndex + 1} از ${cards.length}` : `Card ${currentIndex + 1} of ${cards.length}`}
+                {isFa ? `واژه ${digits(currentIndex + 1)} از ${digits(cards.length)}` : `Card ${currentIndex + 1} of ${cards.length}`}
               </span>
               <div style={{ display: "flex", gap: "var(--space-2)", alignItems: "center" }}>
                 {currentCard.is_leech && (
                   <span style={{ padding: "2px 8px", borderRadius: "var(--radius-pill)", background: "var(--color-error-bg)", color: "var(--color-error-text)", fontWeight: 700, fontSize: "0.75rem" }}>
-                    {isFa ? `⚠ پرخطا (${currentCard.lapse_count} بار لغزش)` : `⚠ Leech (${currentCard.lapse_count} lapses)`}
+                    {isFa ? `${digits(currentCard.lapse_count)} بار فراموش شده` : `⚠ Leech (${currentCard.lapse_count} lapses)`}
                   </span>
                 )}
                 <span className={styles.skillLevelBadge}>
-                  {isFa ? `فاصله فعلی: ${currentCard.interval_days} روز` : `Interval: ${currentCard.interval_days}d`}
+                  {isFa ? "معنی واژه را به یاد بیاور." : `Interval: ${currentCard.interval_days}d`}
                 </span>
               </div>
             </div>
 
-            <div className={styles.progressBarContainer}>
+            {isFa ? <progress value={currentIndex + 1} max={cards.length} aria-label="جایگاه واژه در مرور" /> : <div className={styles.progressBarContainer}>
               <div
                 className={styles.progressBarFill}
                 style={{ inlineSize: `${((currentIndex + 1) / cards.length) * 100}%` }}
               />
-            </div>
+            </div>}
 
             {/* Flashcard Box */}
             <div
-              style={{
+              className={isFa ? faStyles.flashcard : undefined}
+              style={isFa ? undefined : {
                 marginBlock: "var(--space-5)",
                 padding: "var(--space-6)",
                 background: "var(--color-canvas)",
@@ -177,7 +193,7 @@ export default function ReviewPage() {
               }}
             >
               <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: "var(--space-3)", marginBlockEnd: "var(--space-2)" }}>
-                <h2 dir="ltr" style={{ fontSize: "2.25rem", fontWeight: 800, margin: 0, color: "var(--color-text)" }}>
+                <h2 dir="ltr" lang={isFa ? "en" : undefined} style={isFa ? undefined : { fontSize: "2.25rem", fontWeight: 800, margin: 0, color: "var(--color-text)" }}>
                   {currentCard.term}
                 </h2>
                 <Button
@@ -185,14 +201,15 @@ export default function ReviewPage() {
                   size="sm"
                   variant="secondary"
                   onClick={() => handlePlayAudio(currentCard.term)}
-                  aria-label="Play audio"
+                  aria-label={isFa ? "پخش تلفظ" : "Play audio"}
                 >
-                  <span aria-hidden="true">🔊</span>
+                  {isFa ? <PanelIcon name="audio" /> : <span aria-hidden="true">🔊</span>}
                 </Button>
               </div>
 
               <div dir="ltr" style={{ fontSize: "var(--font-size-body)", fontStyle: "italic", color: "var(--color-endoora-blue)", marginBlockEnd: "var(--space-4)" }}>
-                {currentCard.phonetic} • {currentCard.part_of_speech}
+                {isFa ? [currentCard.phonetic, currentCard.part_of_speech].filter(Boolean).join(" • ")
+                  : <>{currentCard.phonetic} • {currentCard.part_of_speech}</>}
               </div>
 
               {!showAnswer ? (
@@ -202,7 +219,7 @@ export default function ReviewPage() {
                     variant="primary"
                     onClick={() => setShowAnswer(true)}
                   >
-                    {isFa ? "نمایش معنی و بافت جمله" : "Show Meaning & Context"}
+                    {isFa ? "نمایش معنی" : "Show Meaning & Context"}
                   </Button>
                 </div>
               ) : (
@@ -250,41 +267,42 @@ export default function ReviewPage() {
                         onClick={handleStartEdit}
                         title={isFa ? "اصلاح ترجمه" : "Edit translation"}
                       >
-                        ✏️ {isFa ? "اصلاح" : "Edit"}
+                        {isFa ? <><PanelIcon name="edit" /> ویرایش</> : "✏️ Edit"}
                       </Button>
                     </div>
                   )}
 
-                  <div style={{ marginBlockEnd: "var(--space-4)", padding: "var(--space-3)", background: "var(--color-surface)", borderRadius: "var(--radius-control)" }}>
+                  {(!isFa || currentCard.example_sentence) && <div style={{ marginBlockEnd: "var(--space-4)", padding: "var(--space-3)", background: "var(--color-surface)", borderRadius: "var(--radius-control)" }}>
                     <span style={{ fontSize: "var(--font-size-meta)", fontWeight: 700, color: "var(--color-muted)", display: "block" }}>
-                      {isFa ? "مثال در بافت جمله:" : "Contextual Sentence:"}
+                      {isFa ? "مثال" : "Contextual Sentence:"}
                     </span>
                     <p dir="ltr" style={{ fontWeight: 600, margin: "var(--space-1) 0 0 0", color: "var(--color-text)", fontFamily: "var(--font-family-latin)" }}>
                       &ldquo;{currentCard.example_sentence}&rdquo;
                     </p>
-                  </div>
+                  </div>}
 
                   {currentCard.source_text && (
                     <div style={{ marginBlockEnd: "var(--space-4)", fontSize: "var(--font-size-meta)", color: "var(--color-muted)" }}>
-                      <strong>{isFa ? "منبع استخراج: " : "Traceable Source: "}</strong>
+                      <strong>{isFa ? "منبع واژه · " : "Traceable Source: "}</strong>
                       <span>{currentCard.source_text}</span>
                     </div>
                   )}
 
-                  <div style={{ marginBlockEnd: "var(--space-5)", fontSize: "var(--font-size-meta)", color: "var(--color-muted)" }}>
-                    <strong>{isFa ? "ترکیب همنشین (Collocation): " : "Collocation: "}</strong>
+                  {(!isFa || currentCard.collocation_en) && <div style={{ marginBlockEnd: "var(--space-5)", fontSize: "var(--font-size-meta)", color: "var(--color-muted)" }}>
+                    <strong>{isFa ? "ترکیب رایج · " : "Collocation: "}</strong>
                     <span dir="ltr" style={{ fontWeight: 600, color: "var(--color-text)" }}>
                       {currentCard.collocation_en}
                     </span>
-                  </div>
+                  </div>}
 
-                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(6.5rem, 1fr))", gap: "var(--space-2)" }}>
+                  {isFa && <p>چقدر خوب یادت بود؟</p>}
+                  <div className={isFa ? faStyles.ratings : undefined} style={isFa ? undefined : { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(6.5rem, 1fr))", gap: "var(--space-2)" }}>
                     {(Object.keys(ratings) as Rating[]).map((key, i) => (
                       <Button key={key} type="button" disabled={saving || isEditingMeaning}
-                        variant={key === "again" ? "destructive" : key === "hard" ? "secondary" : "primary"}
+                        variant={isFa ? "secondary" : key === "again" ? "destructive" : key === "hard" ? "secondary" : "primary"}
                         onClick={() => save(key)}>
                         {(isFa ? ["دوباره", "سخت", "خوب", "آسان"] : ["Again", "Hard", "Good", "Easy"])[i]}
-                        {" ("}{currentCard.next_intervals[key]}{isFa ? " روز" : "d"}{")"}
+                        {isFa ? <small> {digits(currentCard.next_intervals[key])} روز دیگر</small> : ` (${currentCard.next_intervals[key]}d)`}
                       </Button>
                     ))}
                   </div>
@@ -293,6 +311,18 @@ export default function ReviewPage() {
             </div>
           </div>
         ) : (
+          isFa ? (
+            <div className={faStyles.result}>
+              <h2 role="status"><PanelIcon name="check" />مرور این نوبت تمام شد</h2>
+              <p>{digits(cards.length)} واژه برای مرور بعدی زمان‌بندی شد.</p>
+              <div className={faStyles.metrics}>
+                <span><b>{digits(reviewedCounts.good + reviewedCounts.easy)}</b>خوب و آسان</span>
+                <span><b>{digits(reviewedCounts.again + reviewedCounts.hard)}</b>نیاز به تمرین بیشتر</span>
+              </div>
+              <Link className={faStyles.primary} href="/dashboard">بازگشت به خانه<PanelIcon name="arrow" /></Link>
+              <button type="button" className={faStyles.link} onClick={() => window.location.reload()}>بررسی واژه‌های بعدی</button>
+            </div>
+          ) :
           /* Completion Screen */
           <div style={{ textAlign: "center", padding: "var(--space-6) var(--space-4)" }}>
             <div style={{ fontSize: "3rem", marginBlockEnd: "var(--space-2)" }}>🎉</div>
@@ -332,6 +362,11 @@ export default function ReviewPage() {
 
 
       </section>
-    </div>
   );
+  if (isFa) return (
+    <PersianReview remaining={loading || error ? undefined : completed ? 0 : cards.length - currentIndex}>
+      {flashcards}
+    </PersianReview>
+  );
+  return <div className={styles.container}>{header}{flashcards}</div>;
 }

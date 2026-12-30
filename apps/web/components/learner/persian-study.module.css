@@ -1,0 +1,102 @@
+.sync { color: var(--sub); font-size: .86rem; font-weight: 500; }
+.sync button, .extra button, .calendar button {
+  font: inherit;
+  color: var(--blue);
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  min-height: 44px;
+}
+.week {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--panel-radius);
+  margin-top: 1rem;
+  overflow-wrap: anywhere;
+}
+.week summary, .row, .action, .calendar button {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  min-height: 48px;
+  justify-content: space-between;
+}
+.week summary {
+  list-style: none;
+  cursor: pointer;
+  padding: .7rem 1rem;
+  color: var(--blue);
+  min-height: 58px;
+}
+.week summary::-webkit-details-marker { display: none; }
+.week summary strong { flex: 1; }
+.week summary span, .calendar small { color: var(--sub); font-size: .9rem; }
+.week[open] summary svg:last-child { transform: rotate(180deg); }
+.body { padding: 0 1.1rem 1rem; }
+.body > small { color: var(--sub); display: block; margin-top: .45rem; }
+.row { flex-wrap: wrap; border-top: 1px solid var(--line); }
+.row > span:last-child { color: var(--blue); }
+.row:hover > span:first-child { text-decoration: underline; }
+.pair, .selectors, .tabs, .levels, .days {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: .8rem;
+}
+.days { grid-template-columns: repeat(7,minmax(0,1fr)); gap: .35rem; margin-block: 1rem; }
+.levels { grid-auto-flow: column; grid-auto-columns: minmax(0,1fr); grid-template-columns: none; margin-block: .85rem; gap: .45rem; }
+.tabs { grid-template-columns: repeat(4,minmax(0,1fr)); }
+.days button, .levels button, .tabs button, .search, .selectors select {
+  border-radius: .75rem;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--sub);
+  font-size: .95rem;
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 46px;
+  padding: .45rem;
+  text-align: center;
+  min-width: 0;
+}
+.days button { display: grid; justify-items: center; align-content: center; padding-inline: 0; }
+.days button[aria-current] { border-color: var(--blue); }
+.days button[aria-pressed=true] { background: var(--panel-action); color: white; }
+.levels button[aria-pressed=true], .tabs button[aria-pressed=true], .levels button:hover, .tabs button:hover {
+  background: var(--soft); color: var(--blue); border-color: var(--blue);
+}
+.action { justify-content: flex-start; }
+.calendar {
+  display: grid;
+  grid-template-columns: 7rem minmax(0,1fr);
+  border-top: 1px solid var(--line);
+  align-items: center;
+  padding: .7rem;
+  gap: 1rem;
+}
+.calendar[aria-current] { background: var(--soft); border-radius: .7rem; }
+.calendar small { display: block; font-weight: normal; }
+.calendar button { width: 100%; flex-wrap: wrap; text-align: start; }
+.calendar button span { color: var(--sub); }
+.selectors { margin-block: .75rem; }
+.selectors label { display: grid; gap: .25rem; }
+.search { width: 100%; text-align: start; margin-bottom: .65rem; cursor: text; }
+.extra { overflow-x: auto; display: grid; grid-template-columns: minmax(0,1fr); gap: .55rem; }
+.extra > * { max-width: 100%; overflow-x: auto; }
+.extra > button, .extra > a { text-align: start; min-height: 44px; }
+@media(max-width: 44rem) {
+  .pair { grid-template-columns: minmax(0,1fr); }
+  .tabs { grid-template-columns: repeat(2,minmax(0,1fr)); gap: .45rem; }
+  .week summary { gap: .4rem; padding-inline: .8rem; }
+  .week summary span, .week summary strong { font-size: .9rem; }
+  .body { padding-inline: .7rem; }
+  .calendar { grid-template-columns: 5.2rem minmax(0,1fr); font-size: .9rem; gap: .35rem; }
+  .calendar button { gap: 0; }
+  .levels, .days { gap: .28rem; }
+  .levels button, .days button { font-size: .85rem; padding-inline: .12rem; }
+}
+@media(max-width: 22rem) {
+  .week summary svg:first-child { display: none; }
+  .selectors { grid-template-columns: 1fr; }
+}
+

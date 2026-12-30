@@ -1,3 +1,5 @@
+from decimal import Decimal, ROUND_HALF_UP
+from django import forms
 from django.contrib import admin
 from django.utils.html import format_html
 from ielts.models import (
@@ -170,11 +172,67 @@ class PracticeReleaseAdmin(admin.ModelAdmin):
         queryset.update(active=False)
 
 
+# Mark each writing task independently, then weight Task 2 twice before rounding.
+RUBRIC = {
+    "task1": ("Task achievement", "Coherence and cohesion", "Lexical resource", "Grammatical range and accuracy"),
+    "task2": ("Task response", "Coherence and cohesion", "Lexical resource", "Grammatical range and accuracy"),
+    "speaking": ("Fluency and coherence", "Lexical resource", "Grammatical range and accuracy", "Pronunciation"),
+}
+
+
+def criterion_fields():
+    return {
+        f"{part}_{i}": forms.TypedChoiceField(
+            label=f"{part.title()} · {criterion}", coerce=int,
+            choices=[("", "Choose a band")] + [(str(n), str(n)) for n in range(10)],
+        )
+        for part, criteria in RUBRIC.items() for i, criterion in enumerate(criteria)
+    }
+
+
+class FullMockReviewForm(forms.ModelForm):
+    locals().update(criterion_fields())
+
+    class Meta:
+        model = FullMock
+        fields = ("feedback",)
+
+    def clean(self):
+        data = super().clean()
+        if self.errors:
+            return data
+        marks = {
+            part: {name: data[f"{part}_{i}"] for i, name in enumerate(criteria)}
+            for part, criteria in RUBRIC.items()
+        }
+        mock = self.instance
+        writing = mock.answers.get("writing", {})
+        for task in mock.test.sections.get(section_type="writing").passages_tasks.all():
+            if not writing.get(str(task.pk), "").strip() and any(marks[f"task{task.order}"].values()):
+                raise forms.ValidationError(f"Writing Task {task.order} has no response. Use zero for all four criteria.")
+        if not mock.recordings.exists() and any(marks["speaking"].values()):
+            raise forms.ValidationError("Speaking requires recorded evidence. Use zero if no audio was submitted.")
+
+        def half_band(total, divisor):
+            return (Decimal(total * 2) / divisor).quantize(Decimal(1), rounding=ROUND_HALF_UP) / 2
+
+        mock.writing_band = half_band(sum(marks["task1"].values()) + 2 * sum(marks["task2"].values()), 12)
+        mock.speaking_band = half_band(sum(marks["speaking"].values()), 4)
+        mock.scores = {**mock.scores, "rubric": marks}
+        return data
+
+
 @admin.register(FullMock)
 class FullMockAdmin(admin.ModelAdmin):
     list_display = ("test", "learner", "finished_at", "reviewer")
     readonly_fields = ("test", "learner", "finished_at", "scores", "responses", "reviewer")
-    fields = (*readonly_fields, "writing_band", "speaking_band", "feedback")
+    form = FullMockReviewForm
+
+    def get_fields(self, request, obj=None):
+        if obj and obj.writing_band is not None:
+            return (*self.readonly_fields, "writing_band", "speaking_band", "feedback")
+        return (*self.readonly_fields, *FullMockReviewForm.declared_fields, "feedback")
+
     list_filter = ("test", "reviewer")
 
     def formfield_for_dbfield(self, db_field, request, **kwargs):

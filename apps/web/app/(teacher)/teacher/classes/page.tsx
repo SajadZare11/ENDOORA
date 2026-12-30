@@ -12,6 +12,7 @@ import {
   fetchTeacherClasses,
   fetchTeacherClassDetail,
   createTeacherClass,
+  teacherClassPublicAction,
   inviteLearnerToClass,
   fetchLearnerOverview,
   terminateLearnerLink,
@@ -21,11 +22,13 @@ import {
   adjustTeachingHours,
   type TeacherClass,
   type TeacherLearnerLink,
+  type PublicClassWaitlistEntry,
   type ClassSession,
   type TeachingHoursSummary,
   type TeachingHourLedger,
   type LearnerOverview,
 } from "../../../../lib/teacher-classes";
+import { PUBLIC_CATEGORY_OPTIONS, type PublicCategory, type PublicClassFormat } from "../../../../lib/public-classes";
 import {
   fetchTeacherOpenClassRequests,
   claimTeacherCohort,
@@ -47,11 +50,33 @@ function ClassRoute() {
   const params = useSearchParams();
   const tab = params.get("tab") as TabKey;
   const learner = params.get("learner") ?? "";
+  const createMode = params.get("create") ?? "";
   const initial = ["classes", "sessions", "hours", "feedback", "requests", "report"].includes(tab) ? tab : "classes";
-  return <ClassWorkspace key={params.toString()} initial={initial} learner={learner} />;
+  return <ClassWorkspace key={params.toString()} initial={initial} learner={learner} initialCreateMode={createMode} />;
 }
 
-function ClassWorkspace({ initial, learner }: { initial: TabKey; learner: string }) {
+function getPublicStatusMeta(status: TeacherClass["public_status"], isFa: boolean) {
+  switch (status) {
+    case "published":
+      return { label: isFa ? "منتشرشده در /classes" : "Published on /classes", bg: "#ecfdf5", color: "#047857", border: "#a7f3d0" };
+    case "pending_review":
+      return { label: isFa ? "در انتظار بازبینی ادمین" : "Pending Admin Review", bg: "#fffbeb", color: "#b45309", border: "#fde68a" };
+    case "changes_requested":
+      return { label: isFa ? "نیازمند اصلاح (نظر ادمین)" : "Changes Requested", bg: "#fef2f2", color: "#b91c1c", border: "#fecaca" };
+    case "rejected":
+      return { label: isFa ? "رد شده توسط ادمین" : "Rejected", bg: "#fef2f2", color: "#991b1b", border: "#fca5a5" };
+    case "closed":
+      return { label: isFa ? "ثبت‌نام بسته شده" : "Registration Closed", bg: "#f1f5f9", color: "#475569", border: "#cbd5e1" };
+    case "suspended":
+      return { label: isFa ? "تعلیق‌شده توسط ادمین" : "Suspended by Admin", bg: "#fef2f2", color: "#991b1b", border: "#fca5a5" };
+    case "draft":
+      return { label: isFa ? "پیش‌نویس دوره عمومی" : "Public Course Draft", bg: "#eef2ff", color: "#4338ca", border: "#c7d2fe" };
+    default:
+      return null;
+  }
+}
+
+function ClassWorkspace({ initial, learner, initialCreateMode }: { initial: TabKey; learner: string; initialCreateMode: string }) {
   const router = useRouter();
   const { data: teacherHome, locale, activeClass } = useTeacherHome();
   const isFa = locale === "fa";
@@ -74,6 +99,7 @@ function ClassWorkspace({ initial, learner }: { initial: TabKey; learner: string
     class: TeacherClass;
     enrollments: TeacherLearnerLink[];
     sessions: ClassSession[];
+    waitlist?: PublicClassWaitlistEntry[];
   } | null>(null);
   const selectedClassDetail = loadedDetail?.class.id === selectedClassId ? loadedDetail : null;
 
@@ -82,7 +108,9 @@ function ClassWorkspace({ initial, learner }: { initial: TabKey; learner: string
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   // Modals state
-  const [showCreateClassModal, setShowCreateClassModal] = useState(false);
+  const [showCreateClassModal, setShowCreateClassModal] = useState(
+    Boolean(initialCreateMode === "public" && isThreeStageVerified)
+  );
   const [showInviteModal, setShowInviteModal] = useState(false);
   const [showScheduleModal, setShowScheduleModal] = useState(false);
   const [showAdjustModal, setShowAdjustModal] = useState(false);
@@ -92,14 +120,29 @@ function ClassWorkspace({ initial, learner }: { initial: TabKey; learner: string
   const [selectedLearnerForReport, setSelectedLearnerForReport] = useState<string>(learner);
 
   // Form states
+  const [newClassIsPublic, setNewClassIsPublic] = useState<boolean>(initialCreateMode === "public");
   const [newClassTitle, setNewClassTitle] = useState("");
+  const [newClassDescription, setNewClassDescription] = useState("");
   const [newClassSubject, setNewClassSubject] = useState("");
   const [newClassLevel, setNewClassLevel] = useState(defaultApprovedLevel);
-  const [newClassCapacity, setNewClassCapacity] = useState(5);
+  const [newClassCapacity, setNewClassCapacity] = useState(initialCreateMode === "public" ? 4 : 5);
+  const [newClassPublicCategory, setNewClassPublicCategory] = useState<PublicCategory>("fluency");
+  const [newClassPublicFormat, setNewClassPublicFormat] = useState<PublicClassFormat>("group");
+  const [newClassTotalSessions, setNewClassTotalSessions] = useState(10);
+  const [newClassStartDate, setNewClassStartDate] = useState("");
+  const [newClassStartDateLabel, setNewClassStartDateLabel] = useState("");
+  const [newClassPriceToman, setNewClassPriceToman] = useState("1500000");
+  const [newClassRequirePlacement, setNewClassRequirePlacement] = useState(
+    !["A1", "A2"].includes(defaultApprovedLevel)
+  );
+  const [newClassPrerequisiteNote, setNewClassPrerequisiteNote] = useState("");
+  const [creatingClass, setCreatingClass] = useState(false);
+  const [createClassError, setCreateClassError] = useState<string | null>(null);
+  const [publicActionBusy, setPublicActionBusy] = useState(false);
   const [newClassCoursebook, setNewClassCoursebook] = useState("");
   const [newClassAgeGroup, setNewClassAgeGroup] = useState(defaultApprovedAgeOption);
   const [newClassGoal, setNewClassGoal] = useState("general");
-  const [newClassDuration, setNewClassDuration] = useState(60);
+  const [newClassDuration, setNewClassDuration] = useState(initialCreateMode === "public" ? 90 : 60);
   const [newClassObjectives, setNewClassObjectives] = useState("");
   const [newClassNotes, setNewClassNotes] = useState("");
   const [newClassDays, setNewClassDays] = useState<string[]>(["شنبه", "دوشنبه"]);
@@ -347,20 +390,44 @@ function ClassWorkspace({ initial, learner }: { initial: TabKey; learner: string
   };
 
   // Handlers
-  const handleCreateClass = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newClassTitle || !newClassSubject) return;
+  const submitNewClass = async (saveAsDraft: boolean) => {
+    if (!newClassTitle.trim() || !newClassSubject.trim()) return;
+    setCreateClassError(null);
+
+    if (newClassIsPublic && !newClassDescription.trim()) {
+      setCreateClassError(
+        isFa
+          ? "برای دوره‌های عمومی صفحه /classes، نوشتن توضیح کوتاه دوره روی کارت الزامی است."
+          : "A short course description is required for public courses."
+      );
+      return;
+    }
+
+    const parsedPrice = Number(String(newClassPriceToman || "0").replace(/[,،\s]/g, ""));
+    if (newClassIsPublic && (Number.isNaN(parsedPrice) || parsedPrice < 0 || (parsedPrice > 0 && parsedPrice < 10000))) {
+      setCreateClassError(
+        isFa
+          ? "شهریه دوره‌های پولی باید حداقل ۱۰,۰۰۰ تومان باشد (یا ۰ برای دوره رایگان وارد کنید)."
+          : "Paid course tuition must be at least 10,000 Tomans (or 0 for free)."
+      );
+      return;
+    }
+
+    const effectiveCap = newClassIsPublic && newClassPublicFormat === "solo" ? 1 : Number(newClassCapacity);
+
     try {
+      setCreatingClass(true);
       const objectives = newClassObjectives
         .split("\n")
         .map((s) => s.trim())
         .filter(Boolean);
 
       const created = await createTeacherClass({
-        title: newClassTitle,
-        subject: newClassSubject,
+        title: newClassTitle.trim(),
+        description: newClassDescription.trim(),
+        subject: newClassSubject.trim(),
         level: newClassLevel,
-        max_capacity: Number(newClassCapacity),
+        max_capacity: effectiveCap,
         objectives,
         private_notes: newClassNotes,
         coursebook: newClassCoursebook,
@@ -373,10 +440,22 @@ function ClassWorkspace({ initial, learner }: { initial: TabKey; learner: string
         classroom_provider: newClassProvider,
         bbb_record_enabled: newClassBbbRecord,
         meeting_url: newClassMeetingUrl,
+        is_public: newClassIsPublic,
+        public_category: newClassPublicCategory,
+        public_format: newClassPublicFormat,
+        total_sessions: Number(newClassTotalSessions),
+        start_date: newClassStartDate.trim() || null,
+        start_date_label: newClassStartDateLabel.trim(),
+        price_toman: newClassIsPublic ? parsedPrice : 0,
+        require_placement: newClassIsPublic ? newClassRequirePlacement : false,
+        prerequisite_note: newClassIsPublic ? newClassPrerequisiteNote.trim() : "",
+        save_as_draft: newClassIsPublic ? saveAsDraft : false,
       });
 
       setShowCreateClassModal(false);
+      setNewClassIsPublic(false);
       setNewClassTitle("");
+      setNewClassDescription("");
       setNewClassSubject("");
       setNewClassCoursebook("");
       setNewClassObjectives("");
@@ -387,10 +466,53 @@ function ClassWorkspace({ initial, learner }: { initial: TabKey; learner: string
       setNewClassProvider("livekit");
       setNewClassBbbRecord(true);
       setNewClassMeetingUrl("");
+      setNewClassStartDate("");
+      setNewClassStartDateLabel("");
+      setNewClassPrerequisiteNote("");
+      setCreateClassError(null);
+
       await loadClasses();
       setSelectedClassId(created.id);
-    } catch {
-      alert(isFa ? "خطا در ایجاد کلاس" : "Error creating class.");
+      if (created.is_public) {
+        setToastMessage(
+          saveAsDraft
+            ? (isFa ? "پیش‌نویس دوره عمومی ذخیره شد. هر زمان آماده بودید برای بازبینی ادمین ارسال کنید." : "Public course draft saved.")
+            : (isFa ? "دوره عمومی ثبت شد و برای بازبینی ادمین ارسال گردید. پس از تأیید در صفحه /classes منتشر می‌شود." : "Public course submitted for admin review.")
+        );
+        setTimeout(() => setToastMessage(null), 5000);
+      }
+    } catch (err: unknown) {
+      setCreateClassError(errorMessage(err) || (isFa ? "خطا در ایجاد کلاس" : "Error creating class."));
+    } finally {
+      setCreatingClass(false);
+    }
+  };
+
+  const handleCreateClass = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await submitNewClass(false);
+  };
+
+  const handlePublicCourseAction = async (
+    classId: string,
+    action: "submit_review" | "close" | "reopen"
+  ) => {
+    try {
+      setPublicActionBusy(true);
+      const updated = await teacherClassPublicAction(classId, action);
+      await loadClasses();
+      await loadClassDetail(classId);
+      const msgMap = {
+        submit_review: isFa ? "دوره برای بازبینی ادمین ارسال شد." : "Submitted for admin review.",
+        close: isFa ? "ثبت‌نام عمومی این دوره بسته شد و از فهرست فعال /classes خارج گردید." : "Public registration closed.",
+        reopen: isFa ? `وضعیت دوره به «${updated.public_status_display}» تغییر یافت.` : `Course status updated to ${updated.public_status}.`,
+      };
+      setToastMessage(msgMap[action]);
+      setTimeout(() => setToastMessage(null), 4000);
+    } catch (err: unknown) {
+      alert(errorMessage(err) || (isFa ? "خطا در تغییر وضعیت دوره عمومی" : "Failed to update public status."));
+    } finally {
+      setPublicActionBusy(false);
     }
   };
 
@@ -865,6 +987,59 @@ function ClassWorkspace({ initial, learner }: { initial: TabKey; learner: string
                     {cls.subject}
                   </p>
 
+                  {cls.is_public && (() => {
+                    const statusMeta = getPublicStatusMeta(cls.public_status, isFa);
+                    return (
+                      <div style={{ display: "flex", gap: "6px", flexWrap: "wrap", alignItems: "center", marginBlockStart: "var(--space-2)" }}>
+                        {statusMeta && (
+                          <span
+                            style={{
+                              fontSize: "0.75rem",
+                              fontWeight: 700,
+                              padding: "2px 8px",
+                              borderRadius: "999px",
+                              background: statusMeta.bg,
+                              color: statusMeta.color,
+                              border: `1px solid ${statusMeta.border}`,
+                            }}
+                          >
+                            🌐 {statusMeta.label}
+                          </span>
+                        )}
+                        <span
+                          style={{
+                            fontSize: "0.75rem",
+                            fontWeight: 700,
+                            padding: "2px 8px",
+                            borderRadius: "999px",
+                            background: "#eff6ff",
+                            color: "#1d4ed8",
+                            border: "1px solid #bfdbfe",
+                          }}
+                        >
+                          {cls.price_toman && cls.price_toman > 0
+                            ? `${cls.price_toman.toLocaleString("fa-IR")} ${isFa ? "تومان" : "Tomans"}`
+                            : (isFa ? "رایگان" : "Free")}
+                        </span>
+                        {cls.waitlist_count ? (
+                          <span
+                            style={{
+                              fontSize: "0.75rem",
+                              fontWeight: 700,
+                              padding: "2px 8px",
+                              borderRadius: "999px",
+                              background: "#fef3c7",
+                              color: "#92400e",
+                              border: "1px solid #fde68a",
+                            }}
+                          >
+                            ⏳ {cls.waitlist_count} {isFa ? "در صف انتظار" : "Waitlist"}
+                          </span>
+                        ) : null}
+                      </div>
+                    );
+                  })()}
+
                   {/* 7-digit numeric class code badge with one-click copy button */}
                   {(cls.code || cls.class_code) && (
                     <div
@@ -1035,6 +1210,13 @@ function ClassWorkspace({ initial, learner }: { initial: TabKey; learner: string
                 </div>
                 <div style={{ display: "flex", gap: "var(--space-2)", flexWrap: "wrap" }}>
                   <Link
+                    href={`/teacher/classes/${selectedClass.id}`}
+                    className={styles.actionButtonSecondary}
+                    style={{ textDecoration: "none", display: "inline-flex", alignItems: "center" }}
+                  >
+                    ⚙️ {isFa ? "ویرایش و هاب کلاس" : "Edit & Class Hub"}
+                  </Link>
+                  <Link
                     href="/teacher/assignments/new"
                     className={styles.actionButtonSecondary}
                     style={{ textDecoration: "none", display: "inline-flex", alignItems: "center" }}
@@ -1054,6 +1236,180 @@ function ClassWorkspace({ initial, learner }: { initial: TabKey; learner: string
                   </Button>
                 </div>
               </div>
+
+              {/* Public Course Status, Review Feedback, Quick Controls & Waitlist */}
+              {selectedClass.is_public && (() => {
+                const statusMeta = getPublicStatusMeta(selectedClass.public_status, isFa);
+                const waitlistItems = selectedClassDetail?.waitlist ?? [];
+                return (
+                  <div
+                    style={{
+                      background: "#f8fafc",
+                      border: "1px solid #cbd5e1",
+                      borderRadius: "var(--radius-lg, 0.75rem)",
+                      padding: "var(--space-4)",
+                      marginBlockStart: "var(--space-4)",
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: "var(--space-3)",
+                    }}
+                  >
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "var(--space-2)" }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: "var(--space-2)", flexWrap: "wrap" }}>
+                        <strong>🌐 {isFa ? "وضعیت انتشار در صفحه عمومی /classes:" : "Public Course Catalog Status:"}</strong>
+                        {statusMeta && (
+                          <span
+                            style={{
+                              fontSize: "0.8125rem",
+                              fontWeight: 700,
+                              padding: "3px 10px",
+                              borderRadius: "999px",
+                              background: statusMeta.bg,
+                              color: statusMeta.color,
+                              border: `1px solid ${statusMeta.border}`,
+                            }}
+                          >
+                            {statusMeta.label}
+                          </span>
+                        )}
+                        {selectedClass.contractual_fields_locked && (
+                          <span style={{ fontSize: "0.75rem", color: "#475569", background: "#e2e8f0", padding: "2px 8px", borderRadius: "6px" }}>
+                            🔒 {isFa ? "فیلدهای قراردادی پس از اولین ثبت‌نام قفل شده‌اند" : "Contractual fields locked"}
+                          </span>
+                        )}
+                      </div>
+
+                      <div style={{ display: "flex", gap: "var(--space-2)", flexWrap: "wrap" }}>
+                        {(selectedClass.public_status === "draft" ||
+                          selectedClass.public_status === "changes_requested" ||
+                          selectedClass.public_status === "rejected") && (
+                          <Button
+                            type="button"
+                            variant="primary"
+                            disabled={publicActionBusy}
+                            onClick={() => void handlePublicCourseAction(selectedClass.id, "submit_review")}
+                          >
+                            {isFa ? "ارسال برای بازبینی ادمین" : "Submit for Admin Review"}
+                          </Button>
+                        )}
+                        {selectedClass.public_status === "published" && (
+                          <>
+                            <Link
+                              href="/classes"
+                              className={styles.actionButtonSecondary}
+                              style={{ textDecoration: "none", display: "inline-flex", alignItems: "center", fontSize: "0.8125rem" }}
+                            >
+                              👁 {isFa ? "مشاهده در صفحه کلاس‌ها" : "View on /classes"}
+                            </Link>
+                            <Button
+                              type="button"
+                              variant="secondary"
+                              disabled={publicActionBusy}
+                              onClick={() => void handlePublicCourseAction(selectedClass.id, "close")}
+                            >
+                              {isFa ? "بستن ثبت‌نام عمومی" : "Close Registration"}
+                            </Button>
+                          </>
+                        )}
+                        {selectedClass.public_status === "closed" && (
+                          <Button
+                            type="button"
+                            variant="primary"
+                            disabled={publicActionBusy}
+                            onClick={() => void handlePublicCourseAction(selectedClass.id, "reopen")}
+                          >
+                            {isFa ? "بازگشایی ثبت‌نام عمومی" : "Reopen Registration"}
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+
+                    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: "var(--space-2)", fontSize: "0.8125rem", color: "#334155" }}>
+                      <div>
+                        <strong>{isFa ? "دسته‌بندی:" : "Category:"}</strong> {selectedClass.public_category_display || selectedClass.public_category}
+                      </div>
+                      <div>
+                        <strong>{isFa ? "فرمت و ظرفیت:" : "Format:"}</strong> {selectedClass.public_format_display || `${selectedClass.max_capacity} نفر`}
+                      </div>
+                      <div>
+                        <strong>{isFa ? "تعداد جلسات:" : "Sessions:"}</strong> {selectedClass.total_sessions || 10} {isFa ? `جلسه (${selectedClass.default_duration || 60} دقیقه)` : `sessions (${selectedClass.default_duration || 60}m)`}
+                      </div>
+                      <div>
+                        <strong>{isFa ? "شروع دوره:" : "Starts:"}</strong> {selectedClass.start_date_fa || "—"}
+                      </div>
+                      <div>
+                        <strong>{isFa ? "شهریه کل دوره:" : "Tuition:"}</strong>{" "}
+                        {selectedClass.price_toman && selectedClass.price_toman > 0
+                          ? `${selectedClass.price_toman.toLocaleString("fa-IR")} تومان`
+                          : (isFa ? "رایگان" : "Free")}
+                      </div>
+                      <div>
+                        <strong>{isFa ? "تعیین سطح پیش‌نیاز:" : "Placement Gate:"}</strong>{" "}
+                        {selectedClass.require_placement ? (isFa ? `الزامی (${selectedClass.level})` : `Required (${selectedClass.level})`) : (isFa ? "اختیاری" : "Optional")}
+                      </div>
+                    </div>
+
+                    {selectedClass.public_review_feedback ? (
+                      <div
+                        style={{
+                          padding: "10px 12px",
+                          borderRadius: "8px",
+                          background: selectedClass.public_status === "published" ? "#ecfdf5" : "#fef2f2",
+                          border: `1px solid ${selectedClass.public_status === "published" ? "#a7f3d0" : "#fecaca"}`,
+                          color: selectedClass.public_status === "published" ? "#065f46" : "#991b1b",
+                          fontSize: "0.85rem",
+                        }}
+                      >
+                        <strong>{isFa ? "💬 بازخورد ادمین:" : "💬 Admin Feedback:"}</strong>{" "}
+                        {selectedClass.public_review_feedback}
+                      </div>
+                    ) : null}
+
+                    {waitlistItems.length > 0 && (
+                      <div style={{ borderTop: "1px dashed #cbd5e1", paddingTop: "var(--space-3)" }}>
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" }}>
+                          <strong style={{ fontSize: "0.875rem", color: "#92400e" }}>
+                            ⏳ {isFa ? `لیست انتظار این دوره (${waitlistItems.length} متقاضی)` : `Course Waitlist (${waitlistItems.length})`}
+                          </strong>
+                          <span style={{ fontSize: "0.75rem", color: "#64748b" }}>
+                            {isFa ? "می‌توانید از بخش «ویرایش و هاب کلاس» ظرفیت دوره را افزایش دهید." : "Increase capacity from Edit & Class Hub to accept waitlisted learners."}
+                          </span>
+                        </div>
+                        <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+                          {waitlistItems.map((entry) => (
+                            <div
+                              key={entry.id}
+                              style={{
+                                display: "flex",
+                                justifyContent: "space-between",
+                                alignItems: "center",
+                                flexWrap: "wrap",
+                                gap: "8px",
+                                padding: "8px 10px",
+                                background: "#fffbeb",
+                                border: "1px solid #fde68a",
+                                borderRadius: "6px",
+                                fontSize: "0.8125rem",
+                              }}
+                            >
+                              <div>
+                                <strong>{entry.learner_name}</strong>{" "}
+                                <span style={{ color: "#64748b", direction: "ltr", display: "inline-block" }}>({entry.learner_email})</span>
+                                {entry.student_notes ? (
+                                  <div style={{ color: "#78350f", marginTop: "2px" }}>«{entry.student_notes}»</div>
+                                ) : null}
+                              </div>
+                              <span style={{ fontSize: "0.75rem", color: "#92400e" }}>
+                                {new Date(entry.created_at).toLocaleDateString(isFa ? "fa-IR" : "en-US")}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
 
               {/* Class Schedule & Online Classroom Entry (LiveKit + BigBlueButton) */}
               <div
@@ -1726,19 +2082,118 @@ function ClassWorkspace({ initial, learner }: { initial: TabKey; learner: string
               </Button>
             </div>
 
-            <div style={{ background: "#f0fdf4", border: "1px solid #bbf7d0", borderRadius: "8px", padding: "8px 12px", marginBlockEnd: "var(--space-3)", display: "flex", alignItems: "center", gap: "8px", fontSize: "0.8125rem", color: "#166534" }}>
-              <span>✨</span>
+            <div style={{ marginBlockEnd: "var(--space-3)" }}>
+              <label className={styles.formLabel} style={{ marginBottom: "6px", display: "block" }}>
+                {isFa ? "نوع انتشار و پذیرش کلاس" : "Class Visibility & Enrollment Mode"}
+              </label>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px" }}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setNewClassIsPublic(false);
+                    setCreateClassError(null);
+                  }}
+                  style={{
+                    padding: "10px 12px",
+                    borderRadius: "10px",
+                    border: !newClassIsPublic ? "2px solid #059669" : "1px solid #cbd5e1",
+                    background: !newClassIsPublic ? "#ecfdf5" : "#ffffff",
+                    color: !newClassIsPublic ? "#065f46" : "#334155",
+                    textAlign: isFa ? "right" : "left",
+                    cursor: "pointer",
+                  }}
+                >
+                  <div style={{ fontWeight: 700, fontSize: "0.875rem" }}>
+                    🔐 {isFa ? "کلاس اختصاصی (کد ۷ رقمی)" : "Private Class (7-digit code)"}
+                  </div>
+                  <div style={{ fontSize: "0.75rem", opacity: 0.85, marginTop: "2px" }}>
+                    {isFa ? "عضویت فقط با دعوت یا کد اختصاصی" : "Invite-only or 7-digit class code"}
+                  </div>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setNewClassIsPublic(true);
+                    setNewClassCapacity((prev) => (newClassPublicFormat === "solo" ? 1 : Math.min(30, Math.max(2, prev || 4))));
+                    setNewClassDuration((prev) => (prev === 60 ? 90 : prev));
+                    setCreateClassError(null);
+                  }}
+                  style={{
+                    padding: "10px 12px",
+                    borderRadius: "10px",
+                    border: newClassIsPublic ? "2px solid #2563eb" : "1px solid #cbd5e1",
+                    background: newClassIsPublic ? "#eff6ff" : "#ffffff",
+                    color: newClassIsPublic ? "#1e40af" : "#334155",
+                    textAlign: isFa ? "right" : "left",
+                    cursor: "pointer",
+                  }}
+                >
+                  <div style={{ fontWeight: 700, fontSize: "0.875rem" }}>
+                    🌐 {isFa ? "دورهٔ عمومی در صفحه /classes" : "Public Course on /classes"}
+                  </div>
+                  <div style={{ fontSize: "0.75rem", opacity: 0.85, marginTop: "2px" }}>
+                    {isFa ? "نمایش عمومی و رزرو آنلاین پس از تأیید ادمین" : "Public catalog & online booking after admin review"}
+                  </div>
+                </button>
+              </div>
+            </div>
+
+            <div
+              style={{
+                background: newClassIsPublic ? "#eff6ff" : "#f0fdf4",
+                border: `1px solid ${newClassIsPublic ? "#bfdbfe" : "#bbf7d0"}`,
+                borderRadius: "8px",
+                padding: "8px 12px",
+                marginBlockEnd: "var(--space-3)",
+                display: "flex",
+                alignItems: "flex-start",
+                gap: "8px",
+                fontSize: "0.8125rem",
+                color: newClassIsPublic ? "#1e3a8a" : "#166534",
+              }}
+            >
+              <span>{newClassIsPublic ? "🌐" : "✨"}</span>
               <span>
-                {isFa
-                  ? "پس از ایجاد کلاس، یک کد ۷ رقمی اختصاصی و یکتا به صورت خودکار برای کلاس صادر می‌شود که می‌توانید آن را با زبان‌آموزان به اشتراک بگذارید."
-                  : "Upon creation, a unique 7-digit numeric code will automatically be generated for this class to share with learners."}
+                {newClassIsPublic
+                  ? (isFa
+                    ? "این دوره پس از بررسی و تأیید ادمین در صفحه عمومی کلاس‌ها (/classes) منتشر می‌شود. نام، تیک تأیید، عنوان تخصصی، سابقه تدریس و امتیاز شما به‌صورت خودکار از پروفایل مدرسی خوانده می‌شود."
+                    : "This course will appear on /classes after admin review. Your verified badge, headline, experience, and rating are pulled automatically from your teacher profile.")
+                  : (isFa
+                    ? "پس از ایجاد کلاس، یک کد ۷ رقمی اختصاصی و یکتا به صورت خودکار برای کلاس صادر می‌شود که می‌توانید آن را با زبان‌آموزان به اشتراک بگذارید."
+                    : "Upon creation, a unique 7-digit numeric code will automatically be generated for this class to share with learners.")}
+                {newClassIsPublic && (
+                  <>
+                    {" "}
+                    <Link href="/teacher/account" style={{ fontWeight: 700, textDecoration: "underline", color: "inherit" }}>
+                      {isFa ? "ویرایش پروفایل مدرسی" : "Edit profile"}
+                    </Link>
+                  </>
+                )}
               </span>
             </div>
+
+            {createClassError && (
+              <div
+                role="alert"
+                style={{
+                  background: "#fef2f2",
+                  border: "1px solid #fecaca",
+                  color: "#b91c1c",
+                  borderRadius: "8px",
+                  padding: "10px 12px",
+                  marginBlockEnd: "var(--space-3)",
+                  fontSize: "0.85rem",
+                  fontWeight: 600,
+                }}
+              >
+                {createClassError}
+              </div>
+            )}
 
             <form onSubmit={handleCreateClass}>
               <div className={styles.formGroup}>
                 <label htmlFor={newClassTitleId} className={styles.formLabel}>
-                  {isFa ? "عنوان کلاس" : "Class Title"}
+                  {isFa ? (newClassIsPublic ? "عنوان دوره عمومی *" : "عنوان کلاس *") : "Class Title *"}
                 </label>
                 <Input
                   id={newClassTitleId}
@@ -1747,12 +2202,29 @@ function ClassWorkspace({ initial, learner }: { initial: TabKey; learner: string
                   required
                   value={newClassTitle}
                   onChange={(e) => setNewClassTitle(e.target.value)}
-                  placeholder={isFa ? "مثلاً: کارگاه مکالمه پیشرفته آیلتس" : "e.g. Advanced IELTS Speaking Cohort"}
+                  placeholder={isFa ? "مثلاً: مسترکلاس اسپیکینگ آیلتس (هدف: نمره ۷.۵ و ۸)" : "e.g. IELTS Speaking 7.5+ Masterclass"}
                 />
               </div>
+
+              {newClassIsPublic && (
+                <div className={styles.formGroup} style={{ marginBlockStart: "var(--space-3)" }}>
+                  <label className={styles.formLabel}>
+                    {isFa ? "توضیح کوتاه دوره روی کارت (/classes) *" : "Public Course Card Description *"}
+                  </label>
+                  <textarea
+                    className={styles.formTextarea}
+                    required
+                    rows={3}
+                    value={newClassDescription}
+                    onChange={(e) => setNewClassDescription(e.target.value)}
+                    placeholder={isFa ? "تمرین فشرده پارت‌های ۱ تا ۳ با فرمول زمانی PPF، رفع تله‌های تلفظ فارسی و شبیه‌سازی اتاق اگزمینر..." : "Brief engaging description shown on the /classes catalog card..."}
+                  />
+                </div>
+              )}
+
               <div className={styles.formGroup} style={{ marginBlockStart: "var(--space-3)" }}>
                 <label htmlFor={newClassSubjectId} className={styles.formLabel}>
-                  {isFa ? "موضوع و مهارت اصلی" : "Subject & Focus"}
+                  {isFa ? "موضوع و مهارت اصلی *" : "Subject & Focus *"}
                 </label>
                 <Input
                   id={newClassSubjectId}
@@ -1764,6 +2236,55 @@ function ClassWorkspace({ initial, learner }: { initial: TabKey; learner: string
                   placeholder={isFa ? "مثلاً: IELTS Speaking" : "e.g. Business Writing"}
                 />
               </div>
+
+              {newClassIsPublic && (
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "var(--space-3)", marginBlockStart: "var(--space-3)" }}>
+                  <div className={styles.formGroup}>
+                    <label className={styles.formLabel}>
+                      {isFa ? "دسته‌بندی موضوعی (/classes)" : "Catalog Category"}
+                    </label>
+                    <select
+                      className={styles.formInput}
+                      value={newClassPublicCategory}
+                      onChange={(e) => {
+                        const cat = e.target.value as PublicCategory;
+                        setNewClassPublicCategory(cat);
+                        if (cat === "starter" || cat === "highschool") {
+                          setNewClassRequirePlacement(false);
+                        }
+                      }}
+                    >
+                      {PUBLIC_CATEGORY_OPTIONS.map((opt) => (
+                        <option key={opt.value} value={opt.value}>
+                          {isFa ? opt.labelFa : opt.labelEn}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className={styles.formGroup}>
+                    <label className={styles.formLabel}>
+                      {isFa ? "فرمت برگزاری" : "Class Format"}
+                    </label>
+                    <select
+                      className={styles.formInput}
+                      value={newClassPublicFormat}
+                      onChange={(e) => {
+                        const fmt = e.target.value as PublicClassFormat;
+                        setNewClassPublicFormat(fmt);
+                        if (fmt === "solo") {
+                          setNewClassCapacity(1);
+                        } else if (newClassCapacity < 2) {
+                          setNewClassCapacity(4);
+                        }
+                      }}
+                    >
+                      <option value="group">{isFa ? "کلاس گروهی (۲ تا ۳۰ نفر)" : "Group Class (2–30 learners)"}</option>
+                      <option value="solo">{isFa ? "کلاس خصوصی (۱ به ۱)" : "Private 1-on-1 (Solo)"}</option>
+                    </select>
+                  </div>
+                </div>
+              )}
+
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "var(--space-3)", marginBlockStart: "var(--space-3)" }}>
                 <div className={styles.formGroup}>
                   <label htmlFor={newClassLevelId} className={styles.formLabel}>
@@ -1773,7 +2294,15 @@ function ClassWorkspace({ initial, learner }: { initial: TabKey; learner: string
                     id={newClassLevelId}
                     className={styles.formInput}
                     value={newClassLevel}
-                    onChange={(e) => setNewClassLevel(e.target.value)}
+                    onChange={(e) => {
+                      const lvl = e.target.value;
+                      setNewClassLevel(lvl);
+                      if (newClassIsPublic && ["B1", "B2", "C1", "C2"].includes(lvl) && newClassPublicCategory !== "highschool") {
+                        setNewClassRequirePlacement(true);
+                      } else if (lvl === "A1") {
+                        setNewClassRequirePlacement(false);
+                      }
+                    }}
                   >
                     {(["A1", "A2", "B1", "B2", "C1", "C2"] as const).map((lvl) => {
                       const allowed = approvedLevels.includes(lvl);
@@ -1787,19 +2316,114 @@ function ClassWorkspace({ initial, learner }: { initial: TabKey; learner: string
                 </div>
                 <div className={styles.formGroup}>
                   <label htmlFor={newClassCapacityId} className={styles.formLabel}>
-                    {isFa ? "ظرفیت حداکثر" : "Max Capacity"}
+                    {isFa
+                      ? (newClassIsPublic && newClassPublicFormat === "solo" ? "ظرفیت (خصوصی ۱ نفر)" : "ظرفیت حداکثر (نفر)")
+                      : "Max Capacity"}
                   </label>
                   <Input
                     id={newClassCapacityId}
                     className={styles.formInput}
                     type="number"
-                    min={1}
-                    max={50}
-                    value={newClassCapacity}
-                    onChange={(e) => setNewClassCapacity(parseInt(e.target.value, 10))}
+                    min={newClassIsPublic ? (newClassPublicFormat === "solo" ? 1 : 2) : 1}
+                    max={newClassIsPublic ? (newClassPublicFormat === "solo" ? 1 : 30) : 50}
+                    disabled={newClassIsPublic && newClassPublicFormat === "solo"}
+                    value={newClassIsPublic && newClassPublicFormat === "solo" ? 1 : newClassCapacity}
+                    onChange={(e) => setNewClassCapacity(parseInt(e.target.value, 10) || 1)}
                   />
                 </div>
               </div>
+
+              {newClassIsPublic && (
+                <>
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "var(--space-3)", marginBlockStart: "var(--space-3)" }}>
+                    <div className={styles.formGroup}>
+                      <label className={styles.formLabel}>
+                        {isFa ? "تعداد کل جلسات دوره *" : "Total Sessions *"}
+                      </label>
+                      <Input
+                        className={styles.formInput}
+                        type="number"
+                        min={1}
+                        max={100}
+                        value={newClassTotalSessions}
+                        onChange={(e) => setNewClassTotalSessions(parseInt(e.target.value, 10) || 1)}
+                      />
+                    </div>
+                    <div className={styles.formGroup}>
+                      <label className={styles.formLabel}>
+                        {isFa ? "شهریه کل دوره (تومان · ۰ = رایگان) *" : "Total Tuition (Tomans · 0 = Free) *"}
+                      </label>
+                      <Input
+                        className={styles.formInput}
+                        type="number"
+                        min={0}
+                        step={10000}
+                        value={newClassPriceToman}
+                        onChange={(e) => setNewClassPriceToman(e.target.value)}
+                        placeholder="1850000"
+                      />
+                    </div>
+                  </div>
+
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "var(--space-3)", marginBlockStart: "var(--space-3)" }}>
+                    <div className={styles.formGroup}>
+                      <label className={styles.formLabel}>
+                        {isFa ? "تاریخ شروع دوره (اختیاری)" : "Start Date (Optional)"}
+                      </label>
+                      <Input
+                        className={styles.formInput}
+                        type="date"
+                        value={newClassStartDate}
+                        onChange={(e) => setNewClassStartDate(e.target.value)}
+                      />
+                    </div>
+                    <div className={styles.formGroup}>
+                      <label className={styles.formLabel}>
+                        {isFa ? "برچسب نمایشی شروع دوره" : "Start Date Label"}
+                      </label>
+                      <Input
+                        className={styles.formInput}
+                        type="text"
+                        value={newClassStartDateLabel}
+                        onChange={(e) => setNewClassStartDateLabel(e.target.value)}
+                        placeholder={isFa ? "مثلاً: شنبه آینده / از ۱۵ دی / هماهنگی با دانش‌پذیر" : "e.g. Next Saturday"}
+                      />
+                    </div>
+                  </div>
+
+                  <div
+                    style={{
+                      marginBlockStart: "var(--space-3)",
+                      padding: "10px 12px",
+                      borderRadius: "8px",
+                      background: "#f8fafc",
+                      border: "1px solid #e2e8f0",
+                    }}
+                  >
+                    <label style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "0.85rem", fontWeight: 700, cursor: "pointer", color: "#0f172a" }}>
+                      <input
+                        type="checkbox"
+                        checked={newClassRequirePlacement}
+                        onChange={(e) => setNewClassRequirePlacement(e.target.checked)}
+                      />
+                      <span>
+                        {isFa
+                          ? `الزام گذراندن آزمون تعیین سطح هوشمند ایندورا (حداقل سطح ${newClassLevel}) پیش از ثبت‌نام`
+                          : `Require Endoora Placement Test (min ${newClassLevel}) before enrollment`}
+                      </span>
+                    </label>
+                    <div style={{ marginTop: "8px" }}>
+                      <Input
+                        className={styles.formInput}
+                        type="text"
+                        value={newClassPrerequisiteNote}
+                        onChange={(e) => setNewClassPrerequisiteNote(e.target.value)}
+                        placeholder={isFa ? "توضیح پیش‌نیاز در پنجره ثبت‌نام (اختیاری)..." : "Optional prerequisite note shown in enrollment modal..."}
+                      />
+                    </div>
+                  </div>
+                </>
+              )}
               <div className={styles.formRow} style={{ marginBlockStart: "var(--space-3)" }}>
                 <div className={styles.formGroup}>
                   <label className={styles.formLabel}>
@@ -2050,11 +2674,27 @@ function ClassWorkspace({ initial, learner }: { initial: TabKey; learner: string
                   variant="secondary"
                   className={styles.actionButtonSecondary}
                   onClick={() => setShowCreateClassModal(false)}
+                  disabled={creatingClass}
                 >
                   {isFa ? "انصراف" : "Cancel"}
                 </Button>
-                <Button type="submit" variant="primary" className={styles.actionButton}>
-                  {isFa ? "ذخیره و ایجاد" : "Save & Create"}
+                {newClassIsPublic && (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    className={styles.actionButtonSecondary}
+                    disabled={creatingClass}
+                    onClick={() => void submitNewClass(true)}
+                  >
+                    {isFa ? "ذخیره پیش‌نویس" : "Save Draft"}
+                  </Button>
+                )}
+                <Button type="submit" variant="primary" className={styles.actionButton} disabled={creatingClass}>
+                  {creatingClass
+                    ? (isFa ? "در حال ثبت..." : "Saving...")
+                    : newClassIsPublic
+                      ? (isFa ? "ثبت و ارسال برای بازبینی ادمین" : "Submit for Admin Review")
+                      : (isFa ? "ذخیره و ایجاد" : "Save & Create")}
                 </Button>
               </div>
             </form>

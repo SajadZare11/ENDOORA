@@ -27,7 +27,7 @@ READING_GENERAL_RAW_TO_BAND = [
     (39, Decimal("8.5")),
     (37, Decimal("8.0")),
     (36, Decimal("7.5")),
-    (34, Decimal("7.0")),
+    (35, Decimal("7.0")),
     (32, Decimal("6.5")),
     (30, Decimal("6.0")),
     (27, Decimal("5.5")),
@@ -82,7 +82,7 @@ def round_to_ielts_half_band(band: Decimal | float) -> Decimal:
     return Decimal(f"{bounded:.1f}")
 
 
-SCORER_VERSION = "1.2.0"
+SCORER_VERSION = "1.3.0"
 
 
 def calculate_ielts_band(
@@ -90,13 +90,16 @@ def calculate_ielts_band(
     total_questions: int,
     skill: str,
     category: str = "Academic",
+    *, attempted: bool = True,
 ) -> Decimal:
     """
     Converts raw points to standard 1.0–9.0 IELTS Band score.
     Supports both full 40-item tests and pro-rated mini-tests.
     Distinguishes Academic Reading vs General Training Reading per official IELTS scoring specifications.
     """
-    if total_questions <= 0 or float(raw_score) <= 0:
+    if not attempted or total_questions <= 0:
+        return Decimal("0.0")
+    if float(raw_score) <= 0:
         return Decimal("1.0")
 
     # Normalize to 40-question benchmark
@@ -124,6 +127,8 @@ def map_band_to_cefr(band: Decimal | float) -> dict[str, str]:
     Maps IELTS Band to CEFR level description.
     """
     b = float(band)
+    if b < 2:
+        return {"level": "", "descriptor_en": "Insufficient evidence", "descriptor_fa": "پاسخ کافی برای تخمین سطح وجود ندارد."}
     if b >= 8.5:
         return {"level": "C2", "descriptor_en": "Proficient User / Mastery", "descriptor_fa": "تسلط کامل و بومی (C2)"}
     if b >= 7.0:
@@ -161,9 +166,9 @@ def generate_pedagogical_advice(question_type_diagnostics: dict[str, Any]) -> li
             "در سوالات تکمیلی (Completion) حتماً به محدودیت تعداد کلمات (مثلاً NO MORE THAN TWO WORDS) و گرامر بخش خالی دقت کنید تا نقش دستوری واژه صحیح باشد."
         )
 
-    if not advice:
+    if not advice and question_type_diagnostics and all(d["accuracy_pct"] == 100 for d in question_type_diagnostics.values()):
         advice.append(
-            "عملکرد کلی شما در تمامی فرمت‌های سوالات متوازن و با دقت بالاست. برای ارتقای باند به ۸+، بر سرعت ریدینگ و مدیریت زمان تمرین کنید."
+            "به تمام سؤال‌های این تمرین پاسخ درست داده‌اید."
         )
 
     return advice

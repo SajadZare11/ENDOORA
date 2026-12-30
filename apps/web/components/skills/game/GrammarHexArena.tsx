@@ -1,5 +1,6 @@
 "use client";
 
+import { useGameAttempt } from "./use-game-attempt";
 import { useEffectEvent } from "react";
 import React, { useState, useEffect, useMemo } from "react";
 import styles from "./grammar-hex.module.css";
@@ -25,6 +26,7 @@ interface Props {
   level: GameLevel;
   onClose: () => void;
   onNextLevel: () => void;
+  onReviewStage: (stage: number) => void;
   onOpenLeaderboard?: () => void;
   adaptivePayload?: AdaptiveQuestionPayload | RawAdaptiveQuestionPayload | string;
   useAdaptiveEngine?: boolean;
@@ -129,8 +131,9 @@ function GrammarStage(props: StageProps) {
     onRetry={(previous, same) => setRetry({ previous, same, count: retry.count + 1 })} />;
 }
 
-function GrammarAttempt({ level, stageData, onClose, onNextLevel, onOpenLeaderboard, adaptivePayload, previous, same, onRetry }:
+function GrammarAttempt({ level, stageData, onReviewStage, onClose, onNextLevel, onOpenLeaderboard, adaptivePayload, previous, same, onRetry }:
   StageProps & { previous: string; same: boolean; onRetry: (id: string, same: boolean) => void }) {
+  const attempt = useGameAttempt(level);
   const stageTimeLimit = level.cefr.startsWith("A") ? 50 : level.cefr.startsWith("C") ? 85 : 60;
   const { recordInteraction, pickCircuit } = useDktAdaptive();
   const adaptiveHook = useAdaptiveQuestion({
@@ -353,6 +356,12 @@ function GrammarAttempt({ level, stageData, onClose, onNextLevel, onOpenLeaderbo
     if (paused || busy.current || isFrozen || energizedEdge || isWarping || timeLeft <= 0) return;
     const next = advanceGrammar(activeCircuit, runRef.current, { type: "choose", nodeId: currentNodeId, optionId: option.id });
     if (next === runRef.current) return;
+    attempt.add(stageData.circuits.indexOf(activeCircuit), nodeOptions!.indexOf(option));
+    if (!option.isCorrect) {
+      attempt.miss(activeCircuit.id + "-" + currentNodeId, completedSteps.map(s => s.word).join(" ") + " ___",
+        nodeOptions!.filter(o => o.isCorrect).map(o => o.text).join(" / "),
+        grammarFeedback(option, activeCircuit.translationFa));
+    }
     busy.current = true;
     runRef.current = next;
     setRun(next);
@@ -371,7 +380,7 @@ function GrammarAttempt({ level, stageData, onClose, onNextLevel, onOpenLeaderbo
       if (next.status === "won") {
         setIsTimerRunning(false);
         const outcome = recordGrammarHexCompletion(level.cefr, level.levelNumber, {
-          ...grammarResult(next), speedrunSeconds: Math.max(0.1, elapsedSeconds),
+          ...grammarResult(next), attempt: attempt.result(), speedrunSeconds: Math.max(0.1, elapsedSeconds),
         }, level.xpReward || 150);
         setEarnedXp(outcome.xpEarned);
         soundSynth.playFanfare();
@@ -490,11 +499,10 @@ function GrammarAttempt({ level, stageData, onClose, onNextLevel, onOpenLeaderbo
               </button>
             </div>
             <DiagnosticMemoryRadar
-              onStartAdaptiveGame={() => {
-                setShowRadarModal(false);
-                if (!isGameOver && !isAtGoalTerminal && !isBriefingOpen) {
-                  setIsTimerRunning(true);
-                }
+              cefr={level.cefr}
+              onStartAdaptiveGame={stage => {
+                if (stage === level.levelNumber) onRetry(activeCircuit.id, false);
+                else onReviewStage(stage);
               }}
             />
           </div>

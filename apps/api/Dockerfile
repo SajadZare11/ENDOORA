@@ -24,6 +24,17 @@ RUN --mount=type=cache,target=/root/.cache/pip \
     pip install -r requirements.txt gunicorn==27.0.1 'uvicorn[standard]'; \
     if [ "$ENDOORA_LOCAL_SEARCH" = "1" ]; then pip install -r search/requirements-local.txt; fi
 
+ARG ENDOORA_IELTS_LOCAL=0
+COPY apps/api/requirements-ielts-local.txt ./
+RUN --mount=type=cache,target=/root/.cache/pip \
+    --mount=type=secret,id=build_ca,target=/run/secrets/build_ca \
+    set -eu; \
+    if [ "$ENDOORA_IELTS_LOCAL" = "1" ]; then \
+      if [ -s /run/secrets/build_ca ]; then export PIP_CERT=/run/secrets/build_ca; fi; \
+      pip install --index-url https://download.pytorch.org/whl/cpu 'torch>=2.6,<3'; \
+      pip install -r requirements.txt -r requirements-ielts-local.txt; \
+    fi
+COPY apps/speech/phoneme_aligner.py /app/apps/speech/phoneme_aligner.py
 COPY data/ /app/data/
 COPY apps/api/ ./
 RUN set -eu; \

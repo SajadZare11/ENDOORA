@@ -28,6 +28,19 @@ def image_pins(path, expected):
     return pins
 
 
+def replicas(service, project):
+    # Inspect every long-running replica, including stopped or unhealthy ones.
+    ids = subprocess.check_output([
+        "docker", "container", "ls", "--all", "--quiet", "--no-trunc",
+        "--filter", f"label=com.docker.compose.project={project}",
+        "--filter", f"label=com.docker.compose.service={service}",
+        "--filter", "label=com.docker.compose.oneoff=False",
+    ], text=True).split()
+    if not ids or any(not re.fullmatch(r"[a-f0-9]{64}", name) for name in ids):
+        raise ValueError(f"No valid production replicas found for {service}")
+    return ids
+
+
 def check_images(pins, repositories, running):
     local = {}
     for service, digest in pins.items():
@@ -36,15 +49,22 @@ def check_images(pins, repositories, running):
             raise ValueError("Supply repository names without tags or digests")
         local[service] = local_image(repository + "@" + digest)
     local["worker"] = local["api"]
+    local["login"] = local["api"]
     if running:
+        project = subprocess.check_output([
+            "docker", "container", "inspect", "--format",
+            '{{index .Config.Labels "com.docker.compose.project"}}', "endoora-prod-web",
+        ], text=True).strip()
+        if not re.fullmatch(r"[a-z0-9][a-z0-9_-]*", project):
+            raise ValueError("Missing production Compose project")
         for service, wanted in local.items():
             # Only these fields leave Docker. Do not log container environments or health logs.
             fields = "{{.Image}} {{.State.Status}} {{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}"
+            names = replicas(service, project) if service in ("api", "login") else ["endoora-prod-" + service]
             actual = subprocess.check_output(
-                ["docker", "container", "inspect", "--format", fields, "endoora-prod-" + service],
-                text=True).split()
-            if (len(actual) != 3 or actual[:2] != [wanted, "running"] or
-                    actual[2] != "healthy"):
+                ["docker", "container", "inspect", "--format", fields, *names],
+                text=True).splitlines()
+            if len(actual) != len(names) or any(row.split() != [wanted, "running", "healthy"] for row in actual):
                 raise ValueError(f"{service} image, running state or health differs from the reviewed release")
     return local
 
@@ -55,7 +75,7 @@ def main():
     parser.add_argument("--index-sha256", required=True)
     parser.add_argument("--api-repository", required=True)
     parser.add_argument("--web-repository", required=True)
-    parser.add_argument("--running", action="store_true", help="Also inspect the three production application containers")
+    parser.add_argument("--running", action="store_true", help="Inspect production API and login replicas, web and worker")
     args = parser.parse_args()
     try:
         endpoint = os.environ.get("DOCKER_HOST") or subprocess.check_output(

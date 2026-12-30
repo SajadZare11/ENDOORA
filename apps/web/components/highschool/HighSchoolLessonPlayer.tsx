@@ -10,7 +10,11 @@ import { ReadingViewer } from "./ReadingViewer";
 import { InductiveGrammarPlayer } from "./InductiveGrammarPlayer";
 import { ListeningPronunciationPlayer } from "./ListeningPronunciationPlayer";
 import { WritingTrainer } from "./WritingTrainer";
+import { useEntitlements } from "@/lib/use-entitlements";
+import { PaywallConversionCard } from "@/components/monetization/PaywallConversionCard";
 import styles from "./highschool-player.module.css";
+
+const FREE_HORIZONTAL_SECTIONS: ReadonlySet<string> = new Set(["getReady", "newWords"]);
 
 interface HighSchoolLessonPlayerProps {
   lesson: HighSchoolLessonModule;
@@ -56,6 +60,13 @@ export const HighSchoolLessonPlayer: React.FC<HighSchoolLessonPlayerProps> = ({
   });
   const [mistakeQueue, setMistakeQueue] = useState<HighSchoolVocabItem[]>([]);
   const [showReviewQueue, setShowReviewQueue] = useState(false);
+
+  const { hasScope, loading: entitlementLoading } = useEntitlements();
+  const requiredScope = `hs:grade${lesson.grade}`;
+  const hasGradePass = hasScope(requiredScope);
+  const activeSectionMeta = SECTIONS_CONFIG.find((s) => s.key === activeSection);
+  const isActiveSectionLocked =
+    !entitlementLoading && !hasGradePass && !FREE_HORIZONTAL_SECTIONS.has(activeSection);
 
   // Grade helper
   const gradeFa = lesson.grade === 10 ? "دهم" : lesson.grade === 11 ? "یازدهم" : "دوازدهم";
@@ -184,6 +195,8 @@ export const HighSchoolLessonPlayer: React.FC<HighSchoolLessonPlayerProps> = ({
                 {SECTIONS_CONFIG.map((sec) => {
                   const isActive = activeSection === sec.key;
                   const isCompleted = completedSections[sec.key];
+                  const isFreeSec = FREE_HORIZONTAL_SECTIONS.has(sec.key);
+                  const isLockedSec = !entitlementLoading && !hasGradePass && !isFreeSec;
 
                   return (
                     <button
@@ -194,11 +207,31 @@ export const HighSchoolLessonPlayer: React.FC<HighSchoolLessonPlayerProps> = ({
                     >
                       <span className={styles.tabIconBadge}>{sec.icon}</span>
                       <div className={styles.tabTextCol}>
-                        <span className={styles.tabTitleFa}>{sec.titleFa}</span>
+                        <span className={styles.tabTitleFa}>
+                          {sec.titleFa}
+                          {!hasGradePass && isFreeSec && (
+                            <span
+                              style={{
+                                marginInlineStart: "0.4rem",
+                                padding: "0.1rem 0.45rem",
+                                borderRadius: "999px",
+                                fontSize: "0.68rem",
+                                fontWeight: 800,
+                                background: "var(--color-success-bg)",
+                                color: "var(--color-success-text)",
+                              }}
+                            >
+                              رایگان
+                            </span>
+                          )}
+                        </span>
                         <span className={styles.tabTitleEn}>{sec.titleEn}</span>
                       </div>
-                      <span className={`${styles.tabStatusBadge} ${isCompleted ? styles.tabStatusBadgeCompleted : ""}`}>
-                        {isCompleted ? "✓" : sec.index}
+                      <span
+                        className={`${styles.tabStatusBadge} ${isCompleted ? styles.tabStatusBadgeCompleted : ""}`}
+                        aria-label={isLockedSec ? "نیازمند بسته کامل پایه" : undefined}
+                      >
+                        {isCompleted ? "✓" : isLockedSec ? "🔒" : sec.index}
                       </span>
                     </button>
                   );
@@ -285,6 +318,14 @@ export const HighSchoolLessonPlayer: React.FC<HighSchoolLessonPlayerProps> = ({
 
           {/* Active Section Body */}
           <main className={styles.sectionCard}>
+            {isActiveSectionLocked ? (
+              <PaywallConversionCard
+                variant="highschool"
+                grade={lesson.grade as 10 | 11 | 12}
+                sectionLabelFa={activeSectionMeta?.titleFa}
+              />
+            ) : (
+            <>
             {/* Section 1: Get Ready */}
             {activeSection === "getReady" && (
               <div>
@@ -461,6 +502,8 @@ export const HighSchoolLessonPlayer: React.FC<HighSchoolLessonPlayerProps> = ({
                   onComplete={() => markSectionComplete("writing")}
                 />
               </div>
+            )}
+            </>
             )}
 
             {/* Bottom Navigation Step Controls */}

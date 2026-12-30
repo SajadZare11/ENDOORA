@@ -1,7 +1,7 @@
 "use client";
 
-import { deferSetup } from "@/lib/defer-setup";
-import { useEffectEvent } from "react";
+import { useSkillBoard } from "./use-skill-board";
+import { saveProfile } from "@/lib/skills/game-sync";
 import React, { useState, useEffect } from "react";
 import styles from "./skills-game.module.css";
 import {
@@ -9,15 +9,15 @@ import {
   getGlobalLeaderboard,
   getLocalUserProfile,
   saveLocalUserProfile,
-  LocalUserProfile,
 } from "../../../lib/skills/game-storage";
-import { CefrLevel, SkillKey, LeaderboardEntry, LeaderboardPeriod } from "../../../data/skills/games/types";
+import { CefrLevel, SkillKey, LeaderboardPeriod } from "../../../data/skills/games/types";
 
 interface Props {
   isOpen: boolean;
   onClose: () => void;
   initialCefr?: CefrLevel;
   initialSkill?: SkillKey;
+  initialPeriod?: LeaderboardPeriod;
 }
 
 type LeaderboardScope = "level" | "global";
@@ -94,8 +94,12 @@ const CEFR_CONFIG: Record<
   },
 };
 
-export function SkillsLeaderboardModal({
-  isOpen,
+export function SkillsLeaderboardModal(props: Props) {
+  return props.isOpen ? <Leaderboard {...props} /> : null;
+}
+
+function Leaderboard({
+  initialPeriod = "daily",
   onClose,
   initialCefr = "A1",
   initialSkill = "vocabulary",
@@ -104,63 +108,38 @@ export function SkillsLeaderboardModal({
   const [scope, setScope] = useState<LeaderboardScope>("level");
   const [selectedSkill, setSelectedSkill] = useState<SkillKey>(initialSkill);
   const [selectedCefr, setSelectedCefr] = useState<CefrLevel>(initialCefr);
-  const [period, setPeriod] = useState<LeaderboardPeriod>("daily");
-
-  // Data states
-  const [levelData, setLevelData] = useState<{
-    entries: LeaderboardEntry[];
-    userRank: number;
-    pointsToLeader: number;
-  }>({ entries: [], userRank: 0, pointsToLeader: 0 });
-
-  const [globalData, setGlobalData] = useState<{
-    entries: LeaderboardEntry[];
-    podiumTop3: LeaderboardEntry[];
-    userRank: number;
-  }>({ entries: [], podiumTop3: [], userRank: 0 });
-
-  // Profile editing
+  const [period, setPeriod] = useState<LeaderboardPeriod>(initialPeriod);
   const [isEditingProfile, setIsEditingProfile] = useState(false);
-  const [userProfile, setUserProfile] = useState<LocalUserProfile>(getLocalUserProfile());
+  const [userProfile, setUserProfile] = useState(getLocalUserProfile);
+  const [profileError, setProfileError] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const {owner, tables, loading, failed} = useSkillBoard(selectedCefr, period, true, selectedSkill);
+  const levelData = owner ? tables?.[selectedSkill] ?? {entries: [], userRank: 0, pointsToLeader: 0}
+    : getLevelLeaderboard(selectedSkill, selectedCefr, period);
+  const entries = tables?.global.entries ?? [];
+  const globalData = owner ? {entries, podiumTop3: entries.slice(0,3)} : getGlobalLeaderboard(period);
 
-  // Synchronize initialCefr & initialSkill when modal opens or props change
-  useEffect(() => deferSetup(() => {
-    if (initialCefr) {
-      setSelectedCefr(initialCefr);
-    }
-    if (initialSkill) {
-      setSelectedSkill(initialSkill);
-    }
-  }), [initialCefr, initialSkill, isOpen]);
+  useEffect(() => {
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", escape);
+    return () => document.removeEventListener("keydown", escape);
+  }, [onClose]);
 
-  // Refresh leaderboard data sets
-  const refreshData = () => {
-    if (scope === "level") {
-      setLevelData(getLevelLeaderboard(selectedSkill, selectedCefr, period));
-    } else {
-      setGlobalData(getGlobalLeaderboard(period === "daily" ? "weekly" : period));
-    }
-  };
-
-  const onLoadScores = useEffectEvent(() => {
-    if (isOpen) {
-      setUserProfile(getLocalUserProfile());
-      refreshData();
-    }
-  });
-
-  useEffect(() => deferSetup(() => {
-    onLoadScores();
-  }), [isOpen, scope, selectedSkill, selectedCefr, period]);
-
-  const handleSaveProfile = (e: React.FormEvent) => {
+  const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
-    saveLocalUserProfile(userProfile);
-    setIsEditingProfile(false);
-    refreshData();
+    if (!userProfile.nickname.trim()) return;
+    const profile = { ...userProfile, nickname: userProfile.nickname.trim(), city: userProfile.city.trim() };
+    setSaving(true);
+    setProfileError(false);
+    try {
+      if (owner) await saveProfile(profile);
+      else saveLocalUserProfile(profile);
+      setIsEditingProfile(false);
+    } catch { setProfileError(true); }
+    finally { setSaving(false); }
   };
-
-  if (!isOpen) return null;
 
   const isCurrentCLevel = selectedCefr === "C1" || selectedCefr === "C2";
   const currentSkillObj = SKILL_TABS.find((s) => s.key === selectedSkill) || SKILL_TABS[0];
@@ -168,9 +147,9 @@ export function SkillsLeaderboardModal({
   return (
     <div className={styles.leaderboardModal} onClick={onClose}>
       <div
-        className={styles.leaderboardCard}
+        className={styles.leaderboardCard} role="dialog" aria-modal="true" aria-label="جدول برترین‌ها"
         onClick={(e) => e.stopPropagation()}
-        style={{ maxWidth: 680, width: "95%" }}
+        style={{ maxWidth: 680, width: "100%" }}
       >
         {/* Header */}
         <div className={styles.leaderboardHeader}>
@@ -180,14 +159,14 @@ export function SkillsLeaderboardModal({
               <h3 style={{ margin: 0, fontSize: "1.2rem", fontWeight: 800 }}>
                 {scope === "level"
                   ? `لیدربرد ${currentSkillObj.labelFa} • سطح ${selectedCefr}`
-                  : "تالار مشاهیر کل سطوح (ملی)"}
+                  : "تالار مشاهیر کل سطوح"}
               </h3>
-              <p style={{ margin: 0, fontSize: "0.8rem", color: "#64748b" }}>
-                {scope === "level"
-                  ? isCurrentCLevel && selectedSkill === "vocabulary"
-                    ? "اسپیدران مکالمات کاربردی AEF 5 — رده‌بندی بر اساس کمترین زمان تکمیل (ثانیه ⏱️)"
-                    : `رقابت زنده زبان‌آموزان در مهارت ${currentSkillObj.labelFa} سطح ${selectedCefr}`
-                  : "رده‌بندی برترین زبان‌آموزان کل کشور در مجموع تمام سطوح و مهارت‌ها"}
+              <p style={{ margin: 0, fontSize: "0.8rem" }}>
+                {owner ? "رتبه‌بندی حساب‌ها بر پایهٔ نتیجه‌های ثبت‌شده در سرور. " : "رکورد شما در این مرورگر با بازیکنان نمونه مقایسه می‌شود."}{" "}
+                {scope === "global" ? "مجموع XP شش مهارت در بازهٔ انتخابی"
+                  : period === "daily" ? "بهترین امتیاز امروز"
+                  : period === "weekly" ? "مجموع بهترین امتیاز هر روز در ۷ روز اخیر"
+                  : "مجموع موزون بهترین امتیاز هر مرحله"}
               </p>
             </div>
           </div>
@@ -332,7 +311,7 @@ export function SkillsLeaderboardModal({
                 className={`${styles.tabBtn} ${period === "weekly" ? styles.active : ""}`}
                 onClick={() => setPeriod("weekly")}
               >
-                ⚡ لیگ هفتگی
+                ⚡ ۷ روز اخیر
               </button>
               <button
                 className={`${styles.tabBtn} ${period === "all-time" ? styles.active : ""}`}
@@ -344,7 +323,7 @@ export function SkillsLeaderboardModal({
 
             <button
               className={styles.tabBtn}
-              onClick={() => setIsEditingProfile(!isEditingProfile)}
+              onClick={() => { setUserProfile(getLocalUserProfile()); setIsEditingProfile(!isEditingProfile); }}
               style={{ fontSize: "0.8rem", borderColor: "#a7f3d0", color: "#047857" }}
               type="button"
             >
@@ -353,6 +332,11 @@ export function SkillsLeaderboardModal({
           </div>
         </div>
 
+        {owner && <div role="status" style={{paddingInline:"1.5rem",color:"#475569"}}>
+          {failed ? "جدول دریافت نشد. دوباره تلاش کنید." : loading ? "در حال دریافت رتبه‌ها…" :
+            getLocalUserProfile().visible === false ? "نمایش نام شما در جدول غیرفعال است." :
+            !(scope === "level" ? levelData : globalData).entries.length ? "هنوز رکوردی برای این بازه وجود ندارد." : ""}
+        </div>}
         {/* Profile Editor Panel */}
         {isEditingProfile && (
           <form
@@ -369,7 +353,8 @@ export function SkillsLeaderboardModal({
             }}
           >
             <span style={{ fontSize: "0.85rem", fontWeight: 700, color: "#1e293b" }}>
-              تنظیم نام و نشان در لیدربورد:
+              {owner ? "نام مستعار و نشان شما در جدول‌های سایت" : "تنظیم نام و نشان در لیدربورد"}
+              {profileError && <span role="alert"> ذخیره نشد. دوباره تلاش کنید.</span>}
             </span>
 
             <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", alignItems: "center" }}>
@@ -396,11 +381,12 @@ export function SkillsLeaderboardModal({
             <div style={{ display: "flex", gap: "0.5rem" }}>
               <input
                 type="text"
-                placeholder="نام نمایشی شما"
+                required placeholder="نام نمایشی شما"
                 value={userProfile.nickname}
                 onChange={(e) => setUserProfile({ ...userProfile, nickname: e.target.value })}
                 maxLength={25}
                 style={{
+                  minWidth: 0,
                   flex: 1,
                   padding: "0.5rem 0.75rem",
                   borderRadius: "0.5rem",
@@ -409,7 +395,11 @@ export function SkillsLeaderboardModal({
                   fontFamily: "inherit",
                 }}
               />
-              <input
+              {owner ? <label style={{color:"#1e293b",fontSize:"0.8rem"}}>
+                <input type="checkbox" checked={userProfile.visible ?? true}
+                  onChange={e => setUserProfile({...userProfile, visible: e.target.checked})} />
+                نمایش در رتبه‌بندی‌های سایت
+              </label> : <input
                 type="text"
                 placeholder="شهر شما"
                 value={userProfile.city}
@@ -423,9 +413,9 @@ export function SkillsLeaderboardModal({
                   fontSize: "0.85rem",
                   fontFamily: "inherit",
                 }}
-              />
+              />}
               <button
-                type="submit"
+                type="submit" disabled={saving}
                 style={{
                   padding: "0.5rem 1rem",
                   borderRadius: "0.5rem",
@@ -463,7 +453,9 @@ export function SkillsLeaderboardModal({
             }}
           >
             <div>
-              {selectedSkill === "grammar" ? (
+              {!levelData.userRank ? (
+                <span>هنوز در این بازه رکوردی ثبت نکرده‌اید.</span>
+              ) : selectedSkill === "grammar" ? (
                 levelData.userRank === 1 ? (
                   <span>👑 تبریک! شما در حال حاضر دارنده نشان «معمار ارشد نحو» در سطح {selectedCefr} هستید!</span>
                 ) : (
@@ -481,19 +473,19 @@ export function SkillsLeaderboardModal({
               )}
               {selectedSkill === "grammar" && (
                 <span style={{ marginRight: "0.75rem", fontSize: "0.78rem", color: "#a855f7" }}>
-                  (رده‌بندی: استریک بدون غلط 🔥 $\rightarrow$ زمان اسپیدران ⏱️)
+                  (رده‌بندی: تعداد پاسخ‌های صحیح پیاپی، سپس زمان کمتر و امتیاز بیشتر)
                 </span>
               )}
               {selectedSkill === "reading" && (
                 <span style={{ marginRight: "0.75rem", fontSize: "0.78rem", color: "#8b5cf6" }}>
-                  (رده‌بندی: امتیاز قصه 🏆 $\rightarrow$ کمترین زمان مطالعه و حل معما ⏱️)
+                  (رده‌بندی: امتیاز داستان، سپس زمان کمتر)
                 </span>
               )}
             </div>
 
-            {!(isCurrentCLevel && selectedSkill === "vocabulary") && levelData.userRank > 1 && levelData.pointsToLeader > 0 && (
+            {selectedSkill !== "grammar" && !(isCurrentCLevel && selectedSkill === "vocabulary") && levelData.userRank > 1 && levelData.pointsToLeader > 0 && (
               <span style={{ fontSize: "0.8rem", color: "#047857" }}>
-                تنها {levelData.pointsToLeader.toLocaleString("fa-IR")} امتیاز تا رتبه ۱
+                اختلاف امتیاز با نفر اول {levelData.pointsToLeader.toLocaleString("fa-IR")}
               </span>
             )}
           </div>
@@ -521,7 +513,7 @@ export function SkillsLeaderboardModal({
                     ) : item.rank === 3 ? (
                       <span className={styles.medalBronze}>🥉</span>
                     ) : (
-                      <span className={styles.rankNum}>{item.rank}</span>
+                      <span className={styles.rankNum}>{item.rank || "—"}</span>
                     )}
                   </div>
 
@@ -622,7 +614,8 @@ export function SkillsLeaderboardModal({
               <div
                 style={{
                   display: "grid",
-                  gridTemplateColumns: "1fr 1.15fr 1fr",
+                  gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1fr)",
+                  overflowWrap: "anywhere", color: "#0f172a",
                   gap: "0.5rem",
                   margin: "1rem 1.5rem",
                   textAlign: "center",
@@ -715,7 +708,7 @@ export function SkillsLeaderboardModal({
                       ) : item.rank === 3 ? (
                         <span className={styles.medalBronze}>🥉</span>
                       ) : (
-                        <span className={styles.rankNum}>{item.rank}</span>
+                        <span className={styles.rankNum}>{item.rank || "—"}</span>
                       )}
                     </div>
 
@@ -734,7 +727,7 @@ export function SkillsLeaderboardModal({
 
                     <div className={styles.scoreCell}>
                       <span className={styles.scoreNumber}>{item.score.toLocaleString("fa-IR")}</span>
-                      <span className={styles.scoreUnit}>امتیاز کل XP</span>
+                      <span className={styles.scoreUnit}>XP</span>
                     </div>
                   </div>
                 );

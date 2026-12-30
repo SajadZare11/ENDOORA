@@ -56,6 +56,39 @@ class LedgerStatus(models.TextChoices):
     REVISED = "revised", _("اصلاح شده")
 
 
+class PublicCategory(models.TextChoices):
+    IELTS = "ielts", _("آمادگی آزمون آیلتس")
+    FLUENCY = "fluency", _("مکالمه و روانی کلام")
+    STARTER = "starter", _("پایه‌ای و استارتر")
+    BUSINESS = "business", _("زبان تجاری و بیزینس")
+    HIGHSCHOOL = "highschool", _("امتحان نهایی دوازدهم")
+    PHONETICS = "phonetics", _("تلفظ و فونتیک")
+    DEBATE = "debate", _("مناظره و تفکر نقادانه")
+
+
+class PublicClassFormat(models.TextChoices):
+    GROUP = "group", _("کلاس گروهی")
+    SOLO = "solo", _("کلاس خصوصی (۱ به ۱)")
+
+
+class PublicReviewStatus(models.TextChoices):
+    PRIVATE = "private", _("اختصاصی (کد ۷ رقمی)")
+    DRAFT = "draft", _("پیش‌نویس دوره عمومی")
+    PENDING_REVIEW = "pending_review", _("در انتظار بازبینی ادمین")
+    PUBLISHED = "published", _("منتشرشده در صفحه کلاس‌ها")
+    CHANGES_REQUESTED = "changes_requested", _("نیازمند اصلاح طبق نظر ادمین")
+    REJECTED = "rejected", _("رد شده توسط ادمین")
+    CLOSED = "closed", _("بسته / تکمیل‌شده")
+    SUSPENDED = "suspended", _("تعلیق‌شده توسط ادمین")
+
+
+class PublicEnrollmentStatus(models.TextChoices):
+    PENDING_PAYMENT = "pending_payment", _("در انتظار پرداخت")
+    ENROLLED = "enrolled", _("ثبت‌نام قطعی")
+    CANCELLED = "cancelled", _("لغو شده")
+    REFUNDED = "refunded", _("مسترد شده")
+
+
 def generate_unique_class_code() -> str:
     """Generates a random unique 7-digit numeric string (1000000 - 9999999)."""
     import secrets
@@ -178,8 +211,114 @@ class TeacherClass(models.Model):
         verbose_name=_("لینک اتاق خارجی (اختیاری)"),
     )
 
+    # Public Catalog (/classes) Configuration & Admin Review State
+    is_public = models.BooleanField(
+        default=False,
+        db_index=True,
+        verbose_name=_("انتشار عمومی در صفحه کلاس‌ها"),
+    )
+    public_status = models.CharField(
+        max_length=24,
+        choices=PublicReviewStatus.choices,
+        default=PublicReviewStatus.PRIVATE,
+        db_index=True,
+        verbose_name=_("وضعیت انتشار عمومی"),
+    )
+    public_category = models.CharField(
+        max_length=32,
+        choices=PublicCategory.choices,
+        default=PublicCategory.FLUENCY,
+        db_index=True,
+        verbose_name=_("دسته‌بندی موضوعی"),
+    )
+    public_format = models.CharField(
+        max_length=16,
+        choices=PublicClassFormat.choices,
+        default=PublicClassFormat.GROUP,
+        db_index=True,
+        verbose_name=_("فرمت کلاس عمومی"),
+    )
+    total_sessions = models.PositiveIntegerField(
+        default=10,
+        verbose_name=_("تعداد کل جلسات دوره"),
+    )
+    start_date = models.DateField(
+        null=True,
+        blank=True,
+        verbose_name=_("تاریخ شروع دوره"),
+    )
+    start_date_label = models.CharField(
+        max_length=120,
+        blank=True,
+        default="",
+        verbose_name=_("برچسب تاریخ شروع (مثلاً شنبه آینده)"),
+    )
+    price_toman = models.PositiveIntegerField(
+        default=0,
+        verbose_name=_("شهریه کل دوره (تومان)"),
+    )
+    require_placement = models.BooleanField(
+        default=False,
+        verbose_name=_("الزام آزمون تعیین سطح پیش از ثبت‌نام"),
+    )
+    prerequisite_note = models.TextField(
+        blank=True,
+        default="",
+        verbose_name=_("توضیح پیش‌نیاز و سطح دوره"),
+    )
+    public_review_feedback = models.TextField(
+        blank=True,
+        default="",
+        verbose_name=_("بازخورد بازبینی ادمین"),
+    )
+    public_reviewed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="reviewed_public_classes",
+        verbose_name=_("ادمین بررسی‌کننده"),
+    )
+    public_reviewed_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        verbose_name=_("زمان بررسی ادمین"),
+    )
+    public_submitted_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        verbose_name=_("زمان ارسال برای بازبینی"),
+    )
+
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    @property
+    def active_enrolled_count(self) -> int:
+        return self.enrollments.filter(status=LinkStatus.ACTIVE).count()
+
+    @property
+    def effective_start_date_fa(self) -> str:
+        if self.start_date_label and self.start_date_label.strip():
+            return self.start_date_label.strip()
+        if self.start_date:
+            return self.start_date.strftime("%Y/%m/%d")
+        return "هماهنگی با دانش‌پذیر"
+
+    @property
+    def effective_format_label_fa(self) -> str:
+        if self.public_format == PublicClassFormat.SOLO or self.max_capacity <= 1:
+            return "کلاس خصوصی (۱ به ۱)"
+        return f"کلاس گروهی (حداکثر {self.max_capacity} نفر)"
+
+    @property
+    def effective_level_badge_fa(self) -> str:
+        lvl = (self.level or "B1").upper().strip()
+        if self.public_category == PublicCategory.HIGHSCHOOL:
+            return f"دانش‌آموزان پایه دوازدهم ({lvl})"
+        if lvl == "A1":
+            return "سطح A1 (مقدماتی / پایه)"
+        return f"سطح {lvl} به بالا"
 
     @property
     def effective_schedule_days(self):
@@ -272,6 +411,128 @@ class TeacherLearnerLink(models.Model):
 
     def __str__(self):
         return f"Link: {self.teacher.email} <-> {self.learner.email} [{self.status}]"
+
+
+class PublicClassEnrollment(models.Model):
+    """
+    Seat reservation and payment record for a learner enrolling in a publicly listed TeacherClass (/classes).
+    Upon verified payment (or immediate free enrollment when price_toman == 0), atomically activates a
+    TeacherLearnerLink on the underlying TeacherClass and snapshots teacher/platform commission split.
+    """
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    teacher_class = models.ForeignKey(
+        TeacherClass,
+        on_delete=models.CASCADE,
+        related_name="public_enrollments",
+        verbose_name=_("دوره عمومی"),
+    )
+    learner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="public_class_enrollments",
+        verbose_name=_("زبان‌آموز"),
+    )
+    link = models.OneToOneField(
+        TeacherLearnerLink,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="public_enrollment",
+        verbose_name=_("پیوند کلاسی"),
+    )
+    status = models.CharField(
+        max_length=24,
+        choices=PublicEnrollmentStatus.choices,
+        default=PublicEnrollmentStatus.PENDING_PAYMENT,
+        db_index=True,
+        verbose_name=_("وضعیت ثبت‌نام"),
+    )
+    student_notes = models.TextField(
+        blank=True,
+        default="",
+        verbose_name=_("یادداشت یا هدف زبان‌آموز"),
+    )
+    price_toman = models.PositiveIntegerField(
+        default=0,
+        verbose_name=_("شهریه ثبت‌شده (تومان)"),
+    )
+    commission_rate_percent = models.PositiveSmallIntegerField(
+        default=5,
+        validators=[MinValueValidator(0), MaxValueValidator(100)],
+        verbose_name=_("درصد کارمزد پلتفرم"),
+    )
+    platform_commission_toman = models.PositiveIntegerField(
+        default=0,
+        verbose_name=_("سهم کارمزد پلتفرم (تومان)"),
+    )
+    teacher_net_toman = models.PositiveIntegerField(
+        default=0,
+        verbose_name=_("سهم خالص مدرس (تومان)"),
+    )
+    payment_ref_id = models.CharField(
+        max_length=128,
+        blank=True,
+        default="",
+        verbose_name=_("شماره پیگیری پرداخت"),
+    )
+    paid_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        verbose_name=_("زمان پرداخت"),
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = _("ثبت‌نام دوره عمومی")
+        verbose_name_plural = _("ثبت‌نام‌های دوره‌های عمومی")
+        ordering = ["-created_at"]
+        indexes = [
+            models.Index(fields=["teacher_class", "status"]),
+            models.Index(fields=["learner", "status"]),
+        ]
+
+    def __str__(self):
+        return f"PublicEnrollment {self.learner.email} -> {self.teacher_class.title} [{self.status}]"
+
+
+class PublicClassWaitlist(models.Model):
+    """
+    Waitlist record for learners requesting notification when a full public TeacherClass opens seats.
+    """
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    teacher_class = models.ForeignKey(
+        TeacherClass,
+        on_delete=models.CASCADE,
+        related_name="waitlist_entries",
+        verbose_name=_("دوره عمومی"),
+    )
+    learner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="public_class_waitlist_entries",
+        verbose_name=_("زبان‌آموز"),
+    )
+    student_notes = models.TextField(
+        blank=True,
+        default="",
+        verbose_name=_("یادداشت زبان‌آموز"),
+    )
+    notified_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        verbose_name=_("زمان اطلاع‌رسانی"),
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = _("لیست انتظار دوره عمومی")
+        verbose_name_plural = _("لیست انتظار دوره‌های عمومی")
+        unique_together = ("teacher_class", "learner")
+        ordering = ["created_at"]
+
+    def __str__(self):
+        return f"Waitlist {self.learner.email} -> {self.teacher_class.title}"
 
 
 class ClassSession(models.Model):

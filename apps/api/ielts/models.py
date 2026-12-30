@@ -880,3 +880,20 @@ class SpeakingRecording(models.Model):
             models.UniqueConstraint(fields=["submission", "part"], name="ielts_draft_recording"),
             models.UniqueConstraint(fields=["mock", "part"], name="ielts_mock_recording"),
         ]
+
+
+class SkillPractice(models.Model):
+    """Server-marked practice history, isolated from published exam attempts."""
+    learner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    reference = models.CharField(max_length=140)
+    exam = models.SlugField(max_length=100)
+    skill = models.CharField(max_length=10)
+    answers = models.JSONField(default=dict)
+    seconds = models.PositiveIntegerField()
+    raw = models.PositiveSmallIntegerField()
+    band = models.DecimalField(max_digits=2, decimal_places=1)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["learner", "reference"], name="ielts_unique_skill_practice")]
+        indexes = [models.Index(fields=["learner", "-created_at"], name="ielts_practice_history")]

@@ -1,11 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { DEFAULT_SITE_CONTENT, type SiteContentData } from "../../lib/site-cms-content";
 
 import {
-  homeCopy,
   localizedPath,
   type PublicLocale,
 } from "../../lib/public-site";
@@ -14,25 +13,29 @@ import {
   GoalJourneyNavigator,
   type GoalKey,
 } from "./GoalJourneyNavigator";
-import { WaitlistForm } from "./WaitlistForm";
+import {
+  buildRevealStyle,
+  scrollRevealClass,
+  useScrollReveal,
+} from "../ui/ScrollReveal";
+import { HomeDoor } from "./HomeDoor";
+import hero from "./home-door.module.css";
 import styles from "./marketing.module.css";
 
 const DEFAULT_HERO_COPY = {
   fa: {
     subtitle:
-      "توی چند دقیقه رایگان تعیین سطح شو، بهترین کتاب آموزشی متناسب با خودت رو بگیر و با کلاس‌های آنلاین و تمرین‌های روزانه ۱۰ دقیقه‌ای، راحت انگلیسی صحبت کن.",
+      "سطح واقعی مهارت‌هات رو بشناس، منابع مناسب خودت رو پیدا کن و با همراهی مدرس‌های ایندورا، قدم‌به‌قدم پیشرفت کن.",
     primaryCtaLabel: "شروع تعیین سطح رایگان",
     primaryCtaHref: "/placement",
-    secondaryCtaLabel: "انتخاب هدف و مسیر یادگیری",
-    secondaryCtaHref: "#how",
+    secondaryCtaLabel: "مشاهدهٔ نمونه کارنامه",
   },
   en: {
     subtitle:
-      "Endoora turns your level, goals, and learning patterns into one clear path—from placement to daily practice and teacher guidance.",
+      "Check your level in each skill, find resources that fit and take the next step with an Endoora teacher.",
     primaryCtaLabel: "Start free placement",
     primaryCtaHref: "/placement",
-    secondaryCtaLabel: "Find my learning path",
-    secondaryCtaHref: "#how",
+    secondaryCtaLabel: "View sample report",
   },
 } as const;
 
@@ -47,7 +50,6 @@ const FALLBACK_CMS_TITLES = new Set([
 export function HomePage({ locale }: { locale: PublicLocale }) {
   const isFa = locale === "fa";
   const [selectedGoal, setSelectedGoal] = useState<GoalKey>("general");
-  const [selectedStepIndex, setSelectedStepIndex] = useState<number>(0);
   const [publishedTitle, setPublishedTitle] = useState<{ fa?: string; en?: string } | null>(null);
   const [cmsHero, setCmsHero] = useState<SiteContentData["hero"] | null>(null);
 
@@ -79,19 +81,43 @@ export function HomePage({ locale }: { locale: PublicLocale }) {
     };
   }, []);
 
-  const handleSelectGoal = (goal: GoalKey) => {
-    setSelectedGoal(goal);
-    setSelectedStepIndex(0);
-  };
-
-  const handleQuickJumpGoal = (goal: GoalKey) => {
-    setSelectedGoal(goal);
-    setSelectedStepIndex(0);
-    const target = document.getElementById("how");
-    if (target) {
-      target.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-  };
+  const report = useRef<HTMLDialogElement>(null);
+  const trustItem0Ref = useScrollReveal<HTMLAnchorElement>({
+    delay: 0,
+    mobileDelay: 0,
+    distance: 18,
+    mobileDistance: 12,
+    duration: 460,
+    mobileDuration: 360,
+    revealOnLoad: true,
+  });
+  const trustItem1Ref = useScrollReveal<HTMLAnchorElement>({
+    delay: 70,
+    mobileDelay: 0,
+    distance: 18,
+    mobileDistance: 12,
+    duration: 460,
+    mobileDuration: 360,
+    revealOnLoad: true,
+  });
+  const trustItem2Ref = useScrollReveal<HTMLAnchorElement>({
+    delay: 140,
+    mobileDelay: 0,
+    distance: 18,
+    mobileDistance: 12,
+    duration: 460,
+    mobileDuration: 360,
+    revealOnLoad: true,
+  });
+  const subtitle = isFa ? cmsHero?.subtitleFa : cmsHero?.subtitleEn;
+  const originalSubtitle = isFa ? DEFAULT_SITE_CONTENT.hero.subtitleFa : DEFAULT_SITE_CONTENT.hero.subtitleEn;
+  const openReport = () => report.current?.showModal();
+  const secondaryLabel = isFa ? cmsHero?.secondaryCtaLabelFa : cmsHero?.secondaryCtaLabelEn;
+  const defaultLabel = isFa ? DEFAULT_SITE_CONTENT.hero.secondaryCtaLabelFa : DEFAULT_SITE_CONTENT.hero.secondaryCtaLabelEn;
+  const customLink = cmsHero?.secondaryCtaHref && (
+    cmsHero.secondaryCtaHref !== DEFAULT_SITE_CONTENT.hero.secondaryCtaHref ||
+    (secondaryLabel && secondaryLabel !== defaultLabel)
+  );
 
   const activeGoalTrack =
     GOAL_TRACKS.find((track) => track.id === selectedGoal) ?? GOAL_TRACKS[0];
@@ -120,234 +146,157 @@ export function HomePage({ locale }: { locale: PublicLocale }) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }}
       />
-      <section className={styles.heroNext}>
-        <div className={styles.heroCopy}>
-          <h1>
-            {publishedTitle?.[locale] || (isFa ? (
-              <>
-                <span className={`${styles.heroLine} ${styles.heroLine1}`}>
-                  <span className={styles.heroBrandWrap}>
-                    <span className={styles.heroHexHalo} aria-hidden="true">
-                      <span className={styles.heroHexHaloGlow} />
-                      <svg
-                        className={styles.heroHexSvg}
-                        viewBox="0 0 400 240"
-                        fill="none"
-                        preserveAspectRatio="none"
-                        aria-hidden="true"
-                      >
-                        <defs>
-                          <pattern
-                            id="endooraHexBase"
-                            width="22.517"
-                            height="39"
-                            patternUnits="userSpaceOnUse"
-                          >
-                            <path
-                              d="M 11.258 0 L 22.517 6.5 L 22.517 19.5 L 11.258 26 L 11.258 39 M 0 6.5 L 11.258 0 M 0 19.5 L 11.258 26"
-                              fill="none"
-                              className={styles.heroHexPathBase}
-                            />
-                          </pattern>
-                          <pattern
-                            id="endooraHexWave"
-                            width="22.517"
-                            height="39"
-                            patternUnits="userSpaceOnUse"
-                          >
-                            <path
-                              d="M 11.258 0 L 22.517 6.5 L 22.517 19.5 L 11.258 26 L 11.258 39 M 0 6.5 L 11.258 0 M 0 19.5 L 11.258 26"
-                              fill="none"
-                              className={styles.heroHexPathWave}
-                            />
-                          </pattern>
-                        </defs>
-                        <rect
-                          width="100%"
-                          height="100%"
-                          fill="url(#endooraHexBase)"
-                          className={styles.heroHexGridBase}
-                        />
-                        <rect
-                          width="100%"
-                          height="100%"
-                          fill="url(#endooraHexWave)"
-                          className={styles.heroHexGridWave}
-                        />
-                      </svg>
-                    </span>
-                    <svg className={styles.heroSpark} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                      <path
-                        d="M12 2C12 7.523 7.523 12 2 12C7.523 12 12 16.477 12 22C12 16.477 16.477 12 22 12C16.477 12 12 7.523 12 2Z"
-                        fill="url(#endooraSparkGrad)"
-                      />
-                      <circle cx="12" cy="12" r="1.5" fill="#ffffff" opacity="0.9" />
-                      <defs>
-                        <linearGradient id="endooraSparkGrad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
-                          <stop stopColor="#06b6d4" />
-                          <stop offset="1" stopColor="#0284c7" />
-                        </linearGradient>
-                      </defs>
-                    </svg>
-                    <span className={styles.heroBrandText}>ایندورا،</span>
-                  </span>
-                </span>
-                <span className={`${styles.heroLine} ${styles.heroSubHeading}`}>
-                  <span className={`${styles.heroSubText} ${styles.heroLine2}`}>انگلیسی راحت</span>
-                  <span className={`${styles.heroAccent} ${styles.heroLine3}`}>و&nbsp;هوشمند</span>
-                </span>
-              </>
-            ) : (
-              <>Turn English learning into a personal path toward <span className={styles.heroAccent}>real opportunities.</span></>
-            ))}
-          </h1>
-          <p>{isFa ? (cmsHero?.subtitleFa || DEFAULT_HERO_COPY.fa.subtitle) : (cmsHero?.subtitleEn || DEFAULT_HERO_COPY.en.subtitle)}</p>
-          <div className={styles.heroActions}>
-            <Link className={styles.primaryButton} href={cmsHero?.primaryCtaHref ? localizedPath(locale, cmsHero.primaryCtaHref) : localizedPath(locale, DEFAULT_HERO_COPY[locale].primaryCtaHref)}>
-              <span>{isFa ? (cmsHero?.primaryCtaLabelFa || DEFAULT_HERO_COPY.fa.primaryCtaLabel) : (cmsHero?.primaryCtaLabelEn || DEFAULT_HERO_COPY.en.primaryCtaLabel)}</span><span aria-hidden="true">{isFa ? "←" : "→"}</span>
-            </Link>
-            <Link className={styles.secondaryButton} href={cmsHero?.secondaryCtaHref || DEFAULT_HERO_COPY[locale].secondaryCtaHref}>
-              <span>{isFa ? (cmsHero?.secondaryCtaLabelFa || DEFAULT_HERO_COPY.fa.secondaryCtaLabel) : (cmsHero?.secondaryCtaLabelEn || DEFAULT_HERO_COPY.en.secondaryCtaLabel)}</span><span aria-hidden="true">↓</span>
-            </Link>
-          </div>
-
-          {/* Quick-Jump Goal Selector directly in Hero */}
-          <div className={styles.heroQuickGoals} aria-label={isFa ? "انتخاب سریع هدف یادگیری" : "Quick jump by learning goal"}>
-            <span className={styles.heroQuickGoalsLabel}>
-              {isFa ? "هدفت چیه؟ مستقیم مسیرت رو ببین:" : "What's your goal? Jump straight to your route:"}
-            </span>
-            <div className={styles.heroQuickChips}>
-              {GOAL_TRACKS.map((track) => (
-                <button
-                  key={track.id}
-                  type="button"
-                  className={styles.heroQuickChip}
-                  data-active={selectedGoal === track.id ? "true" : undefined}
-                  data-chip-theme={track.theme}
-                  onClick={() => handleQuickJumpGoal(track.id)}
-                >
-                  <span aria-hidden="true">{track.icon}</span>
-                  <span>{isFa ? track.quickChipFa : track.quickChipEn}</span>
-                </button>
-              ))}
+      <section className={hero.hero} aria-labelledby="home-title">
+        <div className={hero.stage}>
+          <div className={hero.copy}>
+            <div className={hero.intro}>
+              {isFa ? "یادگیری زبان انگلیسی با ایندورا" : "Learn English with Endoora"}
             </div>
-          </div>
-        </div>
-
-        <div className={styles.floatingShowcase} aria-label={isFa ? "پیش‌نمایش تعاملی پلتفرم ایندورا" : "Interactive Endoora platform preview"}>
-          {/* Ambient backlight glow */}
-          <div className={styles.showcaseAura} aria-hidden="true" />
-          
-          {/* Floating Badge 1: AI Voice Tutor Waveform */}
-          <div className={`${styles.floatingBadge} ${styles.badgeVoice}`}>
-            <div className={styles.voiceIconBox}>
-              <span className={styles.micPulse}>🎙️</span>
-            </div>
-            <div className={styles.voiceDetails}>
-              <div className={styles.voiceTopRow}>
-                <span className={styles.voiceTitle}>{isFa ? "تمرین هوشمند تلفظ" : "AI Voice Lab"}</span>
-                <span className={styles.voiceScore}>{isFa ? "تمرین گفتار" : "Speaking practice"}</span>
-              </div>
-              <div className={styles.waveformAnimation} aria-hidden="true">
-                <span style={{ height: "14px", animationDelay: "0ms" }} />
-                <span style={{ height: "22px", animationDelay: "150ms" }} />
-                <span style={{ height: "12px", animationDelay: "300ms" }} />
-                <span style={{ height: "26px", animationDelay: "100ms" }} />
-                <span style={{ height: "18px", animationDelay: "250ms" }} />
-                <span style={{ height: "10px", animationDelay: "350ms" }} />
-                <span style={{ height: "20px", animationDelay: "200ms" }} />
-              </div>
-            </div>
-          </div>
-
-          {/* Floating Badge 2: Live Cohort Class Reminder */}
-          <div className={`${styles.floatingBadge} ${styles.badgeClass}`}>
-            <div className={styles.classIconBox}>👥</div>
-            <div className={styles.classDetails}>
-              <div className={styles.classTimeRow}>
-                <strong>{isFa ? "نمونهٔ کلاس گروهی" : "Example group class"}</strong>
-                <span className={styles.timeTag}>{isFa ? "تا ۴ نفر" : "Up to 4"}</span>
-              </div>
-              <span className={styles.cohortSub}>
-                {isFa ? "زمان کلاس با هماهنگی مدرس" : "Arrange a time with a teacher"}
-              </span>
-            </div>
-          </div>
-
-          {/* Main Glassmorphic Canvas Card */}
-          <div className={styles.canvasCard}>
-            {/* Window Topbar */}
-            <div className={styles.canvasHeader}>
-              <div className={styles.canvasDots} aria-hidden="true">
-                <span className={styles.dotRed} />
-                <span className={styles.dotYellow} />
-                <span className={styles.dotGreen} />
-              </div>
-              <div className={styles.canvasStatus}>
-                <span className={styles.livePulse} />
-                <span>{isFa ? "پیش‌نمایش مسیر یادگیری" : "Learning path preview"}</span>
-              </div>
-              <span className={styles.canvasTag}>Learner Twin</span>
-            </div>
-
-            {/* Profile & Current Level Bar */}
-            <div className={styles.canvasProfile}>
-              <div className={styles.avatarWrap}>
-                <div className={styles.avatarOrb}>
-                  <span>E</span>
-                </div>
-                <div className={styles.avatarInfo}>
-                  <div className={styles.avatarTitleRow}>
-                    <strong>{isFa ? "شروع یادگیری" : "Getting started"}</strong>
-                    <span className={styles.levelBadge}>A1 – C2</span>
-                  </div>
-                  <span className={styles.goalText}>
-                    {isFa ? "نمونهٔ هدف یادگیری · مکالمهٔ روان" : "Example goal · Speaking fluently"}
-                  </span>
-                </div>
-              </div>
-              <div className={styles.streakBadge}>
-                <span className={styles.streakIcon}>📅</span>
-                <div>
-                  <strong>{isFa ? "روزانه" : "Daily"}</strong>
-                  <small>{isFa ? "تمرین" : "Practice"}</small>
-                </div>
-              </div>
-            </div>
-
-            {/* Interactive Skills Progress Grid */}
-            <div className={styles.canvasSkills} role="group"
-              aria-label={isFa ? "پیش‌نمایش شواهد یادگیری" : "Learner Twin evidence preview"}>
-              <div className={styles.skillsHeading}>
-                <span>{isFa ? "گزارش مهارت‌ها" : "Skills report"}</span>
-                <span className={styles.accuracyTag}>{isFa ? "در انتظار ارزیابی" : "Awaiting assessment"}</span>
-              </div>
-              <div className={styles.skillBars}>
-                {[
-                  { fa: "گفتار", en: "Speaking", textFa: "وضوح و روانی بیان", textEn: "Clarity and fluency" },
-                  { fa: "واژگان", en: "Vocabulary", textFa: "کاربرد واژه در جمله", textEn: "Words in context" },
-                  { fa: "شنیدار", en: "Listening", textFa: "درک نکات اصلی", textEn: "Main ideas" },
-                ].map((skill) => (
-                  <div key={skill.en} className={styles.skillRow}>
-                    <div className={styles.skillLabelRow}>
-                      <span className={styles.skillName}>{isFa ? skill.fa : skill.en}</span>
-                      <span className={styles.skillScore}>{isFa ? skill.textFa : skill.textEn}</span>
-                    </div>
-                  </div>
+            <h1 id="home-title">
+              {publishedTitle?.[locale] ||
+                (isFa ? (
+                  <>
+                    انگلیسی را با یک
+                    <br />
+                    <em>مسیر روشن شروع کن.</em>
+                  </>
+                ) : (
+                  <>
+                    A clear path
+                    <br />
+                    <em>to better English.</em>
+                  </>
                 ))}
-              </div>
-            </div>
-
-            {/* Next Recommended Milestone */}
-            <div className={styles.milestoneFooter}>
-              <div className={styles.milestoneIcon}>📚</div>
-              <div className={styles.milestoneText}>
-                <strong>{isFa ? "انتخاب کتاب مناسب" : "Coursebook matching"}</strong>
-                <small>{isFa ? "پیشنهاد کتاب پس از تعیین سطح" : "Recommendations follow your assessment"}</small>
-              </div>
+            </h1>
+            <p>{subtitle && subtitle !== originalSubtitle ? subtitle : DEFAULT_HERO_COPY[locale].subtitle}</p>
+            <div className={hero.actions}>
+              <Link
+                className={hero.primary}
+                href={
+                  cmsHero?.primaryCtaHref
+                    ? localizedPath(locale, cmsHero.primaryCtaHref)
+                    : localizedPath(locale, DEFAULT_HERO_COPY[locale].primaryCtaHref)
+                }
+              >
+                {isFa
+                  ? cmsHero?.primaryCtaLabelFa || DEFAULT_HERO_COPY.fa.primaryCtaLabel
+                  : cmsHero?.primaryCtaLabelEn || DEFAULT_HERO_COPY.en.primaryCtaLabel}
+                <span aria-hidden="true">{isFa ? "←" : "→"}</span>
+              </Link>
+              {customLink && cmsHero ? (
+                <Link className={hero.secondary} href={cmsHero.secondaryCtaHref}>
+                  {secondaryLabel || defaultLabel}
+                </Link>
+              ) : (
+                <button className={hero.secondary} type="button" onClick={openReport} aria-haspopup="dialog">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+                    <path d="M6 3h8l5 5v13H5V3h1Zm8 0v6m-6 4h8m-8 4h6" />
+                  </svg>
+                  {DEFAULT_HERO_COPY[locale].secondaryCtaLabel}
+                </button>
+              )}
             </div>
           </div>
+          <HomeDoor locale={locale} />
         </div>
+        <div className={hero.trust}>
+          <Link
+            ref={trustItem0Ref}
+            className={scrollRevealClass}
+            style={buildRevealStyle({
+              delay: 0,
+              mobileDelay: 0,
+              distance: 18,
+              mobileDistance: 12,
+              duration: 460,
+              mobileDuration: 360,
+            })}
+            href={localizedPath(locale, "/placement")}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="4" y="2" width="16" height="20" rx="3" />
+              <path d="M8 8h8M8 12h8M8 16h4" />
+            </svg>
+            <span>
+              <strong>{isFa ? "تعیین سطح بر اساس CEFR" : "CEFR placement"}</strong>
+              <small>{isFa ? "سطحت رو در شش مهارت بسنج" : "Check your level across six skills"}</small>
+            </span>
+          </Link>
+          <Link
+            ref={trustItem1Ref}
+            className={scrollRevealClass}
+            style={buildRevealStyle({
+              delay: 70,
+              mobileDelay: 0,
+              distance: 18,
+              mobileDistance: 12,
+              duration: 460,
+              mobileDuration: 360,
+            })}
+            href={localizedPath(locale, "/teachers")}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="7" r="4.3" />
+              <path d="M3 22v-2a9 7 0 0 1 18 0v2" />
+            </svg>
+            <span>
+              <strong>{isFa ? "آشنایی با مدرس‌ها" : "Meet the teachers"}</strong>
+              <small>
+                {isFa ? "تخصص و سابقهٔ مدرس‌ها رو ببین" : "Explore experience and specialties"}
+              </small>
+            </span>
+          </Link>
+          <Link
+            ref={trustItem2Ref}
+            className={scrollRevealClass}
+            style={buildRevealStyle({
+              delay: 140,
+              mobileDelay: 0,
+              distance: 18,
+              mobileDistance: 12,
+              duration: 460,
+              mobileDuration: 360,
+            })}
+            href={localizedPath(locale, "/pricing")}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="1.5" y="4" width="21" height="16" rx="3" />
+              <path d="M2 9h20M5 15h6" />
+            </svg>
+            <span>
+              <strong>{isFa ? "تعرفه‌های شفاف" : "Transparent pricing"}</strong>
+              <small>{isFa ? "هزینه و امکانات هر طرح رو ببین" : "Check prices and included features"}</small>
+            </span>
+          </Link>
+        </div>
+        <dialog ref={report} className={hero.report} aria-labelledby="example-title">
+          <form method="dialog">
+            <h2 id="example-title">{isFa ? "نمونهٔ کارنامه" : "Sample report"}</h2>
+            <button type="submit" aria-label={isFa ? "بستن" : "Close"}>
+              ×
+            </button>
+          </form>
+          <p>
+            {isFa
+              ? "این مثال فرضی است. برای این زبان‌آموز، تمرین مکالمه و نگارش در اولویت است."
+              : "This fictional learner would benefit most from speaking and writing practice."}
+          </p>
+          <dl>
+            {[
+              { fa: "واژگان", en: "Vocabulary", level: "B2" },
+              { fa: "گرامر", en: "Grammar", level: "B1" },
+              { fa: "خواندن", en: "Reading", level: "B2" },
+              { fa: "شنیدن", en: "Listening", level: "B1" },
+              { fa: "مکالمه", en: "Speaking", level: "A2" },
+              { fa: "نگارش", en: "Writing", level: "A2" },
+            ].map((skill) => (
+              <div key={skill.en}>
+                <dt>{isFa ? skill.fa : skill.en}</dt>
+                <dd dir="ltr">{skill.level}</dd>
+              </div>
+            ))}
+          </dl>
+        </dialog>
       </section>
 
       <section id="how"
@@ -358,41 +307,8 @@ export function HomePage({ locale }: { locale: PublicLocale }) {
         <GoalJourneyNavigator
           locale={locale}
           selectedGoal={selectedGoal}
-          selectedStepIndex={selectedStepIndex}
-          onSelectGoal={handleSelectGoal}
-          onSelectStep={setSelectedStepIndex}
+          onSelectGoal={setSelectedGoal}
         />
-      </section>
-
-      <section className={styles.humanBand}>
-        <div className={styles.humanCopy}>
-          <span className={styles.sectionLabel}>{isFa ? "استاد واقعی + هوش مصنوعی" : "AI + human guidance"}</span>
-          <h2>
-            {isFa ? (
-              <>
-                <span className={styles.humanNavyText}>یادگیری هوشمند،</span>{" "}
-                <span className={styles.humanTealHighlight}>همراهی واقعی</span>
-              </>
-            ) : (
-              "AI for personalization, with human review where it matters"
-            )}
-          </h2>
-          <p>{isFa ? "هر موقع خواستی با هوش مصنوعی تمرین کن و اشکالاتت رو بگیر؛ سر کلاس آنلاین هم استاد باهات کار می‌کنه و بهت بازخورد میده تا سریع‌تر پیشرفت کنی." : "Endoora’s teacher marketplace is built around verification, least-privilege data access, and clear links to learning evidence. AI supports—not replaces—professional judgment."}</p>
-          <Link className={styles.textLink} href={localizedPath(locale, "/teachers")}>{isFa ? "دیدن لیست استادها" : "Explore the teacher pathway"}<span aria-hidden="true">{isFa ? "←" : "→"}</span></Link>
-        </div>
-        <ol className={styles.humanSteps}>
-          <li><span>01</span><strong>{isFa ? "سنجش سطح تو" : "Learning evidence"}</strong><small>{isFa ? "دیدن توانایی‌های واقعی" : "Only relevant data"}</small></li>
-          <li><span>02</span><strong>{isFa ? "تمرین هوشمند" : "AI suggestion"}</strong><small>{isFa ? "تمرین ۲۴ ساعته" : "With explicit limits"}</small></li>
-          <li><span>03</span><strong>{isFa ? "کلاس با استاد" : "Teacher feedback"}</strong><small>{isFa ? "مکالمه و رفع اشکال" : "Within authorized access"}</small></li>
-        </ol>
-      </section>
-
-      <section id="waitlist" className={styles.waitlist} aria-labelledby="waitlist-heading">
-        <div className={styles.waitlistCopy}>
-          <h2 id="waitlist-heading">{homeCopy[locale].waitlistTitle}</h2>
-          <p>{homeCopy[locale].waitlistBody}</p>
-        </div>
-        <WaitlistForm locale={locale} source="home" />
       </section>
     </>
   );

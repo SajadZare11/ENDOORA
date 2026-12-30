@@ -1,6 +1,5 @@
 "use client";
 
-import { deferSetup } from "@/lib/defer-setup";
 import React, { useState, useEffect, use } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -28,6 +27,8 @@ import {
   RealLifeLessonProgress,
   RealLifeLevelSummary,
 } from "@/lib/real-life-progress";
+import { useEntitlements } from "@/lib/use-entitlements";
+import { PaywallConversionCard } from "@/components/monetization/PaywallConversionCard";
 import styles from "@/components/video-learning/video-learning.module.css";
 
 interface PageProps {
@@ -59,27 +60,11 @@ export default function LevelVideoCatalogPage({ params }: PageProps) {
   const [aefSummary, setAefSummary] = useState<AEFLevelSummary | null>(null);
 
   const [lockedNotice, setLockedNotice] = useState<string | null>(null);
-  const [freeAccessMode, setFreeAccessMode] = useState<boolean>(true);
+  const { hasScope, loading: entitlementsLoading } = useEntitlements();
+  const hasPlusAccess = hasScope("self_study:all");
 
   const speakoutLessons: RealLifeVideoLesson[] = getRealLifeLessonsByLevel(rawLevel);
   const aefLessons: AEFVideoLesson[] = getAEFLessonsByLevel(rawLevel);
-
-  useEffect(() => deferSetup(() => {
-    try {
-      const saved = localStorage.getItem("endoora_free_video_access");
-      if (saved !== null) {
-        setFreeAccessMode(saved === "true");
-      }
-    } catch {}
-  }), []);
-
-  const handleToggleFreeAccess = () => {
-    const nextVal = !freeAccessMode;
-    setFreeAccessMode(nextVal);
-    try {
-      localStorage.setItem("endoora_free_video_access", String(nextVal));
-    } catch {}
-  };
 
   useEffect(() => {
     const loadData = () => {
@@ -429,7 +414,7 @@ export default function LevelVideoCatalogPage({ params }: PageProps) {
         </div>
       )}
 
-      {/* Free Access & Level Info Bar */}
+      {/* Entitlement & Level Info Bar */}
       <div
         style={{
           display: "flex",
@@ -438,45 +423,67 @@ export default function LevelVideoCatalogPage({ params }: PageProps) {
           flexWrap: "wrap",
           gap: "1rem",
           margin: "1rem 0 1.25rem",
-          padding: "0.75rem 1rem",
-          background: "#ffffff",
-          border: "1px solid #e2e8f0",
-          borderRadius: "14px",
+          padding: "0.85rem 1.1rem",
+          background: "var(--color-surface)",
+          border: "1px solid var(--color-border)",
+          borderRadius: "var(--radius-card)",
+          boxShadow: "var(--shadow-subtle)",
         }}
       >
-        <div style={{ fontSize: "0.95rem", fontWeight: 800, color: "#1e293b" }}>
-          🎥 فهرست دروس ویدیویی ({activeLessons.length} درس آماده پخش)
+        <div style={{ fontSize: "0.95rem", fontWeight: 800, color: "var(--color-text)" }}>
+          🎥 فهرست دروس تعاملی ویدیو-محور ({activeLessons.length} درس آماده پخش)
         </div>
-        <button
-          type="button"
-          onClick={handleToggleFreeAccess}
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            gap: "0.5rem",
-            padding: "0.45rem 0.95rem",
-            borderRadius: "10px",
-            border: freeAccessMode ? "1.5px solid #10b981" : "1px solid #cbd5e1",
-            background: freeAccessMode ? "#ecfdf5" : "#f8fafc",
-            color: freeAccessMode ? "#047857" : "#475569",
-            fontSize: "0.825rem",
-            fontWeight: 800,
-            cursor: "pointer",
-            boxShadow: freeAccessMode ? "0 2px 8px rgba(16, 185, 129, 0.15)" : "none",
-            transition: "all 0.2s ease",
-          }}
-          title="تغییر حالت دسترسی به ویدیوها"
-        >
-          <span>{freeAccessMode ? "🔓 تمام ویدیوها باز هستند (حالت دسترسی آزاد)" : "🔒 قفل‌گشایی مرحله‌ای (فعال)"}</span>
-        </button>
+        {hasPlusAccess ? (
+          <span
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "0.4rem",
+              padding: "0.4rem 0.9rem",
+              borderRadius: "var(--radius-pill)",
+              background: "var(--color-success-bg)",
+              border: "1px solid var(--color-success-green)",
+              color: "var(--color-success-text)",
+              fontSize: "0.825rem",
+              fontWeight: 700,
+            }}
+          >
+            ✓ اشتراک زبان عمومی فعال (دسترسی کامل A1 تا C2)
+          </span>
+        ) : (
+          <Link
+            href="/pricing?tab=plus"
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "0.4rem",
+              padding: "0.45rem 0.95rem",
+              borderRadius: "var(--radius-pill)",
+              background: "var(--color-warning-bg)",
+              border: "1px solid var(--color-achievement-amber)",
+              color: "var(--color-warning-text)",
+              fontSize: "0.825rem",
+              fontWeight: 700,
+              textDecoration: "none",
+            }}
+          >
+            🔒 درس ۱ سطح A1 رایگان — باز کردن همه سطوح با اشتراک زبان عمومی ←
+          </Link>
+        )}
       </div>
+
+      {!entitlementsLoading && !hasPlusAccess && rawLevel !== "a1" && (
+        <PaywallConversionCard variant="plus_video" />
+      )}
 
       {/* Lessons Grid for Selected Track */}
       <div className={styles.videoGrid}>
         {activeLessons.map((lesson) => {
-          const isUnlocked = freeAccessMode || (selectedTrack === "speakout"
+          const isFreeSampleEpisode = rawLevel === "a1" && lesson.episodeNumber === 1;
+          const isProgressionUnlocked = selectedTrack === "speakout"
             ? isRealLifeLessonUnlocked(rawLevel, lesson.episodeNumber, speakoutProgress)
-            : isAEFLessonUnlocked(rawLevel, lesson.episodeNumber, aefProgress));
+            : isAEFLessonUnlocked(rawLevel, lesson.episodeNumber, aefProgress);
+          const isUnlocked = isFreeSampleEpisode || (hasPlusAccess && isProgressionUnlocked);
 
           const prog = activeProgress[lesson.id.toLowerCase()];
           const isCompleted = prog?.isCompleted ?? false;
@@ -488,9 +495,15 @@ export default function LevelVideoCatalogPage({ params }: PageProps) {
           const handleLockedClick = (e: React.MouseEvent) => {
             if (!isUnlocked) {
               e.preventDefault();
-              setLockedNotice(
-                `ویدیوی شماره ${lesson.episodeNumber} از مسیر ${selectedTrack === "speakout" ? "دنیای واقعی" : "AEF"} قفل است! ابتدا ویدیوی شماره ${lesson.episodeNumber - 1} را حداقل ۸۰٪ تماشا کرده و در آزمون آن نمره بالای ۷۰٪ کسب کنید.`
-              );
+              if (!hasPlusAccess) {
+                setLockedNotice(
+                  "این درس ویدیویی با اشتراک «زبان عمومی» باز می‌شه. درس اول سطح مبتدی (A1) رایگان است؛ برای باز شدن همه سطوح A1 تا C2 اشتراک زبان عمومی تهیه کنید."
+                );
+              } else {
+                setLockedNotice(
+                  `درس شماره ${lesson.episodeNumber} قفل است! ابتدا درس شماره ${lesson.episodeNumber - 1} را تکمیل کنید.`
+                );
+              }
               window.scrollTo({ top: 220, behavior: "smooth" });
             }
           };
@@ -545,7 +558,7 @@ export default function LevelVideoCatalogPage({ params }: PageProps) {
                       position: "absolute",
                       top: "0.75rem",
                       left: "0.75rem",
-                      background: "rgba(15, 23, 42, 0.75)",
+                      background: "rgba(15, 23, 42, 0.78)",
                       backdropFilter: "blur(4px)",
                       color: "#ffffff",
                       fontSize: "0.725rem",
@@ -555,6 +568,28 @@ export default function LevelVideoCatalogPage({ params }: PageProps) {
                     }}
                   >
                     درس {lesson.episodeNumber} · {lesson.unit}
+                  </div>
+
+                  {/* Top Right Access Pill: Free Sample vs Plus */}
+                  <div
+                    style={{
+                      position: "absolute",
+                      top: "0.75rem",
+                      right: "0.75rem",
+                      background: isFreeSampleEpisode
+                        ? "var(--color-success-green)"
+                        : hasPlusAccess
+                          ? "rgba(15, 23, 42, 0.72)"
+                          : "var(--color-warning-orange)",
+                      color: "#ffffff",
+                      fontSize: "0.72rem",
+                      fontWeight: 800,
+                      padding: "0.22rem 0.6rem",
+                      borderRadius: "999px",
+                      boxShadow: "0 2px 8px rgba(0,0,0,0.22)",
+                    }}
+                  >
+                    {isFreeSampleEpisode ? "رایگان" : hasPlusAccess ? "✓ باز است" : "✨ اشتراکی"}
                   </div>
 
                   {/* Bottom Right Duration */}

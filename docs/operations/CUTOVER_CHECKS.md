@@ -34,7 +34,9 @@ The counts cover initiated or pending payments, bookings and scheduled teacher s
 
 ## Verify the exact application images
 
-The base Compose file supports building from a checkout. For a reviewed release, apply [the release overlay](../../infra/docker-compose.release.yml) last. It removes the application build steps and uses the reviewed API digest for both the API and the scheduled worker. It requires the exact API and web images to be present on the host. The database, cache and gateway still use the base configuration. Record and review those images separately.
+The base Compose file supports building from a checkout. For a reviewed release, apply [the release overlay](../../infra/docker-compose.release.yml) last. It removes the application build steps and uses the reviewed API digest for the API, password login replicas and scheduled worker. It requires the exact API and web images to be present on the host. The database, cache and gateway still use the base configuration. Record and review those images separately.
+
+The base stack starts one API and two password login replicas. For two of each, pass `--scale api=2 --scale login=2` to Compose `up` after migrations. Keep the same files, project and scale flags on subsequent updates. The login defaults are controlled by `ENDOORA_LOGIN_REPLICAS`, `ENDOORA_LOGIN_WORKERS`, `ENDOORA_LOGIN_THREADS`, `ENDOORA_LOGIN_CPUS` and `ENDOORA_LOGIN_MEMORY`. Budget CPU and database connections for all replicas. Check both public login paths through Nginx and confirm the resulting session can load the learner profile and games. The HA overlay has its own API topology.
 
 On the intended Docker host, stage the reviewed registry images by digest. Set `ENDOORA_API_REPOSITORY` and `ENDOORA_WEB_REPOSITORY` to the registry paths without tags or digests. Use the same `ENDOORA_API_DIGEST` and `ENDOORA_WEB_DIGEST` as the reviewed index. Preserve the previous working pair. Keep the separately approved index hash outside the evidence directory.
 
@@ -44,7 +46,7 @@ python scripts/check_release_images.py \
   --api-repository "$ENDOORA_API_REPOSITORY" --web-repository "$ENDOORA_WEB_REPOSITORY"
 ```
 
-This checks local image availability and resolves the declared registry digests to Docker image IDs. It does not validate all reports or authorize deployment. The web health check requires a successful response from both its own health route and the maintenance status route through Django. Either a paused or an open response is valid. Unknown status blocks readiness. Repeat the command with `--running` after the switch to inspect the named production API, web and worker containers from the base Compose file. A mismatch or missing healthy status for the worker, web or API requires a hold. Verify actual job completion and alert delivery separately. Do not mount the Docker socket inside the application.
+This checks local image availability and resolves the declared registry digests to Docker image IDs. It does not validate all reports or authorize deployment. The web health check requires a successful response from both its own health route and the maintenance status route through Django. Either a paused or an open response is valid. Unknown status blocks readiness. Repeat the command with `--running` after the switch. It uses the project label on `endoora-prod-web` to check all base-stack API and login replicas alongside web and worker. Verify desired replica counts separately using `docker compose ps`. Hold the release for missing replicas, health failures or image mismatches. Verify actual job completion and alert delivery separately. Do not mount the Docker socket inside the application.
 
 ## When the old application cannot save against the new schema
 

@@ -288,7 +288,7 @@ export default function VocabularyHubPage() {
     <div className={styles.container}>
       <Link className={styles.backLink} href="/dashboard">
         <span aria-hidden="true">{isFa ? "←" : "→"}</span>
-        {isFa ? "بازگشت به داشبورد" : "Back to dashboard"}
+        {isFa ? "بازگشت به خانه" : "Back to dashboard"}
       </Link>
 
       {/* Hero Section */}
@@ -296,16 +296,16 @@ export default function VocabularyHubPage() {
         <div className={styles.heroHeader}>
           <div>
             <h1 className={styles.heroTitle}>
-              {isFa ? "مدیریت واژگان و مرور فاصله‌دار (SRS)" : "Vocabulary Bank & SRS Review"}
+              {isFa ? "واژه‌های من" : "Vocabulary Bank & SRS Review"}
             </h1>
             <p className={styles.heroSubtitle}>
               {isFa
-                ? "واژگان جدید از رایتینگ‌ها، مکالمات و تکالیف شما شناسایی می‌شوند و پس از تأیید شما، با الگوریتم علمی تکرار فاصله‌دار به حافظه بلندمدت سپرده می‌شوند."
+                ? "واژه‌های پیشنهادی را بررسی کن و هر کدام را که می‌خواهی به مرور روزانه اضافه کن."
                 : "Vocabulary surfaces from your actual writing, roleplay, and lessons. Approve items into your personal SRS deck for evidence-grounded long-term retention."}
             </p>
           </div>
           <span className={`${styles.heroBadge} ${dueCount > 0 ? styles.heroBadgeWarning : styles.heroBadgeSuccess}`}>
-            {isFa ? `${dueCount} کارت موعد مرور` : `${dueCount} Cards Due`}
+            {isFa ? loading || loadError ? "واژه‌های حساب" : `${dueCount.toLocaleString("fa-IR")} واژه برای مرور` : `${dueCount} Cards Due`}
           </span>
         </div>
 
@@ -343,8 +343,7 @@ export default function VocabularyHubPage() {
         </div>
       )}
 
-      {/* Stats Ribbon */}
-      <div className={styles.statsGrid}>
+      {(!isFa || !loadError) && <div className={styles.statsGrid}>
         <div className={styles.statCard}>
           <span className={styles.statLabel}>{isFa ? "کل واژگان ثبت‌شده" : "Total Cards"}</span>
           <span className={styles.statValue}>{loading ? "…" : cards.length}</span>
@@ -362,7 +361,7 @@ export default function VocabularyHubPage() {
           <span className={styles.statValue} style={{ color: "var(--color-success-text)" }}>{loading ? "…" : cards.filter((c) => c.status === "mastered").length}</span>
         </div>
         <div className={styles.statCard}>
-          <span className={styles.statLabel}>{isFa ? "کارت‌های پرخطا (Leech)" : "Leeches"}</span>
+          <span className={styles.statLabel}>{isFa ? "واژه‌های دشوار" : "Leeches"}</span>
           <span className={styles.statValue} style={{ color: leechCount > 0 ? "var(--color-error-text)" : "inherit" }}>
             {loading ? "…" : leechCount}
           </span>
@@ -371,7 +370,7 @@ export default function VocabularyHubPage() {
           <span className={styles.statLabel}>{isFa ? "صندوق تأیید نشده" : "Inbox Pending"}</span>
           <span className={styles.statValue}>{loading ? "…" : candidates.length}</span>
         </div>
-      </div>
+      </div>}
 
       {statusError && (
         <div
@@ -783,7 +782,7 @@ export default function VocabularyHubPage() {
       {/* Educational Notice - Product Constitution Rule #8 */}
       <footer className={styles.disclaimer}>
         {isFa
-          ? "سامانه تکرار فاصله‌دار ایندورا (SRS) بر مبنای الگوریتم SM-2 بهینه‌سازی شده برای یادگیرندگان ایرانی طراحی شده است. فواصل مرور به صورت کاملاً شفاف و بدون وعده‌های اغراق‌آمیز حافظه فوتوگرافیک محاسبه می‌گردد."
+          ? "زمان مرور هر واژه با توجه به پاسخ‌های تو تغییر می‌کند."
           : "Endoora's Spaced Repetition System operates on empirical cognitive intervals. Next review dates are transparently displayed without false photographic memory guarantees."}
       </footer>
     </div>

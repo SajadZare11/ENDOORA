@@ -411,6 +411,14 @@
   letter-spacing: 0.05em;
 }
 
+details.promptsShelf > summary {
+  cursor: pointer;
+  min-block-size: 44px;
+  line-height: 44px;
+  font-size: 0.9rem;
+  letter-spacing: normal;
+}
+
 .promptsButtonsGroup {
   display: flex;
   gap: var(--space-2);

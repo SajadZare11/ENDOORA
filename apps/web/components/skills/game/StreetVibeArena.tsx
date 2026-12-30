@@ -1,11 +1,12 @@
 "use client";
 
+import { useGameAttempt } from "./use-game-attempt";
+import { useSkillBoard } from "./use-skill-board";
 import { useRoundTimers } from "./useRoundTimers";
 import { SkillStageBriefingModal } from "./SkillStageBriefingModal";
 import { shuffleVocabulary } from "../../../data/skills/games/website-books-vocab";
 import { STREET_SECONDS, vocabularyResult } from "../../../lib/skills/vocabulary-rules";
 import { useEffectEvent } from "react";
-import { deferSetup } from "@/lib/defer-setup";
 import { getSpeechRecognitionCtor } from "@/lib/speech-recognition";
 import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import styles from "./street-vibe.module.css";
@@ -17,7 +18,6 @@ import type {
   StreetVibeWave3ChainTurn,
   MatchTurnLog,
   MatchPayload,
-  GhostRivalProfile,
   NpcReactionMood,
 } from "../../../data/skills/games/street-vibe-types";
 import {
@@ -57,6 +57,7 @@ export function StreetVibeArena(props: Props) {
 }
 
 function StreetMatch({ level, onClose, onNextLevel, onOpenLeaderboard, onRetry }: Props & { onRetry: () => void }) {
+  const attempt = useGameAttempt(level);
   const stage: StreetVibeStage = useMemo(() => getStreetVibeStage(level.levelNumber), [level.levelNumber]);
   const [deck] = useState(() => ({
     replies: stage.wave1Items.map(item => shuffleVocabulary(item.options)),
@@ -114,7 +115,15 @@ function StreetMatch({ level, onClose, onNextLevel, onOpenLeaderboard, onRetry }
   const recognitionRef = useRef<any>(null);
 
   // Live Ghost Rival
-  const [ghostRival, setGhostRival] = useState<GhostRivalProfile | null>(() => getLiveGhostRival(0));
+  const daily = useSkillBoard("A1", "daily", true, "vocabulary");
+  const ghostRival = useMemo(() => {
+    if (!daily.owner) return getLiveGhostRival(score);
+    const rivals = daily.tables?.vocabulary.entries.filter(entry => !entry.isCurrentUser) ?? [];
+    const next = rivals.filter(entry => entry.score >= score).at(-1);
+    if (next) return { ...next, distanceToOvertake: next.score - score + 1 };
+    return rivals[0] ? { ...rivals[0], distanceToOvertake: 0 } : null;
+  }, [daily.owner, daily.tables, score]);
+  const previousRival = useRef(ghostRival);
 
   // Double-or-Nothing Vault Modal State
   const [isVaultModalOpen, setIsVaultModalOpen] = useState<boolean>(false);
@@ -203,19 +212,14 @@ function StreetMatch({ level, onClose, onNextLevel, onOpenLeaderboard, onRetry }
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [onClose]);
 
-  // Update Live Ghost Rival as score changes
-  useEffect(() => deferSetup(() => {
-    const rival = getLiveGhostRival(score);
-    if (rival) {
-      if (ghostRival && rival.id !== ghostRival.id && score > ghostRival.score) {
-        showToast(`OVERTAKEN: ${ghostRival.name}! 🚀`, "#10b981");
-        soundSynth.playCombo(3);
-      }
-      if (!ghostRival || ghostRival.id !== rival.id) {
-        setGhostRival(rival);
-      }
+  useEffect(() => {
+    const previous = previousRival.current;
+    if (previous && score > previous.score && previous.distanceToOvertake > 0) {
+      showToast(`OVERTAKEN: ${previous.name}! 🚀`, "#10b981");
+      soundSynth.playCombo(3);
     }
-  }), [score, ghostRival, showToast]);
+    previousRival.current = ghostRival;
+  }, [ghostRival, score, showToast]);
 
   const endMatch = () => {
     if (ended.current) return;
@@ -267,6 +271,10 @@ function StreetMatch({ level, onClose, onNextLevel, onOpenLeaderboard, onRetry }
       wave: activeWave, targetWord: item.targetWord, responseTimeSeconds: responseTimeMs / 1000,
       currentStreak: streak, usedMic, voiceMatched: usedMic,
     });
+    const selected = !selectedText ? [] : "options" in item
+      ? [item.options.findIndex(o => o.text === selectedText)]
+      : selectedText.split(", ").map(id => item.trayItems.findIndex(t => t.id === id));
+    attempt.add(Math.round(calc.speedBonus * 10), Math.round(calc.noveltyWeight * 10), +usedMic, ...selected);
     const completedChain = activeWave === 3 && w3TurnStep === 4 &&
       turnLogs.filter(t => t.wave === 3 && t.isCorrect).length === 3;
     const earnedPoints = correct ? calc.finalQuestionPoints + (completedChain ? stage.wave3Boss.completionBonus : 0) : 0;
@@ -293,6 +301,8 @@ function StreetMatch({ level, onClose, onNextLevel, onOpenLeaderboard, onRetry }
       const answer = "options" in item
         ? item.playerTemplate.replace("___", item.options.find(o => o.isCorrect)!.text)
         : item.trayItems.filter(t => item.targetItemIds.includes(t.id)).map(t => t.nameEn).join(" + ");
+      attempt.miss(questionId, "options" in item ? item.playerTemplate : "Find " + item.targetWord,
+        answer, "واژه را در موقعیت مکالمه دوباره به کار ببر.");
       setActiveComedyReaction(answer);
     }
     delay(advance, correct ? 650 : 2000);
@@ -434,6 +444,9 @@ function StreetMatch({ level, onClose, onNextLevel, onOpenLeaderboard, onRetry }
     setVaultSelectedChoice(choiceIndex);
     const option = deck.vault[choiceIndex];
 
+    attempt.add(stage.vaultQuestion.options.indexOf(option));
+    if (!option.isCorrect) attempt.miss("vault", stage.vaultQuestion.playerTemplate,
+      stage.vaultQuestion.options.find(o => o.isCorrect)!.text, "به واژه‌های قبل و بعد از جای خالی دقت کن.");
     const outcome = resolveDoubleOrNothingVault(score, true, option.isCorrect);
 
     if (option.isCorrect) {
@@ -487,7 +500,7 @@ function StreetMatch({ level, onClose, onNextLevel, onOpenLeaderboard, onRetry }
     const verdict = vocabularyResult("A1", stage.stageNumber, correctCount, totalCount);
     const passed = clientValidation.isValid && verdict.passed;
     const outcome = recordVocabRushCompletion("vocabulary", "A1", stage.stageNumber,
-      finalScore, accuracyPct, correctCount, totalCount, stage.xpReward, { ...verdict, passed });
+      finalScore, accuracyPct, correctCount, totalCount, stage.xpReward, { ...verdict, passed, attempt: attempt.result() });
 
     // Asynchronously send to server anti-cheat endpoint
     try {
@@ -630,7 +643,7 @@ function StreetMatch({ level, onClose, onNextLevel, onOpenLeaderboard, onRetry }
         {ghostRival && (
           <div
             className={styles.ghostRivalWidget}
-            title="رقیب بالای سر شما در جدول هفتگی استریت‌وایب"
+            title={daily.owner ? "مقایسه با رکوردهای امروز واژگان A1" : "رقیب تمرینی نمونه"}
             onClick={onOpenLeaderboard}
             style={{ cursor: "pointer" }}
           >
@@ -640,7 +653,7 @@ function StreetMatch({ level, onClose, onNextLevel, onOpenLeaderboard, onRetry }
               <span className={styles.ghostPoints}>
                 {ghostRival.distanceToOvertake > 0
                   ? `سبقت: ${ghostRival.distanceToOvertake} pts`
-                  : "🏆 صدرنشین شدی!"}
+                  : "🏆 بالاتر از رکورد رقیب"}
               </span>
             </div>
           </div>

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState, useEffect } from "react";
 import { useLearnerHome } from "./LearnerShell";
+import { PersianDashboard } from "./PersianDashboard";
 import { trackPrimaryAction } from "../../lib/learner-dashboard";
 import { useTwin } from "../twin/useTwin";
 import { getLearnerTwin, TWIN_CATALOG } from "../../lib/ai/learner-twin-store";
@@ -10,6 +11,11 @@ import { DktEngine, type DktPredictionResult } from "../../lib/dkt-engine/dkt-en
 import { endooraIndexToCefr } from "../../lib/adaptive-engine";
 
 export function LearnerDashboard() {
+  const { data, locale } = useLearnerHome();
+  return locale === "fa" ? <PersianDashboard key={data.user_id} data={data} /> : <DefaultDashboard />;
+}
+
+function DefaultDashboard() {
   const { data, locale } = useLearnerHome();
   const fa = locale === "fa";
   const action = data.primary_action;

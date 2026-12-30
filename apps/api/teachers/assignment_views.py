@@ -195,6 +195,8 @@ class TeacherAssignmentPublishView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def post(self, request, assignment_id):
+        from marketplace.verification import require_teacher_stage_tier
+        require_teacher_stage_tier(request.user, 3, "انتشار تکلیف برای زبان‌آموزان")
         try:
             assignment = AssignmentService.publish_assignment(
                 teacher=request.user,
@@ -237,6 +239,8 @@ class TeacherSubmissionGradingDetailView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def get(self, request, attempt_id):
+        from marketplace.verification import require_teacher_stage_tier
+        require_teacher_stage_tier(request.user, 3, "صف تصحیح و بازخورد")
         try:
             data = AssignmentService.get_submission_grading_detail(
                 teacher=request.user,
@@ -253,6 +257,8 @@ class TeacherAttemptGradeView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def post(self, request, attempt_id):
+        from marketplace.verification import require_teacher_stage_tier
+        require_teacher_stage_tier(request.user, 3, "ثبت نمره و بازخورد زبان‌آموز")
         serializer = GradeAttemptInputSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
@@ -279,6 +285,8 @@ class TeacherSubmissionsQueueView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def get(self, request):
+        from marketplace.verification import require_teacher_stage_tier
+        require_teacher_stage_tier(request.user, 3, "صف تصحیح و بازخورد")
         class_id = request.query_params.get("class_id")
         assignment_id = request.query_params.get("assignment_id")
         status_filter = request.query_params.get("status")
@@ -295,6 +303,8 @@ class TeacherClassGradebookView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def get(self, request, class_id):
+        from marketplace.verification import require_teacher_stage_tier
+        require_teacher_stage_tier(request.user, 3, "دفتر نمرات و کارنامه کلاس")
         try:
             data = AssignmentService.get_class_gradebook(
                 teacher=request.user,
@@ -311,6 +321,8 @@ class TeacherClassGradebookExportView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def get(self, request, class_id):
+        from marketplace.verification import require_teacher_stage_tier
+        require_teacher_stage_tier(request.user, 3, "خروجی دفتر نمرات کلاس")
         try:
             csv_content = AssignmentService.export_class_gradebook_csv(
                 teacher=request.user,
@@ -433,7 +445,10 @@ class LearnerAssignmentStartView(APIView):
             attempt = AssignmentService.start_learner_attempt(
                 learner=request.user,
                 assignment_id=str(assignment_id),
+                resume_id=request.query_params.get("resume_id", ""),
             )
+            if attempt.status == AttemptStatus.TIMED_OUT:
+                return Response({"code": "attempt_timed_out"}, status=status.HTTP_409_CONFLICT)
             payload = AssignmentService.get_attempt_learner_payload(attempt)
             return Response(payload, status=status.HTTP_200_OK)
         except AssessmentPaused:

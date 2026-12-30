@@ -281,7 +281,13 @@ export function resolveSherlockStage(stage: DetectiveStage, saved: SherlockDecis
 // Recognition normally omits punctuation. Two opposing commands can have identical
 // opening words ("Watson, cut the ..."), so a prefix alone is never sufficient.
 function normalizeSpeech(text: string) {
-  return text.toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+  return text.toLowerCase().replace(/’/g, "'").replace(/\bwon't\b/g, "will not")
+    .replace(/\b(can't|cannot)\b/g, "can not").replace(/n't\b/g, " not")
+    .replace(/\b(i'm|we're|i've|it's|what's)\b/g, word => ({
+      "i'm": "i am", "we're": "we are", "i've": "i have", "it's": "it is", "what's": "what is",
+    }[word] ?? word))
+    .replace(/'/g, "").replace(/[^a-z0-9]+/g, " ").trim()
+    .replace(/\bm ?i (six|6)\b/g, "mi6").replace(/\bdoctor\b/g, "dr");
 }
 
 export function matchSherlockSpeech(task: DetectiveSpeakingTask, spoken: string) {
@@ -292,8 +298,21 @@ export function matchSherlockSpeech(task: DetectiveSpeakingTask, spoken: string)
   if (wire && (!includes(wire[1]) || includes(wire[1] === "black" ? "white" : "black"))) {
     return { matched: 0, accepted: false };
   }
-  const matched = task.targetKeywords.filter(kw => includes(kw.phrase) || kw.synonyms.some(includes)).length;
-  const accepted = includes(model) || task.alternativeResponsesEn.some(alt => includes(alt.phraseEn))
-    || (matched > 0 && matched * 2 >= task.targetKeywords.length);
+  const authored = [model, ...task.alternativeResponsesEn.map(alt => normalizeSpeech(alt.phraseEn))];
+  const answer = words.trim();
+  if (!answer) return { matched: 0, accepted: false };
+  if (authored.includes(answer)) return { matched: task.targetKeywords.length, accepted: true };
+  if (task.fallbackChoices.slice(1).some(d => normalizeSpeech(d) === answer)) {
+    return { matched: 0, accepted: false };
+  }
+  const negative = /\b(?:not|never|dont|doesnt|didnt|wont|isnt|wasnt|cant|cannot|shouldnt|mustnt)\b/;
+  if (negative.test(answer) && !authored.some(a => negative.test(a))) return { matched: 0, accepted: false };
+  const hits = task.targetKeywords.filter(kw => includes(kw.phrase) || kw.synonyms.some(includes));
+  const matched = hits.length;
+  if (authored.some(phrase => phrase && includes(phrase))) return { matched: task.targetKeywords.length, accepted: true };
+  const count = answer.split(" ").length;
+  const onlyQuestionStem = hits.every(k => /^(what|where|when|who|why|how)\b/.test(normalizeSpeech(k.phrase)));
+  const accepted = count >= Math.min(3, model.split(" ").length) && matched > 0
+    && (!onlyQuestionStem || matched === task.targetKeywords.length) && matched * 2 >= task.targetKeywords.length;
   return { matched, accepted };
 }

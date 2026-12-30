@@ -15,8 +15,19 @@
   max-inline-size: 100%; padding: .65rem; border: 1px solid #617885; border-radius: .4rem;
 }
 .page .clock {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: .25rem .75rem; border-radius: .6rem; box-shadow: 0 3px 14px #15344112;
   position: sticky; top: 76px; background: var(--color-surface, white); padding: .65rem;
   font-variant-numeric: tabular-nums; border-bottom: 1px solid #879ba4; z-index: 1;
 }
+.page .clock button { margin: .1rem; padding: .2rem .55rem; min-width: 2rem; border-radius: .5rem; border: 1px solid #879ba4; }
+.page .clock button:hover:enabled { background: #d7f3ef; color: #143937; }
+.urgent { background: #ffe4d5; color: #862707; border-radius: .35rem; padding-inline: .5rem; }
+.section [id] { scroll-margin-block-start: 13rem; }
+@media (max-width: 480px) {
+  .page .clock { font-size: .85rem; padding: .4rem; gap: .15rem; }
+  .page .clock div { display: flex; flex-wrap: wrap; }
+}
+@media (max-height: 480px) { .page .clock { position: static; } }
 .page dialog { margin: auto; border-radius: .6rem; padding: 1.5rem; max-width: min(90vw, 32rem); }
 .page dialog::backdrop { background: rgb(0 0 0 / 50%); }

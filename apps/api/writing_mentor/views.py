@@ -79,6 +79,16 @@ class DraftAnalyzeView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request, draft_id):
+        from django.conf import settings as django_settings
+        from rest_framework.exceptions import ValidationError as DRFValidationError
+        from marketplace.entitlements import check_and_consume_ai_quota
+
+        if getattr(django_settings, "ENDOORA_ENFORCE_AI_QUOTA", not getattr(django_settings, "TESTING", False)):
+            try:
+                check_and_consume_ai_quota(request.user, "writing_mentor")
+            except DRFValidationError as exc:
+                return Response(exc.detail, status=status.HTTP_429_TOO_MANY_REQUESTS)
+
         try:
             analysis = WritingMentorService.analyze_writing(
                 learner=request.user,

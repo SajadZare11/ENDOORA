@@ -346,6 +346,18 @@ class DynamicCommissionAndWaiverTests(TestCase):
             first_name="Mina",
             last_name="Learner2",
         )
+        # Configure legacy flat-5% + 0% first-session waiver mode explicitly for this suite
+        from ledger.models import PlatformCommissionConfig
+        cfg = PlatformCommissionConfig.get_solo()
+        cfg.tiered_commission_enabled = False
+        cfg.default_commission_rate_percent = Decimal("5.00")
+        cfg.first_session_waiver_enabled = True
+        cfg.save(update_fields=[
+            "tiered_commission_enabled",
+            "default_commission_rate_percent",
+            "first_session_waiver_enabled",
+            "updated_at",
+        ])
 
     def _make_paid_booking(self, learner, rate_toman=Decimal("500000"), hours_ahead=2):
         now = timezone.now()

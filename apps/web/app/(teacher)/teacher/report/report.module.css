@@ -1,0 +1,358 @@
+/* Monthly Parent & School Principal Progress Report (/teacher/report) — Unified Amber-Gold */
+
+.container {
+  --gold-accent: var(--color-warning-orange);
+  --gold-soft: color-mix(in srgb, var(--color-achievement-amber) 14%, var(--color-surface));
+  --gold-border: color-mix(in srgb, var(--color-achievement-amber) 45%, var(--color-border));
+
+  max-inline-size: 1080px;
+  margin-inline: auto;
+  padding-block: var(--space-6) var(--space-10);
+  padding-inline: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+.kicker {
+  display: inline-block;
+  padding-block: 0.25rem;
+  padding-inline: 0.75rem;
+  border-radius: var(--radius-pill);
+  background: var(--gold-soft);
+  border: 1px solid var(--gold-border);
+  color: var(--color-warning-text);
+  font-size: var(--font-size-xs);
+  font-weight: 800;
+  margin-block-end: var(--space-2);
+}
+
+.title {
+  margin: 0 0 var(--space-1);
+  font-size: var(--font-size-xl);
+  font-weight: 900;
+  color: var(--color-text);
+}
+
+.subtitle {
+  margin: 0;
+  max-inline-size: 640px;
+  font-size: var(--font-size-sm);
+  line-height: 1.7;
+  color: var(--color-muted);
+}
+
+.headerActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.printBtn {
+  min-block-size: 42px;
+  padding-block: 0.55rem;
+  padding-inline: 1rem;
+  border-radius: var(--radius-control);
+  border: none;
+  background: linear-gradient(135deg, var(--color-warning-orange), var(--color-achievement-amber));
+  color: var(--color-action-text);
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.secondaryLink {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 42px;
+  padding-block: 0.55rem;
+  padding-inline: 1rem;
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.quotaBanner {
+  background: var(--gold-soft);
+  border: 1.5px solid var(--gold-border);
+  border-radius: var(--radius-card);
+  padding: var(--space-3) var(--space-4);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.quotaInfo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: 0.85rem;
+  color: var(--color-text);
+}
+
+.upgradeLink {
+  display: inline-flex;
+  align-items: center;
+  padding-block: 0.45rem;
+  padding-inline: 0.9rem;
+  border-radius: var(--radius-control);
+  background: var(--color-warning-orange);
+  color: var(--color-action-text);
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.filtersBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  align-items: center;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  padding: var(--space-3) var(--space-4);
+}
+
+.filterField {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.select {
+  min-block-size: 38px;
+  padding-inline: 0.75rem;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--color-border);
+  background: var(--color-canvas);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: 0.84rem;
+}
+
+.kpiGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.kpiCard {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.kpiLabel {
+  font-size: 0.8rem;
+  color: var(--color-muted);
+  font-weight: 600;
+}
+
+.kpiValue {
+  font-size: 1.5rem;
+  font-weight: 900;
+  color: var(--color-text);
+}
+
+.studentsList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.studentCard {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  padding: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  break-inside: avoid;
+}
+
+.studentTop {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.studentName {
+  margin: 0;
+  font-size: var(--font-size-md);
+  font-weight: 800;
+  color: var(--color-text);
+}
+
+.studentMeta {
+  font-size: 0.82rem;
+  color: var(--color-muted);
+}
+
+.statusPill {
+  padding-block: 0.25rem;
+  padding-inline: 0.75rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.78rem;
+  font-weight: 800;
+  background: var(--gold-soft);
+  color: var(--color-warning-text);
+}
+
+.statusPill[data-level="excellent"] {
+  background: var(--color-success-bg);
+  color: var(--color-success-text);
+}
+
+.statusPill[data-level="needs_attention"] {
+  background: var(--color-error-bg);
+  color: var(--color-error-text);
+}
+
+.metricsRow {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.metricBox {
+  background: var(--color-canvas);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  padding: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.metricBox span {
+  font-size: 0.76rem;
+  color: var(--color-muted);
+}
+
+.metricBox strong {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--color-text);
+}
+
+.parentMsgBox {
+  background: var(--color-canvas);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-control);
+  padding: var(--space-3);
+}
+
+.parentMsgHeader {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+  margin-block-end: var(--space-2);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--color-muted);
+}
+
+.copyBtn {
+  padding-block: 0.3rem;
+  padding-inline: 0.75rem;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--gold-border);
+  background: var(--gold-soft);
+  color: var(--color-warning-text);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.parentMsgPre {
+  margin: 0;
+  white-space: pre-wrap;
+  font-family: inherit;
+  font-size: 0.83rem;
+  line-height: 1.75;
+  color: var(--color-text);
+}
+
+.emptyCard {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  padding: var(--space-8);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.emptyCard h3 {
+  margin: 0;
+  color: var(--color-text);
+}
+
+.emptyCard p {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: var(--font-size-sm);
+}
+
+.errorBox {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--color-error-bg);
+  color: var(--color-error-text);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+}
+
+.loadingText {
+  text-align: center;
+  color: var(--color-muted);
+  padding: var(--space-6);
+}
+
+@media (max-width: 720px) {
+  .kpiGrid,
+  .metricsRow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media print {
+  .headerActions,
+  .quotaBanner,
+  .filtersBar,
+  .copyBtn {
+    display: none !important;
+  }
+}

@@ -95,6 +95,52 @@ export default function Grade10OverviewPage() {
         </p>
       </header>
 
+      {/* Listening Downloads Quick Banner */}
+      <section
+        style={{
+          background: "var(--color-surface, #ffffff)",
+          border: "1.5px solid var(--school-violet-border, #ddd6fe)",
+          borderInlineStart: "5px solid #8b5cf6",
+          borderRadius: "14px",
+          padding: "1.1rem 1.35rem",
+          marginBottom: "1.75rem",
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          flexWrap: "wrap",
+          gap: "1rem",
+          boxShadow: "0 6px 18px -6px rgba(139, 92, 246, 0.16)",
+        }}
+      >
+        <div>
+          <span style={{ fontSize: "0.76rem", fontWeight: 800, color: "var(--school-violet-base, #6d28d9)" }}>
+            🎧 آرشیو صوتی Vision 1
+          </span>
+          <h2 style={{ margin: "0.2rem 0", fontSize: "1.08rem", fontWeight: 800, color: "var(--color-text, #0f172a)" }}>
+            دانلود فایل‌های شنیداری پایه دهم
+          </h2>
+          <p style={{ margin: 0, fontSize: "0.84rem", color: "var(--color-text-secondary, #475569)" }}>
+            پخش آنلاین و دانلود مستقیم صوت‌های مکالمه، واژگان، ریدینگ، لیسنینگ و مرور هر ۴ درس کتاب پایه دهم.
+          </p>
+        </div>
+        <Link
+          href="/high-school/listening-downloads/grade-10"
+          style={{
+            background: "linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%)",
+            color: "#ffffff",
+            padding: "0.62rem 1.15rem",
+            borderRadius: "10px",
+            fontWeight: 800,
+            fontSize: "0.86rem",
+            textDecoration: "none",
+            whiteSpace: "nowrap",
+            boxShadow: "0 4px 12px rgba(139, 92, 246, 0.25)",
+          }}
+        >
+          ورود به فایل‌های شنیداری دهم ←
+        </Link>
+      </section>
+
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: "1.25rem" }}>
         {GRADE10_LESSONS.map((lesson) => {
           const isActive = lesson.status === "active";

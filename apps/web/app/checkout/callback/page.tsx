@@ -90,6 +90,8 @@ function PaymentReceipt({ searchParams }: { searchParams: URLSearchParams }) {
   const isSuccess = result?.status === "paid";
   const refId = result?.ref_id || (isWallet && isSuccess ? result?.transaction_id : "—");
   const bookingId = result?.booking_id;
+  const publicClassId = result?.public_class_id;
+  const publicClassUrl = result?.classroom_url || (publicClassId ? `/classroom/${encodeURIComponent(publicClassId)}` : null);
 
   return (
     <div className={styles.container}>
@@ -172,14 +174,27 @@ function PaymentReceipt({ searchParams }: { searchParams: URLSearchParams }) {
 
         {/* Actions */}
         <div className={styles.actions}>
-          {isSuccess && bookingId && (
+          {isSuccess && publicClassUrl && (
+            <Link href={publicClassUrl} className={styles.primaryButton}>
+              <span>🎥 ورود به استودیوی کلاس {result?.public_class_title ? `«${result.public_class_title}»` : ""}</span>
+              <span>←</span>
+            </Link>
+          )}
+
+          {isSuccess && publicClassUrl && (
+            <Link href="/classes" className={styles.secondaryButton}>
+              <span>بازگشت به صفحه کلاس‌ها</span>
+            </Link>
+          )}
+
+          {isSuccess && !publicClassUrl && bookingId && (
             <Link href={`/bookings/${encodeURIComponent(bookingId)}`} className={styles.primaryButton}>
               <span>مشاهده و ورود به جلسه رزرو شده</span>
               <span>←</span>
             </Link>
           )}
 
-          {isSuccess && !bookingId && (
+          {isSuccess && !publicClassUrl && !bookingId && (
             <Link href="/account/wallet" className={styles.primaryButton}>
               <span>مشاهده کیف پول و تراکنش‌ها</span>
               <span>←</span>

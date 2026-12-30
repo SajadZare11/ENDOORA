@@ -15,6 +15,8 @@ from evaluation.linguistic_features import (
     COHESIVE_CONNECTORS,
 )
 from .scoring import map_band_to_cefr, round_to_ielts_half_band
+from .calibration import writing_scores
+from .task_guidance import review_writing
 
 
 def count_words(text: str) -> int:
@@ -39,16 +41,20 @@ def evaluate_task1(
         use_llm=use_llm,
     )
     features = hybrid["features"]
-    scores = hybrid["scores"]
+    scores, raw = writing_scores(hybrid, 150)
+    scores, raw, review = review_writing(text, prompt_text, "letter" if task_type == "general" else "chart",
+                                         hybrid, scores, raw)
     annotations = [issue.to_ielts_annotation() for issue in hybrid["issues"]]
 
     return {
-        "band": float(scores["band"]),
+        "band": float(round_to_ielts_half_band(raw)),
+        "unrounded_band": float(raw),
         "ta": float(scores["tr"]),
         "cc": float(scores["cc"]),
         "lr": float(scores["lr"]),
         "gra": float(scores["gra"]),
         "metadata": {
+            "review": review,
             "word_count": features.word_count,
             "paragraphs": features.paragraph_count,
             "sentences": features.sentence_count,
@@ -80,16 +86,19 @@ def evaluate_task2(
         use_llm=use_llm,
     )
     features = hybrid["features"]
-    scores = hybrid["scores"]
+    scores, raw = writing_scores(hybrid, 250)
+    scores, raw, review = review_writing(text, prompt_text, "essay", hybrid, scores, raw)
     annotations = [issue.to_ielts_annotation() for issue in hybrid["issues"]]
 
     return {
-        "band": float(scores["band"]),
+        "band": float(round_to_ielts_half_band(raw)),
+        "unrounded_band": float(raw),
         "tr": float(scores["tr"]),
         "cc": float(scores["cc"]),
         "lr": float(scores["lr"]),
         "gra": float(scores["gra"]),
         "metadata": {
+            "review": review,
             "word_count": features.word_count,
             "paragraphs": features.paragraph_count,
             "sentences": features.sentence_count,
@@ -146,7 +155,8 @@ def evaluate_ielts_writing_submission(
             engine_meta = t2_engine
 
     if has_t1 and has_t2:
-        weighted_raw = (t1_scores["band"] * 1.0 + t2_scores["band"] * 2.0) / 3.0
+        weighted_raw = (t1_scores.get("unrounded_band", t1_scores["band"]) +
+                        2 * t2_scores.get("unrounded_band", t2_scores["band"])) / 3.0
         overall_band = round_to_ielts_half_band(weighted_raw)
     elif has_t2:
         overall_band = Decimal(str(t2_scores["band"]))
@@ -191,12 +201,12 @@ def evaluate_ielts_writing_submission(
 
     if has_t1 and t1_scores.get("metadata", {}).get("word_count", 0) < 150:
         pedagogical_advice.append(
-            "در تسک ۱ تعداد کلمات شما کمتر از حد نصاب ۱۵۰ کلمه است. کمبود کلمات منجر به کسر نمره قطعی در Task Achievement می‌شود."
+            "تعداد کلمات تسک ۱ کمتر از ۱۵۰ است. بررسی کنید که نکات اصلی سؤال را با جزئیات کافی پوشش داده‌اید."
         )
 
     if has_t2 and t2_scores.get("metadata", {}).get("word_count", 0) < 250:
         pedagogical_advice.append(
-            "در تسک ۲ تعداد کلمات به حد نصاب ۲۵۰ کلمه نرسیده است. برای حفظ نمره باند بالاتر از ۶.۰، حتماً بسط ایده‌ها و نتیجه‌گیری کامل را رعایت کنید."
+            "تعداد کلمات تسک ۲ کمتر از ۲۵۰ است. برای هر ایده دلیل و مثال بیاورید و نتیجه‌گیری را کامل کنید."
         )
 
     for tip in (t2_scores.get("advice_fa") or []) + (t1_scores.get("advice_fa") or []):
@@ -208,30 +218,29 @@ def evaluate_ielts_writing_submission(
         if note not in pedagogical_advice:
             pedagogical_advice.append(note)
 
+    def combined(first, second):
+        if has_t1 and has_t2:
+            return round((t1_scores[first] + 2 * t2_scores[second]) / 3, 2)
+        return t2_scores.get(second, t1_scores.get(first, 0))
+
     criteria_breakdown = {
         "task_achievement_or_response": {
-            "score": t2_scores.get("tr", t1_scores.get("ta", 0)),
+            "score": combined("ta", "tr"),
             "descriptor_en": "Addresses all parts of the task with a well-developed response and supported main ideas.",
             "guidance_fa": "پوشش جامع تمام ابعاد صورت سوال، تبیین شفاف موضع و ارائه شواهد و مثال‌های منطقی.",
         },
         "coherence_and_cohesion": {
-            "score": round((t1_scores.get("cc", 6.0) + t2_scores.get("cc", 6.0)) / 2, 1)
-            if (has_t1 and has_t2)
-            else t2_scores.get("cc", t1_scores.get("cc", 0)),
+            "score": combined("cc", "cc"),
             "descriptor_en": "Information and ideas are logically organized with clear progression throughout.",
             "guidance_fa": "سازمان‌بندی منطقی پاراگراف‌ها و استفاده متوازن از کلمات ربط و پیش‌برنده بحث.",
         },
         "lexical_resource": {
-            "score": round((t1_scores.get("lr", 6.0) + t2_scores.get("lr", 6.0)) / 2, 1)
-            if (has_t1 and has_t2)
-            else t2_scores.get("lr", t1_scores.get("lr", 0)),
+            "score": combined("lr", "lr"),
             "descriptor_en": "Uses an adequate to wide range of vocabulary with academic precision and awareness of collocation.",
             "guidance_fa": "تنوع مناسب لغات آکادمیک، رعایت هم‌آیی واژگان و پرهیز از خطاهای فاحش املایی.",
         },
         "grammatical_range_and_accuracy": {
-            "score": round((t1_scores.get("gra", 6.0) + t2_scores.get("gra", 6.0)) / 2, 1)
-            if (has_t1 and has_t2)
-            else t2_scores.get("gra", t1_scores.get("gra", 0)),
+            "score": combined("gra", "gra"),
             "descriptor_en": "Demonstrates a blend of simple and complex sentence structures with good grammatical control.",
             "guidance_fa": "کاربرد متنوع جملات مرکب و مجهول هم‌زمان با کنترل و دقت ساختاری مناسب.",
         },

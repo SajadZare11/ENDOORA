@@ -1,3 +1,4 @@
+import { scopedLocalStorage } from "../client-storage.ts";
 import { vocabularyResult } from "./vocabulary-rules.ts";
 import type {
   WordMasteryRecord,
@@ -18,7 +19,7 @@ const MISSED_WORDS_STORAGE_KEY = "endoora_streetvibe_missed_v1";
 export function getWordMasteryMap(): Record<string, WordMasteryRecord> {
   if (typeof window === "undefined") return {};
   try {
-    const raw = localStorage.getItem(MASTERY_STORAGE_KEY);
+    const raw = scopedLocalStorage.getItem(MASTERY_STORAGE_KEY);
     return raw ? JSON.parse(raw) : {};
   } catch {
     return {};
@@ -28,7 +29,7 @@ export function getWordMasteryMap(): Record<string, WordMasteryRecord> {
 export function saveWordMasteryMap(map: Record<string, WordMasteryRecord>): void {
   if (typeof window === "undefined") return;
   try {
-    localStorage.setItem(MASTERY_STORAGE_KEY, JSON.stringify(map));
+    scopedLocalStorage.setItem(MASTERY_STORAGE_KEY, JSON.stringify(map));
   } catch {}
 }
 
@@ -84,7 +85,7 @@ export function recordWordResult(word?: string, isCorrect: boolean = true): Word
 export function getMissedWordsQueue(): string[] {
   if (typeof window === "undefined") return [];
   try {
-    const raw = localStorage.getItem(MISSED_WORDS_STORAGE_KEY);
+    const raw = scopedLocalStorage.getItem(MISSED_WORDS_STORAGE_KEY);
     return raw ? JSON.parse(raw) : [];
   } catch {
     return [];
@@ -98,7 +99,7 @@ export function addMissedWord(word: string): void {
     const normalized = word.toLowerCase().trim();
     if (!queue.includes(normalized)) {
       queue.push(normalized);
-      localStorage.setItem(MISSED_WORDS_STORAGE_KEY, JSON.stringify(queue));
+      scopedLocalStorage.setItem(MISSED_WORDS_STORAGE_KEY, JSON.stringify(queue));
     }
   } catch {}
 }
@@ -109,7 +110,7 @@ export function removeMissedWord(word: string): void {
     const queue = getMissedWordsQueue();
     const normalized = word.toLowerCase().trim();
     const filtered = queue.filter((w) => w !== normalized);
-    localStorage.setItem(MISSED_WORDS_STORAGE_KEY, JSON.stringify(filtered));
+    scopedLocalStorage.setItem(MISSED_WORDS_STORAGE_KEY, JSON.stringify(filtered));
   } catch {}
 }
 

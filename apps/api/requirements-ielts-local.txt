@@ -1,0 +1,11 @@
+# Optional CPU coaching models. Install a CPU build of PyTorch first.
+av>=13,<18
+faster-whisper==1.2.1
+onnxruntime>=1.23,<2
+phonemizer==3.6.0
+espeakng-loader==0.2.4
+soundfile>=0.12
+scipy>=1.15
+sentence-transformers>=5,<7
+transformers>=4.52,<6
+sentencepiece>=0.2

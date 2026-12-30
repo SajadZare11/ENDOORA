@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import type { ReactNode } from "react";
+import { useContext, type ReactNode } from "react";
+import { StudentSurface } from "../learner/StudentSurface";
 import {
   localizedPath,
   type PublicLocale,
@@ -30,6 +31,8 @@ export function PublicShell({
   const isFa = locale === "fa";
   const sectionTheme = getHeaderSectionTheme(currentPath);
   const { content } = useSiteContent();
+  const student = useContext(StudentSurface);
+  if (student && isFa) return <div data-persian-student="" dir="rtl" lang="fa">{children}</div>;
 
   const footer = content?.footer;
   const brandDesc = isFa
@@ -157,7 +160,8 @@ export function PublicShell({
 
             <nav className={styles.footerCol} aria-label={isFa ? "پلتفرم و پشتیبانی" : "Platform & Support"}>
               <strong className={styles.colTitle}>{isFa ? "پلتفرم و پشتیبانی" : "Platform & Support"}</strong>
-              <Link href={localizedPath(locale, "/pricing")}>{isFa ? "اشتراک‌ها" : "Membership"}</Link>
+              <Link href={localizedPath(locale, "/pricing")}>{isFa ? "اشتراک‌ها و بسته‌ها" : "Membership"}</Link>
+              <Link href="/teach">{isFa ? "تدریس در ایندورا (ویژه اساتید)" : "Teach on Endoora"}</Link>
               <Link href={localizedPath(locale, "/support")}>{isFa ? "مرکز پشتیبانی" : "Support Center"}</Link>
               <Link href={localizedPath(locale, "/contact")}>{isFa ? "ارتباط با ما" : "Contact Us"}</Link>
             </nav>

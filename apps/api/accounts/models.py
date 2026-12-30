@@ -69,14 +69,33 @@ class User(AbstractUser):
     def is_premium(self) -> bool:
         if self.is_staff or self.is_superuser:
             return True
-        from marketplace.models import SubscriptionGrant
+        from marketplace.models import SubscriptionGrant, UserEntitlement
+        from marketplace.entitlements import PREMIUM_EQUIVALENT_SCOPES
+
         now = timezone.now()
-        grants = SubscriptionGrant.objects.filter(payment__user=self, payment__status="paid",
-                                                  starts_at__lte=now, ends_at__gt=now, revoked_at=None)
+        grants = SubscriptionGrant.objects.filter(
+            payment__user=self,
+            payment__status="paid",
+            starts_at__lte=now,
+            ends_at__gt=now,
+            revoked_at=None,
+        )
         from django.conf import settings
         if not settings.ZARINPAL_SANDBOX:
             grants = grants.filter(payment__is_sandbox=False)
-        return grants.exists()
+        if grants.exists():
+            return True
+
+        entitlements = UserEntitlement.objects.filter(
+            user=self,
+            scope__in=PREMIUM_EQUIVALENT_SCOPES,
+            starts_at__lte=now,
+            ends_at__gt=now,
+            revoked_at__isnull=True,
+        )
+        if not settings.ZARINPAL_SANDBOX:
+            entitlements = entitlements.filter(is_sandbox=False)
+        return entitlements.exists()
 
     @property
     def capabilities(self) -> dict[str, bool]:

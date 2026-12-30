@@ -6,6 +6,11 @@ from django.db import models
 from django.utils import timezone
 
 
+class StudyCheckpoint(models.Model):
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, primary_key=True)
+    state = models.JSONField(default=dict)
+
+
 class LearnerActivity(models.Model):
     class ActivityCategory(models.TextChoices):
         COURSE = "course", "Course & Lesson"

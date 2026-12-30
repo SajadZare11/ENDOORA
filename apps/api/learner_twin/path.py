@@ -6,6 +6,7 @@ from django.conf import settings
 from django.utils import timezone
 
 from assessment.services import evaluate_placement_answers, map_score_to_cefr_estimate
+from learner_twin.services import compute_live_telemetry_profile
 from live_classes.services import get_learner_class_status, recommend_curriculum_for_user
 from placement.models import PlacementSession
 
@@ -184,15 +185,32 @@ def build_placed_learning_path(user: Any, session: PlacementSession) -> dict[str
     estimated_cefr = evaluation.get("estimated_cefr_level") or map_score_to_cefr_estimate(overall_percentage)
     sections_eval = evaluation.get("sections", {})
 
+    # Fuse live Bayesian Knowledge Tracing (BKT) telemetry from Mistake Genome, SRS, Writing Mentor & wav2vec2 Pronunciation
+    baseline_map = {
+        sec_key: float(sections_eval.get(sec_key, {}).get("score_percentage", 0.0))
+        for sec_key in SKILL_METADATA
+    }
+    telemetry = compute_live_telemetry_profile(user, placement_scores=baseline_map)
+    live_skills = telemetry.get("skills", {})
+
     section_scores: list[dict[str, Any]] = []
     skill_rankings: list[dict[str, Any]] = []
 
     for sec_key, meta in SKILL_METADATA.items():
         sec_data = sections_eval.get(sec_key, {})
         score_pct = float(sec_data.get("score_percentage", 0.0))
+        live_info = live_skills.get(sec_key, {})
+        fused_pct = float(live_info.get("fused_score", score_pct))
         answered = int(sec_data.get("answered", 0))
         total = int(sec_data.get("total", 0))
         objectives = sec_data.get("objectives_covered", [])
+
+        rec_fa = meta["recommendation_fa"]
+        rec_en = meta["recommendation_en"]
+        weaknesses = live_info.get("active_weaknesses") or []
+        if weaknesses:
+            rec_fa = f"{rec_fa} — اولویت فعال: {weaknesses[0]}"
+            rec_en = f"{rec_en} (Active focus: {weaknesses[0]})"
 
         sec_score_item = {
             "section": sec_key,
@@ -209,10 +227,10 @@ def build_placed_learning_path(user: Any, session: PlacementSession) -> dict[str
             "skill": sec_key,
             "label_fa": meta["label_fa"],
             "label_en": meta["label_en"],
-            "score_percentage": score_pct,
+            "score_percentage": fused_pct,
             "action_href": meta["action_href"],
-            "recommendation_fa": meta["recommendation_fa"],
-            "recommendation_en": meta["recommendation_en"],
+            "recommendation_fa": rec_fa,
+            "recommendation_en": rec_en,
         })
 
     # Sort skills by score ascending (lowest score is highest growth priority)
@@ -359,15 +377,24 @@ def build_placed_learning_path(user: Any, session: PlacementSession) -> dict[str
         },
     ]
 
+    generated_from = [
+        "placement_evidence",
+        "learner_twin",
+        "six_skills_diagnostic",
+        "bkt_mastery_engine",
+    ]
+    if telemetry.get("active_mistakes"):
+        generated_from.append("mistake_genome")
+    if (telemetry.get("srs") or {}).get("total", 0) > 0:
+        generated_from.append("srs_retention")
+    if telemetry.get("acoustic_l1_flags"):
+        generated_from.append("wav2vec2_acoustic_pronunciation")
+
     return {
         "placement_completed": True,
         "estimated_cefr_level": estimated_cefr,
         "overall_percentage": overall_percentage,
-        "generated_from": [
-            "placement_evidence",
-            "learner_twin",
-            "six_skills_diagnostic",
-        ],
+        "generated_from": generated_from,
         "next_best_step": next_best_step,
         "next_best_step_fa": next_best_step_fa,
         "next_best_step_en": next_best_step_en,
@@ -377,6 +404,7 @@ def build_placed_learning_path(user: Any, session: PlacementSession) -> dict[str
         "timeline": timeline,
         "curriculum_recommendation": curriculum,
         "class_status": class_status,
+        "telemetry_profile": telemetry,
         "limitations_fa": [
             "این مسیر یادگیری بر پایه شواهد عملکرد شما در تعیین سطح ۶ مهارتی شکل گرفته و با تمرین‌های جدید به‌روزرسانی می‌شود.",
             "تخمین سطح CEFR جنبه تشخیصی و آموزشی دارد و بدون آزمون رسمی تحت نظارت مدرک معتبر محسوب نمی‌شود.",

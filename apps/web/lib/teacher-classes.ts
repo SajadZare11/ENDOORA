@@ -31,10 +31,42 @@ export type TeacherClass = {
   meeting_url?: string;
   adobe_connect_url?: string;
   adobe_connect_app_url?: string;
+  // Public catalog (/classes) metadata
+  is_public?: boolean;
+  public_status?: "private" | "draft" | "pending_review" | "published" | "changes_requested" | "rejected" | "closed" | "suspended";
+  public_status_display?: string;
+  public_category?: "ielts" | "fluency" | "starter" | "business" | "highschool" | "phonetics" | "debate";
+  public_category_display?: string;
+  public_format?: "group" | "solo";
+  public_format_display?: string;
+  total_sessions?: number;
+  start_date?: string | null;
+  start_date_label?: string;
+  start_date_fa?: string;
+  level_badge_fa?: string;
+  price_toman?: number;
+  require_placement?: boolean;
+  prerequisite_note?: string;
+  public_review_feedback?: string;
+  public_submitted_at?: string | null;
+  public_reviewed_at?: string | null;
+  contractual_fields_locked?: boolean;
   enrolled_students_count: number;
+  waitlist_count?: number;
   sessions_count: number;
   created_at: string;
   updated_at: string;
+};
+
+export type PublicClassWaitlistEntry = {
+  id: string;
+  teacher_class: string;
+  learner: string;
+  learner_email: string;
+  learner_name: string;
+  student_notes: string;
+  notified_at: string | null;
+  created_at: string;
 };
 
 export type TeacherLearnerLink = {
@@ -129,6 +161,7 @@ export type LearnerOverview = {
 
 export type CreateClassPayload = {
   title: string;
+  description?: string;
   subject: string;
   level?: string;
   max_capacity?: number;
@@ -149,6 +182,16 @@ export type CreateClassPayload = {
   classroom_provider?: "livekit" | "bigbluebutton";
   bbb_record_enabled?: boolean;
   meeting_url?: string;
+  is_public?: boolean;
+  public_category?: "ielts" | "fluency" | "starter" | "business" | "highschool" | "phonetics" | "debate";
+  public_format?: "group" | "solo";
+  total_sessions?: number;
+  start_date?: string | null;
+  start_date_label?: string;
+  price_toman?: number;
+  require_placement?: boolean;
+  prerequisite_note?: string;
+  save_as_draft?: boolean;
 };
 
 export type UpdateClassPayload = Partial<{
@@ -175,6 +218,15 @@ export type UpdateClassPayload = Partial<{
   classroom_provider: "livekit" | "bigbluebutton";
   bbb_record_enabled: boolean;
   meeting_url: string;
+  is_public: boolean;
+  public_category: "ielts" | "fluency" | "starter" | "business" | "highschool" | "phonetics" | "debate";
+  public_format: "group" | "solo";
+  total_sessions: number;
+  start_date: string | null;
+  start_date_label: string;
+  price_toman: number;
+  require_placement: boolean;
+  prerequisite_note: string;
 }>;
 
 export type ScheduleSessionPayload = {
@@ -198,6 +250,7 @@ export type UpdateSessionPayload = Partial<{
 }>;
 
 export type LinkedTeacher = {
+  cancelled_sessions?: {start:string; end:string}[];
   link_id: string;
   teacher_id: string;
   teacher_name?: string;
@@ -235,12 +288,34 @@ export async function fetchTeacherClassDetail(classId: string): Promise<{
   class: TeacherClass;
   enrollments: TeacherLearnerLink[];
   sessions: ClassSession[];
+  waitlist?: PublicClassWaitlistEntry[];
 }> {
   return endooraApi<{
     class: TeacherClass;
     enrollments: TeacherLearnerLink[];
     sessions: ClassSession[];
+    waitlist?: PublicClassWaitlistEntry[];
   }>(`/teachers/classes/${classId}/`);
+}
+
+export async function teacherClassPublicAction(
+  classId: string,
+  action: "submit_review" | "close" | "reopen"
+): Promise<TeacherClass> {
+  return endooraApi<TeacherClass>(`/teachers/classes/${classId}/public-action/`, {
+    method: "POST",
+    json: { action },
+  });
+}
+
+export async function fetchTeacherClassWaitlist(classId: string): Promise<{
+  class_id: string;
+  count: number;
+  waitlist: PublicClassWaitlistEntry[];
+}> {
+  return endooraApi<{ class_id: string; count: number; waitlist: PublicClassWaitlistEntry[] }>(
+    `/teachers/classes/${classId}/waitlist/`
+  );
 }
 
 export async function createTeacherClass(payload: CreateClassPayload): Promise<TeacherClass> {
@@ -353,8 +428,9 @@ export async function deleteClassSession(
   });
 }
 
-export async function fetchLearnerLinkedTeachers(params?: { code?: string; q?: string }): Promise<LinkedTeacher[]> {
+export async function fetchLearnerLinkedTeachers(params?: { code?: string; q?: string; schedule?: "fa" }): Promise<LinkedTeacher[]> {
   const query = new URLSearchParams();
+  if (params?.schedule) query.set("schedule", params.schedule);
   if (params?.code) query.set("code", params.code);
   if (params?.q) query.set("q", params.q);
   const qs = query.toString();

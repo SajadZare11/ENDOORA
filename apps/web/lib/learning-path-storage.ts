@@ -88,7 +88,7 @@ export const CURRICULUM_UNITS: PathUnit[] = [
         id: "u1-n1",
         unitId: "unit-1",
         order: 1,
-        titleFa: "کالبدشکافی ضمایر فاعلی و فعل To Be",
+        titleFa: "آشنایی با ضمایر فاعلی و فعل To Be",
         titleEn: "Mastering Subject Pronouns & To Be",
         type: "concept",
         typeLabelFa: "درس مفهومی",

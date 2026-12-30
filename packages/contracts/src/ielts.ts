@@ -23,6 +23,7 @@ export interface IeltsQuestionOption {
 }
 
 export interface IeltsQuestion {
+  answer_group?: number; // First question of a set accepted in any order
   id: string;
   section_id: string;
   question_number: number; // Strictly 1 through 40 for L/R
@@ -36,6 +37,7 @@ export interface IeltsQuestion {
 }
 
 export interface IeltsSection {
+  paper_pages?: string[];
   id: string;
   module_id: string;
   section_number: number; // 1-4 for Listening/Reading, 1-2 for Writing, 1-3 for Speaking
@@ -48,6 +50,8 @@ export interface IeltsSection {
 }
 
 export interface IeltsModule {
+  listening_source?: string;
+  reading_source?: string;
   id: string;
   exam_id: string;
   skill: IeltsSkill;
@@ -72,6 +76,8 @@ export interface IeltsExam {
 export type ExamAttemptStatus = "in_progress" | "submitted" | "reviewed";
 
 export interface QuestionGradingResult {
+  prompt?: string;
+  section_number?: number;
   question_number: number;
   question_id: string;
   user_answer: string | string[] | null;

@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { ListeningSheet } from "./ListeningSheet";
+import { Feedback } from "./Feedback";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { endooraApi, EndooraApiError } from "@/lib/endoora-api";
@@ -17,13 +19,15 @@ type Question = {
 };
 type Section = {
   skill: string; instructions: string; audio: string;
-  tasks: { id: string; part: number; audio?: string; title: string; text: string; image: string; questions: Question[] }[];
+  tasks: { id: string; part: number; audio?: string; pages?: string[]; title: string; text: string; image: string; questions: Question[] }[];
 };
-type Objective = { correct: number; total: number; band: number };
+type PartScore = { correct: number; total: number; blank: number; part: number };
+type Objective = { correct: number; total: number; band: number; blank?: number; parts?: PartScore[] };
 type Base = { id: string; title: string; recorded: number[] };
 type Active = Base & { current: Section; revision: number; now: string; deadline: string; answers: Answers };
 type Report = Base & {
-  scores: { listening: Objective; reading: Objective; writing?: number; speaking?: number; overall?: number };
+  general?: boolean;
+  scores: { listening: Objective; reading: Objective; writing?: number; speaking?: number; overall?: number; rubric?: Record<string, Record<string, number>> };
   feedback: string; answers: Record<string, Answers>; sections: Section[];
 };
 type Catalog = {
@@ -32,15 +36,42 @@ type Catalog = {
 };
 const base = "/ielts/mocks/";
 
-function Recording({ attempt, part, saved, onBusy }: {
+function Recording({ attempt, part, saved, disabled, onSaved, onBusy }: {
+  disabled: boolean; onSaved: () => void;
   attempt: string; part: number; saved: boolean; onBusy: (busy: boolean) => void;
 }) {
   const path = base + attempt + "/audio/" + part + "/";
   const [source, setSource] = useState(saved ? "/backend/api" + path : "");
   const recorder = useRef<MediaRecorder | null>(null);
+  const [state, setState] = useState<"ready" | "request" | "recording" | "saving" | "error">("ready");
+  const [timer, setTimer] = useState<{end:number; prep:boolean}>();
+  const [seconds, setSeconds] = useState(0);
+  function beginTimer(prep:boolean) {
+    const duration = prep ? 60 : 120;
+    setSeconds(duration);
+    setTimer({end:Date.now()+duration*1000, prep});
+  }
+  function stop() {
+    setTimer(undefined);
+    if (recorder.current?.state === "recording") {
+      setState("saving");
+      recorder.current.stop();
+    }
+  }
+  useEffect(() => {
+    if (!timer) return;
+    const tick = window.setInterval(() => {
+      const left = Math.max(0, Math.ceil((timer.end-Date.now())/1000));
+      setSeconds(left);
+      if (!left) {
+        setTimer(undefined);
+        if (!timer.prep) stop();
+      }
+    }, 250);
+    return () => window.clearInterval(tick);
+  }, [timer]);
   const mounted = useRef(false);
   const [pending, setPending] = useState<Blob | null>(null);
-  const [state, setState] = useState<"ready" | "request" | "recording" | "saving" | "error">("ready");
 
   useEffect(() => {
     mounted.current = true;
@@ -61,6 +92,7 @@ function Recording({ attempt, part, saved, onBusy }: {
     try {
       await endooraApi(path, { method: "POST", body: form });
       setSource("/backend/api" + path + "?v=" + Date.now());
+      onSaved();
       setPending(null);
       setState("ready");
       onBusy(false);
@@ -71,6 +103,7 @@ function Recording({ attempt, part, saved, onBusy }: {
   }
 
   async function start() {
+    setTimer(undefined);
     setState("request");
     onBusy(true);
     let stream: MediaStream | undefined;
@@ -85,6 +118,7 @@ function Recording({ attempt, part, saved, onBusy }: {
       const chunks: Blob[] = [];
       media.ondataavailable = event => { if (event.data.size) chunks.push(event.data); };
       media.onstop = () => {
+        setTimer(undefined);
         media.stream.getTracks().forEach(track => track.stop());
         if (chunks.length) void upload(new Blob(chunks, { type: media.mimeType || chunks[0].type }));
         else {
@@ -93,12 +127,14 @@ function Recording({ attempt, part, saved, onBusy }: {
         }
       };
       media.onerror = () => {
+        setTimer(undefined);
         media.onstop = null;
         media.stream.getTracks().forEach(track => track.stop());
         setState("error");
         onBusy(false);
       };
       media.start();
+      if (part === 2) beginTimer(false);
       setState("recording");
     } catch {
       stream?.getTracks().forEach(track => track.stop());
@@ -108,10 +144,15 @@ function Recording({ attempt, part, saved, onBusy }: {
   }
 
   return <div>
+    {part === 2 && <>
+      <p>یک دقیقه برای آمادگی دارید. ضبط را خودتان شروع کنید. پس از دو دقیقه ضبط متوقف و ذخیره می‌شود.</p>
+      {timer ? <strong role="timer">{timer.prep ? "آمادگی" : "ضبط"} · {seconds} ثانیه باقی مانده</strong>
+        : <button disabled={disabled || state !== "ready"} onClick={()=>beginTimer(true)}>شروع زمان آمادگی</button>}
+    </>}
     {source && <audio controls preload="metadata" aria-label={"Recorded answer " + part} src={source} />}
     {state === "recording"
-      ? <button onClick={() => { setState("saving"); recorder.current?.stop(); }}>توقف و ذخیره صدا</button>
-      : <button disabled={state === "request" || state === "saving" || !!pending} onClick={start}>
+      ? <button onClick={stop}>توقف و ذخیره صدا</button>
+      : <button disabled={disabled || state === "request" || state === "saving" || !!pending} onClick={start}>
           {source ? "ضبط جایگزین" : "ضبط پاسخ"} {part}
         </button>}
     {state === "saving" && <span role="status">در حال ذخیره صدا…</span>}
@@ -124,7 +165,7 @@ function QuestionInput({ item, value, change }: {
   item: Question; value?: string | string[]; change: (answer: string | string[]) => void;
 }) {
   const selected = Array.isArray(value) ? value : [];
-  return <fieldset lang="en" dir="ltr">
+  return <fieldset id={"answer-"+item.id} tabIndex={-1} lang="en" dir="ltr">
     <legend>{item.number}. {item.prompt}</legend>
     <p>{item.instructions}</p>
     {item.options.length ? item.options.map((option, index) => {
@@ -159,7 +200,9 @@ function Countdown({ attempt, expire }: { attempt: Active; expire: () => void })
     }, 500);
     return () => window.clearInterval(timer);
   }, [end]);
-  return <p role="timer" className={styles.clock}>زمان باقی‌مانده <bdi>{Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}</bdi></p>;
+  return <strong role="timer" className={left<=60 ? styles.urgent : undefined}>
+    {left<=60 ? "دقیقهٔ آخر" : "زمان باقی‌مانده"} <bdi>{Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}</bdi>
+  </strong>;
 }
 
 function Exam({ attempt, onNext, reload }: {
@@ -171,6 +214,19 @@ function Exam({ attempt, onNext, reload }: {
   const [sending, setSending] = useState(false);
   const [message, setMessage] = useState("");
   const [busyParts, setBusyParts] = useState<number[]>([]);
+  const [recorded, setRecorded] = useState(attempt.recorded);
+  const slots = section.tasks.flatMap(task => task.questions.length && ["reading","listening"].includes(section.skill)
+    ? task.questions.map(q=>({id:q.id, part:task.part})) : [{id:task.id,part:task.part}]);
+  const blanks = slots.filter(({id,part})=>{
+    if(section.skill==="speaking") return !recorded.includes(part);
+    const value = answers[id];
+    return Array.isArray(value) ? !value.some(item=>item.trim()) : !value?.trim();
+  });
+  function jump(id:string) {
+    const target=document.getElementById(id);
+    target?.focus({preventScroll:true});
+    target?.scrollIntoView({block:"start"});
+  }
   const [unsavedAudio, setUnsavedAudio] = useState(false);
   const [conflict, setConflict] = useState(false);
   const confirmation = useRef<HTMLDialogElement>(null);
@@ -226,23 +282,31 @@ function Exam({ attempt, onNext, reload }: {
   }
   return <>
     <h1 ref={heading} tabIndex={-1} lang="en" dir="ltr">{attempt.title} · {section.skill}</h1>
+    <nav className={styles.clock} aria-label="مرور بخش">
     <Countdown attempt={attempt} expire={() => {
       if (busyParts.length) {
         setConflict(true);
         setUnsavedAudio(true);
       } else reload();
     }} />
+    <span>{section.skill==="speaking" ? "ضبط ذخیره‌شده" : "پاسخ داده‌شده"} {slots.length-blanks.length} از {slots.length}</span>
+    <div>{section.tasks.map(task=><button key={task.id} onClick={()=>jump("part-"+task.id)}
+      aria-label={"قسمت "+task.part+"، "+blanks.filter(b=>b.part===task.part).length+" خالی"}>{task.part}</button>)}
+      <button disabled={!blanks.length} onClick={()=>jump("answer-"+blanks[0].id)}>اولین جای خالی</button>
+    </div>
+    </nav>
     <p lang="en" dir="ltr">{section.instructions}</p>
     {section.audio && <audio controls src={section.audio} aria-label="Listening passage"
       onError={() => setMessage("فایل شنیداری در دسترس نیست. بارگذاری مجدد را امتحان کنید.")} />}
     {section.skill === "speaking" && <p>با توقف ضبط، صدا در حساب شما برای بررسی ارزیاب ذخیره می‌شود. برای ارزیابی گفتار، صدا لازم است.</p>}
     <fieldset disabled={locked} className={styles.section}>
       <legend>پاسخ‌ها</legend>
-      {section.tasks.map(task => <section key={task.id}>
+      {section.tasks.map(task => <section key={task.id} id={"part-"+task.id} tabIndex={-1}>
         <h2 lang="en" dir="ltr">{task.title}</h2>
-        <p lang="en" dir="ltr" style={{ whiteSpace: "pre-wrap" }}>{task.text}</p>
+        {!task.pages?.length && <p lang="en" dir="ltr" style={{ whiteSpace: "pre-wrap" }}>{task.text}</p>}
         {task.audio && <audio controls preload="metadata" src={task.audio} aria-label={"Listening part " + task.part}
           onError={() => setMessage("صدای این قسمت در دسترس نیست. اتصال را بررسی کنید.")} />}
+        {task.pages?.length ? <ListeningSheet task={section.skill === "writing" || section.skill === "speaking"} reading={section.skill === "reading"} pages={task.pages} title={task.title} /> : null}
         {task.image && (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={task.image} alt={task.title} style={{ maxWidth: "100%" }} />
@@ -250,15 +314,17 @@ function Exam({ attempt, onNext, reload }: {
         {section.skill === "reading" || section.skill === "listening"
           ? task.questions.map(item => <QuestionInput key={item.id} item={item} value={answers[item.id]}
               change={value => answer(item.id, value)} />)
-          : <>
+          : <div id={"answer-"+task.id} tabIndex={-1}>
             {task.questions.map(q => <p key={q.id} dir="ltr" lang="en">{q.prompt}</p>)}
             {section.skill === "speaking" && !unsavedAudio && <Recording attempt={attempt.id} part={task.part}
-              saved={attempt.recorded.includes(task.part)}
+              saved={recorded.includes(task.part)} disabled={busyParts.length>0}
+              onSaved={()=>setRecorded(parts=>parts.includes(task.part)?parts:[...parts,task.part])}
               onBusy={busy => setBusyParts(parts => busy ? [...parts, task.part] : parts.filter(p => p !== task.part))} />}
             <label lang="en" dir="ltr">{section.skill === "writing" ? "Writing task" : "Transcript"} {task.part}
               <textarea maxLength={20000} value={answers[task.id] ?? ""} onChange={event => answer(task.id, event.target.value)} />
             </label>
-          </>}
+            {section.skill==="writing" && <small>تعداد واژه‌ها {String(answers[task.id]??"").match(/\b[\w'-]+\b/g)?.length??0} · حداقل {task.part===1?150:250}</small>}
+          </div>}
       </section>)}
     </fieldset>
     <p role="status">{save.state === "pending" && "در انتظار ذخیره…"}{save.busy && "در حال ذخیره…"}
@@ -272,6 +338,7 @@ function Exam({ attempt, onNext, reload }: {
     </button>
     <dialog ref={confirmation} aria-labelledby="advance-title">
       <h2 id="advance-title">پاسخ‌های این بخش نهایی شوند؟</h2>
+      {blanks.length>0 && <p>{blanks.length} {section.skill==="speaking"?"ضبط ذخیره نشده است.":"پاسخ خالی مانده است."}</p>}
       <p>پس از تأیید، امکان تغییر پاسخ‌های این بخش وجود ندارد. پاسخ خالی امتیاز ندارد.</p>
       <button onClick={() => confirmation.current?.close()}>بازگشت</button>
       <button disabled={blocked} onClick={advance}>تأیید و ادامه</button>
@@ -286,20 +353,46 @@ function Results({ report }: { report: Report }) {
   return <>
     <h1 ref={heading} tabIndex={-1}>کارنامه تمرینی</h1>
     <p lang="en" dir="ltr">{report.title}</p>
-    {(["listening", "reading"] as const).map(skill => <p key={skill} dir="ltr" lang="en">
-      {skill}: {scores[skill].correct}/{scores[skill].total} · Estimated band {scores[skill].band}
-    </p>)}
-    {scores.overall === undefined ? <p role="status">در انتظار ارزیابی نگارش و گفتار</p> : <>
+    {(["listening", "reading"] as const).map(skill => {
+      const score = scores[skill];
+      return <section key={skill}>
+        <h2 lang="en" dir="ltr">{skill} · {score.correct}/{score.total} · Estimated band {score.band}</h2>
+        {score.blank !== undefined && <p>{score.correct} درست، {score.total - score.correct - score.blank} نادرست و {score.blank} بی‌پاسخ</p>}
+        {score.parts?.map(row => <p key={row.part}>بخش {row.part} · {row.correct} درست از {row.total} سؤال و {row.blank} بی‌پاسخ</p>)}
+      </section>;
+    })}
+    {scores.overall === undefined ? <p role="status">نمرهٔ کل پس از ارزیابی نگارش و گفتار توسط ارزیاب نمایش داده می‌شود.</p> : <>
       <p lang="en" dir="ltr">Writing {scores.writing} · Speaking {scores.speaking} · Estimated overall band {scores.overall}</p>
+      <p>نمرهٔ کل میانگین چهار مهارت است که به نزدیک‌ترین نیم‌باند گرد می‌شود.</p>
+      {scores.rubric && <details>
+        <summary>جزئیات ارزیابی نگارش و گفتار</summary>
+        <p>در نمرهٔ نگارش، وزن تسک دوم دو برابر تسک اول است. هر چهار معیار در هر تسک و در گفتار وزن برابر دارند.</p>
+        {Object.entries(scores.rubric).map(([part, criteria]) => <section key={part} lang="en" dir="ltr">
+          <h3>{part === "task1" ? "Writing Task 1" : part === "task2" ? "Writing Task 2" : "Speaking"}</h3>
+          {Object.entries(criteria).map(([label, band]) => <p key={label}>{label} · {band}</p>)}
+        </section>)}
+      </details>}
       <p dir="auto">{report.feedback}</p>
     </>}
     {report.sections.map(section => <details key={section.skill}>
       <summary lang="en">{section.skill}</summary>
+      {(section.skill === "writing" || section.skill === "speaking") &&
+        section.tasks.length === (section.skill === "writing" ? 2 : 3) && <>
+        <p>بازخورد زیر تمرینی است و نمرهٔ ارزیاب را تغییر نمی‌دهد.</p>
+        <Feedback key={report.id} skill={section.skill} general={report.general} editTranscript={section.skill==="speaking"}
+          texts={section.tasks.map(task=>String(report.answers[section.skill]?.[task.id] ?? ""))}
+          prompts={section.tasks.map(task=>task.text || task.title)}
+          durations={section.tasks.map(()=>0)}
+          urls={section.skill==="speaking" ? section.tasks.map(task=>report.recorded.includes(task.part)
+            ? "/backend/api/ielts/mocks/"+report.id+"/audio/"+task.part+"/" : "") : undefined} />
+      </>}
       {section.tasks.map(task => {
         const answers = report.answers[section.skill] ?? {};
         return <div key={task.id} lang="en" dir="ltr">
           <h3>{task.title}</h3>
-          {task.questions.map(q => <p key={q.id}>{q.prompt} · {String(answers[q.id] ?? "—")}</p>)}
+            {task.pages?.length ? <ListeningSheet reading={section.skill==="reading"}
+              task={section.skill==="writing" || section.skill==="speaking"} pages={task.pages} title={task.title} /> : null}
+          {task.questions.map(q => <p key={q.id}>{q.number}. {q.prompt} · {String(answers[q.id] ?? "—")}</p>)}
           <p>{answers[task.id]}</p>
           {section.skill === "speaking" && report.recorded.includes(task.part) &&
             <audio controls preload="none" aria-label={"Recorded answer " + task.part}
@@ -322,6 +415,7 @@ function MockPage({ id }: { id: string | null }) {
   const [error, setError] = useState("");
   const [authRequired, setAuthRequired] = useState(false);
   const [starting, setStarting] = useState(false);
+  const [needsCredit, setNeedsCredit] = useState(false);
   const [version, setVersion] = useState(0);
   const returnPath = id ? `/ielts/mock?attempt=${encodeURIComponent(id)}` : "/ielts/mock";
 
@@ -349,6 +443,7 @@ function MockPage({ id }: { id: string | null }) {
 
   async function start(test: string) {
     setStarting(true);
+    setNeedsCredit(false);
     try {
       const attempt = await endooraApi<Base>(base, { method: "POST", json: { test } });
       router.push("/ielts/mock?attempt=" + attempt.id);
@@ -356,6 +451,8 @@ function MockPage({ id }: { id: string | null }) {
       setStarting(false);
       if (err instanceof EndooraApiError && (err.status === 401 || err.status === 403)) {
         setAuthRequired(true);
+      } else if (err instanceof EndooraApiError && err.status === 402) {
+        setNeedsCredit(true);
       } else {
         setError("شروع آزمون ممکن نشد. لطفاً دوباره تلاش کنید.");
       }
@@ -406,6 +503,10 @@ function MockPage({ id }: { id: string | null }) {
               <bdi>{test.title}</bdi> · {test.minutes} دقیقه
               <button disabled={starting} onClick={() => start(test.id)}>شروع یا ادامه آزمون</button>
             </div>)}
+            {needsCredit && <p role="alert">
+              برای شروع آزمون جدید به اشتراک IELTS Pro یا اعتبار ماک نیاز دارید.{" "}
+              <Link href="/pricing?tab=ielts">مشاهدهٔ طرح‌های آیلتس</Link>
+            </p>}
             <h2>آزمون‌های من</h2>
             {data.history.map(attempt => <p key={attempt.id}>
               <Link href={"/ielts/mock?attempt=" + attempt.id}>
@@ -414,7 +515,7 @@ function MockPage({ id }: { id: string | null }) {
               </Link>
             </p>)}
             <Link href="/ielts">تمرین‌های آیلتس</Link>
-          </> : "current" in data ? <Exam key={data.current.skill} attempt={data} onNext={setData} reload={reload} />
+          </> : "current" in data ? <Exam key={data.id+data.current.skill} attempt={data} onNext={setData} reload={reload} />
             : <Results report={data} />}
       </main>
     </PublicShell>

@@ -3,10 +3,11 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo, useSyncExternalStore, use } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { getIeltsExamById } from "@/data/ielts/index.ts";
-import { gradeExamModule, mapBandToCEFR } from "@/lib/ielts-grading.ts";
+import { ListeningSheet } from "@/components/ielts/ListeningSheet";
+import { getIeltsExamById } from "@/data/ielts/candidate.ts";
+import { type gradeExamModule, mapBandToCEFR } from "@/lib/ielts-grading.ts";
 import { useGazeCognitive } from "@/lib/ai/useGazeCognitive.ts";
-import { saveAttemptToStorage } from "@/lib/ielts-state.ts";
+import { readRoomDraft, saveAttemptToStorage } from "@/lib/ielts-state.ts";
 import { getActiveUserId, scopedLocalStorage } from "@/lib/client-storage";
 import {
   ensureTwinLearnerScope,
@@ -43,10 +44,11 @@ function subscribeToAccount(onChange: () => void) {
 
 export default function IELTSExamRoomPage({ params }: PageProps) {
   const { id: examId } = use(params);
-  const skillQuery = useSearchParams().get("skill") as IeltsSkill | null;
+  const query = useSearchParams();
+  const skillQuery = query.get("skill") as IeltsSkill | null;
   const owner = useSyncExternalStore(subscribeToAccount, getActiveUserId, () => undefined);
   if (owner === undefined) return null;
-  return <ExamRoom key={JSON.stringify([examId, skillQuery, owner])}
+  return <ExamRoom key={JSON.stringify([examId, query.toString(), owner])}
     examId={examId} skillQuery={skillQuery} owner={owner} />;
 }
 
@@ -56,26 +58,32 @@ function ExamRoom({ examId, skillQuery, owner }: {
   owner: string | null;
 }) {
   const router = useRouter();
+  const query = useSearchParams();
+  const strict = query.get("mode") === "exam";
+  const requested = Number(query.get("question"));
 
   const exam = getIeltsExamById(examId);
-  const notFound = !exam;
+  const notFound = !exam || (skillQuery !== null && skillQuery !== "reading" && skillQuery !== "listening");
   const activeModule = exam?.modules.find(module => module.skill === skillQuery)
     ?? exam?.modules.find(module => module.skill === "reading") ?? exam?.modules[0];
   const activeSkill = activeModule?.skill ?? "reading";
-  const storageAttemptKey = `ielts_room_v2_${examId}_${activeSkill}`;
-  const [draft] = useState(() => {
-    try {
-      const stored = owner && scopedLocalStorage.getItem(storageAttemptKey, owner);
-      if (stored) return JSON.parse(stored) as {
-        answers: Record<number, string | string[]>; flagged: number[]; secondsRemaining: number;
-      };
-    } catch {
-      return null;
-    }
-    return null;
-  });
-  const [activeSectionIdx, setActiveSectionIdx] = useState(0);
-  const [activeQuestionNum, setActiveQuestionNum] = useState(1);
+  const storageAttemptKey = `ielts_room_${activeSkill === "reading" ? "readingPaper1" : activeSkill === "listening" ? "paper1" : "v2"}_${exam?.id ?? examId}_${activeSkill}${strict ? "_timed" : ""}`;
+  const duration = (activeModule?.duration_minutes ?? 60) * 60;
+  const [draft] = useState(() => readRoomDraft(storageAttemptKey, owner, duration));
+  const startQuestion = !strict && Number.isInteger(requested) && requested >= 1 && requested <= 40 ? requested : draft?.question ?? 1;
+  const [deadline] = useState(() => strict ? draft?.deadline ?? Date.now() + duration * 1000 : undefined);
+  const playback = useRef<Record<string,number>>(draft?.playback ?? {});
+  const [activeSectionIdx, setActiveSectionIdx] = useState(() => Math.max(0,
+    activeModule?.sections.findIndex(section =>
+      section.questions.some(q => q.question_number === startQuestion)) ?? 0));
+  const [activeQuestionNum, setActiveQuestionNum] = useState(startQuestion);
+  useEffect(() => {
+    if (startQuestion === 1) return;
+    const frame = requestAnimationFrame(() => {
+      document.getElementById("q-item-" + startQuestion)?.scrollIntoView({ block: "center" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [startQuestion]);
   const twinMockRef=useRef<ReturnType<typeof beginTwinMock>>(null);
   const [timing] = useState(() => {
     const latencies: Record<number, number> = {};
@@ -90,6 +98,7 @@ function ExamRoom({ examId, skillQuery, owner }: {
   });
   useEffect(() => { timing.enter(); }, [activeQuestionNum, timing]);
   useEffect(()=>{
+    if(activeModule?.reading_source)return; // The legacy prediction bank describes different passages.
     if(!activeModule||!['listening','reading'].includes(activeSkill))return;
     const controller=new AbortController();twinMockRef.current=null;
     void ensureTwinLearnerScope().then(()=>fetch(`/twin/mocks/${examId}-${activeSkill}.json`,{signal:controller.signal})).then(r=>{if(!r.ok)throw Error();return r.json();}).then((mock:TwinMock)=>{if(!controller.signal.aborted)twinMockRef.current=beginTwinMock(mock);}).catch(()=>{/* Mock grading still works when prediction metadata is unavailable. */});
@@ -189,7 +198,7 @@ function ExamRoom({ examId, skillQuery, owner }: {
   const [answers, setAnswers] = useState<Record<number, string | string[]>>(draft?.answers ?? {});
   const [flagged, setFlagged] = useState<number[]>(draft?.flagged ?? []);
   const [secondsRemaining, setSecondsRemaining] = useState(
-    draft && draft.secondsRemaining > 0 ? draft.secondsRemaining : (activeModule?.duration_minutes || 60) * 60
+    () => deadline ? Math.max(0, Math.ceil((deadline-Date.now())/1000)) : draft?.secondsRemaining ?? duration
   );
   const [isPaused, setIsPaused] = useState(false);
   const [timeAlert, setTimeAlert] = useState<string | null>(null);
@@ -214,15 +223,19 @@ function ExamRoom({ examId, skillQuery, owner }: {
   // Submission modal
   const submitDialog = useRef<HTMLDialogElement>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [pendingResult, setPendingResult] = useState<ExamAttempt | null>(null);
+  const [completed, setCompleted] = useState(() => Object.keys(draft?.playback ?? {}).filter(id=>draft?.playback?.[id] === -1));
+  const [draftFailed, setDraftFailed] = useState(false);
+  const [gradingFailed, setGradingFailed] = useState(false);
 
 
   // Timer Tick
   useEffect(() => {
-    if (isPaused || secondsRemaining <= 0) return;
+    if (isPaused || submitting || pendingResult || secondsRemaining <= 0) return;
 
     const interval = setInterval(() => {
       setSecondsRemaining((prev) => {
-        const next = Math.max(0, prev - 1);
+        const next = Math.max(0, deadline ? Math.ceil((deadline-Date.now())/1000) : prev - 1);
 
         // 10 minutes warning alert
         if (next === 600 && !alerted10m.current) {
@@ -243,22 +256,27 @@ function ExamRoom({ examId, skillQuery, owner }: {
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [isPaused, secondsRemaining]);
+  }, [isPaused, deadline, secondsRemaining, submitting, pendingResult]);
 
   useEffect(() => {
-    if (!exam || !activeSkill || !owner || submitting || owner !== getActiveUserId()) return;
+    if (notFound || submitting || pendingResult || owner !== getActiveUserId()) return;
     try {
       const draftPayload = {
         answers,
         flagged,
         secondsRemaining,
-        timestamp: Date.now(),
+        deadline, playback: strict ? playback.current : undefined,
+        question: activeQuestionNum,
       };
-      scopedLocalStorage.setItem(storageAttemptKey, JSON.stringify(draftPayload), owner);
+      const serialized = JSON.stringify(draftPayload);
+      scopedLocalStorage.setItem(storageAttemptKey, serialized, owner);
+      const failed = scopedLocalStorage.getItem(storageAttemptKey, owner) !== serialized;
+      queueMicrotask(() => setDraftFailed(failed));
     } catch (err) {
+      queueMicrotask(() => setDraftFailed(true));
       console.warn("Failed to auto-save exam draft", err);
     }
-  }, [answers, flagged, secondsRemaining, exam, activeSkill, storageAttemptKey, owner, submitting]);
+  }, [answers, flagged, deadline, strict, completed, secondsRemaining, notFound, activeQuestionNum, storageAttemptKey, owner, submitting, pendingResult]);
 
   // Resizable split-screen drag handler
   useEffect(() => {
@@ -285,81 +303,26 @@ function ExamRoom({ examId, skillQuery, owner }: {
     };
   }, [isDraggingResizer]);
 
-  // A part-specific recording takes precedence over the shared module track.
-  const computedAudioUrl = useMemo(() => {
-    if (activeSkill !== "listening") return null;
-    const recording = activeModule?.sections[activeSectionIdx]?.audio_url;
-    if (recording) return recording;
-    if (activeModule?.audio_url && activeModule.audio_url.startsWith("/audio/ielts/")) {
-      return activeModule.audio_url;
+  // A failed request must never substitute another paper or part.
+  const computedAudioUrl = activeModule?.sections[activeSectionIdx]?.audio_url;
+  const audioFailure = "صدای این بخش در دسترس نیست. برای تلاش دوباره پخش را بزنید.";
+  const togglePlayAudio = async () => {
+    const player = audioRef.current;
+    if (!player || !computedAudioUrl) return;
+    if (!player.paused) {
+      player.pause();
+      return;
     }
-    const idLower = examId.toLowerCase();
-    if (idLower.includes("18") && idLower.includes("gen")) return "/audio/ielts/c18_gen_test1_listening.mp3";
-    if (idLower.includes("18")) return "/audio/ielts/c18_test1_listening.mp3";
-    if (idLower.includes("17")) return "/audio/ielts/c17_test1_listening.mp3";
-    if (idLower.includes("16")) return "/audio/ielts/c16_test1_listening.mp3";
-    if (idLower.includes("15")) return "/audio/ielts/c15_test1_listening.mp3";
-    if (idLower.includes("14")) return "/audio/ielts/c14_test1_listening.mp3";
-    if (idLower.includes("13")) return "/audio/ielts/c13_test1_listening.mp3";
-    if (idLower.includes("12")) return "/audio/ielts/c12_test1_listening.mp3";
-    return "/audio/ielts/c18_test1_listening.mp3";
-  }, [activeSkill, activeModule, examId, activeSectionIdx]);
-
-  // Audio Playback with Automatic Multi-Source Fallback (Local + GitHub Releases / CDN)
-  const togglePlayAudio = () => {
-    if (!audioRef.current) return;
-    if (audioPlaying) {
-      audioRef.current.pause();
-      setAudioPlaying(false);
+    setAudioLoading(true);
+    setAudioError(null);
+    if (player.error) player.load();
+    try {
+      await player.play();
+    } catch {
+      if (audioRef.current !== player) return;
       setAudioLoading(false);
-    } else {
-      setAudioLoading(true);
-      setAudioError(null);
-      const playPromise = audioRef.current.play();
-      if (playPromise !== undefined) {
-        playPromise
-          .then(() => {
-            setAudioPlaying(true);
-            setAudioLoading(false);
-          })
-          .catch((err) => {
-            console.warn("Primary audio play failed, trying domestic CDN/local mirror...", err);
-            const el = audioRef.current;
-            if (!el) {
-              setAudioLoading(false);
-              return;
-            }
-            const filename =
-              (computedAudioUrl || activeModule?.audio_url || "c18_test1_listening.mp3")
-                .split("/")
-                .pop() || "c18_test1_listening.mp3";
-
-            const cdnBase = (process.env.NEXT_PUBLIC_MEDIA_CDN_URL || "").trim().replace(/\/+$/, "");
-            const mirrorUrl = cdnBase
-              ? `${cdnBase}/audio/ielts/${filename}`
-              : `/audio/ielts/${filename}`;
-
-            if (!el.src.endsWith(`/audio/ielts/${filename}`)) {
-              el.src = mirrorUrl;
-              el.load();
-              el.play()
-                .then(() => {
-                  setAudioPlaying(true);
-                  setAudioLoading(false);
-                })
-                .catch((err2) => {
-                  console.error("IELTS audio stream failed:", err2);
-                  setAudioLoading(false);
-                  setAudioPlaying(false);
-                  setAudioError("خطا در بارگذاری فایل صوتی. لطفاً ارتباط اینترنت را بررسی کنید.");
-                });
-            } else {
-              setAudioLoading(false);
-              setAudioPlaying(false);
-              setAudioError("خطا در بارگذاری منبع صوتی. لطفاً ارتباط اینترنت را بررسی کنید.");
-            }
-          });
-      }
+      setAudioPlaying(false);
+      setAudioError(audioFailure);
     }
   };
 
@@ -379,6 +342,7 @@ function ExamRoom({ examId, skillQuery, owner }: {
 
   // Answer change
   const handleAnswerChange = (qNum: number, value: string | string[]) => {
+    if (submitting || pendingResult || (deadline && window.Date.now() >= deadline)) return;
     timing.answer(qNum);
     setAnswers((prev) => ({
       ...prev,
@@ -426,24 +390,34 @@ function ExamRoom({ examId, skillQuery, owner }: {
     });
   };
 
+  // Retry storage without grading twice or duplicating learning observations.
+  const storeResult = useCallback((result: ExamAttempt) => {
+    if (owner !== getActiveUserId()) return;
+    if (!saveAttemptToStorage(result, owner)) {
+      submitDialog.current?.close();
+      setPendingResult(result);
+      setSubmitting(false);
+      return;
+    }
+    scopedLocalStorage.removeItem(storageAttemptKey, owner);
+    router.push("/ielts/results/" + result.id);
+  }, [owner, router, storageAttemptKey]);
+
   // Auto-submit when time runs out
   const handleSubmitExam = useCallback(async () => {
-    if (!exam || !activeModule || owner !== getActiveUserId()) return;
+    if (!exam || !activeModule || notFound || submitting || pendingResult || owner !== getActiveUserId()) return;
     setSubmitting(true);
+    setGradingFailed(false);
+    audioRef.current?.pause();
 
     try {
-      const gradedModule = {
-        ...activeModule,
-        sections: activeModule.sections.map(section => ({
-          ...section,
-          questions: section.questions.map(question => {
-            const item = assembledItems[question.question_number];
-            if (!item) return question;
-            return { ...question, accepted_answers: [String.fromCharCode(65 + item.correctOptionIndex)] };
-          }),
-        })),
-      };
-      const graded = gradeExamModule(gradedModule, answers, exam.category);
+      const response = await fetch("/ielts/score", {
+        method: "POST", cache: "no-store", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({exam: exam.id, skill: activeSkill, answers}),
+      });
+      if (!response.ok) throw new Error("Unable to mark this submission");
+      const graded: ReturnType<typeof gradeExamModule> = await response.json();
+      if (owner !== getActiveUserId()) return;
       finishTwinMock(twinMockRef.current,graded.gradingResults,timing.latencies);
       twinMockRef.current=null;
 
@@ -522,7 +496,7 @@ function ExamRoom({ examId, skillQuery, owner }: {
         id: attemptId,
         user_id: owner || "guest",
         exam_id: exam.id,
-        exam_title: exam.title,
+        exam_title: activeModule.reading_source ?? exam.title,
         category: exam.category,
         skill: activeSkill,
         status: "submitted",
@@ -561,13 +535,10 @@ function ExamRoom({ examId, skillQuery, owner }: {
         },
       };
 
-      // Scoped client-side exam history & local resume cleanup
-      saveAttemptToStorage(attemptRecord, owner);
-      if (owner) scopedLocalStorage.removeItem(storageAttemptKey, owner);
-
-      // Route to results analytics page
-      router.push(`/ielts/results/${attemptId}`);
+      storeResult(attemptRecord);
     } catch (err) {
+      submitDialog.current?.close();
+      setGradingFailed(true);
       console.error("Grading submission failed", err);
       setSubmitting(false);
     }
@@ -578,21 +549,32 @@ function ExamRoom({ examId, skillQuery, owner }: {
     answers,
     flagged,
     secondsRemaining,
-    storageAttemptKey,
+    notFound,
+    submitting,
+    pendingResult,
+    storeResult,
     owner,
     allQuestions,
     assembledItems,
     timing,
     gazeProctoring,
     gazeTelemetry.cognitiveLoadIndex,
-    router,
   ]);
 
   useEffect(() => {
-    if (secondsRemaining !== 0 || submitting) return;
+    if (secondsRemaining !== 0 || submitting || pendingResult || gradingFailed) return;
     const timeout = window.setTimeout(handleSubmitExam, 0);
     return () => window.clearTimeout(timeout);
-  }, [secondsRemaining, submitting, handleSubmitExam]);
+  }, [secondsRemaining, submitting, pendingResult, gradingFailed, handleSubmitExam]);
+
+  if (pendingResult) {
+    return <main className={styles.storageError} dir="rtl">
+      <h1>کارنامه هنوز ذخیره نشده است</h1>
+      <p role="alert">صفحه را نبندید. فضای ذخیره‌سازی مرورگر را بررسی کنید و دوباره تلاش کنید.</p>
+      <p>پاسخ درست {pendingResult.raw_score} از ۴۰ · نمرهٔ تخمینی {pendingResult.band_score}</p>
+      <button type="button" className={styles.submitExamBtn} onClick={() => storeResult(pendingResult)}>تلاش دوباره برای ذخیره</button>
+    </main>;
+  }
 
   if (notFound) {
     return (
@@ -655,6 +637,8 @@ function ExamRoom({ examId, skillQuery, owner }: {
 
   return (
     <div className={styles.examContainer}>
+      {gradingFailed && <p dir="rtl" role="alert">ارتباط با سرویس تصحیح برقرار نشد. بعد از اتصال، دوباره ثبت آزمون را بزنید.</p>}
+      {draftFailed && <p dir="rtl" role="alert">ذخیرهٔ پیش‌نویس ممکن نشد. صفحه را نبندید و فضای مرورگر را بررسی کنید.</p>}
       {/* Time Alert Banner */}
       {timeAlert && (
         <div className={styles.timeAlertBanner} role="alert">
@@ -689,14 +673,17 @@ function ExamRoom({ examId, skillQuery, owner }: {
             <span className={styles.timerDigits}>{formatTime(secondsRemaining)}</span>
           </div>
 
-          <button
+          {strict ? <button type="button" className={styles.pauseBtn} onClick={()=>{
+            if (document.fullscreenElement) void document.exitFullscreen().catch(()=>{});
+            else void document.documentElement.requestFullscreen?.().catch(()=>{});
+          }}>Timed · ⛶</button> : <button
             type="button"
             className={styles.pauseBtn}
             onClick={() => setIsPaused((prev) => !prev)}
             title="Pause / Resume Timer"
           >
             {isPaused ? "▶ Resume" : "⏸ Pause"}
-          </button>
+          </button>}
         </div>
 
         {/* Right Header: Font & Submit */}
@@ -732,7 +719,7 @@ function ExamRoom({ examId, skillQuery, owner }: {
             </button>
           </div>
 
-          <button
+          {!currentSection.paper_pages && <button
             type="button"
             className={`${styles.highlightToggleBtn} ${
               highlighterActive ? styles.highlightToggleBtnActive : ""
@@ -741,7 +728,7 @@ function ExamRoom({ examId, skillQuery, owner }: {
             title="Toggle text highlighter"
           >
             ✏️ Highlight
-          </button>
+          </button>}
 
           <button
             type="button"
@@ -756,7 +743,7 @@ function ExamRoom({ examId, skillQuery, owner }: {
       {/* Listening Audio Banner */}
       {activeSkill === "listening" && (
         <section className={styles.audioBanner} aria-label="Audio Controls">
-          {audioError && <p role="alert">{audioError}</p>}
+          {(!computedAudioUrl || audioError) && <p role="alert">{computedAudioUrl ? audioError : "فایل صوتی این بخش موجود نیست."}</p>}
           <audio
             ref={audioRef}
             key={currentSection.id}
@@ -768,16 +755,21 @@ function ExamRoom({ examId, skillQuery, owner }: {
               setAudioError(null);
               if (audioRef.current) audioRef.current.volume = audioVolume;
             }}
-            src={computedAudioUrl || activeModule.audio_url || "/audio/ielts/c18_test1_listening.mp3"}
+            src={computedAudioUrl || undefined}
             preload="metadata"
             onTimeUpdate={() => {
               if (audioRef.current) {
-                setAudioCurrentTime(audioRef.current.currentTime);
+                const position = audioRef.current.currentTime;
+                if (strict && playback.current[currentSection.id] !== -1)
+                  playback.current[currentSection.id] = Math.max(playback.current[currentSection.id] ?? 0, position);
+                setAudioCurrentTime(position);
               }
             }}
             onLoadedMetadata={() => {
               if (audioRef.current) {
                 setAudioDuration(audioRef.current.duration);
+                if (strict && playback.current[currentSection.id] > 0)
+                  audioRef.current.currentTime = playback.current[currentSection.id];
               }
               setAudioLoading(false);
             }}
@@ -787,26 +779,18 @@ function ExamRoom({ examId, skillQuery, owner }: {
               setAudioPlaying(true);
             }}
             onError={() => {
-              const el = audioRef.current;
-              if (!el) return;
-              const filename =
-                (computedAudioUrl || activeModule?.audio_url || "c18_test1_listening.mp3")
-                  .split("/")
-                  .pop() || "c18_test1_listening.mp3";
-              const cdnBase = (process.env.NEXT_PUBLIC_MEDIA_CDN_URL || "").trim().replace(/\/+$/, "");
-              const mirrorUrl = cdnBase
-                ? `${cdnBase}/audio/ielts/${filename}`
-                : `/audio/ielts/${filename}`;
-              if (!el.src.endsWith(`/audio/ielts/${filename}`)) {
-                el.src = mirrorUrl;
-                el.load();
-              } else {
-                setAudioLoading(false);
-                setAudioPlaying(false);
-                setAudioError("خطا در بارگذاری منبع صوتی.");
-              }
+              setAudioLoading(false);
+              setAudioPlaying(false);
+              setAudioError(audioFailure);
             }}
-            onEnded={() => setAudioPlaying(false)}
+            onPause={() => { setAudioPlaying(false); setAudioLoading(false); }}
+            onEnded={() => {
+              if (strict) {
+                playback.current[currentSection.id] = -1;
+                setCompleted(previous=>[...previous,currentSection.id]);
+              }
+              setAudioPlaying(false);
+            }}
           />
 
           <div className={styles.audioControlsGroup}>
@@ -814,9 +798,9 @@ function ExamRoom({ examId, skillQuery, owner }: {
               type="button"
               className={styles.audioPlayBtn}
               onClick={togglePlayAudio}
-              disabled={audioLoading}
+              disabled={!computedAudioUrl || audioLoading || (strict && (audioPlaying || completed.includes(currentSection.id) || !secondsRemaining))}
             >
-              {audioLoading
+              {strict && completed.includes(currentSection.id) ? "پایان پخش" : strict && audioPlaying ? "در حال پخش" : audioLoading
                 ? "⏳ در حال بارگذاری صوت..."
                 : audioPlaying
                 ? "⏸ توقف صوت (Pause)"
@@ -842,7 +826,7 @@ function ExamRoom({ examId, skillQuery, owner }: {
           </div>
 
           <span className={styles.audioNote}>
-            Synthetic audio · Play each part separately.
+            {currentSection.passage_title}
           </span>
         </section>
       )}
@@ -863,7 +847,7 @@ function ExamRoom({ examId, skillQuery, owner }: {
               }
             }}
           >
-            {activeSkill === "reading"
+            {activeSkill === "reading" && exam.category !== "General"
               ? `Passage ${sec.section_number}`
               : `Section ${sec.section_number}`}
           </button>
@@ -900,12 +884,16 @@ function ExamRoom({ examId, skillQuery, owner }: {
             }
           }}
         >
+          {currentSection.paper_pages ? (
+            <ListeningSheet fields={{questions: currentSection.questions, answers, change: handleAnswerChange}} reading={activeSkill === "reading"} pages={currentSection.paper_pages} title={currentSection.passage_title} />
+          ) : <>
           <h2 className={styles.passageTitle}>{currentSection.passage_title}</h2>
           <div
             id="ielts-passage-body"
             className={styles.passageBody}
             dangerouslySetInnerHTML={{ __html: currentSection.passage_content }}
           />
+          </>}
         </div>
 
         {/* Resizer Handle */}
@@ -928,6 +916,8 @@ function ExamRoom({ examId, skillQuery, owner }: {
           {currentSection.questions.map((q) => {
             const isFlagged = flagged.includes(q.question_number);
             const userAns = answers[q.question_number];
+            const choices = q.prompt.startsWith("Roman") ? "i ii iii iv v vi vii viii ix x xi xii xiii xiv".split(" ")
+              : q.prompt.startsWith("Letter") || q.answer_group ? [..."ABCDEFGHIJKLMN"] : [];
 
             return (
               <div
@@ -937,6 +927,7 @@ function ExamRoom({ examId, skillQuery, owner }: {
                 className={`${styles.questionCard} ${
                   activeQuestionNum === q.question_number ? styles.questionCardActive : ""
                 }`}
+                onFocus={() => setActiveQuestionNum(q.question_number)}
                 onClick={() => setActiveQuestionNum(q.question_number)}
               >
                 <div className={styles.questionHeader}>
@@ -953,6 +944,15 @@ function ExamRoom({ examId, skillQuery, owner }: {
                   </label>
                 </div>
 
+                {choices.length>0 && activeQuestionNum === q.question_number && <div>
+                  <small>Tap or drag · use only options printed on the sheet</small>
+                  <div style={{display:"flex",flexWrap:"wrap",gap:4,marginBlock:6}}>
+                    {choices.map(choice=><button key={choice} type="button" draggable
+                      style={{minWidth:32,padding:4,border:"1px solid #94a3b8",borderRadius:6,cursor:"grab"}}
+                      aria-pressed={choice===userAns} onClick={()=>handleAnswerChange(q.question_number,choice)}
+                      onDragStart={event=>event.dataTransfer.setData("text/plain",choice)}>{choice}</button>)}
+                  </div>
+                </div>}
                 {/* Question Prompt */}
                 <div className={styles.questionPrompt}>
                   {q.question_type === "fill_in_the_blank" ? (
@@ -966,7 +966,14 @@ function ExamRoom({ examId, skillQuery, owner }: {
                               type="text"
                               aria-label={`Question ${q.question_number}, blank ${Math.ceil(idx / 2)}`}
                               className={styles.inlineBlankInput}
-                              placeholder="Type answer..."
+                              onDragOver={e=>{if(choices.length)e.preventDefault();}}
+                              onDrop={e=>{
+                                if (!choices.length) return;
+                                e.preventDefault();
+                                const value = e.dataTransfer.getData("text/plain");
+                                if (choices.includes(value)) handleAnswerChange(q.question_number,value);
+                              }}
+                              maxLength={500} placeholder="Type answer..."
                               value={(userAns as string) || ""}
                               onChange={(e) =>
                                 handleAnswerChange(q.question_number, e.target.value)
@@ -1077,7 +1084,8 @@ function ExamRoom({ examId, skillQuery, owner }: {
                           className={`${styles.toggleBtn} ${
                             isSelected ? styles.toggleBtnActive : ""
                           }`}
-                          onClick={() => handleAnswerChange(q.question_number, val)}
+                          aria-pressed={isSelected}
+                          onClick={() => handleAnswerChange(q.question_number, isSelected ? "" : val)}
                         >
                           {val}
                         </button>
@@ -1100,7 +1108,8 @@ function ExamRoom({ examId, skillQuery, owner }: {
                           className={`${styles.toggleBtn} ${
                             isSelected ? styles.toggleBtnActive : ""
                           }`}
-                          onClick={() => handleAnswerChange(q.question_number, val)}
+                          aria-pressed={isSelected}
+                          onClick={() => handleAnswerChange(q.question_number, isSelected ? "" : val)}
                         >
                           {val}
                         </button>

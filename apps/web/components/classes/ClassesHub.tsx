@@ -1,31 +1,26 @@
 "use client";
 
-import { deferSetup } from "@/lib/defer-setup";
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useCallback } from "react";
+import Link from "next/link";
 import styles from "./classes.module.css";
 import {
-  LiveClassCohort,
-  CohortCategory,
-  CohortFormat,
-  getLiveCohorts,
-} from "../../lib/classes-storage";
+  PUBLIC_CATEGORY_OPTIONS,
+  fetchPublicClassesCatalog,
+  type PublicCategory,
+  type PublicClassFormat,
+  type PublicCourseItem,
+} from "../../lib/public-classes";
 import { EnrollmentModal } from "./EnrollmentModal";
 import { EnrolledCohortsBanner } from "./EnrolledCohortsBanner";
 
-const CATEGORIES: { id: "all" | CohortCategory; label: string }[] = [
+const CATEGORIES: { id: "all" | PublicCategory; label: string }[] = [
   { id: "all", label: "همه دوره‌ها" },
-  { id: "ielts", label: "آمادگی آیلتس" },
-  { id: "fluency", label: "مکالمه و روانی کلام" },
-  { id: "starter", label: "پایه‌ای و استارتر" },
-  { id: "business", label: "زبان تجاری و بیزینس" },
-  { id: "highschool", label: "امتحان نهایی دوازدهم" },
-  { id: "phonetics", label: "تلفظ و فونتیک" },
-  { id: "debate", label: "مناظره و تفکر نقادانه" },
+  ...PUBLIC_CATEGORY_OPTIONS.map((c) => ({ id: c.value, label: c.labelFa })),
 ];
 
 const HERO_FEATURES = [
   {
-    title: "اتاق اختصاصی WebRTC",
+    title: "اتاق اختصاصی WebRTC و BBB",
     sub: "وایت‌بورد زنده و تعاملی",
     icon: (
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -35,8 +30,18 @@ const HERO_FEATURES = [
     ),
   },
   {
-    title: "تعیین سطح پیش‌نیاز",
-    sub: "تضمین هم‌سطحی تمام هم‌کلاسی‌ها",
+    title: "مدرسان تأییدشده ۳ مرحله‌ای",
+    sub: "ارزیابی ویدیویی، احراز هویت و مصاحبه",
+    icon: (
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+        <path d="m9 12 2 2 4-4"></path>
+      </svg>
+    ),
+  },
+  {
+    title: "تعیین سطح هوشمند",
+    sub: "تطابق دقیق سطح زبان‌آموزان کلاس",
     icon: (
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <path d="M12 20V10"></path>
@@ -46,78 +51,88 @@ const HERO_FEATURES = [
     ),
   },
   {
-    title: "تحلیل خطاهای صوتی",
-    sub: "انتقال خودکار به لایتنر هوشمند",
+    title: "پرداخت امن و اتصال آنی",
+    sub: "عضویت خودکار در کلاس پس از ثبت‌نام",
     icon: (
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
-        <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
-        <line x1="12" y1="19" x2="12" y2="23"></line>
-        <line x1="8" y1="23" x2="16" y2="23"></line>
-      </svg>
-    ),
-  },
-  {
-    title: "تضمین رضایت آموزشی",
-    sub: "امکان لغو تا جلسه اول و عودت وجه",
-    icon: (
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-        <path d="m9 12 2 2 4-4"></path>
+        <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+        <line x1="2" y1="10" x2="22" y2="10"></line>
       </svg>
     ),
   },
 ];
 
+function getTeacherInitials(nameFa: string): string {
+  const clean = nameFa.replace(/^(استاد|دکتر)\s+/, "").trim();
+  return clean.slice(0, 2) || "اس";
+}
+
 export function ClassesHub() {
-  const [, setMounted] = useState(false);
-  const [cohorts, setCohorts] = useState<LiveClassCohort[]>(getLiveCohorts);
+  const [courses, setCourses] = useState<PublicCourseItem[]>([]);
+  const [authenticated, setAuthenticated] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedFormat, setSelectedFormat] = useState<"all" | CohortFormat>("all");
-  const [selectedCategory, setSelectedCategory] = useState<"all" | CohortCategory>("all");
-  const [activeModalCohort, setActiveModalCohort] = useState<LiveClassCohort | null>(null);
+  const [selectedFormat, setSelectedFormat] = useState<"all" | PublicClassFormat>("all");
+  const [selectedCategory, setSelectedCategory] = useState<"all" | PublicCategory>("all");
+  const [activeModalCourse, setActiveModalCourse] = useState<PublicCourseItem | null>(null);
   const [refreshCounter, setRefreshCounter] = useState(0);
 
-  useEffect(() => deferSetup(() => {
-    setMounted(true);
-    setCohorts(getLiveCohorts());
-  }), [refreshCounter]);
+  const loadCatalog = useCallback(async () => {
+    setLoading(true);
+    setLoadError(null);
+    try {
+      const res = await fetchPublicClassesCatalog();
+      setCourses(res.courses || []);
+      setAuthenticated(Boolean(res.authenticated));
+    } catch {
+      setLoadError("بارگذاری فهرست کلاس‌ها با خطا مواجه شد. لطفاً دوباره تلاش کنید.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
-  const filteredCohorts = useMemo(() => {
-    return cohorts.filter((cohort) => {
-      // Format Filter
-      if (selectedFormat !== "all" && cohort.format !== selectedFormat) {
+  useEffect(() => {
+    void loadCatalog();
+  }, [loadCatalog, refreshCounter]);
+
+  const filteredCourses = useMemo(() => {
+    return courses.filter((course) => {
+      if (selectedFormat !== "all" && course.format !== selectedFormat) {
         return false;
       }
-
-      // Category Filter
-      if (selectedCategory !== "all" && cohort.category !== selectedCategory) {
+      if (selectedCategory !== "all" && course.category !== selectedCategory) {
         return false;
       }
-
-      // Search Filter
       if (searchQuery.trim()) {
         const query = searchQuery.trim().toLowerCase();
-        const inTitleFa = cohort.titleFa.toLowerCase().includes(query);
-        const inTitleEn = cohort.titleEn.toLowerCase().includes(query);
-        const inDesc = cohort.descriptionFa.toLowerCase().includes(query);
-        const inTeacher = cohort.teacher.nameFa.toLowerCase().includes(query);
-        const inCategory = cohort.categoryLabelFa.toLowerCase().includes(query);
-        if (!inTitleFa && !inTitleEn && !inDesc && !inTeacher && !inCategory) {
+        const haystack = [
+          course.title_fa,
+          course.description_fa,
+          course.subject,
+          course.teacher.name_fa,
+          course.category_label_fa,
+          course.level_badge_fa,
+        ]
+          .join(" ")
+          .toLowerCase();
+        if (!haystack.includes(query)) {
           return false;
         }
       }
-
       return true;
     });
-  }, [cohorts, selectedFormat, selectedCategory, searchQuery]);
+  }, [courses, selectedFormat, selectedCategory, searchQuery]);
+
+  const hasActiveFilters =
+    Boolean(searchQuery.trim()) || selectedCategory !== "all" || selectedFormat !== "all";
 
   return (
     <div className={styles.container}>
       {/* Active Enrolled Cohorts Banner */}
       <EnrolledCohortsBanner refreshTrigger={refreshCounter} />
 
-      {/* Hero Section (Light, Academic & Sleek) */}
+      {/* Hero Section */}
       <header className={styles.heroSection} aria-labelledby="classes-hero-heading">
         <div className={styles.heroAccentBar} aria-hidden="true" />
         <div className={styles.heroContent}>
@@ -136,19 +151,18 @@ export function ClassesHub() {
                 <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
                 <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
               </svg>
-              کوهورت‌های کم‌جمعیت (حداکثر ۴ نفر)
+              کلاس‌های گروهی و خصوصی با مدرسان تأییدشده
             </span>
           </div>
 
           <h1 id="classes-hero-heading" className={styles.heroTitle}>
-            کلاس‌های آنلاین زنده و <span className={styles.titleAccent}>گروه‌های فشرده یادگیری</span>
+            کلاس‌های آنلاین زنده و <span className={styles.titleAccent}>دوره‌های تخصصی یادگیری</span>
           </h1>
 
           <p className={styles.heroSubtitle}>
-            تجربه کلاس‌های تعاملی با برترین اساتید زبان، وایت‌بورد چندکاربره بلادرنگ، پادکست اختصاصی خلاصه هر جلسه، و استخراج هوشمند خطاهای کلامی شما برای مرور روزانه.
+            دوره‌های واقعی طراحی‌شده توسط مدرسان تأییدشدهٔ ۳ مرحله‌ای ایندورا با وایت‌بورد چندکاربره بلادرنگ، گزارش جلسه و تکالیف هوشمند، و پیگیری دقیق پیشرفت شما.
           </p>
 
-          {/* 4-Item Quick Stats / Features Bar */}
           <div className={styles.heroFeaturesGrid}>
             {HERO_FEATURES.map((item, idx) => (
               <div key={idx} className={styles.heroFeatureCard}>
@@ -206,7 +220,7 @@ export function ClassesHub() {
               className={`${styles.formatBtn} ${selectedFormat === "group" ? styles.formatBtnActive : ""}`}
               onClick={() => setSelectedFormat("group")}
             >
-              گروهی (۴ نفره)
+              کلاس گروهی
             </button>
             <button
               type="button"
@@ -233,9 +247,49 @@ export function ClassesHub() {
         </div>
       </section>
 
-      {/* Cohorts Catalog Grid */}
+      {/* Courses Catalog Grid */}
       <section aria-label="فهرست کلاس‌های زنده">
-        {filteredCohorts.length === 0 ? (
+        {loading ? (
+          <div className={styles.emptyStateBox}>
+            <h3 className={styles.emptyTitle}>در حال بارگذاری دوره‌های فعال...</h3>
+            <p className={styles.emptyDesc}>لطفاً چند لحظه صبر کنید.</p>
+          </div>
+        ) : loadError ? (
+          <div className={styles.emptyStateBox}>
+            <h3 className={styles.emptyTitle}>خطا در دریافت فهرست دوره‌ها</h3>
+            <p className={styles.emptyDesc}>{loadError}</p>
+            <button type="button" onClick={() => void loadCatalog()} className={styles.enrollBtn}>
+              تلاش مجدد
+            </button>
+          </div>
+        ) : courses.length === 0 ? (
+          <div className={styles.emptyStateBox}>
+            <div className={styles.emptyIconCircle}>
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+              </svg>
+            </div>
+            <h3 className={styles.emptyTitle}>هنوز دورهٔ عمومی فعالی منتشر نشده است</h3>
+            <p className={styles.emptyDesc}>
+              دوره‌های جدید پس از طراحی توسط مدرسان تأییدشدهٔ ۳ مرحله‌ای و تأیید کیفی ادمین در این بخش منتشر می‌شوند. در این فاصله می‌توانید سطح خود را بسنجید یا درخواست کلاس اختصاصی ثبت کنید.
+            </p>
+            <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap", justifyContent: "center" }}>
+              <Link href="/placement" className={styles.enrollBtn} style={{ textDecoration: "none" }}>
+                🎯 آزمون تعیین سطح رایگان
+              </Link>
+              <Link
+                href="/teachers"
+                className={styles.formatBtn}
+                style={{ textDecoration: "none", padding: "0.75rem 1.25rem", border: "1px solid #cbd5e1" }}
+              >
+                👨‍🏫 مشاهده فهرست مدرسان
+              </Link>
+            </div>
+          </div>
+        ) : filteredCourses.length === 0 && hasActiveFilters ? (
           <div className={styles.emptyStateBox}>
             <div className={styles.emptyIconCircle}>
               <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -261,26 +315,31 @@ export function ClassesHub() {
           </div>
         ) : (
           <div className={styles.cohortsGrid}>
-            {filteredCohorts.map((cohort) => {
-              const remainingSeats = cohort.maxCapacity - cohort.enrolledCount;
-              const isFull = remainingSeats <= 0;
+            {filteredCourses.map((course) => {
+              const remainingSeats = course.remaining_seats;
+              const isFull = course.is_full;
               const isUrgent = !isFull && remainingSeats === 1;
               const capacityPercent = Math.min(
                 100,
-                Math.round((cohort.enrolledCount / cohort.maxCapacity) * 100)
+                Math.round((course.enrolled_count / Math.max(1, course.max_capacity)) * 100)
               );
 
               return (
-                <article key={cohort.id} className={styles.cohortCard}>
+                <article key={course.id} className={styles.cohortCard}>
                   <div>
                     {/* Header Badges */}
                     <div className={styles.cardTopHeader}>
                       <div className={styles.categoryBadgeGroup}>
-                        <span className={styles.badgeCategory}>{cohort.categoryLabelFa}</span>
-                        <span className={styles.badgeLevel}>{cohort.levelBadgeFa}</span>
+                        <span className={styles.badgeCategory}>{course.category_label_fa}</span>
+                        <span className={styles.badgeLevel}>{course.level_badge_fa}</span>
                       </div>
                       <div>
-                        {isFull ? (
+                        {course.is_enrolled_by_me ? (
+                          <span className={styles.badgeStatusOpen}>
+                            <span className={styles.statusDotGreen} />
+                            ثبت‌نام کرده‌اید ✓
+                          </span>
+                        ) : isFull ? (
                           <span className={styles.badgeStatusFull}>
                             <span className={styles.statusDotRed} />
                             ظرفیت تکمیل
@@ -293,45 +352,50 @@ export function ClassesHub() {
                         ) : (
                           <span className={styles.badgeStatusOpen}>
                             <span className={styles.statusDotGreen} />
-                            {remainingSeats} صندلی خالی از {cohort.maxCapacity}
+                            {remainingSeats} صندلی خالی از {course.max_capacity}
                           </span>
                         )}
                       </div>
                     </div>
 
                     {/* Title & Description */}
-                    <h2 className={styles.cohortTitle}>{cohort.titleFa}</h2>
-                    <p className={styles.cohortDesc}>{cohort.descriptionFa}</p>
+                    <h2 className={styles.cohortTitle}>{course.title_fa}</h2>
+                    <p className={styles.cohortDesc}>{course.description_fa}</p>
 
                     {/* Teacher Row */}
                     <div className={styles.teacherRow}>
                       <div className={styles.teacherAvatar} aria-hidden="true">
-                        {cohort.teacher.nameFa.slice(5, 7) || "اس"}
+                        {getTeacherInitials(course.teacher.name_fa)}
                       </div>
                       <div className={styles.teacherInfoBox}>
                         <div className={styles.teacherNameRow}>
-                          <span className={styles.teacherName}>{cohort.teacher.nameFa}</span>
-                          {cohort.teacher.verified && (
-                            <span className={styles.verifiedCheck} title="استاد تایید شده ایندورا">
+                          <span className={styles.teacherName}>{course.teacher.name_fa}</span>
+                          {course.teacher.verified && (
+                            <span className={styles.verifiedCheck} title="استاد تأییدشده ۳ مرحله‌ای ایندورا">
                               <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
                                 <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"></path>
                               </svg>
                             </span>
                           )}
-                          <span className={styles.ratingBadge}>
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
-                              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-                            </svg>
-                            {cohort.teacher.rating}
-                          </span>
+                          {course.teacher.rating !== null ? (
+                            <span className={styles.ratingBadge}>
+                              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                              </svg>
+                              {course.teacher.rating}
+                            </span>
+                          ) : null}
                         </div>
                         <p className={styles.teacherTitleText}>
-                          {cohort.teacher.titleFa} &bull; {cohort.teacher.experienceYears} سال سابقه تدریس
+                          {course.teacher.title_fa}
+                          {course.teacher.experience_years > 0
+                            ? ` • ${course.teacher.experience_years} سال سابقه تدریس`
+                            : ""}
                         </p>
                       </div>
                     </div>
 
-                    {/* Schedule Specs 2x2 Grid with Vector SVG Icons */}
+                    {/* Schedule Specs 2x2 Grid */}
                     <div className={styles.scheduleSpecsBox}>
                       <div className={styles.scheduleSpecItem}>
                         <span className={styles.specIcon}>
@@ -342,7 +406,7 @@ export function ClassesHub() {
                             <line x1="3" y1="10" x2="21" y2="10"></line>
                           </svg>
                         </span>
-                        <span>{cohort.scheduleDays.join(" و ")}</span>
+                        <span>{course.schedule_days.join(" و ")}</span>
                       </div>
                       <div className={styles.scheduleSpecItem}>
                         <span className={styles.specIcon}>
@@ -351,7 +415,7 @@ export function ClassesHub() {
                             <polyline points="12 6 12 12 16 14"></polyline>
                           </svg>
                         </span>
-                        <span>{cohort.scheduleTime}</span>
+                        <span>{course.schedule_time}</span>
                       </div>
                       <div className={styles.scheduleSpecItem}>
                         <span className={styles.specIcon}>
@@ -359,7 +423,7 @@ export function ClassesHub() {
                             <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
                           </svg>
                         </span>
-                        <span>{cohort.totalSessions} جلسه ({cohort.sessionDurationMinutes} دقیقه)</span>
+                        <span>{course.total_sessions} جلسه ({course.session_duration_minutes} دقیقه)</span>
                       </div>
                       <div className={styles.scheduleSpecItem}>
                         <span className={styles.specIcon}>
@@ -368,7 +432,7 @@ export function ClassesHub() {
                             <line x1="4" y1="22" x2="4" y2="15"></line>
                           </svg>
                         </span>
-                        <span>شروع دوره: {cohort.startDateFa}</span>
+                        <span>شروع دوره: {course.start_date_fa}</span>
                       </div>
                     </div>
 
@@ -376,7 +440,7 @@ export function ClassesHub() {
                     <div className={styles.capacityBox}>
                       <div className={styles.capacityHeaderRow}>
                         <span className={styles.capacityLabel}>
-                          ظرفیت کلاس ({cohort.formatLabelFa})
+                          ظرفیت کلاس ({course.format_label_fa})
                         </span>
                         <span
                           className={styles.capacityValue}
@@ -384,7 +448,7 @@ export function ClassesHub() {
                             color: isFull ? "#dc2626" : isUrgent ? "#d97706" : "#059669",
                           }}
                         >
-                          {cohort.enrolledCount} از {cohort.maxCapacity} دانشجو ({capacityPercent}٪)
+                          {course.enrolled_count} از {course.max_capacity} دانشجو ({capacityPercent}٪)
                         </span>
                       </div>
                       <div className={styles.capacityTrack}>
@@ -408,24 +472,38 @@ export function ClassesHub() {
                     <div className={styles.priceCol}>
                       <span className={styles.priceLabel}>شهریه کل دوره:</span>
                       <span className={styles.priceValue}>
-                        {cohort.priceToman.toLocaleString("fa-IR")}{" "}
-                        <span className={styles.tomanUnit}>تومان</span>
+                        {course.price_toman > 0 ? (
+                          <>
+                            {course.price_toman.toLocaleString("fa-IR")}{" "}
+                            <span className={styles.tomanUnit}>تومان</span>
+                          </>
+                        ) : (
+                          <span style={{ color: "#059669" }}>رایگان</span>
+                        )}
                       </span>
                     </div>
                     <div>
-                      {isFull ? (
+                      {course.is_enrolled_by_me ? (
+                        <Link
+                          href={course.classroom_url || `/classroom/${course.id}`}
+                          className={styles.enterStudioBtn}
+                          style={{ textDecoration: "none" }}
+                        >
+                          🎥 ورود به کلاس
+                        </Link>
+                      ) : isFull ? (
                         <button
                           type="button"
                           className={styles.waitlistBtn}
-                          onClick={() => setActiveModalCohort(cohort)}
+                          onClick={() => setActiveModalCourse(course)}
                         >
-                          ثبت‌نام لیست انتظار
+                          {course.is_waitlisted_by_me ? "✓ در لیست انتظار (مدیریت)" : "ثبت‌نام لیست انتظار"}
                         </button>
                       ) : (
                         <button
                           type="button"
                           className={styles.enrollBtn}
-                          onClick={() => setActiveModalCohort(cohort)}
+                          onClick={() => setActiveModalCourse(course)}
                         >
                           <span>رزرو صندلی</span>
                           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -443,11 +521,12 @@ export function ClassesHub() {
         )}
       </section>
 
-      {/* Enrollment & Placement Modal */}
-      {activeModalCohort && (
+      {/* Enrollment, Payment & Waitlist Modal */}
+      {activeModalCourse && (
         <EnrollmentModal
-          cohort={activeModalCohort}
-          onClose={() => setActiveModalCohort(null)}
+          course={activeModalCourse}
+          authenticated={authenticated}
+          onClose={() => setActiveModalCourse(null)}
           onSuccess={() => {
             setRefreshCounter((prev) => prev + 1);
           }}

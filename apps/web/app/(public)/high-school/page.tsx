@@ -65,6 +65,7 @@ export default function HighSchoolRootPage() {
 
       {/* Featured Tamrin 20 Card */}
       <section
+        data-exam-feature=""
         style={{
           background: "linear-gradient(135deg, #4c1d95 0%, #6d28d9 50%, #7c3aed 100%)",
           color: "#ffffff",
@@ -136,7 +137,82 @@ export default function HighSchoolRootPage() {
         </Link>
       </section>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(310px, 1fr))", gap: "1.25rem" }}>
+      {/* Featured Listening Audio Downloads Card */}
+      <section
+        style={{
+          background: "var(--color-surface, #ffffff)",
+          border: "1.5px solid var(--school-violet-border, #ddd6fe)",
+          borderInlineStart: "5px solid var(--school-violet-base, #6d28d9)",
+          borderRadius: "14px",
+          padding: "1.35rem 1.5rem",
+          marginBottom: "2rem",
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          flexWrap: "wrap",
+          gap: "1.25rem",
+          boxShadow: "0 8px 24px -6px rgba(109, 40, 217, 0.14)",
+        }}
+      >
+        <div>
+          <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap", marginBottom: "0.35rem" }}>
+            <span
+              style={{
+                background: "var(--school-gold-light, #fef3c7)",
+                color: "var(--school-gold-deep, #b45309)",
+                border: "1px solid var(--school-gold-border, #fde68a)",
+                fontSize: "0.75rem",
+                fontWeight: 800,
+                padding: "0.2rem 0.6rem",
+                borderRadius: "999px",
+              }}
+            >
+              🎧 آرشیو صوتی کتب درسی
+            </span>
+            <span
+              style={{
+                background: "var(--school-violet-light, #f5f3ff)",
+                color: "var(--school-violet-base, #6d28d9)",
+                border: "1px solid var(--school-violet-border, #ddd6fe)",
+                fontSize: "0.75rem",
+                fontWeight: 700,
+                padding: "0.2rem 0.6rem",
+                borderRadius: "999px",
+              }}
+            >
+              پایه‌های دهم، یازدهم و دوازدهم
+            </span>
+          </div>
+          <h2 style={{ margin: "0.25rem 0", fontSize: "1.3rem", fontWeight: 800, color: "var(--color-text, #0f172a)" }}>
+            دانلود فایل‌های شنیداری (Vision ۱، ۲ و ۳)
+          </h2>
+          <p style={{ margin: 0, fontSize: "0.9rem", color: "var(--color-text-secondary, #475569)", lineHeight: 1.55, maxInlineSize: "40rem" }}>
+            پخش آنلاین با کنترل سرعت و دانلود رایگان فایل‌های صوتی هر درس شامل مکالمه، واژگان و اصطلاحات، درک مطلب، شنیداری و گفتاری و آنچه آموختید.
+          </p>
+        </div>
+
+        <Link
+          href="/high-school/listening-downloads"
+          style={{
+            background: "linear-gradient(135deg, #6d28d9 0%, #7c3aed 100%)",
+            color: "#ffffff",
+            padding: "0.75rem 1.25rem",
+            borderRadius: "10px",
+            fontWeight: 800,
+            fontSize: "0.92rem",
+            textDecoration: "none",
+            display: "inline-flex",
+            alignItems: "center",
+            gap: "0.5rem",
+            boxShadow: "0 4px 14px rgba(109, 40, 217, 0.28)",
+            whiteSpace: "nowrap",
+          }}
+        >
+          دانلود فایل‌های شنیداری ←
+        </Link>
+      </section>
+
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(var(--student-grade-width, 310px), 1fr))", gap: "1.25rem" }}>
         {HIGH_SCHOOL_GRADES.map((g, idx) => {
           const isActive = g.status === "active";
 

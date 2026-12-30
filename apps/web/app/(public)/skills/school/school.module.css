@@ -362,6 +362,14 @@
   border: 1px solid var(--school-border-subtle);
   padding: 0.2rem 0.55rem;
   border-radius: 6px;
+  transition: all 0.18s ease;
+}
+
+a.skillTag:hover {
+  background: var(--school-violet-light);
+  border-color: var(--school-violet-border);
+  color: var(--school-violet-base);
+  transform: translateY(-1px);
 }
 
 .featuredAction {

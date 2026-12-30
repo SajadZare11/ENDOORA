@@ -1,5 +1,6 @@
 "use client";
 
+import { useGameAttempt } from "./use-game-attempt";
 import {
   advanceWiretap, initialWiretap, prepareWiretap, wiretapStars, type WiretapAction,
 } from "../../../lib/skills/wiretap-game";
@@ -33,6 +34,7 @@ export function WiretapCipherArena({
 }
 
 function WiretapRound({ activeStage, level, onClose, onNextLevel, onOpenLeaderboard }: Props & { activeStage: WiretapStage }) {
+  const attempt = useGameAttempt(level);
   const [round, setRound] = useState(() => prepareWiretap(activeStage));
   const [game, setGame] = useState(() => initialWiretap(activeStage));
   const gameRef = useRef(game);
@@ -63,7 +65,12 @@ function WiretapRound({ activeStage, level, onClose, onNextLevel, onOpenLeaderbo
 
     let phaseOffset = 0;
 
-    const renderWave = () => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let last = -Infinity;
+    const renderWave = (now = 0) => {
+      if (!reduced) animFrameRef.current = requestAnimationFrame(renderWave);
+      if (document.hidden || now - last < (isPlayingTape ? 33 : 100)) return;
+      last = now;
       const width = canvas.width;
       const height = canvas.height;
       ctx.clearRect(0, 0, width, height);
@@ -100,7 +107,6 @@ function WiretapRound({ activeStage, level, onClose, onNextLevel, onOpenLeaderbo
       ctx.stroke();
 
       phaseOffset += isPlayingTape ? 0.22 : 0.06;
-      animFrameRef.current = requestAnimationFrame(renderWave);
     };
 
     renderWave();
@@ -119,13 +125,30 @@ function WiretapRound({ activeStage, level, onClose, onNextLevel, onOpenLeaderbo
     const previous = gameRef.current;
     const next = advanceWiretap(activeStage, previous, action);
     if (next === previous) return;
+    const wrong = next.signalIntegrity < previous.signalIntegrity;
+    if (action.type === "word") {
+      const index = activeStage.interceptWords.findIndex(w => w.id === action.id);
+      const word = activeStage.interceptWords[index];
+      attempt.add(0, index, 0);
+      if (wrong) attempt.miss(word.id, "کدام واژه‌ها در فایل شنیده شدند؟ " + activeStage.caseTitleFa,
+        activeStage.interceptWords.filter(w => !w.isDistractor).map(w => w.word).join(" · "), word.explanationFa);
+    } else if (action.type === "gap") {
+      const index = activeStage.burntGaps.findIndex(g => g.id === action.id);
+      const gap = activeStage.burntGaps[index];
+      attempt.add(1, index, gap.options.indexOf(action.word));
+      if (wrong) attempt.miss(gap.id, gap.beforeText + " ___ " + gap.afterText, gap.correctWord, gap.explanationFa);
+    } else if (action.type === "deduce") {
+      const q = activeStage.deduction;
+      attempt.add(2, 0, action.index);
+      if (wrong) attempt.miss("deduction", q.questionFa, q.optionsFa[q.correctOptionIndex], q.explanationFa);
+    }
     gameRef.current = next;
     setGame(next);
 
     if (next.phase === "win" || next.phase === "lose") stopTapePlayback();
     if (next.phase === "win") {
       const result = recordWiretapCompletion(activeStage.cefr, activeStage.levelNumber, {
-        caseCode: activeStage.caseCode, finalScore: next.score,
+        caseCode: activeStage.caseCode, attempt: attempt.result(), finalScore: next.score,
         accuracyPct: next.signalIntegrity, signalIntegrity: next.signalIntegrity,
         stars: wiretapStars(next.signalIntegrity), passed: true, baseXp: activeStage.xpReward,
       });
@@ -182,6 +205,7 @@ function WiretapRound({ activeStage, level, onClose, onNextLevel, onOpenLeaderbo
   }, [paused]);
 
   const handleRetry = () => {
+    attempt.reset();
     stopTapePlayback();
     const fresh = prepareWiretap(activeStage);
     gameRef.current = initialWiretap(activeStage);
@@ -369,7 +393,7 @@ function WiretapRound({ activeStage, level, onClose, onNextLevel, onOpenLeaderbo
                 <span style={{ fontSize: "0.82rem", color: "#64748b", marginInline: "0.3rem" }}>
                   سرعت:
                 </span>
-                {[0.8, 0.9, 1, 1.15].map((s) => (
+                {Array.from(new Set([0.8, 0.9, 1, 1.15, activeStage.speechRate])).sort((a,b) => a-b).map((s) => (
                   <button
                     key={s}
                     aria-pressed={speechRate === s}
@@ -377,8 +401,7 @@ function WiretapRound({ activeStage, level, onClose, onNextLevel, onOpenLeaderbo
                     onClick={() => {
                       if (s === speechRate) return;
                       setSpeechRate(s);
-                      if (wiretapAudio.usingSpeechFallback) startTapePlayback(s);
-                      else wiretapAudio.setPlaybackRate(s);
+                      wiretapAudio.setPlaybackRate(s);
                     }}
                   >
                     {s}x
@@ -601,6 +624,8 @@ function WiretapRound({ activeStage, level, onClose, onNextLevel, onOpenLeaderbo
 
               <details className={styles.aftermathCard}>
                 <summary>مرور متن و ترجمهٔ پیام</summary>
+                {activeStage.audioUrl && <audio controls preload="none" style={{maxWidth:"100%"}}
+                  aria-label="بازشنوی همراه متن" src={activeStage.audioUrl} />}
                 <p dir="ltr" lang="en">{activeStage.audioScriptEn}</p>
                 <p>{activeStage.audioScriptFa}</p>
               </details>

@@ -3,6 +3,7 @@
 import { Button, Input, Table } from "@endoora/ui";
 
 import Link from "next/link";
+import ui from "@/components/learner/persian-exercises.module.css";
 import { useEffect, useState } from "react";
 import { endooraWithCsrf } from "@/lib/endoora-api";
 import { useLearnerHome } from "../../../components/learner/LearnerShell";
@@ -136,6 +137,8 @@ export default function AchievementsPage() {
   const [streakDays, setStreakDays] = useState<number>(0);
   const [freezeCredits, setFreezeCredits] = useState<number>(1);
   const [statusMessage, setStatusMessage] = useState<string>("");
+  const [available, setAvailable] = useState<boolean>();
+  const [refresh, setRefresh] = useState(0);
 
   // Load summary
   useEffect(() => {
@@ -149,13 +152,14 @@ export default function AchievementsPage() {
           if (profile.current_streak !== undefined) setStreakDays(profile.current_streak);
           if (profile.freeze_credits_remaining !== undefined) setFreezeCredits(profile.freeze_credits_remaining);
           setLevelTitle(isFa ? profile.level_title_fa : profile.level_title_en);
-        }
+          setAvailable(Number.isFinite(profile.total_xp) && Number.isFinite(profile.current_streak));
+        } else setAvailable(false);
       } catch {
-        // Safe fallback
+        setAvailable(false);
       }
     }
     loadSummary();
-  }, [isFa]);
+  }, [isFa, refresh]);
 
   // Load badges
   useEffect(() => {
@@ -323,6 +327,17 @@ export default function AchievementsPage() {
 
   return (
     <div className={styles.container}>
+      {isFa ? <div className={ui.page}>
+        <header className={ui.heading}><h1>دستاوردهای من</h1><Link href="/progress">گزارش پیشرفت</Link></header>
+        {available ? <section className={ui.card}>
+          <div className={ui.heading}>
+            <strong>{totalXP.toLocaleString("fa-IR")} امتیاز</strong>
+            <span>{streakDays.toLocaleString("fa-IR")} روز تمرین پیاپی</span>
+            {levelTitle && <span>{levelTitle}</span>}
+          </div>
+        </section> : <div role="status">{available === undefined ? "در حال دریافت امتیازها…" : <>
+          امتیازها در دسترس نیستند. <button onClick={() => {setAvailable(undefined);setRefresh(n => n+1);}}>تلاش دوباره</button></>}</div>}
+      </div> : <>
       <Link href="/dashboard" className={styles.backLink}>
         {isFa ? "← بازگشت به داشبورد یادگیرنده" : "← Back to Learner Dashboard"}
       </Link>
@@ -362,7 +377,7 @@ export default function AchievementsPage() {
             <span className={styles.statValue}>🛡️ {freezeCredits}</span>
           </div>
         </div>
-      </div>
+      </div></>}
 
       {statusMessage && (
         <div className={styles.privacyAlertBanner} style={{ borderInlineStart: "4px solid var(--color-learning-teal)" }}>
@@ -382,7 +397,12 @@ export default function AchievementsPage() {
       )}
 
       {/* Tabs Navigation */}
-      <div className={styles.tabsNav} role="tablist">
+      {isFa ? <div className={ui.page}>
+        <div className={ui.row} role="group" aria-label="بخش دستاوردها">
+          {([["badges","نشان‌ها"],["challenges","چالش‌ها"],["clubs","انجمن‌ها"],["leaderboard","رتبه‌ها"],["privacy","حریم خصوصی"]] as const)
+            .map(([id,label]) => <button key={id} onClick={() => setActiveTab(id)} aria-pressed={id === activeTab}>{label}</button>)}
+        </div>
+      </div> : <div className={styles.tabsNav} role="tablist">
         <Button
           type="button"
           variant={activeTab === "badges" ? "primary" : "secondary"}
@@ -433,7 +453,7 @@ export default function AchievementsPage() {
         >
           🛡️ {isFa ? "تنظیمات حریم خصوصی" : "Privacy Controls"}
         </Button>
-      </div>
+      </div>}
 
       {/* TAB 1: BADGES */}
       {activeTab === "badges" && (

@@ -261,6 +261,7 @@ export function useAdaptiveQuestion(
 ): UseAdaptiveQuestionReturn {
   const {
     question: rawQuestionInput,
+    authoredChoices,
     telemetry: telemetryInput,
     alpha = 0.5,
     conceptId: explicitConceptId,
@@ -344,6 +345,20 @@ export function useAdaptiveQuestion(
   const { question: assembledQuestion, error: assemblyError } = useMemo(() => {
     if (!resolvedPayload) return { question: null, error: null };
     try {
+      if (authoredChoices?.id === resolvedPayload.id) {
+        const correctOptionIndex = authoredChoices.options.indexOf(resolvedPayload.correctAnswer);
+        if (correctOptionIndex < 0) throw new Error("Missing correct choice");
+        const question: AssembledQuestion = {
+          questionId: resolvedPayload.id,
+          prompt: resolvedPayload.prompt,
+          promptFa: resolvedPayload.promptFa,
+          options: authoredChoices.options,
+          correctOptionIndex,
+          selectedDistractors: [],
+          assemblyTimeMs: 0,
+        };
+        return { question, error: null };
+      }
       const question = bandit.assembleAdaptiveQuestion(
         resolvedPayload,
         resolvedTelemetry,
@@ -353,7 +368,7 @@ export function useAdaptiveQuestion(
     } catch (err) {
       return { question: null, error: err instanceof Error ? err : new Error(String(err)) };
     }
-  }, [resolvedPayload, resolvedTelemetry, bandit, alpha]);
+  }, [resolvedPayload, resolvedTelemetry, bandit, alpha, authoredChoices]);
 
   const error = payloadError ?? assemblyError;
 
@@ -392,7 +407,7 @@ export function useAdaptiveQuestion(
         index: idx,
         text,
         isCorrect: false,
-        isTrap: true,
+        isTrap: assembledQuestion.selectedDistractors.length > 0,
         trapCategory: candidate?.category ?? null,
         candidateId: candidate?.id ?? null,
         features: candidate?.features ?? null,

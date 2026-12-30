@@ -930,14 +930,38 @@ export interface TeacherOnboardingApplication {
   updated_at: string;
 }
 
+export type PricingProductFamily =
+  | "high_school"
+  | "self_study"
+  | "ielts"
+  | "ielts_pack"
+  | "ielts_service"
+  | "all_access"
+  | "b2b_seat"
+  | "teacher_saas";
+
 export interface PlatformPricingPlan {
   id: string;
   code: string;
+  product_family?: PricingProductFamily;
+  product_family_display?: string;
   name_fa: string;
   name_en: string;
   duration_days: number;
+  fixed_expires_at?: string | null;
   price_toman: number | string;
   price_toman_number: number;
+  promo_price_toman?: number | string | null;
+  promo_price_toman_number?: number | null;
+  promo_ends_at?: string | null;
+  is_promo_active?: boolean;
+  effective_price_toman?: number;
+  entitlement_scopes?: string[];
+  credit_type?: string;
+  credits_granted?: number;
+  ai_daily_limit?: number;
+  badge_fa?: string;
+  sort_order?: number;
   is_active: boolean;
   is_featured: boolean;
   features_fa: string[];
@@ -945,6 +969,61 @@ export interface PlatformPricingPlan {
   note_en: string;
   created_at: string;
   updated_at: string;
+}
+
+export interface EntitlementSnapshot {
+  is_authenticated: boolean;
+  is_premium: boolean;
+  scopes: string[];
+  active_entitlements: Array<{
+    id: string;
+    scope: string;
+    source_type: string;
+    plan_code: string;
+    plan_name_fa: string;
+    starts_at: string;
+    ends_at: string;
+    ai_daily_limit: number;
+  }>;
+  credits: {
+    ielts_mock: number;
+    ielts_human_review: number;
+  };
+  ai_quota: {
+    daily_limit: number;
+    used_today: number;
+    remaining_today: number;
+    resets_at: string | null;
+  };
+  limits: {
+    leitner_card_limit: number | null;
+    tamrin20_free_questions_per_skill: number | null;
+  };
+  referral_code: string;
+}
+
+export interface VoucherValidationResult {
+  valid: boolean;
+  code: string;
+  voucher_kind: string;
+  discount_percent: number;
+  original_amount_toman: number;
+  discount_toman: number;
+  final_amount_toman: number;
+}
+
+export interface VoucherBatchRecord {
+  id: string;
+  name: string;
+  organization_name: string;
+  batch_type: string;
+  plan_code: string;
+  plan_name_fa: string;
+  total_codes: number;
+  used_codes: number;
+  remaining_codes: number;
+  expires_at: string | null;
+  created_at: string;
 }
 
 export async function fetchBookingDispute(bookingId: string): Promise<{ has_dispute: boolean; dispute: BookingDispute | null }> {
@@ -1299,17 +1378,28 @@ export interface CheckoutVerifyResult {
   amount_toman: number;
   order_type: string;
   booking_id?: string | null;
+  public_class_id?: string | null;
+  public_class_title?: string | null;
+  classroom_url?: string | null;
   already_verified?: boolean;
   error?: string;
 }
 
 export async function initiateCheckout(payload: {
-  order_type: "booking_session" | "subscription_plan" | "wallet_topup";
+  order_type:
+    | "booking_session"
+    | "subscription_plan"
+    | "product_pass"
+    | "credit_pack"
+    | "session_package"
+    | "ielts_human_review"
+    | "wallet_topup";
   order_id?: string;
   amount_toman?: number;
   gateway_provider?: "zarinpal" | "sandbox" | "wallet";
   callback_url?: string;
   idempotency_key?: string;
+  voucher_code?: string;
 }): Promise<{ checkout: CheckoutInitiateResult }> {
   return await endooraApi<{ checkout: CheckoutInitiateResult }>(
     "/api/marketplace/checkout/initiate/",
@@ -1318,6 +1408,82 @@ export async function initiateCheckout(payload: {
       json: payload,
     }
   );
+}
+
+export async function fetchMyEntitlements(): Promise<EntitlementSnapshot> {
+  return await endooraApi<EntitlementSnapshot>("/api/marketplace/entitlements/me/");
+}
+
+export async function validateVoucherCode(payload: {
+  code: string;
+  plan_id?: string;
+  amount_toman?: number;
+}): Promise<VoucherValidationResult> {
+  return await endooraApi<VoucherValidationResult>("/api/marketplace/vouchers/validate/", {
+    method: "POST",
+    json: payload,
+  });
+}
+
+export async function redeemVoucherCode(code: string): Promise<{
+  success: boolean;
+  message: string;
+  redemption: {
+    code: string;
+    plan_name_fa: string;
+    organization_name: string;
+    granted_scopes: string[];
+    ends_at: string | null;
+    entitlements: EntitlementSnapshot;
+  };
+}> {
+  return await endooraApi("/api/marketplace/vouchers/redeem/", {
+    method: "POST",
+    json: { code },
+  });
+}
+
+export async function fetchAdminVoucherBatches(): Promise<{ batches: VoucherBatchRecord[]; count: number }> {
+  return await endooraApi("/api/marketplace/admin/vouchers/batches/");
+}
+
+export async function createAdminVoucherBatch(payload: {
+  name: string;
+  organization_name?: string;
+  plan_code: string;
+  count: number;
+  prefix?: string;
+  notes?: string;
+}): Promise<{
+  success: boolean;
+  batch_id: string;
+  name: string;
+  organization_name: string;
+  plan_code: string;
+  total_codes: number;
+  codes: string[];
+}> {
+  return await endooraApi("/api/marketplace/admin/vouchers/batches/", {
+    method: "POST",
+    json: payload,
+  });
+}
+
+export async function fetchAdminVoucherBatchCodes(batchId: string): Promise<{
+  batch_id: string;
+  name: string;
+  organization_name: string;
+  plan_code: string;
+  codes: Array<{
+    code: string;
+    used_count: number;
+    max_uses: number;
+    is_active: boolean;
+    is_redeemed: boolean;
+  }>;
+  count: number;
+}> {
+  return await endooraApi(`/api/marketplace/admin/vouchers/batches/${encodeURIComponent(batchId)}/codes/`);
 }
 
 export async function verifyCheckoutPayment(payload: {
@@ -1886,6 +2052,241 @@ export async function fetchTeacherCommissionPreview(params: {
   const qs = query.toString();
   return await endooraApi<TeacherCommissionPreview>(
     `/api/ledger/teacher/commission-preview/${qs ? `?${qs}` : ""}`
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Phase 4: Teacher Invite Links, 4/8/12 Session Packages & IELTS Human Review
+// ---------------------------------------------------------------------------
+
+export interface TeacherInviteLinkInfo {
+  code: string;
+  teacher_id: string;
+  share_path: string;
+  register_path: string;
+  invited_learners_count: number;
+  platform_learners_count: number;
+  rates: {
+    teacher_invite_percent: number;
+    tier1_percent: number;
+    tier2_percent: number;
+    tier3_percent: number;
+    tiered_commission_enabled: boolean;
+  };
+}
+
+export async function fetchTeacherInviteLink(): Promise<TeacherInviteLinkInfo> {
+  return await endooraApi<TeacherInviteLinkInfo>("/api/ledger/teacher/invite-link/");
+}
+
+export async function claimTeacherInviteCode(inviteCode: string): Promise<{
+  channel: "teacher_invite" | "platform_lead";
+  teacher_id: string;
+  teacher_name: string;
+  commission_rate_percent: number;
+  created: boolean;
+  anti_gaming_blocked: boolean;
+  message: string;
+}> {
+  return await endooraApi("/api/ledger/teacher/invite-link/claim/", {
+    method: "POST",
+    json: { invite_code: inviteCode },
+  });
+}
+
+export interface SessionPackageQuote {
+  teacher_id: string;
+  teacher_name: string;
+  total_sessions: number;
+  duration_minutes: number;
+  unit_price_toman: number;
+  gross_subtotal_toman: number;
+  volume_discount_percent: number;
+  subscriber_bonus_discount_percent: number;
+  total_discount_percent: number;
+  discount_toman: number;
+  total_price_toman: number;
+  per_session_price_toman: number;
+  validity_days: number;
+  escrow_policy: string;
+}
+
+export interface SessionPackageItem {
+  id: string;
+  teacher_id: string | null;
+  teacher_name: string;
+  total_sessions: number;
+  remaining_sessions: number;
+  duration_minutes: number;
+  unit_price_toman: number;
+  discount_percent: number;
+  subscriber_bonus_discount_percent: number;
+  total_price_toman: number;
+  per_session_settled_toman: number;
+  status: string;
+  is_active: boolean;
+  expires_at: string | null;
+  created_at: string;
+}
+
+export async function fetchSessionPackageQuote(params: {
+  teacher_id: string;
+  sessions: 4 | 8 | 12;
+  duration?: number;
+}): Promise<SessionPackageQuote> {
+  const query = new URLSearchParams({
+    teacher_id: params.teacher_id,
+    sessions: String(params.sessions),
+    duration: String(params.duration ?? 45),
+  });
+  return await endooraApi<SessionPackageQuote>(
+    `/api/marketplace/packages/quote/?${query.toString()}`
+  );
+}
+
+export async function createSessionPackageOrder(payload: {
+  teacher_id: string;
+  total_sessions: 4 | 8 | 12;
+  duration_minutes?: number;
+}): Promise<{
+  success: boolean;
+  package: SessionPackageItem;
+  checkout_url: string;
+}> {
+  return await endooraApi("/api/marketplace/packages/create/", {
+    method: "POST",
+    json: payload,
+  });
+}
+
+export async function fetchSessionPackageDetail(
+  packageId: string
+): Promise<{ package: SessionPackageItem }> {
+  return await endooraApi<{ package: SessionPackageItem }>(
+    `/api/marketplace/packages/${packageId}/`
+  );
+}
+
+export async function fetchMySessionPackages(): Promise<{ packages: SessionPackageItem[] }> {
+  return await endooraApi<{ packages: SessionPackageItem[] }>("/api/marketplace/packages/me/");
+}
+
+export interface IeltsHumanReviewAvailability {
+  enabled: boolean;
+  week_key: string;
+  weekly_cap: number;
+  used_this_week: number;
+  remaining_this_week: number;
+  can_order: boolean;
+  price_toman: number;
+  examiner_share_percent: number;
+  platform_share_percent: number;
+  turnaround_hours: string;
+}
+
+export interface IeltsHumanReviewOrderItem {
+  id: string;
+  skill: string;
+  skill_display: string;
+  status: string;
+  status_display: string;
+  price_toman: number;
+  examiner_share_percent: number;
+  platform_share_percent: number;
+  week_key: string;
+  band_score: number | null;
+  rubric_scores: Record<string, number>;
+  feedback_fa: string;
+  submitted_at: string;
+  completed_at: string | null;
+}
+
+export async function fetchIeltsHumanReviewAvailability(): Promise<IeltsHumanReviewAvailability> {
+  return await endooraApi<IeltsHumanReviewAvailability>(
+    "/api/marketplace/ielts/human-review/availability/"
+  );
+}
+
+export async function fetchIeltsHumanReviewOrderDetail(
+  orderId: string
+): Promise<{ order: IeltsHumanReviewOrderItem }> {
+  return await endooraApi<{ order: IeltsHumanReviewOrderItem }>(
+    `/api/marketplace/ielts/human-review/orders/${orderId}/`
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Phase 5: Teacher Pro / Institute SaaS Quotas & Monthly Parent/School Reports
+// ---------------------------------------------------------------------------
+
+export interface TeacherSaasQuota {
+  tier: "free" | "teacher_pro" | "institute_pro";
+  tier_label_fa: string;
+  active_students_count: number;
+  active_students_limit: number | null;
+  active_students_remaining: number | null;
+  active_exams_count: number;
+  active_exams_limit: number | null;
+  active_exams_remaining: number | null;
+  can_export_parent_reports: boolean;
+  can_use_institute_branding: boolean;
+  upgrade_url: string;
+}
+
+export interface MonthlyStudentProgressRow {
+  learner_id: string;
+  learner_name: string;
+  learner_email: string;
+  class_id: string;
+  class_title: string;
+  class_level: string;
+  sessions_completed: number;
+  assignments_completed: number;
+  exams_taken: number;
+  avg_exam_percent: number | null;
+  latest_exam_title: string;
+  latest_exam_percent: number | null;
+  status_fa: string;
+  status_level: "excellent" | "good" | "needs_attention" | "pending";
+  parent_message_fa: string;
+}
+
+export interface TeacherMonthlyProgressReport {
+  generated_at: string;
+  period_days: number;
+  teacher_name: string;
+  saas_quota: TeacherSaasQuota;
+  classes: Array<{
+    id: string;
+    title: string;
+    code: string;
+    level: string;
+    subject: string;
+  }>;
+  summary: {
+    total_students: number;
+    total_sessions_completed: number;
+    total_assignments_completed: number;
+    class_avg_exam_percent: number | null;
+    needs_attention_count: number;
+  };
+  students: MonthlyStudentProgressRow[];
+}
+
+export async function fetchTeacherSaasStatus(): Promise<TeacherSaasQuota> {
+  return await endooraApi<TeacherSaasQuota>("/api/marketplace/teacher/saas-status/");
+}
+
+export async function fetchTeacherMonthlyProgressReport(params?: {
+  class_id?: string;
+  days?: number;
+}): Promise<TeacherMonthlyProgressReport> {
+  const query = new URLSearchParams();
+  if (params?.class_id) query.set("class_id", params.class_id);
+  if (params?.days) query.set("days", String(params.days));
+  const qs = query.toString();
+  return await endooraApi<TeacherMonthlyProgressReport>(
+    `/api/marketplace/teacher/monthly-progress-report/${qs ? `?${qs}` : ""}`
   );
 }
 

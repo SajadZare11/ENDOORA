@@ -2,6 +2,7 @@
 
 import { Button } from "@endoora/ui";
 
+import { deferSetup } from "../../lib/defer-setup";
 import { useEffect, useState } from "react";
 import {
   getNetworkQualityState,
@@ -12,17 +13,13 @@ import {
 import styles from "./network-banner.module.css";
 
 export function NetworkBandwidthBanner() {
-  const [network, setNetwork] = useState<NetworkQualityState | null>(() =>
-    typeof window !== "undefined" ? getNetworkQualityState() : null
-  );
+  const [network, setNetwork] = useState<NetworkQualityState | null>(null);
   const [dismissed, setDismissed] = useState(false);
 
-  useEffect(() => {
-    const unsub = subscribeToNetworkQuality((st) => {
-      setNetwork(st);
-    });
-    return unsub;
-  }, []);
+  useEffect(() => deferSetup(() => {
+    setNetwork(getNetworkQualityState());
+    return subscribeToNetworkQuality(setNetwork);
+  }), []);
 
   if (!network || dismissed) {
     return null;

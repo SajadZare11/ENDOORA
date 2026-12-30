@@ -1,5 +1,6 @@
 "use client";
 
+import { useGameAttempt } from "./use-game-attempt";
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import styles from "./reading-adventure.module.css";
 import type { CefrLevel } from "../../../data/skills/games/types";
@@ -25,6 +26,7 @@ interface Props {
 }
 
 export function ReadingAdventureArena({ story, cefr, onClose, onCompleted, discoveredEndings = [] }: Props) {
+  const attempt = useGameAttempt({skill:"reading", cefr, levelNumber: story.storyIndex});
   // Navigation / Node state
   const [currentNodeId, setCurrentNodeId] = useState<string>(story.rootNodeId);
   const currentNode: AdventureNode = story.nodes[currentNodeId];
@@ -52,6 +54,8 @@ export function ReadingAdventureArena({ story, cefr, onClose, onCompleted, disco
 
   // Climax & Ending state
   const [currentEnding, setCurrentEnding] = useState<AdventureEnding | null>(null);
+  const [route, setRoute] = useState<{node: AdventureNode; choice: AdventureChoice}[]>([]);
+  const wordCount = route.reduce((n, step) => n + step.node.passageEn.trim().split(/\s+/).length, 0);
   const [endingResult, setEndingResult] = useState<ReturnType<typeof recordAdventureCompletion> | null>(null);
 
   useEffect(() => {
@@ -103,6 +107,9 @@ export function ReadingAdventureArena({ story, cefr, onClose, onCompleted, disco
       setShowChoices(true);
       soundSynth.playCorrect();
     } else {
+      attempt.add(idx, -1);
+      const q = currentNode.question;
+      attempt.miss(currentNode.id, q.promptEn + " · " + q.hintSnippet, q.options[q.correctIndex], q.clueFa);
       setIsAnswerCorrect(false);
       setNeedsClue(true);
       setHearts(hearts - 1);
@@ -119,10 +126,12 @@ export function ReadingAdventureArena({ story, cefr, onClose, onCompleted, disco
   const handleSelectChoice = (choice: AdventureChoice) => {
     if (moved.current || !showChoices || isGameOver || currentEnding || !currentNode.choices.includes(choice)) return;
     moved.current = true;
+    setRoute(previous => [...previous, {node: currentNode, choice}]);
+    attempt.add(currentNode.question.correctIndex, choice.id === "A" ? 0 : 1);
     stopEnglishSpeech();
     if (choice.endingId) {
       const ending = story.endings[choice.endingId];
-      const outcome = recordAdventureCompletion(story, ending.id, hearts, elapsedSeconds);
+      const outcome = recordAdventureCompletion(story, ending.id, hearts, elapsedSeconds, attempt.result());
       setCurrentEnding(ending);
       setEndingResult(outcome);
       onCompleted?.({ storyId: story.id, endingId: ending.id, isLevelPassed: outcome.isLevelPassed });
@@ -141,6 +150,7 @@ export function ReadingAdventureArena({ story, cefr, onClose, onCompleted, disco
   };
 
   const handleRestart = () => {
+    attempt.reset();
     clear();
     stopEnglishSpeech();
     answered.current = false;
@@ -154,6 +164,7 @@ export function ReadingAdventureArena({ story, cefr, onClose, onCompleted, disco
     setIsAnswerCorrect(null);
     setShowChoices(false);
     setCurrentEnding(null);
+    setRoute([]);
     setNeedsClue(false);
     setEndingResult(null);
     setActiveTooltipWord(null);
@@ -327,6 +338,18 @@ export function ReadingAdventureArena({ story, cefr, onClose, onCompleted, disco
                 🔄 امتحان یک مسیر و پایان دیگر
               </button>
             </div>
+            <details style={{width: "100%", textAlign: "start"}}>
+              <summary>مرور مسیر و شواهد داستان · {wordCount.toLocaleString("fa-IR")} واژه</summary>
+              {elapsedSeconds >= 30 && <p>با احتساب زمان پاسخ و انتخاب، حدود {Math.round(wordCount * 60 / elapsedSeconds).toLocaleString("fa-IR")} واژه در دقیقه خواندی.</p>}
+              <ol>
+                {route.map(({node, choice}) => <li key={node.id}>
+                  <strong>{choice.labelFa}</strong>
+                  <p dir="ltr" lang="en">{node.question.promptEn} — {node.question.options[node.question.correctIndex]}</p>
+                  <p dir="ltr" lang="en">{node.question.hintSnippet}</p>
+                  <small>{node.question.clueFa}</small>
+                </li>)}
+              </ol>
+            </details>
           </div>
         ) : (
           /* REGULAR STEP PLAY CARD */

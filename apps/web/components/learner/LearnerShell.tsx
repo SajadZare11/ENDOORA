@@ -20,6 +20,9 @@ import {
   type Locale,
 } from "../../lib/learner-dashboard";
 import { PublicHeader } from "../marketing/PublicHeader";
+import { PersianPanel } from "./PersianPanel";
+import { StudentSurface } from "./StudentSurface";
+import { PersianStudy } from "./PersianStudy";
 import { setActiveUserId } from "../../lib/client-storage";
 import { setTwinLearnerScope } from "../../lib/ai/learner-twin-store";
 import {
@@ -259,6 +262,7 @@ function NavItem({
 }
 
 const STANDALONE_PREFIXES = [
+  "/books",
   "/placement",
   "/lessons",
   "/courses",
@@ -424,6 +428,8 @@ export function LearnerShell({ children }: { children: ReactNode }) {
   const isStandaloneRoute = STANDALONE_PREFIXES.some(
     (prefix) => currentPath === prefix || currentPath.startsWith(`${prefix}/`)
   );
+  const catalog = ["/placement", "/courses", "/ielts"].includes(pathname) ||
+    /^\/(books|high-school)(\/|$)/.test(pathname);
   const isAccountRoute = currentPath.startsWith("/account");
   const [data, setData] = useState<LearnerHome | null>(() => (isAccountRoute ? DEFAULT_DEMO_LEARNER : null));
   const [locale, setLocale] = useState<Locale>("fa");
@@ -440,10 +446,17 @@ export function LearnerShell({ children }: { children: ReactNode }) {
     if (!isStandaloneRoute) return;
     const controller=new AbortController();
     void fetchLearnerHome(controller.signal).then(result=>{
-      if(!controller.signal.aborted) { setActiveUserId(result.user_id); setTwinLearnerScope(result.user_id); }
-    }).catch(()=>{ if(!controller.signal.aborted) setTwinLearnerScope(null); });
+      if (controller.signal.aborted) return;
+      setActiveUserId(result.user_id);
+      setTwinLearnerScope(result.user_id);
+      if (catalog && result.preferred_locale === "fa" && result.viewer_role === "learner") {
+        setData(result);
+        setLocale("fa");
+        setStatus("ready");
+      } else if (catalog) setData(null);
+    }).catch(()=>{ if(!controller.signal.aborted) { setTwinLearnerScope(null); if (catalog) setData(null); } });
     return ()=>controller.abort();
-  }, [isStandaloneRoute]);
+  }, [isStandaloneRoute, catalog, pathname]);
 
   useEffect(() => {
     if (isStandaloneRoute) return;
@@ -528,18 +541,26 @@ export function LearnerShell({ children }: { children: ReactNode }) {
     }
 
     void load();
+    return () => {
+      mounted = false;
+      controller.abort();
+    };
+  }, [reloadKey, isStandaloneRoute, pathnameHook, currentPath, isAccountRoute]);
+
+  useEffect(() => {
+    // Let an active Persian assignment keep its timer, draft and retry handler.
+    if (isStandaloneRoute || (locale === "fa" && status === "ready" &&
+        data?.viewer_role === "learner" && currentPath.startsWith("/assignments/"))) return;
     const online = () => setReloadKey((value) => value + 1);
     const offline = () => setStatus("offline");
     window.addEventListener("online", online);
     window.addEventListener("offline", offline);
 
     return () => {
-      mounted = false;
-      controller.abort();
       window.removeEventListener("online", online);
       window.removeEventListener("offline", offline);
     };
-  }, [reloadKey, isStandaloneRoute, pathnameHook, currentPath, isAccountRoute]);
+  }, [currentPath, data?.viewer_role, isStandaloneRoute, locale, status]);
 
   async function handleLocaleChange(nextLocale: Locale) {
     const previousLocale = locale;
@@ -559,7 +580,7 @@ export function LearnerShell({ children }: { children: ReactNode }) {
 
   const value = data ? { data, locale, setLocale: handleLocaleChange } : null;
 
-  if (isStandaloneRoute) {
+  if (isStandaloneRoute && !(catalog && status === "ready" && value?.data.viewer_role === "learner" && locale === "fa")) {
     return <>{children}</>;
   }
 
@@ -595,6 +616,25 @@ export function LearnerShell({ children }: { children: ReactNode }) {
   }
 
   const t = labels[locale];
+  if (locale === "fa" && value.data !== DEFAULT_DEMO_LEARNER) {
+    return (
+      <LearnerContext.Provider value={value}>
+        <PersianStudy key={value.data.user_id} owner={value.data.user_id}>
+        <PersianPanel
+          data={value.data}
+          pathname={pathname}
+          avatar={activeAvatar.symbol}
+          onEnglish={() => void handleLocaleChange("en")}
+          onLogout={() => void handleLogout()}
+          loggingOut={loggingOut}
+          error={localeError}
+        >
+          <StudentSurface.Provider value={catalog}>{children}</StudentSurface.Provider>
+        </PersianPanel>
+        </PersianStudy>
+      </LearnerContext.Provider>
+    );
+  }
   const studentShortId = value.data.user_id ? `EN-${value.data.user_id.slice(-6).toUpperCase()}` : "EN-10482";
   const currentLevel = Math.max(1, Math.floor((value.data.xp || 0) / 200) + 1);
 

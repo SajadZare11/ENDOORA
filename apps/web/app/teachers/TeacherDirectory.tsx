@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { Suspense, useState, useEffect } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { PublicShell } from "../../components/marketing/PublicShell";
 import {
   fetchPublicTeachers,
@@ -57,7 +58,7 @@ function formatToman(amount: number): string {
   return toPersianDigits(amount.toLocaleString("fa-IR")) + " تومان";
 }
 
-export default function TeachersDirectoryPage() {
+function TeachersDirectoryInner({ initialSkill }: { initialSkill: string }) {
   const [teachers, setTeachers] = useState<TeacherDirectoryItem[]>([]);
   const [totalCount, setTotalCount] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -65,7 +66,7 @@ export default function TeachersDirectoryPage() {
 
   // Filters
   const [search, setSearch] = useState("");
-  const [selectedSkill, setSelectedSkill] = useState("");
+  const [selectedSkill, setSelectedSkill] = useState(initialSkill);
   const [minRating, setMinRating] = useState(0);
   const [maxRate, setMaxRate] = useState(0);
   const [sortBy, setSortBy] = useState("rating");
@@ -415,5 +416,22 @@ export default function TeachersDirectoryPage() {
         )}
       </main>
     </PublicShell>
+  );
+}
+
+function TeachersDirectoryWithParams() {
+  const searchParams = useSearchParams();
+  const skillParam = searchParams.get("skill") ?? "";
+  const validSkill = SKILL_OPTIONS.some((opt) => opt.id === skillParam)
+    ? skillParam
+    : "";
+  return <TeachersDirectoryInner key={validSkill} initialSkill={validSkill} />;
+}
+
+export default function TeachersDirectoryPage() {
+  return (
+    <Suspense fallback={<TeachersDirectoryInner initialSkill="" />}>
+      <TeachersDirectoryWithParams />
+    </Suspense>
   );
 }

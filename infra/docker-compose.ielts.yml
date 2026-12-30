@@ -1,0 +1,10 @@
+# Optional mount for installations with local Cambridge listening materials.
+services:
+  web:
+    volumes:
+      - type: bind
+        source: ${ENDOORA_IELTS_PAPERS_DIR:-../apps/web/public/ielts-papers}
+        target: /app/apps/web/public/ielts-papers
+        read_only: true
+        bind:
+          create_host_path: false

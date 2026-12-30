@@ -52,23 +52,96 @@ CEFR_BANDS: list[dict[str, Any]] = [
 ]
 
 
-def item_probability(theta: float, b_i: float, a_i: float = 1.0) -> float:
+def item_probability(theta: float, b_i: float, a_i: float = 1.0, c_i: float = 0.0) -> float:
     """
-    Calculates the probability of a correct response under the 2-PL IRT / Rasch model.
-    P_i(theta) = 1 / (1 + exp(-a_i * (theta - b_i)))
+    Calculates the probability of a correct response under the 1-PL/2-PL/3-PL IRT model:
+    P_i(theta) = c_i + (1 - c_i) / (1 + exp(-a_i * (theta - b_i)))
+    When c_i = 0.0 (default), reduces identically to standard 1-PL/2-PL IRT.
     """
+    c = max(0.0, min(0.45, float(c_i or 0.0)))
     z = a_i * (theta - b_i)
     if z < -40.0:
-        return 0.0
-    if z > 40.0:
-        return 1.0
-    return 1.0 / (1.0 + math.exp(-z))
+        logistic = 0.0
+    elif z > 40.0:
+        logistic = 1.0
+    else:
+        logistic = 1.0 / (1.0 + math.exp(-z))
+    return c + (1.0 - c) * logistic
+
+
+def item_fisher_information(theta: float, b_i: float, a_i: float = 1.0, c_i: float = 0.0) -> float:
+    """
+    Exact Fisher Information I_i(theta) under 2-PL / 3-PL IRT:
+    I_i(theta) = a^2 * ((P - c) / (1 - c))^2 * ((1 - P) / P)
+    Maximized near theta ~= b_i (shifted slightly upward when c_i > 0).
+    """
+    c = max(0.0, min(0.45, float(c_i or 0.0)))
+    p = max(1e-6, min(1.0 - 1e-6, item_probability(theta, b_i, a_i, c)))
+    if c <= 1e-9:
+        return (a_i * a_i) * p * (1.0 - p)
+    ratio = max(0.0, (p - c) / max(1e-6, 1.0 - c))
+    return (a_i * a_i) * (ratio * ratio) * ((1.0 - p) / p)
+
+
+def select_next_adaptive_item(
+    theta: float,
+    candidate_items: list[dict[str, Any]],
+    asked_ids: set[str] | None = None,
+    top_k_random_pool: int = 1,
+) -> dict[str, Any] | None:
+    """
+    Computerized Adaptive Testing (CAT) maximum-information item selector.
+    Picks the unasked item with highest Fisher Information I_i(theta) at the
+    learner's current ability estimate (with optional top-k exposure control).
+    """
+    asked = asked_ids or set()
+    cefr_b_defaults = {
+        "A1": -2.2, "A2": -1.3, "B1": -0.3,
+        "B2": 0.7, "C1": 1.7, "C2": 2.6,
+    }
+    scored: list[tuple[float, dict[str, Any]]] = []
+    for item in candidate_items:
+        item_id = str(item.get("id") or item.get("question_key") or "")
+        if item_id and item_id in asked:
+            continue
+        b_val = item.get("difficulty_b")
+        if b_val is None:
+            b_val = cefr_b_defaults.get(str(item.get("cefr_level") or "B1").upper(), 0.0)
+        a_val = float(item.get("discrimination_a") or 1.0)
+        c_val = float(item.get("guessing_c") or (0.20 if item.get("question_type") == "mcq" else 0.0))
+        info = item_fisher_information(theta, float(b_val), a_val, c_val)
+        scored.append((info, item))
+
+    if not scored:
+        return None
+    scored.sort(key=lambda pair: pair[0], reverse=True)
+    if top_k_random_pool <= 1 or len(scored) == 1:
+        return scored[0][1]
+    # Deterministic exposure balancing across top-k items using theta hash
+    bucket = int(abs(round(theta * 100))) % min(top_k_random_pool, len(scored))
+    return scored[bucket][1]
+
+
+def should_stop_cat(
+    standard_error: float,
+    answered_count: int,
+    *,
+    min_items: int = 6,
+    max_items: int = 24,
+    se_threshold: float = 0.30,
+) -> bool:
+    """Standard psychometric CAT stopping rule based on SE(theta) precision."""
+    if answered_count >= max_items:
+        return True
+    if answered_count >= min_items and standard_error <= se_threshold:
+        return True
+    return False
 
 
 def estimate_theta_rasch(responses: list[dict]) -> tuple[float, float]:
     """
     Estimates candidate latent ability theta in [-3.0, +3.0] and standard error SE(theta)
-    using 1-PL Rasch / Bayesian MAP (Maximum A Posteriori) with bounded Newton-Raphson iteration.
+    using 1-PL/2-PL/3-PL + Continuous Partial-Credit Bayesian MAP with Newton-Raphson.
 
     Parameters
     ----------
@@ -76,60 +149,65 @@ def estimate_theta_rasch(responses: list[dict]) -> tuple[float, float]:
         List of response dictionaries, each containing:
           - 'difficulty_b': float (item difficulty logit parameter b_i in [-3.0, +3.0])
           - 'discrimination_a': float (optional, item discrimination parameter a_i, default 1.0)
+          - 'guessing_c': float (optional, 3-PL pseudo-guessing floor c_i in [0.0, 0.45], default 0.0)
+          - 'partial_credit': float (optional, continuous score in [0.0, 1.0] for Speaking/Writing items)
           - 'is_correct': bool (True if answered correctly, False otherwise)
-
-    Returns
-    -------
-    tuple[float, float]
-        (theta, standard_error):
-          - theta: latent ability estimate clamped in [-3.0, +3.0], rounded to 3 decimal places.
-          - standard_error: measurement standard error SE = 1 / sqrt(I(theta)), rounded to 3 decimal places.
     """
     if not responses:
         return (0.0, 1.0)
 
-    # Standard normal population prior: mu = 0.0, sigma^2 = 1.0
     prior_mean = 0.0
     prior_variance = 1.0
 
-    theta = 0.0  # Unbiased initial starting point
-    max_iterations = 25
+    theta = 0.0
+    max_iterations = 30
     convergence_delta = 0.001
 
     for _ in range(max_iterations):
-        # First and second derivatives of the log-posterior
         first_derivative = -(theta - prior_mean) / prior_variance
-        second_derivative = -1.0 / prior_variance
+        # Use expected Fisher Information (Fisher Scoring) for rock-solid convergence under 3-PL!
+        neg_second_derivative = 1.0 / prior_variance
 
         for r in responses:
             a = float(r.get("discrimination_a") if r.get("discrimination_a") is not None else 1.0)
             b = float(r.get("difficulty_b", 0.0))
-            u = 1.0 if r.get("is_correct") else 0.0
+            pc = r.get("partial_credit")
+            if pc is not None:
+                c = 0.0
+                u = max(0.0, min(1.0, float(pc)))
+            else:
+                c = max(0.0, min(0.45, float(r.get("guessing_c") or 0.0)))
+                u = 1.0 if r.get("is_correct") else 0.0
 
-            p = item_probability(theta, b, a)
-            q = 1.0 - p
+            p = max(1e-6, min(1.0 - 1e-6, item_probability(theta, b, a, c)))
+            if c <= 1e-9:
+                first_derivative += a * (u - p)
+                neg_second_derivative += a * a * p * (1.0 - p)
+            else:
+                # Exact 3-PL score function + Fisher information
+                w = (p - c) / max(1e-6, p * (1.0 - c))
+                first_derivative += a * w * (u - p)
+                neg_second_derivative += item_fisher_information(theta, b, a, c)
 
-            first_derivative += a * (u - p)
-            second_derivative -= a * a * p * q
-
-        if abs(second_derivative) < 1e-9:
+        if neg_second_derivative < 1e-9:
             break
 
-        step = first_derivative / second_derivative
-        new_theta = max(-3.0, min(3.0, theta - step))
+        step = first_derivative / neg_second_derivative
+        # Damp large steps for smooth 3-PL convergence
+        step = max(-1.0, min(1.0, step))
+        new_theta = max(-3.0, min(3.0, theta + step))
 
         if abs(new_theta - theta) < convergence_delta:
             theta = new_theta
             break
         theta = new_theta
 
-    # Calculate Test Information and Standard Error: SE = 1 / sqrt(I(theta))
     information = 1.0 / prior_variance
     for r in responses:
         a = float(r.get("discrimination_a") if r.get("discrimination_a") is not None else 1.0)
         b = float(r.get("difficulty_b", 0.0))
-        p = item_probability(theta, b, a)
-        information += a * a * p * (1.0 - p)
+        c = 0.0 if r.get("partial_credit") is not None else max(0.0, min(0.45, float(r.get("guessing_c") or 0.0)))
+        information += item_fisher_information(theta, b, a, c)
 
     standard_error = round(1.0 / math.sqrt(information), 3)
     rounded_theta = round(theta, 3)
@@ -279,12 +357,20 @@ def score_section(section: str, responses: list[dict]) -> SectionScore:
             b_val = cefr_b_defaults.get(item_cefr, 0.0)
 
         a_val = item.get("discrimination_a", 1.0) or 1.0
+        c_val = item.get("guessing_c")
+        if c_val is None and section in ("grammar", "vocabulary", "reading", "listening") and item.get("use_3pl"):
+            c_val = 0.20
 
-        irt_responses.append({
+        irt_entry: dict[str, Any] = {
             "difficulty_b": float(b_val),
             "discrimination_a": float(a_val),
             "is_correct": is_item_correct,
-        })
+        }
+        if c_val is not None:
+            irt_entry["guessing_c"] = float(c_val)
+        if section in ("speaking", "writing") and item.get("score_percentage") is not None:
+            irt_entry["partial_credit"] = max(0.0, min(1.0, float(item["score_percentage"]) / 100.0))
+        irt_responses.append(irt_entry)
 
     percentage = round((correct / total) * 100, 2)
 

@@ -111,13 +111,13 @@ MIDDLEWARE = [
     "observability.middleware.CorrelationTraceMiddleware",
     "core.db_router.PrimaryPinningMiddleware",
     "security.middleware.SecurityHeadersMiddleware",
+    "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware",
     "security.middleware.IPRateLimitMiddleware",
     "security.middleware.InputSanitizationMiddleware",
     "corsheaders.middleware.CorsMiddleware",
-    "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
-    "django.contrib.auth.middleware.AuthenticationMiddleware",
     "audit.middleware.AuditContextMiddleware",
     "core.maintenance.MaintenanceMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
@@ -207,7 +207,11 @@ ENDOORA_LOCAL_LLM_BASE_URL = os.getenv("ENDOORA_LOCAL_LLM_BASE_URL", "http://127
 ENDOORA_LOCAL_LLM_MODEL = os.getenv("ENDOORA_LOCAL_LLM_MODEL", "qwen2.5:7b-instruct").strip()
 ENDOORA_EVAL_CACHE_DIR = os.getenv("ENDOORA_EVAL_CACHE_DIR", str(REPO_ROOT / ".cache" / "eval-models"))
 ENDOORA_ADMIN_MASTER_PIN = os.getenv("ENDOORA_ADMIN_MASTER_PIN", "")
-ENDOORA_SEARCH_MODEL_DIR = os.getenv("ENDOORA_SEARCH_MODEL_DIR", "")
+_DEFAULT_SEARCH_MODEL = REPO_ROOT / ".cache" / "search-models" / "multilingual-e5-small"
+ENDOORA_SEARCH_MODEL_DIR = os.getenv(
+    "ENDOORA_SEARCH_MODEL_DIR",
+    str(_DEFAULT_SEARCH_MODEL) if (_DEFAULT_SEARCH_MODEL / "tokenizer.json").exists() else "",
+)
 ENDOORA_SMS_API_KEY = os.getenv("ENDOORA_SMS_API_KEY", "")
 ENDOORA_SMS_TEMPLATE = os.getenv("ENDOORA_SMS_TEMPLATE", "")
 ENDOORA_OTP_PROVIDER = os.getenv("ENDOORA_OTP_PROVIDER", "mock")

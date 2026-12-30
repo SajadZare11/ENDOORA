@@ -1,0 +1,95 @@
+"""Local UI rehearsal with fixture API responses and a virtual microphone."""
+import sys
+from urllib.parse import urlparse
+from playwright.sync_api import sync_playwright, expect
+
+origin = sys.argv[1]
+if urlparse(origin).hostname not in ("localhost", "127.0.0.1"):
+    raise SystemExit("Local server only")
+
+
+def fixture(skill):
+    tasks = []
+    for n in range(1, {"speaking": 4, "writing": 3, "listening": 5, "reading": 4}[skill]):
+        questions = [] if skill in ("writing", "speaking") else [
+            dict(id=f"q{n}", prompt="Test question", number=n, options=[], instructions="One word")]
+        tasks.append(dict(id=f"t{n}", title=f"Part {n}", part=n, text="Sample task", questions=questions))
+    return dict(id="fixture", title="Practice", recorded=[], revision=0, answers={},
+                now="2026-01-01T10:00:00Z", deadline="2026-01-01T10:00:59Z",
+                current=dict(skill=skill, tasks=tasks))
+
+
+with sync_playwright() as pw:
+    expect.set_options(timeout=30000)
+    browser = pw.chromium.launch(args=["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"])
+    page = browser.new_page(service_workers="block")
+    page.set_default_timeout(60000)
+    errors = []
+    page.on("pageerror", lambda exc: errors.append(str(exc)))
+    page.route("**/backend/api/auth/csrf/", lambda route: route.fulfill(json={"csrf_token": "fixture"}))
+    page.route("**/backend/api/ielts/mocks/fixture/", lambda route: route.fulfill(
+        json=data if route.request.method == "GET" else {"revision": 1}))
+    page.route("**/backend/api/ielts/mocks/fixture/audio/*/", lambda route: route.fulfill(json={}))
+    for skill in ("reading", "listening", "writing", "speaking"):
+        data = fixture(skill)
+        for width in (390, 1360):
+            page.set_viewport_size({"width":width, "height":820})
+            page.goto(origin+"/ielts/mock?attempt=fixture", wait_until="domcontentloaded", timeout=120000)
+            nav = page.locator("nav[aria-label='مرور بخش']")
+            assert not errors, errors
+            expect(nav).to_be_visible()
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+2")
+            nav.get_by_text("2", exact=True).click()
+            assert page.evaluate("document.activeElement.id") == "part-t2"
+            nav.get_by_text("اولین جای خالی").click()
+            assert page.evaluate("document.activeElement.id") in ("answer-q1", "answer-t1")
+            if skill == "writing":
+                page.locator("textarea").first.fill("One two three")
+                expect(page.get_by_text("تعداد واژه‌ها 3")).to_be_visible()
+            if skill == "speaking":
+                page.get_by_text("شروع زمان آمادگی").click()
+                expect(page.get_by_text("آمادگی ·")).to_be_visible()
+                page.get_by_text("ضبط پاسخ 2").click()
+                expect(page.get_by_text("توقف و ذخیره صدا")).to_be_visible()
+                expect(page.get_by_text("ضبط پاسخ 1")).to_be_disabled()
+                page.wait_for_timeout(650)
+                page.get_by_text("توقف و ذخیره صدا").click()
+                expect(nav.get_by_text("ضبط ذخیره‌شده 1 از 3")).to_be_visible()
+            page.get_by_text("پایان آزمون" if skill=="speaking" else "بخش بعدی", exact=True).click()
+            expect(page.locator("dialog[open]")).to_be_visible()
+            page.locator("dialog").get_by_text("بازگشت").click()
+            assert not errors, errors
+            print(skill, width, "passed", flush=True)
+    data = dict(id="fixture", title="Practice", recorded=[], finished=True, feedback="",
+                answers={"writing":{"t1":"Response one", "t2":"Response two"}},
+                scores={s:{"correct":40, "total":40, "band":9} for s in ("reading","listening")},
+                sections=[fixture("writing")["current"]])
+    review = dict(kind="chart", check="Check the years.", excerpt="Shared phrase", hints=["Review this sentence."])
+    part = dict(band=6, ta=6, cc=6, lr=6, gra=6, metadata=dict(review=review, word_count=155, paragraphs=4))
+    submissions = []
+
+    def feedback(route):
+        if route.request.method == "GET":
+            return route.fulfill(status=404, json={"detail":"Expired"})
+        submissions.append(route.request.post_data_json["texts"])
+        if len(submissions) == 1:
+            return route.fulfill(status=202, json={"job":"11c008e3-bb5f-4bb5-b168-c6f55d037622"})
+        return route.fulfill(json={"band":6,"advice":[],"parts":[part,dict(band=None)]})
+
+    page.route("**/api/ielts/skill-feedback/**", feedback)
+    page.set_viewport_size({"width":390, "height":820})
+    page.goto(origin+"/ielts/mock?attempt=fixture", wait_until="domcontentloaded")
+    page.locator("summary",has_text="writing").first.click()
+    page.get_by_text("بررسی پاسخ فعلی", exact=True).click()
+    expect(page.get_by_text("نتیجهٔ موقت در دسترس نیست",exact=False)).to_be_visible()
+    assert len(submissions) == 1
+    page.get_by_text("بررسی پاسخ فعلی", exact=True).click()
+    expect(page.get_by_text("Check the years.")).to_be_visible()
+    assert len(submissions) == 2 and submissions[0] == submissions[1]
+    expect(page.locator("mark",has_text="Shared phrase")).to_be_visible()
+    page.locator("summary",has_text="تمرین بازنویسی").click()
+    expect(page.get_by_text("Bus use rose faster than rail use.")).to_be_visible()
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+2")
+    assert not errors, errors
+    print("Writing feedback and examples passed")
+    browser.close()

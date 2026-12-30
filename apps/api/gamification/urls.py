@@ -1,5 +1,7 @@
 from django.urls import path
 
+from .skill_games import GameBoardView, GameSaveView
+from .skill_practice import PracticeView
 from .views import (
     AwardXPView,
     BadgeEvaluateView,
@@ -23,6 +25,9 @@ from .views import (
 app_name = "gamification"
 
 urlpatterns = [
+    path("skills/practice/", PracticeView.as_view(), name="skills-practice"),
+    path("skills/save/", GameSaveView.as_view(), name="skills-save"),
+    path("skills/board/", GameBoardView.as_view(), name="skills-board"),
     path("summary/", GamificationSummaryView.as_view(), name="summary"),
     path("ledger/", XPLedgerListView.as_view(), name="ledger"),
     path("award/", AwardXPView.as_view(), name="award"),

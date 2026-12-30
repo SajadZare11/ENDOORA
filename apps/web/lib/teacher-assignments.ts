@@ -339,8 +339,9 @@ export async function fetchLearnerAssignments(): Promise<LearnerAssignmentItem[]
   return endooraApi<LearnerAssignmentItem[]>("/teachers/my-assignments/");
 }
 
-export async function startLearnerAttempt(assignmentId: string): Promise<LearnerAttemptPayload> {
-  return endooraApi<LearnerAttemptPayload>(`/teachers/assignments/${assignmentId}/start/`, {
+export async function startLearnerAttempt(assignmentId: string, resumeId?: string): Promise<LearnerAttemptPayload> {
+  const query = resumeId ? "?resume_id=" + encodeURIComponent(resumeId) : "";
+  return endooraApi<LearnerAttemptPayload>(`/teachers/assignments/${assignmentId}/start/${query}`, {
     method: "POST",
   });
 }

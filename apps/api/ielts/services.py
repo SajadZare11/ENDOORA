@@ -199,6 +199,43 @@ def normalize_ielts_answer(text: str) -> str:
     return cleaned.strip()
 
 
+def _practice_text(value: str) -> str:
+    """Match the practice room's text, punctuation and digit conventions."""
+    value = value.strip().lower().translate(str.maketrans(
+        "۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩٫‘’\x60“”–—", "01234567890123456789.''\x27\"\"--", "£$€"
+    ))
+    punctuation = ",#!%&*;:{}=_~()\"'?،؟"
+    value = re.sub(r"\s+", " ", value.lstrip(punctuation).rstrip("." + punctuation)).strip()
+    return re.sub(r"^(the|a|an)\s+", "", value)
+
+
+def _paper_answer(value: str) -> str:
+    """Match the web booklet rules without discarding meaningful symbols or digits."""
+    value = value.strip().lower().translate(str.maketrans(
+        "۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩٫٬‘’–—", "01234567890123456789.,''--"
+    ))
+    return re.sub(r"^0([0-9])[:.]([0-5][0-9])(?=\s*(?:pm|am)?$)", r"\1:\2", re.sub(r"\s+", " ", value))
+
+
+def _same_text(answer: str, key: str) -> bool:
+    if not answer or not key:
+        return False
+    if answer == key:
+        return True
+    if ":" in answer or ":" in key:
+        clock = r"([0-9]{1,2})[:.]([0-5][0-9])"
+        a, b = re.fullmatch(clock, answer), re.fullmatch(clock, key)
+        return bool(a and b and int(a[1]) == int(b[1]) and a[2] == b[2])
+    number = r"-?[0-9]+(?:\.[0-9]+)?"
+    return bool(re.fullmatch(number, answer) and re.fullmatch(number, key) and Decimal(answer) == Decimal(key))
+
+
+def has_answer(value) -> bool:
+    if isinstance(value, list):
+        return any(has_answer(item) for item in value)
+    return value is not None and bool(str(value).strip())
+
+
 def evaluate_ielts_answer(question: IELTSQuestion, candidate_answer: str | list) -> tuple[bool, Decimal]:
     """
     Evaluates a candidate answer against acceptable variants in question.correct_answers.
@@ -207,8 +244,38 @@ def evaluate_ielts_answer(question: IELTSQuestion, candidate_answer: str | list)
     if not candidate_answer:
         return False, Decimal("0.00")
 
+    task = getattr(question.group, "passage_task", None)
+    if (getattr(task, "metadata", None) or {}).get("paper_pages"):
+        answer = _paper_answer(candidate_answer) if isinstance(candidate_answer, str) else ""
+        match = bool(answer) and any(answer == _paper_answer(key) for key in question.correct_answers)
+        return match, (question.max_score if match else Decimal("0.00"))
+
     acceptable = {normalize_ielts_answer(ans) for ans in question.correct_answers} - {""}
-    multiple = question.group.question_type == "multiple_choice_multiple"
+    kind = question.group.question_type
+    multiple = kind == "multiple_choice_multiple"
+    if kind in {"true_false_not_given", "yes_no_not_given"}:
+        variants = {"ng": "not given", "notgiven": "not given", "t": "true", "f": "false", "y": "yes", "n": "no"}
+        acceptable.update(k for k, v in variants.items() if v in acceptable)
+    elif not multiple and not question.options and not question.group.heading_options:
+        if isinstance(candidate_answer, list):
+            if len(candidate_answer) != 1:
+                return False, Decimal("0.00")
+            candidate_answer = candidate_answer[0]
+        raw = str(candidate_answer).strip()
+        keys = [str(key) for key in question.correct_answers]
+        if keys and all(re.fullmatch(r"[A-Z]", key) for key in keys):
+            match = raw.upper() in keys
+            return match, (question.max_score if match else Decimal("0.00"))
+        if re.search(r"\bone word\b", question.group.instructions, re.I):
+            value = re.sub(r"^[£$€]\s*", "", raw)
+            if re.search(r"\s", value) and raw.lower() not in {key.strip().lower() for key in keys}:
+                return False, Decimal("0.00")
+            units = re.findall(r"[£$€%]", raw)
+            if units and (len(units) > 1 or (units[0] not in question.prompt_text and not any(units[0] in key for key in keys))):
+                return False, Decimal("0.00")
+        answer = _practice_text(raw)
+        is_match = any(_same_text(answer, _practice_text(str(key))) for key in question.correct_answers)
+        return is_match, (question.max_score if is_match else Decimal("0.00"))
     if isinstance(candidate_answer, list):
         values = [normalize_ielts_answer(item) for item in candidate_answer]
         if multiple:
@@ -218,3 +285,41 @@ def evaluate_ielts_answer(question: IELTSQuestion, candidate_answer: str | list)
     else:
         is_match = (not multiple or len(acceptable) == 1) and normalize_ielts_answer(candidate_answer) in acceptable
     return is_match, (question.max_score if is_match else Decimal("0.00"))
+
+
+def answer_candidates(items):
+    """Use the same allowed keys for marking and for the post-submission report."""
+    from collections import defaultdict
+
+    groups = defaultdict(list)
+    by_id = {}
+    for q in items:
+        task = q.group.passage_task
+        meta = task.metadata if isinstance(task.metadata, dict) else {}
+        first = meta.get("any_order", {}).get(str(q.question_number))
+        if first:
+            group_id = (task.pk, first)
+            groups[group_id].append(q)
+            by_id[q.pk] = groups[group_id]
+        else:
+            by_id[q.pk] = [q]
+    return by_id
+
+
+def grade_question_set(items, answers, *, candidates=None):
+    """Use each key once. For duplicates, award credit to the earlier box consistently."""
+    items = sorted(items, key=lambda q: q.question_number)
+    if candidates is None:
+        candidates = answer_candidates(items)
+
+    marks = {}
+    used = set()
+    for q in items:
+        value = answers.get(str(q.pk))
+        marks[q.pk] = (False, Decimal("0.00"))
+        for candidate in candidates[q.pk]:
+            if candidate.pk not in used and evaluate_ielts_answer(candidate, value)[0]:
+                marks[q.pk] = (True, q.max_score)
+                used.add(candidate.pk)
+                break
+    return marks

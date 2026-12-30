@@ -33,6 +33,16 @@ class ExerciseGenerateView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def post(self, request):
+        from django.conf import settings as django_settings
+        from rest_framework.exceptions import ValidationError as DRFValidationError
+        from marketplace.entitlements import check_and_consume_ai_quota
+
+        if getattr(django_settings, "ENDOORA_ENFORCE_AI_QUOTA", not getattr(django_settings, "TESTING", False)):
+            try:
+                check_and_consume_ai_quota(request.user, "ai_exercise")
+            except DRFValidationError as exc:
+                return Response(exc.detail, status=status.HTTP_429_TOO_MANY_REQUESTS)
+
         target_skill = request.data.get("target_skill", "grammar")
         cefr_level = request.data.get("cefr_level", "B1")
         objective_id = request.data.get("objective_id", "obj_general")

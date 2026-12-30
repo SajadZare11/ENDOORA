@@ -2,6 +2,8 @@ from datetime import timedelta
 import concurrent.futures
 from unittest import skipUnless
 from unittest.mock import MagicMock, patch
+from django.conf import settings
+from django.contrib.sessions.backends.cached_db import SessionStore
 from django.core import mail
 from django.core.cache import cache
 from django.core.exceptions import ImproperlyConfigured, ValidationError
@@ -50,6 +52,26 @@ class AccountApiTests(APITestCase):
         self.assertIn("is_superuser", response.data)
         self.assertEqual(response.data["is_staff"], False)
         self.assertEqual(response.data["is_superuser"], False)
+
+    @override_settings(SESSION_ENGINE="django.contrib.sessions.backends.cached_db")
+    def test_password_login_rotates_once_and_invalidates_previous_session(self):
+        other = User.objects.create_user(email="another@example.com", password="StrongPass-123!")
+        session = self.client.session
+        session["anon_marker"] = 1
+        session.save()
+        for user in (self.user, self.user, other):
+            old_key = self.client.cookies[settings.SESSION_COOKIE_NAME].value
+            with patch.object(SessionStore, "cycle_key", autospec=True,
+                              side_effect=SessionStore.cycle_key) as rotate:
+                response = self.client.post("/api/auth/login/", {
+                    "email": user.email, "password": "StrongPass-123!",
+                }, format="json")
+            self.assertEqual(response.status_code, 200)
+            self.assertLessEqual(rotate.call_count, 1)
+            self.assertNotEqual(self.client.cookies[settings.SESSION_COOKIE_NAME].value, old_key)
+            self.assertEqual(SessionStore(session_key=old_key).load(), {})
+            self.assertEqual(self.client.session["_auth_user_id"], str(user.pk))
+            self.assertEqual("anon_marker" in self.client.session, user == self.user)
 
     def test_cookie_login_requires_csrf_and_logout_is_csrf_protected(self):
         csrf_client = APIClient(enforce_csrf_checks=True)

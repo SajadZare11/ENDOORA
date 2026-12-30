@@ -8,9 +8,15 @@ import styles from "./checkout.module.css";
 import {
   fetchUserWallet,
   initiateCheckout,
+  validateVoucherCode,
+  fetchSessionPackageDetail,
+  fetchIeltsHumanReviewOrderDetail,
   UserWallet,
   SessionBooking,
+  SessionPackageItem,
+  IeltsHumanReviewOrderItem,
   PlatformPricingPlan,
+  VoucherValidationResult,
   fetchPublicPricingPlans,
   formatTehranDateOnly,
   formatTehranTimeOnly,
@@ -28,7 +34,15 @@ function CheckoutOrder({ searchParams }: { searchParams: URLSearchParams }) {
   const orderType = (searchParams.get("order_type") || "booking_session") as
     | "booking_session"
     | "subscription_plan"
+    | "product_pass"
+    | "credit_pack"
+    | "session_package"
+    | "ielts_human_review"
     | "wallet_topup";
+  const isPlanOrder =
+    orderType === "subscription_plan" ||
+    orderType === "product_pass" ||
+    orderType === "credit_pack";
   const orderId = searchParams.get("order_id") || "";
   const planId = searchParams.get("plan_id") || orderId;
   const initialAmount = searchParams.get("amount") ?? "100000";
@@ -40,9 +54,17 @@ function CheckoutOrder({ searchParams }: { searchParams: URLSearchParams }) {
   const [wallet, setWallet] = useState<UserWallet | null>(null);
   const [salesOpen, setSalesOpen] = useState(false);
   const [booking, setBooking] = useState<SessionBooking | null>(null);
+  const [sessionPkg, setSessionPkg] = useState<SessionPackageItem | null>(null);
+  const [humanReview, setHumanReview] = useState<IeltsHumanReviewOrderItem | null>(null);
   const [plan, setPlan] = useState<PlatformPricingPlan | null>(null);
   const [topupInput, setTopupInput] = useState(initialAmount);
   const topupAmount = Number(topupInput);
+
+  // Coupon / Referral code state
+  const [voucherInput, setVoucherInput] = useState("");
+  const [validatingVoucher, setValidatingVoucher] = useState(false);
+  const [appliedVoucher, setAppliedVoucher] = useState<VoucherValidationResult | null>(null);
+  const [voucherError, setVoucherError] = useState<string | null>(null);
 
   const [selectedGateway, setSelectedGateway] = useState<"wallet" | "zarinpal">("zarinpal");
 
@@ -55,8 +77,13 @@ function CheckoutOrder({ searchParams }: { searchParams: URLSearchParams }) {
         try {
           const wRes = await fetchUserWallet();
           setWallet(wRes.wallet);
-          setSalesOpen(orderType === "booking_session" ? wRes.booking_sales_open === true
-            : orderType === "wallet_topup" && wRes.wallet_topups_open === true);
+          setSalesOpen(
+            orderType === "booking_session" || orderType === "session_package"
+              ? wRes.booking_sales_open === true
+              : orderType === "ielts_human_review"
+                ? true
+                : orderType === "wallet_topup" && wRes.wallet_topups_open === true
+          );
         } catch {
           setError("اطلاعات کیف پول دریافت نشد. صفحه را دوباره بارگذاری کنید.");
         }
@@ -70,16 +97,38 @@ function CheckoutOrder({ searchParams }: { searchParams: URLSearchParams }) {
           } catch {
             setError("اطلاعات جلسه رزرو شده یافت نشد یا دسترسی غیرمجاز است.");
           }
-        } else if (orderType === "subscription_plan") {
+        } else if (orderType === "session_package") {
+          if (!orderId) {
+            setError("شناسه بسته جلسات یافت نشد.");
+          } else {
+            try {
+              const pRes = await fetchSessionPackageDetail(orderId);
+              setSessionPkg(pRes.package);
+            } catch {
+              setError("اطلاعات بسته جلسات یافت نشد یا دسترسی غیرمجاز است.");
+            }
+          }
+        } else if (orderType === "ielts_human_review") {
+          if (!orderId) {
+            setError("شناسه سفارش تصحیح انسانی یافت نشد.");
+          } else {
+            try {
+              const hRes = await fetchIeltsHumanReviewOrderDetail(orderId);
+              setHumanReview(hRes.order);
+            } catch {
+              setError("اطلاعات سفارش تصحیح انسانی یافت نشد.");
+            }
+          }
+        } else if (isPlanOrder) {
           try {
             const plansRes = await fetchPublicPricingPlans();
             const found = plansRes.plans.find((p) => p.id === planId || p.code === planId);
-            if (!plansRes.subscription_sales_open) throw new Error("فروش اشتراک فعلاً بسته است.");
-            if (!found) throw new Error("پلن مورد نظر یافت نشد.");
+            if (!plansRes.subscription_sales_open) throw new Error("فروش اشتراک و محصولات آموزشی فعلاً بسته است.");
+            if (!found) throw new Error("پلن یا محصول مورد نظر یافت نشد.");
             setPlan(found);
           } catch (error) {
             setPlan(null);
-            setError(error instanceof Error ? error.message : "اطلاعات پلن اشتراک دریافت نشد.");
+            setError(error instanceof Error ? error.message : "اطلاعات محصول دریافت نشد.");
           }
         } else if (orderType !== "wallet_topup") {
           setError("نوع سفارش معتبر نیست.");
@@ -91,7 +140,7 @@ function CheckoutOrder({ searchParams }: { searchParams: URLSearchParams }) {
       }
     }
     loadData();
-  }, [orderType, orderId, planId]);
+  }, [orderType, orderId, planId, isPlanOrder]);
 
   // Compute base and final payable amount
   let baseAmountToman = 0;
@@ -106,10 +155,24 @@ function CheckoutOrder({ searchParams }: { searchParams: URLSearchParams }) {
     itemDescription = booking
       ? `زمان: ${formatTehranDateOnly(booking.scheduled_start)} ساعت ${formatTehranTimeOnly(booking.scheduled_start)}`
       : "";
-  } else if (orderType === "subscription_plan") {
-    baseAmountToman = plan?.price_toman_number ?? 0;
-    itemName = plan ? plan.name_fa : "اشتراک پرمیوم پلتفرم";
-    itemDescription = plan ? `${plan.duration_days} روز دسترسی نامحدود به تمامی امکانات هوشمند` : "";
+  } else if (orderType === "session_package") {
+    baseAmountToman = sessionPkg ? sessionPkg.total_price_toman : 0;
+    itemName = sessionPkg
+      ? `بسته ${sessionPkg.total_sessions} جلسه‌ای با استاد ${sessionPkg.teacher_name}`
+      : "بسته جلسات آموزشی";
+    itemDescription = sessionPkg
+      ? `هر جلسه ${sessionPkg.duration_minutes} دقیقه • نگهداری امن در حساب امانی (آزادسازی جلسه‌به‌جلسه) + جعبه لایتنر رایگان`
+      : "";
+  } else if (orderType === "ielts_human_review") {
+    baseAmountToman = humanReview ? humanReview.price_toman : 0;
+    itemName = humanReview
+      ? `تصحیح انسانی ${humanReview.skill_display}`
+      : "تصحیح انسانی آیلتس";
+    itemDescription = "ارزیابی توسط ممتحن انسانی با نمره Band، ریزنمرات ۴ معیار آیلتس و تحلیل کامل فارسی (تحویل ۲۴ تا ۴۸ ساعته)";
+  } else if (isPlanOrder) {
+    baseAmountToman = plan ? (plan.effective_price_toman ?? plan.price_toman_number) : 0;
+    itemName = plan ? plan.name_fa : "محصول آموزشی ایندورا";
+    itemDescription = plan ? (plan.note_fa || `${plan.duration_days} روز دسترسی`) : "";
   } else if (orderType === "wallet_topup") {
     baseAmountToman = Number.isSafeInteger(topupAmount) && Number.isSafeInteger(topupAmount * 10)
       && topupAmount >= 10000 ? topupAmount : 0;
@@ -117,17 +180,44 @@ function CheckoutOrder({ searchParams }: { searchParams: URLSearchParams }) {
     itemDescription = "مبلغ بلافاصله پس از پرداخت به موجودی حساب شما افزوده می‌شود.";
   }
 
-  const payableAmountToman = baseAmountToman;
+  const discountToman = isPlanOrder && appliedVoucher ? appliedVoucher.discount_toman : 0;
+  const payableAmountToman = Math.max(0, baseAmountToman - discountToman);
   const payableAmountRial = payableAmountToman * 10;
   const walletBalance = wallet?.available_balance_toman ?? 0;
   const hasSufficientWallet = payableAmountToman > 0 && walletBalance >= payableAmountToman;
 
-  const canCheckout = orderType === "subscription_plan" ? !!plan : salesOpen;
+  const canCheckout = isPlanOrder
+    ? !!plan
+    : orderType === "session_package"
+      ? !!sessionPkg && salesOpen
+      : orderType === "ielts_human_review"
+        ? !!humanReview
+        : salesOpen;
   const [keys] = useState(() => new Map<string, string>());
+
+  const handleApplyVoucher = async () => {
+    if (!plan || !voucherInput.trim() || validatingVoucher) return;
+    setValidatingVoucher(true);
+    setVoucherError(null);
+    try {
+      const res = await validateVoucherCode({
+        code: voucherInput.trim(),
+        plan_id: plan.code,
+      });
+      setAppliedVoucher(res);
+    } catch (err: unknown) {
+      setAppliedVoucher(null);
+      setVoucherError(err instanceof Error ? err.message : "کد تخفیف معتبر نیست.");
+    } finally {
+      setValidatingVoucher(false);
+    }
+  };
+
   const handlePay = async () => {
     if (paying || !canCheckout ||
         (selectedGateway === "wallet" && !hasSufficientWallet)) return;
-    const orderKey = [orderType, plan?.id ?? orderId, selectedGateway, payableAmountToman].join("/");
+    const voucherKey = appliedVoucher?.code ?? "";
+    const orderKey = [orderType, plan?.id ?? orderId, selectedGateway, payableAmountToman, voucherKey].join("/");
     if (!keys.has(orderKey)) keys.set(orderKey, crypto.randomUUID());
     if (payableAmountToman <= 0) {
       setError("مبلغ قابل پرداخت معتبر نیست.");
@@ -140,10 +230,18 @@ function CheckoutOrder({ searchParams }: { searchParams: URLSearchParams }) {
     try {
       const res = await initiateCheckout({
         order_type: orderType,
-        order_id: orderType === "booking_session" ? orderId : orderType === "subscription_plan" ? (plan?.id || planId) : undefined,
+        order_id:
+          orderType === "booking_session" ||
+          orderType === "session_package" ||
+          orderType === "ielts_human_review"
+            ? orderId
+            : isPlanOrder
+              ? (plan?.id || planId)
+              : undefined,
         amount_toman: payableAmountToman,
         gateway_provider: selectedGateway,
         idempotency_key: keys.get(orderKey),
+        voucher_code: voucherKey || undefined,
       });
 
       const { checkout } = res;
@@ -248,11 +346,60 @@ function CheckoutOrder({ searchParams }: { searchParams: URLSearchParams }) {
             </div>
           )}
 
+          {isPlanOrder && plan && (
+            <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem", marginBlock: "0.75rem" }}>
+              <label htmlFor="checkout-voucher" style={{ fontSize: "var(--font-size-sm)", fontWeight: 700 }}>
+                کد تخفیف یا کد دعوت دوستان (اختیاری):
+              </label>
+              <div style={{ display: "flex", gap: "0.5rem" }}>
+                <Input
+                  id="checkout-voucher"
+                  type="text"
+                  placeholder="مثلاً REF-XXXXXX یا کد تخفیف"
+                  value={voucherInput}
+                  disabled={paying || validatingVoucher}
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+                    setVoucherInput(e.target.value.toUpperCase());
+                    if (appliedVoucher) setAppliedVoucher(null);
+                  }}
+                  style={{ direction: "ltr", fontFamily: "monospace", fontWeight: 700 }}
+                />
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  disabled={paying || validatingVoucher || !voucherInput.trim()}
+                  onClick={handleApplyVoucher}
+                >
+                  {validatingVoucher ? "بررسی…" : "اعمال کد"}
+                </Button>
+              </div>
+              {voucherError && (
+                <span role="alert" style={{ fontSize: "var(--font-size-xs)", color: "var(--color-error-text)" }}>
+                  {voucherError}
+                </span>
+              )}
+              {appliedVoucher && (
+                <span role="status" style={{ fontSize: "var(--font-size-xs)", color: "var(--color-success-green)", fontWeight: 700 }}>
+                  ✓ کد {appliedVoucher.code} اعمال شد ({appliedVoucher.discount_toman.toLocaleString("fa-IR")} تومان تخفیف)
+                </span>
+              )}
+            </div>
+          )}
+
           <div className={styles.priceBreakdown}>
             <div className={styles.priceRow}>
               <span>مبلغ پایه سفارش:</span>
               <span className={styles.priceValue}>{baseAmountToman.toLocaleString("fa-IR")} تومان</span>
             </div>
+            {discountToman > 0 && (
+              <div className={styles.priceRow}>
+                <span>تخفیف کد ({appliedVoucher?.code}):</span>
+                <span style={{ color: "var(--color-success-green)", fontWeight: 700 }}>
+                  −{discountToman.toLocaleString("fa-IR")} تومان
+                </span>
+              </div>
+            )}
 
 
             <div className={styles.priceRow}>

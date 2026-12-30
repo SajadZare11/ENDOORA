@@ -3,6 +3,6 @@
 <title>{% block title %}کارگاه ریدینگ آیلتس{% endblock %} | ایندورا</title>
 <meta name="description" content="تفاوت False و Not Given در ریدینگ آیلتس با سه سؤال رایگان، شاهد انگلیسی و توضیح فارسی.">
 {% block robots %}<meta name="robots" content="noindex">{% endblock %}
-<link rel="stylesheet" href="/reading-path.css"><script defer src="/reading-path.js"></script></head>
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/icons/icon-192.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="/icons/icon-192.png"><link rel="stylesheet" href="/reading-path.css"><script defer src="/reading-path.js"></script></head>
 <body><main><nav><a href="/ielts">آیلتس ایندورا</a> · <a href="{% url 'reading_path:home' %}">مسیر یادگیری</a>{% if user.is_authenticated %} · <a href="{% url 'reading_path:notebook' %}">دفتر خطاها</a>{% endif %}</nav>
 {% block body %}{% endblock %}</main></body></html>

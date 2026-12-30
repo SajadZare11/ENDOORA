@@ -1,32 +1,21 @@
 "use client";
 
-import { deferSetup } from "@/lib/defer-setup";
-import React, { useState, useEffect } from "react";
+import { GameSaveStatus } from "./GameSaveStatus";
+import { useGameMap } from "./use-game-map";
+import React, { useState } from "react";
 import Link from "next/link";
 import styles from "./skills-game.module.css";
 import { CefrLevel, SkillKey, GameLevel } from "../../../data/skills/games/types";
 import { getSkillLevel } from "../../../data/skills/games/game-data";
 import {
-  getDefaultProgress,
-  loadAllSkillsProgress,
-  calculateGrandTotalXp,
-  calculateTotalStars,
   calculateCefrTotalXp,
   getBestSkillRankForCefr,
 } from "../../../lib/skills/game-storage";
-import { GameArena } from "./GameArena";
-import { StreetVibeArena } from "./StreetVibeArena";
-import { WordCascadeArena } from "./WordCascadeArena";
-import { SpeedDialogueArena } from "./SpeedDialogueArena";
-import { GrammarHexArena } from "./GrammarHexArena";
-import { SherlockSpeakingArena } from "./SherlockSpeakingArena";
-import { ReadingOdysseyArena } from "./ReadingOdysseyArena";
-import { WritingClueHunterArena } from "./WritingClueHunterArena";
-import { WiretapCipherArena } from "./WiretapCipherArena";
 import { SkillsLeaderboardModal } from "./SkillsLeaderboardModal";
-import { getLevelAdventureStories } from "../../../data/skills/games/adventures";
+import type { AdventureCatalog } from "../../../data/skills/games/adventures/catalog";
+import { SkillGameStage, ReadingAdventureHub } from "./SkillGameStage";
+import { GamePractice } from "./GamePractice";
 import { getAdventureProgress } from "../../../lib/skills/reading-adventure-storage";
-import { ReadingAdventureHub } from "./ReadingAdventureHub";
 
 interface SkillCardMeta {
   key: SkillKey;
@@ -97,37 +86,19 @@ const CEFR_LEVELS: { id: CefrLevel; labelFa: string; descFa: string }[] = [
   { id: "C2", labelFa: "سطح C2", descFa: "استادی زبان" },
 ];
 
-export function GameHubArcade() {
-  const [selectedCefr, setSelectedCefr] = useState<CefrLevel>("A1");
+export function GameHubArcade({ catalog }: { catalog: AdventureCatalog }) {
+  const { cefr: selectedCefr, setCefr: setSelectedCefr, progress: effectiveProgress, refreshProgress, isMounted, accountRank, status } = useGameMap();
   const [activeLevel, setActiveLevel] = useState<GameLevel | null>(null);
   const [isReadingShowcaseOpen, setIsReadingShowcaseOpen] = useState(false);
   const [isLeaderboardOpen, setIsLeaderboardOpen] = useState(false);
   const [leaderboardSkill, setLeaderboardSkill] = useState<SkillKey>("grammar");
-  const [, setTotalXp] = useState(0);
-  const [, setTotalStars] = useState(0);
-  const [isMounted, setIsMounted] = useState(false);
-  const [skillsProgress, setSkillsProgress] = useState(getDefaultProgress());
-
-  // Refresh progress from storage
-  const refreshProgress = () => {
-    const p = loadAllSkillsProgress();
-    setSkillsProgress(p);
-    setTotalXp(calculateGrandTotalXp(p));
-    setTotalStars(calculateTotalStars(p));
-  };
-
-  useEffect(() => deferSetup(() => {
-    setIsMounted(true);
-    refreshProgress();
-  }), []);
-
   const handleStartGame = (skill: SkillKey) => {
     if (skill === "reading") {
       setIsReadingShowcaseOpen(true);
       return;
     }
     setLeaderboardSkill(skill);
-    const currentProgress = (isMounted ? skillsProgress : getDefaultProgress())[skill]?.[selectedCefr];
+    const currentProgress = effectiveProgress[skill]?.[selectedCefr];
     const targetLevelNum = Math.min(10, Math.max(1, currentProgress?.unlockedLevel || 1));
     const levelData = getSkillLevel(skill, selectedCefr, targetLevelNum);
     if (levelData) {
@@ -135,25 +106,9 @@ export function GameHubArcade() {
     }
   };
 
-  const handleNextLevel = () => {
-    if (!activeLevel) return;
-    const nextNum = activeLevel.levelNumber + 1;
-    if (nextNum <= 10) {
-      const nextLevelData = getSkillLevel(activeLevel.skill, activeLevel.cefr, nextNum);
-      if (nextLevelData) {
-        setActiveLevel(nextLevelData);
-        refreshProgress();
-        return;
-      }
-    }
-    // Completed level 10
-    setActiveLevel(null);
-    refreshProgress();
-  };
-
-  const effectiveProgress = isMounted ? skillsProgress : getDefaultProgress();
   const cefrTotalXp = calculateCefrTotalXp(selectedCefr, effectiveProgress);
-  const bestRankInfo = getBestSkillRankForCefr(selectedCefr, effectiveProgress);
+  const bestRankInfo = getBestSkillRankForCefr(selectedCefr, effectiveProgress, accountRank);
+  if (!isMounted) return <GameSaveStatus status={status} />;
 
   return (
     <section className={styles.arcadeContainer} aria-label="آرکید بازی‌های مهارتی ایندورا">
@@ -167,6 +122,7 @@ export function GameHubArcade() {
               <p className={styles.arcadeSubtitle}>
                 یادگیری مهارت‌های زبان در قالب بازی‌های کم‌حجم و سریع در شش سطح از A1 تا C2
               </p>
+              <GameSaveStatus status={status} />
             </div>
           </div>
 
@@ -178,9 +134,9 @@ export function GameHubArcade() {
             >
               ⚡ {cefrTotalXp.toLocaleString("fa-IR")} XP
             </div>
-            <div
+            <button type="button"
               className={`${styles.statBadge} ${styles.rank}`}
-              title={`بهترین رتبه شما در سطح ${selectedCefr}: رتبه ${bestRankInfo.bestRank.toLocaleString("fa-IR")} در ${bestRankInfo.skillTitleFa}`}
+              title={`بهترین رتبه شما در سطح ${selectedCefr}: رتبه ${bestRankInfo.bestRank ? bestRankInfo.bestRank.toLocaleString("fa-IR") : "—"} در ${bestRankInfo.skillTitleFa}`}
               onClick={() => {
                 setLeaderboardSkill(bestRankInfo.bestSkill);
                 setIsLeaderboardOpen(true);
@@ -188,8 +144,8 @@ export function GameHubArcade() {
               style={{ cursor: "pointer" }}
               suppressHydrationWarning
             >
-              🏅 رتبه {bestRankInfo.bestRank.toLocaleString("fa-IR")}
-            </div>
+              🏅 رتبه {bestRankInfo.bestRank ? bestRankInfo.bestRank.toLocaleString("fa-IR") : "—"}
+            </button>
             <button
               className={styles.leaderboardBtn}
               onClick={() => {
@@ -223,6 +179,7 @@ export function GameHubArcade() {
         </div>
       </div>
 
+      <GamePractice key={selectedCefr} cefr={selectedCefr} />
       {/* IELTS Clinics Strategic Spotlight */}
       <div
         style={{
@@ -286,7 +243,7 @@ export function GameHubArcade() {
             totalXp: 0,
           };
 
-          const stories = meta.key === "reading" ? getLevelAdventureStories(selectedCefr) : null;
+          const stories = meta.key === "reading" ? catalog[selectedCefr] : null;
           const completed = stories && isMounted ? getAdventureProgress(selectedCefr).completedStoryIds : [];
           const currentLevel = Math.min(10, Math.max(1, progress.unlockedLevel));
           const starsCount = Object.values(progress.stars).reduce((a, b) => a + b, 0);
@@ -345,7 +302,7 @@ export function GameHubArcade() {
                   {stories ? "📖 انتخاب داستان" : <>🎮 شروع مرحله {currentLevel}</>}
                 </button>
                 <Link
-                  href={meta.key === "reading" ? "/skills/reading/game?cefr=" + selectedCefr : `/skills/${meta.key}/game`}
+                  href={`/skills/${meta.key}/game?cefr=${selectedCefr}`}
                   className={styles.tabBtn}
                   style={{
                     display: "flex",
@@ -353,6 +310,7 @@ export function GameHubArcade() {
                     justifyContent: "center",
                     textDecoration: "none",
                   }}
+                  aria-label={`نقشهٔ ${meta.titleFa} سطح ${selectedCefr}`}
                   title="ورود به نقشه کامل مراحل"
                 >
                   🗺️
@@ -363,152 +321,17 @@ export function GameHubArcade() {
         })}
       </div>
 
-      {/* Active Game Arena Modal */}
-      {activeLevel && activeLevel.skill === "grammar" ? (
-        <GrammarHexArena
-          key={`grammar-${activeLevel.cefr}-${activeLevel.levelNumber}`}
+      {activeLevel && (
+        <SkillGameStage
+          key={`${activeLevel.skill}-${activeLevel.cefr}-${activeLevel.levelNumber}`}
           level={activeLevel}
-          onClose={() => {
-            setActiveLevel(null);
-            refreshProgress();
-          }}
-          onNextLevel={handleNextLevel}
-          onOpenLeaderboard={() => {
-            setActiveLevel(null);
-            setLeaderboardSkill("grammar");
-            setIsLeaderboardOpen(true);
-            refreshProgress();
-          }}
+          setLevel={setActiveLevel}
+          refresh={refreshProgress}
+          openLeaderboard={() => setIsLeaderboardOpen(true)}
         />
-      ) : activeLevel && activeLevel.skill === "vocabulary" && (activeLevel.cefr === "C1" || activeLevel.cefr === "C2") ? (
-        <SpeedDialogueArena
-          key={`dialogue-${activeLevel.cefr}-${activeLevel.levelNumber}`}
-          level={activeLevel}
-          onClose={() => {
-            setActiveLevel(null);
-            refreshProgress();
-          }}
-          onNextLevel={handleNextLevel}
-          onOpenLeaderboard={() => {
-            setActiveLevel(null);
-            setLeaderboardSkill("vocabulary");
-            setIsLeaderboardOpen(true);
-            refreshProgress();
-          }}
-        />
-      ) : activeLevel && activeLevel.skill === "vocabulary" && activeLevel.cefr === "A1" ? (
-        <StreetVibeArena
-          key={`streetvibe-${activeLevel.cefr}-${activeLevel.levelNumber}`}
-          level={activeLevel}
-          onClose={() => {
-            setActiveLevel(null);
-            refreshProgress();
-          }}
-          onNextLevel={handleNextLevel}
-          onOpenLeaderboard={() => {
-            setActiveLevel(null);
-            setLeaderboardSkill("vocabulary");
-            setIsLeaderboardOpen(true);
-            refreshProgress();
-          }}
-        />
-      ) : activeLevel && activeLevel.skill === "vocabulary" ? (
-        <WordCascadeArena
-          key={`vocab-${activeLevel.cefr}-${activeLevel.levelNumber}`}
-          level={activeLevel}
-          onClose={() => {
-            setActiveLevel(null);
-            refreshProgress();
-          }}
-          onNextLevel={handleNextLevel}
-          onOpenLeaderboard={() => {
-            setActiveLevel(null);
-            setLeaderboardSkill("vocabulary");
-            setIsLeaderboardOpen(true);
-            refreshProgress();
-          }}
-        />
-      ) : activeLevel && activeLevel.skill === "speaking" ? (
-        <SherlockSpeakingArena
-          key={`sherlock-${activeLevel.cefr}-${activeLevel.levelNumber}`}
-          level={activeLevel}
-          onClose={() => {
-            setActiveLevel(null);
-            refreshProgress();
-          }}
-          onGoToEpisode={(episode) => {
-            const target = getSkillLevel("speaking", activeLevel.cefr, episode);
-            if (target) setActiveLevel(target);
-          }}
-          onNextLevel={handleNextLevel}
-          onOpenLeaderboard={() => {
-            setActiveLevel(null);
-            setLeaderboardSkill("speaking");
-            setIsLeaderboardOpen(true);
-            refreshProgress();
-          }}
-        />
-      ) : activeLevel && activeLevel.skill === "reading" ? (
-        <ReadingOdysseyArena
-          key={`reading-${activeLevel.cefr}-${activeLevel.levelNumber}`}
-          level={activeLevel}
-          onClose={() => {
-            setActiveLevel(null);
-            refreshProgress();
-          }}
-          onNextLevel={handleNextLevel}
-          onOpenLeaderboard={() => {
-            setActiveLevel(null);
-            setLeaderboardSkill("reading");
-            setIsLeaderboardOpen(true);
-            refreshProgress();
-          }}
-        />
-      ) : activeLevel && activeLevel.skill === "listening" ? (
-        <WiretapCipherArena
-          key={`wiretap-${activeLevel.cefr}-${activeLevel.levelNumber}`}
-          level={activeLevel}
-          onClose={() => {
-            setActiveLevel(null);
-            refreshProgress();
-          }}
-          onNextLevel={handleNextLevel}
-          onOpenLeaderboard={() => {
-            setActiveLevel(null);
-            setLeaderboardSkill("listening");
-            setIsLeaderboardOpen(true);
-            refreshProgress();
-          }}
-        />
-      ) : activeLevel && activeLevel.skill === "writing" ? (
-        <WritingClueHunterArena
-          key={`writing-${activeLevel.cefr}-${activeLevel.levelNumber}`}
-          level={activeLevel}
-          onClose={() => {
-            setActiveLevel(null);
-            refreshProgress();
-          }}
-          onNextLevel={handleNextLevel}
-          onOpenLeaderboard={() => {
-            setActiveLevel(null);
-            setLeaderboardSkill("writing");
-            setIsLeaderboardOpen(true);
-            refreshProgress();
-          }}
-        />
-      ) : activeLevel ? (
-        <GameArena
-          key={`generic-${activeLevel.cefr}-${activeLevel.levelNumber}`}
-          level={activeLevel}
-          onClose={() => {
-            setActiveLevel(null);
-            refreshProgress();
-          }}
-          onNextLevel={handleNextLevel}
-        />
-      ) : null}
+      )}
 
-      {/* Reading 5-Adventure Showcase Modal */}
+      {/* Reading Adventure Showcase Modal */}
       {isReadingShowcaseOpen && (
         <div
           style={{
@@ -588,6 +411,7 @@ export function GameHubArcade() {
         onClose={() => setIsLeaderboardOpen(false)}
         initialCefr={selectedCefr}
         initialSkill={leaderboardSkill}
+        initialPeriod={leaderboardSkill === bestRankInfo.bestSkill ? bestRankInfo.period : "daily"}
       />
     </section>
   );

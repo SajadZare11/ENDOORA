@@ -77,3 +77,6 @@ apps/web/public/audio/skills/listening/*
 apps/web/public/book-data/
 apps/web/public/models/
 !apps/web/public/models/writing/
+
+# Local listening booklets and recordings are installed separately.
+apps/web/public/ielts-papers/

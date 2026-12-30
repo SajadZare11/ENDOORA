@@ -4,9 +4,17 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@endoora/ui";
 import styles from "./grades.module.css";
+import { useOptionalSchool } from "@/components/learner/PersianSchool";
+import { PersianGrades } from "@/components/learner/PersianGrades";
 import { fetchLearnerGradebook, type LearnerGradebookSummary } from "../../../lib/teacher-gradebook";
 
 export default function LearnerMyGradesPage() {
+  const school = useOptionalSchool();
+  if (school) return <PersianGrades data={school.grades ?? null} loading={school.grades === undefined}/>;
+  return <DefaultGradebook />;
+}
+
+function DefaultGradebook() {
   const [gradebook, setGradebook] = useState<LearnerGradebookSummary | null>(null);
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -26,6 +34,7 @@ export default function LearnerMyGradesPage() {
     }
     void load();
   }, []);
+
 
   return (
     <div className={styles.container} dir="rtl">

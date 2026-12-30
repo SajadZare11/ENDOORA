@@ -1,5 +1,8 @@
 "use client";
 import { useJourneyLocale } from "@/lib/journey-locale";
+import { useSearchParams } from "next/navigation";
+import { useLearnerHome } from "@/components/learner/LearnerShell";
+import { PersianPath } from "@/components/learner/PersianPath";
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -295,8 +298,15 @@ const texts = {
 } as const;
 
 export default function LearningPathPage() {
+  const { locale } = useLearnerHome();
+  const params = useSearchParams();
+  if (locale === "fa" && params.get("view") !== "plan") return <PersianPath />;
+  return <CurriculumPage persian={locale === "fa"} />;
+}
+
+function CurriculumPage({ persian }: { persian: boolean }) {
   const { locale } = useJourneyLocale();
-  const [viewMode, setViewMode] = useState<"tree" | "curriculum">("tree");
+  const [viewMode, setViewMode] = useState<"tree" | "curriculum">(persian ? "curriculum" : "tree");
   const [pathData, setPathData] = useState<LearningPathData | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
@@ -407,7 +417,7 @@ export default function LearningPathPage() {
             }}>{locale === "fa" ? "تلاش دوباره" : "Try again"}</button>
           </div>
         ) : <>
-        {/* View Mode Toggle: Interactive Winding Tree vs Curriculum/Classes */}
+        {persian ? <Link href="/learn" className={styles.secondaryButton}>بازگشت به درس‌ها</Link> : (
         <div style={{ display: "flex", gap: "0.75rem", marginBottom: "1.75rem", flexWrap: "wrap" }}>
           <button
             type="button"
@@ -456,6 +466,7 @@ export default function LearningPathPage() {
           </button>
         </div>
 
+        )}
         {viewMode === "tree" ? (
           <VisualSkillTree />
         ) : (

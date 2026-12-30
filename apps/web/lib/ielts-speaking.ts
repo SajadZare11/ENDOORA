@@ -22,6 +22,7 @@ export interface IELTSSpeakingPart3Prompt {
 }
 
 export interface IELTSSpeakingPrompt {
+  sheets?: string[];
   id: string;
   title: string;
   test_id?: string | null;
@@ -237,7 +238,7 @@ export const DEFAULT_SPEAKING_FALLBACK_PROMPT: IELTSSpeakingPrompt = {
 // API CLIENT METHODS
 // =============================================================================
 
-import { getIeltsExamById } from "../data/ielts/index.ts";
+import { getIeltsExamById } from "../data/ielts/candidate.ts";
 
 export async function fetchSpeakingPrompts(testId?: string): Promise<IELTSSpeakingPrompt[]> {
   if (testId) {
@@ -249,6 +250,7 @@ export async function fetchSpeakingPrompts(testId?: string): Promise<IELTSSpeaki
         return [
           {
             id: sMod.id,
+            sheets: sMod.sections.flatMap(section => section.paper_pages ?? []),
             title: exam.title,
             test_id: exam.id,
             part1: {

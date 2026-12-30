@@ -1,0 +1,473 @@
+/* Royal Amber-Gold Teacher Recruitment Landing Page (/teach) — Light & Dark Mode */
+
+.container {
+  --gold-accent: var(--color-warning-orange);
+  --gold-accent-2: var(--color-achievement-amber);
+  --gold-deep: color-mix(in srgb, var(--color-warning-orange) 86%, var(--color-text));
+  --gold-soft: color-mix(in srgb, var(--color-achievement-amber) 14%, var(--color-surface));
+  --gold-border: color-mix(in srgb, var(--color-achievement-amber) 45%, var(--color-border));
+
+  max-inline-size: 1120px;
+  margin-inline: auto;
+  padding-block: var(--space-8) var(--space-12);
+  padding-inline: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-10);
+}
+
+.hero {
+  text-align: center;
+  max-inline-size: 800px;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-block: 0.4rem;
+  padding-inline: 1rem;
+  border-radius: var(--radius-pill);
+  background: var(--gold-soft);
+  border: 1px solid var(--gold-border);
+  color: var(--gold-deep);
+  font-size: var(--font-size-xs);
+  font-weight: 800;
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(1.9rem, 3.8vw, 2.75rem);
+  font-weight: 900;
+  line-height: 1.3;
+  color: var(--color-text);
+}
+
+.titleHighlight {
+  background: linear-gradient(120deg, var(--gold-deep), var(--gold-accent), var(--gold-accent-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.subtitle {
+  margin: 0;
+  font-size: var(--font-size-md);
+  line-height: 1.85;
+  color: var(--color-muted);
+}
+
+.subtitle strong {
+  color: var(--color-text);
+}
+
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-block-start: var(--space-2);
+}
+
+.primaryBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 46px;
+  padding-block: 0.75rem;
+  padding-inline: 1.4rem;
+  border-radius: var(--radius-control);
+  background: linear-gradient(135deg, var(--gold-deep) 0%, var(--gold-accent) 55%, var(--gold-accent-2) 100%);
+  color: var(--color-action-text);
+  font-weight: 800;
+  font-size: var(--font-size-sm);
+  text-decoration: none;
+  box-shadow: 0 6px 18px -4px color-mix(in srgb, var(--gold-accent) 45%, transparent);
+  transition: transform var(--motion-fast) var(--motion-ease);
+}
+
+.primaryBtn:hover {
+  transform: translateY(-2px);
+}
+
+.secondaryBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 46px;
+  padding-block: 0.75rem;
+  padding-inline: 1.3rem;
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1.5px solid var(--color-border);
+  font-weight: 700;
+  font-size: var(--font-size-sm);
+  text-decoration: none;
+}
+
+.secondaryBtn:hover {
+  border-color: var(--gold-accent);
+  color: var(--gold-deep);
+}
+
+.sectionTitle {
+  margin: 0 0 var(--space-2);
+  font-size: var(--font-size-xl);
+  font-weight: 900;
+  color: var(--color-text);
+  text-align: center;
+}
+
+.sectionDesc {
+  margin: 0 0 var(--space-5);
+  font-size: var(--font-size-sm);
+  color: var(--color-muted);
+  text-align: center;
+  line-height: 1.75;
+}
+
+/* Tiers Grid */
+.tiersGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.tierCard {
+  background: var(--color-surface);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-card);
+  padding: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.tierCardFeatured {
+  border-color: var(--gold-accent);
+  background: linear-gradient(160deg, var(--gold-soft) 0%, var(--color-surface) 60%);
+  box-shadow: 0 12px 28px -12px color-mix(in srgb, var(--gold-accent) 32%, transparent);
+}
+
+.tierBadge {
+  align-self: flex-start;
+  padding-block: 0.25rem;
+  padding-inline: 0.7rem;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(135deg, var(--gold-deep), var(--gold-accent));
+  color: var(--color-action-text);
+  font-size: 0.74rem;
+  font-weight: 800;
+}
+
+.tierBadgeMuted {
+  align-self: flex-start;
+  padding-block: 0.25rem;
+  padding-inline: 0.65rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-canvas);
+  border: 1px solid var(--color-border);
+  color: var(--color-muted);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.tierName {
+  margin: 0;
+  font-size: var(--font-size-md);
+  font-weight: 800;
+  color: var(--color-text);
+}
+
+.tierPctRow {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.tierPct {
+  font-size: 2rem;
+  font-weight: 900;
+  color: var(--gold-deep);
+}
+
+.tierPctSub {
+  font-size: 0.8rem;
+  color: var(--color-muted);
+  font-weight: 600;
+}
+
+.tierNote {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.7;
+  color: var(--color-muted);
+}
+
+/* Interactive Calculator */
+.calcCard {
+  background: var(--color-surface);
+  border: 1.5px solid var(--gold-border);
+  border-radius: var(--radius-card);
+  padding: var(--space-6);
+  box-shadow: var(--shadow-sm);
+}
+
+.calcHeader {
+  margin-block-end: var(--space-4);
+}
+
+.calcGrid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: var(--space-6);
+  align-items: center;
+}
+
+.calcControls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.controlGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.controlLabel {
+  font-size: var(--font-size-sm);
+  color: var(--color-text);
+}
+
+.rangeInput {
+  inline-size: 100%;
+  accent-color: var(--gold-accent);
+  cursor: pointer;
+}
+
+.channelBtns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.channelBtn {
+  padding-block: 0.6rem;
+  padding-inline: 0.75rem;
+  border-radius: var(--radius-control);
+  border: 1.5px solid var(--color-border);
+  background: var(--color-canvas);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.channelBtnActive {
+  background: var(--gold-soft);
+  border-color: var(--gold-accent);
+  color: var(--gold-deep);
+}
+
+.calcSummary {
+  background: linear-gradient(150deg, var(--gold-soft) 0%, var(--color-canvas) 100%);
+  border: 1.5px solid var(--gold-border);
+  border-radius: var(--radius-card);
+  padding: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.calcTag {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--gold-deep);
+}
+
+.calcNetRow {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.calcNetLabel {
+  font-size: 0.86rem;
+  color: var(--color-muted);
+}
+
+.calcNetAmount {
+  font-size: clamp(1.65rem, 3vw, 2.2rem);
+  font-weight: 900;
+  color: var(--color-text);
+}
+
+.calcNetAmount span {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--color-muted);
+}
+
+.calcBreakdown {
+  display: grid;
+  gap: 0.45rem;
+  padding-block: var(--space-3);
+  border-block: 1px dashed var(--color-border);
+  font-size: 0.84rem;
+  color: var(--color-muted);
+}
+
+.calcBreakdown > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.calcBreakdown strong {
+  color: var(--color-text);
+}
+
+/* Benefits & Steps */
+.benefitsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.benefitCard {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  padding: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.benefitIcon {
+  font-size: 1.6rem;
+}
+
+.benefitTitle {
+  margin: 0;
+  font-size: var(--font-size-md);
+  font-weight: 800;
+  color: var(--color-text);
+}
+
+.benefitDesc {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.75;
+  color: var(--color-muted);
+}
+
+.stepsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.stepCard {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  padding: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.stepNum {
+  inline-size: 36px;
+  block-size: 36px;
+  border-radius: 50%;
+  background: var(--gold-soft);
+  border: 1.5px solid var(--gold-accent);
+  color: var(--gold-deep);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+}
+
+.stepTitle {
+  margin: 0;
+  font-size: var(--font-size-md);
+  font-weight: 800;
+  color: var(--color-text);
+}
+
+.stepDesc {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.7;
+  color: var(--color-muted);
+}
+
+/* Bottom Banner */
+.bottomBanner {
+  background: linear-gradient(135deg, var(--gold-soft) 0%, var(--color-surface) 100%);
+  border: 1.5px solid var(--gold-border);
+  border-radius: var(--radius-card);
+  padding: var(--space-6);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.bottomTitle {
+  margin: 0 0 0.35rem;
+  font-size: var(--font-size-lg);
+  font-weight: 900;
+  color: var(--color-text);
+}
+
+.bottomDesc {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-muted);
+  line-height: 1.7;
+}
+
+/* Dark Mode */
+:global([data-theme="dark"]) .container {
+  --gold-deep: var(--color-achievement-gold);
+  --gold-soft: color-mix(in srgb, var(--color-achievement-amber) 18%, var(--color-surface));
+  --gold-border: color-mix(in srgb, var(--color-achievement-gold) 44%, var(--color-border));
+}
+
+@media (max-width: 960px) {
+  .tiersGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .calcGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .container {
+    padding-inline: var(--space-3);
+  }
+  .tiersGrid,
+  .benefitsGrid,
+  .stepsGrid,
+  .channelBtns {
+    grid-template-columns: 1fr;
+  }
+  .calcCard {
+    padding: var(--space-4);
+  }
+}

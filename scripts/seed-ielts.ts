@@ -207,9 +207,9 @@ function runDataIntegrityAudit() {
   const band34G = calculateIeltsBandScore(34, "reading", "General");
   console.log(`  - Listening Band (39/40): ${band40L} (Expected 9.0)`);
   console.log(`  - Academic Reading Band (34/40): ${band34R} (Expected 7.5)`);
-  console.log(`  - General Reading Band (34/40): ${band34G} (Expected 7.0)`);
+  console.log(`  - General Reading Band (34/40): ${band34G} (Expected 6.5)`);
 
-  if (band40L !== 9.0 || band34R !== 7.5 || band34G !== 7.0) {
+  if (band40L !== 9.0 || band34R !== 7.5 || band34G !== 6.5 || calculateIeltsBandScore(35, "reading", "General") !== 7) {
     issues.push({ examId: "SCORING", moduleSkill: "CORE", message: "Band score conversion table mismatch" });
   }
 

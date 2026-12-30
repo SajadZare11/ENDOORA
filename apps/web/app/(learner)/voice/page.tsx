@@ -1,6 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { PersianSpeaking } from "@/components/learner/PersianSpeaking";
+import ui from "@/components/learner/persian-exercises.module.css";
 import { useEffect, useState } from "react";
 import { AudioRecorder } from "../../../components/placement/AudioRecorder";
 import { VoiceRecorder } from "../../../components/voice-recorder/VoiceRecorder";
@@ -50,12 +53,13 @@ const SPEAKING_PROMPTS: PromptCard[] = [
 
 export default function VoicePage() {
   const { locale } = useLearnerHome();
+  const review = useSearchParams().get("review") === "1";
   const isFa = locale === "fa";
 
   const [voiceWorkbenchMode, setVoiceWorkbenchMode] = useState<"spectrogram" | "freestyle">("spectrogram");
   const [activePrompt, setActivePrompt] = useState<PromptCard>(SPEAKING_PROMPTS[0]);
   const [activeShadowingSentence, setActiveShadowingSentence] = useState<string>(
-    "Be very wary of cold winds in the mountains."
+    isFa ? SPEAKING_PROMPTS[0].shadowingSentenceEn ?? "" : "Be very wary of cold winds in the mountains."
   );
   const [, setGopAssessment] = useState<GOPAssessmentPayload | null>(null);
 
@@ -107,7 +111,41 @@ export default function VoicePage() {
   };
 
   return (
-    <div className={styles.container}>
+    <div className={isFa ? ui.page : styles.container}>
+      {isFa ? <>
+        <PersianSpeaking review={review} />
+        {review ? <section className={ui.card}>
+          <label htmlFor="sentence">جمله‌ای را برای تمرین انتخاب کن یا بنویس.</label>
+          <select aria-label="نمونه جمله" value={activePrompt.id} onChange={event => {
+            const item = SPEAKING_PROMPTS.find(row => row.id === event.target.value);
+            if (item) { setActivePrompt(item); setActiveShadowingSentence(item.shadowingSentenceEn ?? ""); }
+          }}>
+            {SPEAKING_PROMPTS.map(item => <option key={item.id} value={item.id}>{item.topicFa}</option>)}
+          </select>
+          <textarea id="sentence" rows={2} dir="ltr" lang="en" maxLength={240} value={activeShadowingSentence}
+            onChange={event => setActiveShadowingSentence(event.target.value)} />
+          {activeShadowingSentence.trim() && <SpectrogramPronunciationLab key={activeShadowingSentence}
+            persianPanel sentenceId={activePrompt.id} sentenceText={activeShadowingSentence}
+            cefrLevel={activePrompt.level.startsWith("A") ? "A2" : "B2"} moduleSource="Phonetics_Lab" />}
+        </section> : <>
+          <section className={ui.card}>
+            <h2>ضبط صدای من</h2>
+            <small>تا ۹۰ ثانیه صحبت کن. بعد می‌توانی صدایت را بشنوی و متن را ویرایش کنی.</small>
+            <VoiceRecorder locale="fa" timeLimitSec={90} onConfirmTranscript={setSpokenTranscript} />
+            {spokenTranscript && <><p dir="ltr" lang="en">{spokenTranscript}</p>
+              <Link href="/voice?review=1" onClick={() => setActiveShadowingSentence(spokenTranscript)}>تمرین تلفظ این متن</Link></>}
+          </section>
+          <details className={ui.card}><summary>تمرین با موضوع پیشنهادی</summary>
+            <select aria-label="موضوع" value={activePrompt.id} onChange={event => setActivePrompt(SPEAKING_PROMPTS.find(item => item.id === event.target.value) ?? activePrompt)}>
+              {SPEAKING_PROMPTS.map(item => <option key={item.id} value={item.id}>{item.topicFa}</option>)}
+            </select>
+            <p>{activePrompt.hintFa}</p>
+            <AudioRecorder key={activePrompt.id} timeLimitSec={90} minWordsExpected={activePrompt.expectedMinWords}
+              locale="fa" onConfirmAnswer={payload => setSpokenTranscript(payload.spoken_text)} />
+          </details>
+          <details className={ui.card}><summary>تنظیمات صدا و حریم خصوصی</summary>{preferences()}</details>
+        </>}
+      </> : <>
       <Link className={styles.backLink} href="/dashboard">
         <span aria-hidden="true">{isFa ? "←" : "→"}</span>
         {isFa ? "بازگشت به داشبورد" : "Back to dashboard"}
@@ -313,147 +351,10 @@ export default function VoicePage() {
         </section>
       ) : (
         <>
-          {/* Audio Privacy & Preferences Management Card */}
-          <section className={styles.card}>
-            <h2 className={styles.cardTitle}>
-              <span aria-hidden="true">⚙️</span>
-              {isFa
-                ? "تنظیمات حریم خصوصی و پردازش صوت (Acoustic Preferences)"
-                : "Acoustic Privacy & Voice Preferences"}
-            </h2>
-            <p
-              style={{
-                margin: "0 0 var(--space-4) 0",
-                color: "var(--color-muted)",
-                fontSize: "var(--font-size-body)",
-              }}
-            >
-              {isFa
-                ? "تعیین مدت زمان نگهداری فایل‌های صوتی، لهجه پیش‌فرض آزمون‌های شنیداری و سرعت استاندارد بازپخش."
-                : "Configure audio retention window, preferred native accent, and reference playback tempo."}
-            </p>
-
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-                gap: "var(--space-4)",
-              }}
-            >
-              <div>
-                <label
-                  style={{
-                    display: "block",
-                    fontSize: "var(--font-size-meta)",
-                    fontWeight: 700,
-                    marginBlockEnd: "var(--space-1)",
-                  }}
-                >
-                  {isFa ? "لهجه پیش‌فرض:" : "Preferred Accent:"}
-                </label>
-                <select
-                  value={preferredAccent}
-                  onChange={(e) =>
-                    handleSavePreferences(
-                      e.target.value,
-                      preferredSpeed,
-                      retentionDays
-                    )
-                  }
-                  style={{
-                    width: "100%",
-                    padding: "var(--space-2)",
-                    borderRadius: "var(--radius-control)",
-                    border: "1px solid var(--color-border)",
-                    background: "var(--color-canvas)",
-                    color: "var(--color-text)",
-                  }}
-                >
-                  <option value="en-US">
-                    {isFa ? "آمریکایی (General American)" : "General American (en-US)"}
-                  </option>
-                  <option value="en-GB">
-                    {isFa ? "بریتانیایی (Received Pronunciation)" : "British English (en-GB)"}
-                  </option>
-                </select>
-              </div>
-
-              <div>
-                <label
-                  style={{
-                    display: "block",
-                    fontSize: "var(--font-size-meta)",
-                    fontWeight: 700,
-                    marginBlockEnd: "var(--space-1)",
-                  }}
-                >
-                  {isFa ? "سرعت بازپخش الگو:" : "Reference Playback Speed:"}
-                </label>
-                <div style={{ display: "flex", gap: "var(--space-2)" }}>
-                  {[0.8, 1.0, 1.2].map((spd) => (
-                    <Button
-                      key={spd}
-                      type="button"
-                      size="sm"
-                      variant={preferredSpeed === spd ? "primary" : "secondary"}
-                      onClick={() =>
-                        handleSavePreferences(preferredAccent, spd, retentionDays)
-                      }
-                    >
-                      {spd}x
-                    </Button>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <label
-                  style={{
-                    display: "block",
-                    fontSize: "var(--font-size-meta)",
-                    fontWeight: 700,
-                    marginBlockEnd: "var(--space-1)",
-                  }}
-                >
-                  {isFa ? "حفظ سوابق صوتی (روز):" : "Retention Policy (Days):"}
-                </label>
-                <div style={{ display: "flex", gap: "var(--space-2)" }}>
-                  {[0, 7, 30].map((days) => (
-                    <Button
-                      key={days}
-                      type="button"
-                      size="sm"
-                      variant={retentionDays === days ? "primary" : "secondary"}
-                      onClick={() =>
-                        handleSavePreferences(preferredAccent, preferredSpeed, days)
-                      }
-                    >
-                      {days === 0
-                        ? isFa
-                          ? "حذف فوری"
-                          : "Immediate"
-                        : `${days} ${isFa ? "روز" : "days"}`}
-                    </Button>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            {prefSaveStatus && (
-              <div
-                style={{
-                  marginTop: "var(--space-3)",
-                  color: "var(--color-success)",
-                  fontWeight: 600,
-                  fontSize: "var(--font-size-meta)",
-                }}
-              >
-                ✓ {prefSaveStatus}
-              </div>
-            )}
-          </section>
+          {preferences()}
 
           {/* VoiceRecorder v1 Audio Sandbox */}
+
           <section className={styles.card}>
             <h2 className={styles.cardTitle}>
               <span aria-hidden="true">🎙️</span>
@@ -624,6 +525,150 @@ export default function VoicePage() {
           </section>
         </>
       )}
+      </>}
     </div>
   );
+
+  function preferences() {
+    return (
+      <section className={styles.card}>
+            <h2 className={styles.cardTitle}>
+              <span aria-hidden="true">⚙️</span>
+              {isFa
+                ? "تنظیمات حریم خصوصی و پردازش صوت (Acoustic Preferences)"
+                : "Acoustic Privacy & Voice Preferences"}
+            </h2>
+            <p
+              style={{
+                margin: "0 0 var(--space-4) 0",
+                color: "var(--color-muted)",
+                fontSize: "var(--font-size-body)",
+              }}
+            >
+              {isFa
+                ? "تعیین مدت زمان نگهداری فایل‌های صوتی، لهجه پیش‌فرض آزمون‌های شنیداری و سرعت استاندارد بازپخش."
+                : "Configure audio retention window, preferred native accent, and reference playback tempo."}
+            </p>
+
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+                gap: "var(--space-4)",
+              }}
+            >
+              <div>
+                <label
+                  style={{
+                    display: "block",
+                    fontSize: "var(--font-size-meta)",
+                    fontWeight: 700,
+                    marginBlockEnd: "var(--space-1)",
+                  }}
+                >
+                  {isFa ? "لهجه پیش‌فرض:" : "Preferred Accent:"}
+                </label>
+                <select
+                  value={preferredAccent}
+                  onChange={(e) =>
+                    handleSavePreferences(
+                      e.target.value,
+                      preferredSpeed,
+                      retentionDays
+                    )
+                  }
+                  style={{
+                    width: "100%",
+                    padding: "var(--space-2)",
+                    borderRadius: "var(--radius-control)",
+                    border: "1px solid var(--color-border)",
+                    background: "var(--color-canvas)",
+                    color: "var(--color-text)",
+                  }}
+                >
+                  <option value="en-US">
+                    {isFa ? "آمریکایی (General American)" : "General American (en-US)"}
+                  </option>
+                  <option value="en-GB">
+                    {isFa ? "بریتانیایی (Received Pronunciation)" : "British English (en-GB)"}
+                  </option>
+                </select>
+              </div>
+
+              <div>
+                <label
+                  style={{
+                    display: "block",
+                    fontSize: "var(--font-size-meta)",
+                    fontWeight: 700,
+                    marginBlockEnd: "var(--space-1)",
+                  }}
+                >
+                  {isFa ? "سرعت بازپخش الگو:" : "Reference Playback Speed:"}
+                </label>
+                <div style={{ display: "flex", gap: "var(--space-2)" }}>
+                  {[0.8, 1.0, 1.2].map((spd) => (
+                    <Button
+                      key={spd}
+                      type="button"
+                      size="sm"
+                      variant={preferredSpeed === spd ? "primary" : "secondary"}
+                      onClick={() =>
+                        handleSavePreferences(preferredAccent, spd, retentionDays)
+                      }
+                    >
+                      {spd}x
+                    </Button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <label
+                  style={{
+                    display: "block",
+                    fontSize: "var(--font-size-meta)",
+                    fontWeight: 700,
+                    marginBlockEnd: "var(--space-1)",
+                  }}
+                >
+                  {isFa ? "حفظ سوابق صوتی (روز):" : "Retention Policy (Days):"}
+                </label>
+                <div style={{ display: "flex", gap: "var(--space-2)" }}>
+                  {[0, 7, 30].map((days) => (
+                    <Button
+                      key={days}
+                      type="button"
+                      size="sm"
+                      variant={retentionDays === days ? "primary" : "secondary"}
+                      onClick={() =>
+                        handleSavePreferences(preferredAccent, preferredSpeed, days)
+                      }
+                    >
+                      {days === 0
+                        ? isFa
+                          ? "حذف فوری"
+                          : "Immediate"
+                        : `${days} ${isFa ? "روز" : "days"}`}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {prefSaveStatus && (
+              <div
+                style={{
+                  marginTop: "var(--space-3)",
+                  color: "var(--color-success)",
+                  fontWeight: 600,
+                  fontSize: "var(--font-size-meta)",
+                }}
+              >
+                ✓ {prefSaveStatus}
+              </div>
+            )}
+          </section>
+    );
+  }
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { PersianListening } from "@/components/learner/PersianListening";
 import { useEffect, useState } from "react";
 import { useLearnerHome } from "../../../components/learner/LearnerShell";
 import { AudioWaveformPlayer } from "../../../components/placement/AudioWaveformPlayer";
@@ -105,6 +106,7 @@ export default function ListeningPage() {
     }
   }
 
+  if (isFa) return <PersianListening lessons={catalogLessons} failed={catalogError} />;
   return (
     <div className={styles.container}>
       <Link className={styles.backLink} href="/dashboard">

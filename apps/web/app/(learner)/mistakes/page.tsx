@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { Button, Input } from "@endoora/ui";
 import { endooraWithCsrf } from "@/lib/endoora-api";
 import { useLearnerHome } from "../../../components/learner/LearnerShell";
+import { PersianReview } from "@/components/learner/PersianReview";
 import { LeitnerShelf } from "../../../components/learner/leitner";
 import styles from "./mistakes.module.css";
 
@@ -113,6 +114,11 @@ const DEFAULT_PATTERNS: MistakePatternItem[] = [
 ];
 
 export default function MistakesPage() {
+  const { locale } = useLearnerHome();
+  return locale === "fa" ? <PersianReview /> : <DefaultMistakes />;
+}
+
+function DefaultMistakes() {
   const { locale } = useLearnerHome();
   const isFa = locale === "fa";
 

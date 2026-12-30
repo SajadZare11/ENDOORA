@@ -954,7 +954,6 @@
   .headerInner,
   .footerInner { width: min(100% - (2 * var(--space-4)), var(--content-width)); }
   .headerInner { min-height: 64px; gap: var(--space-3); }
-  .motto { display: none; }
   .desktopAuthGroup { display: none; }
   .mobileMenu summary { padding-inline: var(--space-3); }
   .footerGrid {
@@ -979,6 +978,144 @@
 @media (max-width: 25rem) {
   .mobileMenu summary > span:last-child { display: none; }
   .mobileNavLinks { grid-template-columns: 1fr; }
+}
+
+/* ----------------------------------------------------
+ * Student Panel Mode (full-width, refined spacing & mobile icon uniformity)
+ * ---------------------------------------------------- */
+.header[data-panel-mode="true"] .headerInner {
+  width: 100%;
+  max-width: 100%;
+  padding-inline: clamp(0.85rem, 2vw, 1.75rem);
+  gap: clamp(0.65rem, 1.4vw, 1.4rem);
+}
+
+.header[data-panel-mode="true"] .desktopNav {
+  justify-self: center;
+}
+
+.header[data-panel-mode="true"] .actions {
+  gap: 0.45rem;
+  flex-shrink: 0;
+}
+
+.header[data-panel-mode="true"] .mobileMenu[open] summary {
+  border-color: color-mix(in srgb, var(--color-action) 45%, var(--color-border));
+  background: color-mix(in srgb, var(--color-action) 10%, var(--color-surface));
+  color: var(--color-action-hover);
+}
+
+:global([data-theme="dark"]) .header[data-panel-mode="true"] .mobileMenu summary {
+  background: rgba(255, 255, 255, 0.045);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+:global([data-theme="dark"]) .header[data-panel-mode="true"] .mobileMenu[open] summary {
+  background: rgba(56, 189, 248, 0.14);
+  border-color: rgba(56, 189, 248, 0.42);
+  color: #38bdf8;
+}
+
+@media (max-width: 84rem) and (min-width: 72.01rem) {
+  .header[data-panel-mode="true"] .headerInner {
+    padding-inline: 1rem;
+    gap: 0.65rem;
+  }
+
+  .header[data-panel-mode="true"] .navLink,
+  .header[data-panel-mode="true"] .navActiveLink {
+    padding-inline: 0.66rem;
+    font-size: 0.83rem;
+  }
+
+  .header[data-panel-mode="true"] .motto {
+    font-size: 0.64rem;
+  }
+}
+
+@media (max-width: 72rem) {
+  .header[data-panel-mode="true"] .headerInner {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+
+@media (max-width: 48rem) {
+  .header[data-panel-mode="true"] .headerInner {
+    padding-inline: 0.75rem;
+    gap: 0.5rem;
+  }
+
+  .header[data-panel-mode="true"] .brand {
+    gap: 0.55rem;
+    min-width: 0;
+  }
+
+  .header[data-panel-mode="true"] .brandLogo {
+    inline-size: 1.95rem;
+  }
+
+  .header[data-panel-mode="true"] .brandName {
+    font-size: 1.22rem;
+  }
+
+  .header[data-panel-mode="true"] .motto {
+    display: none;
+  }
+
+  .header[data-panel-mode="true"] .actions {
+    gap: 0.38rem;
+  }
+
+  .header[data-panel-mode="true"] .mobileMenu {
+    position: static;
+  }
+
+  .header[data-panel-mode="true"] .mobileMenu summary {
+    inline-size: 38px;
+    block-size: 38px;
+    min-block-size: 38px;
+    padding: 0;
+    border-radius: 9999px;
+  }
+
+  .header[data-panel-mode="true"] .mobileMenu summary > span:last-child {
+    display: none;
+  }
+
+  .header[data-panel-mode="true"] .mobileMenu nav {
+    inset-block-start: calc(100% + 0.45rem);
+    inset-inline-end: 0.75rem;
+    width: min(21rem, calc(100vw - 1.5rem));
+  }
+}
+
+@media (max-width: 22.5rem) {
+  .header[data-panel-mode="true"] .headerInner {
+    padding-inline: 0.55rem;
+    gap: 0.35rem;
+  }
+
+  .header[data-panel-mode="true"] .brand {
+    gap: 0.4rem;
+  }
+
+  .header[data-panel-mode="true"] .brandLogo {
+    inline-size: 1.7rem;
+  }
+
+  .header[data-panel-mode="true"] .brandName {
+    font-size: 1.08rem;
+  }
+
+  .header[data-panel-mode="true"] .actions {
+    gap: 0.28rem;
+  }
+
+  .header[data-panel-mode="true"] .mobileMenu summary {
+    inline-size: 36px;
+    block-size: 36px;
+    min-block-size: 36px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

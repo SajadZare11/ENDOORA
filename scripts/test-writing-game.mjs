@@ -259,23 +259,25 @@ test("whole phrases, apostrophes, punctuation, article exceptions and error offs
   assert.ok(!evaluate(natural.replace("Sparky.","Sparky,")).isReadyForNextLevel);
 });
 
-test("failed or locked cases cannot advance the map, earned XP and stars agree with each result", () => {
+test("failed or locked cases cannot advance the map, earned XP and stars agree with each result", t => {
+  // Start with an A1 day, so the first unlocked stage is the real target.
+  t.mock.timers.enable({ apis:["Date"], now:new Date(2026,0,1,12).getTime() });
   const store = new Map();
   globalThis.window={localStorage:{getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v)}};
   try {
     assert.deepEqual([59,60,69,70,84,85,100].map(writingStars),[0,1,1,2,2,3,3]);
-    const save = (s,score,dailyXp=0) => recordWritingCaseCompletion(s.cefr,s.levelNumber,{
+    const save = (s,score) => recordWritingCaseCompletion(s.cefr,s.levelNumber,{
       caseCode:s.caseCode, baseXp:100, accuracyPct:score, finalScore:1000,
-      stars:writingStars(score), passed:score>=60, masteryXp:score>=85?50:0, dailyXp, improvementXp:10
+      stars:writingStars(score), passed:score>=60, masteryXp:score>=85?50:0, improvementXp:10
     });
     assert.equal(save(stages[6],100).xpEarned,0);
-    assert.equal(save(stages[0],59,120).xpEarned,0);
+    assert.equal(save(stages[0],59).xpEarned,0);
     assert.deepEqual(getWritingSolvedCases("A1"),[]);
     assert.equal(loadAllSkillsProgress().writing.A1.unlockedLevel,1);
     for (const [i,s] of stages.entries()) {
       const score=[60,70,85][i%3];
       const before=loadAllSkillsProgress().writing[s.cefr].totalXp;
-      const result=save(s,score,120);
+      const result=save(s,score);
       assert.equal(result.dailyXp,i===0?120:0);
       assert.equal(result.xpEarned,score+80+10+result.dailyXp+(score>=85?50:0));
       const tier=loadAllSkillsProgress().writing[s.cefr];

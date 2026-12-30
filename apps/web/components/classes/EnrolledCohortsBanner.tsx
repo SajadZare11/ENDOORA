@@ -1,25 +1,34 @@
 "use client";
 
-import { deferSetup } from "@/lib/defer-setup";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import styles from "./classes.module.css";
-import { EnrolledClassRecord, getEnrolledCohorts } from "../../lib/classes-storage";
+import { fetchMyPublicEnrollments, type MyPublicEnrollmentItem } from "../../lib/public-classes";
 
 interface EnrolledCohortsBannerProps {
   refreshTrigger?: number;
 }
 
 export function EnrolledCohortsBanner({ refreshTrigger = 0 }: EnrolledCohortsBannerProps) {
-  const [enrolled, setEnrolled] = useState<EnrolledClassRecord[]>([]);
-  const [mounted, setMounted] = useState(false);
+  const [enrolled, setEnrolled] = useState<MyPublicEnrollmentItem[]>([]);
 
-  useEffect(() => deferSetup(() => {
-    setMounted(true);
-    setEnrolled(getEnrolledCohorts());
-  }), [refreshTrigger]);
+  useEffect(() => {
+    let cancelled = false;
+    fetchMyPublicEnrollments()
+      .then((res) => {
+        if (!cancelled) {
+          setEnrolled(res.enrollments || []);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setEnrolled([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [refreshTrigger]);
 
-  if (!mounted || enrolled.length === 0) {
+  if (enrolled.length === 0) {
     return null;
   }
 
@@ -31,7 +40,7 @@ export function EnrolledCohortsBanner({ refreshTrigger = 0 }: EnrolledCohortsBan
         <div className={styles.enrolledIcon}>🎙️</div>
         <div>
           <h4 className={styles.enrolledTitle}>
-            کلاس فعال شما: {active.cohortTitleFa}
+            کلاس فعال شما: {active.title_fa}
             {enrolled.length > 1 && (
               <span
                 style={{
@@ -47,14 +56,16 @@ export function EnrolledCohortsBanner({ refreshTrigger = 0 }: EnrolledCohortsBan
             )}
           </h4>
           <p className={styles.enrolledSub}>
-            مدرس: <strong>{active.teacherNameFa}</strong> &bull; زمان جلسه بعدی:{" "}
-            <strong>{active.nextSessionTextFa}</strong>
+            مدرس: <strong>{active.teacher_name_fa}</strong> &bull; برنامه:{" "}
+            <strong>
+              {active.schedule_days.join(" و ")} ({active.schedule_time})
+            </strong>
           </p>
         </div>
       </div>
       <div>
         <Link
-          href={`/bookings/${active.bookingId}/room`}
+          href={active.classroom_url || `/classroom/${active.class_id}`}
           className={styles.enterStudioBtn}
           title="ورود مستقیم به اتاق کلاس با تخته تعاملی و وایت‌بورد"
         >

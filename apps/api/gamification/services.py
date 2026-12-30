@@ -2,7 +2,7 @@ from datetime import date, timedelta
 from typing import Any, Dict, List, Optional, Tuple
 
 from django.conf import settings
-from django.db import models, transaction
+from django.db import models, router, transaction
 from django.utils import timezone
 
 from .models import (
@@ -142,14 +142,14 @@ class GamificationService:
 
             # Update LearnerLevel cache
             progression = cls.calculate_level_progression(total_xp)
-            LearnerLevel.objects.update_or_create(
-                learner=learner,
-                defaults={
-                    "current_level": progression["current_level"],
-                    "total_xp": total_xp,
-                    "level_title_en": progression["level_title_en"],
-                    "level_title_fa": progression["level_title_fa"],
-                },
+            # A single upsert avoids the extra SELECT and nested savepoints
+            # of update_or_create. XP still comes from the authoritative ledger.
+            LearnerLevel.objects.bulk_create(
+                [LearnerLevel(learner=learner, current_level=progression["current_level"],
+                              total_xp=total_xp, level_title_en=progression["level_title_en"],
+                              level_title_fa=progression["level_title_fa"])],
+                update_conflicts=True, unique_fields=["learner"],
+                update_fields=["current_level", "total_xp", "level_title_en", "level_title_fa", "updated_at"],
             )
 
             # Update learner streak record for qualifying activities
@@ -167,7 +167,8 @@ class GamificationService:
                     ChallengeService.record_challenge_progress(learner, metric_type=category, count=1)
                     if streak_rec and streak_rec.current_streak > 0:
                         BadgeService.evaluate_and_unlock_badges(
-                            learner, trigger_type="streak_days", value=streak_rec.current_streak
+                            learner, trigger_type="streak_days", value=streak_rec.current_streak,
+                            catalog_ready=True,
                         )
                 except Exception:
                     pass
@@ -476,22 +477,16 @@ class BadgeService:
     @classmethod
     def seed_default_badges(cls) -> None:
         """Seeds standard pedagogical badges if not already existing."""
-        for item in cls.DEFAULT_BADGES:
-            Badge.objects.get_or_create(
-                slug=item["slug"],
-                defaults={
-                    "title_fa": item["title_fa"],
-                    "title_en": item["title_en"],
-                    "description_fa": item["description_fa"],
-                    "description_en": item["description_en"],
-                    "icon": item["icon"],
-                    "category": item["category"],
-                    "xp_reward": item["xp_reward"],
-                    "criteria_type": item["criteria_type"],
-                    "criteria_threshold": item["criteria_threshold"],
-                    "is_active": True,
-                },
-            )
+        # Always consult the writer so concurrent workers see the same catalog.
+        alias = router.db_for_write(Badge)
+        badges = Badge.objects.using(alias)
+        slugs = [item["slug"] for item in cls.DEFAULT_BADGES]
+        present = set(badges.filter(slug__in=slugs).order_by().values_list("slug", flat=True))
+        missing = [Badge(**item) for item in cls.DEFAULT_BADGES if item["slug"] not in present]
+        if missing:
+            # The unique slug resolves competing first requests without changing
+            # any existing edits or re-enabling a disabled badge.
+            badges.bulk_create(missing, ignore_conflicts=True)
 
     @classmethod
     def get_learner_badges(cls, learner) -> Dict[str, Any]:
@@ -557,11 +552,14 @@ class BadgeService:
         }
 
     @classmethod
-    def evaluate_and_unlock_badges(cls, learner, trigger_type: str, value: int = 1) -> List[Badge]:
+    def evaluate_and_unlock_badges(
+        cls, learner, trigger_type: str, value: int = 1, *, catalog_ready: bool = False,
+    ) -> List[Badge]:
         """
         Idempotently unlocks qualifying badges and awards bonus XP.
         """
-        cls.seed_default_badges()
+        if not catalog_ready:
+            cls.seed_default_badges()
         matching_badges = Badge.objects.filter(
             is_active=True,
             criteria_type=trigger_type,

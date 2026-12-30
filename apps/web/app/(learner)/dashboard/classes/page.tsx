@@ -3,6 +3,10 @@
 import React, { useEffect, useState, useId, useMemo } from "react";
 import Link from "next/link";
 import { Button, Input } from "@endoora/ui";
+import { PanelIcon } from "@/components/learner/PersianPanel";
+import { ClassWeek } from "@/components/learner/PersianWeek";
+import { SchoolOverview, useOptionalSchool } from "@/components/learner/PersianSchool";
+import { cancelledOn } from "@/lib/student-plan";
 import styles from "./classes.module.css";
 import {
   fetchLearnerLinkedTeachers,
@@ -12,15 +16,22 @@ import {
 } from "../../../../lib/teacher-classes";
 import { fetchLearnerAssignments } from "../../../../lib/teacher-assignments";
 import { useLearnerHome } from "../../../../components/learner/LearnerShell";
-import { checkClassroomAccess } from "../../../../lib/classroom-schedule";
+import { checkClassroomAccess, normalizeDayName } from "../../../../lib/classroom-schedule";
+import { hasSchedule, needsSubmission, normalizeClassCode } from "@/lib/student-plan";
 import { JoinClassroomModal } from "../../../../components/classroom/JoinClassroomModal";
 
 export default function DashboardClassesPage() {
   const { locale } = useLearnerHome();
   const isFa = locale === "fa";
 
-  const [classes, setClasses] = useState<LinkedTeacher[]>([]);
-  const [loading, setLoading] = useState(true);
+  const school = useOptionalSchool();
+  const [rows, setClasses] = useState<LinkedTeacher[]>([]);
+  const [fetching, setLoading] = useState(true);
+  const [failed, setClassError] = useState(false);
+  const classes = school?.classes ?? rows;
+  const loading = school ? school.classes === undefined : fetching;
+  const classError = school ? school.classes === null : failed;
+  const [joinOpen, setJoinOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<"active" | "past">("active");
   const [searchQuery, setSearchQuery] = useState("");
   const [inviteCode, setInviteCode] = useState("");
@@ -34,17 +45,20 @@ export default function DashboardClassesPage() {
   const inviteInputId = useId();
 
   const loadClasses = async () => {
+    if (school) return school.retry();
     try {
       const data = await fetchLearnerLinkedTeachers();
       setClasses(data);
+      setClassError(false);
     } catch {
-      // fallback
+      setClassError(true);
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
+    if (isFa) return;
     let cancelled = false;
     fetchLearnerLinkedTeachers()
       .then((data) => {
@@ -54,13 +68,17 @@ export default function DashboardClassesPage() {
         }
       })
       .catch(() => {
-        if (!cancelled) setLoading(false);
+        if (!cancelled) {
+          setClassError(true);
+          setLoading(false);
+        }
       });
 
     fetchLearnerAssignments()
       .then((items) => {
         if (!cancelled) {
           const pending = items.filter((a) => {
+            if (isFa) return needsSubmission(a);
             const hasAttemptsLeft = a.attempts_used < a.max_attempts;
             return (a.is_open && hasAttemptsLeft) || a.in_progress_attempt_id !== null;
           });
@@ -77,7 +95,7 @@ export default function DashboardClassesPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [isFa]);
 
   const handleCopyCode = async (code: string, linkId: string) => {
     try {
@@ -91,7 +109,7 @@ export default function DashboardClassesPage() {
 
   const handleJoinByCode = async (e: React.FormEvent) => {
     e.preventDefault();
-    const clean = inviteCode.trim();
+    const clean = isFa ? normalizeClassCode(inviteCode) : inviteCode.trim();
     if (!clean) return;
 
     try {
@@ -118,6 +136,7 @@ export default function DashboardClassesPage() {
         });
       }
       setInviteCode("");
+      if (isFa) setJoinOpen(true);
       await loadClasses();
     } catch (err: unknown) {
       const errObj = err as { detail?: string; message?: string };
@@ -180,20 +199,29 @@ export default function DashboardClassesPage() {
             </h1>
             <p className={styles.description}>
               {isFa
-                ? "کلاس‌های آنلاین فعال شما، ورود مستقیم از استودیوی زنده داخلی یا BigBlueButton اختصاصی، و آرشیو دوره‌های گذشته."
+                ? "برنامه کلاس‌ها را ببین، وارد کلاس شو یا تکالیفت را انجام بده."
                 : "Manage your active online classrooms, join via In-Site LiveKit Studio or BigBlueButton, and view past course archives."}
             </p>
           </div>
-          <Link href="/teachers" className={styles.marketplaceBtn}>
-            <span>👥</span>
-            <span>{isFa ? "مشاهده بانک مدرسان ایندورا" : "Browse All Teachers"}</span>
-          </Link>
+          {isFa && activeList.length > 0 && (
+            <button type="button" className={styles.marketplaceBtn} aria-controls="join-class"
+              aria-expanded={joinOpen} onClick={() => setJoinOpen(!joinOpen)}>
+              {joinOpen ? "بستن فرم" : "عضویت در کلاس جدید"}
+            </button>
+          )}
+          {(!isFa || !activeList.length || joinOpen) && (
+            <Link href="/teachers" className={styles.marketplaceBtn}>
+              {!isFa && <span>👥</span>}
+              <span>{isFa ? "یافتن مدرس" : "Browse All Teachers"}</span>
+            </Link>
+          )}
         </div>
 
         {/* Quick Join via 7-Digit Code */}
-        <div className={styles.joinCodeSection}>
+        <div className={styles.joinCodeSection} id={isFa ? "join-class" : undefined}
+          hidden={isFa && (loading || (activeList.length > 0 && !joinOpen))}>
           <h2 className={styles.joinCodeTitle}>
-            {isFa ? "ثبت‌نام در کلاس جدید با کد ۷ رقمی اختصاصی" : "Join Class via 7-Digit Code"}
+            {isFa ? "عضویت با کد کلاس" : "Join Class via 7-Digit Code"}
           </h2>
           <form onSubmit={handleJoinByCode} className={styles.joinCodeForm}>
             <label htmlFor={inviteInputId} className="sr-only">
@@ -202,10 +230,10 @@ export default function DashboardClassesPage() {
             <Input
               id={inviteInputId}
               type="text"
-              placeholder={isFa ? "کد ۷ رقمی کلاس (مثلاً ۷۸۲۱۹۴۰) یا کد دعوت..." : "7-digit class code or invite code..."}
+              placeholder={isFa ? "کد ۷ رقمی یا کد دعوت" : "7-digit class code or invite code..."}
               value={inviteCode}
               onChange={(e) => setInviteCode(e.target.value)}
-              style={{ flex: 1, minWidth: "15rem" }}
+              style={{ flex: 1, minWidth: isFa ? "min(100%, 15rem)" : "15rem" }}
             />
             <Button type="submit" variant="primary" loading={submittingCode} disabled={submittingCode}>
               {submittingCode
@@ -232,6 +260,7 @@ export default function DashboardClassesPage() {
       </section>
 
       {/* Assignments Callout Card */}
+      {school ? <SchoolOverview open={setSelectedClassForModal} /> :
       <section className={styles.assignmentsCard} aria-label={isFa ? "بخش تکالیف کلاسی" : "Class assignments section"}>
         <div className={styles.assignmentsInfo}>
           <div className={styles.assignmentsHeaderRow}>
@@ -240,8 +269,8 @@ export default function DashboardClassesPage() {
             </span>
             <div className={styles.assignmentsTitleCol}>
               <div className={styles.assignmentsTitleWithBadge}>
-                <h2 className={styles.assignmentsTitle}>
-                  {isFa ? "تکالیف و تمرین‌های کلاسی من" : "My Class Assignments & Tasks"}
+                  <h2 className={styles.assignmentsTitle}>
+                    {isFa ? "تکالیف من" : "My Class Assignments & Tasks"}
                 </h2>
                 {!loadingAssignments && pendingAssignmentsCount !== null && (
                   <span
@@ -253,10 +282,10 @@ export default function DashboardClassesPage() {
                   >
                     {pendingAssignmentsCount > 0
                       ? isFa
-                        ? `${pendingAssignmentsCount} تکلیف در انتظار انجام`
+                        ? `${pendingAssignmentsCount.toLocaleString("fa-IR")} تکلیف در انتظار انجام`
                         : `${pendingAssignmentsCount} Pending Assignment${pendingAssignmentsCount > 1 ? "s" : ""}`
                       : isFa
-                      ? "همه تکالیف انجام شده ✨"
+                      ? "تکلیف در انتظار انجام نداری"
                       : "All caught up ✨"}
                   </span>
                 )}
@@ -273,15 +302,16 @@ export default function DashboardClassesPage() {
         <div className={styles.assignmentsActions}>
           <Link href="/assignments" className={styles.assignmentsPrimaryBtn}>
             <span>📝</span>
-            <span>{isFa ? "مشاهده و انجام تکالیف" : "View Assignments"}</span>
+                  <span>{isFa ? "دیدن تکالیف" : "View Assignments"}</span>
           </Link>
           <Link href="/grades" className={styles.assignmentsSecondaryBtn}>
             <span>📊</span>
-            <span>{isFa ? "کارنامه و نمرات" : "Grades & Reports"}</span>
+            <span>{isFa ? "نمره‌ها" : "Grades & Reports"}</span>
           </Link>
         </div>
-      </section>
+      </section>}
 
+      {isFa && <ClassWeek classes={activeList} open={setSelectedClassForModal} />}
       {/* 2. Tabs Navigation */}
       <div className={styles.tabsContainer} role="tablist">
         <button
@@ -291,9 +321,9 @@ export default function DashboardClassesPage() {
           className={`${styles.tabBtn} ${activeTab === "active" ? styles.tabBtnActive : ""}`}
           onClick={() => setActiveTab("active")}
         >
-          <span>🟢</span>
-          <span>{isFa ? "کلاس‌های جاری و فعال" : "Active Classes"}</span>
-          <span className={styles.tabCount}>{activeList.length}</span>
+          {!isFa && <span>🟢</span>}
+          <span>{isFa ? "کلاس‌های فعال" : "Active Classes"}</span>
+          <span className={styles.tabCount}>{isFa ? activeList.length.toLocaleString("fa-IR") : activeList.length}</span>
         </button>
 
         <button
@@ -303,20 +333,21 @@ export default function DashboardClassesPage() {
           className={`${styles.tabBtn} ${activeTab === "past" ? styles.tabBtnActive : ""}`}
           onClick={() => setActiveTab("past")}
         >
-          <span>📂</span>
-          <span>{isFa ? "کلاس‌های گذشته و پایان‌یافته" : "Past Classes"}</span>
-          <span className={styles.tabCount}>{pastList.length}</span>
+          {!isFa && <span>📂</span>}
+          <span>{isFa ? "کلاس‌های گذشته" : "Past Classes"}</span>
+          <span className={styles.tabCount}>{isFa ? pastList.length.toLocaleString("fa-IR") : pastList.length}</span>
         </button>
       </div>
 
       {/* 3. Search Bar */}
-      {currentTabList.length > 0 && (
+      {(isFa ? currentTabList.length > 1 : currentTabList.length > 0) && (
         <div className={styles.searchBar}>
           <Input
             type="text"
+            aria-label={isFa ? "جست‌وجوی کلاس" : undefined}
             placeholder={
               isFa
-                ? "🔍 جستجو با عنوان کلاس، نام مدرس، موضوع یا کد ۷ رقمی..."
+                ? "جست‌وجوی کلاس، مدرس یا کد کلاس"
                 : "🔍 Search classes by title, instructor, subject, or code..."
             }
             value={searchQuery}
@@ -330,15 +361,20 @@ export default function DashboardClassesPage() {
         <div className={styles.emptyState}>
           <p>{isFa ? "در حال دریافت اطلاعات کلاس‌ها…" : "Loading classes…"}</p>
         </div>
+      ) : isFa && classError ? (
+        <div className={styles.emptyState} role="alert">
+          <p>کلاس‌ها بارگیری نشدند.</p>
+          <Button type="button" onClick={() => void loadClasses()}>تلاش دوباره</Button>
+        </div>
       ) : filteredList.length === 0 ? (
         <div className={styles.emptyState}>
           <p>
-            {activeTab === "active"
+            {isFa && searchQuery.trim() ? "کلاسی با این مشخصات پیدا نشد." : activeTab === "active"
               ? isFa
-                ? "در حال حاضر کلاس فعالی ثبت نشده است. می‌توانید با کد ۷ رقمی ثبت‌نام کنید."
+                ? "هنوز کلاس فعالی نداری. با کدی که مدرس به تو داده عضو کلاس شو."
                 : "No active classes found."
               : isFa
-              ? "هیچ کلاس پایان‌یافته‌ای در سوابق شما ثبت نشده است."
+              ? "هنوز کلاسی را به پایان نرسانده‌ای."
               : "No past classes found."}
           </p>
         </div>
@@ -371,12 +407,12 @@ export default function DashboardClassesPage() {
                 <div className={styles.cardHeader}>
                   <h3 className={styles.classTitle}>{item.class_title}</h3>
                   <span className={`${styles.badge} ${isPast ? styles.badgePast : ""}`}>
-                    {isPast ? (isFa ? "پایان‌یافته" : "Completed") : item.level || "B1"}
+                    {isPast ? (isFa ? "پایان‌یافته" : "Completed") : item.level || (isFa ? "فعال" : "B1")}
                   </span>
                 </div>
 
                 <p className={styles.teacherInfo}>
-                  {isFa ? "مدرس:" : "Instructor:"}{" "}
+                  {isFa ? "مدرس" : "Instructor:"}{" "}
                   <strong>{item.teacher_name || item.teacher_email}</strong>
                 </p>
 
@@ -385,7 +421,7 @@ export default function DashboardClassesPage() {
                   <div className={`${styles.codeBox} ${isPast ? styles.codeBoxPast : ""}`}>
                     <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
                       <span className={`${styles.codeLabel} ${isPast ? styles.codeLabelPast : ""}`}>
-                        🏷️ {isFa ? "کد کلاس:" : "Code:"}
+                        {isFa ? "کد کلاس" : "🏷️ Code:"}
                       </span>
                       <span className={`${styles.codeDigits} ${isPast ? styles.codeDigitsPast : ""}`}>
                         {item.code || item.class_code}
@@ -399,45 +435,48 @@ export default function DashboardClassesPage() {
                     >
                       {copiedLinkId === item.link_id
                         ? isFa
-                          ? "✓ کپی شد"
+                          ? <><PanelIcon name="check" /> کپی شد</>
                           : "✓ Copied"
                         : isFa
-                        ? "📋 کپی"
+                        ? <><PanelIcon name="copy" /> کپی</>
                         : "📋 Copy"}
                     </button>
                   </div>
                 )}
 
                 {/* Schedule box */}
+                {isFa && !hasSchedule(item) ? <p>زمان کلاس هنوز مشخص نشده است.</p> : (
                 <div className={`${styles.scheduleBox} ${isPast ? styles.scheduleBoxPast : ""}`}>
                   <div className={isPast ? styles.scheduleRowPast : styles.scheduleRow}>
-                    <span>📅 {isFa ? "روزهای برگزاری:" : "Days:"}</span>
-                    <strong>{scheduleDays.join(" و ")}</strong>
+                    <span>{isFa ? <><PanelIcon name="classes" />روزهای کلاس</> : "📅 Days:"}</span>
+                    <strong>{isFa ? accessStatus.formattedScheduleFa : scheduleDays.join(" و ")}</strong>
                   </div>
                   <div className={isPast ? styles.scheduleRowPast : styles.scheduleRow}>
-                    <span>⏰ {isFa ? "ساعت جلسه:" : "Time:"}</span>
+                    <span>{isFa ? <><PanelIcon name="clock" />ساعت کلاس</> : "⏰ Time:"}</span>
                     <strong>
-                      {startTime} الی {endTime}
+                      {isFa ? `${startTime} تا ${endTime}`.replace(/\d/g, (digit) => "۰۱۲۳۴۵۶۷۸۹"[Number(digit)]) : `${startTime} الی ${endTime}`}
                     </strong>
                   </div>
                 </div>
 
+                )}
                 {/* Active Class Only: Live Gate & Join Button */}
-                {!isPast ? (
+                {!isPast && isFa && cancelledOn(item, new Date()) ? <strong>جلسهٔ امروز لغو شده است.</strong> :
+                 !isPast && isFa && !hasSchedule(item) ? null : !isPast ? (
                   <>
                     <div
                       className={`${styles.liveGatePill} ${
                         accessStatus.canEnter ? styles.liveGatePillActive : styles.liveGatePillLocked
                       }`}
                     >
-                      <span>{accessStatus.canEnter ? "🟢" : "⏳"}</span>
+                      {!isFa && <span>{accessStatus.canEnter ? "🟢" : "⏳"}</span>}
                       <span>
                         {accessStatus.canEnter
                           ? isFa
-                            ? "کلاس هم‌اکنون فعال و آماده ورود است"
+                            ? "الان می‌توانی وارد کلاس شوی."
                             : "Class is open right now"
                           : isFa
-                          ? "ورود از ۱۵ دقیقه قبل از زمان کلاس فعال می‌شود"
+                          ? "از ۱۵ دقیقه قبل از شروع کلاس می‌توانی وارد شوی."
                           : "Room unlocks 15 mins prior to start"}
                       </span>
                     </div>
@@ -445,10 +484,11 @@ export default function DashboardClassesPage() {
                     <button
                       type="button"
                       className={styles.joinOnlineBtn}
+                      data-open={isFa && accessStatus.canEnter ? "true" : undefined}
                       onClick={() => setSelectedClassForModal(item)}
                     >
-                      <span>🎥</span>
-                      <span>{isFa ? "ورود به کلاس آنلاین" : "Join Online Classroom"}</span>
+                      {isFa ? <PanelIcon name={accessStatus.canEnter ? "video" : "classes"} /> : <span>🎥</span>}
+                      <span>{isFa ? (accessStatus.canEnter ? "ورود به کلاس" : "جزئیات کلاس") : "Join Online Classroom"}</span>
                     </button>
                   </>
                 ) : (
@@ -485,7 +525,7 @@ export default function DashboardClassesPage() {
           classId={selectedClassForModal.class_id}
           classTitle={selectedClassForModal.class_title}
           teacherName={selectedClassForModal.teacher_name}
-          scheduleDays={selectedClassForModal.schedule_days}
+          scheduleDays={isFa ? selectedClassForModal.schedule_days?.map((d) => normalizeDayName(d) ?? d) : selectedClassForModal.schedule_days}
           scheduleTimeStart={selectedClassForModal.schedule_time_start}
           scheduleTimeEnd={selectedClassForModal.schedule_time_end}
           classroomProvider={selectedClassForModal.classroom_provider}

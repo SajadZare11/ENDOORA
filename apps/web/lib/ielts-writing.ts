@@ -137,7 +137,7 @@ export interface IELTSWritingHistoryItem {
 // API CLIENT METHODS WITH SECURE FALLBACKS
 // =============================================================================
 
-import { getIeltsExamById } from "../data/ielts/index.ts";
+import { getIeltsExamById } from "../data/ielts/candidate.ts";
 
 export async function fetchWritingPrompts(examId?: string): Promise<IELTSWritingPrompt[]> {
   if (examId) {
@@ -150,6 +150,7 @@ export async function fetchWritingPrompts(examId?: string): Promise<IELTSWriting
             id: wMod.sections[0].id,
             title: wMod.sections[0].passage_title,
             content_text: wMod.sections[0].passage_content,
+            media_image_url: wMod.sections[0].paper_pages?.[0],
             word_count: 150,
             task_type:
               exam.category === "General"
@@ -161,6 +162,7 @@ export async function fetchWritingPrompts(examId?: string): Promise<IELTSWriting
             id: wMod.sections[1].id,
             title: wMod.sections[1].passage_title,
             content_text: wMod.sections[1].passage_content,
+            media_image_url: wMod.sections[1].paper_pages?.[0],
             word_count: 250,
             task_type: "writing_task2_essay",
             test_id: exam.id,

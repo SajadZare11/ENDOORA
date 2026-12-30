@@ -183,3 +183,100 @@ class LearningPathEngineTests(TestCase):
         self.assertFalse(response_b.data["placement_completed"])
         self.assertIsNone(response_b.data["estimated_cefr_level"])
         self.assertEqual(response_b.data["next_best_step"], "start_placement")
+
+
+class LearnerTwinLiveBKTFusionTests(TestCase):
+    def setUp(self):
+        self.client = APIClient()
+        self.learner = User.objects.create_user(
+            email="bkt_learner@example.com",
+            password="StrongTestPassword123!",
+            role="learner",
+        )
+
+    def test_bkt_update_is_monotone_and_bounded(self):
+        from learner_twin.services import bkt_update
+
+        up = bkt_update(0.50, 0.95)
+        down = bkt_update(0.50, 0.10)
+        self.assertGreater(up, 0.50)
+        self.assertLess(down, 0.50)
+        self.assertLessEqual(up, 0.98)
+        self.assertGreaterEqual(down, 0.05)
+
+    def test_live_telemetry_from_genome_srs_and_wav2vec2_updates_learning_path(self):
+        from mistake_genome.models import LearnerMistakePattern, MistakeCategory, MistakeSeverity, MistakeStatus
+        from pronunciation.models import PronunciationAttempt
+        from srs.models import SrsItem
+
+        now = timezone.now()
+        session = PlacementSession.objects.create(
+            user=self.learner,
+            status=PlacementSession.Status.SUBMITTED,
+            current_section="complete",
+            expires_at=now + timedelta(days=1),
+        )
+        # Seed baseline placement where speaking starts high
+        for q_key, val in [
+            ("grammar-a1-001", "am"),
+            ("vocab-a1-001", "book"),
+            ("speaking-a1-001", {"spoken_text": "Hello my name is Sara and I love studying science and reading books every day."}),
+            ("writing-a1-001", {"written_text": "Hi friend, I am enjoying my holiday in Shiraz. The weather is sunny and warm."}),
+        ]:
+            PlacementAnswer.objects.create(
+                session=session,
+                idempotency_key=uuid.uuid4(),
+                question_key=q_key,
+                answer_value=val if isinstance(val, dict) else {"selected_option": val},
+            )
+
+        # Now add real post-placement telemetry: wav2vec2 acoustic L1 trap + low GOP + SRS due cards
+        LearnerMistakePattern.objects.create(
+            learner=self.learner,
+            category=MistakeCategory.PRONUNCIATION,
+            tag="pronunciation.l1_transfer.w_substitution_v",
+            title_fa="تداخل آوایی: تبدیل /w/ به /v/",
+            title_en="L1 Phonetic Transfer: /w/ replaced by /v/",
+            status=MistakeStatus.RECURRING,
+            severity=MistakeSeverity.CRITICAL,
+            evidence_count=3,
+        )
+        for score in (54, 58, 60):
+            PronunciationAttempt.objects.create(
+                learner=self.learner,
+                item_id="min_v_w_1",
+                target_text="very wary",
+                spoken_transcript="very very",
+                intelligibility_score=score,
+                genome_pattern_key="pronunciation.l1_transfer.w_substitution_v",
+            )
+        for idx in range(6):
+            SrsItem.objects.create(
+                learner=self.learner,
+                term=f"word_{idx}",
+                meaning_fa=f"معنی {idx}",
+                status="learning",
+                due_at=now - timedelta(hours=2),
+            )
+
+        self.client.force_login(self.learner)
+        resp = self.client.get("/api/learner-twin/path/")
+        self.assertEqual(resp.status_code, 200)
+        data = resp.data
+
+        self.assertIn("bkt_mastery_engine", data["generated_from"])
+        self.assertIn("mistake_genome", data["generated_from"])
+        self.assertIn("srs_retention", data["generated_from"])
+        self.assertIn("wav2vec2_acoustic_pronunciation", data["generated_from"])
+
+        telemetry = data["telemetry_profile"]
+        self.assertEqual(telemetry["mastery_model"], "bayesian-knowledge-tracing-v1")
+        self.assertIn("W_SUBSTITUTION_V", telemetry["acoustic_l1_flags"])
+        self.assertEqual(telemetry["srs"]["due_now"], 6)
+        self.assertEqual(telemetry["skills"]["speaking"]["trend"], "needs_attention")
+        self.assertGreaterEqual(telemetry["skills"]["speaking"]["evidence_events"], 4)
+        self.assertEqual(telemetry["skills"]["speaking"]["confidence"], "high")
+
+        # Speaking recommendation dynamically surfaces the active /w/ vs /v/ Mistake Genome weakness
+        speaking_focus = next(f for f in data["focus_areas"] if f["skill"] == "speaking")
+        self.assertIn("/w/", speaking_focus["recommendation_fa"])

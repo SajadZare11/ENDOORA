@@ -8,8 +8,11 @@ import {
   InteractiveLessonContent,
 } from "../../../lib/interactive-lesson-engine";
 import styles from "./learning-path.module.css";
+import { PanelIcon } from "../PersianPanel";
 
 interface InteractiveLessonModalProps {
+  persianPanel?: boolean;
+  replay?: boolean;
   node: PathNode;
   unit: PathUnit;
   onClose: () => void;
@@ -19,6 +22,8 @@ interface InteractiveLessonModalProps {
 type Stage = "concept" | "quiz" | "victory";
 
 export const InteractiveLessonModal: React.FC<InteractiveLessonModalProps> = ({
+  persianPanel,
+  replay,
   node,
   unit,
   onClose,
@@ -67,7 +72,9 @@ export const InteractiveLessonModal: React.FC<InteractiveLessonModalProps> = ({
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-labelledby="lesson-modal-title"
+      aria-label={persianPanel ? node.titleFa : undefined}
+      aria-labelledby={persianPanel ? undefined : "lesson-modal-title"}
+      data-persian={persianPanel}
     >
       <div
         className={styles.interactiveModalCard}
@@ -80,7 +87,7 @@ export const InteractiveLessonModal: React.FC<InteractiveLessonModalProps> = ({
               className={`${styles.stepPill} ${stage === "concept" ? styles.stepPillActive : styles.stepPillDone}`}
             >
               <span>۱</span>
-              <span>نکته آموزشی</span>
+              <span>{persianPanel ? "درس" : "نکته آموزشی"}</span>
             </div>
             <div className={styles.stepperDivider} />
             <div
@@ -93,14 +100,14 @@ export const InteractiveLessonModal: React.FC<InteractiveLessonModalProps> = ({
               }`}
             >
               <span>۲</span>
-              <span>تمرین مهارتی</span>
+              <span>{persianPanel ? "تمرین" : "تمرین مهارتی"}</span>
             </div>
             <div className={styles.stepperDivider} />
             <div
               className={`${styles.stepPill} ${stage === "victory" ? styles.stepPillActive : ""}`}
             >
               <span>۳</span>
-              <span>فتح و پاداش</span>
+              <span>{persianPanel ? "نتیجه" : "فتح و پاداش"}</span>
             </div>
           </div>
 
@@ -120,10 +127,10 @@ export const InteractiveLessonModal: React.FC<InteractiveLessonModalProps> = ({
         {stage === "concept" && (
           <div className={styles.runnerStageContent}>
             <div className={styles.runnerNodeBadgeRow}>
-              <span className={styles.runnerNodeIcon}>{node.icon}</span>
+              {!persianPanel && <span className={styles.runnerNodeIcon}>{node.icon}</span>}
               <div>
                 <span className={styles.runnerUnitTag}>
-                  {unit.titleFa} • مرحله {node.order} از ۵
+                  {persianPanel ? `بخش ${unit.unitNumber.toLocaleString("fa-IR")} · مرحله ${node.order.toLocaleString("fa-IR")} از ۵` : `${unit.titleFa} • مرحله ${node.order} از ۵`}
                 </span>
                 <h2 id="lesson-modal-title" className={styles.runnerTitle}>
                   {node.titleFa}
@@ -137,7 +144,7 @@ export const InteractiveLessonModal: React.FC<InteractiveLessonModalProps> = ({
             {/* Core Teaching Card */}
             <div className={styles.conceptExplainBox}>
               <div className={styles.conceptExplainHeader}>
-                <span className={styles.conceptSparkle}>💡</span>
+                {persianPanel ? <PanelIcon name="idea" /> : <span className={styles.conceptSparkle}>💡</span>}
                 <strong>{lesson.conceptTipTitleFa}</strong>
               </div>
               <p className={styles.conceptExplainText}>{lesson.conceptTipBodyFa}</p>
@@ -146,15 +153,15 @@ export const InteractiveLessonModal: React.FC<InteractiveLessonModalProps> = ({
             {/* English Example with Audio */}
             <div className={styles.exampleAudioBox}>
               <div className={styles.exampleAudioTop}>
-                <span className={styles.exampleTag}>نمونه کاربردی در مکالمه:</span>
+                <span className={styles.exampleTag}>{persianPanel ? "مثال" : "نمونه کاربردی در مکالمه:"}</span>
                 <button
                   type="button"
                   className={styles.audioPlayBtn}
                   onClick={() => handlePlayAudio(lesson.audioPhraseEn)}
                   title="شنیدن تلفظ طبیعی با صدای استاندارد انگلیسی"
                 >
-                  <span>🔊</span>
-                  <span>پخش صوتی تلفظ</span>
+                  {persianPanel ? <PanelIcon name="audio" /> : <span>🔊</span>}
+                  <span>{persianPanel ? "شنیدن جمله" : "پخش صوتی تلفظ"}</span>
                 </button>
               </div>
 
@@ -171,7 +178,7 @@ export const InteractiveLessonModal: React.FC<InteractiveLessonModalProps> = ({
                 className={styles.runnerPrimaryActionBtn}
                 onClick={() => setStage("quiz")}
               >
-                <span>آماده حل چالش مهارتی هستم</span>
+                <span>{persianPanel ? "شروع تمرین" : "آماده حل چالش مهارتی هستم"}</span>
                 <span aria-hidden="true">←</span>
               </button>
             </div>
@@ -184,14 +191,14 @@ export const InteractiveLessonModal: React.FC<InteractiveLessonModalProps> = ({
         {stage === "quiz" && (
           <div className={styles.runnerStageContent}>
             <div className={styles.quizPromptBox}>
-              <span className={styles.quizBadge}>🎯 چالش سنجش تسلط</span>
+              <span className={styles.quizBadge}>{persianPanel ? "گزینه درست را انتخاب کن" : "🎯 چالش سنجش تسلط"}</span>
               <p className={styles.quizPromptFa}>{lesson.quizPromptFa}</p>
             </div>
 
             {/* English Question Box */}
             <div className={styles.questionCard}>
               <div className={styles.questionCardTop}>
-                <span className={styles.questionCardLabel}>سوال:</span>
+                <span className={styles.questionCardLabel}>{persianPanel ? "سؤال" : "سوال:"}</span>
                 {lesson.quizAudioSnippetEn && (
                   <button
                     type="button"
@@ -199,7 +206,7 @@ export const InteractiveLessonModal: React.FC<InteractiveLessonModalProps> = ({
                     onClick={() => handlePlayAudio(lesson.quizAudioSnippetEn || lesson.quizQuestionEn)}
                     title="شنیدن صوت سوال"
                   >
-                    <span>🔊</span>
+                    {persianPanel ? <PanelIcon name="audio" /> : <span>🔊</span>}
                     <span>شنیدن جمله</span>
                   </button>
                 )}
@@ -254,9 +261,9 @@ export const InteractiveLessonModal: React.FC<InteractiveLessonModalProps> = ({
                 }`}
               >
                 <div className={styles.feedbackTitleRow}>
-                  <span className={styles.feedbackIcon}>{isCorrect ? "✅" : "💡"}</span>
+                  {persianPanel ? <PanelIcon name={isCorrect ? "check" : "idea"} /> : <span className={styles.feedbackIcon}>{isCorrect ? "✅" : "💡"}</span>}
                   <strong className={styles.feedbackTitle}>
-                    {isCorrect ? "کاملاً صحیح و عالی!" : "نکته آموزشی و پاسخ درست:"}
+                    {persianPanel ? (isCorrect ? "درست است" : "پاسخ درست را بررسی کن") : isCorrect ? "کاملاً صحیح و عالی!" : "نکته آموزشی و پاسخ درست:"}
                   </strong>
                 </div>
                 <p className={styles.feedbackExplanation}>{lesson.explanationFa}</p>
@@ -274,8 +281,8 @@ export const InteractiveLessonModal: React.FC<InteractiveLessonModalProps> = ({
                   }`}
                   onClick={handleEvaluate}
                 >
-                  <span>بررسی پاسخ و تصحیح</span>
-                  <span aria-hidden="true">✔</span>
+                  <span>{persianPanel ? "بررسی پاسخ" : "بررسی پاسخ و تصحیح"}</span>
+                  {persianPanel ? <PanelIcon name="check" /> : <span aria-hidden="true">✔</span>}
                 </button>
               ) : (
                 <button
@@ -283,7 +290,7 @@ export const InteractiveLessonModal: React.FC<InteractiveLessonModalProps> = ({
                   className={styles.runnerPrimaryActionBtn}
                   onClick={handleGoToVictory}
                 >
-                  <span>مشاهده نتیجه و فتح مرحله</span>
+                  <span>{persianPanel ? "دیدن نتیجه" : "مشاهده نتیجه و فتح مرحله"}</span>
                   <span aria-hidden="true">←</span>
                 </button>
               )}
@@ -296,6 +303,12 @@ export const InteractiveLessonModal: React.FC<InteractiveLessonModalProps> = ({
             ========================================================================= */}
         {stage === "victory" && (
           <div className={styles.victoryCard}>
+            {persianPanel ? <>
+              <h2>{replay ? "مرور درس تمام شد" : "تمرین را انجام دادی"}</h2>
+              <p>{node.titleFa}</p>
+              <p>{isCorrect ? "گزینه درست را انتخاب کردی." : "برای تمرین بیشتر می‌توانی این درس را دوباره مرور کنی."}</p>
+              {!replay && <p>با ثبت پیشرفت، مرحله بعد باز می‌شود.</p>}
+            </> : <>
             <div className={styles.victoryCrownGlow}>👑</div>
             <h2 className={styles.victoryTitle}>مرحله با موفقیت فتح شد!</h2>
             <p className={styles.victorySub}>
@@ -336,6 +349,7 @@ export const InteractiveLessonModal: React.FC<InteractiveLessonModalProps> = ({
               </div>
             </div>
 
+            </>}
             {/* Finish Button */}
             <div className={styles.victoryActionRow}>
               <button
@@ -343,7 +357,7 @@ export const InteractiveLessonModal: React.FC<InteractiveLessonModalProps> = ({
                 className={styles.victoryFinishBtn}
                 onClick={handleFinishAndSave}
               >
-                <span>ثبت پیشرفت و بازگشت به نقشه راه</span>
+                <span>{persianPanel ? (replay ? "بازگشت به درس‌ها" : "ثبت پیشرفت و بازگشت") : "ثبت پیشرفت و بازگشت به نقشه راه"}</span>
                 <span aria-hidden="true">←</span>
               </button>
             </div>

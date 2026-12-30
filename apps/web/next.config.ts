@@ -38,11 +38,11 @@ const nextConfig: NextConfig = {
         destination: `${apiInternalUrl}/api/:path*`,
       },
       {
-        source: "/api/:path((?!admin(?:/|$)|videos(?:/|$)|speech(?:/|$)|evaluation(?:/|$)).*)/",
+        source: "/api/:path((?!admin(?:/|$)|videos(?:/|$)|speech(?:/|$)|evaluation(?:/|$)|gated-content(?:/|$)).*)/",
         destination: `${apiInternalUrl}/api/:path/`,
       },
       {
-        source: "/api/:path((?!admin(?:/|$)|videos(?:/|$)|speech(?:/|$)|evaluation(?:/|$)).*)",
+        source: "/api/:path((?!admin(?:/|$)|videos(?:/|$)|speech(?:/|$)|evaluation(?:/|$)|gated-content(?:/|$)).*)",
         destination: `${apiInternalUrl}/api/:path`,
       },
     ];

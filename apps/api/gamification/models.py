@@ -517,3 +517,47 @@ class LeaderboardEntry(models.Model):
 
     def __str__(self):
         return f"#{self.rank} {self.display_name} ({self.total_xp} XP) in {self.snapshot_id}"
+
+
+class SkillGameState(models.Model):
+    """Private save file. Competitive results are stored separately."""
+    learner = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    data = models.JSONField(default=dict)
+    revision = models.PositiveBigIntegerField(default=0)
+
+
+class SkillGameRound(models.Model):
+    ranked = models.BooleanField(default=True)
+    learner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    attempt = models.UUIDField()
+    skill = models.CharField(max_length=12)
+    cefr = models.CharField(max_length=2)
+    stage = models.PositiveSmallIntegerField()
+    day = models.DateField()
+    score = models.PositiveIntegerField()
+    xp = models.PositiveSmallIntegerField()
+    seconds = models.FloatField(null=True)
+    streak = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["learner", "attempt"], name="unique_skill_game_attempt")
+        ]
+        indexes = [
+            models.Index(fields=["cefr", "day", "skill"], name="skill_game_period"),
+            models.Index(fields=["day", "learner"], name="skill_game_global"),
+        ]
+
+
+class SkillPracticeItem(models.Model):
+    """Private game card or draft. Cleared drafts keep only a revision tombstone."""
+    learner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    key = models.CharField(max_length=240)
+    value = models.JSONField(null=True)
+    revision = models.PositiveBigIntegerField()
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["learner", "key"], name="unique_skill_practice_item"),
+            models.UniqueConstraint(fields=["learner", "revision"], name="unique_skill_practice_change"),
+        ]

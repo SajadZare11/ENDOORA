@@ -1,6 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { useStudy } from "@/components/learner/PersianStudy";
+import { usePersianDraft } from "@/components/learner/usePersianDraft";
+import { scopedLocalStorage } from "@/lib/client-storage";
+import { digits, pathSummary } from "@/lib/student-learning";
+import ui from "@/components/learner/persian-exercises.module.css";
 import { useEffect, useRef, useState } from "react";
 import { Button, Input } from "@endoora/ui";
 import { endooraWithCsrf } from "@/lib/endoora-api";
@@ -146,18 +151,39 @@ interface AnalysisData {
 }
 
 export default function WritingMentorPage() {
-  const { locale } = useLearnerHome();
+  const { locale, data } = useLearnerHome();
+  return locale === "fa" ? <PersianWriting key={data.user_id} /> : <WritingStudio />;
+}
+
+function PersianWriting() {
+  const { progress, ready, study } = useStudy();
+  const [choice, select] = useState(() => scopedLocalStorage.getItem("writing_topic", study.owner));
+  if (!ready && !choice) return <p role="status">در حال دریافت موضوع پیشنهادی…</p>;
+  const level = pathSummary(progress).next?.unit.tier ?? "C1";
+  const topic = FALLBACK_PROMPTS.find(item => item.id === choice)
+    ?? FALLBACK_PROMPTS.find(item => item.level === level) ?? FALLBACK_PROMPTS[3];
+  return <WritingStudio key={topic.id} topic={topic} choose={id => {
+    scopedLocalStorage.setItem("writing_topic", id, study.owner);
+    select(id);
+  }} />;
+}
+
+function WritingStudio({ topic, choose }: { topic?: PromptOption; choose?: (id: string) => void }) {
+  const { locale, data } = useLearnerHome();
   const isFa = locale === "fa";
 
   // Mode and Prompt selection
   const [selectedMode, setSelectedMode] = useState<"all" | "general" | "ielts">("all");
   const prompts = FALLBACK_PROMPTS;
-  const [selectedPrompt, setSelectedPrompt] = useState<PromptOption>(FALLBACK_PROMPTS[3]); // B2 Opinion default
+  const [selectedPrompt, setSelectedPrompt] = useState<PromptOption>(topic ?? FALLBACK_PROMPTS[3]);
+  const draft = usePersianDraft(data.user_id, selectedPrompt.id, !!topic);
+  const [analysisError, setAnalysisError] = useState(false);
 
   // Draft state
   const [draftId, setDraftId] = useState<number | null>(null);
   const [draftVersion, setDraftVersion] = useState<number>(1);
-  const [essayText, setEssayText] = useState("");
+  const [englishText, setEssayText] = useState("");
+  const essayText = topic ? draft.text : englishText;
   const [autosaveStatus, setAutosaveStatus] = useState<"idle" | "saving" | "saved">("idle");
   const [timeSeconds, setTimeSeconds] = useState(0);
   const [isTimerRunning, setIsTimerRunning] = useState(false);
@@ -224,7 +250,7 @@ export default function WritingMentorPage() {
   // Autosave debouncer
   const autosaveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   useEffect(() => {
-    if (!essayText.trim()) {
+    if (topic || !essayText.trim()) {
       return;
     }
 
@@ -241,12 +267,13 @@ export default function WritingMentorPage() {
         clearTimeout(autosaveTimeoutRef.current);
       }
     };
-  }, [essayText]);
+  }, [essayText, topic]);
 
   // Execute Analysis via Live Web Worker BERT Semantics Evaluator
   async function handleConfirmAnalysis() {
     setShowConfirmModal(false);
     setIsAnalyzing(true);
+    setAnalysisError(false);
 
     try {
       let savedDraftId = draftId;
@@ -300,6 +327,7 @@ export default function WritingMentorPage() {
 
       mapBertResultToAnalysis(bertEvaluation, savedDraftId);
     } catch (err: unknown) {
+      setAnalysisError(true);
       console.error("BERT Evaluation failed:", err);
     } finally {
       setIsAnalyzing(false);
@@ -445,9 +473,14 @@ export default function WritingMentorPage() {
 
   // Create new revision draft
   function handleStartRevision() {
+    if (topic) {
+      draft.edit(essayText, essayText);
+      setDraftId(null);
+    }
     setDraftVersion((prev) => prev + 1);
     setAnalysis(null);
-    window.scrollTo({ top: 300, behavior: "smooth" });
+    if (topic) document.querySelector<HTMLTextAreaElement>("#persian-essay")?.focus();
+    else window.scrollTo({ top: 300, behavior: "smooth" });
   }
 
   // Filter error annotations
@@ -460,7 +493,65 @@ export default function WritingMentorPage() {
   });
 
   return (
-    <div className={styles.container}>
+    <div className={topic ? ui.page : styles.container}>
+      {topic ? <>
+        <header className={ui.heading}><h1>تمرین نوشتن</h1><Link href="/learn">بازگشت به یادگیری</Link></header>
+        <section className={ui.card}>
+          <div className={ui.row}>
+            <label htmlFor="topic">موضوع تمرین</label>
+            <select id="topic" value={topic.id} disabled={isAnalyzing} onChange={event => choose?.(event.target.value)}>
+              {prompts.map(item => <option key={item.id} value={item.id}>{item.title_fa}</option>)}
+            </select>
+          </div>
+          <p>{topic.prompt_fa}</p>
+          <details><summary>صورت سؤال انگلیسی</summary><p dir="ltr" lang="en">{topic.prompt_en}</p></details>
+        </section>
+        <section className={ui.card}>
+          <div className={ui.heading}>
+            <label htmlFor="persian-essay">نوشته من</label>
+            <button type="button" onClick={() => setIsTimerRunning(!isTimerRunning)}>
+              {isTimerRunning ? "توقف" : "زمان‌سنج"} · <bdi>{formatTime(timeSeconds)}</bdi>
+            </button>
+          </div>
+          <textarea id="persian-essay" dir="ltr" lang="en" aria-label="نوشته من" rows={8} maxLength={50000}
+            readOnly={isAnalyzing || !!draft.conflict} value={essayText} onChange={e => { draft.edit(e.target.value); setAnalysis(null); }} />
+          <div className={ui.heading}>
+            <span>{digits(wordCount)} از {digits(topic.min_words)} کلمه پیشنهادی</span>
+            <small role="status">{draft.status}</small>
+            {draft.pending && <button onClick={draft.retry}>تلاش دوباره</button>}
+          </div>
+          {draft.conflict && <div className={ui.card}>
+            <strong>نوشته ذخیره‌شده در حساب</strong><p dir="ltr" lang="en">{draft.conflict.text}</p>
+            <div className={ui.row}>
+              <button onClick={() => draft.resolve(true)}>نسخه این دستگاه را نگه دار</button>
+              <button onClick={() => { draft.resolve(false); setAnalysis(null); setDraftId(null); }}>نسخه حساب را نگه دار</button>
+            </div>
+          </div>}
+          {draft.original && <details><summary>مقایسه با نسخه قبلی</summary>
+            <div className={ui.columns} lang="en" dir="ltr"><p>{draft.original}</p><p>{essayText}</p></div>
+          </details>}
+          <div className={ui.row}>
+            <button className={ui.primary} onClick={() => setShowConfirmModal(true)}
+              disabled={wordCount < 10 || isAnalyzing || !!draft.conflict}>
+              {isAnalyzing ? "در حال بررسی…" : "بررسی نوشته"}</button>
+            {wordCount < 10 && <small>برای بررسی دست‌کم ۱۰ کلمه بنویس.</small>}
+            {analysis && <button onClick={handleStartRevision}>شروع بازنویسی</button>}
+          </div>
+          {analysisError && <p role="alert">بررسی انجام نشد. دوباره تلاش کن.</p>}
+        </section>
+        {analysis && <section className={ui.card}>
+          <h2>بازخورد نوشته</h2>
+          <p>{analysis.strengths_summary_fa}</p>
+          {([["دستور زبان","grammatical_accuracy"],["واژگان","lexical_resource"],["ساختار متن","coherence_cohesion"]] as const)
+            .map(([label, key]) => <details key={key}><summary>{label}</summary><p>{analysis.ielts_scores[key].feedback_fa}</p></details>)}
+          <details><summary>اصلاحات پیشنهادی · {digits(analysis.error_annotations.length)}</summary>
+            {analysis.error_annotations.map(item => <div key={item.id}><p dir="ltr" lang="en"><del>{item.original_snippet}</del> → {item.suggested_fix}</p><p>{item.explanation_fa}</p></div>)}
+          </details>
+        </section>}
+        <details className={ui.card}><summary>تمرین پیشرفته آیلتس</summary>
+          <Link href="/ielts/writing/ai-evaluator?from=student">بررسی نوشته آیلتس</Link>
+        </details>
+      </> : <>
       <Link className={styles.backLink} href="/dashboard">
         <span aria-hidden="true">{isFa ? "←" : "→"}</span>
         {isFa ? "بازگشت به داشبورد" : "Back to dashboard"}
@@ -703,17 +794,18 @@ export default function WritingMentorPage() {
           )}
         </div>
       </section>
+      </>}
 
       {/* Confirmation Modal */}
       {showConfirmModal && (
         <div className={styles.modalBackdrop}>
           <div className={styles.modalContent}>
             <h3 style={{ margin: 0, fontSize: "var(--font-size-section-title)", fontWeight: 800 }}>
-              {isFa ? "تایید ارسال برای تحلیل منتور نگارش" : "Confirm Writing Analysis Submission"}
+              {isFa ? "ارسال نوشته برای بررسی؟" : "Confirm Writing Analysis Submission"}
             </h3>
             <p style={{ margin: 0, color: "var(--color-muted)", lineHeight: 1.6 }}>
               {isFa
-                ? `متن شما شامل ${wordCount} کلمه برای ارزیابی جامع گرامری، تنوع واژگان و برآورد رینج نمره آیلتس ارسال خواهد شد.`
+                ? `نوشته‌ات با ${digits(wordCount)} کلمه برای بررسی دستور زبان، واژگان و ساختار متن ارسال می‌شود.`
                 : `Your draft containing ${wordCount} words will be analyzed for grammar, vocabulary diversity, and IELTS estimated band ranges.`}
             </p>
             <div style={{ display: "flex", gap: "var(--space-3)", justifyContent: "flex-end", marginBlockStart: "var(--space-2)" }}>
@@ -737,7 +829,13 @@ export default function WritingMentorPage() {
       )}
 
       {/* Diagnostic Feedback Results */}
-      {analysis && (
+      {analysis && (topic ? <details className={ui.card}><summary>گزارش کامل و نمونه‌های بازنویسی</summary>{report()}</details> : report())}
+    </div>
+  );
+
+  function report() {
+    if (!analysis) return null;
+    return (
         <section className={styles.resultsCard}>
           {/* Score Overview Banners */}
           <div className={styles.scoreBanner}>
@@ -1206,7 +1304,6 @@ export default function WritingMentorPage() {
             {isFa ? analysis.disclaimer_fa : analysis.disclaimer_en}
           </footer>
         </section>
-      )}
-    </div>
-  );
+    );
+  }
 }

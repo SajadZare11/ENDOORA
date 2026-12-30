@@ -865,16 +865,28 @@ class AdminGrantSubscriptionView(APIView):
         reason = (request.data.get("reason") or "اعطای اشتراک ویژه توسط مدیر ارشد").strip()
 
         with transaction.atomic():
+            from marketplace.entitlements import (
+                SCOPE_ALL_ACCESS,
+                SCOPE_HS_10,
+                SCOPE_HS_11,
+                SCOPE_HS_12,
+                SCOPE_IELTS_PRO,
+                SCOPE_SELF_STUDY,
+                SCOPE_TAMRIN20_12,
+                grant_admin_entitlement,
+            )
+
             sub = UserSubscription.objects.filter(user=target_user, status=SubscriptionStatus.ACTIVE).order_by("-expires_at").first()
             now = timezone.now()
+            duration_days = max(1, 30 * months)
 
             if sub and sub.expires_at > now:
-                new_expiry = sub.expires_at + timezone.timedelta(days=30 * months)
+                new_expiry = sub.expires_at + timezone.timedelta(days=duration_days)
                 sub.expires_at = new_expiry
                 sub.tier = tier
                 sub.save(update_fields=["expires_at", "tier", "updated_at"])
             else:
-                new_expiry = now + timezone.timedelta(days=30 * months)
+                new_expiry = now + timezone.timedelta(days=duration_days)
                 sub = UserSubscription.objects.create(
                     user=target_user,
                     tier=tier,
@@ -882,6 +894,29 @@ class AdminGrantSubscriptionView(APIView):
                     starts_at=now,
                     expires_at=new_expiry,
                 )
+
+            tier_scope_map = {
+                "pro_vip": [SCOPE_ALL_ACCESS],
+                "all_access": [SCOPE_ALL_ACCESS],
+                "plus": [SCOPE_SELF_STUDY],
+                "self_study": [SCOPE_SELF_STUDY],
+                "ielts": [SCOPE_IELTS_PRO],
+                "hs_grade12": [SCOPE_HS_12, SCOPE_TAMRIN20_12],
+                "hs_grade11": [SCOPE_HS_11],
+                "hs_grade10": [SCOPE_HS_10],
+            }
+            requested_scopes = request.data.get("scopes")
+            scopes_to_grant = (
+                requested_scopes
+                if isinstance(requested_scopes, list) and requested_scopes
+                else tier_scope_map.get(tier, [SCOPE_ALL_ACCESS])
+            )
+            grant_admin_entitlement(
+                target_user=target_user,
+                scopes=scopes_to_grant,
+                duration_days=duration_days,
+                reason=reason,
+            )
 
             AuditEvent.objects.create(
                 actor=request.user,

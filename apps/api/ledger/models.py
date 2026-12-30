@@ -12,6 +12,7 @@ class CommissionProductType(models.TextChoices):
     GROUP_CLASS = "group_class", _("کلاس گروهی")
     TRIAL_SESSION = "trial_session", _("جلسه آزمایشی / ارزیابی")
     IELTS_MOCK = "ielts_mock", _("شبیه‌ساز و ماک آیلتس")
+    HUMAN_REVIEW = "human_review", _("تصحیح انسانی رایتینگ/اسپیکینگ آیلتس")
     COURSE_PACKAGE = "course_package", _("بسته آموزشی / دوره")
     GENERAL = "general", _("عمومی مارکت‌پلیس")
 
@@ -346,13 +347,45 @@ class PlatformCommissionConfig(models.Model):
     default_commission_rate_percent = models.DecimalField(
         max_digits=5,
         decimal_places=2,
-        default=Decimal("5.00"),
+        default=Decimal("20.00"),
         validators=[MinValueValidator(Decimal("0.00")), MaxValueValidator(Decimal("100.00"))],
-        help_text="درصد کارمزد پیش‌فرض پلتفرم روی کلاس‌های آنلاین (پیش‌فرض ۵٪)",
+        help_text="درصد کارمزد پیش‌فرض پلتفرم در صورت غیرفعال بودن حالت پلکانی (پیش‌فرض ۲۰٪)",
+    )
+    tiered_commission_enabled = models.BooleanField(
+        default=True,
+        help_text="فعال‌سازی کارمزد پلکانی معکوس (۲۰٪ ← ۱۵٪ ← ۱۰٪ برای شاگرد پلتفرم و ۳٪ برای شاگرد دعوت‌شده توسط مدرس)",
+    )
+    tier1_rate_percent = models.DecimalField(
+        max_digits=5,
+        decimal_places=2,
+        default=Decimal("20.00"),
+        validators=[MinValueValidator(Decimal("0.00")), MaxValueValidator(Decimal("100.00"))],
+        help_text="کارمزد جلسه ۱ و ۲ برای شاگرد جذب‌شده توسط پلتفرم (پیش‌فرض ۲۰٪)",
+    )
+    tier2_rate_percent = models.DecimalField(
+        max_digits=5,
+        decimal_places=2,
+        default=Decimal("15.00"),
+        validators=[MinValueValidator(Decimal("0.00")), MaxValueValidator(Decimal("100.00"))],
+        help_text="کارمزد جلسه ۳ تا ۸ برای شاگرد جذب‌شده توسط پلتفرم (پیش‌فرض ۱۵٪)",
+    )
+    tier3_rate_percent = models.DecimalField(
+        max_digits=5,
+        decimal_places=2,
+        default=Decimal("10.00"),
+        validators=[MinValueValidator(Decimal("0.00")), MaxValueValidator(Decimal("100.00"))],
+        help_text="کارمزد جلسه ۹ به بعد برای شاگرد جذب‌شده توسط پلتفرم (پیش‌فرض ۱۰٪)",
+    )
+    teacher_invite_rate_percent = models.DecimalField(
+        max_digits=5,
+        decimal_places=2,
+        default=Decimal("3.00"),
+        validators=[MinValueValidator(Decimal("0.00")), MaxValueValidator(Decimal("100.00"))],
+        help_text="کارمزد ثابت برای شاگردان دعوت‌شده از طریق لینک اختصاصی مدرس (پیش‌فرض ۳٪)",
     )
     first_session_waiver_enabled = models.BooleanField(
-        default=True,
-        help_text="معافیت ۰٪ کارمزد برای اولین جلسه هر زوج یکتای (معلم، زبان‌آموز)",
+        default=False,
+        help_text="معافیت ۰٪ کارمزد برای اولین جلسه هر زوج یکتای (معلم، زبان‌آموز) — پیش‌فرض غیرفعال",
     )
     max_teacher_cancel_waiver_releases = models.PositiveSmallIntegerField(
         default=1,
@@ -405,8 +438,13 @@ class PlatformCommissionConfig(models.Model):
         obj, _ = cls.objects.get_or_create(
             singleton_key="default",
             defaults={
-                "default_commission_rate_percent": Decimal("5.00"),
-                "first_session_waiver_enabled": True,
+                "default_commission_rate_percent": Decimal("20.00"),
+                "tiered_commission_enabled": True,
+                "tier1_rate_percent": Decimal("20.00"),
+                "tier2_rate_percent": Decimal("15.00"),
+                "tier3_rate_percent": Decimal("10.00"),
+                "teacher_invite_rate_percent": Decimal("3.00"),
+                "first_session_waiver_enabled": False,
                 "max_teacher_cancel_waiver_releases": 1,
                 "dispute_window_hours": 24,
                 "minimum_payout_toman": Decimal("50000"),
@@ -579,3 +617,89 @@ class CommissionAuditLog(models.Model):
 
     def __str__(self):
         return f"CommissionAuditLog {self.target_type}:{self.action} at {self.created_at}"
+
+
+class AcquisitionChannel(models.TextChoices):
+    PLATFORM_LEAD = "platform_lead", _("جذب‌شده توسط پلتفرم ایندورا")
+    TEACHER_INVITE = "teacher_invite", _("دعوت‌شده با لینک اختصاصی مدرس")
+
+
+class TeacherInviteCode(models.Model):
+    """
+    Unique permanent referral/invite code per teacher.
+    Learners who register or first connect with the teacher through this code
+    are permanently locked to the 3% teacher_invite commission tier.
+    """
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    teacher = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="teacher_invite_code",
+    )
+    code = models.CharField(
+        max_length=24,
+        unique=True,
+        db_index=True,
+        help_text="کد دعوت اختصاصی مدرس (مثلاً TCH-A1B2C3)",
+    )
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = _("کد دعوت مدرس")
+        verbose_name_plural = _("کدهای دعوت مدرسان")
+
+    def __str__(self):
+        return f"{self.code} ({self.teacher_id})"
+
+
+class TeacherLearnerAttribution(models.Model):
+    """
+    Immutable first-touch attribution lock for every unique (teacher, learner) pair.
+    Prevents commission gaming: once locked as platform_lead (e.g. via browse/request/booking),
+    it can NEVER be downgraded to teacher_invite.
+    """
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    teacher = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="learner_attributions_as_teacher",
+        db_index=True,
+    )
+    learner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="teacher_attributions_as_learner",
+        db_index=True,
+    )
+    channel = models.CharField(
+        max_length=24,
+        choices=AcquisitionChannel.choices,
+        default=AcquisitionChannel.PLATFORM_LEAD,
+        db_index=True,
+    )
+    invite_code_used = models.CharField(
+        max_length=24,
+        blank=True,
+        default="",
+        help_text="کد دعوتی که باعث ثبت این اتصال شده است (در صورت وجود)",
+    )
+    locked_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    notes = models.TextField(blank=True, default="")
+
+    class Meta:
+        verbose_name = _("منبع جذب زوج مدرس-شاگرد")
+        verbose_name_plural = _("منابع جذب زوج‌های مدرس-شاگرد")
+        constraints = [
+            models.UniqueConstraint(
+                fields=["teacher", "learner"],
+                name="unique_teacher_learner_attribution",
+            ),
+        ]
+        indexes = [
+            models.Index(fields=["teacher", "channel"]),
+            models.Index(fields=["learner", "channel"]),
+        ]
+
+    def __str__(self):
+        return f"Attribution ({self.teacher_id} <-> {self.learner_id}) [{self.channel}]"

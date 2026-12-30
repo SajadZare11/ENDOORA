@@ -40,13 +40,19 @@ class ReleaseImageTests(unittest.TestCase):
         ids = images.check_images(self.pins, self.repositories, False)
         inspect.assert_not_called()
         self.assertEqual(ids["worker"], ids["api"])
+        self.assertEqual(ids["login"], ids["api"])
         self.assertIn("api@" + self.pins["api"], lookup.call_args_list[0].args[0])
-        healthy = ["api-id running healthy", "web-id running healthy", "api-id running healthy"]
+        nodes = "a"*64 + "\n" + "b"*64
+        pair = "api-id running healthy\napi-id running healthy"
+        healthy = ["endoora", nodes, pair, "web-id running healthy", "api-id running healthy", nodes, pair]
         inspect.side_effect = healthy
         self.assertEqual(images.check_images(self.pins, self.repositories, True), ids)
-        self.assertEqual(inspect.call_args.args[0][-1], "endoora-prod-worker")
-        for i, bad in [(0, "api-id running unhealthy"), (1, "web-id running none"),
-                       (2, "wrong-id running healthy"), (2, "api-id exited healthy"), (2, "api-id running none")]:
+        self.assertEqual(inspect.call_args.args[0][-2:], nodes.split())
+        self.assertIn("label=com.docker.compose.service=login", inspect.call_args_list[-2].args[0])
+        for i, bad in [(0, ""), (1, ""), (2, pair.replace("healthy", "unhealthy", 1)),
+                       (3, "web-id running none"), (4, "wrong-id running healthy"),
+                       (4, "api-id exited healthy"), (4, "api-id running none"),
+                       (5, ""), (6, pair.replace("api-id", "wrong-id", 1)), (6, "api-id running healthy")]:
             status = healthy.copy()
             status[i] = bad
             inspect.side_effect = status

@@ -1,3 +1,4 @@
+import { getActiveUserId, scopedLocalStorage } from "../client-storage.ts";
 import type { CefrLevel } from "../../data/skills/games/types.ts";
 import { DktEngine } from "../dkt-engine/dkt-engine.ts";
 import rawCdmData from "../../data/cdm/neural_cdm_dag_matrix.json" with { type: "json" };
@@ -41,6 +42,7 @@ function sigmoid(z: number): number {
  *    and 50 IELTS Mock Exam auto-grading results.
  */
 export class NeuralCdmEngine {
+  private readonly owner = getActiveUserId();
   private static instance: NeuralCdmEngine | null = null;
   public static readonly STATE_VERSION = 1;
 
@@ -55,7 +57,7 @@ export class NeuralCdmEngine {
   }
 
   public static getInstance(): NeuralCdmEngine {
-    if (!NeuralCdmEngine.instance) {
+    if (!NeuralCdmEngine.instance || NeuralCdmEngine.instance.owner !== getActiveUserId()) {
       NeuralCdmEngine.instance = new NeuralCdmEngine();
     }
     return NeuralCdmEngine.instance;
@@ -98,7 +100,7 @@ export class NeuralCdmEngine {
       return this.getInitialState();
     }
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const raw = scopedLocalStorage.getItem(STORAGE_KEY);
       if (!raw) return this.getInitialState();
       const parsed = JSON.parse(raw) as CdmStoredState;
       if (!parsed || parsed.version !== NeuralCdmEngine.STATE_VERSION) {
@@ -117,7 +119,7 @@ export class NeuralCdmEngine {
       if (this.state.diagnosticEvents.length > 100) {
         this.state.diagnosticEvents = this.state.diagnosticEvents.slice(-100);
       }
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state));
+      scopedLocalStorage.setItem(STORAGE_KEY, JSON.stringify(this.state), this.owner);
     } catch {
       // Safe quota fallback
     }
@@ -126,7 +128,7 @@ export class NeuralCdmEngine {
   public resetState(): void {
     this.state = this.getInitialState();
     if (typeof window !== "undefined") {
-      localStorage.removeItem(STORAGE_KEY);
+      scopedLocalStorage.removeItem(STORAGE_KEY, this.owner);
     }
   }
 

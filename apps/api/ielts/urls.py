@@ -33,7 +33,15 @@ from ielts.views import (
 from .practice_views import PracticeCatalog, PracticeUnit, PracticeReport
 from .mock_views import MockAttempt, MockCatalog, Recording
 
+from .acoustic import PronunciationFeedback
+from .feedback_jobs import FeedbackResult
+from .skill_practice import PracticeArchive, PracticeFeedback
+
 urlpatterns = [
+    path("skill-practice/", PracticeArchive.as_view()),
+    path("skill-pronunciation/", PronunciationFeedback.as_view()),
+    path("skill-feedback/", PracticeFeedback.as_view()),
+    path("skill-feedback/<uuid:job>/", FeedbackResult.as_view()),
     path("mocks/", MockCatalog.as_view()),
     path("mocks/<uuid:pk>/", MockAttempt.as_view()),
     path("mocks/<uuid:pk>/audio/<int:part>/", Recording.as_view(), {"kind": "mock"}),

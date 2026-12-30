@@ -907,6 +907,16 @@ class AdminReviewScopeUpgradeInputSerializer(serializers.Serializer):
 
 class PlatformPricingPlanSerializer(serializers.ModelSerializer):
     price_toman_number = serializers.IntegerField(source="price_toman", read_only=True)
+    effective_price_toman = serializers.SerializerMethodField()
+    promo_price_toman_number = serializers.SerializerMethodField()
+    is_promo_active = serializers.BooleanField(read_only=True)
+    product_family_display = serializers.CharField(source="get_product_family_display", read_only=True)
+
+    def get_effective_price_toman(self, obj) -> int:
+        return int(obj.effective_price_toman)
+
+    def get_promo_price_toman_number(self, obj):
+        return int(obj.promo_price_toman) if obj.promo_price_toman is not None else None
 
     class Meta:
         from marketplace.models import PlatformPricingPlan
@@ -914,11 +924,25 @@ class PlatformPricingPlanSerializer(serializers.ModelSerializer):
         fields = [
             "id",
             "code",
+            "product_family",
+            "product_family_display",
             "name_fa",
             "name_en",
             "duration_days",
+            "fixed_expires_at",
             "price_toman",
             "price_toman_number",
+            "promo_price_toman",
+            "promo_price_toman_number",
+            "promo_ends_at",
+            "is_promo_active",
+            "effective_price_toman",
+            "entitlement_scopes",
+            "credit_type",
+            "credits_granted",
+            "ai_daily_limit",
+            "badge_fa",
+            "sort_order",
             "is_active",
             "is_featured",
             "features_fa",
@@ -1091,12 +1115,24 @@ class TeacherPayoutRequestSerializer(serializers.ModelSerializer):
 
 
 class InitiateCheckoutInputSerializer(serializers.Serializer):
-    order_type = serializers.ChoiceField(choices=["booking_session", "subscription_plan", "wallet_topup"])
+    order_type = serializers.ChoiceField(
+        choices=[
+            "booking_session",
+            "subscription_plan",
+            "product_pass",
+            "credit_pack",
+            "session_package",
+            "ielts_human_review",
+            "public_class_enrollment",
+            "wallet_topup",
+        ]
+    )
     order_id = serializers.CharField(required=False, allow_blank=True, default="")
     amount_toman = serializers.IntegerField(required=False, min_value=10000, default=0)
     gateway_provider = serializers.ChoiceField(choices=["zarinpal", "sandbox", "wallet"], default="zarinpal")
     callback_url = serializers.CharField(required=False, allow_blank=True, default="")
     idempotency_key = serializers.CharField(required=False, allow_blank=True, default="")
+    voucher_code = serializers.CharField(required=False, allow_blank=True, default="", max_length=40)
 
     def validate_gateway_provider(self, value):
         from marketplace.zarinpal import is_sandbox_mode_permitted

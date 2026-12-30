@@ -150,3 +150,70 @@ class SearchQueryLogTests(TestCase):
         res = SearchService.search(query="گرَامَر", user=None)
         self.assertGreaterEqual(res["total_count"], 1)
         self.assertEqual(res["results"][0].target_id, "grammar-adv")
+
+
+class HybridSearchEngineTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(email="hybrid_search@example.com", password="password123")
+        self.grammar_doc = SearchDocument.objects.create(
+            title="دوره گرامر پیشرفته انگلیسی",
+            content="بررسی کامل ساختارهای شرطی، مجهول و جملات پیرو در آزمون آیلتس",
+            content_type=SearchContentType.COURSE,
+            visibility=SearchVisibility.PUBLIC,
+            target_id="grammar-passive-course",
+            target_url="/courses/grammar-passive",
+            tags=["grammar", "ielts", "شرطی", "مجهول"],
+            popularity_score=5,
+        )
+        self.phonetics_doc = SearchDocument.objects.create(
+            title="Contrast: /θ/ vs /s/ Voiceless Dental Fricative",
+            content="Master English th pronunciation by placing your tongue gently between your teeth.",
+            content_type=SearchContentType.COURSE,
+            visibility=SearchVisibility.PUBLIC,
+            target_id="phonetics-th-drill",
+            target_url="/pronunciation/min_th_s_1",
+            tags=["pronunciation", "phonetics", "th"],
+            popularity_score=4,
+        )
+        self.body_only_doc = SearchDocument.objects.create(
+            title="راهنمای ثبت‌نام کلاس‌های آنلاین",
+            content="در این راهنما درباره زمان‌بندی کلاس‌ها و کمی درباره گرامر صحبت می‌شود.",
+            content_type=SearchContentType.FAQ,
+            visibility=SearchVisibility.PUBLIC,
+            target_id="faq-enroll",
+            target_url="/support#faq-1",
+            popularity_score=50,
+        )
+
+    def test_bm25_ranks_title_match_above_high_popularity_body_mention(self):
+        res = SearchService.search(query="گرامر", user=None)
+        self.assertGreaterEqual(res["total_count"], 2)
+        self.assertEqual(res["results"][0].target_id, "grammar-passive-course")
+
+    def test_fuzzy_matching_recovers_persian_and_english_typos(self):
+        # English typo: "pronunciaton" (missing 'i') -> finds phonetics drill
+        res_en = SearchService.search(query="pronunciaton", user=None)
+        self.assertGreaterEqual(res_en["total_count"], 1)
+        self.assertIn("phonetics-th-drill", [d.target_id for d in res_en["results"]])
+
+        # Persian typo: "ایلتتس" (extra 'ت') -> finds IELTS grammar course
+        res_fa = SearchService.search(query="ایلتتس", user=None)
+        self.assertGreaterEqual(res_fa["total_count"], 1)
+        self.assertIn("grammar-passive-course", [d.target_id for d in res_fa["results"]])
+
+    def test_cross_lingual_semantic_retrieval_when_model_cached(self):
+        from search.local_rank import _resolve_search_model_dir
+
+        if not _resolve_search_model_dir():
+            self.skipTest("Multilingual ONNX search model not cached locally.")
+
+        # English query -> Persian document with ZERO overlapping literal tokens
+        res_en_to_fa = SearchService.search(query="passive voice and conditional sentences", user=None)
+        self.assertGreaterEqual(res_en_to_fa["total_count"], 1)
+        self.assertEqual(res_en_to_fa["results"][0].target_id, "grammar-passive-course")
+        self.assertEqual(res_en_to_fa["ranking_engine"]["mode"], "hybrid_bm25_fuzzy_semantic_rrf")
+
+        # Persian query -> English phonetics document
+        res_fa_to_en = SearchService.search(query="تلفظ صدای th بین دندان‌ها", user=None)
+        self.assertGreaterEqual(res_fa_to_en["total_count"], 1)
+        self.assertEqual(res_fa_to_en["results"][0].target_id, "phonetics-th-drill")

@@ -85,6 +85,52 @@ export default function Grade11OverviewPage() {
         </p>
       </header>
 
+      {/* Listening Downloads Quick Banner */}
+      <section
+        style={{
+          background: "var(--color-surface, #ffffff)",
+          border: "1.5px solid var(--school-violet-border, #ddd6fe)",
+          borderInlineStart: "5px solid #7c3aed",
+          borderRadius: "14px",
+          padding: "1.1rem 1.35rem",
+          marginBottom: "1.75rem",
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          flexWrap: "wrap",
+          gap: "1rem",
+          boxShadow: "0 6px 18px -6px rgba(124, 58, 237, 0.16)",
+        }}
+      >
+        <div>
+          <span style={{ fontSize: "0.76rem", fontWeight: 800, color: "var(--school-violet-base, #6d28d9)" }}>
+            🎧 آرشیو صوتی Vision 2
+          </span>
+          <h2 style={{ margin: "0.2rem 0", fontSize: "1.08rem", fontWeight: 800, color: "var(--color-text, #0f172a)" }}>
+            دانلود فایل‌های شنیداری پایه یازدهم
+          </h2>
+          <p style={{ margin: 0, fontSize: "0.84rem", color: "var(--color-text-secondary, #475569)" }}>
+            پخش آنلاین و دانلود مستقیم صوت‌های مکالمه، واژگان، ریدینگ، لیسنینگ و مرور هر ۳ درس کتاب پایه یازدهم.
+          </p>
+        </div>
+        <Link
+          href="/high-school/listening-downloads/grade-11"
+          style={{
+            background: "linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%)",
+            color: "#ffffff",
+            padding: "0.62rem 1.15rem",
+            borderRadius: "10px",
+            fontWeight: 800,
+            fontSize: "0.86rem",
+            textDecoration: "none",
+            whiteSpace: "nowrap",
+            boxShadow: "0 4px 12px rgba(124, 58, 237, 0.25)",
+          }}
+        >
+          ورود به فایل‌های شنیداری یازدهم ←
+        </Link>
+      </section>
+
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: "1.25rem" }}>
         {GRADE11_LESSONS.map((lesson) => {
           const isActive = lesson.status === "active";

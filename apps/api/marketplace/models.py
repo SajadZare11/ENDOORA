@@ -213,6 +213,14 @@ class TeacherOffer(models.Model):
         return f"Offer {self.id} by {self.teacher_id} for {self.request_id} ({self.status})"
 
 
+class SessionPackageStatus(models.TextChoices):
+    PENDING_PAYMENT = "pending_payment", _("در انتظار پرداخت")
+    ACTIVE = "active", _("فعال")
+    COMPLETED = "completed", _("تکمیل شده")
+    CANCELLED = "cancelled", _("لغو شده")
+    REFUNDED = "refunded", _("مسترد شده")
+
+
 class LearnerSessionPackage(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     learner = models.ForeignKey(
@@ -229,6 +237,46 @@ class LearnerSessionPackage(models.Model):
     )
     total_sessions = models.PositiveIntegerField(default=1)
     remaining_sessions = models.PositiveIntegerField(default=1)
+    duration_minutes = models.PositiveSmallIntegerField(default=45)
+    unit_price_toman = models.DecimalField(
+        max_digits=12,
+        decimal_places=0,
+        default=0,
+        help_text="قیمت پایه هر جلسه قبل از تخفیف بسته (تومان)",
+    )
+    discount_percent = models.PositiveSmallIntegerField(
+        default=0,
+        help_text="درصد تخفیف پلکانی بسته (۵٪ برای ۴ جلسه، ۱۰٪ برای ۸ جلسه، ۱۵٪ برای ۱۲ جلسه)",
+    )
+    subscriber_bonus_discount_percent = models.PositiveSmallIntegerField(
+        default=0,
+        help_text="تخفیف ۵٪ ویژه اولین بسته برای دارندگان اشتراک زبان عمومی یا آیلتس",
+    )
+    total_price_toman = models.DecimalField(
+        max_digits=12,
+        decimal_places=0,
+        default=0,
+        help_text="مبلغ نهایی پرداختی کل بسته (نگهداری در Escrow)",
+    )
+    per_session_settled_toman = models.DecimalField(
+        max_digits=12,
+        decimal_places=0,
+        default=0,
+        help_text="سهم ناخالص هر جلسه برای آزادسازی جلسه‌به‌جلسه از Escrow پس از اتمام کلاس",
+    )
+    status = models.CharField(
+        max_length=24,
+        choices=SessionPackageStatus.choices,
+        default=SessionPackageStatus.ACTIVE,
+        db_index=True,
+    )
+    payment = models.ForeignKey(
+        "PaymentTransaction",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="purchased_session_packages",
+    )
     is_active = models.BooleanField(default=True)
     expires_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -241,14 +289,17 @@ class LearnerSessionPackage(models.Model):
         return f"Package {self.id} for {self.learner_id}: {self.remaining_sessions}/{self.total_sessions} left"
 
     def use_session(self):
-        if not self.is_active or self.remaining_sessions <= 0:
+        if not self.is_active or self.status != SessionPackageStatus.ACTIVE or self.remaining_sessions <= 0:
             raise ValidationError("بسته آموزشی دارای جلسه باقیمانده نیست.")
         if self.expires_at and timezone.now() > self.expires_at:
             raise ValidationError("بسته آموزشی منقضی شده است.")
         self.remaining_sessions -= 1
+        update_fields = ["remaining_sessions", "is_active", "updated_at"]
         if self.remaining_sessions == 0:
             self.is_active = False
-        self.save(update_fields=["remaining_sessions", "is_active", "updated_at"])
+            self.status = SessionPackageStatus.COMPLETED
+            update_fields.append("status")
+        self.save(update_fields=update_fields)
 
 
 class SessionBooking(models.Model):
@@ -948,13 +999,31 @@ class TeacherScopeUpgradeRequest(models.Model):
         return f"Scope Upgrade ({self.teacher.email}): {self.requested_levels} / {self.requested_age_groups} [{self.status}]"
 
 
+class PricingProductFamily(models.TextChoices):
+    HIGH_SCHOOL = "high_school", _("پاس دبیرستان و امتحان نهایی")
+    SELF_STUDY = "self_study", _("اشتراک خودخوان هوشمند (Plus)")
+    IELTS = "ielts", _("اشتراک تخصصی آیلتس (IELTS Pro)")
+    IELTS_PACK = "ielts_pack", _("پکیج اعتباری ماک آیلتس")
+    IELTS_SERVICE = "ielts_service", _("سرویس تصحیح انسانی آیلتس")
+    ALL_ACCESS = "all_access", _("بسته جامع VIP (All-Access)")
+    B2B_SEAT = "b2b_seat", _("لایسنس گروهی مدارس و دبیران")
+    TEACHER_SAAS = "teacher_saas", _("پنل حرفه‌ای مدرسین و آموزشگاه‌ها")
+
+
 class PlatformPricingPlan(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     code = models.CharField(
         max_length=64,
         unique=True,
         db_index=True,
-        help_text="شناسه یکتای پلن (مانند launch_premium_90d)",
+        help_text="شناسه یکتای پلن (مانند plus_3m یا hs_grade12_1405)",
+    )
+    product_family = models.CharField(
+        max_length=32,
+        choices=PricingProductFamily.choices,
+        default=PricingProductFamily.SELF_STUDY,
+        db_index=True,
+        help_text="دسته محصول در معماری ۴ موتوره درآمدزایی",
     )
     name_fa = models.CharField(
         max_length=120,
@@ -968,11 +1037,58 @@ class PlatformPricingPlan(models.Model):
         default=90,
         help_text="طول دوره اشتراک به روز",
     )
+    fixed_expires_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        help_text="تاریخ انقضای ثابت برای پاس‌های فصلی (مانند پایان تیر ۱۴۰۶)",
+    )
     price_toman = models.DecimalField(
         max_digits=12,
         decimal_places=0,
         default=Decimal("420000"),
-        help_text="قیمت اشتراک به تومان",
+        help_text="قیمت پایه محصول به تومان",
+    )
+    promo_price_toman = models.DecimalField(
+        max_digits=12,
+        decimal_places=0,
+        null=True,
+        blank=True,
+        help_text="قیمت تخفیفی / پیش‌فروش موقت به تومان",
+    )
+    promo_ends_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        help_text="زمان پایان قیمت پیش‌فروش یا تخفیف",
+    )
+    entitlement_scopes = models.JSONField(
+        default=list,
+        blank=True,
+        help_text="لیست اسکوپ‌های دسترسی اعطاشده پس از خرید (مثلاً ['hs:grade12', 'tamrin20:grade12'])",
+    )
+    credit_type = models.CharField(
+        max_length=32,
+        blank=True,
+        default="",
+        help_text="نوع اعتبار مصرفی در صورت پکیج اعتباری (مثلاً ielts_mock یا ielts_human_review)",
+    )
+    credits_granted = models.PositiveIntegerField(
+        default=0,
+        help_text="تعداد اعتبار اعطاشده پس از خرید پکیج اعتباری",
+    )
+    ai_daily_limit = models.PositiveIntegerField(
+        default=0,
+        help_text="سقف روزانه استفاده از ابزارهای هوشمند AI برای دارندگان این پلن",
+    )
+    badge_fa = models.CharField(
+        max_length=80,
+        blank=True,
+        default="",
+        help_text="نشان کوتاه تبلیغاتی کارت (مانند محبوب‌ترین، ۳۸٪ صرفه‌جویی، پیش‌فروش)",
+    )
+    sort_order = models.PositiveIntegerField(
+        default=100,
+        db_index=True,
+        help_text="ترتیب نمایش در صفحه قیمت‌گذاری",
     )
     is_active = models.BooleanField(
         default=True,
@@ -990,20 +1106,36 @@ class PlatformPricingPlan(models.Model):
     )
     note_fa = models.TextField(
         blank=True,
-        default="قیمت اولیه برای دوره راه‌اندازی است و از بخش مدیریت سیستم قابل تنظیم است.",
+        default="قیمت از بخش مدیریت سیستم قابل تنظیم است.",
     )
     note_en = models.TextField(
         blank=True,
-        default="This is the launch-plan display price, centrally managed through administrator configuration.",
+        default="Managed centrally through administrator configuration.",
     )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
-        ordering = ["price_toman"]
+        ordering = ["sort_order", "price_toman"]
+
+    @property
+    def is_promo_active(self) -> bool:
+        if self.promo_price_toman is None or self.promo_price_toman <= 0:
+            return False
+        if self.promo_price_toman >= self.price_toman:
+            return False
+        if self.promo_ends_at and timezone.now() > self.promo_ends_at:
+            return False
+        return True
+
+    @property
+    def effective_price_toman(self) -> Decimal:
+        if self.is_promo_active and self.promo_price_toman is not None:
+            return self.promo_price_toman
+        return self.price_toman
 
     def __str__(self):
-        return f"{self.name_fa} ({self.price_toman} تومان / {self.duration_days} روز)"
+        return f"{self.name_fa} ({self.effective_price_toman} تومان / {self.duration_days} روز)"
 
 
 class SubscriptionStatus(models.TextChoices):
@@ -1172,6 +1304,11 @@ class PaymentTransactionStatus(models.TextChoices):
 class PaymentOrderType(models.TextChoices):
     BOOKING_SESSION = "booking_session", _("رزرو جلسه آموزشی")
     SUBSCRIPTION_PLAN = "subscription_plan", _("اشتراک پرمیوم پلتفرم")
+    PRODUCT_PASS = "product_pass", _("بسته فصلی / محصول یک‌بار پرداخت")
+    CREDIT_PACK = "credit_pack", _("بسته اعتباری آزمون یا تصحیح")
+    SESSION_PACKAGE = "session_package", _("بسته جلسات با مدرس")
+    IELTS_HUMAN_REVIEW = "ielts_human_review", _("تصحیح انسانی رایتینگ/اسپیکینگ آیلتس")
+    PUBLIC_CLASS_ENROLLMENT = "public_class_enrollment", _("ثبت‌نام دوره آنلاین عمومی")
     WALLET_TOPUP = "wallet_topup", _("شارژ کیف پول")
 
 
@@ -1208,6 +1345,27 @@ class PaymentTransaction(models.Model):
         on_delete=models.SET_NULL,
         related_name="payment_transactions",
     )
+    session_package = models.ForeignKey(
+        "LearnerSessionPackage",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="payment_transactions",
+    )
+    human_review_order = models.ForeignKey(
+        "IeltsHumanReviewOrder",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="payment_transactions",
+    )
+    public_class_enrollment = models.ForeignKey(
+        "teachers.PublicClassEnrollment",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="payment_transactions",
+    )
     gateway_provider = models.CharField(
         max_length=24,
         choices=PaymentGatewayProvider.choices,
@@ -1217,6 +1375,25 @@ class PaymentTransaction(models.Model):
         max_digits=12,
         decimal_places=0,
         help_text="مبلغ تراکنش به تومان (واحد رسمی نمایش و سفارش پلتفرم)",
+    )
+    original_amount_toman = models.DecimalField(
+        max_digits=12,
+        decimal_places=0,
+        default=0,
+        help_text="مبلغ اصلی پیش از اعمال کد تخفیف به تومان",
+    )
+    discount_toman = models.DecimalField(
+        max_digits=12,
+        decimal_places=0,
+        default=0,
+        help_text="مبلغ تخفیف اعمال‌شده از کد تخفیف یا دعوت به تومان",
+    )
+    voucher = models.ForeignKey(
+        "PromoVoucher",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="payment_transactions",
     )
     amount_rial = models.DecimalField(
         max_digits=14,
@@ -1308,6 +1485,292 @@ class SubscriptionGrant(models.Model):
     ends_at = models.DateTimeField(db_index=True)
     revoked_at = models.DateTimeField(null=True, blank=True)
     refund_reference = models.CharField(max_length=120, blank=True)
+
+
+class EntitlementSourceType(models.TextChoices):
+    PURCHASE = "purchase", _("خرید آنلاین")
+    VOUCHER = "voucher", _("کد هدیه / فعال‌سازی")
+    B2B_SEAT = "b2b_seat", _("لایسنس گروهی مدرسه / سازمان")
+    ADMIN_GRANT = "admin_grant", _("اعطای مدیر سیستم")
+    REFERRAL_REWARD = "referral_reward", _("پاداش دعوت دوستان")
+    ACTIVE_CLASS_PERK = "active_class_perk", _("مزیت شاگرد کلاس آنلاین فعال")
+
+
+class UserEntitlement(models.Model):
+    """
+    Unified, auditable, scope-based access grant replacing legacy binary is_premium checks.
+    Every paid pass, subscription, B2B school seat, referral reward, and admin grant flows here.
+    """
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="entitlements",
+        db_index=True,
+    )
+    scope = models.CharField(
+        max_length=64,
+        db_index=True,
+        help_text="شناسه دسترسی (مثلاً hs:grade12, tamrin20:grade12, self_study:all, ielts:pro, all_access)",
+    )
+    source_type = models.CharField(
+        max_length=32,
+        choices=EntitlementSourceType.choices,
+        default=EntitlementSourceType.PURCHASE,
+        db_index=True,
+    )
+    plan = models.ForeignKey(
+        "PlatformPricingPlan",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="user_entitlements",
+    )
+    payment = models.ForeignKey(
+        "PaymentTransaction",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="entitlements",
+    )
+    voucher = models.ForeignKey(
+        "PromoVoucher",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="granted_entitlements",
+    )
+    ai_daily_limit = models.PositiveIntegerField(
+        default=0,
+        help_text="سقف روزانه AI اعطاشده از این دسترسی",
+    )
+    starts_at = models.DateTimeField(default=timezone.now, db_index=True)
+    ends_at = models.DateTimeField(db_index=True)
+    revoked_at = models.DateTimeField(null=True, blank=True, db_index=True)
+    is_sandbox = models.BooleanField(default=False, db_index=True)
+    notes = models.TextField(blank=True, default="")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-ends_at"]
+        indexes = [
+            models.Index(fields=["user", "scope", "ends_at"]),
+            models.Index(fields=["user", "revoked_at", "ends_at"]),
+        ]
+
+    def __str__(self):
+        return f"Entitlement({self.user_id}, {self.scope}, until={self.ends_at:%Y-%m-%d})"
+
+
+class CreditType(models.TextChoices):
+    IELTS_MOCK = "ielts_mock", _("اعتبار آزمون ماک کامل آیلتس")
+    IELTS_HUMAN_REVIEW = "ielts_human_review", _("اعتبار تصحیح انسانی رایتینگ/اسپیکینگ آیلتس")
+
+
+class UserCreditLedger(models.Model):
+    """
+    Append-only immutable credit ledger for consumable packs (IELTS Full Mocks, Human Reviews).
+    Balance is always SUM(delta) for non-expired entries.
+    """
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="credit_ledger_entries",
+        db_index=True,
+    )
+    credit_type = models.CharField(
+        max_length=32,
+        choices=CreditType.choices,
+        db_index=True,
+    )
+    delta = models.IntegerField(
+        help_text="تغییر اعتبار (مثبت برای شارژ پکیج، منفی برای مصرف)",
+    )
+    reason = models.CharField(max_length=200, blank=True, default="")
+    reference_id = models.CharField(max_length=128, blank=True, default="", db_index=True)
+    idempotency_key = models.CharField(max_length=128, null=True, blank=True, db_index=True)
+    payment = models.ForeignKey(
+        "PaymentTransaction",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="credit_entries",
+    )
+    expires_at = models.DateTimeField(null=True, blank=True, db_index=True)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "credit_type", "idempotency_key"],
+                condition=models.Q(idempotency_key__isnull=False),
+                name="unique_user_credit_idempotency",
+            ),
+        ]
+        indexes = [
+            models.Index(fields=["user", "credit_type", "expires_at"]),
+        ]
+
+    def __str__(self):
+        return f"CreditLedger({self.user_id}, {self.credit_type}: {self.delta:+d})"
+
+
+class VoucherBatchType(models.TextChoices):
+    B2B_SEAT = "b2b_seat", _("لایسنس گروهی مدرسه / آموزشگاه")
+    PROMO_COUPON = "promo_coupon", _("کمپین کد تخفیف")
+    GIFT = "gift", _("کد هدیه / بورسیه")
+
+
+class VoucherBatch(models.Model):
+    """Groups bulk-generated B2B school seat codes or promotional voucher campaigns."""
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    name = models.CharField(max_length=160)
+    organization_name = models.CharField(max_length=160, blank=True, default="")
+    batch_type = models.CharField(
+        max_length=24,
+        choices=VoucherBatchType.choices,
+        default=VoucherBatchType.B2B_SEAT,
+        db_index=True,
+    )
+    plan = models.ForeignKey(
+        "PlatformPricingPlan",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="voucher_batches",
+    )
+    grant_scopes = models.JSONField(default=list, blank=True)
+    grant_duration_days = models.PositiveIntegerField(default=0)
+    grant_fixed_expires_at = models.DateTimeField(null=True, blank=True)
+    discount_percent = models.PositiveSmallIntegerField(
+        default=0,
+        validators=[MinValueValidator(0), MaxValueValidator(100)],
+    )
+    discount_amount_toman = models.DecimalField(max_digits=12, decimal_places=0, default=0)
+    total_codes = models.PositiveIntegerField(default=1)
+    expires_at = models.DateTimeField(null=True, blank=True)
+    notes = models.TextField(blank=True, default="")
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="created_voucher_batches",
+    )
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"VoucherBatch({self.name} | {self.total_codes} codes)"
+
+
+class VoucherKind(models.TextChoices):
+    DISCOUNT_COUPON = "discount_coupon", _("کد تخفیف پرداخت")
+    ENTITLEMENT_CODE = "entitlement_code", _("کد فعال‌سازی لایسنس / پاس")
+    REFERRAL_CODE = "referral_code", _("کد دعوت دوستان")
+
+
+class PromoVoucher(models.Model):
+    """Unified coupon, B2B seat activation code, and user referral code."""
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    batch = models.ForeignKey(
+        "VoucherBatch",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="vouchers",
+    )
+    code = models.CharField(max_length=40, unique=True, db_index=True)
+    voucher_kind = models.CharField(
+        max_length=24,
+        choices=VoucherKind.choices,
+        default=VoucherKind.DISCOUNT_COUPON,
+        db_index=True,
+    )
+    plan = models.ForeignKey(
+        "PlatformPricingPlan",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="vouchers",
+        help_text="در صورت محدود بودن کد به یک پلن خاص",
+    )
+    applicable_families = models.JSONField(
+        default=list,
+        blank=True,
+        help_text="لیست دسته‌های محصول مجاز (خالی یعنی تمام محصولات)",
+    )
+    grant_scopes = models.JSONField(default=list, blank=True)
+    grant_duration_days = models.PositiveIntegerField(default=0)
+    grant_fixed_expires_at = models.DateTimeField(null=True, blank=True)
+    discount_percent = models.PositiveSmallIntegerField(
+        default=0,
+        validators=[MinValueValidator(0), MaxValueValidator(100)],
+    )
+    discount_amount_toman = models.DecimalField(max_digits=12, decimal_places=0, default=0)
+    max_discount_toman = models.DecimalField(max_digits=12, decimal_places=0, default=0)
+    max_uses = models.PositiveIntegerField(default=1)
+    used_count = models.PositiveIntegerField(default=0)
+    owner_user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="referral_vouchers",
+    )
+    is_active = models.BooleanField(default=True, db_index=True)
+    expires_at = models.DateTimeField(null=True, blank=True, db_index=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def save(self, *args, **kwargs):
+        if self.code:
+            self.code = self.code.strip().upper()
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f"Voucher({self.code} | {self.voucher_kind} | {self.used_count}/{self.max_uses})"
+
+
+class VoucherRedemption(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    voucher = models.ForeignKey(
+        "PromoVoucher",
+        on_delete=models.CASCADE,
+        related_name="redemptions",
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="voucher_redemptions",
+    )
+    payment = models.ForeignKey(
+        "PaymentTransaction",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="voucher_redemptions",
+    )
+    discount_toman = models.DecimalField(max_digits=12, decimal_places=0, default=0)
+    redeemed_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        ordering = ["-redeemed_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["voucher", "user"],
+                name="unique_voucher_redemption_per_user",
+            ),
+        ]
+
+    def __str__(self):
+        return f"Redemption({self.voucher.code} by {self.user_id})"
 
 
 class EscrowStatus(models.TextChoices):
@@ -1504,3 +1967,87 @@ class IdempotencyRecord(models.Model):
 
     def __str__(self):
         return f"Idempotency {self.operation}:{self.idempotency_key} for {self.user_id}"
+
+
+class HumanReviewSkill(models.TextChoices):
+    WRITING_TASK1 = "writing_task1", _("رایتینگ تسک ۱ آیلتس")
+    WRITING_TASK2 = "writing_task2", _("رایتینگ تسک ۲ آیلتس")
+    SPEAKING = "speaking", _("اسپیکینگ آیلتس")
+
+
+class HumanReviewStatus(models.TextChoices):
+    PENDING_PAYMENT = "pending_payment", _("در انتظار پرداخت")
+    QUEUED = "queued", _("در صف تصحیح ممتحن")
+    IN_REVIEW = "in_review", _("در حال تصحیح")
+    COMPLETED = "completed", _("تصحیح‌شده و تحویل‌داده‌شده")
+    CANCELLED = "cancelled", _("لغو شده")
+    REFUNDED = "refunded", _("مسترد شده")
+
+
+class IeltsHumanReviewOrder(models.Model):
+    """
+    Human examiner evaluation order for IELTS Writing or Speaking (190,000 Toman).
+    Gated behind ENDOORA_IELTS_HUMAN_REVIEW_ENABLED feature flag + weekly capacity cap.
+    Revenue split on completion: 65% examiner / 35% platform.
+    """
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    learner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="ielts_human_review_orders",
+    )
+    examiner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="assigned_ielts_human_reviews",
+    )
+    skill = models.CharField(
+        max_length=24,
+        choices=HumanReviewSkill.choices,
+        default=HumanReviewSkill.WRITING_TASK2,
+        db_index=True,
+    )
+    prompt_text = models.TextField(blank=True, default="")
+    submission_text = models.TextField(blank=True, default="")
+    audio_url = models.CharField(max_length=500, blank=True, default="")
+    status = models.CharField(
+        max_length=24,
+        choices=HumanReviewStatus.choices,
+        default=HumanReviewStatus.PENDING_PAYMENT,
+        db_index=True,
+    )
+    price_toman = models.DecimalField(max_digits=12, decimal_places=0, default=190000)
+    examiner_share_percent = models.PositiveSmallIntegerField(default=65)
+    platform_share_percent = models.PositiveSmallIntegerField(default=35)
+    examiner_net_toman = models.DecimalField(max_digits=12, decimal_places=0, default=0)
+    platform_commission_toman = models.DecimalField(max_digits=12, decimal_places=0, default=0)
+    week_key = models.CharField(
+        max_length=16,
+        db_index=True,
+        help_text="کلید هفته ISO برای کنترل سقف ظرفیت هفتگی (مثلاً 2026-W52)",
+    )
+    payment = models.ForeignKey(
+        "PaymentTransaction",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="ielts_human_review_orders",
+    )
+    band_score = models.DecimalField(max_digits=3, decimal_places=1, null=True, blank=True)
+    rubric_scores = models.JSONField(default=dict, blank=True)
+    feedback_fa = models.TextField(blank=True, default="")
+    submitted_at = models.DateTimeField(auto_now_add=True)
+    completed_at = models.DateTimeField(null=True, blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-submitted_at"]
+        indexes = [
+            models.Index(fields=["week_key", "status"]),
+            models.Index(fields=["learner", "status"]),
+        ]
+
+    def __str__(self):
+        return f"HumanReview {self.id} ({self.skill}) [{self.status}]"

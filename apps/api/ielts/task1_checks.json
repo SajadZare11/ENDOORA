@@ -1,0 +1,252 @@
+{
+  "10A1": {
+    "prompt": "8fcf2cecfd4fa313a4448573d3eeb66e53c90ad463245916735f820ceb81b641",
+    "kind": "chart",
+    "check": "Heating accounts for 42% of household energy use but 15% of greenhouse gas emissions."
+  },
+  "10A2": {
+    "prompt": "aca45d2b60c86350e1d5990ac905ed635c0eb64a3d6ad28400f635e4ce8e392d",
+    "kind": "chart",
+    "check": "UK coffee sales rose from 1.5 million euros in 1999 to 20 million in 2004."
+  },
+  "10A3": {
+    "prompt": "0151e6f62fd0c6301ae2b91549b88c2e86f4597bd75289dea8186b6fdd6c90fb",
+    "kind": "chart",
+    "check": "In 2008, 29,665 graduates and 2,725 postgraduates went on to further study."
+  },
+  "11A1": {
+    "prompt": "e7aa52657dd389040e570151840bc78ec8ef6066ecc41a0f6b1cc63f141b1554",
+    "kind": "chart",
+    "check": "Agriculture accounts for 88% of water use in Central Asia and 32% in Europe."
+  },
+  "11A2": {
+    "prompt": "55007a4e7047ca9f32154d2de0870bab5c0835a083084803f70afede043d552b",
+    "kind": "chart",
+    "check": "The share reporting Spanish alone increased from 30% in 2000 to 35% in 2010."
+  },
+  "11A3": {
+    "prompt": "04283c7cef9f374465e5ecc566f1c0855b9f042220021bad5319776f94441369",
+    "kind": "chart",
+    "check": "UK emissions per person fell from nearly 11 tonnes in 1967 to under 9 in 2007."
+  },
+  "11A4": {
+    "prompt": "0e5717d24a417912db3f53b997170407b75aec5a2e2707a1d8ee5f5b13fd5115",
+    "kind": "chart",
+    "check": "Visits rose from 74,000 to 92,000 and the very satisfied share rose from 15% to 35%."
+  },
+  "12A1": {
+    "prompt": "ccd0229fc34e7bfa4b136a4979cd16ab6f931b71a360fb869372f3dbeb85a36e",
+    "kind": "chart",
+    "check": "Among 15–24-year-olds, 52.8% of men and 47.7% of women exercised regularly."
+  },
+  "12A2": {
+    "prompt": "4c57e59343deb2a5bdb7cb0873745f2ec6e76e5dc06b0a132cb16298dc8d13f7",
+    "kind": "map",
+    "check": "The plan reroutes traffic around the centre and reserves the central street for pedestrians."
+  },
+  "12A3": {
+    "prompt": "790f03f9d94daff766488ef2e8e651ba5c7e1da60051491025bac4021fbbcd51",
+    "kind": "chart",
+    "check": "The largest group ate fast food weekly in 2006 but once or twice a month in 2013."
+  },
+  "12A4": {
+    "prompt": "74f38eec6bb6adb5c4e2f724ba97addb0cbeb2d6ef3bb9b5b1dd7d3f135903f2",
+    "kind": "process",
+    "check": "Cold water descends through the injection well and returns hot through the production well."
+  },
+  "13A1": {
+    "prompt": "67529d7c95ab16416bb3632779495a90e0d9cb39883df28c5b82871e0086822a",
+    "kind": "map",
+    "check": "In 2010, a bus station stood west of Hospital Road and public parking was east of the hospital."
+  },
+  "13A2": {
+    "prompt": "06246d11a08bd1e17fdc6abcfb4290e0bf6f1358a6a36570d3ae3d95de44858c",
+    "kind": "chart",
+    "check": "In 1971, ownership and renting each accounted for 50% of households."
+  },
+  "13A3": {
+    "prompt": "ac222ca6b71314a9c2171230ba41562d63eabb19fcc5e112c0007e50e918fba3",
+    "kind": "chart",
+    "check": "In Germany, consumption exceeded production by 56 billion kWh in 2014."
+  },
+  "13A4": {
+    "prompt": "458ec7e4c808f1a03fc51f81733ae669348a2d7194098aaee1d879533ef5fa87",
+    "kind": "map",
+    "check": "The 25-metre pool will remain, with a new leisure pool to its west."
+  },
+  "14A1": {
+    "prompt": "fadab51351d03b1fab040ab185fdaefda5f56834f05de3253628fb588a3ca136",
+    "kind": "chart",
+    "check": "Dinner accounts for 43% of sodium, while snacks account for 42% of added sugar."
+  },
+  "14A2": {
+    "prompt": "decb81a429afa0feec51f6d032dd81ce481e277a954299c7373ef820410e5640",
+    "kind": "chart",
+    "check": "Textile exports rose by 15.24%, whereas gems and jewellery fell by 5.18%."
+  },
+  "14A3": {
+    "prompt": "cf2d484ea64e002b1a4bc1f77a18a88367d28f9d4e652cb784bbfe791e00a5d4",
+    "kind": "process",
+    "check": "The turbines generate electricity during the day and pump water uphill at night."
+  },
+  "14A4": {
+    "prompt": "82b6ed4c39afb850531ca59afc0a9ff43c4494ef669b12bb39d812a630d0505d",
+    "kind": "map",
+    "check": "A rose garden now occupies the former fountain site, and an amphitheatre has replaced the stage."
+  },
+  "15A1": {
+    "prompt": "2cf5fbd0f98c782f00b6c8c4c82da0fdf53a54c219d1525f5e3991061e8f8034",
+    "kind": "chart",
+    "check": "Roughly 64% visited a café in Melbourne, compared with just under 50% in Adelaide."
+  },
+  "15A2": {
+    "prompt": "5609e7041ce4d2761bc4134f261e59cdc787157843ceb75102d2a632a6f0264e",
+    "kind": "chart",
+    "check": "Total visitor numbers rose from 1 million in 2010 to 3.5 million in 2017."
+  },
+  "15A3": {
+    "prompt": "7b3b28caeb9dff715058cf0331534fd0a19d44fb010851a0308406e0808e0311",
+    "kind": "process",
+    "check": "The dough is cut into strips, shaped into discs, cooked in oil and dried before packaging."
+  },
+  "15A4": {
+    "prompt": "8300eea36601f52a5b0885b7fd0aa0bd636f13a3b5d70b058bd0eddaecc6f793",
+    "kind": "chart",
+    "check": "Full-time work accounted for 52% of graduates. The salary breakdown refers to five years later."
+  },
+  "16A1": {
+    "prompt": "3f9d9e26679f3bd6786156776dc4fd9648ac3d35cc3b0fa92794100c100929c9",
+    "kind": "chart",
+    "check": "Weekly housework per household fell from 50 hours in 1920 to 10 hours in 2019."
+  },
+  "16A2": {
+    "prompt": "e3a47edd405f6dc2416ba6376098d9cb9f27850f0a99909aa839c8ec7d00231b",
+    "kind": "process",
+    "check": "The juice passes through a limestone filter before evaporation. A centrifuge then separates the crystals."
+  },
+  "16A3": {
+    "prompt": "49cd737b2dcfa84f9bfa5d0038999904167e0f305acaa08feb42401679fbdaef",
+    "kind": "map",
+    "check": "The number of gates will rise from eight to eighteen, and a sky train will replace the walkway."
+  },
+  "16A4": {
+    "prompt": "dfd423b5c9eed9c8e18b8f5027553899751cf6b8f5aad04864ed3bcd4c70b231",
+    "kind": "process",
+    "check": "After sorting, the bottles are compressed, crushed and washed before being made into pellets."
+  },
+  "17A1": {
+    "prompt": "5e0d07c7f2521499dd6c3220d3f984614be9b191d3064f7997d0943673c4cce3",
+    "kind": "map",
+    "check": "The plan replaces factories with housing and extends the road north across the river."
+  },
+  "17A2": {
+    "prompt": "61ab5e507627cca8c0665e2ef87bec8e104980dd46d787f6e985fb3a949848bb",
+    "kind": "chart",
+    "check": "The budget rose from £304.7 million to £318.6 million as the salary share fell from 75% to 69%."
+  },
+  "17A3": {
+    "prompt": "5f24031e4ba4138cf410812a08f0cf921db7ac2c3b801e451bf577c3952805bd",
+    "kind": "chart",
+    "check": "The share spent on food fell from 35% to about 17%, while the share for leisure more than doubled."
+  },
+  "17A4": {
+    "prompt": "d2df2ba4bf85d71d936e4c55d3138096449b3243058aa243fb2c6ad7547e4fa1",
+    "kind": "chart",
+    "check": "Closures fell below 1,000 in 2015 and rebounded to over 5,000 in 2016."
+  },
+  "18A1": {
+    "prompt": "e70bdfddbc097e521edaaae75427c760157ff827d48413ec74a922612aaf8645",
+    "kind": "chart",
+    "check": "Malaysia is projected to have the largest urban share in 2040, at just over 80%."
+  },
+  "18A2": {
+    "prompt": "bd72eee448da6f5107dd50a46a41ab2d290e2dc58765e0436ed4b59672a7b043",
+    "kind": "chart",
+    "check": "In 2015, about 33 million households earned at least $100,000, the largest group that year."
+  },
+  "18A3": {
+    "prompt": "aa607af2e967dda8b219ad738de4ca92a27a9ddc10c8f6c7a8d765dd2904119e",
+    "kind": "map",
+    "check": "The café now occupies the former enquiry desk area and the central tables have been removed."
+  },
+  "18A4": {
+    "prompt": "511e1ff018f8e13f212c4d1eb9f59366845c4c933dee0054524f54574d993559",
+    "kind": "chart",
+    "check": "Nickel prices rose by 6% in January and fell by 3% in June. These are monthly changes."
+  },
+  "19A1": {
+    "prompt": "a9968d97e0a0f303440be1675693546265579110124dbc1b2683b78a42692a09",
+    "kind": "chart",
+    "check": "Table tennis rose from about 16 participants in 2000 to over 50 in 2020."
+  },
+  "19A2": {
+    "prompt": "a3735e80a686a105774f15cd7448415184ef8022b5e0c9cbcbcecf5ca206c52b",
+    "kind": "map",
+    "check": "The former castle site is now a hotel, and the southern beach is private."
+  },
+  "19A3": {
+    "prompt": "4603c977f299e762445d53219ed6b200701cbc27e32394f383054559ac703f62",
+    "kind": "process",
+    "check": "Processing converts cellulose into sugars before microbes are added to produce ethanol."
+  },
+  "19A4": {
+    "prompt": "3693aadad15a8a60305d2fa1287b0efb9fcdec6088ed9a9ede49181efb4a1ba7",
+    "kind": "chart",
+    "check": "Private studios host 48% of classes. Ballet attracts more children under eleven than teenagers aged 11–16."
+  },
+  "20A1": {
+    "prompt": "c36e051b39a66b63a3dfcd099d7c5ca91e5a7ae57f5f6afbd161243ee2052df2",
+    "kind": "chart",
+    "check": "Manhattan’s share of the city population fell from 76% in 1800 to 19% in 2000."
+  },
+  "18G1": {
+    "prompt": "3e99dd6a092fc41e4b618824080dbaccb890c2f37c420e92c7ebaf6b3cae7a5b",
+    "kind": "letter",
+    "check": "Write to a friend. Explain the significance of New Year, describe local celebrations and share a personal favourite."
+  },
+  "18G2": {
+    "prompt": "7b158a19cf2d0955af87981c3432eb77affc49022c6c4d6b6336b1ff117360a3",
+    "kind": "letter",
+    "check": "Address the manager professionally and thank them for the work placement."
+  },
+  "17G1": {
+    "prompt": "b4309c8928f13839cbf1a54b9d28531a7910318cecccf59cf8ff7a790df72409",
+    "kind": "letter",
+    "check": "Recommend a sport to a friend and connect your choice to their circumstances."
+  },
+  "17G2": {
+    "prompt": "696d7731adcfab28fe845e10e1501178eccd13cc7dbf492f774ecafdd8a27966",
+    "kind": "letter",
+    "check": "Address the invitation from Chris’s parents and explain why the surprise would appeal to Chris."
+  },
+  "16G1": {
+    "prompt": "8155cb9abb718f5d3d7098a1ffa34514f8c4a35fedb0fa1b93c48d9825b3052f",
+    "kind": "letter",
+    "check": "Address Mrs Barrett directly and set out what help you could offer next summer."
+  },
+  "16G2": {
+    "prompt": "2b8a40817b8b65048478b05b6c949bcc97c0b9e36d331ad72d590dde80b966ba",
+    "kind": "letter",
+    "check": "Explain to the newspaper where you disagree with the claim about town centres."
+  },
+  "15G1": {
+    "prompt": "3eb5901ecfb7b446bc4be3aa859e1a00692127c9d0c54de1522ea315747afec1",
+    "kind": "letter",
+    "check": "Give your friend practical advice for a first camping trip in a personal tone."
+  },
+  "15G2": {
+    "prompt": "b554ecc77a7432c9f43b3629fec08b3f51c55f8b5502804b6da5fd574fd5a650",
+    "kind": "letter",
+    "check": "Apply to the director for a voluntary position and relate your skills to the museum."
+  },
+  "14G1": {
+    "prompt": "076a0a21f1d561ef3494980c1e64f33b287d77c26d2fc83f2406e331fc5b2ddb",
+    "kind": "letter",
+    "check": "Address the parents and explain why you would be suitable to look after their child."
+  },
+  "14G2": {
+    "prompt": "bd3a8ed5493cb45690439e4d032ea0aba1951f115947ed34a552b35efdc2e852",
+    "kind": "letter",
+    "check": "Identify the inaccurate information about your town and give the editor a clear correction."
+  }
+}

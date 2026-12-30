@@ -80,11 +80,31 @@ export default async function Tamrin20PracticePage(props: PageProps) {
     notFound();
   }
 
+  // Server-side content protection: NEVER serialize questions beyond the 10-question
+  // horizontal free sample into public RSC HTML. Full question bank is fetched via
+  // /api/gated-content/tamrin20/[lesson]/[skill] after server-side entitlement check.
+  const FREE_PREVIEW_LIMIT = 10;
+  const previewBatch = {
+    ...batch,
+    questions: batch.questions.slice(0, FREE_PREVIEW_LIMIT),
+  };
+  const strippedLesson = {
+    ...lesson,
+    skills: {
+      listening: { ...lesson.skills.listening, questions: [] },
+      vocabulary: { ...lesson.skills.vocabulary, questions: [] },
+      grammar: { ...lesson.skills.grammar, questions: [] },
+      reading: { ...lesson.skills.reading, questions: [] },
+      writing: { ...lesson.skills.writing, questions: [] },
+      [skill]: previewBatch,
+    },
+  };
+
   return (
     <Tamrin20Player
-      lesson={lesson}
+      lesson={strippedLesson}
       skill={skill}
-      batch={batch}
+      batch={previewBatch}
     />
   );
 }

@@ -41,6 +41,7 @@ export interface SpeechRecognitionLike {
   maxAlternatives?: number;
   onresult: ((event: SpeechRecognitionResultEventLike) => void) | null;
   onstart: (() => void) | null;
+  onaudioend?: (() => void) | null;
   onerror: ((event: SpeechRecognitionErrorEventLike) => void) | null;
   onend: (() => void) | null;
   start: () => void;
@@ -143,6 +144,7 @@ export class WhisperSpeechRecognition implements SpeechRecognitionLike {
 
   public onresult: ((event: SpeechRecognitionResultEventLike) => void) | null = null;
   public onstart: (() => void) | null = null;
+  public onaudioend: (() => void) | null = null;
   public onerror: ((event: SpeechRecognitionErrorEventLike) => void) | null = null;
   public onend: (() => void) | null = null;
 
@@ -251,6 +253,7 @@ export class WhisperSpeechRecognition implements SpeechRecognitionLike {
     }
 
     this.isAborted = false;
+    this.mediaRecorder = null;
     this.isActive = true;
     this.chunks = [];
     this.pendingPromise = new Promise<string>((resolve) => {
@@ -310,6 +313,7 @@ export class WhisperSpeechRecognition implements SpeechRecognitionLike {
             return;
           }
 
+          this.onaudioend?.();
           void transcribeAudioBlob(blob, { language: this.lang })
             .then((res) => {
               const text = (res.text || "").trim();
@@ -372,7 +376,10 @@ export class WhisperSpeechRecognition implements SpeechRecognitionLike {
 
   public stop(): void {
     this.cleanupMonitors();
-    if (this.mediaRecorder && this.mediaRecorder.state !== "inactive") {
+    // A recorder becomes inactive before its queued stop event runs. Only
+    // that event should finish the pending transcription, even on a double tap.
+    if (!this.isActive || this.mediaRecorder?.state === "inactive") return;
+    if (this.mediaRecorder) {
       try {
         this.mediaRecorder.stop();
         return;

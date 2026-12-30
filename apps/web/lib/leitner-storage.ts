@@ -1,3 +1,4 @@
+import { markPracticeChange } from "./skills/practice-local.ts";
 import { scopedLocalStorage } from "./client-storage.ts";
 
 export type LeitnerBoxLevel = 1 | 2 | 3 | 4 | 5;
@@ -246,13 +247,18 @@ export function getLeitnerDeck(): LeitnerCard[] {
   return deck;
 }
 
-export function saveLeitnerDeck(deck: LeitnerCard[]): void {
-  if (typeof window === "undefined") return;
+export function saveLeitnerDeck(deck: LeitnerCard[], changedId?: string): boolean {
+  if (typeof window === "undefined") return false;
   try {
-    scopedLocalStorage.setItem(STORAGE_KEY, JSON.stringify(deck));
+    const raw = JSON.stringify(deck);
+    scopedLocalStorage.setItem(STORAGE_KEY, raw);
+    if (scopedLocalStorage.getItem(STORAGE_KEY) !== raw) throw Error("storage");
+    if (changedId?.startsWith("game:")) markPracticeChange(changedId);
     window.dispatchEvent(new CustomEvent("endoora:leitner-updated"));
+    return true;
   } catch (err) {
     console.error("Failed to save Leitner deck:", err);
+    return false;
   }
 }
 
@@ -295,7 +301,7 @@ export function promoteCard(cardId: string): { updatedDeck: LeitnerCard[]; updat
   };
 
   deck[targetIndex] = updated;
-  saveLeitnerDeck(deck);
+  saveLeitnerDeck(deck, cardId);
   return { updatedDeck: deck, updatedCard: updated };
 }
 
@@ -327,7 +333,7 @@ export function demoteCard(cardId: string): { updatedDeck: LeitnerCard[]; update
   };
 
   deck[targetIndex] = updated;
-  saveLeitnerDeck(deck);
+  saveLeitnerDeck(deck, cardId);
   return { updatedDeck: deck, updatedCard: updated };
 }
 
@@ -396,7 +402,7 @@ export function addCustomMistakeCard(cardData: {
 export function deleteLeitnerCard(cardId: string): LeitnerCard[] {
   const deck = getLeitnerDeck();
   const filtered = deck.filter((c) => c.id !== cardId);
-  saveLeitnerDeck(filtered);
+  saveLeitnerDeck(filtered, cardId);
   return filtered;
 }
 
@@ -410,8 +416,14 @@ export function updateLeitnerCard(
     deck[targetIndex] = {
       ...deck[targetIndex],
       ...updates,
+      ...(cardId.startsWith("game:") ? {
+        category: deck[targetIndex].category, categoryLabelFa: deck[targetIndex].categoryLabelFa,
+      } : {}),
+      ...(updates.boxLevel ? {
+        intervalDays: LEITNER_INTERVALS[updates.boxLevel], isMastered: updates.boxLevel === 5,
+      } : {}),
     };
-    saveLeitnerDeck(deck);
+    saveLeitnerDeck(deck, cardId);
   }
   return deck;
 }
@@ -428,7 +440,7 @@ export function resetCardProgress(cardId: string): LeitnerCard[] {
       consecutiveSuccesses: 0,
       isMastered: false,
     };
-    saveLeitnerDeck(deck);
+    saveLeitnerDeck(deck, cardId);
   }
   return deck;
 }

@@ -1,47 +1,35 @@
 "use client";
 
-import { deferSetup } from "@/lib/defer-setup";
-import React, { useState, useEffect } from "react";
+import { GameSaveStatus } from "./GameSaveStatus";
+import { useGameMap } from "./use-game-map";
+import React, { useState } from "react";
 import Link from "next/link";
 import styles from "./skills-game.module.css";
 import { SkillKey, CefrLevel, GameLevel } from "../../../data/skills/games/types";
 import { getSkillLevels, getSkillLevel } from "../../../data/skills/games/game-data";
 import {
-  getDefaultProgress,
-  loadAllSkillsProgress,
-  writingBountyClaimed,
+  currentWritingBounty,
   calculateCefrTotalXp,
   getLevelLeaderboard,
   getLevelDailyHighScore,
   getStageBestPoints,
-  getStageDiscoveredEndingsCount,
-  getStageBestTime,
-  formatStopwatchTime,
 } from "../../../lib/skills/game-storage";
-import { GameArena } from "./GameArena";
-import { WordCascadeArena } from "./WordCascadeArena";
-import { SpeedDialogueArena } from "./SpeedDialogueArena";
 import { getGrammarStageData } from "../../../data/skills/games/grammar-aef-curriculum";
-import { GrammarHexArena } from "./GrammarHexArena";
-import { SherlockSpeakingArena } from "./SherlockSpeakingArena";
-import { ReadingOdysseyArena } from "./ReadingOdysseyArena";
-import { WritingClueHunterArena } from "./WritingClueHunterArena";
 import {
   getWritingStageCase,
-  getWritingDailyBounty,
 } from "../../../data/skills/games/writing-clue-curriculum";
 import { SkillsLeaderboardModal } from "./SkillsLeaderboardModal";
-import { getLevelAdventureStories } from "../../../data/skills/games/adventures";
-import { ReadingAdventureHub } from "./ReadingAdventureHub";
-import { StreetVibeArena } from "./StreetVibeArena";
+import type { AdventureCatalog } from "../../../data/skills/games/adventures/catalog";
+import { SkillGameStage, ReadingAdventureHub } from "./SkillGameStage";
+import { GamePractice } from "./GamePractice";
 import { vocabularyStage } from "../../../data/skills/games/vocabulary-game";
 import { getStreetVibeStage, STREET_VIBE_LOCATIONS } from "../../../data/skills/games/street-vibe-data";
-import { WiretapCipherArena } from "./WiretapCipherArena";
 import { getWiretapStage } from "../../../data/skills/games/wiretap-cipher-curriculum";
 
 
 interface Props {
   skill: SkillKey;
+  catalog?: AdventureCatalog;
 }
 
 const SKILL_NAMES: Record<SkillKey, { fa: string; en: string; icon: string }> = {
@@ -55,34 +43,18 @@ const SKILL_NAMES: Record<SkillKey, { fa: string; en: string; icon: string }> = 
 
 const CEFR_TABS: CefrLevel[] = ["A1", "A2", "B1", "B2", "C1", "C2"];
 
-export function DedicatedSkillGameClient({ skill }: Props) {
-  const [cefr, setCefr] = useState<CefrLevel>("A1");
+export function DedicatedSkillGameClient({ skill, catalog }: Props) {
+  const { cefr, setCefr, progress: currentProgressData, refreshProgress, isMounted, accountRank, status } = useGameMap();
   const [activeLevel, setActiveLevel] = useState<GameLevel | null>(null);
   const [isLeaderboardOpen, setIsLeaderboardOpen] = useState(false);
-  const [isMounted, setIsMounted] = useState(false);
-  const [allProgress, setAllProgress] = useState(getDefaultProgress());
-
   const skillInfo = SKILL_NAMES[skill] || { fa: skill, en: skill, icon: "🎮" };
 
-  const refreshProgress = () => {
-    setAllProgress(loadAllSkillsProgress());
-  };
-
-  useEffect(() => deferSetup(() => {
-    setIsMounted(true);
-    refreshProgress();
-    if (typeof window !== "undefined") {
-      const params = new URLSearchParams(window.location.search);
-      const paramCefr = params.get("cefr")?.toUpperCase() as CefrLevel | undefined;
-      if (paramCefr && CEFR_TABS.includes(paramCefr)) {
-        setCefr(paramCefr);
-      }
-    }
-  }), []);
-
-  const currentProgressData = isMounted ? allProgress : getDefaultProgress();
-  const dailyBounty = isMounted && skill === "writing" && !writingBountyClaimed()
-    ? getWritingDailyBounty(new Date(), currentProgressData.writing)
+  if (!isMounted) return <GameSaveStatus status={status} />;
+  const daily = accountRank ? {userRank: accountRank(skill, "daily")} : getLevelLeaderboard(skill, cefr, "daily", currentProgressData);
+  const lifetime = accountRank ? {userRank: accountRank(skill, "all-time")} : getLevelLeaderboard(skill, cefr, "all-time", currentProgressData);
+  const best = lifetime.userRank && (!daily.userRank || lifetime.userRank < daily.userRank) ? lifetime : daily;
+  const dailyBounty = isMounted && skill === "writing"
+    ? currentWritingBounty(currentProgressData.writing)
     : null;
   const progress = currentProgressData[skill]?.[cefr] || {
     unlockedLevel: 1,
@@ -95,28 +67,14 @@ export function DedicatedSkillGameClient({ skill }: Props) {
   const levels = getSkillLevels(skill, cefr);
   const dailyRecord = isMounted ? getLevelDailyHighScore(skill, cefr) : 0;
 
-  const handleNextLevel = () => {
-    if (!activeLevel) return;
-    const nextNum = activeLevel.levelNumber + 1;
-    if (nextNum <= 10) {
-      const nextLvl = getSkillLevel(skill, cefr, nextNum);
-      if (nextLvl) {
-        setActiveLevel(nextLvl);
-        refreshProgress();
-        return;
-      }
-    }
-    setActiveLevel(null);
-    refreshProgress();
-  };
-
   return (
     <div style={{ maxWidth: 1400, width: "100%", margin: "0 auto", padding: "1.75rem clamp(1rem, 2.5vw, 2.5rem)" }}>
+      <GameSaveStatus status={status} />
       {/* Navigation Breadcrumb */}
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.75rem", marginBottom: "1.5rem" }}>
         <div style={{ display: "flex", gap: "0.75rem", alignItems: "center" }}>
           <Link
-            href="/skills"
+            href={`/skills?cefr=${cefr}`}
             style={{
               display: "inline-flex",
               alignItems: "center",
@@ -171,7 +129,9 @@ export function DedicatedSkillGameClient({ skill }: Props) {
                   ? "در پرونده‌های جنایی لندن همراه با کارآگاه وایت و شرلوک هلمز، مظنونین را بازجویی کن، با مکالمه انگلیسی سرنخ‌ها را کشف کن و قبل از اینکه دیر بشه راز توطئه بزرگ موریارتی رو برملا کن!"
                   : skill === "reading"
                   ? "هر داستان پنج بخش و ۳۲ پایان دارد. پاسخ درست مسیر بعدی را باز می‌کند. انتخاب‌هایت پایان را می‌سازند و هر پایان تازه یک‌بار پاداش دارد."
-                  : "مراحل ۱۰ گانه را با حداقل حد نصاب قبولی پشت سر بگذار؛ با انتخاب هر کلمه تایل‌ها شافل می‌شوند، زمان فشرده‌تر می‌شود و کلمات جدیدی ارائه می‌گردند!"}
+                  : cefr === "A1" ? "در موقعیت‌های روزمره، واژهٔ مناسب را پیش از پایان زمان انتخاب کن."
+                  : cefr === "C1" || cefr === "C2" ? "گفت‌وگو را با انتخاب پاسخ مناسب کامل کن. هرچه سریع‌تر به حد نصاب برسی، رکورد بهتری می‌گیری."
+                  : "واژهٔ درست را از بین کاشی‌ها پیدا کن و پیش از پایان زمان به حد نصاب مرحله برس."}
               </p>
             </div>
           </div>
@@ -184,18 +144,15 @@ export function DedicatedSkillGameClient({ skill }: Props) {
             >
               ⚡ {calculateCefrTotalXp(cefr, currentProgressData).toLocaleString("fa-IR")} XP
             </div>
-            <div
+            <button type="button"
               className={`${styles.statBadge} ${styles.rank}`}
               title={`رتبه شما در مهارت ${skillInfo.fa} سطح ${cefr}`}
               onClick={() => setIsLeaderboardOpen(true)}
               style={{ cursor: "pointer" }}
               suppressHydrationWarning
             >
-              🏅 رتبه {Math.min(
-                getLevelLeaderboard(skill, cefr, "daily", currentProgressData).userRank,
-                getLevelLeaderboard(skill, cefr, "all-time", currentProgressData).userRank
-              ).toLocaleString("fa-IR")}
-            </div>
+              🏅 رتبه {best.userRank ? best.userRank.toLocaleString("fa-IR") : "—"}
+            </button>
             {dailyRecord > 0 && (
               <div
                 className={`${styles.statBadge}`}
@@ -221,13 +178,16 @@ export function DedicatedSkillGameClient({ skill }: Props) {
                 onClick={() => setCefr(tier)}
               >
                 <span className={styles.cefrBadgeText}>{tier}</span>
-                <span className={styles.cefrSubLabel}>{skill === "reading" ? getLevelAdventureStories(tier).length + " داستان" : "۱۰ مرحله"}</span>
+                <span className={styles.cefrSubLabel}>{catalog ? catalog[tier].length + " داستان" : "۱۰ مرحله"}</span>
               </button>
             );
           })}
         </div>
       </div>
 
+      {skill !== "reading" && <GamePractice key={skill + cefr} cefr={cefr} skill={skill}
+        progress={progress} replay={n => setActiveLevel(getSkillLevel(skill, cefr, n) ?? null)}
+        recording={skill === "listening" ? n => getWiretapStage(cefr, n)?.audioUrl : undefined} />}
       {/* Daily Golden Bounty Case for Writing */}
       {skill === "writing" && dailyBounty && (
         <div
@@ -321,7 +281,7 @@ export function DedicatedSkillGameClient({ skill }: Props) {
         <div
           style={{
             display: "grid",
-            gridTemplateColumns: "repeat(auto-fill, minmax(290px, 1fr))",
+            gridTemplateColumns: "repeat(auto-fill, minmax(min(290px, 100%), 1fr))",
             gap: "1.5rem",
             marginBlockStart: "2rem",
           }}
@@ -331,7 +291,7 @@ export function DedicatedSkillGameClient({ skill }: Props) {
           const starsEarned = progress.stars[lvl.levelNumber] || 0;
           const savedAccuracy = progress.highScores[lvl.levelNumber];
           const highScoreAccuracy = skill === "vocabulary" && savedAccuracy > 100 ? undefined : savedAccuracy;
-          const bestRawPoints = isMounted ? getStageBestPoints(skill, cefr, lvl.levelNumber) : 0;
+          const bestRawPoints = progress.bestPoints?.[lvl.levelNumber] ?? (isMounted ? getStageBestPoints(skill, cefr, lvl.levelNumber) : 0);
 
           // Focus label
           const vocabStage = skill === "vocabulary" ? vocabularyStage(cefr, lvl.levelNumber) : null;
@@ -342,13 +302,10 @@ export function DedicatedSkillGameClient({ skill }: Props) {
           const isGrammar = skill === "grammar";
           const grammarStage = isGrammar ? getGrammarStageData(cefr, lvl.levelNumber) : null;
           const isSpeaking = skill === "speaking";
-          const isReading = (skill as string) === "reading";
           const isWriting = skill === "writing";
           const isListening = skill === "listening";
           const isWiretapListening = isListening;
           const wiretapStage = isWiretapListening ? getWiretapStage(cefr, lvl.levelNumber) : undefined;
-          const readingEndings = isMounted && isReading ? getStageDiscoveredEndingsCount(cefr, lvl.levelNumber) : 0;
-          const readingBestTime = isMounted && isReading ? getStageBestTime("reading", cefr, lvl.levelNumber) : 0;
           const writingCase = isWriting ? getWritingStageCase(cefr, lvl.levelNumber) : undefined;
           const isWritingBounty =
             isWriting &&
@@ -387,12 +344,6 @@ export function DedicatedSkillGameClient({ skill }: Props) {
               : "🛰️ اتاق سایبری اسناد محرمانه"
             : wiretapStage
             ? `📻 ${wiretapStage.mysterySeriesTitleFa} • ${wiretapStage.targetFrequencyMHz.toFixed(1)} MHz`
-            : isReading
-            ? cefr === "A1" || cefr === "A2"
-              ? "✨ مدرسه جادوگری (۱۰ داستان • ۱۰ پایان)"
-              : cefr === "B1" || cefr === "B2"
-              ? "🧪 آزمایشگاه سری (۱۰ داستان • ۱۰ پایان)"
-              : "🛸 فرماندهی کهکشانی (۱۰ داستان • ۱۰ پایان)"
             : isSpeaking
             ? cefr === "A1"
               ? "🕵️‍♂️ پرونده نجات لیلی (تحقیقات شبانه لندن)"
@@ -427,12 +378,6 @@ export function DedicatedSkillGameClient({ skill }: Props) {
               : "#10b981"
             : isWiretapListening
             ? "#10b981"
-            : isReading
-            ? cefr === "A1" || cefr === "A2"
-              ? "#eab308"
-              : cefr === "B1" || cefr === "B2"
-              ? "#10b981"
-              : "#0284c7"
             : isSpeaking
             ? cefr === "C1" || cefr === "C2"
               ? "#ef4444"
@@ -559,17 +504,6 @@ export function DedicatedSkillGameClient({ skill }: Props) {
                     <span style={{ fontSize: "0.75rem", color: "#0284c7", fontWeight: 700 }}>
                       📍 {writingCase?.locationFa || "مرکز کارآگاهی"}
                     </span>
-                  ) : isReading ? (
-                    <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-                      <span style={{ fontSize: "0.75rem", color: "#8b5cf6", fontWeight: 800 }}>
-                        🏆 {readingEndings} از ۱۰۰ راز
-                      </span>
-                      {readingBestTime > 0 && (
-                        <span style={{ fontSize: "0.72rem", color: "#0284c7", fontWeight: 700 }}>
-                          ⏱️ {formatStopwatchTime(readingBestTime)}
-                        </span>
-                      )}
-                    </div>
                   ) : highScoreAccuracy !== undefined ? (
                     <span style={{ fontSize: "0.75rem", color: "#10b981", fontWeight: 700 }}>
                       دقت: {highScoreAccuracy}٪
@@ -599,8 +533,6 @@ export function DedicatedSkillGameClient({ skill }: Props) {
                       ? "linear-gradient(135deg, #059669, #047857)"
                       : isSpeaking
                       ? "linear-gradient(135deg, #10b981, #059669)"
-                      : isReading
-                      ? "linear-gradient(135deg, #8b5cf6, #6366f1)"
                       : isStreetVibeA1
                       ? "linear-gradient(135deg, #ec4899, #8b5cf6)"
                       : isConversationalC1C2
@@ -620,8 +552,6 @@ export function DedicatedSkillGameClient({ skill }: Props) {
                       ? "🔄 شنود مجدد و ارتقای رکورد"
                       : isSpeaking
                       ? "🔄 دوئل صوتی و رکورد مجدد"
-                      : isReading
-                      ? "🔄 پیدا کردن بقیه پایان‌ها"
                       : isStreetVibeA1
                       ? "🔄 مسابقه مجدد ۱۲۰ ثانیه"
                       : isConversationalC1C2
@@ -635,8 +565,6 @@ export function DedicatedSkillGameClient({ skill }: Props) {
                     ? "🎙️ شنود و کدشکنی نوار"
                     : isSpeaking
                     ? "🎙️ شروع مأموریت صوتی"
-                    : isReading
-                    ? "🚀 بزن بریم توی قصه!"
                     : isStreetVibeA1
                     ? "🎮 شروع استریت‌وایب (۱۲۰ ثانیه)"
                     : isConversationalC1C2
@@ -650,143 +578,15 @@ export function DedicatedSkillGameClient({ skill }: Props) {
       </div>
       )}
 
-      {/* Active Game Arena Modal */}
-      {activeLevel && skill === "writing" ? (
-        <WritingClueHunterArena
-          key={`writing-${activeLevel.cefr}-${activeLevel.levelNumber}`}
+      {activeLevel && (
+        <SkillGameStage
+          key={`${activeLevel.skill}-${activeLevel.cefr}-${activeLevel.levelNumber}`}
           level={activeLevel}
-          onClose={() => {
-            setActiveLevel(null);
-            refreshProgress();
-          }}
-          onNextLevel={handleNextLevel}
-          onOpenLeaderboard={() => {
-            setActiveLevel(null);
-            setIsLeaderboardOpen(true);
-            refreshProgress();
-          }}
+          setLevel={setActiveLevel}
+          refresh={refreshProgress}
+          openLeaderboard={() => setIsLeaderboardOpen(true)}
         />
-      ) : activeLevel && skill === "speaking" ? (
-        <SherlockSpeakingArena
-          key={`sherlock-${activeLevel.cefr}-${activeLevel.levelNumber}`}
-          level={activeLevel}
-          onClose={() => {
-            setActiveLevel(null);
-            refreshProgress();
-          }}
-          onGoToEpisode={(episode) => {
-            const target = getSkillLevel("speaking", activeLevel.cefr, episode);
-            if (target) setActiveLevel(target);
-          }}
-          onNextLevel={handleNextLevel}
-          onOpenLeaderboard={() => {
-            setActiveLevel(null);
-            setIsLeaderboardOpen(true);
-            refreshProgress();
-          }}
-        />
-      ) : activeLevel && skill === "grammar" ? (
-        <GrammarHexArena
-          key={`grammar-${activeLevel.cefr}-${activeLevel.levelNumber}`}
-          level={activeLevel}
-          onClose={() => {
-            setActiveLevel(null);
-            refreshProgress();
-          }}
-          onNextLevel={handleNextLevel}
-          onOpenLeaderboard={() => {
-            setActiveLevel(null);
-            setIsLeaderboardOpen(true);
-            refreshProgress();
-          }}
-        />
-      ) : activeLevel && skill === "vocabulary" && (activeLevel.cefr === "C1" || activeLevel.cefr === "C2") ? (
-        <SpeedDialogueArena
-          key={`dialogue-${activeLevel.cefr}-${activeLevel.levelNumber}`}
-          level={activeLevel}
-          onClose={() => {
-            setActiveLevel(null);
-            refreshProgress();
-          }}
-          onNextLevel={handleNextLevel}
-          onOpenLeaderboard={() => {
-            setActiveLevel(null);
-            setIsLeaderboardOpen(true);
-            refreshProgress();
-          }}
-        />
-      ) : activeLevel && skill === "vocabulary" && activeLevel.cefr === "A1" ? (
-        <StreetVibeArena
-          key={`streetvibe-${activeLevel.cefr}-${activeLevel.levelNumber}`}
-          level={activeLevel}
-          onClose={() => {
-            setActiveLevel(null);
-            refreshProgress();
-          }}
-          onNextLevel={handleNextLevel}
-          onOpenLeaderboard={() => {
-            setActiveLevel(null);
-            setIsLeaderboardOpen(true);
-            refreshProgress();
-          }}
-        />
-      ) : activeLevel && skill === "vocabulary" ? (
-        <WordCascadeArena
-          key={`vocab-${activeLevel.cefr}-${activeLevel.levelNumber}`}
-          level={activeLevel}
-          onClose={() => {
-            setActiveLevel(null);
-            refreshProgress();
-          }}
-          onNextLevel={handleNextLevel}
-          onOpenLeaderboard={() => {
-            setActiveLevel(null);
-            setIsLeaderboardOpen(true);
-            refreshProgress();
-          }}
-        />
-      ) : activeLevel && skill === "listening" ? (
-        <WiretapCipherArena
-          key={`wiretap-${activeLevel.cefr}-${activeLevel.levelNumber}`}
-          level={activeLevel}
-          onClose={() => {
-            setActiveLevel(null);
-            refreshProgress();
-          }}
-          onNextLevel={handleNextLevel}
-          onOpenLeaderboard={() => {
-            setActiveLevel(null);
-            setIsLeaderboardOpen(true);
-            refreshProgress();
-          }}
-        />
-      ) : activeLevel && skill === "reading" ? (
-        <ReadingOdysseyArena
-          key={`reading-${activeLevel.cefr}-${activeLevel.levelNumber}`}
-          level={activeLevel}
-          onClose={() => {
-            setActiveLevel(null);
-            refreshProgress();
-          }}
-          onNextLevel={handleNextLevel}
-          onOpenLeaderboard={() => {
-            setActiveLevel(null);
-            setIsLeaderboardOpen(true);
-            refreshProgress();
-          }}
-        />
-      ) : activeLevel ? (
-        <GameArena
-          key={`generic-${activeLevel.cefr}-${activeLevel.levelNumber}`}
-          level={activeLevel}
-          onClose={() => {
-            setActiveLevel(null);
-            refreshProgress();
-          }}
-          onNextLevel={handleNextLevel}
-        />
-      ) : null}
-
+      )}
 
       {/* Dual Leaderboard Modal */}
       <SkillsLeaderboardModal
@@ -794,6 +594,7 @@ export function DedicatedSkillGameClient({ skill }: Props) {
         onClose={() => setIsLeaderboardOpen(false)}
         initialCefr={cefr}
         initialSkill={skill}
+        initialPeriod={best === lifetime ? "all-time" : "daily"}
       />
     </div>
   );

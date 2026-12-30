@@ -1,5 +1,6 @@
 "use client";
 
+import { useGameAttempt } from "./use-game-attempt";
 import { useRoundTimers } from "./useRoundTimers";
 import { vocabularyResult } from "../../../lib/skills/vocabulary-rules";
 import { shuffleVocabulary } from "../../../data/skills/games/website-books-vocab";
@@ -115,9 +116,11 @@ export function SpeedDialogueArena({
     };
   }, []);
 
+  const { add, miss, result: proof, reset } = useGameAttempt(level);
   // Initialize or Restart scenario session
   const startSession = useCallback(
     () => {
+      if (busy.current) reset();
       clear();
       busy.current = false;
       stopEnglishSpeech();
@@ -168,7 +171,7 @@ export function SpeedDialogueArena({
         setIsPartnerTyping(false);
       }, 400);
     },
-    [cefrKey, level.levelNumber, clear, delay]
+    [cefrKey, level.levelNumber, clear, delay, reset]
   );
 
   // Mount effect
@@ -220,6 +223,8 @@ export function SpeedDialogueArena({
     // Check if clicked card is the correct comeback for the active turn
     const isCorrect = !card.isDistractor && card.correspondingTurnIndex === currentTurnIndex;
 
+    add(card.correspondingTurnIndex ?? (4 + scenario.distractorPool.indexOf(card.text)));
+    if (!isCorrect) miss(String(currentTurnIndex), currentTurn.partnerPrompt, currentTurn.correctComeback, currentTurn.contextFa);
     if (isCorrect) {
       // SUCCESSFUL COMEBACK!
       if (!isMuted) soundSynth.playCorrect();
@@ -296,7 +301,7 @@ export function SpeedDialogueArena({
       else soundSynth.playWrong();
     }
     setResult(recordSpeedDialogueCompletion(level.skill, cefrKey, level.levelNumber, totalTime,
-      verdict.accuracy, count, count + wrongAttempts, level.xpReward || 150));
+      verdict.accuracy, count, count + wrongAttempts, level.xpReward || 150, proof()));
   };
 
   // Keyboard shortcut listener (1, 2, 3, 4, 5, 6)

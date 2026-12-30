@@ -77,6 +77,16 @@ class InputSanitizationMiddleware:
 
 
 class IPRateLimitMiddleware:
+    # Only validated Django sessions may use a personal budget on the game page.
+    # Do not use the cookie value, a supplied owner or a forwarding header as identity.
+    game_paths = frozenset({
+        "/api/gamification/skills/save/", "/api/gamification/skills/board/",
+        "/api/gamification/skills/practice/",
+    })
+    shell_paths = frozenset({
+        "/api/auth/me/", "/api/auth/csrf/", "/api/admin-ops/cms/public/",
+        "/api/public/site-builder/popups", "/api/public/site-builder/popups/",
+    })
     _lock = threading.Lock()
     _records = {}
     _cleanup_counter = 0
@@ -91,6 +101,11 @@ class IPRateLimitMiddleware:
             return self.get_response(request)
 
         ip = self.get_client_ip(request) or "unknown"
+        is_game = request.path_info in self.game_paths
+        if is_game or (request.method == "GET" and request.path_info in self.shell_paths):
+            user = getattr(request, "user", None)
+            if user is not None and user.is_authenticated:
+                ip = f"account:{user.pk}:{'game' if is_game else 'page'}"
         now = time.time()
         bucket = int(now // self.window)
         cache_key = f"ip_rl:{bucket}:{ip}"

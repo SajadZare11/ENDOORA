@@ -13,6 +13,7 @@ import {
   TeacherDashboardApiError,
   type TeacherHome,
   type TeacherLocale,
+  type TeacherStagePermissions,
 } from "../../lib/teacher-dashboard";
 
 import { fetchTeacherClasses, fetchTeacherUsageSummary, type ActiveClassInfo } from "../../lib/teacheros-api";
@@ -316,11 +317,15 @@ function NavItem({
   label,
   icon,
   active,
+  badge,
+  locked,
 }: {
   href: string;
   label: string;
   icon: TeacherIconName;
   active: boolean;
+  badge?: string;
+  locked?: boolean;
 }) {
   return (
     <Link
@@ -328,11 +333,222 @@ function NavItem({
       data-active={active ? "true" : "false"}
       href={href}
       aria-current={active ? "page" : undefined}
+      style={locked ? { opacity: 0.78 } : undefined}
     >
       <TeacherIcon name={icon} />
-      <span>{label}</span>
+      <span style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flex: 1, gap: "0.35rem" }}>
+        <span>{label}</span>
+        {badge ? (
+          <span
+            style={{
+              fontSize: "0.66rem",
+              fontWeight: 700,
+              padding: "0.1rem 0.42rem",
+              borderRadius: "999px",
+              background: locked ? "rgba(245, 158, 11, 0.16)" : "rgba(59, 130, 246, 0.14)",
+              color: locked ? "#b45309" : "#1d4ed8",
+              flexShrink: 0,
+              lineHeight: 1.35,
+            }}
+          >
+            {badge}
+          </span>
+        ) : null}
+      </span>
     </Link>
   );
+}
+
+type RouteStageCheck =
+  | { mode: "open" }
+  | {
+      mode: "banner";
+      title: string;
+      message: string;
+    }
+  | {
+      mode: "locked";
+      featureTitle: string;
+      requiredTier: 1 | 2 | 3;
+      unlockMessage: string;
+    };
+
+function deriveStagePermissions(data: TeacherHome): TeacherStagePermissions {
+  if (data.stage_permissions) return data.stage_permissions;
+  const verified = Boolean(data.capabilities.teacher_verified);
+  const tier = verified ? 3 : 0;
+  return {
+    tier,
+    tier_label_fa: verified ? "تأییدشده ۳ مرحله‌ای (دسترسی کامل ✓)" : "مرحله ۰ (پیش‌نمایش تا تأیید ویدیو)",
+    ai_daily_limit: verified ? 30 : 2,
+    question_bank: verified ? "full" : "read_only",
+    online_exams: verified ? "full" : "read_only",
+    resources: verified ? "full" : "preview",
+    availability: verified ? "published" : "locked",
+    classes: verified ? "full" : "locked",
+    grading: verified ? "full" : "locked",
+    gradebook: verified ? "full" : "locked",
+    marketplace: verified ? "full" : "locked",
+    learning_hub: verified ? "full" : "locked",
+  };
+}
+
+function evaluateRouteStageAccess(
+  pathname: string,
+  perms: TeacherStagePermissions,
+  locale: TeacherLocale,
+): RouteStageCheck {
+  const isFa = locale === "fa";
+  const tier = perms.tier;
+  if (tier >= 3) return { mode: "open" };
+
+  if (pathname.startsWith("/teacher/grading")) {
+    return {
+      mode: "locked",
+      featureTitle: isFa ? "صف تصحیح و بازخورد" : "Grading Queue",
+      requiredTier: 3,
+      unlockMessage: isFa
+        ? "صف تصحیح و ارائه بازخورد به زبان‌آموزان پس از تکمیل تأیید ۳ مرحله‌ای (مصاحبه آنلاین) فعال می‌شود."
+        : "Grading queue unlocks after completing 3-stage verification.",
+    };
+  }
+  if (pathname.startsWith("/teacher/gradebook")) {
+    return {
+      mode: "locked",
+      featureTitle: isFa ? "دفتر نمرات و کارنامه" : "Gradebook",
+      requiredTier: 3,
+      unlockMessage: isFa
+        ? "دفتر نمرات و صدور کارنامه کلاس‌ها پس از تکمیل تأیید ۳ مرحله‌ای فعال می‌شود."
+        : "Gradebook unlocks after completing 3-stage verification.",
+    };
+  }
+  if (pathname.startsWith("/marketplace")) {
+    return {
+      mode: "locked",
+      featureTitle: isFa ? "بازارچه تدریس و دریافت درخواست‌ها" : "Tutoring Marketplace",
+      requiredTier: 3,
+      unlockMessage: isFa
+        ? "دریافت درخواست زبان‌آموزان و انتشار پروفایل در بازارچه پس از تأیید ۳ مرحله‌ای باز می‌شود."
+        : "Tutoring marketplace unlocks after 3-stage verification.",
+    };
+  }
+  if (pathname.startsWith("/teacher/earnings") || pathname.startsWith("/earnings")) {
+    return {
+      mode: "locked",
+      featureTitle: isFa ? "درآمد و تسویه‌حساب" : "Earnings & Payouts",
+      requiredTier: 3,
+      unlockMessage: isFa
+        ? "بخش درآمد و تسویه مالی پس از تأیید ۳ مرحله‌ای و فعال شدن کلاس‌ها باز می‌شود."
+        : "Earnings unlock after 3-stage verification.",
+    };
+  }
+  if (pathname.startsWith("/teacher/students") || pathname.startsWith("/teacher/interventions")) {
+    return {
+      mode: "locked",
+      featureTitle: isFa ? "مدیریت زبان‌آموزان" : "Learner Management",
+      requiredTier: 3,
+      unlockMessage: isFa
+        ? "مدیریت و پیگیری پیشرفت زبان‌آموزان پس از تکمیل تأیید ۳ مرحله‌ای فعال می‌شود."
+        : "Learner management unlocks after 3-stage verification.",
+    };
+  }
+  if (pathname.startsWith("/teacher/availability")) {
+    if (tier < 2) {
+      return {
+        mode: "locked",
+        featureTitle: isFa ? "تنظیم تقویم دسترسی" : "Availability Schedule",
+        requiredTier: 2,
+        unlockMessage: isFa
+          ? "تنظیم پیش‌نویس تقویم دسترسی پس از تأیید مرحله ۲ (احراز هویت کارت ملی) باز می‌شود و پس از مرحله ۳ در بازارچه منتشر خواهد شد."
+          : "Draft availability unlocks after Stage 2 (National ID) approval.",
+      };
+    }
+    return {
+      mode: "banner",
+      title: isFa ? "حالت پیش‌نویس تقویم (مرحله ۲ تأییدشده)" : "Draft Availability Mode (Stage 2 Approved)",
+      message: isFa
+        ? "می‌توانید ساعات آزاد خود را از همین حالا تنظیم کنید؛ این تقویم بلافاصله پس از تأیید مصاحبه آنلاین (مرحله ۳) به زبان‌آموزان نمایش داده می‌شود."
+        : "You can prepare your schedule now; it publishes publicly after Stage 3 approval.",
+    };
+  }
+  if (pathname.startsWith("/teacher/online-exams/create") && tier < 1) {
+    return {
+      mode: "locked",
+      featureTitle: isFa ? "ساخت پیش‌نویس آزمون آنلاین" : "Create Online Exam Draft",
+      requiredTier: 1,
+      unlockMessage: isFa
+        ? "ساخت پیش‌نویس آزمون آنلاین پس از تأیید مرحله ۱ (ویدیوی انگلیسی) باز می‌شود. فعلاً در حالت پیش‌نمایش هستید."
+        : "Creating exam drafts unlocks after Stage 1 (English video) approval.",
+    };
+  }
+  if (pathname.startsWith("/teacher/online-exams")) {
+    return {
+      mode: "banner",
+      title:
+        tier === 0
+          ? isFa
+            ? "حالت مشاهده (قبل از تأیید مرحله ۱)"
+            : "Read-only Preview (Stage 0)"
+          : isFa
+            ? `حالت ساخت پیش‌نویس (مرحله ${tier} تأییدشده)`
+            : `Draft Mode (Stage ${tier} Approved)`,
+      message:
+        tier === 0
+          ? isFa
+            ? "پس از تأیید ویدیوی انگلیسی (مرحله ۱) امکان ساخت پیش‌نویس آزمون و پس از مرحله ۳ امکان انتشار برای کلاس باز می‌شود."
+            : "Draft creation unlocks after Stage 1; publishing unlocks after Stage 3."
+          : isFa
+            ? "می‌توانید پیش‌نویس آزمون بسازید؛ انتشار آزمون برای زبان‌آموزان پس از تأیید مرحله ۳ فعال می‌شود."
+            : "You can build exam drafts now; publishing to students unlocks after Stage 3.",
+    };
+  }
+  if (pathname.startsWith("/teacher/question-bank")) {
+    return {
+      mode: "banner",
+      title:
+        tier === 0
+          ? isFa
+            ? "حالت مشاهده بانک سؤال (قبل از تأیید مرحله ۱)"
+            : "Read-only Question Bank"
+          : isFa
+            ? `بانک سؤال در حالت پیش‌نویس (مرحله ${tier} تأییدشده)`
+            : "Draft Question Bank Mode",
+      message:
+        tier === 0
+          ? isFa
+            ? "برای ساخت و ذخیره سؤال‌های اختصاصی، ابتدا مرحله ۱ (ویدیوی انگلیسی) را تکمیل کنید."
+            : "Complete Stage 1 (English video) to create draft questions."
+          : isFa
+            ? "می‌توانید پیش‌نویس سؤال آماده کنید؛ اتصال به کلاس و انتشار پس از تأیید مرحله ۳ باز می‌شود."
+            : "Draft questions are enabled; publishing to classes unlocks after Stage 3.",
+    };
+  }
+  if (pathname.startsWith("/teacher/resources") || pathname.startsWith("/resources")) {
+    return {
+      mode: "banner",
+      title:
+        tier === 0
+          ? isFa
+            ? "پیش‌نمایش کتابخانه منابع (مرحله ۰)"
+            : "Resources Preview (Stage 0)"
+          : tier === 1
+            ? isFa
+              ? "منابع آمادگی مصاحبه (مرحله ۱ تأییدشده)"
+              : "Interview Prep Resources (Stage 1)"
+            : isFa
+              ? "دسترسی کامل مشاهده منابع (مرحله ۲ تأییدشده)"
+              : "Full View Resources (Stage 2)",
+      message:
+        tier === 0
+          ? isFa
+            ? "پس از تأیید ویدیوی انگلیسی (مرحله ۱) منابع بیشتر و سهمیه AI ۱۰ تایی و پس از مرحله ۳ دانلود کامل PDF/Word باز می‌شود."
+            : "More resources unlock after Stage 1; full PDF/Word exports unlock after Stage 3."
+          : isFa
+            ? "می‌توانید برای آمادگی مصاحبه آنلاین از منابع استفاده کنید؛ دانلود مستقیم فایل‌های PDF/Word پس از تأیید ۳ مرحله‌ای فعال می‌شود."
+            : "Browse resources to prepare for your interview; direct PDF/Word downloads unlock at Stage 3.",
+    };
+  }
+  return { mode: "open" };
 }
 
 function isActive(pathname: string, href: string): boolean {
@@ -505,23 +721,95 @@ export function TeacherShell({ children }: { children: ReactNode }) {
   const t = labels[locale];
 
   const verified = data.capabilities.teacher_verified;
+  const stagePerms = deriveStagePermissions(data);
+  const tier = stagePerms.tier;
+  const routeGate = evaluateRouteStageAccess(pathname, stagePerms, locale);
+
+  const lockLabel = locale === "fa" ? "🔒 مرحله ۳" : "🔒 Stage 3";
+  const examBadge =
+    stagePerms.online_exams === "read_only"
+      ? locale === "fa"
+        ? "مشاهده"
+        : "View"
+      : stagePerms.online_exams === "draft"
+        ? locale === "fa"
+          ? "پیش‌نویس"
+          : "Draft"
+        : undefined;
+  const qbankBadge =
+    stagePerms.question_bank === "read_only"
+      ? locale === "fa"
+        ? "مشاهده"
+        : "View"
+      : stagePerms.question_bank === "draft"
+        ? locale === "fa"
+          ? "پیش‌نویس"
+          : "Draft"
+        : undefined;
+  const resourcesBadge =
+    stagePerms.resources === "preview"
+      ? locale === "fa"
+        ? "نمونه"
+        : "Preview"
+      : stagePerms.resources === "interview_prep"
+        ? locale === "fa"
+          ? "مصاحبه"
+          : "Prep"
+        : stagePerms.resources === "full_view"
+          ? locale === "fa"
+            ? "مشاهده"
+            : "View"
+          : undefined;
 
   const navGroups = [
     {
       title: t.sectionWorkspace,
       items: [
         { href: "/teacher", label: t.home, icon: "home" as const },
-        { href: "/teacher/verification", label: t.verification, icon: "verification" as const },
-        { href: "/teacher/classes", label: t.classes, icon: "classes" as const },
-        { href: "/teacher/grading", label: t.grading, icon: "grading" as const },
+        {
+          href: "/teacher/verification",
+          label: t.verification,
+          icon: "verification" as const,
+          badge: tier < 3 ? (locale === "fa" ? `پله ${tier}/۳` : `${tier}/3`) : "✓",
+        },
+        {
+          href: "/teacher/classes",
+          label: t.classes,
+          icon: "classes" as const,
+          locked: tier < 3,
+          badge: tier < 3 ? lockLabel : undefined,
+        },
+        {
+          href: "/teacher/grading",
+          label: t.grading,
+          icon: "grading" as const,
+          locked: tier < 3,
+          badge: tier < 3 ? lockLabel : undefined,
+        },
       ],
     },
     {
       title: t.sectionStudio,
       items: [
-        { href: "/teacher/online-exams", label: t.onlineExams, icon: "onlineExams" as const },
-        { href: "/teacher/question-bank", label: t.questionBank, icon: "question" as const },
-        { href: "/teacher/gradebook", label: t.gradebook, icon: "gradebook" as const },
+        {
+          href: "/teacher/online-exams",
+          label: t.onlineExams,
+          icon: "onlineExams" as const,
+          badge: examBadge,
+        },
+        {
+          href: "/teacher/question-bank",
+          label: t.questionBank,
+          icon: "question" as const,
+          badge: qbankBadge,
+        },
+        {
+          href: "/teacher/gradebook",
+          label: t.gradebook,
+          icon: "gradebook" as const,
+          locked: tier < 3,
+          badge: tier < 3 ? lockLabel : undefined,
+        },
       ],
     },
     {
@@ -531,9 +819,22 @@ export function TeacherShell({ children }: { children: ReactNode }) {
           href: verified ? "/learn" : "/teacher/verification",
           label: verified ? t.learning : t.learningLocked,
           icon: "learning" as const,
+          locked: tier < 3,
+          badge: tier < 3 ? lockLabel : undefined,
         },
-        { href: "/teacher/resources", label: t.resources, icon: "resources" as const },
-        { href: "/marketplace/requests", label: t.marketplace, icon: "marketplace" as const },
+        {
+          href: "/teacher/resources",
+          label: t.resources,
+          icon: "resources" as const,
+          badge: resourcesBadge,
+        },
+        {
+          href: "/marketplace/requests",
+          label: t.marketplace,
+          icon: "marketplace" as const,
+          locked: tier < 3,
+          badge: tier < 3 ? lockLabel : undefined,
+        },
         { href: "/teacher/account", label: t.account, icon: "account" as const },
       ],
     },
@@ -703,7 +1004,9 @@ export function TeacherShell({ children }: { children: ReactNode }) {
                   ? locale === "fa"
                     ? `اعتبار هوش مصنوعی: ${usage.remaining_today} / ${usage.daily_limit}`
                     : `AI Quota: ${usage.remaining_today} / ${usage.daily_limit}`
-                  : t.dailyQuota}
+                  : locale === "fa"
+                    ? `سهمیه روزانه AI: ${stagePerms.ai_daily_limit}`
+                    : `Daily AI Limit: ${stagePerms.ai_daily_limit}`}
               </span>
             </span>
 
@@ -733,7 +1036,129 @@ export function TeacherShell({ children }: { children: ReactNode }) {
 
         {/* 3. Main Content Container */}
         <main className="teacher-main" id="teacher-main">
-          {children}
+          {routeGate.mode === "locked" ? (
+            <section
+              style={{
+                maxWidth: "40rem",
+                margin: "2.5rem auto",
+                padding: "2rem",
+                borderRadius: "1rem",
+                border: "1px solid var(--color-border, #e2e8f0)",
+                background: "var(--color-surface, #ffffff)",
+                boxShadow: "0 10px 30px rgba(15, 23, 42, 0.06)",
+                display: "flex",
+                flexDirection: "column",
+                gap: "1rem",
+                textAlign: "center",
+                alignItems: "center",
+              }}
+            >
+              <div style={{ fontSize: "2.25rem" }} aria-hidden="true">🔒</div>
+              <h1 style={{ margin: 0, fontSize: "1.35rem", fontWeight: 800 }}>
+                {routeGate.featureTitle}
+              </h1>
+              <p style={{ margin: 0, color: "var(--color-text-secondary, #475569)", lineHeight: 1.7 }}>
+                {routeGate.unlockMessage}
+              </p>
+              <div
+                style={{
+                  display: "flex",
+                  flexWrap: "wrap",
+                  justifyContent: "center",
+                  gap: "0.5rem",
+                  marginTop: "0.25rem",
+                }}
+              >
+                {[
+                  { t: 1, fa: "مرحله ۱: ویدیو انگلیسی", en: "Stage 1: English Video" },
+                  { t: 2, fa: "مرحله ۲: کارت ملی", en: "Stage 2: National ID" },
+                  { t: 3, fa: "مرحله ۳: مصاحبه آنلاین", en: "Stage 3: Online Interview" },
+                ].map((step) => {
+                  const passed = tier >= step.t;
+                  const required = routeGate.requiredTier === step.t;
+                  return (
+                    <span
+                      key={step.t}
+                      style={{
+                        padding: "0.35rem 0.75rem",
+                        borderRadius: "999px",
+                        fontSize: "0.78rem",
+                        fontWeight: 700,
+                        background: passed
+                          ? "#dcfce7"
+                          : required
+                            ? "#fef3c7"
+                            : "#f1f5f9",
+                        color: passed
+                          ? "#166534"
+                          : required
+                            ? "#92400e"
+                            : "#64748b",
+                        border: passed
+                          ? "1px solid #86efac"
+                          : required
+                            ? "1px solid #fcd34d"
+                            : "1px solid #e2e8f0",
+                      }}
+                    >
+                      {passed ? "✓ " : required ? "★ " : ""}
+                      {locale === "fa" ? step.fa : step.en}
+                    </span>
+                  );
+                })}
+              </div>
+              <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap", marginTop: "0.5rem" }}>
+                <Link href="/teacher/verification" className="teacher-button teacher-button--primary">
+                  {locale === "fa" ? "ادامه فرآیند تأیید ۳ مرحله‌ای ←" : "Continue 3-Stage Verification →"}
+                </Link>
+                <Link href="/teacher" className="teacher-button teacher-button--secondary">
+                  {locale === "fa" ? "بازگشت به میزکار مدرس" : "Back to Dashboard"}
+                </Link>
+              </div>
+            </section>
+          ) : (
+            <>
+              {routeGate.mode === "banner" ? (
+                <div
+                  role="status"
+                  style={{
+                    marginBlockEnd: "1rem",
+                    padding: "0.85rem 1.15rem",
+                    borderRadius: "0.85rem",
+                    border: "1px solid #93c5fd",
+                    background: "#eff6ff",
+                    color: "#1e3a8a",
+                    display: "flex",
+                    flexWrap: "wrap",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: "0.75rem",
+                  }}
+                >
+                  <div style={{ display: "flex", flexDirection: "column", gap: "0.2rem" }}>
+                    <strong style={{ fontSize: "0.86rem" }}>{routeGate.title}</strong>
+                    <span style={{ fontSize: "0.78rem", opacity: 0.9 }}>{routeGate.message}</span>
+                  </div>
+                  <Link
+                    href="/teacher/verification"
+                    style={{
+                      padding: "0.45rem 0.9rem",
+                      borderRadius: "0.6rem",
+                      background: "#1d4ed8",
+                      color: "#ffffff",
+                      fontSize: "0.78rem",
+                      fontWeight: 700,
+                      textDecoration: "none",
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    {locale === "fa" ? "ارتقا با تکمیل تأیید ۳ مرحله‌ای ←" : "Upgrade Verification →"}
+                  </Link>
+                </div>
+              ) : null}
+              {children}
+            </>
+          )}
         </main>
 
         {/* 4. Mobile Bottom Navigation */}

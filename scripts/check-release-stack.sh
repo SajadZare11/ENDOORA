@@ -22,7 +22,7 @@ cleanup() {
 trap cleanup EXIT
 openssl req -x509 -nodes -days 1 -newkey rsa:2048 -subj '/CN=endoora.ir' \
   -addext 'subjectAltName=DNS:endoora.ir' -keyout "$cert_dir/privkey.pem" -out "$cert_dir/fullchain.pem"
-"${compose[@]}" build api web worker
+"${compose[@]}" build api login web worker
 "${compose[@]}" up -d postgres redis
 "${compose[@]}" run --rm api python manage.py migrate --noinput
 "${compose[@]}" run --rm api python manage.py shell -c \

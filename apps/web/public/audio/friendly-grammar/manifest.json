@@ -1,0 +1,4265 @@
+{
+  "engine": "kokoro-82m",
+  "accent": "en-US",
+  "sampleRate": 24000,
+  "bitrateKbps": 128,
+  "topicCount": 115,
+  "clipCount": 345,
+  "topics": {
+    "a1-01": {
+      "topicId": "a1-01",
+      "level": "A1",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "am_michael",
+      "speed": 0.9,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/a1-01.example.mp3",
+          "text": "I am super happy today!",
+          "spokenText": "I am super happy today!",
+          "textHash": "6f49e7ed0ed19b9b",
+          "voice": "am_michael",
+          "durationSeconds": 2.31,
+          "sizeBytes": 38016
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/a1-01.sample.mp3",
+          "text": "I am happy today.",
+          "spokenText": "I am happy today.",
+          "textHash": "a99efaa7e0649cc4",
+          "voice": "am_michael",
+          "durationSeconds": 1.92,
+          "sizeBytes": 31872
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/a1-01.starter.mp3",
+          "text": "I am ...",
+          "spokenText": "I am",
+          "textHash": "ca7dd5833ba5b144",
+          "voice": "am_michael",
+          "durationSeconds": 1.26,
+          "sizeBytes": 21120
+        }
+      }
+    },
+    "a1-02": {
+      "topicId": "a1-02",
+      "level": "A1",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_aoede",
+      "speed": 0.9,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/a1-02.example.mp3",
+          "text": "She calls me every night.",
+          "spokenText": "She calls me every night.",
+          "textHash": "652a707e5d3e683a",
+          "voice": "af_aoede",
+          "durationSeconds": 1.75,
+          "sizeBytes": 28800
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/a1-02.sample.mp3",
+          "text": "I really like him.",
+          "spokenText": "I really like him.",
+          "textHash": "70e9e37e1397170f",
+          "voice": "af_aoede",
+          "durationSeconds": 1.52,
+          "sizeBytes": 25344
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/a1-02.starter.mp3",
+          "text": "I really like ...",
+          "spokenText": "I really like",
+          "textHash": "dc72644338f7748d",
+          "voice": "af_aoede",
+          "durationSeconds": 1.26,
+          "sizeBytes": 21120
+        }
+      }
+    },
+    "a1-03": {
+      "topicId": "a1-03",
+      "level": "A1",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "am_michael",
+      "speed": 0.9,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/a1-03.example.mp3",
+          "text": "Three cats are sleeping on my bed.",
+          "spokenText": "Three cats are sleeping on my bed.",
+          "textHash": "3962626d88d161e2",
+          "voice": "am_michael",
+          "durationSeconds": 2.71,
+          "sizeBytes": 44160
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/a1-03.sample.mp3",
+          "text": "I see two cups on my desk.",
+          "spokenText": "I see two cups on my desk.",
+          "textHash": "8bea9acfcee17eff",
+          "voice": "am_michael",
+          "durationSeconds": 2.45,
+          "sizeBytes": 40320
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/a1-03.starter.mp3",
+          "text": "I see two ...",
+          "spokenText": "I see two",
+          "textHash": "65b809f86c4f4d0b",
+          "voice": "am_michael",
+          "durationSeconds": 1.56,
+          "sizeBytes": 25728
+        }
+      }
+    },
+    "a1-04": {
+      "topicId": "a1-04",
+      "level": "A1",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "am_puck",
+      "speed": 0.9,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/a1-04.example.mp3",
+          "text": "I ate an apple. The apple was sweet!",
+          "spokenText": "I ate an apple. The apple was sweet!",
+          "textHash": "e03109af1176a5e5",
+          "voice": "am_puck",
+          "durationSeconds": 2.31,
+          "sizeBytes": 38016
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/a1-04.sample.mp3",
+          "text": "I want an ice cream.",
+          "spokenText": "I want an ice cream.",
+          "textHash": "1461f467b2167532",
+          "voice": "am_puck",
+          "durationSeconds": 1.64,
+          "sizeBytes": 27264
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/a1-04.starter.mp3",
+          "text": "I want an ...",
+          "spokenText": "I want an",
+          "textHash": "c073ef824f2ae247",
+          "voice": "am_puck",
+          "durationSeconds": 1.26,
+          "sizeBytes": 21120
+        }
+      }
+    },
+    "a1-05": {
+      "topicId": "a1-05",
+      "level": "A1",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "am_puck",
+      "speed": 0.9,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/a1-05.example.mp3",
+          "text": "That is Sara's red backpack.",
+          "spokenText": "That is Sara's red backpack.",
+          "textHash": "eb5b81df21392751",
+          "voice": "am_puck",
+          "durationSeconds": 1.96,
+          "sizeBytes": 32256
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/a1-05.sample.mp3",
+          "text": "My phone is black.",
+          "spokenText": "My phone is black.",
+          "textHash": "443068c6dcd67b84",
+          "voice": "am_puck",
+          "durationSeconds": 1.56,
+          "sizeBytes": 25728
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/a1-05.starter.mp3",
+          "text": "My ... is ...",
+          "spokenText": "My, is",
+          "textHash": "19801984e3707dbf",
+          "voice": "am_puck",
+          "durationSeconds": 1.13,
+          "sizeBytes": 19200
+        }
+      }
+    },
+    "a1-06": {
+      "topicId": "a1-06",
+      "level": "A1",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_aoede",
+      "speed": 0.9,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/a1-06.example.mp3",
+          "text": "These cookies smell amazing!",
+          "spokenText": "These cookies smell amazing!",
+          "textHash": "3d9aa23c7150f3ac",
+          "voice": "af_aoede",
+          "durationSeconds": 1.92,
+          "sizeBytes": 31872
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/a1-06.sample.mp3",
+          "text": "This is my favorite mug.",
+          "spokenText": "This is my favorite mug.",
+          "textHash": "85dc58a1dbbd8be8",
+          "voice": "af_aoede",
+          "durationSeconds": 1.86,
+          "sizeBytes": 30720
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/a1-06.starter.mp3",
+          "text": "This is my ...",
+          "spokenText": "This is my",
+          "textHash": "8f729f8e59827baa",
+          "voice": "af_aoede",
+          "durationSeconds": 1.22,
+          "sizeBytes": 20352
+        }
+      }
+    },
+    "a1-07": {
+      "topicId": "a1-07",
+      "level": "A1",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_kore",
+      "speed": 0.9,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/a1-07.example.mp3",
+          "text": "She has a really cute cat.",
+          "spokenText": "She has a really cute cat.",
+          "textHash": "9c1511aac346365c",
+          "voice": "af_kore",
+          "durationSeconds": 1.94,
+          "sizeBytes": 31872
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/a1-07.sample.mp3",
+          "text": "I have two older brothers.",
+          "spokenText": "I have two older brothers.",
+          "textHash": "e2ecbb66d651a0b9",
+          "voice": "af_kore",
+          "durationSeconds": 1.88,
+          "sizeBytes": 31104
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/a1-07.starter.mp3",
+          "text": "I have ...",
+          "spokenText": "I have",
+          "textHash": "321e75d125387fd3",
+          "voice": "af_kore",
+          "durationSeconds": 1.0,
+          "sizeBytes": 16896
+        }
+      }
+    },
+    "a1-08": {
+      "topicId": "a1-08",
+      "level": "A1",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_aoede",
+      "speed": 0.9,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/a1-08.example.mp3",
+          "text": "There is a cozy café near my house.",
+          "spokenText": "There is a cozy café near my house.",
+          "textHash": "9acad02d29aca260",
+          "voice": "af_aoede",
+          "durationSeconds": 2.35,
+          "sizeBytes": 38400
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/a1-08.sample.mp3",
+          "text": "There is a lamp on my desk.",
+          "spokenText": "There is a lamp on my desk.",
+          "textHash": "4e9a0577a71339c8",
+          "voice": "af_aoede",
+          "durationSeconds": 1.86,
+          "sizeBytes": 30720
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/a1-08.starter.mp3",
+          "text": "There is a ...",
+          "spokenText": "There is a",
+          "textHash": "21fedabc8fb36c3d",
+          "voice": "af_aoede",
+          "durationSeconds": 1.13,
+          "sizeBytes": 19200
+        }
+      }
+    },
+    "a1-09": {
+      "topicId": "a1-09",
+      "level": "A1",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "am_puck",
+      "speed": 0.9,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/a1-09.example.mp3",
+          "text": "He drinks coffee every morning.",
+          "spokenText": "He drinks coffee every morning.",
+          "textHash": "a08d1d6c4c8e0f99",
+          "voice": "am_puck",
+          "durationSeconds": 2.05,
+          "sizeBytes": 33792
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/a1-09.sample.mp3",
+          "text": "Every morning, I drink hot tea.",
+          "spokenText": "Every morning, I drink hot tea.",
+          "textHash": "3e805c0b6b764aa5",
+          "voice": "am_puck",
+          "durationSeconds": 2.26,
+          "sizeBytes": 37248
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/a1-09.starter.mp3",
+          "text": "Every morning, I ...",
+          "spokenText": "Every morning, I",
+          "textHash": "36c536e5b976b98f",
+          "voice": "am_puck",
+          "durationSeconds": 1.45,
+          "sizeBytes": 24192
+        }
+      }
+    },
+    "a1-10": {
+      "topicId": "a1-10",
+      "level": "A1",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_heart",
+      "speed": 0.9,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/a1-10.example.mp3",
+          "text": "Does she like spicy food?",
+          "spokenText": "Does she like spicy food?",
+          "textHash": "36b8cbf21739feef",
+          "voice": "af_heart",
+          "durationSeconds": 1.92,
+          "sizeBytes": 31872
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/a1-10.sample.mp3",
+          "text": "I don't like waking up early.",
+          "spokenText": "I don't like waking up early.",
+          "textHash": "65c79b417e83557c",
+          "voice": "af_heart",
+          "durationSeconds": 2.05,
+          "sizeBytes": 33792
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/a1-10.starter.mp3",
+          "text": "I don't like ...",
+          "spokenText": "I don't like",
+          "textHash": "b5c247d3a1d2d5b7",
+          "voice": "af_heart",
+          "durationSeconds": 1.39,
+          "sizeBytes": 23040
+        }
+      }
+    },
+    "a1-11": {
+      "topicId": "a1-11",
+      "level": "A1",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_heart",
+      "speed": 0.9,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/a1-11.example.mp3",
+          "text": "I usually listen to music on the bus.",
+          "spokenText": "I usually listen to music on the bus.",
+          "textHash": "283b0957eb769b6c",
+          "voice": "af_heart",
+          "durationSeconds": 2.58,
+          "sizeBytes": 42240
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/a1-11.sample.mp3",
+          "text": "I always drink water in the morning.",
+          "spokenText": "I always drink water in the morning.",
+          "textHash": "1de768905220221c",
+          "voice": "af_heart",
+          "durationSeconds": 2.35,
+          "sizeBytes": 38400
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/a1-11.starter.mp3",
+          "text": "I always ...",
+          "spokenText": "I always",
+          "textHash": "a1249bce73bd7b70",
+          "voice": "af_heart",
+          "durationSeconds": 1.32,
+          "sizeBytes": 22272
+        }
+      }
+    },
+    "a1-12": {
+      "topicId": "a1-12",
+      "level": "A1",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_heart",
+      "speed": 0.9,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/a1-12.example.mp3",
+          "text": "Look! The cat is chasing a butterfly.",
+          "spokenText": "Look! The cat is chasing a butterfly.",
+          "textHash": "757b0575088f0fa9",
+          "voice": "af_heart",
+          "durationSeconds": 2.6,
+          "sizeBytes": 42624
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/a1-12.sample.mp3",
+          "text": "Right now, I am practicing English.",
+          "spokenText": "Right now, I am practicing English.",
+          "textHash": "3e811f13ff7ad5b0",
+          "voice": "af_heart",
+          "durationSeconds": 2.5,
+          "sizeBytes": 41088
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/a1-12.starter.mp3",
+          "text": "Right now, I am ...",
+          "spokenText": "Right now, I am",
+          "textHash": "b3a4b724c52d3c58",
+          "voice": "af_heart",
+          "durationSeconds": 1.54,
+          "sizeBytes": 25728
+        }
+      }
+    },
+    "a1-13": {
+      "topicId": "a1-13",
+      "level": "A1",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_bella",
+      "speed": 0.9,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/a1-13.example.mp3",
+          "text": "I usually drink tea, but today I am drinking coffee.",
+          "spokenText": "I usually drink tea, but today I am drinking coffee.",
+          "textHash": "00dc3858c4ade983",
+          "voice": "af_bella",
+          "durationSeconds": 3.76,
+          "sizeBytes": 61056
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/a1-13.sample.mp3",
+          "text": "I usually walk, but today I am taking the bus.",
+          "spokenText": "I usually walk, but today I am taking the bus.",
+          "textHash": "d2beb9ced58577c5",
+          "voice": "af_bella",
+          "durationSeconds": 3.33,
+          "sizeBytes": 54144
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/a1-13.starter.mp3",
+          "text": "I usually ..., but today I am ...",
+          "spokenText": "I usually, but today I am",
+          "textHash": "ab61769708d847f0",
+          "voice": "af_bella",
+          "durationSeconds": 2.33,
+          "sizeBytes": 38016
+        }
+      }
+    },
+    "a1-14": {
+      "topicId": "a1-14",
+      "level": "A1",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_bella",
+      "speed": 0.9,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/a1-14.example.mp3",
+          "text": "I can cook pasta, and I can swim!",
+          "spokenText": "I can cook pasta, and I can swim!",
+          "textHash": "c933de99fb56f55a",
+          "voice": "af_bella",
+          "durationSeconds": 2.67,
+          "sizeBytes": 43776
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/a1-14.sample.mp3",
+          "text": "I can make great omelets.",
+          "spokenText": "I can make great omelets.",
+          "textHash": "29b5f6cf02975e38",
+          "voice": "af_bella",
+          "durationSeconds": 1.86,
+          "sizeBytes": 30720
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/a1-14.starter.mp3",
+          "text": "I can ...",
+          "spokenText": "I can",
+          "textHash": "de54eb730912ff31",
+          "voice": "af_bella",
+          "durationSeconds": 1.07,
+          "sizeBytes": 18048
+        }
+      }
+    },
+    "a1-15": {
+      "topicId": "a1-15",
+      "level": "A1",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_bella",
+      "speed": 0.9,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/a1-15.example.mp3",
+          "text": "Let's grab some ice cream!",
+          "spokenText": "Let's grab some ice cream!",
+          "textHash": "a14d11210821280d",
+          "voice": "af_bella",
+          "durationSeconds": 1.92,
+          "sizeBytes": 31872
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/a1-15.sample.mp3",
+          "text": "Let's watch a funny movie tonight.",
+          "spokenText": "Let's watch a funny movie tonight.",
+          "textHash": "9be27378175edc1f",
+          "voice": "af_bella",
+          "durationSeconds": 2.22,
+          "sizeBytes": 36480
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/a1-15.starter.mp3",
+          "text": "Let's ...",
+          "spokenText": "Let's",
+          "textHash": "9b186a3d216717ea",
+          "voice": "af_bella",
+          "durationSeconds": 0.88,
+          "sizeBytes": 14976
+        }
+      }
+    },
+    "a1-16": {
+      "topicId": "a1-16",
+      "level": "A1",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_aoede",
+      "speed": 0.9,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/a1-16.example.mp3",
+          "text": "Let's meet at 5 o'clock on Friday!",
+          "spokenText": "Let's meet at 5 o'clock on Friday!",
+          "textHash": "6ee3711f3510c73a",
+          "voice": "af_aoede",
+          "durationSeconds": 2.41,
+          "sizeBytes": 39552
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/a1-16.sample.mp3",
+          "text": "I wake up at 7 o'clock.",
+          "spokenText": "I wake up at 7 o'clock.",
+          "textHash": "77e5506cfe55b20f",
+          "voice": "af_aoede",
+          "durationSeconds": 1.81,
+          "sizeBytes": 29952
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/a1-16.starter.mp3",
+          "text": "I wake up at ...",
+          "spokenText": "I wake up at",
+          "textHash": "0e061abfef082d11",
+          "voice": "af_aoede",
+          "durationSeconds": 1.28,
+          "sizeBytes": 21504
+        }
+      }
+    },
+    "a1-17": {
+      "topicId": "a1-17",
+      "level": "A1",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "am_puck",
+      "speed": 0.9,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/a1-17.example.mp3",
+          "text": "She is a careful driver and drives carefully.",
+          "spokenText": "She is a careful driver and drives carefully.",
+          "textHash": "28c7b0f48c0d760d",
+          "voice": "am_puck",
+          "durationSeconds": 3.03,
+          "sizeBytes": 49536
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/a1-17.sample.mp3",
+          "text": "I speak English pretty well.",
+          "spokenText": "I speak English pretty well.",
+          "textHash": "1a4f9b8f0558f1cf",
+          "voice": "am_puck",
+          "durationSeconds": 1.86,
+          "sizeBytes": 30720
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/a1-17.starter.mp3",
+          "text": "I ... very well.",
+          "spokenText": "I, very well.",
+          "textHash": "2ee830210a612ed7",
+          "voice": "am_puck",
+          "durationSeconds": 1.37,
+          "sizeBytes": 22656
+        }
+      }
+    },
+    "a1-18": {
+      "topicId": "a1-18",
+      "level": "A1",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_bella",
+      "speed": 0.9,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/a1-18.example.mp3",
+          "text": "I stayed home because it was raining.",
+          "spokenText": "I stayed home because it was raining.",
+          "textHash": "97605cadc10701dc",
+          "voice": "af_bella",
+          "durationSeconds": 2.58,
+          "sizeBytes": 42240
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/a1-18.sample.mp3",
+          "text": "I learn English because I love traveling.",
+          "spokenText": "I learn English because I love traveling.",
+          "textHash": "1bee59933cde52b8",
+          "voice": "af_bella",
+          "durationSeconds": 2.67,
+          "sizeBytes": 43776
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/a1-18.starter.mp3",
+          "text": "I learn English because ...",
+          "spokenText": "I learn English because",
+          "textHash": "f7cf02590a1a6a9c",
+          "voice": "af_bella",
+          "durationSeconds": 1.73,
+          "sizeBytes": 28800
+        }
+      }
+    },
+    "a2-01": {
+      "topicId": "a2-01",
+      "level": "A2",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "am_puck",
+      "speed": 0.94,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/a2-01.example.mp3",
+          "text": "The movie was awesome last night!",
+          "spokenText": "The movie was awesome last night!",
+          "textHash": "31c23aec1be77c8c",
+          "voice": "am_puck",
+          "durationSeconds": 1.99,
+          "sizeBytes": 32640
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/a2-01.sample.mp3",
+          "text": "Yesterday, I was at home with my family.",
+          "spokenText": "Yesterday, I was at home with my family.",
+          "textHash": "760b2bfd1528da24",
+          "voice": "am_puck",
+          "durationSeconds": 2.58,
+          "sizeBytes": 42240
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/a2-01.starter.mp3",
+          "text": "Yesterday, I was ...",
+          "spokenText": "Yesterday, I was",
+          "textHash": "9c4809c6f47e6540",
+          "voice": "am_puck",
+          "durationSeconds": 1.52,
+          "sizeBytes": 25344
+        }
+      }
+    },
+    "a2-02": {
+      "topicId": "a2-02",
+      "level": "A2",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_heart",
+      "speed": 0.94,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/a2-02.example.mp3",
+          "text": "I cooked dinner and watched a movie.",
+          "spokenText": "I cooked dinner and watched a movie.",
+          "textHash": "5392d8263102689e",
+          "voice": "af_heart",
+          "durationSeconds": 2.35,
+          "sizeBytes": 38400
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/a2-02.sample.mp3",
+          "text": "Yesterday, I watched a funny video.",
+          "spokenText": "Yesterday, I watched a funny video.",
+          "textHash": "ba6088ad7412094b",
+          "voice": "af_heart",
+          "durationSeconds": 2.56,
+          "sizeBytes": 41856
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/a2-02.starter.mp3",
+          "text": "Yesterday, I ...",
+          "spokenText": "Yesterday, I",
+          "textHash": "a9d6752ddc3c5e07",
+          "voice": "af_heart",
+          "durationSeconds": 1.47,
+          "sizeBytes": 24576
+        }
+      }
+    },
+    "a2-03": {
+      "topicId": "a2-03",
+      "level": "A2",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "am_puck",
+      "speed": 0.94,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/a2-03.example.mp3",
+          "text": "We went to the park, but we didn't buy coffee.",
+          "spokenText": "We went to the park, but we didn't buy coffee.",
+          "textHash": "fad3cf79ff0e84fd",
+          "voice": "am_puck",
+          "durationSeconds": 2.71,
+          "sizeBytes": 44160
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/a2-03.sample.mp3",
+          "text": "Yesterday, I went to the bakery and bought bread.",
+          "spokenText": "Yesterday, I went to the bakery and bought bread.",
+          "textHash": "bb02837a63634814",
+          "voice": "am_puck",
+          "durationSeconds": 2.97,
+          "sizeBytes": 48384
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/a2-03.starter.mp3",
+          "text": "Yesterday, I went to ...",
+          "spokenText": "Yesterday, I went to",
+          "textHash": "0468fe49e3147e24",
+          "voice": "am_puck",
+          "durationSeconds": 1.69,
+          "sizeBytes": 28032
+        }
+      }
+    },
+    "a2-04": {
+      "topicId": "a2-04",
+      "level": "A2",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_kore",
+      "speed": 0.94,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/a2-04.example.mp3",
+          "text": "I started learning English two months ago.",
+          "spokenText": "I started learning English two months ago.",
+          "textHash": "4ac5774d868b4b3c",
+          "voice": "af_kore",
+          "durationSeconds": 2.77,
+          "sizeBytes": 45312
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/a2-04.sample.mp3",
+          "text": "I watched a great movie three days ago.",
+          "spokenText": "I watched a great movie three days ago.",
+          "textHash": "fb91383c9e76abb4",
+          "voice": "af_kore",
+          "durationSeconds": 2.65,
+          "sizeBytes": 43392
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/a2-04.starter.mp3",
+          "text": "I watched a movie ...",
+          "spokenText": "I watched a movie",
+          "textHash": "5b499f02f7a54236",
+          "voice": "af_kore",
+          "durationSeconds": 1.52,
+          "sizeBytes": 25344
+        }
+      }
+    },
+    "a2-05": {
+      "topicId": "a2-05",
+      "level": "A2",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "am_michael",
+      "speed": 0.94,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/a2-05.example.mp3",
+          "text": "At 9 p.m., I was reading a cool book.",
+          "spokenText": "At 9 p.m., I was reading a cool book.",
+          "textHash": "456479756670db71",
+          "voice": "am_michael",
+          "durationSeconds": 3.56,
+          "sizeBytes": 57984
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/a2-05.sample.mp3",
+          "text": "At 9 last night, I was listening to a podcast.",
+          "spokenText": "At 9 last night, I was listening to a podcast.",
+          "textHash": "0df482a96c3726b7",
+          "voice": "am_michael",
+          "durationSeconds": 3.95,
+          "sizeBytes": 64128
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/a2-05.starter.mp3",
+          "text": "At 9 last night, I was ...",
+          "spokenText": "At 9 last night, I was",
+          "textHash": "1bd69db5f33b2f4a",
+          "voice": "am_michael",
+          "durationSeconds": 2.31,
+          "sizeBytes": 38016
+        }
+      }
+    },
+    "a2-06": {
+      "topicId": "a2-06",
+      "level": "A2",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_bella",
+      "speed": 0.94,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/a2-06.example.mp3",
+          "text": "I was making tea when my friend called.",
+          "spokenText": "I was making tea when my friend called.",
+          "textHash": "9afea61fb6f8cbcf",
+          "voice": "af_bella",
+          "durationSeconds": 2.33,
+          "sizeBytes": 38016
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/a2-06.sample.mp3",
+          "text": "I was watching TV when the lights went out.",
+          "spokenText": "I was watching TV when the lights went out.",
+          "textHash": "7f796f6ac185ddf8",
+          "voice": "af_bella",
+          "durationSeconds": 2.75,
+          "sizeBytes": 44928
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/a2-06.starter.mp3",
+          "text": "I was ... when ...",
+          "spokenText": "I was, when",
+          "textHash": "005889681b23cb01",
+          "voice": "af_bella",
+          "durationSeconds": 1.26,
+          "sizeBytes": 21120
+        }
+      }
+    },
+    "a2-07": {
+      "topicId": "a2-07",
+      "level": "A2",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_kore",
+      "speed": 0.94,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/a2-07.example.mp3",
+          "text": "Don't worry, I will help you carry that!",
+          "spokenText": "Don't worry, I will help you carry that!",
+          "textHash": "6aac78193fa53f87",
+          "voice": "af_kore",
+          "durationSeconds": 2.37,
+          "sizeBytes": 38784
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/a2-07.sample.mp3",
+          "text": "I promise I will study for twenty minutes tomorrow.",
+          "spokenText": "I promise I will study for twenty minutes tomorrow.",
+          "textHash": "fdb72fab53f2c9f7",
+          "voice": "af_kore",
+          "durationSeconds": 3.39,
+          "sizeBytes": 55296
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/a2-07.starter.mp3",
+          "text": "I promise I will ...",
+          "spokenText": "I promise I will",
+          "textHash": "a5ebf3dcf70f61ef",
+          "voice": "af_kore",
+          "durationSeconds": 1.58,
+          "sizeBytes": 26112
+        }
+      }
+    },
+    "a2-08": {
+      "topicId": "a2-08",
+      "level": "A2",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_kore",
+      "speed": 0.94,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/a2-08.example.mp3",
+          "text": "Look at those dark clouds! It is going to rain.",
+          "spokenText": "Look at those dark clouds! It is going to rain.",
+          "textHash": "1c691b2256ae29de",
+          "voice": "af_kore",
+          "durationSeconds": 3.12,
+          "sizeBytes": 50688
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/a2-08.sample.mp3",
+          "text": "This weekend, I am going to visit my grandparents.",
+          "spokenText": "This weekend, I am going to visit my grandparents.",
+          "textHash": "9866d402198c9a94",
+          "voice": "af_kore",
+          "durationSeconds": 3.44,
+          "sizeBytes": 56064
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/a2-08.starter.mp3",
+          "text": "This weekend, I am going to ...",
+          "spokenText": "This weekend, I am going to",
+          "textHash": "41ec3c7b410887fb",
+          "voice": "af_kore",
+          "durationSeconds": 2.05,
+          "sizeBytes": 33792
+        }
+      }
+    },
+    "a2-09": {
+      "topicId": "a2-09",
+      "level": "A2",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_aoede",
+      "speed": 0.94,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/a2-09.example.mp3",
+          "text": "I'm meeting Sara for coffee tomorrow at 5.",
+          "spokenText": "I'm meeting Sara for coffee tomorrow at 5.",
+          "textHash": "1f0a7df65117b128",
+          "voice": "af_aoede",
+          "durationSeconds": 2.73,
+          "sizeBytes": 44544
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/a2-09.sample.mp3",
+          "text": "Tomorrow, I'm meeting my friend after work.",
+          "spokenText": "Tomorrow, I'm meeting my friend after work.",
+          "textHash": "6d0541b09e01b3ed",
+          "voice": "af_aoede",
+          "durationSeconds": 2.63,
+          "sizeBytes": 43008
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/a2-09.starter.mp3",
+          "text": "Tomorrow, I'm ...",
+          "spokenText": "Tomorrow, I'm",
+          "textHash": "c99cd0e61d6f0f9d",
+          "voice": "af_aoede",
+          "durationSeconds": 1.28,
+          "sizeBytes": 21504
+        }
+      }
+    },
+    "a2-10": {
+      "topicId": "a2-10",
+      "level": "A2",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_bella",
+      "speed": 0.94,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/a2-10.example.mp3",
+          "text": "I have visited Shiraz twice!",
+          "spokenText": "I have visited Shiraz twice!",
+          "textHash": "2953ad348d686885",
+          "voice": "af_bella",
+          "durationSeconds": 2.01,
+          "sizeBytes": 33024
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/a2-10.sample.mp3",
+          "text": "I have tried sushi once.",
+          "spokenText": "I have tried sushi once.",
+          "textHash": "2d03b0894774e5bd",
+          "voice": "af_bella",
+          "durationSeconds": 1.77,
+          "sizeBytes": 29184
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/a2-10.starter.mp3",
+          "text": "I have ...",
+          "spokenText": "I have",
+          "textHash": "dc69775ffa409146",
+          "voice": "af_bella",
+          "durationSeconds": 0.98,
+          "sizeBytes": 16512
+        }
+      }
+    },
+    "a2-11": {
+      "topicId": "a2-11",
+      "level": "A2",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_bella",
+      "speed": 0.94,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/a2-11.example.mp3",
+          "text": "I have lived here for three years.",
+          "spokenText": "I have lived here for three years.",
+          "textHash": "0cf3e784cb5df24c",
+          "voice": "af_bella",
+          "durationSeconds": 2.05,
+          "sizeBytes": 33792
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/a2-11.sample.mp3",
+          "text": "I have studied English for six months.",
+          "spokenText": "I have studied English for six months.",
+          "textHash": "609ba5fa7c575a37",
+          "voice": "af_bella",
+          "durationSeconds": 2.28,
+          "sizeBytes": 37632
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/a2-11.starter.mp3",
+          "text": "I have studied English for ...",
+          "spokenText": "I have studied English for",
+          "textHash": "f9db3885bee08b09",
+          "voice": "af_bella",
+          "durationSeconds": 1.77,
+          "sizeBytes": 29184
+        }
+      }
+    },
+    "a2-12": {
+      "topicId": "a2-12",
+      "level": "A2",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_kore",
+      "speed": 0.94,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/a2-12.example.mp3",
+          "text": "I have been to Kish. I went there last summer!",
+          "spokenText": "I have been to Kish. I went there last summer!",
+          "textHash": "4be286b4db93bf5c",
+          "voice": "af_kore",
+          "durationSeconds": 2.67,
+          "sizeBytes": 43776
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/a2-12.sample.mp3",
+          "text": "I have been to Isfahan. I went there last year.",
+          "spokenText": "I have been to Isfahan. I went there last year.",
+          "textHash": "6c8ca19b9526120c",
+          "voice": "af_kore",
+          "durationSeconds": 2.97,
+          "sizeBytes": 48384
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/a2-12.starter.mp3",
+          "text": "I have been to ... I went there ...",
+          "spokenText": "I have been to, I went there",
+          "textHash": "124ba9c261599f6c",
+          "voice": "af_kore",
+          "durationSeconds": 1.79,
+          "sizeBytes": 29568
+        }
+      }
+    },
+    "a2-13": {
+      "topicId": "a2-13",
+      "level": "A2",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "am_michael",
+      "speed": 0.94,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/a2-13.example.mp3",
+          "text": "Tea is cheaper than coffee, and water is the cheapest!",
+          "spokenText": "Tea is cheaper than coffee, and water is the cheapest!",
+          "textHash": "078bd2c875b19c64",
+          "voice": "am_michael",
+          "durationSeconds": 3.76,
+          "sizeBytes": 61056
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/a2-13.sample.mp3",
+          "text": "Summer is warmer than winter.",
+          "spokenText": "Summer is warmer than winter.",
+          "textHash": "9dbdb400adce5094",
+          "voice": "am_michael",
+          "durationSeconds": 2.22,
+          "sizeBytes": 36480
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/a2-13.starter.mp3",
+          "text": "... is warmer than ...",
+          "spokenText": "is warmer than",
+          "textHash": "21122bebffcb1195",
+          "voice": "am_michael",
+          "durationSeconds": 1.49,
+          "sizeBytes": 24960
+        }
+      }
+    },
+    "a2-14": {
+      "topicId": "a2-14",
+      "level": "A2",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_kore",
+      "speed": 0.94,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/a2-14.example.mp3",
+          "text": "This tea is too hot, so it isn't cool enough yet.",
+          "spokenText": "This tea is too hot, so it isn't cool enough yet.",
+          "textHash": "3101d5f6d4deb2c1",
+          "voice": "af_kore",
+          "durationSeconds": 3.2,
+          "sizeBytes": 52224
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/a2-14.sample.mp3",
+          "text": "This coffee is too sweet for me.",
+          "spokenText": "This coffee is too sweet for me.",
+          "textHash": "da2761930e3439ab",
+          "voice": "af_kore",
+          "durationSeconds": 2.22,
+          "sizeBytes": 36480
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/a2-14.starter.mp3",
+          "text": "This ... is too ...",
+          "spokenText": "This, is too",
+          "textHash": "bb8001c6fab71c17",
+          "voice": "af_kore",
+          "durationSeconds": 1.35,
+          "sizeBytes": 22656
+        }
+      }
+    },
+    "a2-15": {
+      "topicId": "a2-15",
+      "level": "A2",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_heart",
+      "speed": 0.94,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/a2-15.example.mp3",
+          "text": "I have a few cookies and a little milk.",
+          "spokenText": "I have a few cookies and a little milk.",
+          "textHash": "d7783f2002aae2f9",
+          "voice": "af_heart",
+          "durationSeconds": 2.39,
+          "sizeBytes": 39168
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/a2-15.sample.mp3",
+          "text": "I have a few really good friends.",
+          "spokenText": "I have a few really good friends.",
+          "textHash": "39e8c929fc8b43c0",
+          "voice": "af_heart",
+          "durationSeconds": 2.09,
+          "sizeBytes": 34560
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/a2-15.starter.mp3",
+          "text": "I have a few ...",
+          "spokenText": "I have a few",
+          "textHash": "8c52a58e9612a492",
+          "voice": "af_heart",
+          "durationSeconds": 1.35,
+          "sizeBytes": 22656
+        }
+      }
+    },
+    "a2-16": {
+      "topicId": "a2-16",
+      "level": "A2",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_bella",
+      "speed": 0.94,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/a2-16.example.mp3",
+          "text": "You should drink more water, and you mustn't skip sleep!",
+          "spokenText": "You should drink more water, and you mustn't skip sleep!",
+          "textHash": "b1650932e5f18491",
+          "voice": "af_bella",
+          "durationSeconds": 3.24,
+          "sizeBytes": 52992
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/a2-16.sample.mp3",
+          "text": "You should practice speaking every day.",
+          "spokenText": "You should practice speaking every day.",
+          "textHash": "12772809fd08dad8",
+          "voice": "af_bella",
+          "durationSeconds": 2.26,
+          "sizeBytes": 37248
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/a2-16.starter.mp3",
+          "text": "You should ...",
+          "spokenText": "You should",
+          "textHash": "927b602b7e127977",
+          "voice": "af_bella",
+          "durationSeconds": 0.98,
+          "sizeBytes": 16512
+        }
+      }
+    },
+    "a2-17": {
+      "topicId": "a2-17",
+      "level": "A2",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_bella",
+      "speed": 0.94,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/a2-17.example.mp3",
+          "text": "Could you pass me the salt, please?",
+          "spokenText": "Could you pass me the salt, please?",
+          "textHash": "59be4fb7de6c9681",
+          "voice": "af_bella",
+          "durationSeconds": 2.07,
+          "sizeBytes": 34176
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/a2-17.sample.mp3",
+          "text": "Could you please open the window?",
+          "spokenText": "Could you please open the window?",
+          "textHash": "261a9ab5107aa79e",
+          "voice": "af_bella",
+          "durationSeconds": 1.96,
+          "sizeBytes": 32256
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/a2-17.starter.mp3",
+          "text": "Could you please ...",
+          "spokenText": "Could you please",
+          "textHash": "bfdfd4a0d00072cd",
+          "voice": "af_bella",
+          "durationSeconds": 1.28,
+          "sizeBytes": 21504
+        }
+      }
+    },
+    "a2-18": {
+      "topicId": "a2-18",
+      "level": "A2",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "am_michael",
+      "speed": 0.94,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/a2-18.example.mp3",
+          "text": "I enjoy cooking, and I want to make pizza tonight!",
+          "spokenText": "I enjoy cooking, and I want to make pizza tonight!",
+          "textHash": "a61a213f91fc26fc",
+          "voice": "am_michael",
+          "durationSeconds": 3.78,
+          "sizeBytes": 61440
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/a2-18.sample.mp3",
+          "text": "I enjoy listening to music while walking.",
+          "spokenText": "I enjoy listening to music while walking.",
+          "textHash": "34b5040d57e14f3e",
+          "voice": "am_michael",
+          "durationSeconds": 3.05,
+          "sizeBytes": 49920
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/a2-18.starter.mp3",
+          "text": "I enjoy ...",
+          "spokenText": "I enjoy",
+          "textHash": "de6c07c732e31138",
+          "voice": "am_michael",
+          "durationSeconds": 1.52,
+          "sizeBytes": 25344
+        }
+      }
+    },
+    "a2-19": {
+      "topicId": "a2-19",
+      "level": "A2",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_kore",
+      "speed": 0.94,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/a2-19.example.mp3",
+          "text": "That's the cozy café where we met!",
+          "spokenText": "That's the cozy café where we met!",
+          "textHash": "792393c193c8ec21",
+          "voice": "af_kore",
+          "durationSeconds": 2.26,
+          "sizeBytes": 37248
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/a2-19.sample.mp3",
+          "text": "My mom is the person who makes the best tea.",
+          "spokenText": "My mom is the person who makes the best tea.",
+          "textHash": "7e97c02be02c0294",
+          "voice": "af_kore",
+          "durationSeconds": 2.97,
+          "sizeBytes": 48384
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/a2-19.starter.mp3",
+          "text": "My ... is the person who ...",
+          "spokenText": "My, is the person who",
+          "textHash": "a2e6f602289f94cf",
+          "voice": "af_kore",
+          "durationSeconds": 1.77,
+          "sizeBytes": 29184
+        }
+      }
+    },
+    "a2-20": {
+      "topicId": "a2-20",
+      "level": "A2",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_heart",
+      "speed": 0.94,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/a2-20.example.mp3",
+          "text": "If it rains tomorrow, we will watch a movie at home.",
+          "spokenText": "If it rains tomorrow, we will watch a movie at home.",
+          "textHash": "33e9158adedf8acf",
+          "voice": "af_heart",
+          "durationSeconds": 3.18,
+          "sizeBytes": 51840
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/a2-20.sample.mp3",
+          "text": "If I have free time, I will go for a walk.",
+          "spokenText": "If I have free time, I will go for a walk.",
+          "textHash": "1f95d409e10b186a",
+          "voice": "af_heart",
+          "durationSeconds": 2.95,
+          "sizeBytes": 48000
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/a2-20.starter.mp3",
+          "text": "If I have free time, I will ...",
+          "spokenText": "If I have free time, I will",
+          "textHash": "e94b3660ed1899e2",
+          "voice": "af_heart",
+          "durationSeconds": 2.03,
+          "sizeBytes": 33408
+        }
+      }
+    },
+    "b1-01": {
+      "topicId": "b1-01",
+      "level": "B1",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "am_michael",
+      "speed": 0.98,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/b1-01.example.mp3",
+          "text": "It has been raining since morning, so the streets are wet.",
+          "spokenText": "It has been raining since morning, so the streets are wet.",
+          "textHash": "0202b6e09cc8f892",
+          "voice": "am_michael",
+          "durationSeconds": 3.78,
+          "sizeBytes": 61440
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/b1-01.sample.mp3",
+          "text": "I have been learning English for two years.",
+          "spokenText": "I have been learning English for two years.",
+          "textHash": "49cf28a8cb85515d",
+          "voice": "am_michael",
+          "durationSeconds": 2.67,
+          "sizeBytes": 43776
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/b1-01.starter.mp3",
+          "text": "I have been learning English for...",
+          "spokenText": "I have been learning English for",
+          "textHash": "49ffefabac1b942a",
+          "voice": "am_michael",
+          "durationSeconds": 2.01,
+          "sizeBytes": 33024
+        }
+      }
+    },
+    "b1-02": {
+      "topicId": "b1-02",
+      "level": "B1",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "am_michael",
+      "speed": 0.98,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/b1-02.example.mp3",
+          "text": "When we got to the station, the train had already left.",
+          "spokenText": "When we got to the station, the train had already left.",
+          "textHash": "e59389256dba1483",
+          "voice": "am_michael",
+          "durationSeconds": 3.59,
+          "sizeBytes": 58368
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/b1-02.sample.mp3",
+          "text": "When I got home, my family had already started dinner.",
+          "spokenText": "When I got home, my family had already started dinner.",
+          "textHash": "6b828120d762f4cc",
+          "voice": "am_michael",
+          "durationSeconds": 3.84,
+          "sizeBytes": 62592
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/b1-02.starter.mp3",
+          "text": "When I got home, my family had already...",
+          "spokenText": "When I got home, my family had already",
+          "textHash": "8c2f673b6a360309",
+          "voice": "am_michael",
+          "durationSeconds": 3.03,
+          "sizeBytes": 49536
+        }
+      }
+    },
+    "b1-03": {
+      "topicId": "b1-03",
+      "level": "B1",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_aoede",
+      "speed": 0.98,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/b1-03.example.mp3",
+          "text": "The sun was shining when I realized I had forgotten my keys.",
+          "spokenText": "The sun was shining when I realized I had forgotten my keys.",
+          "textHash": "4c0ed889933e79e2",
+          "voice": "af_aoede",
+          "durationSeconds": 3.63,
+          "sizeBytes": 59136
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/b1-03.sample.mp3",
+          "text": "I was drinking coffee when my phone suddenly rang.",
+          "spokenText": "I was drinking coffee when my phone suddenly rang.",
+          "textHash": "1245d366bb3a7c50",
+          "voice": "af_aoede",
+          "durationSeconds": 2.86,
+          "sizeBytes": 46848
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/b1-03.starter.mp3",
+          "text": "I was drinking coffee when...",
+          "spokenText": "I was drinking coffee when",
+          "textHash": "f1130ebddc635d5d",
+          "voice": "af_aoede",
+          "durationSeconds": 1.73,
+          "sizeBytes": 28800
+        }
+      }
+    },
+    "b1-04": {
+      "topicId": "b1-04",
+      "level": "B1",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_bella",
+      "speed": 0.98,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/b1-04.example.mp3",
+          "text": "I will text you as soon as I land in Tehran.",
+          "spokenText": "I will text you as soon as I land in Tehran.",
+          "textHash": "8bd3a3b5e47153de",
+          "voice": "af_bella",
+          "durationSeconds": 2.82,
+          "sizeBytes": 46080
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/b1-04.sample.mp3",
+          "text": "I will call you as soon as I finish my work.",
+          "spokenText": "I will call you as soon as I finish my work.",
+          "textHash": "725db954d02c880d",
+          "voice": "af_bella",
+          "durationSeconds": 2.69,
+          "sizeBytes": 44160
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/b1-04.starter.mp3",
+          "text": "I will call you as soon as I...",
+          "spokenText": "I will call you as soon as I",
+          "textHash": "6c534519c0c95261",
+          "voice": "af_bella",
+          "durationSeconds": 1.73,
+          "sizeBytes": 28800
+        }
+      }
+    },
+    "b1-05": {
+      "topicId": "b1-05",
+      "level": "B1",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_bella",
+      "speed": 0.98,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/b1-05.example.mp3",
+          "text": "You needn't print the ticket; your phone is enough.",
+          "spokenText": "You needn't print the ticket; your phone is enough.",
+          "textHash": "d65edf1248b674d6",
+          "voice": "af_bella",
+          "durationSeconds": 2.84,
+          "sizeBytes": 46464
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/b1-05.sample.mp3",
+          "text": "At school, we weren't allowed to use our phones.",
+          "spokenText": "At school, we weren't allowed to use our phones.",
+          "textHash": "5319c301d90a6a32",
+          "voice": "af_bella",
+          "durationSeconds": 2.82,
+          "sizeBytes": 46080
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/b1-05.starter.mp3",
+          "text": "At school, we weren't allowed to...",
+          "spokenText": "At school, we weren't allowed to",
+          "textHash": "d919747a62bd19d6",
+          "voice": "af_bella",
+          "durationSeconds": 2.13,
+          "sizeBytes": 34944
+        }
+      }
+    },
+    "b1-06": {
+      "topicId": "b1-06",
+      "level": "B1",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "am_puck",
+      "speed": 0.98,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/b1-06.example.mp3",
+          "text": "The lights are on, so someone must be home.",
+          "spokenText": "The lights are on, so someone must be home.",
+          "textHash": "a66db0db9a854c29",
+          "voice": "am_puck",
+          "durationSeconds": 2.52,
+          "sizeBytes": 41088
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/b1-06.sample.mp3",
+          "text": "He isn't answering, so he must be sleeping.",
+          "spokenText": "He isn't answering, so he must be sleeping.",
+          "textHash": "99bc4c1716cfa093",
+          "voice": "am_puck",
+          "durationSeconds": 2.63,
+          "sizeBytes": 43008
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/b1-06.starter.mp3",
+          "text": "He isn't answering, so he might be...",
+          "spokenText": "He isn't answering, so he might be",
+          "textHash": "8906d7bb31453374",
+          "voice": "am_puck",
+          "durationSeconds": 2.22,
+          "sizeBytes": 36480
+        }
+      }
+    },
+    "b1-07": {
+      "topicId": "b1-07",
+      "level": "B1",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_bella",
+      "speed": 0.98,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/b1-07.example.mp3",
+          "text": "If I had a magic carpet, I would fly to work.",
+          "spokenText": "If I had a magic carpet, I would fly to work.",
+          "textHash": "d27d09ecad50ef19",
+          "voice": "af_bella",
+          "durationSeconds": 3.09,
+          "sizeBytes": 50304
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/b1-07.sample.mp3",
+          "text": "If I had a free week, I would travel to the beach.",
+          "spokenText": "If I had a free week, I would travel to the beach.",
+          "textHash": "51a852d22b9ff7be",
+          "voice": "af_bella",
+          "durationSeconds": 3.07,
+          "sizeBytes": 50304
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/b1-07.starter.mp3",
+          "text": "If I had a free week, I would...",
+          "spokenText": "If I had a free week, I would",
+          "textHash": "263c7003a3674147",
+          "voice": "af_bella",
+          "durationSeconds": 2.11,
+          "sizeBytes": 34944
+        }
+      }
+    },
+    "b1-08": {
+      "topicId": "b1-08",
+      "level": "B1",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_kore",
+      "speed": 0.98,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/b1-08.example.mp3",
+          "text": "Fresh bread is baked here every morning.",
+          "spokenText": "Fresh bread is baked here every morning.",
+          "textHash": "9e6bcbd173e1a0bb",
+          "voice": "af_kore",
+          "durationSeconds": 2.52,
+          "sizeBytes": 41088
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/b1-08.sample.mp3",
+          "text": "This cake was made by my mom.",
+          "spokenText": "This cake was made by my mom.",
+          "textHash": "42488a731cf7d7ce",
+          "voice": "af_kore",
+          "durationSeconds": 2.16,
+          "sizeBytes": 35328
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/b1-08.starter.mp3",
+          "text": "My phone was made in...",
+          "spokenText": "My phone was made in",
+          "textHash": "616627d0b70ea33f",
+          "voice": "af_kore",
+          "durationSeconds": 1.56,
+          "sizeBytes": 25728
+        }
+      }
+    },
+    "b1-09": {
+      "topicId": "b1-09",
+      "level": "B1",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "am_puck",
+      "speed": 0.98,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/b1-09.example.mp3",
+          "text": "Sara told me that she was tired.",
+          "spokenText": "Sara told me that she was tired.",
+          "textHash": "926a81e07bfb5f31",
+          "voice": "am_puck",
+          "durationSeconds": 2.11,
+          "sizeBytes": 34944
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/b1-09.sample.mp3",
+          "text": "My friend told me that the coffee was great.",
+          "spokenText": "My friend told me that the coffee was great.",
+          "textHash": "aa9e407a7fa72e55",
+          "voice": "am_puck",
+          "durationSeconds": 2.54,
+          "sizeBytes": 41472
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/b1-09.starter.mp3",
+          "text": "My friend told me that...",
+          "spokenText": "My friend told me that",
+          "textHash": "4a6b25e03b71678b",
+          "voice": "am_puck",
+          "durationSeconds": 1.56,
+          "sizeBytes": 25728
+        }
+      }
+    },
+    "b1-10": {
+      "topicId": "b1-10",
+      "level": "B1",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_aoede",
+      "speed": 0.98,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/b1-10.example.mp3",
+          "text": "She asked me where I lived.",
+          "spokenText": "She asked me where I lived.",
+          "textHash": "d5d3b4595e74829f",
+          "voice": "af_aoede",
+          "durationSeconds": 1.64,
+          "sizeBytes": 27264
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/b1-10.sample.mp3",
+          "text": "My mom told me not to stay up late.",
+          "spokenText": "My mom told me not to stay up late.",
+          "textHash": "43ab8f3bddfb0e96",
+          "voice": "af_aoede",
+          "durationSeconds": 2.33,
+          "sizeBytes": 38016
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/b1-10.starter.mp3",
+          "text": "My mom told me to...",
+          "spokenText": "My mom told me to",
+          "textHash": "35e4129b853edd95",
+          "voice": "af_aoede",
+          "durationSeconds": 1.56,
+          "sizeBytes": 25728
+        }
+      }
+    },
+    "b1-11": {
+      "topicId": "b1-11",
+      "level": "B1",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_heart",
+      "speed": 0.98,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/b1-11.example.mp3",
+          "text": "My sister, who lives in Shiraz, loves painting.",
+          "spokenText": "My sister, who lives in Shiraz, loves painting.",
+          "textHash": "fdecfe2f499524e5",
+          "voice": "af_heart",
+          "durationSeconds": 3.16,
+          "sizeBytes": 51456
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/b1-11.sample.mp3",
+          "text": "My city, which is near the mountains, is very cozy.",
+          "spokenText": "My city, which is near the mountains, is very cozy.",
+          "textHash": "82b8487395036f72",
+          "voice": "af_heart",
+          "durationSeconds": 3.41,
+          "sizeBytes": 55680
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/b1-11.starter.mp3",
+          "text": "My best friend, who lives in...",
+          "spokenText": "My best friend, who lives in",
+          "textHash": "9daa8888b347b6f2",
+          "voice": "af_heart",
+          "durationSeconds": 2.07,
+          "sizeBytes": 34176
+        }
+      }
+    },
+    "b1-12": {
+      "topicId": "b1-12",
+      "level": "B1",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "am_puck",
+      "speed": 0.98,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/b1-12.example.mp3",
+          "text": "I stopped to buy some bread on my way home.",
+          "spokenText": "I stopped to buy some bread on my way home.",
+          "textHash": "54f9e34546d89606",
+          "voice": "am_puck",
+          "durationSeconds": 2.77,
+          "sizeBytes": 45312
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/b1-12.sample.mp3",
+          "text": "I must remember to charge my phone tonight.",
+          "spokenText": "I must remember to charge my phone tonight.",
+          "textHash": "e492a7778d9a23a3",
+          "voice": "am_puck",
+          "durationSeconds": 2.8,
+          "sizeBytes": 45696
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/b1-12.starter.mp3",
+          "text": "I need to remember to...",
+          "spokenText": "I need to remember to",
+          "textHash": "bc4ae69f03a1d54d",
+          "voice": "am_puck",
+          "durationSeconds": 1.62,
+          "sizeBytes": 26880
+        }
+      }
+    },
+    "b1-13": {
+      "topicId": "b1-13",
+      "level": "B1",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_bella",
+      "speed": 0.98,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/b1-13.example.mp3",
+          "text": "I used to wake up late, but now I'm used to waking up early.",
+          "spokenText": "I used to wake up late, but now I'm used to waking up early.",
+          "textHash": "ac44222211c91b26",
+          "voice": "af_bella",
+          "durationSeconds": 3.84,
+          "sizeBytes": 62592
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/b1-13.sample.mp3",
+          "text": "When I was a kid, I used to watch cartoons every morning.",
+          "spokenText": "When I was a kid, I used to watch cartoons every morning.",
+          "textHash": "4cf0df67943584b2",
+          "voice": "af_bella",
+          "durationSeconds": 3.67,
+          "sizeBytes": 59520
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/b1-13.starter.mp3",
+          "text": "When I was a kid, I used to...",
+          "spokenText": "When I was a kid, I used to",
+          "textHash": "e8bc4767492113d9",
+          "voice": "af_bella",
+          "durationSeconds": 1.99,
+          "sizeBytes": 32640
+        }
+      }
+    },
+    "b1-14": {
+      "topicId": "b1-14",
+      "level": "B1",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "am_michael",
+      "speed": 0.98,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/b1-14.example.mp3",
+          "text": "It was such a funny movie that we couldn't stop laughing.",
+          "spokenText": "It was such a funny movie that we couldn't stop laughing.",
+          "textHash": "7616d23c1dd3c9b8",
+          "voice": "am_michael",
+          "durationSeconds": 3.73,
+          "sizeBytes": 60672
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/b1-14.sample.mp3",
+          "text": "The pizza was so good that I ate three slices.",
+          "spokenText": "The pizza was so good that I ate three slices.",
+          "textHash": "154f026bf0c1a124",
+          "voice": "am_michael",
+          "durationSeconds": 3.27,
+          "sizeBytes": 53376
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/b1-14.starter.mp3",
+          "text": "It was such a good day that...",
+          "spokenText": "It was such a good day that",
+          "textHash": "8ec77ed5c6eb5e97",
+          "voice": "am_michael",
+          "durationSeconds": 1.99,
+          "sizeBytes": 32640
+        }
+      }
+    },
+    "b1-15": {
+      "topicId": "b1-15",
+      "level": "B1",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_kore",
+      "speed": 0.98,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/b1-15.example.mp3",
+          "text": "You like chocolate, don't you?",
+          "spokenText": "You like chocolate, don't you?",
+          "textHash": "3c1d97b5878c4b1f",
+          "voice": "af_kore",
+          "durationSeconds": 1.77,
+          "sizeBytes": 29184
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/b1-15.sample.mp3",
+          "text": "The weather is nice today, isn't it?",
+          "spokenText": "The weather is nice today, isn't it?",
+          "textHash": "54615a739028845e",
+          "voice": "af_kore",
+          "durationSeconds": 2.26,
+          "sizeBytes": 37248
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/b1-15.starter.mp3",
+          "text": "English is fun, ...",
+          "spokenText": "English is fun",
+          "textHash": "500fc11fd497a0b2",
+          "voice": "af_kore",
+          "durationSeconds": 1.35,
+          "sizeBytes": 22656
+        }
+      }
+    },
+    "b1-16": {
+      "topicId": "b1-16",
+      "level": "B1",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "am_puck",
+      "speed": 0.98,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/b1-16.example.mp3",
+          "text": "The movie was boring, so I felt really bored.",
+          "spokenText": "The movie was boring, so I felt really bored.",
+          "textHash": "805dfb4916a0fe90",
+          "voice": "am_puck",
+          "durationSeconds": 2.88,
+          "sizeBytes": 47232
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/b1-16.sample.mp3",
+          "text": "The book was amazing, and I felt excited.",
+          "spokenText": "The book was amazing, and I felt excited.",
+          "textHash": "2743b89171bb099e",
+          "voice": "am_puck",
+          "durationSeconds": 2.71,
+          "sizeBytes": 44160
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/b1-16.starter.mp3",
+          "text": "Today was tiring, so I feel...",
+          "spokenText": "Today was tiring, so I feel",
+          "textHash": "6a2a93403a067244",
+          "voice": "am_puck",
+          "durationSeconds": 2.07,
+          "sizeBytes": 34176
+        }
+      }
+    },
+    "b1-17": {
+      "topicId": "b1-17",
+      "level": "B1",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_aoede",
+      "speed": 0.98,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/b1-17.example.mp3",
+          "text": "Both shirts are nice, but neither of them fits me.",
+          "spokenText": "Both shirts are nice, but neither of them fits me.",
+          "textHash": "64cc954b0bedfceb",
+          "voice": "af_aoede",
+          "durationSeconds": 2.88,
+          "sizeBytes": 47232
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/b1-17.sample.mp3",
+          "text": "I like both tea and coffee in the morning.",
+          "spokenText": "I like both tea and coffee in the morning.",
+          "textHash": "eaa5db1e9d2cfc5c",
+          "voice": "af_aoede",
+          "durationSeconds": 2.39,
+          "sizeBytes": 39168
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/b1-17.starter.mp3",
+          "text": "I like both tea and...",
+          "spokenText": "I like both tea and",
+          "textHash": "6e0d2887557156d3",
+          "voice": "af_aoede",
+          "durationSeconds": 1.56,
+          "sizeBytes": 25728
+        }
+      }
+    },
+    "b1-18": {
+      "topicId": "b1-18",
+      "level": "B1",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "am_puck",
+      "speed": 0.98,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/b1-18.example.mp3",
+          "text": "We took a ten-minute break and drank some tea.",
+          "spokenText": "We took a ten-minute break and drank some tea.",
+          "textHash": "970dc52e7b189ab2",
+          "voice": "am_puck",
+          "durationSeconds": 2.69,
+          "sizeBytes": 44160
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/b1-18.sample.mp3",
+          "text": "It is a fifteen-minute walk to my favorite park.",
+          "spokenText": "It is a fifteen-minute walk to my favorite park.",
+          "textHash": "f2fa4fc3a6dacce5",
+          "voice": "am_puck",
+          "durationSeconds": 3.12,
+          "sizeBytes": 50688
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/b1-18.starter.mp3",
+          "text": "It is a ten-minute walk to...",
+          "spokenText": "It is a ten-minute walk to",
+          "textHash": "71f0b7abf5878dc2",
+          "voice": "am_puck",
+          "durationSeconds": 1.86,
+          "sizeBytes": 30720
+        }
+      }
+    },
+    "b1-19": {
+      "topicId": "b1-19",
+      "level": "B1",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_bella",
+      "speed": 0.98,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/b1-19.example.mp3",
+          "text": "The TV is loud. Please turn it down!",
+          "spokenText": "The TV is loud. Please turn it down!",
+          "textHash": "7689da68a329a4e4",
+          "voice": "af_bella",
+          "durationSeconds": 2.77,
+          "sizeBytes": 45312
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/b1-19.sample.mp3",
+          "text": "Before I sleep, I turn the lights off.",
+          "spokenText": "Before I sleep, I turn the lights off.",
+          "textHash": "e0c1da0d64f1dc4e",
+          "voice": "af_bella",
+          "durationSeconds": 2.45,
+          "sizeBytes": 40320
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/b1-19.starter.mp3",
+          "text": "Before I sleep, I turn...",
+          "spokenText": "Before I sleep, I turn",
+          "textHash": "6b86388a8742fb41",
+          "voice": "af_bella",
+          "durationSeconds": 1.84,
+          "sizeBytes": 30336
+        }
+      }
+    },
+    "b1-20": {
+      "topicId": "b1-20",
+      "level": "B1",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_kore",
+      "speed": 0.98,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/b1-20.example.mp3",
+          "text": "I left early so that I could catch the bus.",
+          "spokenText": "I left early so that I could catch the bus.",
+          "textHash": "7c9812c033bf39a2",
+          "voice": "af_kore",
+          "durationSeconds": 2.6,
+          "sizeBytes": 42624
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/b1-20.sample.mp3",
+          "text": "I study English so that I can watch movies without subtitles.",
+          "spokenText": "I study English so that I can watch movies without subtitles.",
+          "textHash": "ae6135c907e352d1",
+          "voice": "af_kore",
+          "durationSeconds": 4.33,
+          "sizeBytes": 70272
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/b1-20.starter.mp3",
+          "text": "I study English so that I can...",
+          "spokenText": "I study English so that I can",
+          "textHash": "11beac5bd11f18d2",
+          "voice": "af_kore",
+          "durationSeconds": 2.09,
+          "sizeBytes": 34560
+        }
+      }
+    },
+    "b1-21": {
+      "topicId": "b1-21",
+      "level": "B1",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_bella",
+      "speed": 0.98,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/b1-21.example.mp3",
+          "text": "The trip was short; however, we had a wonderful time.",
+          "spokenText": "The trip was short; however, we had a wonderful time.",
+          "textHash": "a0bb9df3d971d786",
+          "voice": "af_bella",
+          "durationSeconds": 3.5,
+          "sizeBytes": 56832
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/b1-21.sample.mp3",
+          "text": "I was tired; however, I finished my homework.",
+          "spokenText": "I was tired; however, I finished my homework.",
+          "textHash": "58802f3411842889",
+          "voice": "af_bella",
+          "durationSeconds": 3.16,
+          "sizeBytes": 51456
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/b1-21.starter.mp3",
+          "text": "I was tired; however, ...",
+          "spokenText": "I was tired; however",
+          "textHash": "47373b57233676cd",
+          "voice": "af_bella",
+          "durationSeconds": 1.9,
+          "sizeBytes": 31488
+        }
+      }
+    },
+    "b2-01": {
+      "topicId": "b2-01",
+      "level": "B2",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_kore",
+      "speed": 1.0,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/b2-01.example.mp3",
+          "text": "Her eyes were red because she had been reading for hours.",
+          "spokenText": "Her eyes were red because she had been reading for hours.",
+          "textHash": "91d6a8a6fde030e2",
+          "voice": "af_kore",
+          "durationSeconds": 3.35,
+          "sizeBytes": 54528
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/b2-01.sample.mp3",
+          "text": "I was tired because I had been studying all afternoon.",
+          "spokenText": "I was tired because I had been studying all afternoon.",
+          "textHash": "bc3fe97deebe9d3b",
+          "voice": "af_kore",
+          "durationSeconds": 3.44,
+          "sizeBytes": 56064
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/b2-01.starter.mp3",
+          "text": "I was tired because I had been...",
+          "spokenText": "I was tired because I had been",
+          "textHash": "05333e22882fd2a8",
+          "voice": "af_kore",
+          "durationSeconds": 2.03,
+          "sizeBytes": 33408
+        }
+      }
+    },
+    "b2-02": {
+      "topicId": "b2-02",
+      "level": "B2",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "am_michael",
+      "speed": 1.0,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/b2-02.example.mp3",
+          "text": "By Friday, I will have finished this whole book.",
+          "spokenText": "By Friday, I will have finished this whole book.",
+          "textHash": "3a7299ef09aa717b",
+          "voice": "am_michael",
+          "durationSeconds": 3.29,
+          "sizeBytes": 53376
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/b2-02.sample.mp3",
+          "text": "This time tomorrow, I will be relaxing at home.",
+          "spokenText": "This time tomorrow, I will be relaxing at home.",
+          "textHash": "c427865cd6d972c3",
+          "voice": "am_michael",
+          "durationSeconds": 3.5,
+          "sizeBytes": 56832
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/b2-02.starter.mp3",
+          "text": "This time tomorrow, I will be...",
+          "spokenText": "This time tomorrow, I will be",
+          "textHash": "1ad3093cd95e8cce",
+          "voice": "am_michael",
+          "durationSeconds": 2.43,
+          "sizeBytes": 39936
+        }
+      }
+    },
+    "b2-03": {
+      "topicId": "b2-03",
+      "level": "B2",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_aoede",
+      "speed": 1.0,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/b2-03.example.mp3",
+          "text": "She promised that she would call when she arrived.",
+          "spokenText": "She promised that she would call when she arrived.",
+          "textHash": "05d415e49a812a84",
+          "voice": "af_aoede",
+          "durationSeconds": 2.5,
+          "sizeBytes": 41088
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/b2-03.sample.mp3",
+          "text": "I knew that today would be a great day.",
+          "spokenText": "I knew that today would be a great day.",
+          "textHash": "af8dd093a8fdb1c2",
+          "voice": "af_aoede",
+          "durationSeconds": 2.07,
+          "sizeBytes": 34176
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/b2-03.starter.mp3",
+          "text": "I knew that today would be...",
+          "spokenText": "I knew that today would be",
+          "textHash": "e49676893aaf85eb",
+          "voice": "af_aoede",
+          "durationSeconds": 1.62,
+          "sizeBytes": 26880
+        }
+      }
+    },
+    "b2-04": {
+      "topicId": "b2-04",
+      "level": "B2",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_kore",
+      "speed": 1.0,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/b2-04.example.mp3",
+          "text": "I should have brought my umbrella today.",
+          "spokenText": "I should have brought my umbrella today.",
+          "textHash": "3e78946dcf703c35",
+          "voice": "af_kore",
+          "durationSeconds": 2.2,
+          "sizeBytes": 36096
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/b2-04.sample.mp3",
+          "text": "I should have gone to bed earlier last night.",
+          "spokenText": "I should have gone to bed earlier last night.",
+          "textHash": "627414a1ce5f91e0",
+          "voice": "af_kore",
+          "durationSeconds": 2.43,
+          "sizeBytes": 39936
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/b2-04.starter.mp3",
+          "text": "I should have...",
+          "spokenText": "I should have",
+          "textHash": "62da69e1ff3ca6b8",
+          "voice": "af_kore",
+          "durationSeconds": 1.13,
+          "sizeBytes": 19200
+        }
+      }
+    },
+    "b2-05": {
+      "topicId": "b2-05",
+      "level": "B2",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_aoede",
+      "speed": 1.0,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/b2-05.example.mp3",
+          "text": "You had better hurry, or you will miss the train.",
+          "spokenText": "You had better hurry, or you will miss the train.",
+          "textHash": "83959e35f9d2fa9f",
+          "voice": "af_aoede",
+          "durationSeconds": 2.5,
+          "sizeBytes": 41088
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/b2-05.sample.mp3",
+          "text": "Tonight I would rather stay home and watch a film.",
+          "spokenText": "Tonight I would rather stay home and watch a film.",
+          "textHash": "e8d342bdc4225d8e",
+          "voice": "af_aoede",
+          "durationSeconds": 2.77,
+          "sizeBytes": 45312
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/b2-05.starter.mp3",
+          "text": "Tonight I would rather...",
+          "spokenText": "Tonight I would rather",
+          "textHash": "f4f17f22d34ec2bc",
+          "voice": "af_aoede",
+          "durationSeconds": 1.41,
+          "sizeBytes": 23424
+        }
+      }
+    },
+    "b2-06": {
+      "topicId": "b2-06",
+      "level": "B2",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "am_michael",
+      "speed": 1.0,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/b2-06.example.mp3",
+          "text": "If I had slept earlier, I wouldn't be so sleepy now.",
+          "spokenText": "If I had slept earlier, I wouldn't be so sleepy now.",
+          "textHash": "31ad6aefe9fd0a5a",
+          "voice": "am_michael",
+          "durationSeconds": 3.73,
+          "sizeBytes": 60672
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/b2-06.sample.mp3",
+          "text": "If I had woken up earlier, I wouldn't be in a rush now.",
+          "spokenText": "If I had woken up earlier, I wouldn't be in a rush now.",
+          "textHash": "0ee9031eef8a5822",
+          "voice": "am_michael",
+          "durationSeconds": 3.86,
+          "sizeBytes": 62592
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/b2-06.starter.mp3",
+          "text": "If I had started earlier, I would...",
+          "spokenText": "If I had started earlier, I would",
+          "textHash": "76d084963a3973c7",
+          "voice": "am_michael",
+          "durationSeconds": 2.5,
+          "sizeBytes": 41088
+        }
+      }
+    },
+    "b2-07": {
+      "topicId": "b2-07",
+      "level": "B2",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_bella",
+      "speed": 1.0,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/b2-07.example.mp3",
+          "text": "I wish I spoke five languages!",
+          "spokenText": "I wish I spoke five languages!",
+          "textHash": "3326e72a8fb88dc5",
+          "voice": "af_bella",
+          "durationSeconds": 2.16,
+          "sizeBytes": 35328
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/b2-07.sample.mp3",
+          "text": "I wish I had more time to travel.",
+          "spokenText": "I wish I had more time to travel.",
+          "textHash": "30eccf3c5edd3f8b",
+          "voice": "af_bella",
+          "durationSeconds": 2.2,
+          "sizeBytes": 36096
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/b2-07.starter.mp3",
+          "text": "I wish I could...",
+          "spokenText": "I wish I could",
+          "textHash": "7cd4b4bab10a4094",
+          "voice": "af_bella",
+          "durationSeconds": 1.24,
+          "sizeBytes": 20736
+        }
+      }
+    },
+    "b2-08": {
+      "topicId": "b2-08",
+      "level": "B2",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_aoede",
+      "speed": 1.0,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/b2-08.example.mp3",
+          "text": "This café is said to make the best latte in town.",
+          "spokenText": "This café is said to make the best latte in town.",
+          "textHash": "c5d532545038726c",
+          "voice": "af_aoede",
+          "durationSeconds": 2.95,
+          "sizeBytes": 48000
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/b2-08.sample.mp3",
+          "text": "This restaurant is said to have the best kebab.",
+          "spokenText": "This restaurant is said to have the best kebab.",
+          "textHash": "ef449a4e0d7b2ab6",
+          "voice": "af_aoede",
+          "durationSeconds": 2.58,
+          "sizeBytes": 42240
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/b2-08.starter.mp3",
+          "text": "My city is known to...",
+          "spokenText": "My city is known to",
+          "textHash": "d10a57694640be46",
+          "voice": "af_aoede",
+          "durationSeconds": 1.62,
+          "sizeBytes": 26880
+        }
+      }
+    },
+    "b2-09": {
+      "topicId": "b2-09",
+      "level": "B2",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_kore",
+      "speed": 1.0,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/b2-09.example.mp3",
+          "text": "I had my hair cut yesterday.",
+          "spokenText": "I had my hair cut yesterday.",
+          "textHash": "10cbb3a55642cbfe",
+          "voice": "af_kore",
+          "durationSeconds": 1.99,
+          "sizeBytes": 32640
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/b2-09.sample.mp3",
+          "text": "Last week, I got my phone fixed.",
+          "spokenText": "Last week, I got my phone fixed.",
+          "textHash": "201ca510d578c133",
+          "voice": "af_kore",
+          "durationSeconds": 2.26,
+          "sizeBytes": 37248
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/b2-09.starter.mp3",
+          "text": "Last month, I had my...",
+          "spokenText": "Last month, I had my",
+          "textHash": "d89f31bdcac18cde",
+          "voice": "af_kore",
+          "durationSeconds": 1.56,
+          "sizeBytes": 25728
+        }
+      }
+    },
+    "b2-10": {
+      "topicId": "b2-10",
+      "level": "B2",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_heart",
+      "speed": 1.0,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/b2-10.example.mp3",
+          "text": "He admitted breaking the mug and offered to buy a new one.",
+          "spokenText": "He admitted breaking the mug and offered to buy a new one.",
+          "textHash": "0cbcbe5e4bcf0841",
+          "voice": "af_heart",
+          "durationSeconds": 3.35,
+          "sizeBytes": 54528
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/b2-10.sample.mp3",
+          "text": "My friend suggested trying a new pizza place.",
+          "spokenText": "My friend suggested trying a new pizza place.",
+          "textHash": "78628d88233a840e",
+          "voice": "af_heart",
+          "durationSeconds": 2.97,
+          "sizeBytes": 48384
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/b2-10.starter.mp3",
+          "text": "My friend suggested...",
+          "spokenText": "My friend suggested",
+          "textHash": "d5c3da27a77d5751",
+          "voice": "af_heart",
+          "durationSeconds": 1.6,
+          "sizeBytes": 26496
+        }
+      }
+    },
+    "b2-11": {
+      "topicId": "b2-11",
+      "level": "B2",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_heart",
+      "speed": 1.0,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/b2-11.example.mp3",
+          "text": "The cake made by my aunt disappeared in five minutes.",
+          "spokenText": "The cake made by my aunt disappeared in five minutes.",
+          "textHash": "cbd66c1c85c8726b",
+          "voice": "af_heart",
+          "durationSeconds": 3.33,
+          "sizeBytes": 54144
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/b2-11.sample.mp3",
+          "text": "I finished early today, which made me really happy.",
+          "spokenText": "I finished early today, which made me really happy.",
+          "textHash": "a7ddb3108f2cfea8",
+          "voice": "af_heart",
+          "durationSeconds": 3.05,
+          "sizeBytes": 49920
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/b2-11.starter.mp3",
+          "text": "The sun came out, which...",
+          "spokenText": "The sun came out, which",
+          "textHash": "35ec192fa59b57f3",
+          "voice": "af_heart",
+          "durationSeconds": 1.64,
+          "sizeBytes": 27264
+        }
+      }
+    },
+    "b2-12": {
+      "topicId": "b2-12",
+      "level": "B2",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "am_michael",
+      "speed": 1.0,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/b2-12.example.mp3",
+          "text": "Having finished her coffee, Sara opened her laptop.",
+          "spokenText": "Having finished her coffee, Sara opened her laptop.",
+          "textHash": "dee1aa9deaabe50c",
+          "voice": "am_michael",
+          "durationSeconds": 3.73,
+          "sizeBytes": 60672
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/b2-12.sample.mp3",
+          "text": "Feeling hungry, I made myself a quick sandwich.",
+          "spokenText": "Feeling hungry, I made myself a quick sandwich.",
+          "textHash": "348e37ebc5f3517d",
+          "voice": "am_michael",
+          "durationSeconds": 3.33,
+          "sizeBytes": 54144
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/b2-12.starter.mp3",
+          "text": "Having finished my...",
+          "spokenText": "Having finished my",
+          "textHash": "046760e9b2b0bedc",
+          "voice": "am_michael",
+          "durationSeconds": 1.52,
+          "sizeBytes": 25344
+        }
+      }
+    },
+    "b2-13": {
+      "topicId": "b2-13",
+      "level": "B2",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "am_michael",
+      "speed": 1.0,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/b2-13.example.mp3",
+          "text": "Nobody likes being interrupted while speaking.",
+          "spokenText": "Nobody likes being interrupted while speaking.",
+          "textHash": "4d8b9fc7c91ce3fd",
+          "voice": "am_michael",
+          "durationSeconds": 3.14,
+          "sizeBytes": 51072
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/b2-13.sample.mp3",
+          "text": "I don't like being kept waiting.",
+          "spokenText": "I don't like being kept waiting.",
+          "textHash": "b7d6577779814a1c",
+          "voice": "am_michael",
+          "durationSeconds": 2.35,
+          "sizeBytes": 38400
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/b2-13.starter.mp3",
+          "text": "I really love being...",
+          "spokenText": "I really love being",
+          "textHash": "9bdaf20b286d597b",
+          "voice": "am_michael",
+          "durationSeconds": 1.79,
+          "sizeBytes": 29568
+        }
+      }
+    },
+    "b2-14": {
+      "topicId": "b2-14",
+      "level": "B2",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "am_michael",
+      "speed": 1.0,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/b2-14.example.mp3",
+          "text": "What I need right now is a big cup of tea.",
+          "spokenText": "What I need right now is a big cup of tea.",
+          "textHash": "a7e4767737aabd4a",
+          "voice": "am_michael",
+          "durationSeconds": 3.14,
+          "sizeBytes": 51072
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/b2-14.sample.mp3",
+          "text": "What I need right now is a good nap.",
+          "spokenText": "What I need right now is a good nap.",
+          "textHash": "2efab48e554ff33a",
+          "voice": "am_michael",
+          "durationSeconds": 2.67,
+          "sizeBytes": 43776
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/b2-14.starter.mp3",
+          "text": "What I need right now is...",
+          "spokenText": "What I need right now is",
+          "textHash": "bc9368342bd35c07",
+          "voice": "am_michael",
+          "durationSeconds": 2.09,
+          "sizeBytes": 34560
+        }
+      }
+    },
+    "b2-15": {
+      "topicId": "b2-15",
+      "level": "B2",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "am_michael",
+      "speed": 1.0,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/b2-15.example.mp3",
+          "text": "Never have I seen such a beautiful sunset!",
+          "spokenText": "Never have I seen such a beautiful sunset!",
+          "textHash": "9f57ec3a17aa9c68",
+          "voice": "am_michael",
+          "durationSeconds": 2.84,
+          "sizeBytes": 46464
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/b2-15.sample.mp3",
+          "text": "Never have I seen such a funny cat video!",
+          "spokenText": "Never have I seen such a funny cat video!",
+          "textHash": "32c9682aea05b24d",
+          "voice": "am_michael",
+          "durationSeconds": 2.86,
+          "sizeBytes": 46848
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/b2-15.starter.mp3",
+          "text": "Never have I eaten...",
+          "spokenText": "Never have I eaten",
+          "textHash": "9af18f19a1156629",
+          "voice": "am_michael",
+          "durationSeconds": 1.67,
+          "sizeBytes": 27648
+        }
+      }
+    },
+    "b2-16": {
+      "topicId": "b2-16",
+      "level": "B2",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "am_michael",
+      "speed": 1.0,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/b2-16.example.mp3",
+          "text": "It was Mina who baked this delicious cake!",
+          "spokenText": "It was Mina who baked this delicious cake!",
+          "textHash": "de0b3305b5127a39",
+          "voice": "am_michael",
+          "durationSeconds": 3.07,
+          "sizeBytes": 50304
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/b2-16.sample.mp3",
+          "text": "What I love about Fridays is sleeping in late.",
+          "spokenText": "What I love about Fridays is sleeping in late.",
+          "textHash": "8f5ad07d20b8f6e6",
+          "voice": "am_michael",
+          "durationSeconds": 2.95,
+          "sizeBytes": 48000
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/b2-16.starter.mp3",
+          "text": "What I love about weekends is...",
+          "spokenText": "What I love about weekends is",
+          "textHash": "0ab953118c8f7877",
+          "voice": "am_michael",
+          "durationSeconds": 2.18,
+          "sizeBytes": 35712
+        }
+      }
+    },
+    "b2-17": {
+      "topicId": "b2-17",
+      "level": "B2",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "am_michael",
+      "speed": 1.0,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/b2-17.example.mp3",
+          "text": "Music helps me relax, especially the music from old films.",
+          "spokenText": "Music helps me relax, especially the music from old films.",
+          "textHash": "0c6e0a9d71949c95",
+          "voice": "am_michael",
+          "durationSeconds": 4.4,
+          "sizeBytes": 71424
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/b2-17.sample.mp3",
+          "text": "Music makes long trips much more enjoyable.",
+          "spokenText": "Music makes long trips much more enjoyable.",
+          "textHash": "4d55bb3150cc40a4",
+          "voice": "am_michael",
+          "durationSeconds": 3.14,
+          "sizeBytes": 51072
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/b2-17.starter.mp3",
+          "text": "Travel teaches us...",
+          "spokenText": "Travel teaches us",
+          "textHash": "7a6f7824ec4c92be",
+          "voice": "am_michael",
+          "durationSeconds": 1.73,
+          "sizeBytes": 28800
+        }
+      }
+    },
+    "b2-18": {
+      "topicId": "b2-18",
+      "level": "B2",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_aoede",
+      "speed": 1.0,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/b2-18.example.mp3",
+          "text": "The more you practice, the easier English becomes.",
+          "spokenText": "The more you practice, the easier English becomes.",
+          "textHash": "1e3bcd92290e31a9",
+          "voice": "af_aoede",
+          "durationSeconds": 2.86,
+          "sizeBytes": 46848
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/b2-18.sample.mp3",
+          "text": "The sooner we start, the sooner we finish.",
+          "spokenText": "The sooner we start, the sooner we finish.",
+          "textHash": "7efef6ed66691de4",
+          "voice": "af_aoede",
+          "durationSeconds": 2.39,
+          "sizeBytes": 39168
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/b2-18.starter.mp3",
+          "text": "The more I sleep, the...",
+          "spokenText": "The more I sleep, the",
+          "textHash": "d94f991ba5a1e01d",
+          "voice": "af_aoede",
+          "durationSeconds": 1.56,
+          "sizeBytes": 25728
+        }
+      }
+    },
+    "b2-19": {
+      "topicId": "b2-19",
+      "level": "B2",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_kore",
+      "speed": 1.0,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/b2-19.example.mp3",
+          "text": "It isn't just cold outside; it is absolutely freezing!",
+          "spokenText": "It isn't just cold outside; it is absolutely freezing!",
+          "textHash": "3546f0d09cdc1541",
+          "voice": "af_kore",
+          "durationSeconds": 3.8,
+          "sizeBytes": 61824
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/b2-19.sample.mp3",
+          "text": "The sunset at the beach was absolutely breathtaking.",
+          "spokenText": "The sunset at the beach was absolutely breathtaking.",
+          "textHash": "353af0acfbd18809",
+          "voice": "af_kore",
+          "durationSeconds": 3.35,
+          "sizeBytes": 54528
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/b2-19.starter.mp3",
+          "text": "That meal was absolutely...",
+          "spokenText": "That meal was absolutely",
+          "textHash": "020ed961125c7fcd",
+          "voice": "af_kore",
+          "durationSeconds": 1.75,
+          "sizeBytes": 28800
+        }
+      }
+    },
+    "b2-20": {
+      "topicId": "b2-20",
+      "level": "B2",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "am_puck",
+      "speed": 1.0,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/b2-20.example.mp3",
+          "text": "She came up with a clever idea in spite of the short time.",
+          "spokenText": "She came up with a clever idea in spite of the short time.",
+          "textHash": "919697639208fda4",
+          "voice": "am_puck",
+          "durationSeconds": 3.69,
+          "sizeBytes": 59904
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/b2-20.sample.mp3",
+          "text": "I'm looking forward to seeing my friends this weekend.",
+          "spokenText": "I'm looking forward to seeing my friends this weekend.",
+          "textHash": "063daf4e02019fde",
+          "voice": "am_puck",
+          "durationSeconds": 3.24,
+          "sizeBytes": 52992
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/b2-20.starter.mp3",
+          "text": "I'm really looking forward to...",
+          "spokenText": "I'm really looking forward to",
+          "textHash": "147cbb4be78b733d",
+          "voice": "am_puck",
+          "durationSeconds": 1.88,
+          "sizeBytes": 31104
+        }
+      }
+    },
+    "b2-21": {
+      "topicId": "b2-21",
+      "level": "B2",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_aoede",
+      "speed": 1.0,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/b2-21.example.mp3",
+          "text": "The rapid growth of online learning has helped millions.",
+          "spokenText": "The rapid growth of online learning has helped millions.",
+          "textHash": "6a04e10f85126021",
+          "voice": "af_aoede",
+          "durationSeconds": 3.2,
+          "sizeBytes": 52224
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/b2-21.sample.mp3",
+          "text": "The quick improvement in my English made me proud.",
+          "spokenText": "The quick improvement in my English made me proud.",
+          "textHash": "9021f0a2308bf65a",
+          "voice": "af_aoede",
+          "durationSeconds": 2.75,
+          "sizeBytes": 44928
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/b2-21.starter.mp3",
+          "text": "Making a good decision takes...",
+          "spokenText": "Making a good decision takes",
+          "textHash": "3b2074d6756327d4",
+          "voice": "af_aoede",
+          "durationSeconds": 1.79,
+          "sizeBytes": 29568
+        }
+      }
+    },
+    "b2-22": {
+      "topicId": "b2-22",
+      "level": "B2",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "am_puck",
+      "speed": 1.0,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/b2-22.example.mp3",
+          "text": "Is it going to rain? — I hope not, though Sara thinks so.",
+          "spokenText": "Is it going to rain? — I hope not, though Sara thinks so.",
+          "textHash": "247516fb7c0a7e7b",
+          "voice": "am_puck",
+          "durationSeconds": 3.46,
+          "sizeBytes": 56448
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/b2-22.sample.mp3",
+          "text": "I love listening to music, walking in parks, and drinking tea.",
+          "spokenText": "I love listening to music, walking in parks, and drinking tea.",
+          "textHash": "84f14509f1744eab",
+          "voice": "am_puck",
+          "durationSeconds": 3.88,
+          "sizeBytes": 62976
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/b2-22.starter.mp3",
+          "text": "I love cooking, reading, and...",
+          "spokenText": "I love cooking, reading, and",
+          "textHash": "39f220e732bca10b",
+          "voice": "am_puck",
+          "durationSeconds": 1.86,
+          "sizeBytes": 30720
+        }
+      }
+    },
+    "c1-01": {
+      "topicId": "c1-01",
+      "level": "C1",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_kore",
+      "speed": 1.02,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/c1-01.example.mp3",
+          "text": "That short chat was to change my whole life.",
+          "spokenText": "That short chat was to change my whole life.",
+          "textHash": "378222a75efce9d7",
+          "voice": "af_kore",
+          "durationSeconds": 2.95,
+          "sizeBytes": 48000
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/c1-01.sample.mp3",
+          "text": "Yesterday, I was about to go to sleep when my friend called me.",
+          "spokenText": "Yesterday, I was about to go to sleep when my friend called me.",
+          "textHash": "85094e94fedacc86",
+          "voice": "af_kore",
+          "durationSeconds": 3.99,
+          "sizeBytes": 64896
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/c1-01.starter.mp3",
+          "text": "Yesterday, I was about to...",
+          "spokenText": "Yesterday, I was about to",
+          "textHash": "4628364ba5eb5697",
+          "voice": "af_kore",
+          "durationSeconds": 1.81,
+          "sizeBytes": 29952
+        }
+      }
+    },
+    "c1-02": {
+      "topicId": "c1-02",
+      "level": "C1",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_heart",
+      "speed": 1.02,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/c1-02.example.mp3",
+          "text": "A short walk may well help you feel much better.",
+          "spokenText": "A short walk may well help you feel much better.",
+          "textHash": "85b66aceb1e2cf4d",
+          "voice": "af_heart",
+          "durationSeconds": 2.75,
+          "sizeBytes": 44928
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/c1-02.sample.mp3",
+          "text": "Listening to music may well make your day a lot brighter.",
+          "spokenText": "Listening to music may well make your day a lot brighter.",
+          "textHash": "a214755eefde9c9e",
+          "voice": "af_heart",
+          "durationSeconds": 3.5,
+          "sizeBytes": 56832
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/c1-02.starter.mp3",
+          "text": "Listening to music may well...",
+          "spokenText": "Listening to music may well",
+          "textHash": "d295b8883e3991ac",
+          "voice": "af_heart",
+          "durationSeconds": 1.84,
+          "sizeBytes": 30336
+        }
+      }
+    },
+    "c1-03": {
+      "topicId": "c1-03",
+      "level": "C1",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_kore",
+      "speed": 1.02,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/c1-03.example.mp3",
+          "text": "Had I known you were coming, I would have baked a cake.",
+          "spokenText": "Had I known you were coming, I would have baked a cake.",
+          "textHash": "88ff8fe48e3390bc",
+          "voice": "af_kore",
+          "durationSeconds": 2.95,
+          "sizeBytes": 48000
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/c1-03.sample.mp3",
+          "text": "Should you need any help moving boxes, just call me.",
+          "spokenText": "Should you need any help moving boxes, just call me.",
+          "textHash": "fd7a773cde181dab",
+          "voice": "af_kore",
+          "durationSeconds": 3.31,
+          "sizeBytes": 53760
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/c1-03.starter.mp3",
+          "text": "Should you need...",
+          "spokenText": "Should you need",
+          "textHash": "a7ca47eb8a3dc487",
+          "voice": "af_kore",
+          "durationSeconds": 1.13,
+          "sizeBytes": 19200
+        }
+      }
+    },
+    "c1-04": {
+      "topicId": "c1-04",
+      "level": "C1",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_bella",
+      "speed": 1.02,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/c1-04.example.mp3",
+          "text": "The doctor insisted that he stay home and rest.",
+          "spokenText": "The doctor insisted that he stay home and rest.",
+          "textHash": "ea2104322b3a65eb",
+          "voice": "af_bella",
+          "durationSeconds": 2.99,
+          "sizeBytes": 48768
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/c1-04.sample.mp3",
+          "text": "My teacher suggested that he read one short story every night.",
+          "spokenText": "My teacher suggested that he read one short story every night.",
+          "textHash": "363b68a928a4e73e",
+          "voice": "af_bella",
+          "durationSeconds": 3.91,
+          "sizeBytes": 63360
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/c1-04.starter.mp3",
+          "text": "My teacher suggested that he...",
+          "spokenText": "My teacher suggested that he",
+          "textHash": "d87e77843564feed",
+          "voice": "af_bella",
+          "durationSeconds": 1.94,
+          "sizeBytes": 31872
+        }
+      }
+    },
+    "c1-05": {
+      "topicId": "c1-05",
+      "level": "C1",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_heart",
+      "speed": 1.02,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/c1-05.example.mp3",
+          "text": "Little did I know that they had planned a surprise party.",
+          "spokenText": "Little did I know that they had planned a surprise party.",
+          "textHash": "f7d2e1d80635131b",
+          "voice": "af_heart",
+          "durationSeconds": 3.22,
+          "sizeBytes": 52608
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/c1-05.sample.mp3",
+          "text": "Never have I tasted a pizza this good!",
+          "spokenText": "Never have I tasted a pizza this good!",
+          "textHash": "3f56f79fc1f8737c",
+          "voice": "af_heart",
+          "durationSeconds": 2.45,
+          "sizeBytes": 40320
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/c1-05.starter.mp3",
+          "text": "Never have I...",
+          "spokenText": "Never have I",
+          "textHash": "bafc0e1a53208e21",
+          "voice": "af_heart",
+          "durationSeconds": 1.3,
+          "sizeBytes": 21888
+        }
+      }
+    },
+    "c1-06": {
+      "topicId": "c1-06",
+      "level": "C1",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_kore",
+      "speed": 1.02,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/c1-06.example.mp3",
+          "text": "All I need right now is a hot cup of tea.",
+          "spokenText": "All I need right now is a hot cup of tea.",
+          "textHash": "fa757d3a6296dbf7",
+          "voice": "af_kore",
+          "durationSeconds": 2.73,
+          "sizeBytes": 44544
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/c1-06.sample.mp3",
+          "text": "All I need right now is a warm blanket and a good movie.",
+          "spokenText": "All I need right now is a warm blanket and a good movie.",
+          "textHash": "5cd4bf711ddcf30b",
+          "voice": "af_kore",
+          "durationSeconds": 3.76,
+          "sizeBytes": 61056
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/c1-06.starter.mp3",
+          "text": "All I need right now is...",
+          "spokenText": "All I need right now is",
+          "textHash": "6ab30e49b9677dbb",
+          "voice": "af_kore",
+          "durationSeconds": 1.67,
+          "sizeBytes": 27648
+        }
+      }
+    },
+    "c1-07": {
+      "topicId": "c1-07",
+      "level": "C1",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_heart",
+      "speed": 1.02,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/c1-07.example.mp3",
+          "text": "This old house is said to have a secret room.",
+          "spokenText": "This old house is said to have a secret room.",
+          "textHash": "fb891046115ed791",
+          "voice": "af_heart",
+          "durationSeconds": 2.73,
+          "sizeBytes": 44544
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/c1-07.sample.mp3",
+          "text": "My city is said to have the best street food in the country.",
+          "spokenText": "My city is said to have the best street food in the country.",
+          "textHash": "c744cad8f65f262b",
+          "voice": "af_heart",
+          "durationSeconds": 3.12,
+          "sizeBytes": 50688
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/c1-07.starter.mp3",
+          "text": "This city is said to be...",
+          "spokenText": "This city is said to be",
+          "textHash": "3d4467e78dd1b8a3",
+          "voice": "af_heart",
+          "durationSeconds": 1.67,
+          "sizeBytes": 27648
+        }
+      }
+    },
+    "c1-08": {
+      "topicId": "c1-08",
+      "level": "C1",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "am_michael",
+      "speed": 1.02,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/c1-08.example.mp3",
+          "text": "Weather permitting, we will have a picnic in the park.",
+          "spokenText": "Weather permitting, we will have a picnic in the park.",
+          "textHash": "348b8df1f3c2f351",
+          "voice": "am_michael",
+          "durationSeconds": 3.2,
+          "sizeBytes": 52224
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/c1-08.sample.mp3",
+          "text": "Weather permitting, I will ride my bike by the lake this Friday.",
+          "spokenText": "Weather permitting, I will ride my bike by the lake this Friday.",
+          "textHash": "96fe476b41a30423",
+          "voice": "am_michael",
+          "durationSeconds": 4.27,
+          "sizeBytes": 69120
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/c1-08.starter.mp3",
+          "text": "Weather permitting, I will...",
+          "spokenText": "Weather permitting, I will",
+          "textHash": "28bcd20a85953749",
+          "voice": "am_michael",
+          "durationSeconds": 1.6,
+          "sizeBytes": 26496
+        }
+      }
+    },
+    "c1-09": {
+      "topicId": "c1-09",
+      "level": "C1",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_heart",
+      "speed": 1.02,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/c1-09.example.mp3",
+          "text": "She was the first person to reach the top of the hill.",
+          "spokenText": "She was the first person to reach the top of the hill.",
+          "textHash": "9e2d48e0f669b7cb",
+          "voice": "af_heart",
+          "durationSeconds": 2.9,
+          "sizeBytes": 47232
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/c1-09.sample.mp3",
+          "text": "I am usually the first person to wake up in my family.",
+          "spokenText": "I am usually the first person to wake up in my family.",
+          "textHash": "c6faac41555ccb62",
+          "voice": "af_heart",
+          "durationSeconds": 3.37,
+          "sizeBytes": 54912
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/c1-09.starter.mp3",
+          "text": "I am usually the first person to...",
+          "spokenText": "I am usually the first person to",
+          "textHash": "f72072d9f0c433ba",
+          "voice": "af_heart",
+          "durationSeconds": 2.13,
+          "sizeBytes": 34944
+        }
+      }
+    },
+    "c1-10": {
+      "topicId": "c1-10",
+      "level": "C1",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "am_puck",
+      "speed": 1.02,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/c1-10.example.mp3",
+          "text": "My neighbor, a very kind baker, brought us warm bread.",
+          "spokenText": "My neighbor, a very kind baker, brought us warm bread.",
+          "textHash": "65563f672b843a93",
+          "voice": "am_puck",
+          "durationSeconds": 3.31,
+          "sizeBytes": 53760
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/c1-10.sample.mp3",
+          "text": "My sister Mina, an amazing painter, drew a portrait of our dog.",
+          "spokenText": "My sister Mina, an amazing painter, drew a portrait of our dog.",
+          "textHash": "96d129b9dfe6f209",
+          "voice": "am_puck",
+          "durationSeconds": 4.1,
+          "sizeBytes": 66432
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/c1-10.starter.mp3",
+          "text": "My friend Ali, a great cook, ...",
+          "spokenText": "My friend Ali, a great cook",
+          "textHash": "0e16aadc674dd2b9",
+          "voice": "am_puck",
+          "durationSeconds": 1.73,
+          "sizeBytes": 28800
+        }
+      }
+    },
+    "c1-11": {
+      "topicId": "c1-11",
+      "level": "C1",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_heart",
+      "speed": 1.02,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/c1-11.example.mp3",
+          "text": "I watched my little brother build the whole Lego tower.",
+          "spokenText": "I watched my little brother build the whole Lego tower.",
+          "textHash": "d506de80b5a0c373",
+          "voice": "af_heart",
+          "durationSeconds": 3.03,
+          "sizeBytes": 49536
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/c1-11.sample.mp3",
+          "text": "Whenever I see cute puppies, I can't help smiling.",
+          "spokenText": "Whenever I see cute puppies, I can't help smiling.",
+          "textHash": "506d7a77473a74aa",
+          "voice": "af_heart",
+          "durationSeconds": 3.16,
+          "sizeBytes": 51456
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/c1-11.starter.mp3",
+          "text": "Whenever I see puppies, I can't help...",
+          "spokenText": "Whenever I see puppies, I can't help",
+          "textHash": "3e8849c1c5e03f39",
+          "voice": "af_heart",
+          "durationSeconds": 2.13,
+          "sizeBytes": 34944
+        }
+      }
+    },
+    "c1-12": {
+      "topicId": "c1-12",
+      "level": "C1",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_kore",
+      "speed": 1.02,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/c1-12.example.mp3",
+          "text": "Not all birds can fly, like penguins and ostriches.",
+          "spokenText": "Not all birds can fly, like penguins and ostriches.",
+          "textHash": "80c0308eb6f8bd1f",
+          "voice": "af_kore",
+          "durationSeconds": 3.65,
+          "sizeBytes": 59520
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/c1-12.sample.mp3",
+          "text": "Not all video games are bad; some teach you great skills.",
+          "spokenText": "Not all video games are bad; some teach you great skills.",
+          "textHash": "d7fcb5a64cc81428",
+          "voice": "af_kore",
+          "durationSeconds": 3.69,
+          "sizeBytes": 59904
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/c1-12.starter.mp3",
+          "text": "Not all...",
+          "spokenText": "Not all",
+          "textHash": "ed4980d823be1b73",
+          "voice": "af_kore",
+          "durationSeconds": 1.0,
+          "sizeBytes": 16896
+        }
+      }
+    },
+    "c1-13": {
+      "topicId": "c1-13",
+      "level": "C1",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_aoede",
+      "speed": 1.02,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/c1-13.example.mp3",
+          "text": "Much as I love ice cream, I am too full right now.",
+          "spokenText": "Much as I love ice cream, I am too full right now.",
+          "textHash": "ae98d44eb95e7290",
+          "voice": "af_aoede",
+          "durationSeconds": 3.01,
+          "sizeBytes": 49152
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/c1-13.sample.mp3",
+          "text": "Much as I love staying up late, I have to wake up early tomorrow.",
+          "spokenText": "Much as I love staying up late, I have to wake up early tomorrow.",
+          "textHash": "6cf75da0e3b8a65c",
+          "voice": "af_aoede",
+          "durationSeconds": 3.78,
+          "sizeBytes": 61440
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/c1-13.starter.mp3",
+          "text": "Much as I love...",
+          "spokenText": "Much as I love",
+          "textHash": "a7587c738515418c",
+          "voice": "af_aoede",
+          "durationSeconds": 1.24,
+          "sizeBytes": 20736
+        }
+      }
+    },
+    "c1-14": {
+      "topicId": "c1-14",
+      "level": "C1",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_heart",
+      "speed": 1.02,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/c1-14.example.mp3",
+          "text": "Admittedly, the cake looked messy, but it tasted amazing!",
+          "spokenText": "Admittedly, the cake looked messy, but it tasted amazing!",
+          "textHash": "e008aaa6369335e7",
+          "voice": "af_heart",
+          "durationSeconds": 3.5,
+          "sizeBytes": 56832
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/c1-14.sample.mp3",
+          "text": "Admittedly, I spend a bit too much time watching cat videos.",
+          "spokenText": "Admittedly, I spend a bit too much time watching cat videos.",
+          "textHash": "97d0e8e09e640207",
+          "voice": "af_heart",
+          "durationSeconds": 3.65,
+          "sizeBytes": 59520
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/c1-14.starter.mp3",
+          "text": "Admittedly, I...",
+          "spokenText": "Admittedly, I",
+          "textHash": "8e9a714d3f1c5ff9",
+          "voice": "af_heart",
+          "durationSeconds": 1.52,
+          "sizeBytes": 25344
+        }
+      }
+    },
+    "c1-15": {
+      "topicId": "c1-15",
+      "level": "C1",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_bella",
+      "speed": 1.02,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/c1-15.example.mp3",
+          "text": "You can stay for dinner if you want to.",
+          "spokenText": "You can stay for dinner if you want to.",
+          "textHash": "b4007b7fc7bad3d0",
+          "voice": "af_bella",
+          "durationSeconds": 2.41,
+          "sizeBytes": 39552
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/c1-15.sample.mp3",
+          "text": "I didn't go to the gym today, even though I really wanted to.",
+          "spokenText": "I didn't go to the gym today, even though I really wanted to.",
+          "textHash": "1e526bab844e4837",
+          "voice": "af_bella",
+          "durationSeconds": 3.69,
+          "sizeBytes": 59904
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/c1-15.starter.mp3",
+          "text": "I didn't finish..., though I really wanted to.",
+          "spokenText": "I didn't finish, though I really wanted to.",
+          "textHash": "007fcc9a1e4e635f",
+          "voice": "af_bella",
+          "durationSeconds": 2.56,
+          "sizeBytes": 41856
+        }
+      }
+    },
+    "c1-16": {
+      "topicId": "c1-16",
+      "level": "C1",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_bella",
+      "speed": 1.02,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/c1-16.example.mp3",
+          "text": "It's super sweet, that mango!",
+          "spokenText": "It's super sweet, that mango!",
+          "textHash": "aa9d8b13a4a03891",
+          "voice": "af_bella",
+          "durationSeconds": 1.9,
+          "sizeBytes": 31488
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/c1-16.sample.mp3",
+          "text": "It's really cozy, that little coffee shop near my house.",
+          "spokenText": "It's really cozy, that little coffee shop near my house.",
+          "textHash": "966f8ebb1cc4c781",
+          "voice": "af_bella",
+          "durationSeconds": 3.48,
+          "sizeBytes": 56448
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/c1-16.starter.mp3",
+          "text": "It's really..., that...",
+          "spokenText": "It's really, that",
+          "textHash": "28906b193f9a36ac",
+          "voice": "af_bella",
+          "durationSeconds": 1.2,
+          "sizeBytes": 19968
+        }
+      }
+    },
+    "c1-17": {
+      "topicId": "c1-17",
+      "level": "C1",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_bella",
+      "speed": 1.02,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/c1-17.example.mp3",
+          "text": "More people ride bikes now. This healthy trend makes the air cleaner.",
+          "spokenText": "More people ride bikes now. This healthy trend makes the air cleaner.",
+          "textHash": "36cc94d9ffa9c178",
+          "voice": "af_bella",
+          "durationSeconds": 4.37,
+          "sizeBytes": 71040
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/c1-17.sample.mp3",
+          "text": "I started drinking more water. This simple habit gives me more energy.",
+          "spokenText": "I started drinking more water. This simple habit gives me more energy.",
+          "textHash": "0daabb50932b6654",
+          "voice": "af_bella",
+          "durationSeconds": 4.44,
+          "sizeBytes": 71808
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/c1-17.starter.mp3",
+          "text": "I started sleeping early. This habit...",
+          "spokenText": "I started sleeping early. This habit",
+          "textHash": "97d04e3017d53259",
+          "voice": "af_bella",
+          "durationSeconds": 2.54,
+          "sizeBytes": 41472
+        }
+      }
+    },
+    "c1-18": {
+      "topicId": "c1-18",
+      "level": "C1",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_kore",
+      "speed": 1.02,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/c1-18.example.mp3",
+          "text": "I packed three snacks: apples, nuts, and cookies.",
+          "spokenText": "I packed three snacks: apples, nuts, and cookies.",
+          "textHash": "72d890c7fe3fb3b1",
+          "voice": "af_kore",
+          "durationSeconds": 1.73,
+          "sizeBytes": 28800
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/c1-18.sample.mp3",
+          "text": "I have three favorite hobbies: reading, cooking, and hiking.",
+          "spokenText": "I have three favorite hobbies: reading, cooking, and hiking.",
+          "textHash": "d0cfa865c5dbd8a7",
+          "voice": "af_kore",
+          "durationSeconds": 1.84,
+          "sizeBytes": 30336
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/c1-18.starter.mp3",
+          "text": "I have three favorite snacks: ...",
+          "spokenText": "I have three favorite snacks",
+          "textHash": "ab245eaaad610c03",
+          "voice": "af_kore",
+          "durationSeconds": 1.9,
+          "sizeBytes": 31488
+        }
+      }
+    },
+    "c2-01": {
+      "topicId": "c2-01",
+      "level": "C2",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_kore",
+      "speed": 1.03,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/c2-01.example.mp3",
+          "text": "My cat is being unusually sweet today because she wants treats.",
+          "spokenText": "My cat is being unusually sweet today because she wants treats.",
+          "textHash": "95b395e416355abc",
+          "voice": "af_kore",
+          "durationSeconds": 4.14,
+          "sizeBytes": 67200
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/c2-01.sample.mp3",
+          "text": "I was wondering if you could help me carry this bag.",
+          "spokenText": "I was wondering if you could help me carry this bag.",
+          "textHash": "86d4f90c9dda3514",
+          "voice": "af_kore",
+          "durationSeconds": 3.16,
+          "sizeBytes": 51456
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/c2-01.starter.mp3",
+          "text": "I was wondering if you...",
+          "spokenText": "I was wondering if you",
+          "textHash": "deb3d3af9c2750b6",
+          "voice": "af_kore",
+          "durationSeconds": 1.6,
+          "sizeBytes": 26496
+        }
+      }
+    },
+    "c2-02": {
+      "topicId": "c2-02",
+      "level": "C2",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_kore",
+      "speed": 1.03,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/c2-02.example.mp3",
+          "text": "This jar lid just won't open, no matter how hard I twist it!",
+          "spokenText": "This jar lid just won't open, no matter how hard I twist it!",
+          "textHash": "1768fc513e0d00d5",
+          "voice": "af_kore",
+          "durationSeconds": 4.27,
+          "sizeBytes": 69120
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/c2-02.sample.mp3",
+          "text": "My old printer just won't connect to the Wi-Fi today.",
+          "spokenText": "My old printer just won't connect to the Wi-Fi today.",
+          "textHash": "80eebc87a5e33667",
+          "voice": "af_kore",
+          "durationSeconds": 3.44,
+          "sizeBytes": 56064
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/c2-02.starter.mp3",
+          "text": "My phone / My printer just won't...",
+          "spokenText": "My phone or My printer just won't",
+          "textHash": "05aad7419f50795f",
+          "voice": "af_kore",
+          "durationSeconds": 2.18,
+          "sizeBytes": 35712
+        }
+      }
+    },
+    "c2-03": {
+      "topicId": "c2-03",
+      "level": "C2",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_kore",
+      "speed": 1.03,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/c2-03.example.mp3",
+          "text": "With a little more sleep, I would feel like a superhero today.",
+          "spokenText": "With a little more sleep, I would feel like a superhero today.",
+          "textHash": "3a1e873b39717100",
+          "voice": "af_kore",
+          "durationSeconds": 3.86,
+          "sizeBytes": 62592
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/c2-03.sample.mp3",
+          "text": "With a little more free time, I would learn to play the guitar.",
+          "spokenText": "With a little more free time, I would learn to play the guitar.",
+          "textHash": "26c0a45ebb8bd125",
+          "voice": "af_kore",
+          "durationSeconds": 3.73,
+          "sizeBytes": 60672
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/c2-03.starter.mp3",
+          "text": "With a little more free time, I would...",
+          "spokenText": "With a little more free time, I would",
+          "textHash": "6391b2a07f266234",
+          "voice": "af_kore",
+          "durationSeconds": 2.16,
+          "sizeBytes": 35328
+        }
+      }
+    },
+    "c2-04": {
+      "topicId": "c2-04",
+      "level": "C2",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "am_puck",
+      "speed": 1.03,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/c2-04.example.mp3",
+          "text": "On top of the snowy hill stood a tiny wooden cabin.",
+          "spokenText": "On top of the snowy hill stood a tiny wooden cabin.",
+          "textHash": "f9f71dbc2ff19faa",
+          "voice": "am_puck",
+          "durationSeconds": 3.18,
+          "sizeBytes": 51840
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/c2-04.sample.mp3",
+          "text": "On my desk sits a bright blue mug full of warm tea.",
+          "spokenText": "On my desk sits a bright blue mug full of warm tea.",
+          "textHash": "679fbcd45262a366",
+          "voice": "am_puck",
+          "durationSeconds": 3.18,
+          "sizeBytes": 51840
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/c2-04.starter.mp3",
+          "text": "On my desk sits...",
+          "spokenText": "On my desk sits",
+          "textHash": "97bfcf4bae1e23eb",
+          "voice": "am_puck",
+          "durationSeconds": 1.35,
+          "sizeBytes": 22656
+        }
+      }
+    },
+    "c2-05": {
+      "topicId": "c2-05",
+      "level": "C2",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "am_puck",
+      "speed": 1.03,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/c2-05.example.mp3",
+          "text": "It is not speed, but patience, that makes a great chef.",
+          "spokenText": "It is not speed, but patience, that makes a great chef.",
+          "textHash": "36975b706be39ffe",
+          "voice": "am_puck",
+          "durationSeconds": 3.33,
+          "sizeBytes": 54144
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/c2-05.sample.mp3",
+          "text": "It is not luck, but daily practice, that helps you improve.",
+          "spokenText": "It is not luck, but daily practice, that helps you improve.",
+          "textHash": "c46a26e43733f25a",
+          "voice": "am_puck",
+          "durationSeconds": 3.59,
+          "sizeBytes": 58368
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/c2-05.starter.mp3",
+          "text": "It is not luck, but..., that...",
+          "spokenText": "It is not luck, but, that",
+          "textHash": "ec67081b1a572964",
+          "voice": "am_puck",
+          "durationSeconds": 1.6,
+          "sizeBytes": 26496
+        }
+      }
+    },
+    "c2-06": {
+      "topicId": "c2-06",
+      "level": "C2",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "am_puck",
+      "speed": 1.03,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/c2-06.example.mp3",
+          "text": "Tired after the long walk, I jumped straight into bed.",
+          "spokenText": "Tired after the long walk, I jumped straight into bed.",
+          "textHash": "d9097d64449fe0a4",
+          "voice": "am_puck",
+          "durationSeconds": 3.2,
+          "sizeBytes": 52224
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/c2-06.sample.mp3",
+          "text": "Excited about the trip, I packed my bag two days early.",
+          "spokenText": "Excited about the trip, I packed my bag two days early.",
+          "textHash": "1bca434b0ab4788b",
+          "voice": "am_puck",
+          "durationSeconds": 3.44,
+          "sizeBytes": 56064
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/c2-06.starter.mp3",
+          "text": "Excited about the weekend, I...",
+          "spokenText": "Excited about the weekend, I",
+          "textHash": "6a3da2b20823fcdc",
+          "voice": "am_puck",
+          "durationSeconds": 2.05,
+          "sizeBytes": 33792
+        }
+      }
+    },
+    "c2-07": {
+      "topicId": "c2-07",
+      "level": "C2",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_bella",
+      "speed": 1.03,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/c2-07.example.mp3",
+          "text": "This storybook is super easy to read.",
+          "spokenText": "This storybook is super easy to read.",
+          "textHash": "d70c9f931651ad41",
+          "voice": "af_bella",
+          "durationSeconds": 2.39,
+          "sizeBytes": 39168
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/c2-07.sample.mp3",
+          "text": "This recipe is super easy to make at home.",
+          "spokenText": "This recipe is super easy to make at home.",
+          "textHash": "dd664c9ec0ed8040",
+          "voice": "af_bella",
+          "durationSeconds": 2.92,
+          "sizeBytes": 47616
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/c2-07.starter.mp3",
+          "text": "This app / That song is easy to...",
+          "spokenText": "This app or That song is easy to",
+          "textHash": "f3fe6e1c0afc039b",
+          "voice": "af_bella",
+          "durationSeconds": 1.99,
+          "sizeBytes": 32640
+        }
+      }
+    },
+    "c2-08": {
+      "topicId": "c2-08",
+      "level": "C2",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_aoede",
+      "speed": 1.03,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/c2-08.example.mp3",
+          "text": "The idea that cats can see in the dark always amazes kids.",
+          "spokenText": "The idea that cats can see in the dark always amazes kids.",
+          "textHash": "51af8c18b99a8d10",
+          "voice": "af_aoede",
+          "durationSeconds": 3.56,
+          "sizeBytes": 57984
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/c2-08.sample.mp3",
+          "text": "The fact that spring is finally here makes me so happy.",
+          "spokenText": "The fact that spring is finally here makes me so happy.",
+          "textHash": "c5fbae33c8403e9a",
+          "voice": "af_aoede",
+          "durationSeconds": 3.12,
+          "sizeBytes": 50688
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/c2-08.starter.mp3",
+          "text": "The fact that...",
+          "spokenText": "The fact that",
+          "textHash": "0fc08fa6fe346079",
+          "voice": "af_aoede",
+          "durationSeconds": 1.09,
+          "sizeBytes": 18432
+        }
+      }
+    },
+    "c2-09": {
+      "topicId": "c2-09",
+      "level": "C2",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_kore",
+      "speed": 1.03,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/c2-09.example.mp3",
+          "text": "They walked hand in hand from start to finish.",
+          "spokenText": "They walked hand in hand from start to finish.",
+          "textHash": "551d3da6951d8bf3",
+          "voice": "af_kore",
+          "durationSeconds": 2.73,
+          "sizeBytes": 44544
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/c2-09.sample.mp3",
+          "text": "I enjoyed that adventure book from start to finish.",
+          "spokenText": "I enjoyed that adventure book from start to finish.",
+          "textHash": "aa9ede8f059e625c",
+          "voice": "af_kore",
+          "durationSeconds": 3.31,
+          "sizeBytes": 53760
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/c2-09.starter.mp3",
+          "text": "I loved that movie from start to finish...",
+          "spokenText": "I loved that movie from start to finish",
+          "textHash": "ead3461a1707cd56",
+          "voice": "af_kore",
+          "durationSeconds": 2.43,
+          "sizeBytes": 39936
+        }
+      }
+    },
+    "c2-10": {
+      "topicId": "c2-10",
+      "level": "C2",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "am_puck",
+      "speed": 1.03,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/c2-10.example.mp3",
+          "text": "Rain in spring is not uncommon around here.",
+          "spokenText": "Rain in spring is not uncommon around here.",
+          "textHash": "2a63ebcb431b5e94",
+          "voice": "am_puck",
+          "durationSeconds": 2.73,
+          "sizeBytes": 44544
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/c2-10.sample.mp3",
+          "text": "Last night I was so tired I could hardly stay awake.",
+          "spokenText": "Last night I was so tired I could hardly stay awake.",
+          "textHash": "7c250fd1f35feb35",
+          "voice": "am_puck",
+          "durationSeconds": 3.24,
+          "sizeBytes": 52992
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/c2-10.starter.mp3",
+          "text": "Last night I was so tired I could hardly...",
+          "spokenText": "Last night I was so tired I could hardly",
+          "textHash": "449688880fedfe82",
+          "voice": "am_puck",
+          "durationSeconds": 2.5,
+          "sizeBytes": 41088
+        }
+      }
+    },
+    "c2-11": {
+      "topicId": "c2-11",
+      "level": "C2",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_kore",
+      "speed": 1.03,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/c2-11.example.mp3",
+          "text": "The hike was super fun, albeit a bit muddy.",
+          "spokenText": "The hike was super fun, albeit a bit muddy.",
+          "textHash": "eaa2539a327d91f6",
+          "voice": "af_kore",
+          "durationSeconds": 2.8,
+          "sizeBytes": 45696
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/c2-11.sample.mp3",
+          "text": "The weather today is sunny, albeit a bit chilly.",
+          "spokenText": "The weather today is sunny, albeit a bit chilly.",
+          "textHash": "9aec8253c5ae8b94",
+          "voice": "af_kore",
+          "durationSeconds": 3.01,
+          "sizeBytes": 49152
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/c2-11.starter.mp3",
+          "text": "My room is cozy, albeit a bit...",
+          "spokenText": "My room is cozy, albeit a bit",
+          "textHash": "2d6db600bb7d5f5d",
+          "voice": "af_kore",
+          "durationSeconds": 2.28,
+          "sizeBytes": 37632
+        }
+      }
+    },
+    "c2-12": {
+      "topicId": "c2-12",
+      "level": "C2",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "am_puck",
+      "speed": 1.03,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/c2-12.example.mp3",
+          "text": "I like tea and coffee; the former calms me down, and the latter wakes me up.",
+          "spokenText": "I like tea and coffee; the former calms me down, and the latter wakes me up.",
+          "textHash": "9d62177f1e8749cf",
+          "voice": "am_puck",
+          "durationSeconds": 4.48,
+          "sizeBytes": 72576
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/c2-12.sample.mp3",
+          "text": "I love cats and dogs; the former are quiet, and the latter are super playful.",
+          "spokenText": "I love cats and dogs; the former are quiet, and the latter are super playful.",
+          "textHash": "5fc74fee8e7ce2d5",
+          "voice": "am_puck",
+          "durationSeconds": 4.69,
+          "sizeBytes": 76032
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/c2-12.starter.mp3",
+          "text": "I love summer and winter; the former..., and the latter...",
+          "spokenText": "I love summer and winter; the former, and the latter",
+          "textHash": "d329b9fcb70b87f5",
+          "voice": "am_puck",
+          "durationSeconds": 3.03,
+          "sizeBytes": 49536
+        }
+      }
+    },
+    "c2-13": {
+      "topicId": "c2-13",
+      "level": "C2",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_kore",
+      "speed": 1.03,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/c2-13.example.mp3",
+          "text": "Come to think of it, I forgot to water the plants today!",
+          "spokenText": "Come to think of it, I forgot to water the plants today!",
+          "textHash": "dec64cefc29cc926",
+          "voice": "af_kore",
+          "durationSeconds": 3.41,
+          "sizeBytes": 55680
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/c2-13.sample.mp3",
+          "text": "Come to think of it, I haven't called my grandma this week.",
+          "spokenText": "Come to think of it, I haven't called my grandma this week.",
+          "textHash": "7a7b349a9c0772c2",
+          "voice": "af_kore",
+          "durationSeconds": 3.56,
+          "sizeBytes": 57984
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/c2-13.starter.mp3",
+          "text": "Come to think of it, I...",
+          "spokenText": "Come to think of it, I",
+          "textHash": "735c4b0a05dc6324",
+          "voice": "af_kore",
+          "durationSeconds": 1.47,
+          "sizeBytes": 24576
+        }
+      }
+    },
+    "c2-14": {
+      "topicId": "c2-14",
+      "level": "C2",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "am_michael",
+      "speed": 1.03,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/c2-14.example.mp3",
+          "text": "My little sister has gotten much taller this year.",
+          "spokenText": "My little sister has gotten much taller this year.",
+          "textHash": "2e5aee14c9c48ba2",
+          "voice": "am_michael",
+          "durationSeconds": 3.29,
+          "sizeBytes": 53376
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/c2-14.sample.mp3",
+          "text": "I am planning to visit my cousins on the weekend.",
+          "spokenText": "I am planning to visit my cousins on the weekend.",
+          "textHash": "cb9cfc6795015a05",
+          "voice": "am_michael",
+          "durationSeconds": 3.31,
+          "sizeBytes": 53760
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/c2-14.starter.mp3",
+          "text": "I am going to relax on/at the weekend...",
+          "spokenText": "I am going to relax on or at the weekend",
+          "textHash": "2e81175d49fc15c8",
+          "voice": "am_michael",
+          "durationSeconds": 2.84,
+          "sizeBytes": 46464
+        }
+      }
+    },
+    "c2-15": {
+      "topicId": "c2-15",
+      "level": "C2",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_kore",
+      "speed": 1.03,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/c2-15.example.mp3",
+          "text": "He walked in, smiled warmly, sat down.",
+          "spokenText": "He walked in, smiled warmly, sat down.",
+          "textHash": "2c73309788d645c0",
+          "voice": "af_kore",
+          "durationSeconds": 2.63,
+          "sizeBytes": 43008
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/c2-15.sample.mp3",
+          "text": "This morning I woke up, made coffee, opened the window.",
+          "spokenText": "This morning I woke up, made coffee, opened the window.",
+          "textHash": "f4bdc5bd85d25aff",
+          "voice": "af_kore",
+          "durationSeconds": 3.39,
+          "sizeBytes": 55296
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/c2-15.starter.mp3",
+          "text": "This morning I woke up, ..., ...",
+          "spokenText": "This morning I woke up",
+          "textHash": "a3e9b4ec69df1f09",
+          "voice": "af_kore",
+          "durationSeconds": 1.52,
+          "sizeBytes": 25344
+        }
+      }
+    },
+    "c2-16": {
+      "topicId": "c2-16",
+      "level": "C2",
+      "engine": "kokoro-82m",
+      "accent": "en-US",
+      "voice": "af_aoede",
+      "speed": 1.03,
+      "clips": {
+        "example": {
+          "url": "/audio/friendly-grammar/c2-16.example.mp3",
+          "text": "In a quick email, my friend told me she was moving.",
+          "spokenText": "In a quick email, my friend told me she was moving.",
+          "textHash": "c5aec868c1537604",
+          "voice": "af_aoede",
+          "durationSeconds": 2.86,
+          "sizeBytes": 46848
+        },
+        "sample": {
+          "url": "/audio/friendly-grammar/c2-16.sample.mp3",
+          "text": "Neither I nor my friends are afraid of hard English grammar anymore!",
+          "spokenText": "Neither I nor my friends are afraid of hard English grammar anymore!",
+          "textHash": "6007d1a77b10832c",
+          "voice": "af_aoede",
+          "durationSeconds": 4.01,
+          "sizeBytes": 65280
+        },
+        "starter": {
+          "url": "/audio/friendly-grammar/c2-16.starter.mp3",
+          "text": "Neither I nor my friends...",
+          "spokenText": "Neither I nor my friends",
+          "textHash": "eecbf0a44e163422",
+          "voice": "af_aoede",
+          "durationSeconds": 1.64,
+          "sizeBytes": 27264
+        }
+      }
+    }
+  }
+}

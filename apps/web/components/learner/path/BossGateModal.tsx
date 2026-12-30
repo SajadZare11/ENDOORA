@@ -4,8 +4,10 @@ import React, { useState, useEffect } from "react";
 import { PathUnit } from "../../../lib/learning-path-storage";
 import { playEnglishAudio } from "../../../lib/interactive-lesson-engine";
 import styles from "./learning-path.module.css";
+import { PanelIcon } from "../PersianPanel";
 
 interface BossGateModalProps {
+  persianPanel?: boolean;
   unit: PathUnit;
   isTestOut?: boolean;
   onClose: () => void;
@@ -13,6 +15,7 @@ interface BossGateModalProps {
 }
 
 export const BossGateModal: React.FC<BossGateModalProps> = ({
+  persianPanel,
   unit,
   isTestOut = false,
   onClose,
@@ -67,14 +70,16 @@ export const BossGateModal: React.FC<BossGateModalProps> = ({
   const isPassed = scorePercent >= 80;
 
   return (
-    <div className={styles.modalOverlay} role="dialog" aria-modal="true">
+    <div className={styles.modalOverlay} role="dialog" aria-modal="true" data-persian={persianPanel}
+      aria-label={persianPanel ? "آزمون بخش" : undefined}>
       <div className={styles.modalContent}>
         {/* Header */}
         <div className={styles.modalHeader}>
           <h2 className={styles.modalTitle}>
-            <span>{isTestOut ? "⚡" : "🛡️"}</span>
+            {persianPanel ? <PanelIcon name="work" /> : <span>{isTestOut ? "⚡" : "🛡️"}</span>}
             <span>
-              {isTestOut ? `آزمون جهش میانبر: ${unit.titleFa}` : `غول‌آزمون: ${unit.titleFa}`}
+              {persianPanel ? `آزمون ${unit.titleFa.replace("یونیت", "بخش")}` :
+                isTestOut ? `آزمون جهش میانبر: ${unit.titleFa}` : `غول‌آزمون: ${unit.titleFa}`}
             </span>
           </h2>
           <button type="button" className={styles.closeBtn} onClick={onClose} aria-label="بستن">
@@ -85,6 +90,11 @@ export const BossGateModal: React.FC<BossGateModalProps> = ({
         {/* Evaluation Result View */}
         {isSubmitted ? (
           <div className={styles.resultCard}>
+            {persianPanel ? <>
+              <h3>{isPassed ? "در آزمون قبول شدی" : "به تمرین بیشتری نیاز داری"}</h3>
+              <p>نتیجه آزمون · {scorePercent.toLocaleString("fa-IR")}٪</p>
+              {!isPassed && <p>برای قبولی به ۸۰٪ نیاز داری. پاسخ‌ها را مرور کن و دوباره امتحان بده.</p>}
+            </> : <>
             <div className={styles.resultIcon}>{isPassed ? "🎉" : "💪"}</div>
             <h3
               style={{
@@ -113,10 +123,11 @@ export const BossGateModal: React.FC<BossGateModalProps> = ({
                 : "برای عبور از این دروازه به حداقل نمره ۸۰٪ نیاز داری. پاسخ‌های صحیح را در زیر مشاهده کن و دوباره تلاش کن."}
             </p>
 
+            </>}
             {/* Answer Explanations */}
             <div style={{ textAlign: "right", marginTop: "1.5rem" }}>
               <h4 style={{ fontSize: "1rem", fontWeight: 800, marginBottom: "1rem" }}>
-                کالبدشکافی پاسخ‌های آزمون:
+                {persianPanel ? "مرور پاسخ‌ها" : "کالبدشکافی پاسخ‌های آزمون:"}
               </h4>
               {unit.bossQuestions.map((q, idx) => {
                 const userAns = selectedAnswers[q.id];
@@ -131,9 +142,9 @@ export const BossGateModal: React.FC<BossGateModalProps> = ({
                     }}
                   >
                     <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "0.25rem" }}>
-                      <span style={{ fontWeight: 800, fontSize: "0.85rem" }}>سوال {idx + 1}</span>
+                      <span style={{ fontWeight: 800, fontSize: "0.85rem" }}>{persianPanel ? `سؤال ${(idx + 1).toLocaleString("fa-IR")}` : `سوال ${idx + 1}`}</span>
                       <span style={{ fontWeight: 800, color: isCorrect ? "#10b981" : "#ef4444", fontSize: "0.85rem" }}>
-                        {isCorrect ? "✅ صحیح" : "❌ نادرست"}
+                        {persianPanel ? (isCorrect ? "درست" : "نادرست") : isCorrect ? "✅ صحیح" : "❌ نادرست"}
                       </span>
                     </div>
                     <div className={styles.quizQuestionEn}>{q.questionTextEn}</div>
@@ -141,7 +152,7 @@ export const BossGateModal: React.FC<BossGateModalProps> = ({
                       <strong>پاسخ صحیح: </strong> {q.options[q.correctIndex]}
                     </p>
                     <p style={{ fontSize: "0.8rem", color: "#64748b", margin: 0, fontStyle: "italic" }}>
-                      💡 {q.explanationFa}
+                      {!persianPanel && "💡 "}{q.explanationFa}
                     </p>
                   </div>
                 );
@@ -152,10 +163,10 @@ export const BossGateModal: React.FC<BossGateModalProps> = ({
               <button
                 type="button"
                 className={styles.nextStepBtn}
-                style={{ background: isPassed ? "#10b981" : "#2563eb" }}
+                style={persianPanel ? undefined : { background: isPassed ? "#10b981" : "#2563eb" }}
                 onClick={onClose}
               >
-                <span>{isPassed ? "ورود به یونیت باز شده" : "متوجه شدم و بازگشت به نقشه"}</span>
+                <span>{persianPanel ? "بازگشت به درس‌ها" : isPassed ? "ورود به یونیت باز شده" : "متوجه شدم و بازگشت به نقشه"}</span>
                 <span aria-hidden="true">←</span>
               </button>
             </div>
@@ -164,14 +175,14 @@ export const BossGateModal: React.FC<BossGateModalProps> = ({
           /* Question Form View */
           <form onSubmit={handleSubmit}>
             <p style={{ fontSize: "0.85rem", color: "#64748b", marginBlockEnd: "1.25rem" }}>
-              به {unit.bossQuestions.length} سوال زیر پاسخ بده. برای عبور از این دروازه، کسب نمره حداقل
-              ۸۰٪ الزامی است.
+              {persianPanel ? `به ${unit.bossQuestions.length.toLocaleString("fa-IR")} سؤال پاسخ بده. برای قبولی باید دست‌کم ۸۰٪ پاسخ‌ها درست باشد.`
+                : `به ${unit.bossQuestions.length} سوال زیر پاسخ بده. برای عبور از این دروازه، کسب نمره حداقل ۸۰٪ الزامی است.`}
             </p>
 
             {unit.bossQuestions.map((q, idx) => (
               <div key={q.id} className={styles.quizCard}>
                 <div style={{ fontSize: "0.8rem", fontWeight: 800, color: "#94a3b8", marginBottom: "0.25rem" }}>
-                  سوال {idx + 1} از {unit.bossQuestions.length}
+                  {persianPanel ? `سؤال ${(idx + 1).toLocaleString("fa-IR")} از ${unit.bossQuestions.length.toLocaleString("fa-IR")}` : `سوال ${idx + 1} از ${unit.bossQuestions.length}`}
                 </div>
                 <div className={styles.quizQuestionFa}>{q.promptFa}</div>
 
@@ -182,7 +193,7 @@ export const BossGateModal: React.FC<BossGateModalProps> = ({
                       className={styles.playAudioBtn}
                       onClick={() => handlePlayAudio(q.audioSnippetTextEn!)}
                     >
-                      <span>🔊 پخش صوت سوال</span>
+                      {persianPanel ? <><PanelIcon name="audio" />شنیدن سؤال</> : <span>🔊 پخش صوت سوال</span>}
                     </button>
                     <span style={{ fontSize: "0.75rem", color: "#2563eb" }}>
                       به فایل صوتی گوش بده و پاسخ درست را انتخاب کن.

@@ -1,0 +1,51 @@
+.session { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .45rem; }
+.session > button { padding: 0; min-height: 44px; color: var(--blue); border: none; background: none; cursor: pointer; }
+.session progress { width: 100%; height: .55rem; accent-color: var(--blue); }
+.practice :global(.aph-feedback-header) { scroll-margin-block-end: 6rem; }
+.passage { font-size: 1.08rem; line-height: 1.75; margin-block: .85rem; text-align: start; }
+.audio { display: block; width: 100%; margin-block: .9rem; }
+.practice:global(.aph-hub-container) {
+  max-inline-size: var(--panel-width);
+  padding: 0;
+  gap: 1rem;
+  overflow-wrap: anywhere;
+}
+.practice :global(.aph-hub-header) { margin: 0; text-align: start; }
+.practice :global(.aph-header-title) { font-size: var(--panel-title); font-weight: 800; letter-spacing: normal; }
+.practice :global(.aph-header-subtitle) { color: var(--sub); }
+.practice :is(:global(.aph-control-bar),:global(.aph-arena-card),:global(.aph-telemetry-drawer)) {
+  min-width: 0;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--panel-radius);
+  box-shadow: none;
+  padding: 1rem;
+}
+.practice :global(.aph-section-tabs) { flex-wrap: wrap; gap: .3rem; }
+.practice :global(.aph-tab-btn) { min-height: 44px; padding: .5rem .7rem; color: var(--sub); border-radius: .75rem; }
+.practice :global(.aph-tab-btn)[aria-selected=true] { color: var(--blue); background: var(--soft); border-color: var(--blue); box-shadow: none; }
+.practice :global(.aph-level-select) { min-height: 44px; max-width: 100%; color: inherit; background: var(--paper); }
+.practice :global(.aph-hud-bar) {
+  color: var(--sub);
+  padding: 0;
+  margin-block: -.65rem;
+  gap: .5rem;
+  font-size: .9rem;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+.practice :global(.aph-telemetry-toggle-btn) { color: var(--blue); min-height: 44px; background: none; border: 0; }
+.practice :is(:global(.aph-question-tags),:global(.aph-feedback-header),:global(.aph-level-selector-wrap)) { flex-wrap: wrap; }
+.practice :global(.aph-section-badge), .practice :global(.aph-persian-guide-box) { background: var(--soft); color: var(--blue); }
+.practice :is(:global(.aph-option-card),:global(.aph-options-grid),:global(.aph-prompt-text)) { min-width: 0; }
+.practice :global(.aph-option-card) { flex-wrap: wrap; }
+.practice :global(.aph-option-text) { flex: 1 1 7rem; min-width: 0; }
+.practice :global(.aph-prompt-text) { font-size: clamp(1.05rem,2vw,1.35rem); }
+@media (max-width: 42rem) {
+  .practice :global(.aph-options-grid) { grid-template-columns: minmax(0,1fr); gap: .5rem; }
+  .practice :global(.aph-key-hint) { display: none; }
+  .practice :is(:global(.aph-control-bar),:global(.aph-arena-card),:global(.aph-option-card)) { padding: .75rem; }
+  .practice :global(.aph-tab-btn) { font-size: .88rem; padding: .4rem; }
+}
+

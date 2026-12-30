@@ -546,6 +546,10 @@ class TeacherCommissionPreviewView(APIView):
         source_labels = {
             "first_session_waiver": "معافیت ۰٪ اولین جلسه با این زبان‌آموز",
             "teacher_override": "نرخ اختصاصی مدرس",
+            "teacher_invite": "شاگرد دعوت‌شده با لینک اختصاصی شما (۳٪)",
+            "platform_lead_tier1": "شاگرد ایندورا — پله ۱ (جلسه ۱ و ۲: ۲۰٪)",
+            "platform_lead_tier2": "شاگرد ایندورا — پله ۲ (جلسه ۳ تا ۸: ۱۵٪)",
+            "platform_lead_tier3": "شاگرد ایندورا — پله ۳ (جلسه ۹ به بعد: ۱۰٪)",
             "product_rule": "تعرفه نوع کلاس",
             "general_rule": "نرخ عمومی پلتفرم",
             "platform_default": "نرخ پایه پلتفرم",
@@ -561,10 +565,89 @@ class TeacherCommissionPreviewView(APIView):
                 "teacher_net_toman": int(resolved["teacher_net_toman"]),
                 "commission_source": resolved["commission_source"],
                 "commission_source_label": source_labels.get(resolved["commission_source"], "نرخ استاندارد"),
+                "acquisition_channel": resolved.get("acquisition_channel", "platform_lead"),
+                "completed_sessions_count": resolved.get("completed_sessions_count", 0),
                 "is_first_session_waiver": resolved["is_first_session_waiver"],
                 "waived_commission_toman": int(resolved["waived_commission_toman"]),
                 "first_session_waiver_enabled": resolved["first_session_waiver_enabled"],
+                "tiered_commission_enabled": resolved.get("tiered_commission_enabled", True),
                 "dispute_window_hours": resolved["dispute_window_hours"],
                 "split_payment_metadata": resolved["split_payment_metadata"],
             }
         )
+
+
+class TeacherInviteLinkView(APIView):
+    """
+    GET /api/ledger/teacher/invite-link/
+    Returns the teacher's permanent 3% invite code, shareable URL path, and attribution stats.
+    """
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        from ledger.models import AcquisitionChannel, TeacherLearnerAttribution
+        from ledger.payouts import get_or_create_teacher_invite_code
+
+        if request.user.role != User.Role.TEACHER and not request.user.is_staff:
+            return Response(
+                {"detail": "فقط مدرسان به لینک دعوت اختصاصی دسترسی دارند."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
+        invite_obj = get_or_create_teacher_invite_code(request.user)
+        cfg = get_platform_commission_config()
+        invited_count = TeacherLearnerAttribution.objects.filter(
+            teacher=request.user,
+            channel=AcquisitionChannel.TEACHER_INVITE,
+        ).count()
+        platform_count = TeacherLearnerAttribution.objects.filter(
+            teacher=request.user,
+            channel=AcquisitionChannel.PLATFORM_LEAD,
+        ).count()
+
+        return Response(
+            {
+                "code": invite_obj.code,
+                "teacher_id": str(request.user.id),
+                "share_path": f"/teachers/{request.user.id}?invite={invite_obj.code}",
+                "register_path": f"/auth/register?teacher_invite={invite_obj.code}&next=/teachers/{request.user.id}",
+                "invited_learners_count": invited_count,
+                "platform_learners_count": platform_count,
+                "rates": {
+                    "teacher_invite_percent": float(cfg.teacher_invite_rate_percent),
+                    "tier1_percent": float(cfg.tier1_rate_percent),
+                    "tier2_percent": float(cfg.tier2_rate_percent),
+                    "tier3_percent": float(cfg.tier3_rate_percent),
+                    "tiered_commission_enabled": cfg.tiered_commission_enabled,
+                },
+            }
+        )
+
+
+class ClaimTeacherInviteView(APIView):
+    """
+    POST /api/ledger/teacher/invite-link/claim/
+    Locks the authenticated learner to the teacher's 3% invite channel (anti-gaming first-touch lock).
+    """
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        from ledger.payouts import claim_teacher_invite_attribution
+
+        invite_code = str(request.data.get("invite_code") or request.data.get("code") or "").strip()
+        try:
+            res = claim_teacher_invite_attribution(learner=request.user, invite_code=invite_code)
+            return Response(
+                {
+                    "channel": res["channel"],
+                    "teacher_id": res["teacher_id"],
+                    "teacher_name": res["teacher_name"],
+                    "commission_rate_percent": res["commission_rate_percent"],
+                    "created": res["created"],
+                    "anti_gaming_blocked": res["anti_gaming_blocked"],
+                    "message": res["message"],
+                }
+            )
+        except ValidationError as exc:
+            msg = exc.message if hasattr(exc, "message") else str(exc)
+            return Response({"detail": msg}, status=status.HTTP_400_BAD_REQUEST)

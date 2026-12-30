@@ -12,8 +12,9 @@ import {
   getAdventureProgress,
   getDefaultAdventureProgress,
 } from "../../../lib/skills/reading-adventure-storage";
-import { CEFR_ORDER } from "../../../lib/skills/game-storage";
+import { CEFR_ORDER, getSkillProgress } from "../../../lib/skills/game-storage";
 import { ReadingAdventureArena } from "./ReadingAdventureArena";
+import { GamePractice } from "./GamePractice";
 
 interface Props {
   cefr: CefrLevel;
@@ -24,6 +25,7 @@ interface Props {
 export function ReadingAdventureHub({ cefr, onRefreshParent, onChangeLevel }: Props) {
   const [isMounted, setIsMounted] = useState<boolean>(false);
   const [progress, setProgress] = useState(getDefaultAdventureProgress());
+  const [scores, setScores] = useState<Record<number,number>>({});
   const [activeStory, setActiveStory] = useState<AdventureStory | null>(null);
 
   const stories = getLevelAdventureStories(cefr);
@@ -31,6 +33,7 @@ export function ReadingAdventureHub({ cefr, onRefreshParent, onChangeLevel }: Pr
   const refreshProgress = () => {
     const current = getAdventureProgress(cefr);
     setProgress(current);
+    setScores(getSkillProgress("reading", cefr).highScores);
   };
 
   const onLoadProgress = useEffectEvent(() => {
@@ -49,6 +52,9 @@ export function ReadingAdventureHub({ cefr, onRefreshParent, onChangeLevel }: Pr
 
   return (
     <div className={styles.hubContainer}>
+      <GamePractice key={cefr} cefr={cefr} skill="reading"
+        progress={{unlockedLevel: stories.length, highScores: scores}}
+        replay={n => setActiveStory(stories.find(story => story.storyIndex === n) ?? null)} />
       {/* LEVEL PROGRESS BANNER (2 of 5 to pass) */}
       <div className={styles.levelProgressBanner}>
         <div className={styles.bannerTitleArea}>
@@ -86,7 +92,7 @@ export function ReadingAdventureHub({ cefr, onRefreshParent, onChangeLevel }: Pr
 
       {/* ADVENTURE CARDS GRID */}
       <div className={styles.cardsGrid}>
-        {stories.map((story) => {
+        {stories.map((story, index) => {
           const isDone = effectiveProgress.completedStoryIds.includes(story.id);
           const discoveredEndings = effectiveProgress.discoveredEndingsByStory[story.id] || [];
 
@@ -96,6 +102,7 @@ export function ReadingAdventureHub({ cefr, onRefreshParent, onChangeLevel }: Pr
               <div className={styles.cardImageWrapper}>
                 <Image
                   src={story.coverImage}
+                  loading={index === 0 ? "eager" : "lazy"}
                   alt={story.titleFa}
                   fill
                   className={styles.cardImage}

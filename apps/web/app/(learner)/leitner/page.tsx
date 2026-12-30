@@ -3,6 +3,9 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useLeitnerOverview } from "../../../lib/use-leitner-overview";
+import { useLeitnerSync } from "@/components/learner/useLeitnerSync";
+import { PersianWords } from "@/components/learner/PersianWords";
+import { useOptionalStudy } from "@/components/learner/PersianStudy";
 import { useLearnerHome } from "../../../components/learner/LearnerShell";
 import {
   CEFRLevel,
@@ -12,6 +15,7 @@ import {
 import {
   setActiveCefrLevel,
   getDueCardsForLevel,
+  getLevelDeck,
   getNextAvailableLesson,
 } from "../../../lib/cefr-leitner-storage";
 import {
@@ -23,11 +27,21 @@ import {
   NeuroPulseLeitnerRadar,
 } from "@/components/learner/leitner";
 import { getCriticalDecayCardsForLevel } from "../../../lib/dkt-engine/cefr-vocab-retention";
+import { useEntitlements } from "@/lib/use-entitlements";
+import { PaywallConversionCard } from "@/components/monetization/PaywallConversionCard";
 import styles from "../learner-subpages.module.css";
 
 export default function LeitnerPage() {
   const { locale } = useLearnerHome();
   const isFa = locale === "fa";
+  const account = useOptionalStudy();
+  const sync = useLeitnerSync(isFa ? account?.study.owner : undefined);
+  const { limits, hasScope } = useEntitlements();
+  const hasUnlimitedLeitner =
+    limits.leitner_card_limit === null ||
+    hasScope("self_study:all") ||
+    hasScope("active_class_perk");
+  const [leitnerLimitHit, setLeitnerLimitHit] = useState(false);
 
   // Mode: "overview" | "lesson" | "review"
   const [mode, setMode] = useState<"overview" | "lesson" | "review">("overview");
@@ -47,10 +61,25 @@ export default function LeitnerPage() {
     setMode("overview");
   };
 
+  const totalStudiedCards = Object.values(allStats).reduce(
+    (acc, st) => acc + (st.learnedCount || 0),
+    0
+  );
+  const freeCardLimit = limits.leitner_card_limit ?? 30;
+  const isAtFreeCardLimit = !hasUnlimitedLeitner && totalStudiedCards >= freeCardLimit;
+
   // Resume with the remaining words, preserving earlier review schedules.
   const handleStartNewLesson = () => {
+    if (isAtFreeCardLimit) {
+      setLeitnerLimitHit(true);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
     const info = getNextAvailableLesson(activeLevel);
-    setSessionWords(info.words);
+    const remainingAllowed = hasUnlimitedLeitner
+      ? info.words.length
+      : Math.max(1, freeCardLimit - totalStudiedCards);
+    setSessionWords(info.words.slice(0, remainingAllowed));
     setCurrentLessonIndex(info.lessonIndex);
     setMode("lesson");
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -76,6 +105,11 @@ export default function LeitnerPage() {
 
   // Launch inductive lesson for a specific word clicked in table
   const handleStudySpecificWord = (word: CEFRWord) => {
+    if (isFa && isAtFreeCardLimit && !getLevelDeck(activeLevel)[word.id]) {
+      setLeitnerLimitHit(true);
+      window.scrollTo(0, 0);
+      return;
+    }
     setSessionWords([word]);
     setCurrentLessonIndex(word.lessonIndex);
     setMode("lesson");
@@ -84,11 +118,18 @@ export default function LeitnerPage() {
 
   // Return to overview after lesson/review
   const handleSessionComplete = () => {
+    account?.change({ completed: "words" });
     setMode("overview");
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const currentLevelStats = allStats[activeLevel];
+
+  if (isFa && mode === "overview") return <>
+    {leitnerLimitHit && <PaywallConversionCard variant="plus_leitner" />}
+    <PersianWords sync={sync} level={activeLevel} stats={allStats} select={handleSelectLevel}
+      lesson={handleStartNewLesson} review={handleStartDueReview} study={handleStudySpecificWord} />
+  </>;
 
   return (
     <div className={styles.container}>
@@ -123,6 +164,10 @@ export default function LeitnerPage() {
 
       {mode === "overview" && (
         <>
+          {(leitnerLimitHit || isAtFreeCardLimit) && (
+            <PaywallConversionCard variant="plus_leitner" />
+          )}
+
           {/* Level Selector (A1 to C2) */}
           <section aria-label="انتخاب سطح استاندارد واژگان CEFR">
             <LeitnerLevelSelector

@@ -1,7 +1,7 @@
 import type { CefrLevel } from "../../data/skills/games/types";
 import type { AdventureStory, LevelAdventureProgress } from "../../data/skills/games/reading-adventure-types";
 import { getActiveUserId, scopedLocalStorage } from "../client-storage.ts";
-import { CEFR_ORDER, loadAllSkillsProgress, saveAllSkillsProgress, saveLevelDailyHighScore,
+import { type Attempt, queueSkillRound, CEFR_ORDER, loadAllSkillsProgress, saveAllSkillsProgress, saveLevelDailyHighScore,
   saveStageBestPoints, saveStageBestTime } from "./game-storage.ts";
 import { readingScore } from "./reading-adventure.ts";
 
@@ -48,7 +48,7 @@ export function saveAdventureProgress(cefr: CefrLevel, data: LevelAdventureProgr
   }
 }
 
-export function recordAdventureCompletion(story: AdventureStory, endingId: string, hearts: number, seconds: number) {
+export function recordAdventureCompletion(story: AdventureStory, endingId: string, hearts: number, seconds: number, attempt?: Attempt) {
   const { cefr, id, storyIndex } = story;
   const result = readingScore(story, endingId, hearts, seconds);
   const current = getAdventureProgress(cefr);
@@ -62,7 +62,8 @@ export function recordAdventureCompletion(story: AdventureStory, endingId: strin
 
   const isLevelPassed = current.completedStoryIds.length >= 2;
   const saved = saveAdventureProgress(cefr, current);
-  const xpEarned = saved && isNewEnding ? story.endings[endingId].xpReward : 0;
+  const practice = attempt && getActiveUserId() && !attempt.ticket;
+  const xpEarned = saved && isNewEnding && !practice ? story.endings[endingId].xpReward : 0;
   if (saved) {
     const all = loadAllSkillsProgress();
     const tier = all.reading[cefr];
@@ -79,7 +80,9 @@ export function recordAdventureCompletion(story: AdventureStory, endingId: strin
     saveAllSkillsProgress(all);
     saveStageBestPoints("reading", cefr, storyIndex, result.score);
     saveStageBestTime("reading", cefr, storyIndex, result.elapsed);
-    saveLevelDailyHighScore("reading", cefr, result.score);
+    saveLevelDailyHighScore("reading", cefr, result.score, { xp: xpEarned, seconds: result.elapsed });
+    queueSkillRound({ attempt, skill: "reading", cefr, stage: storyIndex, ending: endingId, hearts,
+      seconds: result.elapsed, accuracy: result.accuracy, score: result.score });
   }
   return { ...result, saved, xpEarned, isNewEnding, totalStoryEndings: paths.length,
     isLevelPassed, newlyPassed: saved && isLevelPassed && !wasPassed };

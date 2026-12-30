@@ -111,7 +111,7 @@ class ReleaseComposeTests(unittest.TestCase):
         cls.services = json.loads(subprocess.check_output(cls.command, env=cls.env))["services"]
 
     def test_release_uses_reviewed_references_without_build_or_pull(self):
-        for service in ("web", "worker", "api"):
+        for service in ("web", "worker", "api", "login"):
             app = self.services[service]
             prefix = "ENDOORA_WEB" if service == "web" else "ENDOORA_API"
             self.assertEqual(app["image"], self.env[prefix + "_REPOSITORY"] + "@" + self.env[prefix + "_DIGEST"])
@@ -122,6 +122,21 @@ class ReleaseComposeTests(unittest.TestCase):
             volume, = [v for v in self.services[service]["volumes"] if v["target"] == path]
             self.assertTrue(volume["read_only"])
             self.assertFalse(volume["bind"].get("create_host_path", False))
+
+    def test_login_pool_is_separate_and_shares_session_settings(self):
+        login = self.services["login"]
+        api = self.services["api"]
+        self.assertEqual(login["deploy"]["replicas"], 2)
+        self.assertNotIn("container_name", login)
+        self.assertNotIn("container_name", api)
+        self.assertFalse(login.get("ports"))
+        self.assertFalse(login.get("volumes"))
+        self.assertEqual(login["environment"]["DJANGO_SETTINGS_MODULE"], "endoora_api.settings.login")
+        for key in ("ENDOORA_DJANGO_SECRET_KEY", "ENDOORA_DB_HOST", "ENDOORA_DB_NAME", "ENDOORA_DB_USER",
+                    "ENDOORA_DB_PASSWORD", "ENDOORA_REDIS_URL", "ENDOORA_POW_REQUIRED",
+                    "ENDOORA_POW_MAX_NUMBER", "ENDOORA_POW_TTL_SECONDS", "ENDOORA_TRUST_X_REAL_IP"):
+            self.assertEqual(login["environment"][key], api["environment"][key], key)
+        self.assertEqual(self.services["nginx"]["depends_on"]["login"]["condition"], "service_healthy")
 
     def test_worker_health_uses_the_scheduled_cycle_receipt(self):
         worker = self.services["worker"]

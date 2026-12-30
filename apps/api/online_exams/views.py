@@ -96,10 +96,21 @@ class OnlineExamViewSet(viewsets.ModelViewSet):
         return Response(ExamStudentViewSerializer(exam, context={"request": request}).data)
 
     def perform_create(self, serializer):
+        from marketplace.verification import require_teacher_stage_tier
+        from marketplace.phase5_teacher_saas import enforce_teacher_exam_limit
+        require_teacher_stage_tier(self.request.user, 1, "ساخت پیش‌نویس آزمون آنلاین")
+        enforce_teacher_exam_limit(self.request.user)
         serializer.save(teacher=self.request.user)
+
+    def perform_update(self, serializer):
+        from marketplace.verification import require_teacher_stage_tier
+        require_teacher_stage_tier(self.request.user, 1, "ویرایش پیش‌نویس آزمون آنلاین")
+        serializer.save()
 
     @action(detail=True, methods=['post'])
     def publish(self, request, pk=None):
+        from marketplace.verification import require_teacher_stage_tier
+        require_teacher_stage_tier(request.user, 3, "انتشار آزمون آنلاین برای کلاس و زبان‌آموزان")
         exam = self.get_object()
         total = exam.exam_questions.aggregate(points=models.Sum("points"))["points"]
         if (not total or total > Decimal("9999.99") or exam.exam_questions.filter(points__lte=0).exists()

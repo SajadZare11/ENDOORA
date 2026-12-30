@@ -1,3 +1,4 @@
+import { getActiveUserId, scopedLocalStorage } from "../client-storage.ts";
 import type { CefrLevel, GrammarCircuitRound } from "../../data/skills/games/types.ts";
 import { AEF_60_CONCEPTS, CONCEPT_MAP, DKT_DOMAINS } from "./concepts.ts";
 import {
@@ -34,6 +35,7 @@ const CEFR_SCALARS: Record<CefrLevel, number> = {
 };
 
 export class DktEngine {
+  private readonly owner = getActiveUserId();
   private static instance: DktEngine | null = null;
   private state: DktStoredState;
 
@@ -42,7 +44,7 @@ export class DktEngine {
   }
 
   public static getInstance(): DktEngine {
-    if (!DktEngine.instance) {
+    if (!DktEngine.instance || DktEngine.instance.owner !== getActiveUserId()) {
       DktEngine.instance = new DktEngine();
     }
     return DktEngine.instance;
@@ -65,7 +67,7 @@ export class DktEngine {
       return this.getInitialState();
     }
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const raw = scopedLocalStorage.getItem(STORAGE_KEY);
       if (!raw) return this.getInitialState();
       const parsed = JSON.parse(raw) as DktStoredState;
       if (
@@ -85,7 +87,7 @@ export class DktEngine {
   private saveState(): void {
     if (typeof window === "undefined") return;
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state));
+      scopedLocalStorage.setItem(STORAGE_KEY, JSON.stringify(this.state), this.owner);
     } catch {
       // Storage quota or private browsing fallback
     }
@@ -97,7 +99,7 @@ export class DktEngine {
   public resetState(): void {
     this.state = this.getInitialState();
     if (typeof window !== "undefined") {
-      localStorage.removeItem(STORAGE_KEY);
+      scopedLocalStorage.removeItem(STORAGE_KEY, this.owner);
     }
   }
 
@@ -169,6 +171,16 @@ export class DktEngine {
   /**
    * Computes current recall predictions, domain masteries, and ZPD recommendations.
    */
+  public reviewStage(cefr: CefrLevel, unlocked: number): number | undefined {
+    const { conceptMastery } = this.getPredictions();
+    const practiced = AEF_60_CONCEPTS.filter(c => c.cefr === cefr && c.stageNumber <= unlocked
+      && this.state.conceptTimestamps[c.id]);
+    // Prefer concepts with observed mistakes, then the lowest estimated recall.
+    const mistakes = practiced.filter(c => this.state.conceptFailureCounts[c.id] > 0);
+    return (mistakes.length ? mistakes : practiced)
+      .sort((a, b) => conceptMastery[a.id] - conceptMastery[b.id])[0]?.stageNumber;
+  }
+
   public getPredictions(): DktPredictionResult {
     const weights = getDktWeights();
     const hCurrent = new Float32Array(this.state.hiddenState);

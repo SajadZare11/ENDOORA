@@ -57,6 +57,24 @@
   scrollbar-width: thin;
 }
 
+:global([data-persian-student]) .topNavTrack {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+}
+:global([data-persian-student]) .navTabBtn {
+  min-width: 0;
+  min-height: 44px;
+  white-space: normal;
+  flex-wrap: wrap;
+}
+@media (max-width: 40rem) {
+  :global([data-persian-student]) .heroSection,
+  :global([data-persian-student]) .cardHeaderRow { padding: 1rem; }
+  :global([data-persian-student]) .cardHeaderLeft { min-width: 0; flex-wrap: wrap; }
+  :global([data-persian-student]) .topNavTrack { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  :global([data-persian-student]) .heroContent { overflow-wrap: anywhere; }
+}
+
 .navTabBtn {
   display: inline-flex;
   flex: 1 1 auto;

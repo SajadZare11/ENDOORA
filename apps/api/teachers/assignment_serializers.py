@@ -230,10 +230,12 @@ class AssignmentAttemptSerializer(serializers.ModelSerializer):
 
 class AutosaveInputSerializer(serializers.Serializer):
     answers = serializers.DictField(required=True)
+    expected_answers = serializers.DictField(required=False)
 
 
 class SubmitInputSerializer(serializers.Serializer):
     answers = serializers.DictField(required=False, allow_null=True)
+    expected_answers = serializers.DictField(required=False)
 
 
 class GradeAttemptInputSerializer(serializers.Serializer):

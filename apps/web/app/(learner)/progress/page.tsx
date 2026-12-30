@@ -2,28 +2,14 @@
 
 import Link from "next/link";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@endoora/ui";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useLearnerHome } from "../../../components/learner/LearnerShell";
+import { PersianProgress } from "@/components/learner/PersianProgress";
 import { Tamrin20ProgressWidget } from "@/components/highschool/tamrin20";
-import { useTwin } from "@/components/twin/useTwin";
-import { getLearnerTwin, TWIN_CATALOG } from "@/lib/ai/learner-twin-store";
-import { DktEngine, type DktPredictionResult } from "@/lib/dkt-engine/dkt-engine";
-import { computeCefrVocabularyRetention } from "@/lib/dkt-engine/cefr-vocab-retention";
-import { endooraIndexToCefr } from "@/lib/adaptive-engine";
+import { getLearnerTwin } from "@/lib/ai/learner-twin-store";
+import { useSkillMetrics } from "@/components/learner/useSkillMetrics";
 import styles from "./progress.module.css";
 
-interface SkillMetric {
-  id: "grammar" | "vocabulary" | "reading" | "listening" | "speaking" | "writing";
-  nameFa: string;
-  nameEn: string;
-  cefr: string;
-  percent: number;
-  evidenceCount: number;
-  isCalibrated: boolean;
-  practiceHref: string;
-  practiceLabelFa: string;
-  practiceLabelEn: string;
-}
 
 interface XPTransactionItem {
   id: number | string;
@@ -51,232 +37,12 @@ interface GamificationSummary {
   recent_transactions: XPTransactionItem[];
 }
 
-const WEEK_DAYS_FA = ["ش", "ی", "د", "س", "چ", "پ", "ج"];
 const WEEK_DAYS_EN = ["Sa", "Su", "Mo", "Tu", "We", "Th", "Fr"];
 
 export default function ProgressPage() {
   const { data, locale } = useLearnerHome();
   const isFa = locale === "fa";
-  const snapshot = useTwin();
-
-  const placementCompleted =
-    data.path_steps?.find((step) => step.id === "placement")?.state === "complete";
-
-  // Dynamic DKT predictions (initialized to null to prevent SSR hydration mismatch; loaded on mount via useEffect)
-  const [dktPredictions, setDktPredictions] = useState<DktPredictionResult | null>(null);
-
-  useEffect(() => {
-    const handleUpdate = () => {
-      try {
-        setDktPredictions(DktEngine.getInstance().getPredictions());
-      } catch {
-        // Safe fallback
-      }
-    };
-    handleUpdate();
-    window.addEventListener("endoora_twin_updated", handleUpdate);
-    window.addEventListener("storage", handleUpdate);
-    return () => {
-      window.removeEventListener("endoora_twin_updated", handleUpdate);
-      window.removeEventListener("storage", handleUpdate);
-    };
-  }, []);
-
-  // Compute dynamic 6 skills from Learner Twin + DKT-Forget + Leitner SRS
-  const dynamicSkills = useMemo<SkillMetric[]>(() => {
-    // Baseline defaults (calibrated reference priors)
-    const BASELINES = {
-      grammar: 68,
-      vocabulary: 72,
-      reading: 60,
-      listening: 65,
-      speaking: 54,
-      writing: 58,
-    };
-
-    // 1. Grammar: DKT 5-domain average + Twin AEF grammar nodes mean
-    const grammarDomains = ["tenses", "modals", "conditionals", "passive", "clauses"] as const;
-    const dktGrammarSum = grammarDomains.reduce((sum, d) => {
-      return sum + (dktPredictions?.domainMastery[d]?.currentRecallProb ?? 0.5);
-    }, 0);
-    const dktGrammarAvg = dktGrammarSum / grammarDomains.length;
-    const dktInteractions = dktPredictions?.totalInteractions ?? 0;
-
-    const grammarNodes = snapshot?.nodes.filter((n) => {
-      const cat = TWIN_CATALOG.find((c) => c.skillId === n.skillId);
-      return cat?.domain !== "discourse";
-    }) ?? [];
-    const twinGrammarCount = grammarNodes.reduce((sum, n) => sum + (n.evidenceCount ?? 0), 0);
-    const twinGrammarMean = grammarNodes.length
-      ? grammarNodes.reduce((sum, n) => sum + n.mean, 0) / grammarNodes.length
-      : 0.55;
-
-    const hasGrammarEvidence = dktInteractions > 0 || twinGrammarCount > 0;
-    const grammarScore = hasGrammarEvidence
-      ? dktInteractions > 0 && twinGrammarCount > 0
-        ? 0.5 * dktGrammarAvg + 0.5 * twinGrammarMean
-        : dktInteractions > 0
-        ? dktGrammarAvg
-        : twinGrammarMean
-      : placementCompleted
-      ? BASELINES.grammar / 100
-      : (BASELINES.grammar * 0.7) / 100;
-    const grammarPercent = Math.round(grammarScore * 100);
-    const grammarEvidenceCount = dktInteractions + twinGrammarCount;
-
-    // 2. Vocabulary: CEFR Leitner SRS retention index + Twin discourse nodes
-    let vocabRetention = 0.72;
-    let vocabEvidenceCount = 0;
-    try {
-      const vocabTelemetry = computeCefrVocabularyRetention();
-      const masteredOrLearned = Object.values(vocabTelemetry.levels).reduce(
-        (sum, l) => sum + l.learnedCount,
-        0
-      );
-      if (masteredOrLearned > 0) {
-        vocabRetention = vocabTelemetry.overallRetentionIndex / 100;
-        vocabEvidenceCount += masteredOrLearned;
-      }
-    } catch {
-      // Safe fallback
-    }
-
-    const vocabNodes = snapshot?.nodes.filter((n) => {
-      const cat = TWIN_CATALOG.find((c) => c.skillId === n.skillId);
-      return cat?.domain === "discourse";
-    }) ?? [];
-    const twinVocabCount = vocabNodes.reduce((sum, n) => sum + (n.evidenceCount ?? 0), 0);
-    const twinVocabMean = vocabNodes.length
-      ? vocabNodes.reduce((sum, n) => sum + n.mean, 0) / vocabNodes.length
-      : 0.58;
-    if (twinVocabCount > 0) {
-      vocabEvidenceCount += twinVocabCount;
-      vocabRetention = 0.5 * vocabRetention + 0.5 * twinVocabMean;
-    }
-
-    const hasVocabEvidence = vocabEvidenceCount > 0;
-    const vocabScore = hasVocabEvidence
-      ? vocabRetention
-      : placementCompleted
-      ? BASELINES.vocabulary / 100
-      : (BASELINES.vocabulary * 0.7) / 100;
-    const vocabPercent = Math.round(vocabScore * 100);
-
-    // 3. Reading
-    const readingBelief = snapshot?.modalityMastery.reading;
-    const hasReadingEvidence = (readingBelief?.evidenceCount ?? 0) > 0;
-    const readingPercent = hasReadingEvidence
-      ? Math.round(readingBelief!.mean * 100)
-      : placementCompleted
-      ? BASELINES.reading
-      : Math.round(BASELINES.reading * 0.7);
-    const readingEvidenceCount = readingBelief?.evidenceCount ?? 0;
-
-    // 4. Listening
-    const listeningBelief = snapshot?.modalityMastery.listening;
-    const hasListeningEvidence = (listeningBelief?.evidenceCount ?? 0) > 0;
-    const listeningPercent = hasListeningEvidence
-      ? Math.round(listeningBelief!.mean * 100)
-      : placementCompleted
-      ? BASELINES.listening
-      : Math.round(BASELINES.listening * 0.7);
-    const listeningEvidenceCount = listeningBelief?.evidenceCount ?? 0;
-
-    // 5. Speaking
-    const speakingBelief = snapshot?.modalityMastery.speaking;
-    const hasSpeakingEvidence = (speakingBelief?.evidenceCount ?? 0) > 0;
-    const speakingPercent = hasSpeakingEvidence
-      ? Math.round(speakingBelief!.mean * 100)
-      : placementCompleted
-      ? BASELINES.speaking
-      : Math.round(BASELINES.speaking * 0.7);
-    const speakingEvidenceCount = speakingBelief?.evidenceCount ?? 0;
-
-    // 6. Writing
-    const writingBelief = snapshot?.modalityMastery.writing;
-    const hasWritingEvidence = (writingBelief?.evidenceCount ?? 0) > 0;
-    const writingPercent = hasWritingEvidence
-      ? Math.round(writingBelief!.mean * 100)
-      : placementCompleted
-      ? BASELINES.writing
-      : Math.round(BASELINES.writing * 0.7);
-    const writingEvidenceCount = writingBelief?.evidenceCount ?? 0;
-
-    return [
-      {
-        id: "grammar",
-        nameFa: "دستور زبان (Grammar)",
-        nameEn: "Grammar & Structure",
-        cefr: hasGrammarEvidence || placementCompleted ? endooraIndexToCefr(grammarPercent) : "—",
-        percent: grammarPercent,
-        evidenceCount: grammarEvidenceCount,
-        isCalibrated: hasGrammarEvidence || placementCompleted,
-        practiceHref: "/practice-ai",
-        practiceLabelFa: "تمرین هوشمند گرامر (Adaptive Practice)",
-        practiceLabelEn: "Grammar Practice",
-      },
-      {
-        id: "vocabulary",
-        nameFa: "واژگان (Vocabulary)",
-        nameEn: "Vocabulary & Collocations",
-        cefr: hasVocabEvidence || placementCompleted ? endooraIndexToCefr(vocabPercent) : "—",
-        percent: vocabPercent,
-        evidenceCount: vocabEvidenceCount,
-        isCalibrated: hasVocabEvidence || placementCompleted,
-        practiceHref: "/leitner",
-        practiceLabelFa: "مرور واژگان فاصله‌دار (SRS)",
-        practiceLabelEn: "SRS Flashcards",
-      },
-      {
-        id: "reading",
-        nameFa: "درک مطلب (Reading)",
-        nameEn: "Reading Comprehension",
-        cefr: hasReadingEvidence || placementCompleted ? endooraIndexToCefr(readingPercent) : "—",
-        percent: readingPercent,
-        evidenceCount: readingEvidenceCount,
-        isCalibrated: hasReadingEvidence || placementCompleted,
-        practiceHref: "/placement",
-        practiceLabelFa: "خواندن متون تحلیلی",
-        practiceLabelEn: "Reading Texts",
-      },
-      {
-        id: "listening",
-        nameFa: "شنیداری (Listening)",
-        nameEn: "Listening Comprehension",
-        cefr: hasListeningEvidence || placementCompleted ? endooraIndexToCefr(listeningPercent) : "—",
-        percent: listeningPercent,
-        evidenceCount: listeningEvidenceCount,
-        isCalibrated: hasListeningEvidence || placementCompleted,
-        practiceHref: "/listening",
-        practiceLabelFa: "آزمایشگاه صوتی و پادکست",
-        practiceLabelEn: "Audio Lab",
-      },
-      {
-        id: "speaking",
-        nameFa: "گفتاری (Speaking)",
-        nameEn: "Speaking & Articulation",
-        cefr: hasSpeakingEvidence || placementCompleted ? endooraIndexToCefr(speakingPercent) : "—",
-        percent: speakingPercent,
-        evidenceCount: speakingEvidenceCount,
-        isCalibrated: hasSpeakingEvidence || placementCompleted,
-        practiceHref: "/pronunciation",
-        practiceLabelFa: "آزمایشگاه تلفظ عصبی (GOP)",
-        practiceLabelEn: "Voice Lab",
-      },
-      {
-        id: "writing",
-        nameFa: "نگارش (Writing)",
-        nameEn: "Writing & Composition",
-        cefr: hasWritingEvidence || placementCompleted ? endooraIndexToCefr(writingPercent) : "—",
-        percent: writingPercent,
-        evidenceCount: writingEvidenceCount,
-        isCalibrated: hasWritingEvidence || placementCompleted,
-        practiceHref: "/ielts/writing/ai-evaluator",
-        practiceLabelFa: "منتور نگارش و هیت‌مپ معنایی (BERT)",
-        practiceLabelEn: "Writing Mentor",
-      },
-    ];
-  }, [snapshot, dktPredictions, placementCompleted]);
+  const { dynamicSkills, snapshot, placementCompleted } = useSkillMetrics();
 
   const [gamification, setGamification] = useState<GamificationSummary>({
     total_xp: data.xp || 0,
@@ -326,7 +92,17 @@ export default function ProgressPage() {
   }, [data.xp, data.streak_days]);
 
   // Overall forecast from twin
-  const forecast = snapshot ? getLearnerTwin()?.getIELTSForecast() : null;
+  const forecast = snapshot && (!isFa || (
+    snapshot.modalityMastery.reading.evidenceCount > 0 &&
+    snapshot.modalityMastery.writing.evidenceCount > 0 &&
+    snapshot.modalityMastery.speaking.evidenceCount > 0 &&
+    snapshot.modalityMastery.listening.evidenceCount > 0
+  )) ? getLearnerTwin()?.getIELTSForecast() : null;
+
+  if (isFa) {
+    return <PersianProgress skills={dynamicSkills} transactions={gamification.recent_transactions}
+      xp={gamification.total_xp} streak={gamification.current_streak} forecast={forecast} />;
+  }
 
   return (
     <div className={styles.container}>
@@ -340,11 +116,11 @@ export default function ProgressPage() {
         <div className={styles.heroHeader}>
           <div>
             <h1 className={styles.heroTitle}>
-              {isFa ? "روند پیشرفت و دفترکل دستاوردها" : "Learning Progress & XP Ledger"}
+              {isFa ? "پیشرفت من" : "Learning Progress & XP Ledger"}
             </h1>
             <p className={styles.heroSubtitle}>
               {isFa
-                ? "ارزیابی شفاف سطح مهارت‌ها، شتاب استمرار یادگیری، رتبه آموزشی و دفترکل تغییرناپذیر امتیازهای تجربه (XP)."
+                ? "مهارت‌ها، روزهای تمرین و امتیازهایت را اینجا ببین."
                 : "Authentic skill metrics, learning continuity streak, educational level progression, and immutable XP audit ledger."}
             </p>
           </div>
@@ -355,7 +131,7 @@ export default function ProgressPage() {
           >
             {placementCompleted
               ? isFa
-                ? "ارزیابی ۶ مهارت کامل"
+                ? "تعیین سطح انجام شد"
                 : "6-Skill Assessment Complete"
               : isFa
               ? "نیازمند تکمیل تعیین سطح"
@@ -412,7 +188,7 @@ export default function ProgressPage() {
             <div>
               <div className={styles.streakCardHeader}>
                 <span style={{ fontSize: "var(--font-size-meta)", fontWeight: 700, color: "var(--color-muted)" }}>
-                  {isFa ? "استمرار یادگیری (Streak)" : "Consistency Streak"}
+                  {isFa ? "تمرین پیاپی" : "Consistency Streak"}
                 </span>
                 <span className={styles.freezeShieldBadge} title={isFa ? "سپر انجماد فعال برای جلوگیری از قطع استریک" : "Streak Freeze Protection Available"}>
                   <span aria-hidden="true">🛡️</span>
@@ -437,14 +213,14 @@ export default function ProgressPage() {
                 <span>
                   {gamification.is_streak_active_today
                     ? isFa ? "✓ امروز ثبت شده" : "✓ Active today"
-                    : isFa ? "⏳ تمرین امروز باقی‌مانده" : "⏳ Due today"}
+                    : isFa ? "امروز هنوز فعالیتی ثبت نشده" : "⏳ Due today"}
                 </span>
               </div>
             </div>
 
             {/* Weekly Activity Tracker */}
-            <div className={styles.weeklyDotsRow} aria-label={isFa ? "نمودار فعالیت هفتگی" : "Weekly activity status"}>
-              {(isFa ? WEEK_DAYS_FA : WEEK_DAYS_EN).map((day, idx) => {
+            {!isFa && <div className={styles.weeklyDotsRow} aria-label="Weekly activity status">
+              {WEEK_DAYS_EN.map((day, idx) => {
                 const isActiveDay = idx < Math.min(gamification.current_streak, 7);
                 const isToday = idx === 6;
                 return (
@@ -458,7 +234,7 @@ export default function ProgressPage() {
                   </div>
                 );
               })}
-            </div>
+            </div>}
           </div>
         </div>
 
@@ -467,7 +243,7 @@ export default function ProgressPage() {
             ⚡ {isFa ? "ورود به مأموریت روزانه" : "Today's Mission"}
           </Link>
           <Link className={styles.buttonSecondary} href="/twin">
-            🧠 {isFa ? "دوقلوی هوشمند یادگیرنده (AI Twin)" : "Learner Twin"}
+            🧠 {isFa ? "پروفایل یادگیری" : "Learner Twin"}
           </Link>
           <Link className={styles.buttonSecondary} href="/placement/report">
             📊 {isFa ? "مشاهده کارنامه مهارت‌ها" : "Inspect Skill Report"}
@@ -488,7 +264,7 @@ export default function ProgressPage() {
             </h2>
             <p className={styles.cardDescription}>
               {isFa
-                ? "نمرات زیر حاصل پاسخ‌های ثبت‌شده در مدل دوقلوی هوشمند (Neuro-Bayesian Twin)، آزمون تعیین سطح و تمرین‌های روزانه است."
+                ? "برای هر مهارت، بعد از ثبت تمرین‌هایت یک برآورد نشان می‌دهیم."
                 : "Scores reflect empirical evidence synthesized by the Neuro-Bayesian Learner Twin and verified daily exercises."}
             </p>
           </div>
@@ -514,6 +290,15 @@ export default function ProgressPage() {
 
         <div className={styles.skillsGrid}>
           {dynamicSkills.map((skill) => {
+            if (isFa && (!skill.evidenceCount || !Number.isFinite(skill.percent))) {
+              return (
+                <article className={styles.skillCard} key={skill.id}>
+                  <h3 className={styles.skillCardTitle}>{skill.nameFa}</h3>
+                  <p className={styles.cardDescription}>هنوز تمرین کافی ثبت نشده است.</p>
+                  <Link className={styles.buttonSecondary} href={skill.practiceHref}>شروع تمرین</Link>
+                </article>
+              );
+            }
             return (
               <article className={styles.skillCard} key={skill.id}>
                 <div className={styles.skillCardHeader}>

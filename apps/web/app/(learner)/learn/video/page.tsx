@@ -1,5 +1,8 @@
 "use client";
 
+import { useLearnerHome } from "@/components/learner/LearnerShell";
+import { digits } from "@/lib/student-learning";
+import ui from "@/components/learner/persian-exercises.module.css";
 import { deferSetup } from "@/lib/defer-setup";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
@@ -148,6 +151,31 @@ export default function VideoCoursesHubPage() {
     );
   });
 
+  const { locale } = useLearnerHome();
+  if (locale === "fa") return <div className={ui.page}>
+    <header className={ui.heading}><h1>درس‌های ویدیویی</h1><Link href="/learn">بازگشت به یادگیری</Link></header>
+    {continueLesson && <section className={ui.card}><h2>{continueLesson.titleFa || continueLesson.titleEn}</h2>
+      <Link href={continueLesson.href}>ادامه تماشا · {digits(Math.round(continueLesson.watchPercentage))}٪</Link></section>}
+    <div className={ui.row}>
+      <button aria-pressed={selectedCurriculum === "real-life"} onClick={() => setSelectedCurriculum("real-life")}>انگلیسی روزمره</button>
+      <button aria-pressed={selectedCurriculum === "aef"} onClick={() => setSelectedCurriculum("aef")}>مجموعه AEF</button>
+    </div>
+    <input type="search" value={searchQuery} aria-label="جست‌وجوی سطح یا کتاب" placeholder="جست‌وجوی سطح یا کتاب" onChange={e => setSearchQuery(e.target.value)} />
+    {searchQuery && !filteredLevels.length && <p role="status">سطحی پیدا نشد.</p>}
+    <section className={ui.columns}>
+      {filteredLevels.map(level => {
+        const summary = currentSummaries[level.tier];
+        return <Link key={level.tier} className={ui.card} href={`/learn/video/${level.tier}`}>
+          <strong>{level.levelNameFa}</strong>
+          <small>{digits(level.totalVideos)} ویدیو {summary && " · " + digits(summary.completedCount) + " تکمیل شده"}</small>
+          {summary && <progress aria-label={level.levelNameFa} max={100} value={summary.percentCompleted} />}
+        </Link>;
+      })}
+    </section>
+    <details className={ui.card}><summary>راهنمای باز شدن ویدیوها</summary>
+      <p>هر سطح را با ویدیوی اول شروع کن. برای درس بعدی، ۸۰٪ ویدیو را ببین و در آزمون درس دست‌کم ۷۰٪ بگیر.</p>
+    </details>
+  </div>;
   return (
     <div className={styles.container} dir="rtl">
       {/* Header & Breadcrumb */}

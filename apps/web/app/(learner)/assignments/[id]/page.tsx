@@ -1,6 +1,10 @@
 "use client";
 
-import { assessmentPauseMessage } from "@/lib/endoora-api";
+import { assessmentPauseMessage, EndooraApiError } from "@/lib/endoora-api";
+import { AttemptGate } from "@/components/learner/PersianAssignments";
+import { PersianAttempt, PersianResult } from "@/components/learner/PersianAttempt";
+import { useOptionalStudy } from "@/components/learner/PersianStudy";
+import { digits } from "@/lib/student-learning";
 
 import React, { use, useEffect, useState } from "react";
 import Link from "next/link";
@@ -21,6 +25,19 @@ interface PageProps {
 }
 
 export default function LearnerAttemptPage({ params }: PageProps) {
+  const { id, attemptId } = use(params);
+  const account = useOptionalStudy();
+  return account && !attemptId ? <AttemptGate id={id} key={id}>
+    {resumeId => <AttemptContent params={params} resumeId={resumeId}/>}
+  </AttemptGate> : <AttemptContent params={params}/>;
+}
+
+function AttemptContent({ params, resumeId }: PageProps & {resumeId?:string}) {
+  const account = useOptionalStudy();
+  const persian = Boolean(account);
+  const request = React.useRef<{ id: string; promise: ReturnType<typeof startLearnerAttempt> } | null>(null);
+  const [failedSave, setFailedSave] = useState(false);
+  const [retry, refresh] = useState(0);
   const resolvedParams = use(params);
   const assignmentId = resolvedParams.id;
   const resultId = resolvedParams.attemptId;
@@ -59,14 +76,17 @@ export default function LearnerAttemptPage({ params }: PageProps) {
           setCompletedAttempt(result);
           return;
         }
-        const payload = await startLearnerAttempt(assignmentId);
+        if (request.current?.id !== assignmentId) {
+          request.current = { id: assignmentId, promise: startLearnerAttempt(assignmentId, resumeId) };
+        }
+        const payload = await request.current.promise;
         if (!cancelled) {
           setAttemptPayload(payload);
           // Populate existing answers from resumed attempt
           setAnswers(payload.answers_payload || {});
 
           // Setup timer if expires_at is present
-          if (payload.time_limit_expires_at) {
+          if (!persian && payload.time_limit_expires_at) {
             const expireDate = new Date(payload.time_limit_expires_at).getTime();
             const now = Date.now();
             const diffSec = Math.max(0, Math.floor((expireDate - now) / 1000));
@@ -75,7 +95,11 @@ export default function LearnerAttemptPage({ params }: PageProps) {
         }
       } catch (err: unknown) {
         if (!cancelled) {
-          setError(assessmentPauseMessage(err, "fa") ?? (err instanceof Error ? err.message : "خطا در شروع تکلیف یا پایان مهلت."));
+          const message = resultId ? "نتیجهٔ این تکلیف در دسترس نیست." :
+            resumeId && err instanceof EndooraApiError && err.status === 409
+              ? "زمان تلاش قبلی تمام شد. تلاش تازه‌ای شروع نشده است."
+              : "تکلیف باز نشد. مهلت و تعداد تلاش‌های باقی‌مانده را بررسی کن.";
+          setError(assessmentPauseMessage(err, "fa") ?? (persian ? message : err instanceof Error ? err.message : "خطا در شروع تکلیف یا پایان مهلت."));
         }
       } finally {
         if (!cancelled) {
@@ -89,7 +113,7 @@ export default function LearnerAttemptPage({ params }: PageProps) {
     return () => {
       cancelled = true;
     };
-  }, [assignmentId, resultId]);
+  }, [assignmentId, resultId, persian, resumeId]);
 
   // Timer countdown effect
   useEffect(() => {
@@ -110,22 +134,25 @@ export default function LearnerAttemptPage({ params }: PageProps) {
 
   // Debounced Autosave Effect (R-029 resilience)
   useEffect(() => {
-    if (!attemptPayload || attemptPayload.status !== "in_progress") return;
+    if (account || !attemptPayload || attemptPayload.status !== "in_progress" || submitting || completedAttempt) return;
     if (Object.keys(answers).length === 0) return;
 
+    let active = true;
     const timer = setTimeout(async () => {
       try {
         const res = await autosaveLearnerAttempt(attemptPayload.attempt_id, answers);
+        if (!active) return;
+        setFailedSave(!res.saved);
         if (res.saved) {
           setLastSavedTime(new Date(res.updated_at).toLocaleTimeString("fa-IR"));
         }
       } catch {
-        // fail silently on background autosave attempt
+        if (active) setFailedSave(true);
       }
     }, 1500);
 
-    return () => clearTimeout(timer);
-  }, [answers, attemptPayload]);
+    return () => { active = false; clearTimeout(timer); };
+  }, [account, answers, attemptPayload, retry, submitting, completedAttempt]);
 
   const handleSelectOption = (questionVersionId: string, optionId: string) => {
     setAnswers((prev) => ({
@@ -151,6 +178,7 @@ export default function LearnerAttemptPage({ params }: PageProps) {
     setError(null);
     try {
       const result = await submitLearnerAttempt(attemptPayload.attempt_id, answers);
+      account?.change({ completed: "homework" });
       setCompletedAttempt(result);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "خطا در ثبت نهایی آزمون.");
@@ -194,7 +222,7 @@ export default function LearnerAttemptPage({ params }: PageProps) {
     return (
       <div className={styles.container}>
         <div className={styles.headerCard}>
-          <h1 className={styles.title}>امکان ورود به آزمون وجود ندارد</h1>
+          <h1 className={styles.title}>{persian ? resultId ? "نتیجهٔ تکلیف" : "وضعیت تکلیف" : "امکان ورود به آزمون وجود ندارد"}</h1>
           <p className={styles.description} style={{ color: "var(--color-feedback-error)" }}>
             {error}
           </p>
@@ -209,6 +237,9 @@ export default function LearnerAttemptPage({ params }: PageProps) {
   }
 
   // Submitted / Graded Result View
+  if (account && completedAttempt) return <PersianResult result={completedAttempt} />;
+  if (account && attemptPayload) return <PersianAttempt key={attemptPayload.attempt_id}
+    payload={attemptPayload} onResult={setCompletedAttempt} />;
   if (completedAttempt) {
     return (
       <div className={styles.container}>
@@ -340,12 +371,13 @@ export default function LearnerAttemptPage({ params }: PageProps) {
           <div>
             <h1 className={styles.title}>{attemptPayload.assignment_title}</h1>
             <p className={styles.description}>
-              تلاش شماره {attemptPayload.attempt_number} | تعداد {attemptPayload.questions.length} سوال
+              {account ? `تلاش ${digits(attemptPayload.attempt_number)} · ${digits(attemptPayload.questions.length)} سؤال` :
+                `تلاش شماره ${attemptPayload.attempt_number} | تعداد ${attemptPayload.questions.length} سوال`}
             </p>
           </div>
 
           <div style={{ display: "flex", alignItems: "center", gap: "var(--space-4)" }}>
-            {lastSavedTime && (
+            {account && failedSave ? <span role="alert">ذخیره نشد. <button type="button" onClick={() => refresh(retry+1)}>تلاش دوباره</button></span> : lastSavedTime && (
               <span className={styles.autosaveIndicator}>
                 ✓ ذخیره خودکار ({lastSavedTime})
               </span>

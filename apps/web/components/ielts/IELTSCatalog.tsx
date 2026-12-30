@@ -1,9 +1,12 @@
 "use client";
 
 import React, { useState, useMemo, useSyncExternalStore } from "react";
+import { StudyDesk } from "./StudyDesk";
+import { CloudHistory } from "./PracticeHistory";
+import { getActiveUserId } from "@/lib/client-storage";
 import Link from "next/link";
 
-import { ALL_IELTS_EXAMS } from "../../data/ielts/index.ts";
+import { ALL_IELTS_EXAMS, filterIeltsExams } from "../../data/ielts/candidate.ts";
 import { listAttemptsFromStorage } from "../../lib/ielts-state.ts";
 import type {
 
@@ -27,6 +30,8 @@ function attemptsSnapshot() {
 }
 
 export function IELTSCatalog() {
+  const owner = useSyncExternalStore(subscribeToAttempts, getActiveUserId, () => undefined);
+  const [timed, setTimed] = useState(false);
   const [activeTab, setActiveTab] = useState<"catalog" | "results">("catalog");
   const [selectedSkill, setSelectedSkill] = useState<IeltsSkill | "all">("all");
   const [selectedCategory, setSelectedCategory] = useState<IeltsExamCategory | "all">("all");
@@ -48,27 +53,9 @@ export function IELTSCatalog() {
     });
   };
 
-  const filteredExams = useMemo(() => {
-    return ALL_IELTS_EXAMS.filter((exam) => {
-      if (selectedCategory !== "all" && exam.category !== selectedCategory) {
-        return false;
-      }
-      if (selectedSource !== "all" && exam.source.toLowerCase() !== selectedSource.toLowerCase()) {
-        return false;
-      }
-      if (selectedSkill !== "all") {
-        const hasSkill = exam.modules.some((m) => m.skill === selectedSkill);
-        if (!hasSkill) return false;
-      }
-      if (searchQuery.trim() !== "") {
-        const q = searchQuery.toLowerCase().trim();
-        const matchesTitle = exam.title.toLowerCase().includes(q) || exam.id.includes(q) || exam.source.toLowerCase().includes(q);
-        const matchesDesc = exam.description?.toLowerCase().includes(q);
-        if (!matchesTitle && !matchesDesc) return false;
-      }
-      return true;
-    });
-  }, [selectedSkill, selectedCategory, selectedSource, searchQuery]);
+  const filteredExams = useMemo(() => filterIeltsExams({
+    category: selectedCategory, skill: selectedSkill, source: selectedSource, searchQuery,
+  }), [selectedSkill, selectedCategory, selectedSource, searchQuery]);
 
   // Compute analytics
   const highestBand = useMemo(() => {
@@ -93,7 +80,7 @@ export function IELTSCatalog() {
           </div>
           <h1 className={styles.heroTitle}>تمرین شبیه‌ساز آیلتس</h1>
           <p className={styles.subtitle}>
-            مجموعه‌های زیر برای تمرین جداگانهٔ مهارت‌ها هستند. بعضی متن‌ها، موضوع‌ها و ضبط‌ها بین مجموعه‌ها مشترک‌اند. شنیداری با صدای مصنوعی است.
+            مجموعه‌های زیر برای تمرین جداگانهٔ مهارت‌ها هستند. جلد و شمارهٔ آزمون هر چهار مهارت در کارت هر مجموعه آمده است. آزمون‌های هم‌شمارهٔ آکادمیک و جنرال ممکن است شنیداری مشترک داشته باشند. سؤال‌های گفتاری بعضی نسخه‌های هم‌شماره هم یکسان‌اند.
           </p>
           <Link href="/ielts/mock" className={styles.primaryStartExamBtn}>آزمون‌های چهارمهارتی و کارنامه‌ها</Link>
           {/* Quick access tabs */}
@@ -143,6 +130,12 @@ export function IELTSCatalog() {
           </nav>
         </div>
       </header>
+      {owner !== undefined && <StudyDesk key={owner ?? "guest"} attempts={recentAttempts} />}
+      <CloudHistory />
+      {activeTab === "catalog" && <label dir="rtl" style={{display:"block",padding:"12px 0"}}>
+        <input type="checkbox" checked={timed} onChange={e=>setTimed(e.target.checked)} />
+        {" "}حالت آزمون برای Reading و Listening · زمان بدون توقف و هر فایل فقط یک بار
+      </label>}
 
       {/* VIEW MODE 1: CATALOG MODE */}
       {activeTab === "catalog" && (
@@ -358,7 +351,8 @@ export function IELTSCatalog() {
                           <div>
                             <h3 className={styles.moduleNameTitle}>شنیداری (Listening)</h3>
                             <p className={styles.moduleSpecText}>
-                              {lMod ? "۴۰ سؤال • ۴ ضبط کوتاه • ۳۵ دقیقه فرصت پاسخ" : "در این آزمون موجود نیست"}
+                              {lMod ? <><bdi dir="ltr">{lMod.listening_source}</bdi><br />
+                                ۴۰ سؤال • ۴ بخش • {lMod.duration_minutes} دقیقه فرصت پاسخ</> : "در این آزمون موجود نیست"}
                             </p>
                           </div>
                         </div>
@@ -368,7 +362,7 @@ export function IELTSCatalog() {
                           <div>
                             <h3 className={styles.moduleNameTitle}>درک مطلب (Reading)</h3>
                             <p className={styles.moduleSpecText}>
-                              {rMod ? "۴۰ سؤال • ۳ بخش • ۶۰ دقیقه" : "در این آزمون موجود نیست"}
+                              {rMod ? <><bdi dir="ltr">{rMod.reading_source}</bdi><br />۴۰ سؤال • ۳ بخش • ۶۰ دقیقه</> : "در این آزمون موجود نیست"}
                             </p>
                           </div>
                         </div>
@@ -402,7 +396,7 @@ export function IELTSCatalog() {
                           </span>
                           {rMod && (selectedSkill === "all" || selectedSkill === "reading") && (
                             <Link
-                              href={`/ielts/exam/${exam.id}?skill=reading`}
+                              href={`/ielts/exam/${exam.id}?skill=reading${timed ? "&mode=exam" : ""}`}
                               className={styles.skillPracticeBtn}
                             >
                               📖 فقط ریدینگ
@@ -410,7 +404,7 @@ export function IELTSCatalog() {
                           )}
                           {lMod && (selectedSkill === "all" || selectedSkill === "listening") && (
                             <Link
-                              href={`/ielts/exam/${exam.id}?skill=listening`}
+                              href={`/ielts/exam/${exam.id}?skill=listening${timed ? "&mode=exam" : ""}`}
                               className={styles.skillPracticeBtn}
                             >
                               🎧 فقط لیسنینگ
@@ -465,7 +459,7 @@ export function IELTSCatalog() {
       {/* VIEW MODE 2: MY RESULTS & ANALYTICS MODE */}
       {activeTab === "results" && (
         <section className={styles.resultsTabContainer} aria-label="کارنامه‌های آزمون آزمایشی">
-          <p>کارنامه‌های خواندن و شنیدن در همین مرورگر ذخیره می‌شوند. <Link href="/ielts/history">پیش‌نویس‌های نگارش و گفتار</Link> · <Link href="/ielts/mock">کارنامه‌های آزمون کامل</Link></p>
+          <p>کارنامه‌های خواندن و شنیدن در مرورگر ذخیره می‌شوند. برای ذخیره در حساب، هنگام ثبت پاسخ‌ها وارد شوید. <Link href="/ielts/history">پیش‌نویس‌های نگارش و گفتار</Link> · <Link href="/ielts/mock">کارنامه‌های آزمون کامل</Link></p>
           {recentAttempts.length > 0 ? (
             <>
               {/* Summary Banner */}

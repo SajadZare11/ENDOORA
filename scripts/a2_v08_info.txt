@@ -1,0 +1,179 @@
+  {
+    "id": "a2-v08",
+    "level": "a2",
+    "episodeNumber": 8,
+    "titleFa": "اپیزود ۳ · بخش ۲: چالش راب در تناسب اندام و خستگی",
+    "titleEn": "Episode 3 · Part 2: Rob Has a Fitness Problem",
+    "bookLevel": "American English File 2 (3rd Edition)",
+    "unit": "Practical English Episode 3",
+    "cefr": "A2",
+    "duration": "1:45",
+    "durationSec": 105,
+    "fileName": "AEF3e_SB2_PE_Ep3_Rob_has_a_problem.mp4",
+    "videoUrl": "/api/videos/stream?series=aef&level=a2&file=AEF3e_SB2_PE_Ep3_Rob_has_a_problem.mp4",
+    "embedType": "direct",
+    "posterGradient": "linear-gradient(135deg, #ea580c, #f97316)",
+    "posterIcon": "🏃‍♂️",
+    "summaryFa": "راب به دلیل ساعات کاری طولانی احساس خستگی و افت آمادگی جسمانی دارد و از جنی درباره عادات ورزش در سنترال پارک می‌پرسد.",
+    "summaryEn": "Rob feels out of shape and exhausted from long office hours, asking Jenny about healthy workout habits in Central Park.",
+    "keyTopicsFa": [
+      "بیان خستگی و آمادگی جسمانی (Out of shape)",
+      "عادات ورزشی (Jogging, running)",
+      "انگیزه برای ورزش روزانه",
+      "مشاوره تندرستی بین همکاران"
+    ],
+    "transcript": [
+      {
+        "id": 1,
+        "seconds": 24,
+        "timeDisplay": "0:24",
+        "speaker": "Holly",
+        "textEn": "Hey, Rob, come on. Keep up.",
+        "textFa": "هی راب، یالا! عقب نمون."
+      },
+      {
+        "id": 2,
+        "seconds": 27,
+        "timeDisplay": "0:27",
+        "speaker": "Rob",
+        "textEn": "Sorry. I'm a bit tired this morning.",
+        "textFa": "ببخشید، امروز صبح کمی خسته‌ام."
+      },
+      {
+        "id": 3,
+        "seconds": 30,
+        "timeDisplay": "0:30",
+        "speaker": "Holly",
+        "textEn": "You aren't exactly in good shape, are you?",
+        "textFa": "زیاد روی فرم نیستی، درسته؟"
+      },
+      {
+        "id": 4,
+        "seconds": 33,
+        "timeDisplay": "0:33",
+        "speaker": "Rob",
+        "textEn": "I know, I know. I think I'm eating too much.",
+        "textFa": "می‌دونم، می‌دونم. فکر کنم زیادی غذا می‌خورم."
+      },
+      {
+        "id": 5,
+        "seconds": 37,
+        "timeDisplay": "0:37",
+        "speaker": "Holly",
+        "textEn": "Then eat less!",
+        "textFa": "خب کمتر بخور!"
+      },
+      {
+        "id": 6,
+        "seconds": 39,
+        "timeDisplay": "0:39",
+        "speaker": "Rob",
+        "textEn": "It isn't easy. I eat out all the time. And the portions in American restaurants are enormous.",
+        "textFa": "کار راحتی نیست؛ مدام بیرون غذا می‌خورم و حجم وعده‌های غذایی در رستوران‌های آمریکایی هم غول‌پیکره!"
+      },
+      {
+        "id": 7,
+        "seconds": 45,
+        "timeDisplay": "0:45",
+        "speaker": "Holly",
+        "textEn": "You don't do enough exercise.",
+        "textFa": "ورزش کافی انجام نمی‌دهی."
+      },
+      {
+        "id": 8,
+        "seconds": 48,
+        "timeDisplay": "0:48",
+        "speaker": "Rob",
+        "textEn": "I walk a lot.",
+        "textFa": "خیلی پیاده‌روی می‌کنم."
+      },
+      {
+        "id": 9,
+        "seconds": 50,
+        "timeDisplay": "0:50",
+        "speaker": "Holly",
+        "textEn": "Walking isn't enough, Rob. Do you do anything to keep fit?",
+        "textFa": "پیاده‌روی کافی نیست راب. کار خاصی برای تناسب اندام انجام می‌دهی؟"
+      },
+      {
+        "id": 10,
+        "seconds": 55,
+        "timeDisplay": "0:55",
+        "speaker": "Rob",
+        "textEn": "I cycle when I'm in London...",
+        "textFa": "وقتی در لندن هستم دوچرخه‌سواری می‌کنم..."
+      },
+      {
+        "id": 11,
+        "seconds": 59,
+        "timeDisplay": "0:59",
+        "speaker": "Holly",
+        "textEn": "So why don't you get a bike here?",
+        "textFa": "خب چرا اینجا هم یک دوچرخه نمی‌گیری؟"
+      },
+      {
+        "id": 12,
+        "seconds": 61,
+        "timeDisplay": "1:01",
+        "speaker": "Rob",
+        "textEn": "I'm only here for another three weeks. Anyway, my hotel's near the office. I don't need a bike.",
+        "textFa": "فقط برای سه هفته دیگر اینجام؛ از طرفی هتلم نزدیک دفتره و نیازی به دوچرخه ندارم."
+      },
+      {
+        "id": 13,
+        "seconds": 68,
+        "timeDisplay": "1:08",
+        "speaker": "Holly",
+        "textEn": "You know, Jennifer goes running all the time. Before and after work. But I just think that running's so boring. I mean, where's the fun?",
+        "textFa": "می‌دونی، جنیفر مدام می‌ره دویدن؛ قبل و بعد از کار. ولی به نظر من دویدن خیلی کسل‌کننده‌ست؛ کجاش حال می‌ده آخه؟"
+      },
+      {
+        "id": 14,
+        "seconds": 78,
+        "timeDisplay": "1:18",
+        "speaker": "Rob",
+        "textEn": "Yeah, I'm not very keen on running.",
+        "textFa": "آره، منم علاقه چندانی به دویدن ندارم."
+      },
+      {
+        "id": 15,
+        "seconds": 81,
+        "timeDisplay": "1:21",
+        "speaker": "Holly",
+        "textEn": "So why don't you play basketball with me and my friends?",
+        "textFa": "پس چرا با من و دوستانم بسکتبال بازی نمی‌کنی؟"
+      },
+      {
+        "id": 16,
+        "seconds": 85,
+        "timeDisplay": "1:25",
+        "speaker": "Rob",
+        "textEn": "OK. That's a great idea! But I don't have any trainers.",
+        "textFa": "باشه، ایده عالی‌ایه! ولی من کفش ورزشی ندارم."
+      },
+      {
+        "id": 17,
+        "seconds": 91,
+        "timeDisplay": "1:31",
+        "speaker": "Holly",
+        "textEn": "Trainers? Sneakers! You can buy some.",
+        "textFa": "کفش ورزشی بریتانیایی؟ اینجا بهش می‌گیم اسنیکرز! می‌تونی بخری."
+      },
+      {
+        "id": 18,
+        "seconds": 95,
+        "timeDisplay": "1:35",
+        "speaker": "Rob",
+        "textEn": "Is there a sports shop near here?",
+        "textFa": "این اطراف فروشگاه لوازم ورزشی هست؟"
+      },
+      {
+        "id": 19,
+        "seconds": 97,
+        "timeDisplay": "1:37",
+        "speaker": "Holly",
+        "textEn": "Sure, there's one across the street.",
+        "textFa": "حتماً، آن سمت خیابان یکی هست."
+      }
+    ],
+    

@@ -1,0 +1,19 @@
+# Standalone offline API. The build context is assembled by scripts/build-ielts-image.py.
+ARG API_BASE=endoora-p10q-api:latest
+FROM ${API_BASE}
+USER root
+ENV PYTHONPATH=/opt/ielts/api:/opt/ielts/models \
+    PATH=/opt/ielts/api/bin:/opt/ielts/models/bin:${PATH} \
+    HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 OMP_NUM_THREADS=2 \
+    OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=2 WEB_CONCURRENCY=1 \
+    ENDOORA_EVAL_DISABLE_NEURAL=0 HF_HOME=/tmp/ielts-hf
+ADD models.tar /opt/ielts/models/
+ADD api.tar /opt/ielts/api/
+ADD weights.tar /opt/endoora/.cache/
+WORKDIR /opt/endoora/apps/api
+ADD project.tar /opt/endoora/
+RUN DJANGO_SETTINGS_MODULE=endoora_api.settings.test python manage.py collectstatic --noinput --clear && \
+    cp -R /app/staticfiles/. /app/static-bundle/
+USER django
+RUN DJANGO_SETTINGS_MODULE=endoora_api.settings.test python manage.py check
+CMD ["sh", "-ec", "cp -R /app/static-bundle/. \"$ENDOORA_STATIC_ROOT/\" && exec python -m gunicorn --preload --no-control-socket --worker-class gthread --threads \"${GUNICORN_THREADS:-4}\" --timeout 120 endoora_api.wsgi:application --bind 0.0.0.0:8000"]

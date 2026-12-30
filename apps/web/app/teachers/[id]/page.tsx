@@ -3,7 +3,7 @@
 import { deferSetup } from "@/lib/defer-setup";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { PublicShell } from "../../../components/marketing/PublicShell";
 import { Button } from "@endoora/ui";
 import {
@@ -12,10 +12,14 @@ import {
   flagTeacherReview,
   formatTehranDateTime,
   fetchTeacherAvailableSlots,
+  fetchSessionPackageQuote,
+  createSessionPackageOrder,
+  claimTeacherInviteCode,
   type TeacherPublicProfile,
   type TeacherReview,
   type DayAvailableSlots,
   type BookableSlot,
+  type SessionPackageQuote,
 } from "../../../lib/marketplace";
 import styles from "./teacher-profile.module.css";
 
@@ -41,7 +45,10 @@ function formatToman(amount: number): string {
 
 export default function TeacherPublicProfilePage() {
   const params = useParams();
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const teacherId = params?.id as string;
+  const inviteCodeParam = (searchParams?.get("invite") || "").trim();
 
   const [profile, setProfile] = useState<TeacherPublicProfile | null>(null);
   const [reviews, setReviews] = useState<TeacherReview[]>([]);
@@ -56,7 +63,11 @@ export default function TeacherPublicProfilePage() {
 
   // Booking Card interactive options
   const [selectedTier, setSelectedTier] = useState<"standard" | "trial">("standard");
-  const [packageSessions, setPackageSessions] = useState<1 | 5 | 10>(1);
+  const [packageSessions, setPackageSessions] = useState<1 | 4 | 8 | 12>(1);
+  const [packageQuote, setPackageQuote] = useState<SessionPackageQuote | null>(null);
+  const [creatingPackage, setCreatingPackage] = useState(false);
+  const [packageError, setPackageError] = useState<string | null>(null);
+  const [inviteNotice, setInviteNotice] = useState<string | null>(null);
 
   // Goal Estimator state
   const [goalCurrentLevel, setGoalCurrentLevel] = useState<string>("A2");
@@ -143,6 +154,49 @@ export default function TeacherPublicProfilePage() {
       cancelled = true;
     };
   }), [teacherId]);
+
+  useEffect(() => {
+    if (!inviteCodeParam) return;
+    let cancelled = false;
+    try {
+      sessionStorage.setItem("endoora_pending_teacher_invite", inviteCodeParam);
+    } catch {
+      // ignore storage restrictions
+    }
+    claimTeacherInviteCode(inviteCodeParam)
+      .then((res) => {
+        if (!cancelled && res.channel === "teacher_invite") {
+          setInviteNotice(res.message);
+        }
+      })
+      .catch(() => {
+        // User may be anonymous; invite code remains stored for after login
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [inviteCodeParam]);
+
+  useEffect(() => {
+    if (!teacherId || selectedTier !== "standard" || packageSessions === 1) {
+      return;
+    }
+    let cancelled = false;
+    fetchSessionPackageQuote({
+      teacher_id: teacherId,
+      sessions: packageSessions,
+      duration: 45,
+    })
+      .then((q) => {
+        if (!cancelled) setPackageQuote(q);
+      })
+      .catch(() => {
+        if (!cancelled) setPackageQuote(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [teacherId, selectedTier, packageSessions]);
 
   const handleToggleBookmark = () => {
     const nextState = !isBookmarked;
@@ -244,6 +298,29 @@ export default function TeacherPublicProfilePage() {
 
   const initial = (profile.name || "م").charAt(0);
 
+  const handleBuyPackage = async () => {
+    if (packageSessions === 1 || creatingPackage) return;
+    setCreatingPackage(true);
+    setPackageError(null);
+    try {
+      const res = await createSessionPackageOrder({
+        teacher_id: teacherId,
+        total_sessions: packageSessions,
+        duration_minutes: 45,
+      });
+      router.push(res.checkout_url);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "خطا در ثبت بسته جلسات.";
+      if (msg.includes("401") || msg.includes("وارد")) {
+        router.push(`/auth/login?next=${encodeURIComponent(`/teachers/${teacherId}`)}`);
+        return;
+      }
+      setPackageError(msg);
+    } finally {
+      setCreatingPackage(false);
+    }
+  };
+
   // Price calculations
   const standardHourlyRate = profile.hourly_rate_toman || 240000;
   const trialDiscountPercent = profile.trial_discount_percent ?? 50;
@@ -252,18 +329,16 @@ export default function TeacherPublicProfilePage() {
     : Math.round((standardHourlyRate * (1 - trialDiscountPercent / 100)) / 1000) * 1000;
   const currentSingleSessionPrice = selectedTier === "trial" ? trialRate : standardHourlyRate;
 
-  let totalPackagePrice = currentSingleSessionPrice * packageSessions;
-  let packageDiscountPercent = 0;
-  const pkg5Discount = profile.package_5_discount_percent ?? 10;
-  const pkg10Discount = profile.package_10_discount_percent ?? 20;
-
-  if (packageSessions === 5) {
-    packageDiscountPercent = pkg5Discount;
-    totalPackagePrice = Math.round((totalPackagePrice * (1 - pkg5Discount / 100)) / 1000) * 1000;
-  } else if (packageSessions === 10) {
-    packageDiscountPercent = pkg10Discount;
-    totalPackagePrice = Math.round((totalPackagePrice * (1 - pkg10Discount / 100)) / 1000) * 1000;
-  }
+  const fallbackDiscounts: Record<1 | 4 | 8 | 12, number> = { 1: 0, 4: 5, 8: 10, 12: 15 };
+  const session45FallbackPrice = Math.round((standardHourlyRate * 45) / 60);
+  const activeQuote = packageSessions !== 1 && packageQuote?.total_sessions === packageSessions ? packageQuote : null;
+  const packageDiscountPercent = activeQuote ? activeQuote.total_discount_percent : fallbackDiscounts[packageSessions];
+  const totalPackagePrice =
+    packageSessions === 1
+      ? currentSingleSessionPrice
+      : activeQuote
+        ? activeQuote.total_price_toman
+        : Math.round((session45FallbackPrice * packageSessions * (1 - packageDiscountPercent / 100)) / 1000) * 1000;
 
   // Goal Estimator calculation
   const levelOrder: Record<string, number> = {
@@ -1018,10 +1093,27 @@ export default function TeacherPublicProfilePage() {
                 </div>
               </div>
 
-              {/* Package Selector (Discounts for 5 or 10 sessions) */}
+              {inviteNotice && (
+                <div
+                  role="status"
+                  style={{
+                    fontSize: "0.8rem",
+                    padding: "0.55rem 0.75rem",
+                    borderRadius: "var(--radius-control)",
+                    background: "var(--color-warning-bg)",
+                    color: "var(--color-warning-text)",
+                    border: "1px solid var(--color-achievement-amber)",
+                    marginBottom: "0.75rem",
+                  }}
+                >
+                  ✨ {inviteNotice}
+                </div>
+              )}
+
+              {/* Package Selector (Phase 4: 4 / 8 / 12 sessions with automatic volume discount) */}
               {selectedTier === "standard" && (
                 <div className={styles.packageSelector}>
-                  <span className={styles.packageLabel}>صرفه‌جویی با پکیج جلسات:</span>
+                  <span className={styles.packageLabel}>صرفه‌جویی با بسته چندجلسه‌ای (۴۵ دقیقه‌ای):</span>
                   <div className={styles.packageChips}>
                     <button
                       type="button"
@@ -1033,24 +1125,47 @@ export default function TeacherPublicProfilePage() {
                     </button>
                     <button
                       type="button"
-                      className={`${styles.packageChip} ${packageSessions === 5 ? styles.packageChipActive : ""}`}
-                      onClick={() => setPackageSessions(5)}
+                      className={`${styles.packageChip} ${packageSessions === 4 ? styles.packageChipActive : ""}`}
+                      onClick={() => setPackageSessions(4)}
                     >
-                      <span className={styles.packageChipTitle}>۵ جلسه</span>
+                      <span className={styles.packageChipTitle}>۴ جلسه</span>
+                      <span className={styles.packageChipDiscount}>۵٪ تخفیف</span>
+                    </button>
+                    <button
+                      type="button"
+                      className={`${styles.packageChip} ${packageSessions === 8 ? styles.packageChipActive : ""}`}
+                      onClick={() => setPackageSessions(8)}
+                    >
+                      <span className={styles.packageChipTitle}>۸ جلسه</span>
                       <span className={styles.packageChipDiscount}>۱۰٪ تخفیف</span>
                     </button>
                     <button
                       type="button"
-                      className={`${styles.packageChip} ${packageSessions === 10 ? styles.packageChipActive : ""}`}
-                      onClick={() => setPackageSessions(10)}
+                      className={`${styles.packageChip} ${packageSessions === 12 ? styles.packageChipActive : ""}`}
+                      onClick={() => setPackageSessions(12)}
                     >
-                      <span className={styles.packageChipTitle}>۱۰ جلسه</span>
-                      <span className={styles.packageChipDiscount}>۲۰٪ تخفیف ویژه</span>
+                      <span className={styles.packageChipTitle}>۱۲ جلسه</span>
+                      <span className={styles.packageChipDiscount}>۱۵٪ تخفیف</span>
                     </button>
                   </div>
                   {packageDiscountPercent > 0 && (
-                    <div style={{ fontSize: "0.75rem", color: "#166534", background: "#f0fdf4", padding: "6px", borderRadius: "6px" }}>
-                      ✓ مبلغ کل: <strong>{formatToman(totalPackagePrice)}</strong> (با {toPersianDigits(packageDiscountPercent)}٪ تخفیف)
+                    <div
+                      style={{
+                        fontSize: "0.78rem",
+                        color: "var(--color-success-text)",
+                        background: "var(--color-success-bg)",
+                        padding: "0.5rem 0.65rem",
+                        borderRadius: "var(--radius-control)",
+                        lineHeight: 1.6,
+                      }}
+                    >
+                      <div>
+                        ✓ مبلغ کل بسته: <strong>{formatToman(totalPackagePrice)}</strong> ({toPersianDigits(packageDiscountPercent)}٪ تخفیف
+                        {activeQuote && activeQuote.subscriber_bonus_discount_percent > 0
+                          ? " شامل ۵٪ تخفیف ویژه مشترکین!"
+                          : ""})
+                      </div>
+                      <div>✓ نگهداری امن در حساب امانی + جعبه لایتنر نامحدود رایگان در طول دوره</div>
                     </div>
                   )}
                 </div>
@@ -1158,21 +1273,41 @@ export default function TeacherPublicProfilePage() {
                 )}
               </div>
 
+              {packageError && (
+                <p role="alert" style={{ color: "var(--color-error-text)", fontSize: "0.8rem", margin: "0 0 0.5rem" }}>
+                  {packageError}
+                </p>
+              )}
+
               {/* CTA Booking Button */}
-              <Link
-                href={
-                  selectedSlot
-                    ? `/learn/now?teacher_id=${teacherId}&start_utc=${encodeURIComponent(selectedSlot.start_utc)}&duration=${selectedTier === "trial" ? 30 : selectedSlot.duration_minutes}&tier=${selectedTier}&package=${packageSessions}`
-                    : `/learn/now?teacher_id=${teacherId}&tier=${selectedTier}&package=${packageSessions}`
-                }
-                className={styles.bookButton}
-              >
-                {selectedSlot
-                  ? selectedTier === "trial"
-                    ? "رزرو جلسه آزمایشی (۵۰٪ تخفیف)"
-                    : `رزرو این زمان (${formatToman(totalPackagePrice)})`
-                  : "رزرو و هماهنگی جلسه"}
-              </Link>
+              {selectedTier === "standard" && packageSessions !== 1 ? (
+                <button
+                  type="button"
+                  onClick={handleBuyPackage}
+                  disabled={creatingPackage}
+                  className={styles.bookButton}
+                  style={{ border: "none", cursor: "pointer", width: "100%" }}
+                >
+                  {creatingPackage
+                    ? "در حال انتقال به صفحه پرداخت امن…"
+                    : `خرید بسته ${toPersianDigits(packageSessions)} جلسه‌ای (${formatToman(totalPackagePrice)})`}
+                </button>
+              ) : (
+                <Link
+                  href={
+                    selectedSlot
+                      ? `/learn/now?teacher_id=${teacherId}&start_utc=${encodeURIComponent(selectedSlot.start_utc)}&duration=${selectedTier === "trial" ? 30 : selectedSlot.duration_minutes}&tier=${selectedTier}&package=${packageSessions}`
+                      : `/learn/now?teacher_id=${teacherId}&tier=${selectedTier}&package=${packageSessions}`
+                  }
+                  className={styles.bookButton}
+                >
+                  {selectedSlot
+                    ? selectedTier === "trial"
+                      ? "رزرو جلسه آزمایشی (۵۰٪ تخفیف)"
+                      : `رزرو این زمان (${formatToman(totalPackagePrice)})`
+                    : "رزرو و هماهنگی جلسه"}
+                </Link>
+              )}
 
               {/* Trust Guarantees */}
               <div className={styles.guaranteeList}>

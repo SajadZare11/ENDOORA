@@ -1,0 +1,15 @@
+# Use the locally built, self-contained image instead of the model-mount overlay.
+services:
+  api:
+    build: !reset null
+    image: ${ENDOORA_IELTS_CPU_IMAGE:-endoora-ielts-local:cpu}
+    pull_policy: never
+    environment:
+      WEB_CONCURRENCY: "1"
+      OMP_NUM_THREADS: "2"
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+    deploy:
+      resources:
+        limits:
+          memory: ${ENDOORA_IELTS_MODEL_MEMORY:-6144M}

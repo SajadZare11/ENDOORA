@@ -197,6 +197,57 @@ export default function SchoolHubPage() {
           </div>
         </section>
 
+        {/* Featured Listening Audio Downloads Card */}
+        <section className={styles.featuredCard}>
+          <div className={styles.featuredAccentBar} aria-hidden="true" />
+          <div className={styles.featuredInner}>
+            <div className={styles.featuredContent}>
+              <div className={styles.featuredBadgesRow}>
+                <span className={styles.featuredPillSpecial}>
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                    <path d="M3 18v-6a9 9 0 0 1 18 0v6"></path>
+                    <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path>
+                  </svg>
+                  آرشیو کامل صوتی کتب درسی
+                </span>
+                <span className={styles.featuredPillGrade}>دهم، یازدهم و دوازدهم (Vision 1–3)</span>
+                <span className={styles.featuredPillStatus}>پخش آنلاین + دانلود مستقیم</span>
+              </div>
+
+              <h2 className={styles.featuredTitle}>
+                دانلود فایل‌های شنیداری زبان دبیرستان
+              </h2>
+
+              <p className={styles.featuredDescription}>
+                دسترسی رایگان و درس‌به‌درس به فایل‌های صوتی کتب Vision 1، Vision 2 و Vision 3 شامل مکالمه، واژگان و اصطلاحات، درک مطلب، شنیداری و گفتاری و بخش آنچه آموختید؛ همراه با پخش‌کننده آنلاین و تنظیم سرعت.
+              </p>
+
+              <div className={styles.skillsTagList}>
+                <Link href="/high-school/listening-downloads/grade-10" className={styles.skillTag} style={{ textDecoration: "none" }}>
+                  🎧 پایه دهم (Vision 1)
+                </Link>
+                <Link href="/high-school/listening-downloads/grade-11" className={styles.skillTag} style={{ textDecoration: "none" }}>
+                  🎧 پایه یازدهم (Vision 2)
+                </Link>
+                <Link href="/high-school/listening-downloads/grade-12" className={styles.skillTag} style={{ textDecoration: "none" }}>
+                  🎧 پایه دوازدهم (Vision 3)
+                </Link>
+              </div>
+            </div>
+
+            <div className={styles.featuredAction}>
+              <Link href="/high-school/listening-downloads" className={styles.featuredBtn}>
+                <span>دانلود فایل‌های شنیداری</span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                  <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
+              </Link>
+              <span className={styles.featuredMetaNote}>انتخاب پایه • پخش با کنترل سرعت و دانلود</span>
+            </div>
+          </div>
+        </section>
+
         {/* High School Grades Grid */}
         <section aria-labelledby="grades-heading">
           <div className={styles.sectionHeader}>

@@ -68,12 +68,28 @@ class TeacherQuickLinkSerializer(serializers.Serializer):
     requires_verification = serializers.BooleanField()
 
 
+class TeacherStagePermissionsSerializer(serializers.Serializer):
+    tier = serializers.IntegerField(min_value=0, max_value=3)
+    tier_label_fa = serializers.CharField(max_length=120)
+    ai_daily_limit = serializers.IntegerField(min_value=0)
+    question_bank = serializers.ChoiceField(choices=("read_only", "draft", "full"))
+    online_exams = serializers.ChoiceField(choices=("read_only", "draft", "full"))
+    resources = serializers.ChoiceField(choices=("preview", "interview_prep", "full_view", "full"))
+    availability = serializers.ChoiceField(choices=("locked", "draft", "published"))
+    classes = serializers.ChoiceField(choices=("locked", "full"))
+    grading = serializers.ChoiceField(choices=("locked", "full"))
+    gradebook = serializers.ChoiceField(choices=("locked", "full"))
+    marketplace = serializers.ChoiceField(choices=("locked", "full"))
+    learning_hub = serializers.ChoiceField(choices=("locked", "full"))
+
+
 class TeacherDashboardSerializer(serializers.Serializer):
     user_id = serializers.UUIDField()
     greeting_name = serializers.CharField(max_length=150)
     preferred_locale = serializers.ChoiceField(choices=("fa", "en"))
     verification_status = serializers.ChoiceField(choices=("verified", "unverified"))
     verification_stage = serializers.IntegerField(min_value=1, max_value=4, required=False, default=1)
+    stage_permissions = TeacherStagePermissionsSerializer(required=False)
     approved_levels = serializers.ListField(
         child=serializers.CharField(max_length=8), required=False, default=list
     )
@@ -108,9 +124,16 @@ class TeacherDashboardEventSerializer(serializers.Serializer):
 
 class TeacherClassSerializer(serializers.ModelSerializer):
     class_code = serializers.CharField(source="code", read_only=True)
-    enrolled_students_count = serializers.IntegerField(source="enrollments.count", read_only=True)
+    enrolled_students_count = serializers.IntegerField(source="active_enrolled_count", read_only=True)
+    waitlist_count = serializers.IntegerField(source="waitlist_entries.count", read_only=True)
     sessions_count = serializers.IntegerField(source="sessions.count", read_only=True)
     status_display = serializers.CharField(source="get_status_display", read_only=True)
+    public_status_display = serializers.CharField(source="get_public_status_display", read_only=True)
+    public_category_display = serializers.CharField(source="get_public_category_display", read_only=True)
+    public_format_display = serializers.CharField(source="effective_format_label_fa", read_only=True)
+    start_date_fa = serializers.CharField(source="effective_start_date_fa", read_only=True)
+    level_badge_fa = serializers.CharField(source="effective_level_badge_fa", read_only=True)
+    contractual_fields_locked = serializers.SerializerMethodField()
     schedule_days = serializers.ListField(source="effective_schedule_days", read_only=True)
     schedule_summary = serializers.SerializerMethodField()
     meeting_url = serializers.CharField(source="effective_meeting_url", read_only=True)
@@ -120,6 +143,9 @@ class TeacherClassSerializer(serializers.ModelSerializer):
     def get_schedule_summary(self, obj):
         days_str = " و ".join(obj.effective_schedule_days)
         return f"{days_str} ساعت {obj.schedule_time_start} الی {obj.schedule_time_end}"
+
+    def get_contractual_fields_locked(self, obj):
+        return bool(obj.is_public and obj.active_enrolled_count > 0)
 
     class Meta:
         from teachers.models import TeacherClass
@@ -132,6 +158,7 @@ class TeacherClassSerializer(serializers.ModelSerializer):
             "description",
             "subject",
             "level",
+            "level_badge_fa",
             "status",
             "status_display",
             "max_capacity",
@@ -155,7 +182,26 @@ class TeacherClassSerializer(serializers.ModelSerializer):
             "meeting_url",
             "adobe_connect_url",
             "adobe_connect_app_url",
+            "is_public",
+            "public_status",
+            "public_status_display",
+            "public_category",
+            "public_category_display",
+            "public_format",
+            "public_format_display",
+            "total_sessions",
+            "start_date",
+            "start_date_label",
+            "start_date_fa",
+            "price_toman",
+            "require_placement",
+            "prerequisite_note",
+            "public_review_feedback",
+            "public_submitted_at",
+            "public_reviewed_at",
+            "contractual_fields_locked",
             "enrolled_students_count",
+            "waitlist_count",
             "sessions_count",
             "created_at",
             "updated_at",
@@ -263,11 +309,34 @@ class TeachingHourLedgerSerializer(serializers.ModelSerializer):
         ]
 
 
+class PublicClassWaitlistSerializer(serializers.ModelSerializer):
+    learner_email = serializers.CharField(source="learner.email", read_only=True)
+    learner_name = serializers.SerializerMethodField()
+
+    def get_learner_name(self, obj):
+        return obj.learner.get_full_name().strip() or obj.learner.email
+
+    class Meta:
+        from teachers.models import PublicClassWaitlist
+        model = PublicClassWaitlist
+        fields = [
+            "id",
+            "teacher_class",
+            "learner",
+            "learner_email",
+            "learner_name",
+            "student_notes",
+            "notified_at",
+            "created_at",
+        ]
+
+
 class CreateClassInputSerializer(serializers.Serializer):
     title = serializers.CharField(max_length=255)
+    description = serializers.CharField(required=False, default="", allow_blank=True)
     subject = serializers.CharField(max_length=128)
     level = serializers.CharField(max_length=16, default="B1")
-    max_capacity = serializers.IntegerField(min_value=1, default=1)
+    max_capacity = serializers.IntegerField(min_value=1, max_value=50, default=1)
     objectives = serializers.ListField(child=serializers.CharField(), required=False, default=list)
     private_notes = serializers.CharField(required=False, default="", allow_blank=True)
     coursebook = serializers.CharField(required=False, default="", allow_blank=True)
@@ -285,6 +354,21 @@ class CreateClassInputSerializer(serializers.Serializer):
     classroom_provider = serializers.ChoiceField(choices=("livekit", "bigbluebutton"), required=False, default="livekit")
     bbb_record_enabled = serializers.BooleanField(required=False, default=True)
     meeting_url = serializers.CharField(required=False, default="", allow_blank=True)
+    # Public catalog (/classes) fields
+    is_public = serializers.BooleanField(required=False, default=False)
+    public_category = serializers.ChoiceField(
+        choices=("ielts", "fluency", "starter", "business", "highschool", "phonetics", "debate"),
+        required=False,
+        default="fluency",
+    )
+    public_format = serializers.ChoiceField(choices=("group", "solo"), required=False, default="group")
+    total_sessions = serializers.IntegerField(min_value=1, max_value=100, required=False, default=10)
+    start_date = serializers.DateField(required=False, allow_null=True, default=None)
+    start_date_label = serializers.CharField(max_length=120, required=False, default="", allow_blank=True)
+    price_toman = serializers.IntegerField(min_value=0, required=False, default=0)
+    require_placement = serializers.BooleanField(required=False, default=False)
+    prerequisite_note = serializers.CharField(required=False, default="", allow_blank=True)
+    save_as_draft = serializers.BooleanField(required=False, default=False)
 
 
 class UpdateClassInputSerializer(serializers.Serializer):
@@ -293,7 +377,7 @@ class UpdateClassInputSerializer(serializers.Serializer):
     subject = serializers.CharField(max_length=128, required=False)
     level = serializers.CharField(max_length=16, required=False)
     status = serializers.ChoiceField(choices=("active", "archived", "completed"), required=False)
-    max_capacity = serializers.IntegerField(min_value=1, required=False)
+    max_capacity = serializers.IntegerField(min_value=1, max_value=50, required=False)
     objectives = serializers.ListField(child=serializers.CharField(), required=False)
     private_notes = serializers.CharField(required=False, allow_blank=True)
     coursebook = serializers.CharField(required=False, allow_blank=True)
@@ -311,6 +395,18 @@ class UpdateClassInputSerializer(serializers.Serializer):
     classroom_provider = serializers.ChoiceField(choices=("livekit", "bigbluebutton"), required=False)
     bbb_record_enabled = serializers.BooleanField(required=False)
     meeting_url = serializers.CharField(required=False, allow_blank=True)
+    is_public = serializers.BooleanField(required=False)
+    public_category = serializers.ChoiceField(
+        choices=("ielts", "fluency", "starter", "business", "highschool", "phonetics", "debate"),
+        required=False,
+    )
+    public_format = serializers.ChoiceField(choices=("group", "solo"), required=False)
+    total_sessions = serializers.IntegerField(min_value=1, max_value=100, required=False)
+    start_date = serializers.DateField(required=False, allow_null=True)
+    start_date_label = serializers.CharField(max_length=120, required=False, allow_blank=True)
+    price_toman = serializers.IntegerField(min_value=0, required=False)
+    require_placement = serializers.BooleanField(required=False)
+    prerequisite_note = serializers.CharField(required=False, allow_blank=True)
 
 
 class UpdateSessionInputSerializer(serializers.Serializer):

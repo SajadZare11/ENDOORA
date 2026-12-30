@@ -1,3 +1,4 @@
+import { adventureCatalog } from "@/data/skills/games/adventures/catalog";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { PublicShell } from "@/components/marketing/PublicShell";
@@ -9,7 +10,7 @@ export const metadata: Metadata = buildMetadata(
   "en",
   "/skills",
   "English Skills Arcade & Interactive Games | Endoora",
-  "High-energy interactive English skills practice across CEFR A1-C2 with vocabulary challenges, speed dialogues, idioms, and national leaderboards."
+  "High-energy interactive English skills practice across CEFR A1-C2 with vocabulary challenges, speed dialogues, idioms, and local practice leaderboards."
 );
 
 interface EnSkillLink {
@@ -34,7 +35,7 @@ export default function EnglishSkillsHubPage() {
     <PublicShell locale="en" currentPath="/en/skills">
       <div className={styles.container} dir="ltr">
         {/* Interactive Skills Games & CEFR Arcade */}
-        <GameHubArcade />
+        <GameHubArcade catalog={adventureCatalog} />
 
         {/* Bottom Skills Hub Quick Navigation & Learning Centers */}
         <nav aria-label="Language Skill Learning Centers" className={styles.skillsNavSection}>

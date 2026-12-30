@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { LearnerShell } from "@/components/learner/LearnerShell";
 import type { Metadata } from "next";
 import { PublicShell } from "../../components/marketing/PublicShell";
 
@@ -9,8 +10,8 @@ export const metadata: Metadata = {
 
 export default function BooksLayout({ children }: { children: ReactNode }) {
   return (
-    <PublicShell locale="fa" currentPath="/books">
+    <LearnerShell><PublicShell locale="fa" currentPath="/books">
       {children}
-    </PublicShell>
+    </PublicShell></LearnerShell>
   );
 }

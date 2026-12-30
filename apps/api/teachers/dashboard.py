@@ -104,7 +104,10 @@ def _load_teacher_profile_and_application(user) -> tuple[TeacherProfile | None, 
             "teacher_profile__specialties",
             "teacher_profile__city",
             "teacher_profile__languages",
+            "onboarding_application__status",
             "onboarding_application__current_stage",
+            "onboarding_application__stage_1_status",
+            "onboarding_application__stage_2_status",
             "onboarding_application__stage_3_status",
             "onboarding_application__approved_levels",
             "onboarding_application__approved_age_groups",
@@ -132,8 +135,9 @@ def build_teacher_dashboard(user) -> dict:
     capabilities = user.capabilities
     verified = capabilities["teacher_verified"]
 
-    from marketplace.verification import get_teacher_approved_scope
+    from marketplace.verification import get_teacher_approved_scope, get_teacher_stage_permissions
     scope = get_teacher_approved_scope(user, application=application, application_loaded=True)
+    stage_permissions = get_teacher_stage_permissions(user, application=application, application_loaded=True)
 
     signals = TeacherSignals(
         verified=verified,
@@ -154,6 +158,7 @@ def build_teacher_dashboard(user) -> dict:
         "preferred_locale": user.preferred_locale,
         "verification_status": "verified" if verified else "unverified",
         "verification_stage": scope["current_stage"],
+        "stage_permissions": stage_permissions,
         "approved_levels": scope["approved_levels"],
         "approved_age_groups": scope["approved_age_groups"],
         "profile_completeness_percent": profile_completeness,
@@ -208,11 +213,11 @@ def build_teacher_dashboard(user) -> dict:
             },
             {
                 "id": "fixed_class",
-                "href": "/teacher/fixed-classes/new",
-                "title_fa": "ایجاد کلاس ثابت",
-                "title_en": "Create fixed class",
-                "description_fa": "این مسیر فقط پایه رابط را نشان می‌دهد؛ ایجاد کلاس پولی قبل از تأیید مدرس و پیاده‌سازی کامل فعال نیست.",
-                "description_en": "This route exposes only the UI foundation; paid class creation stays disabled until verification and full implementation.",
+                "href": "/teacher/classes?create=public",
+                "title_fa": "ایجاد دوره عمومی (/classes)",
+                "title_en": "Create public course",
+                "description_fa": "طراحی دوره عمومی با شهریه، ظرفیت، زمان‌بندی و ارسال برای بازبینی ادمین و انتشار در صفحه کلاس‌ها (ویژه مدرسان تأییدشده ۳ مرحله‌ای).",
+                "description_en": "Configure and submit a public course with tuition, capacity, and schedule for admin review and listing on /classes (3-stage verified teachers only).",
                 "status": "foundation" if verified else "locked",
                 "requires_verification": True,
             },

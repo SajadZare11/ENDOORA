@@ -1,0 +1,44 @@
+name: endoora-ielts-audit
+services:
+  pg:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ielts_audit
+      POSTGRES_USER: ielts_audit
+      POSTGRES_PASSWORD: ${IELTS_AUDIT_PASSWORD:?temporary password required}
+    tmpfs:
+      - /var/lib/postgresql/data:size=512m
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "ielts_audit"]
+      interval: 3s
+      retries: 20
+  cache:
+    image: redis:8-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    tmpfs:
+      - /data
+  audit:
+    image: ${IELTS_AUDIT_IMAGE:-endoora-ielts-local:cpu}
+    pull_policy: never
+    environment:
+      DJANGO_SETTINGS_MODULE: endoora_api.settings.test
+      ENDOORA_TEST_DATABASE: postgres
+      ENDOORA_DB_NAME: ielts_audit
+      ENDOORA_DB_USER: ielts_audit
+      ENDOORA_DB_PASSWORD: ${IELTS_AUDIT_PASSWORD}
+      ENDOORA_DB_HOST: pg
+      ENDOORA_USE_REDIS: "true"
+      ENDOORA_REDIS_URL: redis://cache:6379/9
+      ENDOORA_EVAL_DISABLE_NEURAL: "1"
+      PYTHONPATH: /opt/endoora/apps/api:/opt/ielts/api:/opt/ielts/models
+    volumes:
+      - ${IELTS_AUDIT_FIXTURES:?local temporary folder required}:/audit:ro
+    depends_on:
+      pg:
+        condition: service_healthy
+      cache:
+        condition: service_started
+    command: ["python", "/audit/check-ielts-staging.py"]
+networks:
+  default:
+    internal: true
