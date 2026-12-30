@@ -888,10 +888,21 @@ class TeacherAssignmentDay34Tests(TestCase):
         self.assertEqual(save_resp.status_code, 200)
         self.assertTrue(save_resp.data["saved"])
 
+        # A stale Persian tab must neither replace a saved answer nor consume the attempt.
+        for action in ("autosave", "submit"):
+            stale = self.client.post(
+                f"/api/teachers/attempts/{attempt_id}/{action}/",
+                {"answers": {str(self.qv1.id): "opt1"}, "expected_answers": {}},
+                format="json",
+            )
+            self.assertEqual(stale.status_code, 409)
+            self.assertEqual(stale.data, {"code": "answers_changed", "answers": {str(self.qv1.id): "opt2"}})
+            self.assertEqual(AssignmentAttempt.objects.get(pk=attempt_id).status, "in_progress")
+
         # Submit attempt (q1 correct "went", q2 correct "enormous")
         submit_resp = self.client.post(
             f"/api/teachers/attempts/{attempt_id}/submit/",
-            {"answers": {str(self.qv2.id): "enormous"}},
+            {"answers": {str(self.qv2.id): "enormous"}, "expected_answers": {str(self.qv1.id): "opt2"}},
             format="json",
         )
         self.assertEqual(submit_resp.status_code, 200)

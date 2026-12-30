@@ -103,8 +103,14 @@ class PlacementCurrentSessionView(APIView):
                 session.save(update_fields=["status", "updated_at"])
             else:
                 serializer = PlacementSessionSerializer(session)
+                if request.query_params.get("locale") == "fa":
+                    answers = {a.question_key: a.answer_value for a in session.answers.all()}
+                    grades = answer_grades(read_bank(), answers) if answers else {}
+                    return Response({**serializer.data, "answer_grades": grades})
                 return Response(serializer.data, status=status.HTTP_200_OK)
 
+        if request.query_params.get("locale") == "fa":
+            return Response({"active": False})
         return Response(
             {"detail": "هیچ نشست فعالی یافت نشد.", "code": "no_active_session"},
             status=status.HTTP_404_NOT_FOUND,
@@ -797,6 +803,9 @@ class PlacementSessionSummaryView(APIView):
             }
 
         total_questions = len(session.assigned_item_ids) if session.assigned_item_ids else 50
+        if request.query_params.get("locale") == "fa":
+            # The runner takes grammar from the initial pool, before the first advance.
+            total_questions = sum(PlacementSectionAdvanceView.SECTION_ITEM_COUNTS.values())
         total_answered = len(answers_map)
         if is_sub:
             avg_score = round(sum(sec_scores) / len(sec_scores), 1) if sec_scores else 0.0

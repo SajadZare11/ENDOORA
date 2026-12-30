@@ -348,21 +348,23 @@ export async function startLearnerAttempt(assignmentId: string, resumeId?: strin
 
 export async function autosaveLearnerAttempt(
   attemptId: string,
-  answers: Record<string, unknown>
+  answers: Record<string, unknown>,
+  expectedAnswers?: Record<string, unknown>
 ): Promise<{ saved: boolean; updated_at: string }> {
   return endooraApi<{ saved: boolean; updated_at: string }>(`/teachers/attempts/${attemptId}/autosave/`, {
     method: "POST",
-    json: { answers },
+    json: { answers, expected_answers: expectedAnswers },
   });
 }
 
 export async function submitLearnerAttempt(
   attemptId: string,
-  answers?: Record<string, unknown>
+  answers?: Record<string, unknown>,
+  expectedAnswers?: Record<string, unknown>
 ): Promise<AssignmentAttempt> {
   return endooraApi<AssignmentAttempt>(`/teachers/attempts/${attemptId}/submit/`, {
     method: "POST",
-    json: { answers: answers || {} },
+    json: { answers: answers || {}, expected_answers: expectedAnswers },
   });
 }
 

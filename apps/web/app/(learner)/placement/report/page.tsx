@@ -140,7 +140,7 @@ export default function PlacementReportPage() {
         const url = sessionId
           ? "/placement/sessions/" + encodeURIComponent(sessionId) + "/summary/"
           : "/placement/sessions/latest-completed/";
-        const data = await endooraApi<SessionSummaryData>(url);
+        const data = await endooraApi<SessionSummaryData>(locale === "fa" ? url + "?locale=fa" : url);
         if (isMounted && data.is_submitted) {
           setSummary(data);
           if (data.estimated_cefr_level) {
@@ -566,7 +566,7 @@ export default function PlacementReportPage() {
                   currentSection="writing"
                   currentIndex={summary.total_questions || 50}
                   totalQuestions={summary.total_questions || 50}
-                  answeredCount={summary.total_answered || 50}
+                  answeredCount={locale === "fa" ? summary.total_answered ?? 0 : summary.total_answered || 50}
                   answers={twinAnswers}
                   sectionsSummary={summary.sections}
                   locale={locale}

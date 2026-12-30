@@ -24,7 +24,7 @@ from teachers.assignment_serializers import (
     SubmissionFeedbackMessageInputSerializer,
     SubmitInputSerializer,
 )
-from teachers.assignment_services import AssignmentService
+from teachers.assignment_services import AssignmentService, AttemptAnswersChanged
 from teachers.models import (
     Assignment,
     AssignmentAccommodation,
@@ -472,8 +472,11 @@ class LearnerAttemptAutosaveView(APIView):
                 learner=request.user,
                 attempt_id=str(attempt_id),
                 answers=answers,
+                expected_answers=serializer.validated_data.get("expected_answers"),
             )
             return Response(result)
+        except AttemptAnswersChanged as conflict:
+            return Response({"code": "answers_changed", "answers": conflict.answers}, status=status.HTTP_409_CONFLICT)
         except ValidationError as ve:
             return Response({"detail": ve.messages if hasattr(ve, "messages") else str(ve)}, status=status.HTTP_400_BAD_REQUEST)
 
@@ -491,8 +494,11 @@ class LearnerAttemptSubmitView(APIView):
                 learner=request.user,
                 attempt_id=str(attempt_id),
                 final_answers=answers,
+                expected_answers=serializer.validated_data.get("expected_answers"),
             )
             return Response(AssignmentAttemptSerializer(attempt).data)
+        except AttemptAnswersChanged as conflict:
+            return Response({"code": "answers_changed", "answers": conflict.answers}, status=status.HTTP_409_CONFLICT)
         except ValidationError as ve:
             return Response({"detail": ve.messages if hasattr(ve, "messages") else str(ve)}, status=status.HTTP_400_BAD_REQUEST)
 

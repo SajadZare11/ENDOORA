@@ -30,6 +30,21 @@ from teachers.models import (
 )
 
 
+class AttemptAnswersChanged(Exception):
+    """A guarded editor no longer has the latest saved responses."""
+
+    def __init__(self, answers: dict[str, Any]):
+        super().__init__("The saved answers changed.")
+        self.answers = answers
+
+
+def _check_answers(attempt: AssignmentAttempt, expected: dict[str, Any] | None) -> None:
+    # Compare under the same row lock as the write, including the empty first draft.
+    current = attempt.answers_payload or {}
+    if expected is not None and current != expected:
+        raise AttemptAnswersChanged(current)
+
+
 class AssignmentService:
     @staticmethod
     def create_assignment_draft(
@@ -483,13 +498,15 @@ class AssignmentService:
         }
 
     @staticmethod
+    @transaction.atomic
     def autosave_attempt(
         learner: Any,
         attempt_id: str,
         answers: dict[str, Any],
+        expected_answers: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         """Autosaves draft answers for resilience against page reload or disconnects."""
-        attempt = AssignmentAttempt.objects.filter(id=attempt_id, learner=learner).first()
+        attempt = AssignmentAttempt.objects.select_for_update().filter(id=attempt_id, learner=learner).first()
         if not attempt:
             raise ValidationError("Attempt not found or unauthorized.")
 
@@ -501,6 +518,7 @@ class AssignmentService:
             attempt.save(update_fields=["status", "updated_at"])
             raise ValidationError("Time limit has expired for this attempt.")
 
+        _check_answers(attempt, expected_answers)
         if isinstance(answers, dict):
             current_answers = attempt.answers_payload or {}
             current_answers.update(answers)
@@ -518,6 +536,7 @@ class AssignmentService:
         learner: Any,
         attempt_id: str,
         final_answers: dict[str, Any] | None = None,
+        expected_answers: dict[str, Any] | None = None,
     ) -> AssignmentAttempt:
         """
         Submits learner attempt, evaluates against deadlines, and auto-scores objective questions.
@@ -534,6 +553,7 @@ class AssignmentService:
         if attempt.status != AttemptStatus.IN_PROGRESS:
             raise ValidationError(f"Cannot submit: attempt status is '{attempt.status}'.")
 
+        _check_answers(attempt, expected_answers)
         if final_answers and isinstance(final_answers, dict):
             current_answers = attempt.answers_payload or {}
             current_answers.update(final_answers)
