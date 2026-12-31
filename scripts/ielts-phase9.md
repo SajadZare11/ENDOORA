@@ -1,5 +1,7 @@
 # IELTS practice evaluation and local release rehearsal
 
+See the [independent scoring review and development checks](ielts-independent-review.md) for later results on fresh responses and the isolated browser rehearsal.
+
 ## What the learner sees
 
 - All 40 Academic Task 1 graphics have a manually checked comparison or process step. The 10 General Training letters have a recipient or purpose check. Matching uses the full normalized prompt. Unknown prompts receive general coaching. A comparison point is a self-check. It cannot certify every figure in the learner’s answer.

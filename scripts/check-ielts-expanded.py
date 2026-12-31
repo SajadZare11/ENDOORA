@@ -26,7 +26,7 @@ def read_csv(name):
         return list(csv.DictReader(file))
 
 
-def main():
+def measurements():
     frozen = [json.loads(line) for line in (HERE/"ielts-examiner-features.jsonl").read_text().splitlines()]
     originals = [r for r in frozen if r["skill"] == "accuracy"]
     writing = [r for r in frozen if r["skill"] == "writing"]
@@ -45,10 +45,8 @@ def main():
         r["before"] = prior["half"](raw)
         assert r["before"] == prior["compare"](r)[1]
         _, revised = evidence_scores(scores, raw, r["words"], minimum, r["issues"], overlap[r["id"]])
+        r["revised"] = revised
         r["after"] = prior["half"](revised)
-        if r["after"] != r["before"]:
-            print(r["id"], r["reference"], r["before"], r["after"])
-    report("writing", writing)
     extra = read_csv("ielts-pronunciation-extra.csv")
     samples = originals + extra
     assert len({r["id"] for r in samples}) == len(samples) == 384
@@ -59,6 +57,16 @@ def main():
         r["before"] = round(float(r["raw"]), 1)
         r["after"] = pronunciation_accuracy(float(r["raw"]))
     assert all(sum(r["id"].startswith(speaker) for r in samples)==3 for speaker in speakers)
+    return writing, originals, extra
+
+
+def main():
+    writing, originals, extra = measurements()
+    samples = originals + extra
+    for r in writing:
+        if r["after"] != r["before"]:
+            print(r["id"], r["reference"], r["before"], r["after"])
+    report("writing", writing)
     report("new", extra)
     report("all", samples)
     for low, high in ((0, 60), (60, 80), (80, 101)):

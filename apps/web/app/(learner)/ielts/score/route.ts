@@ -1,4 +1,5 @@
-import { getIeltsExamById } from "@/data/ielts/index";
+import { getIeltsExamById } from "@/data/ielts/candidate";
+import { markedModule } from "./marked-module";
 import { gradeExamModule } from "@/lib/ielts-grading";
 import { attachEvidence } from "./review";
 
@@ -19,8 +20,9 @@ export async function POST(request: Request) {
   const exam = getIeltsExamById(body.exam);
   const paper = exam?.modules.find(m => m.skill === body.skill);
   if (!exam || !paper) return reply({}, 404);
-  const assessment = gradeExamModule(paper, body.answers, exam.category);
-  attachEvidence(paper, assessment.gradingResults);
+  const marked = markedModule(paper);
+  const assessment = gradeExamModule(marked, body.answers, exam.category);
+  attachEvidence(marked, assessment.gradingResults);
   if (body.focus !== undefined) {
     const n = body.focus;
     if (!Number.isInteger(n) || n < 1 || n > 40 || !body.answers[n]?.trim()) return reply({}, 400);

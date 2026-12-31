@@ -864,6 +864,16 @@ class TeacherAssignmentDay34Tests(TestCase):
         AssignmentAttempt.objects.filter(pk=attempt_id).update(
             time_limit_expires_at=timezone.now() - timedelta(seconds=1)
         )
+        late_save = self.client.post(
+            f"/api/teachers/attempts/{attempt_id}/autosave/",
+            {"answers": {str(self.qv1.id): "opt1"}, "expected_answers": {}},
+            format="json",
+        )
+        self.assertEqual(late_save.status_code, 400)
+        timed_out = AssignmentAttempt.objects.get(pk=attempt_id)
+        self.assertEqual(timed_out.status, "timed_out")
+        self.assertFalse(timed_out.answers_payload)
+        AssignmentAttempt.objects.filter(pk=attempt_id).update(status="in_progress")
         expired = self.client.post(f"{start_url}?resume_id={attempt_id}")
         self.assertEqual(expired.status_code, 409)
         self.assertNotIn("questions", expired.data)
@@ -899,10 +909,25 @@ class TeacherAssignmentDay34Tests(TestCase):
             self.assertEqual(stale.data, {"code": "answers_changed", "answers": {str(self.qv1.id): "opt2"}})
             self.assertEqual(AssignmentAttempt.objects.get(pk=attempt_id).status, "in_progress")
 
-        # Submit attempt (q1 correct "went", q2 correct "enormous")
+        # A second device reconciles its independent edit and saves just that question.
+        second_save = self.client.post(
+            f"/api/teachers/attempts/{attempt_id}/autosave/",
+            {"answers": {str(self.qv2.id): "enormous"}, "expected_answers": {str(self.qv1.id): "opt2"}},
+            format="json",
+        )
+        self.assertEqual(second_save.status_code, 200)
+        old_review = self.client.post(
+            f"/api/teachers/attempts/{attempt_id}/submit/",
+            {"answers": {}, "expected_answers": {str(self.qv1.id): "opt2"}},
+            format="json",
+        )
+        self.assertEqual(old_review.status_code, 409)
+        self.assertEqual(old_review.data["answers"], {str(self.qv1.id): "opt2", str(self.qv2.id): "enormous"})
+
+        # Submit the exact reviewed snapshot without rewriting either answer.
         submit_resp = self.client.post(
             f"/api/teachers/attempts/{attempt_id}/submit/",
-            {"answers": {str(self.qv2.id): "enormous"}, "expected_answers": {str(self.qv1.id): "opt2"}},
+            {"answers": {}, "expected_answers": old_review.data["answers"]},
             format="json",
         )
         self.assertEqual(submit_resp.status_code, 200)

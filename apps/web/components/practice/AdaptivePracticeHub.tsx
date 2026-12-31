@@ -6,6 +6,7 @@ import { Button } from "@endoora/ui";
 import { useSearchParams } from "next/navigation";
 import { useLearnerHome } from "@/components/learner/LearnerShell";
 import { digits } from "@/lib/student-learning";
+import { practiceHints } from "@/lib/persian-practice-hints";
 import panel from "./persian-practice.module.css";
 import { PersianSession, type Round } from "./PersianSession";
 import { SaveStatus } from "../learner/PersianStudy";
@@ -41,6 +42,13 @@ const comprehension = new Map(questions.flatMap(item =>
   (item.section === "reading" || item.section === "listening") && item.options
     ? [[item.id, { ...item, options: item.options }] as const] : []
 ));
+
+function withClue(text: string, clue?: string) {
+  if (!clue) return text;
+  const start = text.indexOf(clue);
+  if (start < 0) return text;
+  return <>{text.slice(0, start)}<mark>{clue}</mark>{text.slice(start + clue.length)}</>;
+}
 
 const TRAP_META: Record<TrapCategory, { nameFa: string; nameEn: string; icon: string; color: string }> = {
   phonetic_ortho: { nameFa: "تله شباهت آوایی و املایی", nameEn: "Phonetic/Ortho Trap", icon: "🔊", color: "#3b82f6" },
@@ -91,6 +99,7 @@ function PracticeSession({
   const [questionIndex, setQuestionIndex] = useState<number>(round?.session.answers.length ?? 0);
   const queue = round?.session.queue;
   const questionRef = useRef<HTMLHeadingElement>(null);
+  const questionStartRef = useRef<HTMLDivElement>(null);
   const feedbackRef = useRef<HTMLDivElement>(null);
   const activePayload: AdaptiveQuestionPayload | undefined = useMemo(() => {
     if (!filteredQuestions.length) return undefined;
@@ -113,13 +122,14 @@ function PracticeSession({
   const timerIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
   const startLiveTimer = useCallback(() => {
+    if (student) return;
     if (timerIntervalRef.current) clearInterval(timerIntervalRef.current);
     const start = Date.now();
     setElapsedTimerSeconds(0);
     timerIntervalRef.current = setInterval(() => {
       setElapsedTimerSeconds(Number(((Date.now() - start) / 1000).toFixed(1)));
     }, 100);
-  }, []);
+  }, [student]);
 
   const stopLiveTimer = useCallback(() => {
     if (timerIntervalRef.current) {
@@ -174,6 +184,7 @@ function PracticeSession({
     autoUpdateDkt: true,
     onAnswer: handleAnswerFeedback,
   });
+  const hint = student && isAnswered && activePayload ? practiceHints[activePayload.id] : undefined;
 
   // Next question navigation
   useEffect(() => {
@@ -181,7 +192,8 @@ function PracticeSession({
     const target = isAnswered ? feedbackRef.current : questionRef.current;
     if (isAnswered || questionIndex > 0) {
       target?.focus({ preventScroll: true });
-      target?.scrollIntoView({ block: "center" });
+      if (!isAnswered) questionStartRef.current?.scrollIntoView({ block: "start" });
+      else target?.scrollIntoView({ block: target.offsetHeight > window.innerHeight - 200 ? "start" : "center" });
     }
   }, [student, isAnswered, questionIndex]);
 
@@ -198,7 +210,7 @@ function PracticeSession({
   // Keyboard shortcut listener (Space or Enter for next question)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (student && e.target instanceof Element && e.target.closest("button,select,input,audio,a")) return;
+      if (student && e.target instanceof Element && e.target.closest("button,select,input,audio,a,summary")) return;
       if (isAnswered && (e.key === "Enter" || e.key === " ")) {
         e.preventDefault();
         handleNext();
@@ -210,7 +222,7 @@ function PracticeSession({
 
   // LinUCB arm states for telemetry panel
   const banditArms = (() => {
-    if (typeof window === "undefined") return null;
+    if (student || typeof window === "undefined") return null;
     try {
       return EnDooraLinUCBBandit.getInstance(alpha).getAllArms();
     } catch {
@@ -220,7 +232,7 @@ function PracticeSession({
 
   // DKT retention state
   const dktRetention = (() => {
-    if (typeof window === "undefined") return 72;
+    if (student || typeof window === "undefined") return 72;
     try {
       return Math.round(DktEngine.getInstance().getPredictions().overallRetentionIndex);
     } catch {
@@ -707,7 +719,7 @@ function PracticeSession({
           {student ? "تمرین مهارت‌ها" : isFa ? "هاب تمرین تعاملی و انطباقی زبان" : "Adaptive Practice Hub"}
         </h1>
         <p className="aph-header-subtitle">
-          {student ? "گزینه درست را انتخاب کن. بعد از هر پاسخ، دلیلش را می‌بینی." : isFa
+          {student ? "بعد از هر پاسخ، دلیل درستی گزینه را می‌بینی." : isFa
             ? "چینش هوشمند تله‌های گزینه‌ای متناسب با نقاط ضعف ذهنی شما با سرعت زیر ۰.۲ میلی‌ثانیه و پایش بلادرنگ تسلط"
             : "Dynamic distractor trap assembly tailored to your cognitive vulnerabilities in <0.2ms with live retention tracking."}
         </p>
@@ -798,16 +810,15 @@ function PracticeSession({
           </strong>
         </div>
 
-        </>}
         <button
           type="button"
           className="aph-telemetry-toggle-btn"
           aria-expanded={showTelemetryDrawer}
           onClick={() => setShowTelemetryDrawer((prev) => !prev)}
         >
-          {student ? (showTelemetryDrawer ? "بستن جزئیات فنی" : "جزئیات فنی") :
-            showTelemetryDrawer ? (isFa ? "بستن پنل تله‌متری ✕" : "Close Telemetry ✕") : (isFa ? "نمودار هوش مصنوعی ⚙️" : "AI Diagnostics ⚙️")}
+          {showTelemetryDrawer ? (isFa ? "بستن پنل تله‌متری ✕" : "Close Telemetry ✕") : (isFa ? "نمودار هوش مصنوعی ⚙️" : "AI Diagnostics ⚙️")}
         </button>
+        </>}
       </div>
 
       {/* Main Question Arena */}
@@ -825,7 +836,7 @@ function PracticeSession({
 
         {error && (
           <div className="aph-error-state">
-            <p>⚠️ {error.message}</p>
+            <p>{student ? "این سؤال آماده نشد. به سؤال بعدی برو." : `⚠️ ${error.message}`}</p>
             <Button onClick={() => handleNext()}>{isFa ? "سوال بعدی" : "Next Question"}</Button>
           </div>
         )}
@@ -833,13 +844,13 @@ function PracticeSession({
         {!isLoading && !error && assembledQuestion && activePayload && (
           <div>
             {/* Question Meta Header */}
-            <div className="aph-question-meta-header">
+            <div className="aph-question-meta-header" ref={questionStartRef}>
               <div className="aph-question-tags">
                 <span className="aph-section-badge">
                   {student ? SECTION_OPTIONS.find(option => option.id === activePayload.section)?.labelFa || "تمرین" : activePayload.section?.toUpperCase() || "GENERAL"}
                 </span>
                 <span className="aph-cefr-badge">
-                  CEFR {activePayload.cefr_level || activePayload.cefrLevel || "B1"}
+                  {student ? "سطح" : "CEFR"} {activePayload.cefr_level || activePayload.cefrLevel || "B1"}
                 </span>
                 <span className="aph-counter-badge">
                   {round ? `سؤال ${digits(questionIndex + 1)} از ${digits(round.session.queue.length)}` : isFa
@@ -857,14 +868,14 @@ function PracticeSession({
               </div>
             )}
 
-            {source?.passage && <p className={panel.passage} dir="ltr" lang="en">{source.passage}</p>}
+            {source?.passage && <p className={panel.passage} dir="ltr" lang="en">{withClue(source.passage, hint?.clue)}</p>}
             {source?.audio_url && (
               <audio className={panel.audio} key={source.id} aria-label="پخش فایل شنیداری"
                 controls preload="metadata" src={source.audio_url} />
             )}
             {/* English Prompt */}
             <div className="aph-english-prompt-box" dir="ltr">
-              <h2 ref={questionRef} tabIndex={student ? -1 : undefined} className="aph-prompt-text">
+              <h2 ref={questionRef} lang={student ? "en" : undefined} tabIndex={student ? -1 : undefined} className="aph-prompt-text">
                 {assembledQuestion.prompt}
               </h2>
             </div>
@@ -910,15 +921,36 @@ function PracticeSession({
             </div>
 
             {/* Post-Answer Feedback Banner & Explanations */}
-            {isAnswered && (
+            {student && isAnswered && (
+              <div className={panel.feedback} data-correct={isCorrect} ref={feedbackRef} tabIndex={-1}
+                role="region" aria-labelledby="practice-verdict"
+                aria-describedby={hint?.clue ? "practice-answer practice-clue practice-reason" : "practice-answer practice-reason"}>
+                <h3 id="practice-verdict">{isCorrect ? "درست پاسخ دادی" : "این گزینه درست نیست"}</h3>
+                <p id="practice-answer">پاسخ درست <bdi lang="en" dir="ltr">{activePayload.correctAnswer}</bdi></p>
+                {hint?.clue && <div id="practice-clue" className={panel.clue}>
+                  <strong>{source?.transcript ? "سرنخ در فایل صوتی" : "سرنخ در متن"}</strong>
+                  <bdi lang="en" dir="ltr">{hint.clue}</bdi>
+                </div>}
+                <p id="practice-reason">{hint?.reason || activePayload.explanationFa || activePayload.explanation_fa}</p>
+                {source?.transcript && <details>
+                  <summary>متن فایل صوتی</summary>
+                  <p className={panel.passage} lang="en" dir="ltr">{withClue(source.transcript, hint?.clue)}</p>
+                </details>}
+                <button type="button" onClick={handleNext}>
+                  {round && questionIndex + 1 === round.session.queue.length ? "دیدن نتیجه" : "سؤال بعدی"}
+                  <span aria-hidden="true"> ←</span>
+                </button>
+              </div>
+            )}
+            {!student && isAnswered && (
               <div className={`aph-feedback-card ${isCorrect ? "aph-feedback-correct" : "aph-feedback-incorrect"}`}>
-                <div className="aph-feedback-header" ref={feedbackRef} tabIndex={student ? -1 : undefined}>
+                <div className="aph-feedback-header">
                   <div className="aph-feedback-title-row">
-                    {!student && <span>{isCorrect ? "✅" : "⚠️"}</span>}
+                    <span>{isCorrect ? "✅" : "⚠️"}</span>
                     <h3>
                       {isCorrect
                         ? (isFa ? "آفرین! پاسخ کاملاً درست است." : "Excellent! Correct Answer.")
-                        : (student ? "این گزینه درست نیست." : isFa ? "به تله انطباقی برخوردید!" : "Distractor Trap Triggered!")}
+                        : (isFa ? "به تله انطباقی برخوردید!" : "Distractor Trap Triggered!")}
                     </h3>
                   </div>
                   <Button
@@ -934,19 +966,18 @@ function PracticeSession({
 
                 <div className="aph-explanation-body" dir={isFa ? "rtl" : "ltr"}>
                   <strong className="aph-explanation-label">
-                    {student ? "راهنمای پاسخ" : isFa ? "توضیحات تکمیلی و آموزشی:" : "Educational Explanation:"}
+                    {isFa ? "توضیحات تکمیلی و آموزشی:" : "Educational Explanation:"}
                   </strong>
                   <p className="aph-explanation-text">
                     {activePayload.explanation_fa || activePayload.explanationFa ||
-                      (student ? (source ? "پاسخ درست را با متن مقایسه کن." : "جمله را یک بار با گزینه درست بخوان.") : isCorrect
+                      (isCorrect
                         ? "گزینه انتخابی شما از نظر معنایی و ساختار دستوری کاملاً دقیق است."
                         : "این گزینه یکی از تله‌های رایج آزمون‌های بین‌المللی است که ساختار ظاهری موجهی دارد اما پاسخ هدف نیست.")}
                   </p>
                 </div>
 
-                {source?.transcript && <p className={panel.passage} dir="ltr" lang="en">{source.transcript}</p>}
                 {/* LinUCB Distractor Analysis Box */}
-                {(!student || showTelemetryDrawer) && assembledQuestion.selectedDistractors.length > 0 && (
+                {assembledQuestion.selectedDistractors.length > 0 && (
                   <div className="aph-distractor-breakdown-box">
                     <span className="aph-distractor-breakdown-title">
                       🎯 {isFa ? "تله‌های مهندسی‌شده با هوش مصنوعی در این سوال:" : "AI Disjoint Distractor Analysis:"}
@@ -970,7 +1001,7 @@ function PracticeSession({
       </Arena>
 
       {/* Deep Cognitive & Bandit Telemetry Drawer */}
-      {showTelemetryDrawer && (
+      {!student && showTelemetryDrawer && (
         <aside className="aph-telemetry-drawer" aria-label={isFa ? "وضعیت الگوریتم‌های هوش مصنوعی" : "AI Telemetry"}>
           <div className="aph-drawer-header">
             <h3>🤖 {isFa ? "وضعیت زنده یادگیری تقویتی LinUCB و DKT" : "Live LinUCB & DKT Telemetry"}</h3>

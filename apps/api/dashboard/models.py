@@ -3,6 +3,7 @@ from __future__ import annotations
 import uuid
 from django.conf import settings
 from django.db import models
+from django.db.models.fields.json import KeyTextTransform
 from django.utils import timezone
 
 
@@ -53,6 +54,13 @@ class LearnerActivity(models.Model):
 
     class Meta:
         ordering = ("-created_at",)
+        constraints = [
+            models.UniqueConstraint(
+                "user", KeyTextTransform("placement_id", "metadata"),
+                condition=models.Q(activity_type="placement_completed"),
+                name="dashboard_unique_placement",
+            ),
+        ]
         indexes = [
             models.Index(fields=["user", "-created_at"]),
             models.Index(fields=["category", "-created_at"]),

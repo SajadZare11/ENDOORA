@@ -7,6 +7,8 @@ export type Session = {
 export type Study = {
   owner: string; stages: Record<string, number>; goal: number; goal_updated: number;
   practice: Session | null; days: Record<string, Activity[]>;
+  lessons?: Record<string, number>;
+  placement_credit?: string | null;
 };
 export const dayKey = (date: Date) => [date.getFullYear(), date.getMonth() + 1, date.getDate()]
   .map(n => String(n).padStart(2, "0")).join("-");
@@ -56,6 +58,43 @@ export function mergePath(local: LearnerPathProgress, stages: Study["stages"], p
 
 export function pathStages(progress: LearnerPathProgress) {
   return Object.fromEntries(progress.completedNodeIds.map(id => [id, progress.nodeStars[id] || 1]));
+}
+
+export function stageSources(study: Study) {
+  const placement = new Set(mergePath(restorePath(null), {}, study.placement_credit ?? undefined).completedNodeIds);
+  const credited = new Set<string>();
+  let practiced = 0;
+  let other = 0;
+  for (const id of Object.keys(study.stages)) {
+    if (study.lessons?.[id]) practiced++;
+    else if (placement.has(id)) credited.add(id);
+    else other++;
+  }
+  return { credited, practiced, other };
+}
+
+type FeedEntry = { id: string; title_fa: string; title_en?: string; created_at: string; time_ago_fa?: string };
+
+export function recentActivities(study: Study, account: FeedEntry[]) {
+  const events = [...account];
+  const knownDays = new Set<string>();
+  for (const unit of CURRICULUM_UNITS) {
+    for (const node of unit.nodes) {
+      const time = study.lessons?.[node.id];
+      if (!time || !study.stages[node.id] || !Number.isFinite(time) || time > 9999999999999) continue;
+      const when = new Date(time);
+      knownDays.add(dayKey(when));
+      events.push({ id: "stage-" + node.id, title_fa: "تکمیل مرحله · " + node.titleFa, created_at: when.toISOString() });
+    }
+  }
+  // Older checkpoints kept the activity day but no stage or time.
+  for (const [day, tasks] of Object.entries(study.days)) {
+    if (!tasks.includes("lesson") || knownDays.has(day)) continue;
+    const when = new Date(day + "T00:00:00");
+    if (!Number.isFinite(when.getTime())) continue;
+    events.push({ id: "lesson-" + day, title_fa: "تمرین در مسیر یادگیری", created_at: when.toISOString() });
+  }
+  return events.sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at)).slice(0, 10);
 }
 
 export function practiceQueue(length: number, size: number, offset = 0) {

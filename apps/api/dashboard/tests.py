@@ -17,6 +17,20 @@ User = get_user_model()
 
 
 class LearnerDashboardTests(TestCase):
+    def test_single_activity_per_placement(self):
+        from django.db import IntegrityError, transaction
+        from .models import LearnerActivity
+        from .services import get_recent_activities
+
+        for _ in range(2):
+            PlacementSession.objects.create(user=self.learner, status="submitted", expires_at=timezone.now())
+        for _ in range(2):
+            entries = get_recent_activities(self.learner)
+            self.assertEqual(len([e for e in entries if e["activity_type"] == "placement_completed"]), 2)
+        event = LearnerActivity.objects.filter(user=self.learner, activity_type="placement_completed").first()
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            LearnerActivity.objects.create(user=self.learner, activity_type=event.activity_type, metadata=event.metadata)
+
     def setUp(self):
         self.client = APIClient()
         self.learner = User.objects.create_user(

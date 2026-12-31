@@ -237,6 +237,11 @@ export function PlacementRunner() {
   const [session, setSession] = useState<PlacementSessionData | null>(null);
   const [authState, setAuthState] = useState<AuthState>({ kind: "checking" });
   const [hasStarted, setHasStarted] = useState(false);
+  const [deferStart] = useState(locale === "fa");
+  const [startRequest, setStartRequest] = useState(0);
+  const [starting, setStarting] = useState(false);
+  const deadline = useRef<number | null>(null);
+  const preparedBank = useRef<AdaptiveItem[] | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isExpired, setIsExpired] = useState(false);
@@ -294,13 +299,22 @@ export function PlacementRunner() {
           }
           if (previous.status === "expired") sessionStorage.removeItem(finalKey);
         }
+        // The Persian overview only reads an existing session. Even a deep link
+        // must not start a fresh timed assessment while the instructions are open.
         const [data, items] = await Promise.all([
-          endooraApi<PlacementSessionData>("/placement/sessions/", {method:"POST"}),
-          endooraApi<AdaptiveItem[]>("/placement/questions/"),
+          deferStart && !startRequest
+            ? endooraApi<PlacementSessionData | {active: false}>("/placement/sessions/current/?locale=fa")
+            : endooraApi<PlacementSessionData>("/placement/sessions/", {method:"POST"}),
+          preparedBank.current ?? endooraApi<AdaptiveItem[]>("/placement/questions/"),
         ]);
         if (!isMounted) return;
         if (!items.length) throw new Error("Placement bank unavailable");
         setAuthState({kind:"authenticated",account});
+        if (!("id" in data)) {
+          // Avoid downloading the whole bank again while the first timer is running.
+          preparedBank.current = items;
+          return;
+        }
         const pool = items;
         grades.current = data.answer_grades;
         setAllQuestionsPool(pool);
@@ -316,10 +330,13 @@ export function PlacementRunner() {
         }
         const section = SECTIONS_ORDER.findIndex(sec => sec === data.current_section);
         setCurrentSectionIndex(Math.max(0,section));
-        if (data.section_started_at) setSectionTimeRemaining(Math.max(1, data.section_time_remaining_sec -
-          Math.floor((Date.now() - Date.parse(data.section_started_at))/1000)));
+        if (data.section_started_at) {
+          const end = Date.parse(data.section_started_at) + data.section_time_remaining_sec * 1000;
+          if (deferStart) deadline.current = end;
+          setSectionTimeRemaining(Math.max(deferStart ? 0 : 1, Math.ceil((end - Date.now()) / 1000)));
+        }
         const used = new Set(history.map(item => item.id));
-        if (history.length && history.at(-1)?.section !== data.current_section) {
+        if ((history.length || (deferStart && section > 0)) && history.at(-1)?.section !== data.current_section) {
           const item = selectNextAdaptiveItem(pool.filter(q => q.section === data.current_section),used,evaluate(history,restored,grades.current).currentCefr);
           if(item) {history.push(item); used.add(item.id);}
         }
@@ -335,7 +352,7 @@ export function PlacementRunner() {
             setRetryAnswer(true);
           }
         }
-        const shouldStart = immediate || history.length > 0;
+        const shouldStart = deferStart || immediate || history.length > 0;
         if (!history.length) {
           const first = firstGrammarItem(pool);
           if (!first) throw new Error("Missing placement grammar items");
@@ -389,7 +406,7 @@ export function PlacementRunner() {
         }
       }
     }
-    void initSession();
+    void initSession().finally(() => { if (isMounted) setStarting(false); });
 
     function handleOnline() {
       setIsOffline(false);
@@ -407,7 +424,7 @@ export function PlacementRunner() {
       window.removeEventListener("online", handleOnline);
       window.removeEventListener("offline", handleOffline);
     };
-  }, []);
+  }, [deferStart, startRequest]);
 
   const onSectionTimeout = useEffectEvent(async () => {
     if (!working.current) await handleTimeout();
@@ -415,6 +432,16 @@ export function PlacementRunner() {
   useEffect(() => {
     if (!hasStarted || isSubmitted || isExpired) return;
     if (sectionTimeRemaining === 0) { void onSectionTimeout(); return; }
+    const end = deadline.current;
+    if (end !== null) {
+      const tick = () => setSectionTimeRemaining(Math.max(0, Math.ceil((end - Date.now()) / 1000)));
+      const timer = window.setInterval(tick, 500);
+      document.addEventListener("visibilitychange", tick);
+      return () => {
+        window.clearInterval(timer);
+        document.removeEventListener("visibilitychange", tick);
+      };
+    }
     const timer = window.setTimeout(() => setSectionTimeRemaining(value => Math.max(0,value-1)),1000);
     return () => window.clearTimeout(timer);
   }, [hasStarted,isSubmitted,isExpired,sectionTimeRemaining,currentSectionIndex]);
@@ -473,7 +500,10 @@ export function PlacementRunner() {
     setSaving(true);
     try {
       if (!session) throw new Error("session unavailable");
-      await endooraApi("/placement/sessions/"+session.id+"/advance/", {method:"POST",json:{section}});
+      const receipt = await endooraApi<PlacementSessionData>("/placement/sessions/"+session.id+"/advance/", {method:"POST",json:{section}});
+      if (deferStart && receipt.section_started_at) {
+        deadline.current = Date.parse(receipt.section_started_at) + receipt.section_time_remaining_sec * 1000;
+      }
       setError(""); return true;
     } catch {
       setError(locale === "fa" ? "بخش آزمون تغییر نکرد. دوباره تلاش کنید." : "The next section could not be opened. Try again.");
@@ -781,11 +811,17 @@ export function PlacementRunner() {
                     {authState.account.first_name || authState.account.email || (locale === "fa" ? "زبان‌آموز گرامی" : "Learner")}
                   </span>
                 </div>
-                <h3 className={styles.authGateTitle}>{copy.authedNoticeTitle}</h3>
+                <h3 className={styles.authGateTitle}>{locale === "fa" ? "آماده‌ای؟" : copy.authedNoticeTitle}</h3>
                 <p className={styles.authGateDesc}>{copy.authedNoticeDesc}</p>
+                {locale === "fa" && <p className={styles.authGateDesc}>با زدن «شروع آزمون»، زمان ۱۵ دقیقه‌ای بخش اول آغاز می‌شود. خروج از صفحه زمان را متوقف نمی‌کند.</p>}
                 <div className={styles.authGateActions}>
-                  <Button type="button" className={styles.btnPrimary} disabled={!session} onClick={() => setHasStarted(true)}>
-                    {copy.startTestBtn} <span aria-hidden="true">{locale === "fa" ? "←" : "→"}</span>
+                  <Button type="button" className={styles.btnPrimary} disabled={starting || (!deferStart && !session)} onClick={() => {
+                    if (session) { setHasStarted(true); return; }
+                    setError("");
+                    setStarting(true);
+                    setStartRequest(n => n + 1);
+                  }}>
+                    {starting ? "در حال شروع…" : copy.startTestBtn} <span aria-hidden="true">{locale === "fa" ? "←" : "→"}</span>
                   </Button>
                 </div>
               </div>

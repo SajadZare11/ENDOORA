@@ -13,6 +13,12 @@
   transition: transform 0.2s ease-in-out;
 }
 
+/* The Persian writing editor shows the actual save state and reconnects in place.
+   A second fixed banner would obscure the editor and offer a destructive reload. */
+:global(body:has(#writing-offline)) .bannerContainer {
+  display: none;
+}
+
 .bannerContent {
   max-inline-size: 1200px;
   margin-inline: auto;

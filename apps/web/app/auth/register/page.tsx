@@ -5,7 +5,7 @@ import { useJourneyLocale } from "@/lib/journey-locale";
 import { getReturnPath } from "@/lib/return-path";
 import { setActiveUserId } from "@/lib/client-storage";
 import Link from "next/link";
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 
 import { AuthShell } from "../../../components/auth/AuthShell";
 import { PasswordField } from "../../../components/auth/PasswordField";
@@ -136,8 +136,16 @@ export default function RegisterPage() {
 
   const [submitting, setSubmitting] =
     useState(false);
-  const [created, setCreated] =
-    useState(false);
+  const [created, setCreated] = useState<Role | null>(null);
+  const learnerSuccess = created === "learner" && locale === "fa";
+  useEffect(() => {
+    if (!learnerSuccess) return;
+    const heading = document.getElementById("auth-title");
+    if (heading) {
+      heading.tabIndex = -1;
+      heading.focus();
+    }
+  }, [learnerSuccess]);
 
   const t = copy[locale];
 
@@ -200,7 +208,7 @@ export default function RegisterPage() {
       setActiveUserId(account.id);
       const returnPath = getReturnPath("");
       if (returnPath) window.location.assign(returnPath);
-      else setCreated(true);
+      else setCreated(account.role);
     } catch (error) {
       setServerErrors(
         apiErrorMessages(error, locale),
@@ -216,8 +224,8 @@ export default function RegisterPage() {
         locale={locale}
         onLocaleChange={setLocale}
         title={t.successTitle}
-        description={t.successBody}
-        footer={
+        description={learnerSuccess ? "وارد حساب خود شده‌اید. در گام بعد، هدف یادگیری‌تان را انتخاب کنید." : t.successBody}
+        footer={!learnerSuccess &&
           <Link href="/onboarding">
             {locale === "fa"
               ? "ادامه و تکمیل اطلاعات اولیه"
@@ -225,13 +233,17 @@ export default function RegisterPage() {
           </Link>
         }
       >
-        <div
+        {learnerSuccess ? (
+          <div className={styles.actions}>
+            <Link className={`endoora-button ${styles.continueLearner}`} href="/onboarding">انتخاب هدف یادگیری</Link>
+          </div>
+        ) : <div
           className={`endoora-status-message endoora-status-message--success ${styles.success}`}
           role="status"
         >
           <strong>{t.successTitle}</strong>
           <p>{t.successBody}</p>
-        </div>
+        </div>}
       </AuthShell>
     );
   }

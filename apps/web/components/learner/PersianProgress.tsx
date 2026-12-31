@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { useStudy, SaveStatus } from "./PersianStudy";
+import { useStudy, SaveStatus, PathCredit } from "./PersianStudy";
+import { recentActivities } from "@/lib/student-study";
 import { digits, pathSummary } from "@/lib/student-learning";
 import { useLearnerHome } from "./LearnerShell";
 import { PanelIcon } from "./PersianPanel";
@@ -40,7 +41,7 @@ export function PersianProgress({ skills, transactions, xp, streak, forecast }: 
   const weakest = measured.at(-1);
   const path = pathSummary(progress);
   const placed = data.path_steps.some((step) => step.id === "placement" && step.state === "complete");
-  const activities = data.recent_activities ?? [];
+  const activities = recentActivities(study, data.recent_activities ?? []);
   const anyMeasured = skills.some((skill) => skill.evidenceCount > 0 && Number.isFinite(skill.percent));
   const [all, showAll] = useState(false);
   return (
@@ -59,6 +60,7 @@ export function PersianProgress({ skills, transactions, xp, streak, forecast }: 
           <SaveStatus />
           <h2>{digits(path.passed)} از {digits(path.total)} مرحله</h2>
           <progress value={path.passed} max={path.total} aria-label="مراحل گذرانده شده" />
+          <PathCredit />
           <p>{path.next ? `درس بعدی · ${path.next.node.titleFa}` : "همه بخش‌ها را گذرانده‌ای."}</p>
         </div>
         <Link className={s.primary} href="/learn">{path.passed ? "ادامه مسیر" : "شروع یادگیری"}<PanelIcon name="arrow" /></Link>

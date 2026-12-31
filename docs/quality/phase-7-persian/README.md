@@ -1,5 +1,7 @@
 # Phase 7 · Persian student panel inspection
 
+This is the original inspection. See [Phase 7A verification](phase-7a.md) for findings 1–4, [Phase 7B verification](phase-7b.md) for findings 5–6 and [Phase 7C verification](phase-7c.md) for finding 7.
+
 **First priority — protect saved homework answers.** In a two-device test, a student corrected an answer on a phone. Submitting from a desktop tab that was already open replaced the correction and reduced the grade from an expected 20/20 to 10/20.
 
 ## What was tested

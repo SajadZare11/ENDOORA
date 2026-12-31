@@ -57,6 +57,22 @@ class StudyCheckpointTests(TestCase):
         self.assertEqual(result["goal"], 30)
         self.assertEqual(result["practice"], practice)
 
+    def test_activity_does_not_confuse_placement_credit_with_completed_lessons(self):
+        from placement.models import PlacementResult, PlacementSession
+
+        self.client.force_login(self.user)
+        for level in ("B1", "A2"):
+            session = PlacementSession.objects.create(user=self.user, status="submitted", expires_at=timezone.now())
+            PlacementResult.objects.create(user=self.user, session=session, endoora_index=30, cefr_level=level)
+        result = self.sync(stages={"u1-n1": 3}).data
+        self.assertEqual(result["placement_credit"], "B1")
+        self.assertEqual(result["placement"], "A2")
+        self.assertEqual(result["lessons"], {})
+        self.assertEqual(self.sync(lessons={"u1-n1": 1}).status_code, 400)
+        self.sync(stages={"u7-n1": 2}, lessons={"u7-n1": 2000})
+        self.sync(stages={"u7-n1": 1, "u7-n2": 1}, lessons={"u7-n1": 1000, "u7-n2": 3000})
+        self.assertEqual(self.sync().data["lessons"], {"u7-n1": 2000, "u7-n2": 3000})
+
     def workspace(self, **fields):
         return self.client.post(self.url + "workspace/", {"owner": str(self.user.pk), **fields}, format="json")
 

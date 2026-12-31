@@ -157,14 +157,22 @@ export default function WritingMentorPage() {
 
 function PersianWriting() {
   const { progress, ready, study } = useStudy();
-  const [choice, select] = useState(() => scopedLocalStorage.getItem("writing_topic", study.owner));
-  if (!ready && !choice) return <p role="status">در حال دریافت موضوع پیشنهادی…</p>;
+  const saved = scopedLocalStorage.getItem("writing_topic", study.owner);
+  if (!ready && !saved) return <p role="status">در حال دریافت موضوع پیشنهادی…</p>;
   const level = pathSummary(progress).next?.unit.tier ?? "C1";
-  const topic = FALLBACK_PROMPTS.find(item => item.id === choice)
+  const initial = FALLBACK_PROMPTS.find(item => item.id === saved)
     ?? FALLBACK_PROMPTS.find(item => item.level === level) ?? FALLBACK_PROMPTS[3];
+  return <WritingTopic initial={initial} owner={study.owner} />;
+}
+
+// A placement refresh on reconnect must not swap the open editor's prompt.
+function WritingTopic({ initial, owner }: { initial: PromptOption; owner: string }) {
+  const [topic, select] = useState(initial);
   return <WritingStudio key={topic.id} topic={topic} choose={id => {
-    scopedLocalStorage.setItem("writing_topic", id, study.owner);
-    select(id);
+    const next = FALLBACK_PROMPTS.find(item => item.id === id);
+    if (!next) return;
+    scopedLocalStorage.setItem("writing_topic", id, owner);
+    select(next);
   }} />;
 }
 
@@ -499,7 +507,7 @@ function WritingStudio({ topic, choose }: { topic?: PromptOption; choose?: (id: 
         <section className={ui.card}>
           <div className={ui.row}>
             <label htmlFor="topic">موضوع تمرین</label>
-            <select id="topic" value={topic.id} disabled={isAnalyzing} onChange={event => choose?.(event.target.value)}>
+            <select id="topic" value={topic.id} disabled={isAnalyzing || !!draft.conflict || (draft.dirty && !draft.localSaved)} onChange={event => choose?.(event.target.value)}>
               {prompts.map(item => <option key={item.id} value={item.id}>{item.title_fa}</option>)}
             </select>
           </div>
@@ -513,12 +521,19 @@ function WritingStudio({ topic, choose }: { topic?: PromptOption; choose?: (id: 
               {isTimerRunning ? "توقف" : "زمان‌سنج"} · <bdi>{formatTime(timeSeconds)}</bdi>
             </button>
           </div>
-          <textarea id="persian-essay" dir="ltr" lang="en" aria-label="نوشته من" rows={8} maxLength={50000}
+          {!draft.online && <div className={ui.offline} role="status" id="writing-offline">
+            <strong>آفلاین هستی</strong>
+            {draft.dirty && <span>{draft.localSaved ? "فقط در این دستگاه ذخیره شد" : "ذخیره انجام نشد. صفحه را نبند."}</span>}
+            <p>به نوشتن ادامه بده. پس از اتصال، نوشته‌ات خودکار همگام می‌شود.</p>
+          </div>}
+          <textarea id="persian-essay" dir="ltr" lang="en" aria-label="نوشته من" aria-describedby={draft.online ? "draft-status" : "writing-offline"} rows={8} maxLength={50000}
             readOnly={isAnalyzing || !!draft.conflict} value={essayText} onChange={e => { draft.edit(e.target.value); setAnalysis(null); }} />
           <div className={ui.heading}>
             <span>{digits(wordCount)} از {digits(topic.min_words)} کلمه پیشنهادی</span>
-            <small role="status">{draft.status}</small>
-            {draft.pending && <button onClick={draft.retry}>تلاش دوباره</button>}
+            {(draft.online || draft.conflict) && <small role="status" id="draft-status">{draft.dirty && !draft.localSaved
+              ? "ذخیره در دستگاه انجام نشد. تا تأیید ذخیره در حساب، صفحه را نبند."
+              : draft.status}</small>}
+            {draft.online && draft.pending && <button onClick={draft.retry}>تلاش دوباره</button>}
           </div>
           {draft.conflict && <div className={ui.card}>
             <strong>نوشته ذخیره‌شده در حساب</strong><p dir="ltr" lang="en">{draft.conflict.text}</p>

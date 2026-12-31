@@ -458,6 +458,7 @@
 }
 
 .success { display: grid; gap: var(--space-3); }
+.continueLearner { display: flex; align-items: center; justify-content: center; text-decoration: none; }
 .success p { margin: 0; }
 .codeInput { letter-spacing: 0.5em; font-size: 1.25rem; font-weight: 800; text-align: center; }
 

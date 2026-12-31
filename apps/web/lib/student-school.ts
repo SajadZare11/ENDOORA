@@ -4,6 +4,20 @@ import type { LearnerAssignmentItem } from "./teacher-assignments";
 import { deadline, needsSubmission, nextClass, persianDateTime } from "./student-plan.ts";
 import { dayKey, type Study } from "./student-study.ts";
 
+type Answers = Record<string, unknown>;
+
+// Keep independent edits. A change to the same question needs a learner decision
+// unless the account already holds the local answer (e.g. a lost save receipt).
+export function reconcileHomework(draft: {base: Answers; edits: Answers}, remote: Answers) {
+  const edits = {...draft.edits};
+  const conflicts: string[] = [];
+  for (const k of Object.keys(edits)) {
+    if (edits[k] === remote[k]) delete edits[k];
+    else if (draft.base[k] !== remote[k]) conflicts.push(k);
+  }
+  return {base: remote, edits, conflicts};
+}
+
 export function resultLink(a: LearnerGradebookAssignment) {
   const href = "/assignments/" + encodeURIComponent(a.assignment_id);
   return a.attempt_id && a.status !== "in_progress" ? href + "/results/" + encodeURIComponent(a.attempt_id) : href;

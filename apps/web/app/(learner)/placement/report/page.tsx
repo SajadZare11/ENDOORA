@@ -9,7 +9,7 @@ import { Button } from "@endoora/ui";
 import { PublicShell } from "@/components/marketing/PublicShell";
 import { CEFR_DESCRIPTIONS, CefrLevel, endooraIndexToCefr } from "@/lib/adaptive-engine";
 import LearnerTwinPreview from "@/components/placement/LearnerTwinPreview";
-import MultiSkillRadar from "@/components/placement/MultiSkillRadar";
+import MultiSkillRadar, { placementPercentage } from "@/components/placement/MultiSkillRadar";
 import styles from "../placement.module.css";
 
 
@@ -171,7 +171,7 @@ export default function PlacementReportPage() {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [locale]);
 
   if (failed) return (
     <p role="alert" dir={locale === "fa" ? "rtl" : "ltr"}>
@@ -462,7 +462,7 @@ export default function PlacementReportPage() {
                   <h3>{t.grammar}</h3>
                   {grammar?.score_percentage !== undefined ? (
                     <div>
-                      <span className={styles.sectionScore}>{grammar.score_percentage}%</span>
+                      <span className={styles.sectionScore}>{placementPercentage(grammar.score_percentage, locale)}</span>
                       <p style={{ color: "var(--color-text-muted)", fontSize: "var(--font-size-meta)", marginTop: "var(--space-2)" }}>
                         {t.answered}: {grammar.answered} / {grammar.total}
                       </p>
@@ -477,7 +477,7 @@ export default function PlacementReportPage() {
                   <h3>{t.vocabulary}</h3>
                   {vocabulary?.score_percentage !== undefined ? (
                     <div>
-                      <span className={styles.sectionScore}>{vocabulary.score_percentage}%</span>
+                      <span className={styles.sectionScore}>{placementPercentage(vocabulary.score_percentage, locale)}</span>
                       <p style={{ color: "var(--color-text-muted)", fontSize: "var(--font-size-meta)", marginTop: "var(--space-2)" }}>
                         {t.answered}: {vocabulary.answered} / {vocabulary.total}
                       </p>
@@ -492,7 +492,7 @@ export default function PlacementReportPage() {
                   <h3>{t.reading}</h3>
                   {reading?.score_percentage !== undefined ? (
                     <div>
-                      <span className={styles.sectionScore}>{reading.score_percentage}%</span>
+                      <span className={styles.sectionScore}>{placementPercentage(reading.score_percentage, locale)}</span>
                       <p style={{ color: "var(--color-text-muted)", fontSize: "var(--font-size-meta)", marginTop: "var(--space-2)" }}>
                         {t.answered}: {reading.answered} / {reading.total}
                       </p>
@@ -507,7 +507,7 @@ export default function PlacementReportPage() {
                   <h3>{t.listening}</h3>
                   {listening?.score_percentage !== undefined ? (
                     <div>
-                      <span className={styles.sectionScore}>{listening.score_percentage}%</span>
+                      <span className={styles.sectionScore}>{placementPercentage(listening.score_percentage, locale)}</span>
                       <p style={{ color: "var(--color-text-muted)", fontSize: "var(--font-size-meta)", marginTop: "var(--space-2)" }}>
                         {t.answered}: {listening.answered} / {listening.total}
                       </p>
@@ -522,7 +522,7 @@ export default function PlacementReportPage() {
                   <h3>{t.speaking}</h3>
                   {speaking?.score_percentage !== undefined ? (
                     <div>
-                      <span className={styles.sectionScore}>{speaking.score_percentage}%</span>
+                      <span className={styles.sectionScore}>{placementPercentage(speaking.score_percentage, locale)}</span>
                       <p style={{ color: "var(--color-text-muted)", fontSize: "var(--font-size-meta)", marginTop: "var(--space-2)" }}>
                         {t.answered}: {speaking.answered} / {speaking.total}
                       </p>
@@ -537,7 +537,7 @@ export default function PlacementReportPage() {
                   <h3>{t.writing}</h3>
                   {writing?.score_percentage !== undefined ? (
                     <div>
-                      <span className={styles.sectionScore}>{writing.score_percentage}%</span>
+                      <span className={styles.sectionScore}>{placementPercentage(writing.score_percentage, locale)}</span>
                       <p style={{ color: "var(--color-text-muted)", fontSize: "var(--font-size-meta)", marginTop: "var(--space-2)" }}>
                         {t.answered}: {writing.answered} / {writing.total}
                       </p>

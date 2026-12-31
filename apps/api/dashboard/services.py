@@ -330,10 +330,11 @@ def _sync_domain_activities(user) -> None:
         placements = PlacementSession.objects.filter(user=user, status="submitted").order_by("-completed_at")[:2]
         for pl in placements:
             pl_id_str = str(pl.id)
-            if not LearnerActivity.objects.filter(user=user, activity_type="placement_completed", metadata__placement_id=pl_id_str).exists():
-                LearnerActivity.objects.create(
-                    user=user,
-                    activity_type="placement_completed",
+            LearnerActivity.objects.get_or_create(
+                user=user,
+                activity_type="placement_completed",
+                metadata__placement_id=pl_id_str,
+                defaults=dict(
                     title_fa="تکمیل سنجش تعیین سطح زبان انگلیسی (CEFR)",
                     title_en="Completed CEFR English Placement Test",
                     category=LearnerActivity.ActivityCategory.PLACEMENT,
@@ -343,7 +344,8 @@ def _sync_domain_activities(user) -> None:
                     link="/placement",
                     metadata={"placement_id": pl_id_str},
                     created_at=pl.completed_at or pl.created_at,
-                )
+                ),
+            )
     except Exception:
         pass
 

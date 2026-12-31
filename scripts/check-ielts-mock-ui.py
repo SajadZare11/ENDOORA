@@ -71,6 +71,9 @@ with sync_playwright() as pw:
     def feedback(route):
         if route.request.method == "GET":
             return route.fulfill(status=404, json={"detail":"Expired"})
+        if route.request.post_data_json["skill"] == "speaking":
+            spoken = dict(word_count=75, hesitation_count=2, duration_seconds=45, wpm=100)
+            return route.fulfill(json={"band":6,"advice":[],"parts":[spoken]*3})
         submissions.append(route.request.post_data_json["texts"])
         if len(submissions) == 1:
             return route.fulfill(status=202, json={"job":"11c008e3-bb5f-4bb5-b168-c6f55d037622"})
@@ -85,6 +88,8 @@ with sync_playwright() as pw:
     assert len(submissions) == 1
     page.get_by_text("بررسی پاسخ فعلی", exact=True).click()
     expect(page.get_by_text("Check the years.")).to_be_visible()
+    page.locator("summary",has_text="این برآورد چقدر دقیق است").click()
+    expect(page.get_by_text("در بررسی جداگانهٔ چهار پاسخ")).to_be_visible()
     assert len(submissions) == 2 and submissions[0] == submissions[1]
     expect(page.locator("mark",has_text="Shared phrase")).to_be_visible()
     page.locator("summary",has_text="تمرین بازنویسی").click()
@@ -92,4 +97,14 @@ with sync_playwright() as pw:
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+2")
     assert not errors, errors
     print("Writing feedback and examples passed")
+    data.update(sections=[fixture("speaking")["current"]], recorded=[1,2,3],
+                answers={"speaking": {f"t{i}":f"Transcript {i}" for i in range(1,4)}})
+    page.reload(wait_until="domcontentloaded")
+    page.locator("summary",has_text="speaking").first.click()
+    page.get_by_text("بررسی پاسخ فعلی", exact=True).click()
+    page.locator("summary",has_text="این برآورد چقدر دقیق است").click()
+    expect(page.get_by_text("دقت باند مصاحبهٔ کامل هنوز مشخص نیست")).to_be_visible()
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+2")
+    assert not errors, errors
+    print("Speaking feedback and pronunciation limitations passed")
     browser.close()

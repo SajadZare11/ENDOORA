@@ -1,12 +1,21 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { getActiveUserId, scopedLocalStorage } from "@/lib/client-storage";
 import { endooraApi } from "@/lib/endoora-api";
 
 type Draft = { text: string; revision: number; dirty: boolean; original?: string };
 type Remote = Draft & { owner: string; conflict?: boolean };
 const blank: Draft = { text: "", revision: 0, dirty: false };
+
+function subscribeConnection(update: () => void) {
+  window.addEventListener("online", update);
+  window.addEventListener("offline", update);
+  return () => {
+    window.removeEventListener("online", update);
+    window.removeEventListener("offline", update);
+  };
+}
 
 function read(key: string, owner: string): Draft {
   try {
@@ -26,28 +35,32 @@ export function usePersianDraft(owner: string, prompt: string, enabled: boolean)
   const [conflict, setConflict] = useState<Remote>();
   const [retry, setRetry] = useState(0);
   const [pending, setPending] = useState(false);
+  const online = useSyncExternalStore(subscribeConnection, () => navigator.onLine, () => true);
+  const [localSaved, setLocalSaved] = useState(true);
   const persist = useCallback((value: Draft) => {
     current.current = value;
     setDraft(value);
+    let saved = false;
     try {
       const raw = JSON.stringify(value);
       scopedLocalStorage.setItem(key, raw, owner);
-      return scopedLocalStorage.getItem(key, owner) === raw;
-    } catch { return false; }
+      saved = scopedLocalStorage.getItem(key, owner) === raw;
+    } catch { /* Keep the text in memory until the account can confirm it. */ }
+    setLocalSaved(saved);
+    return saved;
   }, [key, owner]);
 
   const edit = (text: string, original = current.current.original) => {
+    if (getActiveUserId() !== owner || conflict) return;
     const local = persist({ ...current.current, original, text, dirty: true });
     setStatus(local ? "فعلاً در این دستگاه ذخیره شد" : "ذخیره در دستگاه انجام نشد");
     setPending(false);
   };
 
   useEffect(() => {
-    if (!enabled || conflict || draft === acknowledged.current) return;
+    if (!enabled || !online || conflict || draft === acknowledged.current) return;
     let active = true;
     const controller = new AbortController();
-    const reconnect = () => setRetry(n => n + 1);
-    window.addEventListener("online", reconnect);
     const timer = setTimeout(async () => {
       if (getActiveUserId() !== owner) return;
       const timeout = setTimeout(() => controller.abort(), 10000);
@@ -84,14 +97,20 @@ export function usePersianDraft(owner: string, prompt: string, enabled: boolean)
       active = false;
       clearTimeout(timer);
       controller.abort();
-      window.removeEventListener("online", reconnect);
     };
-  }, [draft, owner, prompt, enabled, conflict, persist, retry]);
+  }, [draft, owner, prompt, enabled, conflict, persist, retry, online]);
+
+  useEffect(() => {
+    if (!enabled || !draft.dirty || localSaved) return;
+    const warn = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = true; };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [enabled, draft.dirty, localSaved]);
 
   return {
-    ...draft, edit, status, conflict, pending, retry: () => setRetry(n => n + 1),
+    ...draft, edit, status, conflict, pending, online, localSaved, retry: () => setRetry(n => n + 1),
     resolve(useLocal: boolean) {
-      if (!conflict) return;
+      if (!conflict || getActiveUserId() !== owner) return;
       persist({ ...draft, text: useLocal ? draft.text : conflict.text, revision: conflict.revision, dirty: useLocal });
       setConflict(undefined);
     },

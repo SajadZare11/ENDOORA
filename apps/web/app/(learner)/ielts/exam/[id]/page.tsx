@@ -98,10 +98,24 @@ function ExamRoom({ examId, skillQuery, owner }: {
   });
   useEffect(() => { timing.enter(); }, [activeQuestionNum, timing]);
   useEffect(()=>{
-    if(activeModule?.reading_source)return; // The legacy prediction bank describes different passages.
-    if(!activeModule||!['listening','reading'].includes(activeSkill))return;
-    const controller=new AbortController();twinMockRef.current=null;
-    void ensureTwinLearnerScope().then(()=>fetch(`/twin/mocks/${examId}-${activeSkill}.json`,{signal:controller.signal})).then(r=>{if(!r.ok)throw Error();return r.json();}).then((mock:TwinMock)=>{if(!controller.signal.aborted)twinMockRef.current=beginTwinMock(mock);}).catch(()=>{/* Mock grading still works when prediction metadata is unavailable. */});
+    // The legacy prediction bank uses different questions for the reviewed papers.
+    if (!activeModule || activeModule.reading_source || activeModule.listening_source ||
+        !["listening","reading"].includes(activeSkill)) return;
+    const controller = new AbortController();
+    twinMockRef.current = null;
+    void ensureTwinLearnerScope().then(async () => {
+      const response = await fetch(`/twin/mocks/${encodeURIComponent(examId)}-${activeSkill}.json`, {
+        signal: controller.signal,
+      });
+      if (!response.ok) return;
+      const mock: TwinMock = await response.json();
+      const items = activeModule.sections.flatMap(section => section.questions);
+      if (!controller.signal.aborted && mock.skill === activeSkill && mock.id === examId &&
+          mock.questions.length === items.length && mock.questions.every((q, i) =>
+            q.id === items[i].id && q.number === items[i].question_number)) {
+        twinMockRef.current = beginTwinMock(mock);
+      }
+    }).catch(() => { /* Predictions are optional. */ });
     return ()=>controller.abort();
   },[examId,activeSkill,activeModule]);
 

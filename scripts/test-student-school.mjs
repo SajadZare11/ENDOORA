@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { recentStudy, resultLink, schoolUpdates, hasFeedback } from "../apps/web/lib/student-school.ts";
+import { recentStudy, resultLink, schoolUpdates, hasFeedback, reconcileHomework } from "../apps/web/lib/student-school.ts";
 import { nextClass } from "../apps/web/lib/student-plan.ts";
 import { dayKey } from "../apps/web/lib/student-study.ts";
 
@@ -8,6 +8,22 @@ const now = new Date(2026, 11, 26, 17, 50);
 const room = { class_id: "one", class_title: "A2", class_status:"active", link_status:"active",
   schedule_days:["sat"], schedule_time_start:"18:00", schedule_time_end:"19:30" };
 const score = {assignment_id:"homework", title:"Grammar", attempt_id:"submitted", status:"graded", percentage:85};
+
+test("a desktop edit preserves a corrected phone answer during homework review", () => {
+  const draft = {base: {verb: "go"}, edits: {synonym: "gigantic"}};
+  const merged = reconcileHomework(draft, {verb: "went"});
+  assert.deepEqual(merged.conflicts, []);
+  assert.deepEqual({...merged.base, ...merged.edits}, {verb: "went", synonym: "gigantic"});
+  assert.deepEqual(draft.base, {verb: "go"});
+});
+
+test("only divergent homework edits require a choice after reconnecting", () => {
+  const draft = {base: {verb: "go"}, edits: {verb: "gone", synonym: "gigantic", note: ""}};
+  const merged = reconcileHomework(draft, {verb: "went", synonym: "gigantic"});
+  assert.deepEqual(merged.conflicts, ["verb"]);
+  assert.deepEqual(merged.edits, {verb: "gone", note: ""});
+  assert.equal(draft.edits.synonym, "gigantic");
+});
 
 test("a graded item opens the result, while an active or missing attempt opens the gate", () => {
   assert.equal(resultLink(score), "/assignments/homework/results/submitted");

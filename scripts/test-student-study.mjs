@@ -2,7 +2,29 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { getInitialProgress } from "../apps/web/lib/learning-path-storage.ts";
 import { pathSummary } from "../apps/web/lib/student-learning.ts";
-import { planRound, sessionMinutes, dayKey, mergePath, pathStages, practiceQueue, restorePath, studyWeek } from "../apps/web/lib/student-study.ts";
+import { planRound, sessionMinutes, dayKey, mergePath, pathStages, practiceQueue, restorePath, studyWeek, recentActivities, stageSources } from "../apps/web/lib/student-study.ts";
+
+test("only explicit lesson completions count as practice alongside placement credit", () => {
+  for (const [level, count] of [["A2", 15], ["B1", 30], ["C2", 60]]) {
+    const stages = pathStages(mergePath(getInitialProgress(), {}, level));
+    const study = { stages, days: {}, placement_credit: level };
+    assert.equal(stageSources(study).credited.size, count);
+    assert.equal(stageSources(study).practiced, 0);
+    assert.deepEqual(recentActivities(study, []), []);
+    const beforePlacement = stageSources({ ...study, lessons: { "u1-n1": 100 } });
+    assert.equal(beforePlacement.practiced, 1);
+    assert.equal(beforePlacement.credited.size, count - 1);
+  }
+});
+
+test("the feed includes a lesson once, orders it with account events and preserves legacy days", () => {
+  const time = new Date(2026, 11, 28, 12).getTime();
+  const study = { stages: { "u1-n1": 2, "u1-n2": 1 }, lessons: { "u1-n1": time },
+    days: { "2026-12-28": ["lesson"], "2026-12-27": ["lesson", "words"] } };
+  const feed = recentActivities(study, [{id: "placement", created_at: new Date(time - 100).toISOString()}]);
+  assert.deepEqual(feed.map(e => e.id), ["stage-u1-n1", "placement", "lesson-2026-12-27"]);
+  assert.equal(stageSources(study).other, 1);
+});
 
 test("weekly plan links to real rounds and preserves their estimated duration", () => {
   assert.equal(planRound("reading", 2), null);

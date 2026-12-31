@@ -7,6 +7,12 @@
   --sub: #52617a;
   --header-height: 71px;
   --panel-width: 62rem;
+  --panel-sidebar: clamp(13rem, 18vw, 17rem);
+  --panel-main-pad: clamp(1.25rem, 3vw, 3rem);
+  --panel-header-end: max(
+    var(--panel-main-pad),
+    calc((100% - var(--panel-sidebar) - var(--panel-width)) / 2)
+  );
   --panel-title: clamp(1.3rem, 2.4vw, 1.8rem);
   --panel-section: clamp(1.1rem, 1.65vw, 1.18rem);
   --panel-hero: clamp(1.28rem, 2vw, 1.6rem);
@@ -189,7 +195,7 @@
 }
 .menu, .resources {
   position: absolute;
-  inset-inline-end: clamp(0.75rem, 2vw, 1.75rem);
+  inset-inline-end: var(--panel-header-end);
   inset-block-start: calc(100% + 0.45rem);
   z-index: 95;
   padding: 0.65rem;
@@ -388,7 +394,7 @@
 }
 .layout {
   display: grid;
-  grid-template-columns: clamp(13rem, 18vw, 17rem) minmax(0, 1fr);
+  grid-template-columns: var(--panel-sidebar) minmax(0, 1fr);
   min-height: calc(100dvh - var(--header-height));
 }
 .nav {
@@ -411,7 +417,7 @@
 .nav a[aria-current] { font-weight: 800; }
 .main {
   min-width: 0;
-  padding: clamp(1.25rem, 3vw, 3rem);
+  padding: var(--panel-main-pad);
 }
 .dashboard {
   max-width: var(--panel-width);
@@ -481,6 +487,9 @@
   font: inherit;
 }
 @media (max-width: 52rem) {
+  .panel:global(.learner-shell) {
+    --panel-header-end: clamp(0.85rem, 2vw, 1.75rem);
+  }
   .layout { display: block; }
   .nav {
     position: fixed;
@@ -506,7 +515,10 @@
   .main :is(a,button,input,textarea) { scroll-margin-block-end: 6rem; }
 }
 @media (max-width: 48rem) {
-  .panel:global(.learner-shell) { --header-height: 65px; }
+  .panel:global(.learner-shell) {
+    --header-height: 65px;
+    --panel-header-end: 0.75rem;
+  }
   .headerControls { gap: 0.38rem; }
   .toolsLabel,
   .chevron { display: none; }

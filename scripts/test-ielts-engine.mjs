@@ -89,9 +89,12 @@ import { ALL_IELTS_EXAMS, getIeltsExamById, filterIeltsExams } from "../apps/web
 console.log("=== RUNNING IELTS ENGINE INTEGRATION VERIFICATION ===");
 
 // 1. Verify Exam Count
-import { candidateCatalog } from "./export-ielts-candidates.mjs";
+import { candidateCatalog, markingData } from "./export-ielts-candidates.mjs";
+import { markedModule } from "../apps/web/app/(learner)/ielts/score/marked-module.ts";
+import marking from "../apps/web/app/(learner)/ielts/score/marking.json" with { type: "json" };
 import candidates from "../apps/web/data/ielts/candidate.json" with { type: "json" };
 const exams = ALL_IELTS_EXAMS;
+assert.equal(JSON.stringify(marking), JSON.stringify(markingData(exams)), "Regenerate server marking data");
 // Client assets, server grading and review links must refer to the same edition.
 import keyBank from "../apps/api/ielts/skill_keys.json" with { type: "json" };
 import evidence from "../apps/web/app/(learner)/ielts/score/evidence.json" with { type: "json" };
@@ -102,6 +105,12 @@ let checkedVariants = 0;
 for (const exam of exams) {
   assert.equal(keyBank[exam.id].category, exam.category);
   for (const mod of exam.modules.filter(m => ["listening","reading"].includes(m.skill))) {
+    const candidate = candidates.find(e => e.id === exam.id).modules.find(m => m.skill === mod.skill);
+    const marked = markedModule(candidate);
+    const fields = m => m.sections.flatMap(s => s.questions.map(q =>
+      [q.id, q.question_number, q.accepted_answers, q.passage_reference, q.transcript_timestamp]));
+    assert.deepEqual(fields(marked), fields(mod));
+    assert.ok(candidate.sections.every(s => s.questions.every(q => !("accepted_answers" in q))));
     assert.deepEqual(keyBank[exam.id][mod.skill],
       mod.sections.flatMap(section => section.questions.map(q=>[q.answer_group ?? 0,q.accepted_answers])));
     for (const q of mod.sections.flatMap(section => section.questions)) {

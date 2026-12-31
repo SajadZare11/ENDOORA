@@ -200,6 +200,11 @@ export function Feedback({urls=[],editTranscript=false,...original}:Request & {u
     {report && <div aria-live="polite">
       <strong>{report.band == null ? "نمونه برای باند کامل کافی نیست." :
         (writing ? "باند تخمینی نگارش " : "باند تخمینی گفتار ")+report.band}</strong>
+      {report.band != null && <details>
+        <summary>این برآورد چقدر دقیق است؟</summary>
+        {writing ? <p>در بررسی جداگانهٔ چهار پاسخ آکادمیک، نمرهٔ سه پاسخ با نظر ممتحن یکسان بود. برای یک پاسخ کوتاه، ابزار ۵ و ممتحن ۴ داد. این مقایسه برای تک‌تک تسک‌ها انجام شد و دقت نمرهٔ کل یا نامهٔ جنرال را مشخص نمی‌کند.</p>
+          : <p>در ۶۱ نمونهٔ جدید از خواندن جمله، میانگین اختلاف مطلق امتیاز آوایی با ارزیابی انسانی حدود ۱۰ از ۱۰۰ بود. در ۹ نمونه‌ای که ارزیابان به آن‌ها کمتر از ۶۰ دادند، ابزار به‌طور میانگین ۲۲ امتیاز بالاتر داد. این اعداد مربوط به خواندن جمله هستند. دقت باند مصاحبهٔ کامل هنوز مشخص نیست.</p>}
+      </details>}
       {report.criteria && <div className={styles.grid}>{Object.entries(report.criteria).map(([key,score])=>
         <div key={key}>{speakingLabels[key]} <b>{score}</b><progress max={9} value={score}/></div>)}</div>}
       <div className={styles.grid}>{report.parts.map((part,i)=><div key={i}>

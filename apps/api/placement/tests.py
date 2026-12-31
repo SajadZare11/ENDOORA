@@ -233,6 +233,7 @@ class PlacementSessionEngineTests(APITestCase):
     def test_section_advance(self):
         self.client.force_authenticate(user=self.user_a)
         current_url = "/api/placement/sessions/current/?locale=fa"
+        self.assertEqual(self.client.get("/api/placement/sessions/current/").status_code, 404)
         self.assertEqual(self.client.get(current_url).json(), {"active": False})
         self.assertFalse(PlacementSession.objects.filter(user=self.user_a).exists())
         start_res = self.client.post("/api/placement/sessions/")
@@ -240,6 +241,7 @@ class PlacementSessionEngineTests(APITestCase):
         current = self.client.get(current_url).json()
         self.assertEqual(current["section_started_at"], start_res.json()["section_started_at"])
         self.assertEqual(current["answer_grades"], {})
+        self.assertNotIn("answer_grades", self.client.get("/api/placement/sessions/current/").json())
 
         res = self.client.post(f"/api/placement/sessions/{session_id}/advance/", {"section": "vocabulary"})
         self.assertEqual(res.status_code, status.HTTP_200_OK)

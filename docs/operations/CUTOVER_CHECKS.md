@@ -38,6 +38,14 @@ The base Compose file supports building from a checkout. For a reviewed release,
 
 The base stack starts one API and two password login replicas. For two of each, pass `--scale api=2 --scale login=2` to Compose `up` after migrations. Keep the same files, project and scale flags on subsequent updates. The login defaults are controlled by `ENDOORA_LOGIN_REPLICAS`, `ENDOORA_LOGIN_WORKERS`, `ENDOORA_LOGIN_THREADS`, `ENDOORA_LOGIN_CPUS` and `ENDOORA_LOGIN_MEMORY`. Budget CPU and database connections for all replicas. Check both public login paths through Nginx and confirm the resulting session can load the learner profile and games. The HA overlay has its own API topology.
 
+### Password login bursts
+
+The default login pool on an eight-vCPU host uses two replicas, each with two workers, two threads per worker and a three-CPU ceiling. `ENDOORA_LOGIN_CPU_SHARES` defaults to 512 per replica to give other work higher relative weight during contention. Shares do not reserve CPU. Recheck CPU throttling, active game latency and PgBouncer client wait times on each target host.
+
+One Nginx gateway shares the login budget across both URL aliases and all its workers. The existing per-IP controls apply first. The additional zone in `infra/nginx/nginx.conf` admits a short burst and paces excess requests before proxying. Excess beyond the configured burst receives HTTP 429. Password POSTs must never be automatically retried. Keep the 75-second upstream deadline separate from the time spent waiting at the gateway.
+
+Before enabling this profile, verify that client, load balancer and CDN timeouts cover the queue plus processing and that the one-use challenge will remain valid. Check the maximum scheduled wait using `(burst - delay) / rate` in seconds. Multiple gateways multiply the aggregate rate. Tune the rate against measured sustained throughput of the entire login pool, then repeat the [isolated game benchmark](../skills-games-integration.md). Reduce the queue depth if the end-to-end wait budget is shorter. Keep password verification, proof, CSRF and per-IP limits intact.
+
 On the intended Docker host, stage the reviewed registry images by digest. Set `ENDOORA_API_REPOSITORY` and `ENDOORA_WEB_REPOSITORY` to the registry paths without tags or digests. Use the same `ENDOORA_API_DIGEST` and `ENDOORA_WEB_DIGEST` as the reviewed index. Preserve the previous working pair. Keep the separately approved index hash outside the evidence directory.
 
 ```sh

@@ -80,6 +80,8 @@ for (const token of [
   "limit_conn_status 429;",
   "zone=endoora_otp_req:",
   "zone=endoora_auth_strict:",
+  "limit_req_zone $binary_remote_addr zone=endoora_auth_strict:10m rate=10r/m;",
+  'limit_req_zone "password_login" zone=endoora_login_queue:1m rate=5r/s;',
   "zone=endoora_admin_strict:",
   "zone=endoora_api_general:",
   "zone=endoora_web_general:",
@@ -103,6 +105,12 @@ for (const token of [
   assert.ok(endooraConf.includes(token), `endoora.conf missing ${token}`);
 }
 assert.ok(cdnSnippet.includes("real_ip_recursive on;"), "cdn-real-ip.conf missing real_ip_recursive");
+const loginLocation = endooraConf.split("location ~ ^/(?:backend/)?api/auth/login/?$ {")[1]?.split("}")[0] ?? "";
+assert.match(loginLocation, /limit_req zone=endoora_auth_strict burst=10 nodelay;\s+limit_req zone=endoora_login_queue burst=1024 delay=24;/);
+for (const token of ["limit_conn endoora_conn_per_ip 15;", "proxy_next_upstream off;",
+  "proxy_pass http://login_upstream;", "proxy_cache off;", "proxy_read_timeout 75s;"]) {
+  assert.ok(loginLocation.includes(token), `Missing login safeguard ${token}`);
+}
 assert.ok(adminSnippet.includes("deny all;"), "admin-allowlist.conf missing deny all");
 assert.ok(headersSnippet.includes("Strict-Transport-Security"), "security-headers.conf missing HSTS");
 console.log("  ✓ Nginx edge rate-limiting, microcaching, real-IP, and /admin/ allowlist verified");

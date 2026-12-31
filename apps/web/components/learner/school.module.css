@@ -148,3 +148,11 @@
   .sticky { font-size: .88rem; padding: .7rem; }
   .sticky > div { gap: .2rem .8rem; }
 }
+.exercise {
+  margin-block: .5rem;
+  text-align: start;
+  line-height: 1.65;
+  font-size: 1.05rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

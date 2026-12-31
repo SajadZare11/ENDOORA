@@ -3,31 +3,40 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { autosaveLearnerAttempt, submitLearnerAttempt, type AssignmentAttempt, type LearnerAttemptPayload } from "@/lib/teacher-assignments";
+import { autosaveLearnerAttempt, fetchLearnerAttempt, submitLearnerAttempt, type AssignmentAttempt, type LearnerAttemptPayload, type LearnerQuestionItem } from "@/lib/teacher-assignments";
+import { EndooraApiError } from "@/lib/endoora-api";
 import { acknowledgeLearnerFeedback } from "@/lib/teacher-gradebook";
 import { scopedLocalStorage, getActiveUserId } from "@/lib/client-storage";
 import { digits } from "@/lib/student-learning";
+import { reconcileHomework } from "@/lib/student-school";
 import { useStudy } from "./PersianStudy";
 import s from "./persian-learning.module.css";
 import ui from "./school.module.css";
 
 type Answers = Record<string, unknown>;
 type Draft = { base: Answers; edits: Answers };
+function changedAnswers(error: unknown): Answers | null {
+  if (!(error instanceof EndooraApiError) || error.status !== 409) return null;
+  const data = error.data as {code?: string; answers?: Answers} | null;
+  return data?.code === "answers_changed" && data.answers ? data.answers : null;
+}
+
+function answerLabel(q: LearnerQuestionItem, value: unknown) {
+  const options = (q.learner_payload?.options || []) as {id: string; text: string}[];
+  return options.find(o => o.id === value)?.text || String(value ?? "").trim() || "بدون پاسخ";
+}
+
 function restore(key: string, owner: string, payload: LearnerAttemptPayload) {
   const base = {...payload.answers_payload};
-  const edits: Answers = {};
-  let conflict = false;
   try {
     const draft: Draft = JSON.parse(scopedLocalStorage.getItem(key, owner) || "null");
     if (draft?.base && draft.edits) {
-      for (const {question_version_id: id} of payload.questions) {
-        if (!Object.hasOwn(draft.edits, id) || draft.edits[id] === base[id]) continue;
-        edits[id] = draft.edits[id];
-        if (base[id] !== draft.base[id]) conflict = true;
-      }
+      const ids = new Set(payload.questions.map(q => q.question_version_id));
+      draft.edits = Object.fromEntries(Object.entries(draft.edits).filter(([id]) => ids.has(id)));
+      return reconcileHomework(draft, base);
     }
   } catch { /* A corrupt local copy should not block the saved attempt. */ }
-  return { base, edits, conflict };
+  return reconcileHomework({base, edits: {}}, base);
 }
 
 export function PersianAttempt({ payload, onResult }: {
@@ -38,7 +47,10 @@ export function PersianAttempt({ payload, onResult }: {
   const id = payload.attempt_id;
   const key = "homework_v1_" + id;
   const [initial] = useState(() => restore(key, owner, payload));
-  const [conflict, setConflict] = useState(initial.conflict);
+  const [comparison, setComparison] = useState(initial);
+  const conflicts = comparison.conflicts;
+  const conflict = conflicts.length > 0;
+  const [updated, setUpdated] = useState(false);
   const [answers, setAnswers] = useState<Answers>({...initial.base, ...initial.edits});
   const [restored, setRestored] = useState(Object.keys(initial.edits).length > 0);
   const [status, setStatus] = useState<"clean" | "pending" | "saving" | "saved" | "failed">(restored ? "pending" : "clean");
@@ -68,22 +80,42 @@ export function PersianAttempt({ payload, onResult }: {
     } catch { setLocal(false); }
   }, [key, owner]);
 
+  const refresh = useCallback((remote: Answers) => {
+    const merged = reconcileHomework(draft.current, remote);
+    draft.current = {base: merged.base, edits: merged.edits};
+    setComparison(merged);
+    setAnswers({...remote, ...merged.edits});
+    setUpdated(true);
+    setRestored(false);
+    setStatus(Object.keys(merged.edits).length ? "pending" : "saved");
+    // Until the learner chooses, keep the pre-conflict baseline on disk for reload.
+    if (!merged.conflicts.length) persist();
+    return merged.conflicts.length === 0;
+  }, [persist]);
+
   const flush = useCallback(async () => {
     if (saving.current) return saving.current;
     if (conflict || getActiveUserId() !== owner) return false;
     const run = async () => {
+      let retries = 0;
       while (Object.keys(draft.current.edits).length) {
         if (Date.now() >= expires || getActiveUserId() !== owner) return false;
         const sent = { ...draft.current.edits };
         setStatus("saving");
         try {
-          const result = await autosaveLearnerAttempt(id, sent);
+          const result = await autosaveLearnerAttempt(id, sent, draft.current.base);
+          if (getActiveUserId() !== owner) return false;
           if (!result.saved) throw new Error();
           const {base, edits} = draft.current;
-          Object.assign(base, sent);
+          draft.current.base = {...base, ...sent};
           for (const k of Object.keys(sent)) if (edits[k] === sent[k]) delete edits[k];
           persist();
-        } catch {
+        } catch (error) {
+          const remote = changedAnswers(error);
+          if (remote && getActiveUserId() === owner) {
+            if (!refresh(remote)) return false;
+            if (++retries <= 2) continue;
+          }
           setStatus("failed");
           return false;
         }
@@ -94,7 +126,7 @@ export function PersianAttempt({ payload, onResult }: {
     };
     saving.current = run();
     try { return await saving.current; } finally { saving.current = null; }
-  }, [conflict, expires, id, owner, persist]);
+  }, [conflict, expires, id, owner, persist, refresh]);
 
   useEffect(() => {
     if (!Number.isFinite(expires)) return;
@@ -132,32 +164,64 @@ export function PersianAttempt({ payload, onResult }: {
     setAnswers(prev => ({...prev, [k]: value}));
     setStatus("pending");
   }
-  async function finish(submit: boolean) {
+  async function finish(action: "exit" | "review" | "submit") {
     if (ending.current || conflict || getActiveUserId() !== owner) return;
     ending.current = true;
     setBusy(true);
     setError("");
     try {
-      if (!submit) {
+      if (saving.current && !(await saving.current)) return;
+      if (action === "exit") {
         if (await flush()) router.push("/assignments");
         else setError("ذخیره در حساب تأیید نشد. پیش از خروج دوباره تلاش کن.");
         return;
       }
-      if (saving.current) await saving.current;
       if (getActiveUserId() !== owner) return;
-      const result = await submitLearnerAttempt(id, answers);
+      if (action === "review") {
+        if (!expired && !(await flush())) return;
+        const latest = await fetchLearnerAttempt(id);
+        if (getActiveUserId() !== owner) return;
+        if (latest.status !== "in_progress") { onResult(latest); return; }
+        const remote = latest.answers_payload || {};
+        if (questions.some(q => remote[q.question_version_id] !== draft.current.base[q.question_version_id])) {
+          if (!refresh(remote)) return;
+        }
+        toggleReview(true);
+        return;
+      }
+      // Send only unsaved edits. The server checks the exact reviewed snapshot under lock.
+      const result = await submitLearnerAttempt(id, draft.current.edits, draft.current.base);
+      if (getActiveUserId() !== owner) return;
       draft.current.edits = {};
       persist();
       change({completed: "homework"});
       window.dispatchEvent(new Event("endoora:school-change"));
       onResult(result);
       window.scrollTo(0, 0);
-    } catch {
-      setError("ارسال تأیید نشد. وضعیت تکلیف را بررسی کن یا دوباره تلاش کن.");
+    } catch (error) {
+      const remote = changedAnswers(error);
+      if (remote && getActiveUserId() === owner) {
+        refresh(remote);
+        document.getElementById("attempt-title")?.focus();
+        return;
+      }
+      setError(action === "review" ? "دریافت آخرین پاسخ‌ها انجام نشد. اتصال را بررسی کن و دوباره تلاش کن." :
+        "ارسال تأیید نشد. وضعیت تکلیف را بررسی کن یا دوباره تلاش کن.");
     } finally {
       ending.current = false;
       setBusy(false);
     }
+  }
+  function resolve(keepLocal: boolean) {
+    const {base, edits} = draft.current;
+    if (!keepLocal) for (const k of conflicts) delete edits[k];
+    persist();
+    setAnswers({...base, ...edits});
+    setStatus(Object.keys(edits).length ? "pending" : "saved");
+    setComparison({base, edits, conflicts: []});
+    setUpdated(false);
+    setError("");
+    setReview(false);
   }
   function toggleReview(value: boolean) {
     setReview(value);
@@ -182,13 +246,12 @@ export function PersianAttempt({ payload, onResult }: {
     {expired && <p role="alert" className={s.box}>زمان پاسخ‌گویی تمام شد. امکان ویرایش نداری. پاسخ‌ها را بررسی کن و برای ثبت وضعیت نهایی ارسال کن.</p>}
     {conflict ? <section className={s.box}><h2>دو نسخه از پاسخ‌ها وجود دارد</h2>
       <p>پاسخ‌ها در دستگاه دیگری تغییر کرده‌اند. کدام نسخه را نگه می‌داری؟</p>
-      {questions.map(({question_version_id: k}, i) => Object.hasOwn(initial.edits, k) && <div key={k}>
-        <strong>سؤال {digits(i+1)}</strong><p>حساب · <bdi>{String(initial.base[k] ?? "—")}</bdi></p>
-        <p>این دستگاه · <bdi>{String(initial.edits[k])}</bdi></p></div>)}
-      <div className={s.links}><button className={s.primary} onClick={() => setConflict(false)}>پاسخ‌های این دستگاه</button>
-        <button className={s.link} onClick={() => {
-          draft.current.edits = {}; persist(); setAnswers(initial.base); setRestored(false); setStatus("saved"); setConflict(false);
-        }}>نسخهٔ حساب</button></div></section> : <>
+      {questions.map((q, i) => conflicts.includes(q.question_version_id) && <div key={q.question_version_id}>
+        <strong>سؤال {digits(i+1)}</strong><p>حساب · <bdi>{answerLabel(q, comparison.base[q.question_version_id])}</bdi></p>
+        <p>این دستگاه · <bdi>{answerLabel(q, answers[q.question_version_id])}</bdi></p></div>)}
+      <div className={s.links}><button className={s.primary} onClick={() => resolve(false)}>نسخهٔ حساب</button>
+        <button className={s.link} onClick={() => resolve(true)}>پاسخ‌های این دستگاه</button></div></section> : <>
+    {updated && <p role="alert" className={s.box}>پاسخ‌های دستگاه دیگر دریافت شد. پیش از ارسال، دوباره آن‌ها را بررسی کن.</p>}
     {restored && <p className={s.hint}>آخرین پاسخ‌های این دستگاه بازیابی شد.</p>}
     {!local && status !== "saved" && <p role="alert">ذخیره در این دستگاه ممکن نیست. تا تأیید ذخیره در حساب، صفحه را نبند.</p>}
     {review ? <div className={s.heading}><h2>بررسی پیش از ارسال</h2>
@@ -198,10 +261,14 @@ export function PersianAttempt({ payload, onResult }: {
       const k = q.question_version_id;
       const value = String(answers[k] ?? "");
       const options = (q.learner_payload?.options || []) as {id:string; text:string}[];
-      const prompt = q.prompt_fa || q.prompt_en;
+      const fa = q.prompt_fa?.trim();
+      const en = q.prompt_en?.trim();
       return <section key={k} className={s.box}>
         <div className={s.heading}><strong>سؤال {digits(i + 1)}</strong><small>{digits(Number(q.points))} نمره</small></div>
-        <p id={"q-"+k} dir="auto">{prompt}</p>
+        <div id={"q-"+k}>
+          {fa && <p dir="auto">{fa}</p>}
+          {en && en !== fa && <p dir="ltr" lang="en" className={ui.exercise}>{en}</p>}
+        </div>
         {q.custom_instructions && <small dir="auto">{q.custom_instructions}</small>}
         {review ? <p className={value.trim() ? ui.answer : ui.warning} dir="auto">
           {options.find(o => o.id === value)?.text || value.trim() || "بدون پاسخ"}</p> :
@@ -215,10 +282,10 @@ export function PersianAttempt({ payload, onResult }: {
     {error && <p className={ui.warning} role="alert">{error}</p>}
     {review && <p>پس از ارسال نمی‌توانی پاسخ‌های این تلاش را تغییر بدهی.</p>}
     <div className={s.links}>
-      <button className={s.primary} disabled={busy} onClick={() => review ? void finish(true) : toggleReview(true)}>
+      <button className={s.primary} disabled={busy} onClick={() => void finish(review ? "submit" : "review")}>
         {busy ? "لطفاً صبر کن…" : review ? "ارسال پاسخ‌ها" : "بررسی پاسخ‌ها"}</button>
       {review ? <button className={s.link} disabled={busy} onClick={() => toggleReview(false)}>بازگشت به سؤال‌ها</button> :
-        !expired && <button className={s.link} disabled={busy} onClick={() => void finish(false)}>ذخیره و خروج</button>}
+        !expired && <button className={s.link} disabled={busy} onClick={() => void finish("exit")}>ذخیره و خروج</button>}
     </div>
     </>}
   </div>;

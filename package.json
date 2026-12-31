@@ -9,6 +9,8 @@
   ],
   "scripts": {
     "dev:web": "npm run dev --workspace @endoora/web",
+    "dev:ielts": "node scripts/ielts-dev.mjs",
+    "test:ielts:calibration": "python scripts/check-ielts-independent.py",
     "dev:api": "powershell -Command \"cd apps/api; ./.venv/Scripts/python.exe manage.py runserver 127.0.0.1:8000\"",
     "dev:speech": "powershell -Command \"./.venv/Scripts/uvicorn.exe apps.speech.main:app --host 127.0.0.1 --port 8001\"",
     "build": "npm run build --workspace @endoora/web",

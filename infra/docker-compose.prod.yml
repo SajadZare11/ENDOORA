@@ -219,6 +219,8 @@ services:
   # application media, backups, payment credentials or SMS secrets.
   login:
     build: *api-build
+    # Yield to active games and database work when the host is saturated.
+    cpu_shares: ${ENDOORA_LOGIN_CPU_SHARES:-512}
     restart: always
     healthcheck: *api-health
     environment:
@@ -246,7 +248,7 @@ services:
       ENDOORA_POW_TTL_SECONDS: "${ENDOORA_POW_TTL_SECONDS:-300}"
       ZARINPAL_SANDBOX: ${ZARINPAL_SANDBOX:-0}
       WEB_CONCURRENCY: "${ENDOORA_LOGIN_WORKERS:-2}"
-      GUNICORN_THREADS: "${ENDOORA_LOGIN_THREADS:-4}"
+      GUNICORN_THREADS: "${ENDOORA_LOGIN_THREADS:-2}"
     depends_on:
       pgbouncer:
         condition: service_healthy
@@ -256,7 +258,7 @@ services:
       replicas: ${ENDOORA_LOGIN_REPLICAS:-2}
       resources:
         limits:
-          cpus: "${ENDOORA_LOGIN_CPUS:-2.5}"
+          cpus: "${ENDOORA_LOGIN_CPUS:-3.0}"
           memory: "${ENDOORA_LOGIN_MEMORY:-1024M}"
     networks:
       - endoora-internal

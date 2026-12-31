@@ -548,9 +548,10 @@ export function LearnerShell({ children }: { children: ReactNode }) {
   }, [reloadKey, isStandaloneRoute, pathnameHook, currentPath, isAccountRoute]);
 
   useEffect(() => {
-    // Let an active Persian assignment keep its timer, draft and retry handler.
+    // Already authenticated editors own their offline draft and reconnect lifecycle.
     if (isStandaloneRoute || (locale === "fa" && status === "ready" &&
-        data?.viewer_role === "learner" && currentPath.startsWith("/assignments/"))) return;
+        data?.viewer_role === "learner" &&
+        (currentPath === "/writing" || currentPath.startsWith("/assignments/")))) return;
     const online = () => setReloadKey((value) => value + 1);
     const offline = () => setStatus("offline");
     window.addEventListener("online", online);

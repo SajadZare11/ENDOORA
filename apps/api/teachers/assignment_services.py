@@ -498,7 +498,6 @@ class AssignmentService:
         }
 
     @staticmethod
-    @transaction.atomic
     def autosave_attempt(
         learner: Any,
         attempt_id: str,
@@ -506,29 +505,25 @@ class AssignmentService:
         expected_answers: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         """Autosaves draft answers for resilience against page reload or disconnects."""
-        attempt = AssignmentAttempt.objects.select_for_update().filter(id=attempt_id, learner=learner).first()
-        if not attempt:
-            raise ValidationError("Attempt not found or unauthorized.")
+        with transaction.atomic():
+            attempt = AssignmentAttempt.objects.select_for_update().filter(id=attempt_id, learner=learner).first()
+            if not attempt:
+                raise ValidationError("Attempt not found or unauthorized.")
 
-        if attempt.status != AttemptStatus.IN_PROGRESS:
-            raise ValidationError(f"Cannot autosave: attempt status is '{attempt.status}'.")
+            if attempt.status != AttemptStatus.IN_PROGRESS:
+                raise ValidationError(f"Cannot autosave: attempt status is '{attempt.status}'.")
 
-        if attempt.is_time_expired():
+            if not attempt.is_time_expired():
+                _check_answers(attempt, expected_answers)
+                if isinstance(answers, dict):
+                    attempt.answers_payload = {**(attempt.answers_payload or {}), **answers}
+                    attempt.save(update_fields=["answers_payload", "updated_at"])
+                return {"saved": True, "updated_at": attempt.updated_at.isoformat()}
+
             attempt.status = AttemptStatus.TIMED_OUT
             attempt.save(update_fields=["status", "updated_at"])
-            raise ValidationError("Time limit has expired for this attempt.")
-
-        _check_answers(attempt, expected_answers)
-        if isinstance(answers, dict):
-            current_answers = attempt.answers_payload or {}
-            current_answers.update(answers)
-            attempt.answers_payload = current_answers
-            attempt.save(update_fields=["answers_payload", "updated_at"])
-
-        return {
-            "saved": True,
-            "updated_at": attempt.updated_at.isoformat(),
-        }
+        # Commit the timeout before reporting it to the caller.
+        raise ValidationError("Time limit has expired for this attempt.")
 
     @staticmethod
     @transaction.atomic

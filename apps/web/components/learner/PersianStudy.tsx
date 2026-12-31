@@ -4,10 +4,11 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { endooraApi } from "@/lib/endoora-api";
 import { getActiveUserId, scopedLocalStorage } from "@/lib/client-storage";
 import { getInitialProgress, saveLearnerPathProgress, type LearnerPathProgress } from "@/lib/learning-path-storage";
-import { dayKey, mergePath, pathStages, restorePath, type Study, type Activity, type Session } from "@/lib/student-study";
+import { dayKey, mergePath, pathStages, restorePath, stageSources, type Study, type Activity, type Session } from "@/lib/student-study";
+import { digits } from "@/lib/student-learning";
 import s from "./persian-study.module.css";
 
-type Change = { path?: LearnerPathProgress; goal?: number; practice?: Session; completed?: Activity };
+type Change = { path?: LearnerPathProgress; lessonId?: string; goal?: number; practice?: Session; completed?: Activity };
 type State = { study: Study; progress: LearnerPathProgress; assessments?: {cefr_level:string; created_at:string}[] };
 type Sync = "saving" | "saved" | "pending";
 const StudyContext = createContext<(State & {
@@ -94,6 +95,9 @@ export function PersianStudy({ owner, children }: { owner: string; children: Rea
     if (edit.completed) {
       const day = dayKey(new Date());
       study.days = { ...study.days, [day]: [...new Set([...(study.days[day] ?? []), edit.completed])] };
+      if (edit.completed === "lesson" && edit.lessonId && study.stages[edit.lessonId]) {
+        study.lessons = { ...study.lessons, [edit.lessonId]: Date.now() };
+      }
     }
     commit({ study, progress, assessments: current.current.assessments });
     void retry();
@@ -108,6 +112,18 @@ export function useStudy() {
   return context;
 }
 export function useOptionalStudy() { return useContext(StudyContext); }
+
+export function PathCredit() {
+  const { study } = useStudy();
+  const { credited, practiced, other } = stageSources(study);
+  if (!credited.size && !practiced) return null;
+  const parts = [
+    credited.size && `${digits(credited.size)} مرحله با تعیین سطح`,
+    `${digits(practiced)} مرحله با تمرین`,
+    other && `${digits(other)} مرحلهٔ دیگر`,
+  ].filter(Boolean);
+  return <small>{parts.join(" · ")}</small>;
+}
 
 export function SaveStatus() {
   const { status, retry } = useStudy();

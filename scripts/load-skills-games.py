@@ -33,20 +33,27 @@ from gamification.models import LearnerPrivacySettings, SkillGameRound, SkillPra
 from gamification.test_skill_practice import card
 
 N = int(os.environ.get("SKILLS_PLAYERS", "100"))
-if not 6 <= N <= 400 or connection.vendor != "postgresql" or connection.settings_dict["HOST"] != db_host:
-    raise SystemExit("Run with 6–400 players in the isolated Docker stack")
+if not 6 <= N <= 1000 or connection.vendor != "postgresql" or connection.settings_dict["HOST"] != db_host:
+    raise SystemExit("Run with 6–1000 players in the isolated Docker stack")
 # In loopback mode Nginx runs in the same isolated Docker network namespace.
 # Bind real source addresses. The proxy, not the client, sets forwarding headers.
 LOGIN = os.environ.get("SKILLS_LOGIN") == "1"
+PROOF = LOGIN and settings.ENDOORA_POW_REQUIRED
+if PROOF:
+    from security.tests import _solve_challenge_for_test
 LOOPBACK = LOGIN or os.environ.get("SKILLS_LOOPBACK") == "1"
 SHARED_IP = os.environ.get("SKILLS_SHARED_IP") == "1"
 ACTIVE = int(os.environ.get("SKILLS_ACTIVE", "0"))
 if not 0 <= ACTIVE <= 60 or (ACTIVE and not LOGIN):
     raise SystemExit("SKILLS_ACTIVE accepts 0–60 additional players during password login")
+ACTIVE_SPREAD = int(os.environ.get("SKILLS_ACTIVE_SPREAD", "0"))
+if not 0 <= ACTIVE_SPREAD <= 150:
+    raise SystemExit("SKILLS_ACTIVE_SPREAD must be between 0 and 150 seconds")
 VERIFY_POOLS = os.environ.get("SKILLS_VERIFY_POOLS") == "1"
 if VERIFY_POOLS and not LOGIN:
     raise SystemExit("SKILLS_VERIFY_POOLS requires SKILLS_LOGIN=1")
 routes = {"login": Counter(), "api": Counter()}
+upstream_seconds = []
 route_lock = Lock()
 if LOOPBACK:
     EDGE = "127.0.0.1"
@@ -94,7 +101,9 @@ class Player:
             payload["owner"] = self.owner
         body = json.dumps(payload) if payload else None
         source = (self.address, 0) if LOOPBACK else None
-        timeout = 80 if path.endswith("/auth/login/") else 35
+        # Client observation window includes edge pacing plus the unchanged
+        # 75s backend deadline. Elapsed time always includes the full wait.
+        timeout = 230 if path.endswith("/auth/login/") else 65
         conn = http.client.HTTPConnection(EDGE, timeout=timeout, source_address=source)
         start = time.perf_counter()
         try:
@@ -109,8 +118,10 @@ class Player:
                 role = "login" if path.endswith("/auth/login/") else "api"
                 with route_lock:
                     routes[role][node] += 1
+                    if role == "login" and response.getheader("X-Test-Upstream-Time"):
+                        upstream_seconds.append(float(response.getheader("X-Test-Upstream-Time")))
             if response.status != 200:
-                raise AssertionError((self.i, path, response.status, raw[:170]))
+                raise AssertionError((self.i, path, response.status))
             for key, value in response.getheaders():
                 if key.lower() == "set-cookie":
                     self.cookies.load(value)
@@ -121,9 +132,15 @@ class Player:
     def csrf_token(self):
         self.csrf = self.call("/backend/api/auth/csrf/")["csrf_token"]
 
+    def challenge(self):
+        challenge = self.call("/backend/api/security/pow-challenge/")
+        assert challenge["required"] and challenge["maxnumber"] == settings.ENDOORA_POW_MAX_NUMBER
+        self.proof = challenge
+
     def login(self):
         path = "/backend/api/auth/login/" if self.i % 2 else "/api/auth/login/"
-        account = self.call(path, email=self.user.email, password=PASSWORD)
+        proof = {"pow_payload": self.proof} if PROOF else {}
+        account = self.call(path, email=self.user.email, password=PASSWORD, **proof)
         assert account["id"] == self.owner
         assert settings.SESSION_COOKIE_NAME in self.cookies
         if SHARED_IP:
@@ -165,7 +182,10 @@ class Player:
         self.recovery = (ack-start, practice-ack, end-practice, end-start)
 
     def play_during_login(self):
-        time.sleep(0.5)
+        # Cover the start, middle and tail of the queue, with all six games
+        # represented in each group when 60 additional accounts are used.
+        group = (self.i - N) * 3 // ACTIVE
+        time.sleep(0.5 + group * ACTIVE_SPREAD / 2)
         self.finish()
         self.retry()
         board = self.call(ROOT + "board/?period=daily&cefr=" + self.level + "&view=" + self.skill)
@@ -239,7 +259,14 @@ with ThreadPoolExecutor(max_workers=N + ACTIVE) as pool:
     phases = ("session", "begin", "finish", "retry", "board")
     if os.environ.get("SKILLS_COMPARE") == "1":
         phases += ("map_ranks", "full")
-    for phase in (("csrf_token", "login") + phases if LOGIN else phases):
+    prelude = ("csrf_token", "challenge", "login") if PROOF else ("csrf_token", "login")
+    for phase in (prelude + phases if LOGIN else phases):
+        if phase == "login" and PROOF:
+            # Prepare on the driver before the barrier so all password posts
+            # arrive together, without charging client CPU to server latency.
+            for p in newcomers:
+                p.proof = _solve_challenge_for_test(p.proof)
+            print("Prepared", N, "single-use challenges", flush=True)
         if phase == "finish":
             time.sleep(1.5)
         if phase == "board":
@@ -287,6 +314,12 @@ with ThreadPoolExecutor(max_workers=N + ACTIVE) as pool:
             assert len({r[3] for r in overlap}) == ACTIVE, "Some active players missed the login wave"
         if errors:
             raise errors[0]
+        if phase == "login":
+            print("Login start spread ms", round(1000 * (max(r[4] for r in samples) - min(r[4] for r in samples))),
+                  "max elapsed ms", round(1000 * max(durations)), flush=True)
+            if upstream_seconds:
+                assert len(upstream_seconds) == N
+                print("Login upstream p95 ms", round(1000 * statistics.quantiles(upstream_seconds, n=100)[94]), flush=True)
         if phase == "retry":
             for label, samples in zip(("receipt", "practice", "snapshot", "total"),
                                       zip(*(p.recovery for p in newcomers))):

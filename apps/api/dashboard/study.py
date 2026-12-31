@@ -28,6 +28,10 @@ class PracticeSerializer(serializers.Serializer):
 class CheckpointSerializer(serializers.Serializer):
     owner = serializers.CharField(max_length=80)
     stages = serializers.DictField(child=serializers.IntegerField(min_value=1, max_value=3))
+    # One timestamp per practiced stage, distinct from placement and test-out credit.
+    lessons = serializers.DictField(
+        child=serializers.IntegerField(min_value=1, max_value=9999999999999), default=dict,
+    )
     goal = serializers.ChoiceField(choices=[5, 10, 15, 30])
     goal_updated = serializers.IntegerField(min_value=0, max_value=9999999999999)
     practice = PracticeSerializer(allow_null=True)
@@ -44,6 +48,11 @@ class CheckpointSerializer(serializers.Serializer):
         today = timezone.localdate()
         keep = {(today - timedelta(days=i)).isoformat() for i in range(-1, 14)}
         return {day: values for day, values in days.items() if day in keep}
+
+    def validate(self, data):
+        if not data["lessons"].keys() <= data["stages"].keys():
+            raise serializers.ValidationError({"lessons": "Expected completed stages."})
+        return data
 
 
 class StudyCheckpointView(APIView):
@@ -64,6 +73,8 @@ class StudyCheckpointView(APIView):
             previous = row.state
             for key, stars in previous.get("stages", {}).items():
                 data["stages"][key] = max(stars, data["stages"].get(key, 0))
+            for key, timestamp in previous.get("lessons", {}).items():
+                data["lessons"][key] = max(timestamp, data["lessons"].get(key, 0))
             for day, tasks in form.validate_days(previous.get("days", {})).items():
                 data["days"][day] = sorted(set(tasks + data["days"].get(day, [])))
             if previous.get("goal_updated", -1) >= data["goal_updated"]:
@@ -78,12 +89,13 @@ class StudyCheckpointView(APIView):
                 row.state = {**data, "workspace": previous.get("workspace", {})}
                 row.save(update_fields=["state"])
 
-        history = list(
-            request.user.placement_results.filter(session__status="submitted")
-            .order_by("-created_at").values("cefr_level", "created_at")[:2]
-        )
+        submitted = request.user.placement_results.filter(session__status="submitted")
+        history = list(submitted.order_by("-created_at").values("cefr_level", "created_at")[:2])
+        # A lower retest never removes previously credited stages.
+        credit = submitted.order_by("-cefr_level").values_list("cefr_level", flat=True).first()
         return Response(
             {**data, "placement": history[0]["cefr_level"] if history else None,
+             "placement_credit": credit,
              "assessments": history},
             headers={"Cache-Control": "private, no-store"},
         )

@@ -5,6 +5,13 @@ const apiInternalUrl = (
 ).replace(/\/+$/, "");
 
 const nextConfig: NextConfig = {
+  // Keep grading, mock, room and supporting routes warm during browser rehearsals.
+  ...(process.env.ENDOORA_IELTS_REHEARSAL === "1"
+    ? { onDemandEntries: { maxInactiveAge: 600_000, pagesBufferLength: 8 } }
+    : {}),
+  ...(process.env.NODE_ENV === "development"
+    ? { experimental: { webpackMemoryOptimizations: true } }
+    : {}),
   turbopack: {},
   output: "standalone",
   outputFileTracingExcludes: { "/*": ["./public/**/*", "../../.git/**/*"] },
@@ -113,7 +120,13 @@ const nextConfig: NextConfig = {
     ];
   },
 
-  webpack: (config) => {
+  webpack: (config, { dev }) => {
+    if (dev) {
+      config.parallelism = Math.min(config.parallelism ?? 8, 8);
+      if (config.cache?.type === "filesystem") {
+        config.cache = { ...config.cache, maxMemoryGenerations: 1, allowCollectingMemory: true };
+      }
+    }
     config.resolve.alias = {
       ...config.resolve.alias,
       sharp$: false,

@@ -1,6 +1,11 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import styles from "./PersianRadar.module.css";
+
+export function placementPercentage(value: number, locale: "fa" | "en") {
+  return locale === "fa" ? value.toLocaleString("fa-IR") + "٪" : value + "%";
+}
 
 export interface SkillScoreSummary {
   score_percentage?: number;
@@ -61,7 +66,7 @@ export default function MultiSkillRadar({
       const angle = startAngle + idx * angleStep;
       const secData = safeSections[axis.key];
 
-      // Score percentage: bounded between 8 and 100
+      // Persian reports plot the measured score all the way down to zero.
       let pct =
         typeof secData?.score_percentage === "number" && Number.isFinite(secData.score_percentage)
           ? secData.score_percentage
@@ -73,7 +78,7 @@ export default function MultiSkillRadar({
         }
       }
       const finitePct = typeof pct === "number" && Number.isFinite(pct) ? pct : 50;
-      const safePct = Math.max(8, Math.min(100, finitePct));
+      const safePct = Math.max(isFa ? 0 : 8, Math.min(100, finitePct));
 
       const r = (safePct / 100) * maxRadius;
       const dataX = Math.round((center + r * Math.cos(angle)) * 10) / 10;
@@ -101,7 +106,7 @@ export default function MultiSkillRadar({
         total: secData?.total,
       };
     });
-  }, [sections, twinMastery, center, maxRadius, startAngle, angleStep]);
+  }, [sections, twinMastery, center, maxRadius, startAngle, angleStep, isFa]);
 
   // Primary CAT Exam Polygon Points
   const polygonPoints = useMemo(() => {
@@ -116,13 +121,13 @@ export default function MultiSkillRadar({
       const belief = twinMastery[axis.key];
       const meanVal = belief?.mean;
       const pct = Number.isFinite(meanVal) ? Math.round(meanVal * 100) : 50;
-      const safePct = Math.max(8, Math.min(100, Number.isFinite(pct) ? pct : 50));
+      const safePct = Math.max(isFa ? 0 : 8, Math.min(100, Number.isFinite(pct) ? pct : 50));
       const r = (safePct / 100) * maxRadius;
       const x = Math.round((center + r * Math.cos(angle)) * 10) / 10;
       const y = Math.round((center + r * Math.sin(angle)) * 10) / 10;
       return `${x},${y}`;
     }).join(" ");
-  }, [twinMastery, center, maxRadius, startAngle, angleStep]);
+  }, [twinMastery, center, maxRadius, startAngle, angleStep, isFa]);
 
   const activeAxis = useMemo(() => {
     return axisData.find((a) => a.key === activeAxisKey) ?? axisData[0];
@@ -134,14 +139,15 @@ export default function MultiSkillRadar({
       aria-label={isFa ? "نمودار راداری ۶ مهارت زبانی" : "6-Skill Radar Chart"}
       style={{ display: "flex", flexDirection: "column", alignItems: "center" }}
     >
-      <div style={{ position: "relative", inlineSize: size, blockSize: size, marginInline: "auto" }}>
+      <div style={isFa ? {width: "100%", maxWidth: size} :
+        { position: "relative", inlineSize: size, blockSize: size, marginInline: "auto" }}>
         <svg
           viewBox={`0 0 ${size} ${size}`}
           width={size}
           height={size}
           role="img"
           aria-label={isFa ? "نمودار چندمهارتی اندورا شامل دستور زبان، واژگان، درک مطلب، شنیداری، گفتاری و نگارش" : "Endoora Multi-Skill Radar Chart"}
-          style={{ overflow: "visible" }}
+          style={isFa ? { display: "block", width: "100%", height: "auto" } : { overflow: "visible" }}
         >
           <title>{isFa ? "نمودار راداری ۶ مهارت زبانی ایندورا" : "Endoora 6-Skill Radar Chart"}</title>
           <desc>
@@ -262,7 +268,7 @@ export default function MultiSkillRadar({
                   strokeWidth="2"
                   filter="drop-shadow(0 0 4px rgba(2, 132, 199, 0.5))"
                 />
-                <text
+                {!isFa && <text
                   x={d.dataX}
                   y={d.dataY - 11}
                   fontSize="11"
@@ -271,14 +277,23 @@ export default function MultiSkillRadar({
                   textAnchor="middle"
                 >
                   {d.percentage}%
-                </text>
+                </text>}
+                {isFa && <text x={d.axisX} y={d.axisY + (d.axisY < center ? -19 : 28)}
+                  fontSize="16" fontWeight={isActive ? 800 : 600} textAnchor="middle"
+                  fill="var(--color-text, #0f172a)">{d.nameFa}</text>}
               </g>
             );
           })}
         </svg>
 
         {/* HTML Outer Labels */}
-        {axisData.map((d) => {
+        {isFa ? <div className={styles.scores}>
+          {axisData.map(d => <button key={d.key} type="button" aria-pressed={activeAxisKey === d.key}
+            onClick={() => setActiveAxisKey(d.key)}>
+            <span>{d.nameFa}</span>
+            <bdi>{placementPercentage(d.percentage, locale)}</bdi>
+          </button>)}
+        </div> : axisData.map((d) => {
           const isActive = activeAxisKey === d.key;
           const leftPct = (d.labelX / size) * 100;
           const topPct = (d.labelY / size) * 100;
@@ -345,11 +360,11 @@ export default function MultiSkillRadar({
             {isFa ? activeAxis.nameFa : activeAxis.nameEn} ({activeAxis.nameEn})
           </strong>
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "1rem", flexWrap: isFa ? "wrap" : undefined }}>
           <span>
             {isFa ? "دقت ارزیابی‌شده:" : "Demonstrated Score:"}{" "}
             <strong style={{ color: activeAxis.color, fontWeight: 800 }}>
-              {activeAxis.percentage}%
+              {placementPercentage(activeAxis.percentage, locale)}
             </strong>
           </span>
           {activeAxis.answered !== undefined && (

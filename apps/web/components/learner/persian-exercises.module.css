@@ -42,6 +42,9 @@
 .page button.primary:hover {background:var(--panel-hover)}
 .page button:disabled {opacity:.55;cursor:default}
 .page textarea {font-size:1.075rem;line-height:1.7;width:100%;resize:vertical;color:inherit}
+.offline {background:var(--soft);border-inline-start:3px solid var(--blue);border-radius:.65rem;padding:.6rem .8rem;font-size:.94rem}
+.offline strong {color:var(--blue);margin-inline-end:.8rem}
+.offline p {margin-top:.25rem}
 .page select {flex:1;min-width:min(100%,14rem);color:inherit;font-size:1rem}
 .page textarea[id="sentence"] { height:auto; min-height:5rem; }
 .page .tab, .page a.card { text-decoration:none }

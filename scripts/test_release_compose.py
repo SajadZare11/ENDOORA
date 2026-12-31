@@ -127,6 +127,13 @@ class ReleaseComposeTests(unittest.TestCase):
         login = self.services["login"]
         api = self.services["api"]
         self.assertEqual(login["deploy"]["replicas"], 2)
+        self.assertEqual(login["cpu_shares"], 512)
+        self.assertEqual(float(login["deploy"]["resources"]["limits"]["cpus"]), 3.0)
+        self.assertEqual(login["environment"]["WEB_CONCURRENCY"], "2")
+        self.assertEqual(login["environment"]["GUNICORN_THREADS"], "2")
+        self.assertEqual(login["environment"]["ENDOORA_POW_REQUIRED"], "1")
+        self.assertEqual(login["environment"]["ENDOORA_DB_HOST"], "pgbouncer")
+        self.assertEqual(self.services["pgbouncer"]["environment"]["POOL_MODE"], "transaction")
         self.assertNotIn("container_name", login)
         self.assertNotIn("container_name", api)
         self.assertFalse(login.get("ports"))
