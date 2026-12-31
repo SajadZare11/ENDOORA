@@ -4,42 +4,121 @@
 .container[dir="rtl"] .joinCodeSection[hidden] { display: none; }
 .container[dir="rtl"] .assignmentsCard {
   flex-wrap: wrap;
-  background: var(--color-surface);
-  border-color: var(--line);
-  box-shadow: none;
+  background: var(--paper, var(--color-surface));
+  border: 1px solid var(--line, var(--color-border));
+  box-shadow: var(--panel-shadow-rest, 0 1px 2px rgba(15, 23, 42, 0.045));
   gap: .75rem;
 }
 .container[dir="rtl"] :is(.assignmentsIcon,.assignmentsDesc),
 .container[dir="rtl"] .assignmentsActions a > span:first-child { display: none; }
 .container[dir="rtl"] .assignmentsCard::before { display: none; }
 .container[dir="rtl"] :is(.assignmentsTitle,.classTitle,.joinCodeTitle) { color: var(--color-text); }
-.container[dir="rtl"] :is(.joinCodeSection,.classCardPast) { background: var(--soft); border-color: var(--line); }
-.container[dir="rtl"] :is(.marketplaceBtn,.assignmentsSecondaryBtn) { color: var(--blue); background: var(--paper); border-color: var(--line); cursor: pointer; }
+.container[dir="rtl"] :is(.joinCodeSection,.classCardPast) {
+  background: var(--soft);
+  border: 1px solid var(--line-soft-box, var(--line));
+  box-shadow: var(--panel-shadow-rest);
+}
+.container[dir="rtl"] :is(.marketplaceBtn,.assignmentsSecondaryBtn) {
+  color: var(--blue);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  cursor: pointer;
+  box-shadow: var(--panel-shadow-btn-secondary);
+}
+.container[dir="rtl"] :is(.marketplaceBtn,.assignmentsSecondaryBtn):hover {
+  background: var(--soft);
+  border-color: var(--line-hover, var(--blue));
+  transform: translateY(-1px);
+  box-shadow: var(--panel-shadow-btn-secondary-hover);
+}
+.container[dir="rtl"] :is(.marketplaceBtn,.assignmentsSecondaryBtn):active {
+  transform: translateY(0) scale(0.985);
+  box-shadow: none;
+}
 .container[dir="rtl"] { max-width: var(--panel-width); padding: 0; }
-.container[dir="rtl"] .title { font-size: var(--panel-title); }
+.container[dir="rtl"] .title { font-size: var(--panel-title); letter-spacing: normal; }
 .container[dir="rtl"] .headerCard { padding: 0; background: none; border: 0; box-shadow: none; }
 .container[dir="rtl"] :is(.classCard,.assignmentsCard,.emptyState) {
-  border-radius: var(--panel-radius); border-color: var(--line); background: var(--paper); box-shadow: none; transform: none;
+  border-radius: var(--panel-radius);
+  border: 1px solid var(--line);
+  background: var(--paper);
+  box-shadow: var(--panel-shadow-rest);
+  transform: none;
+}
+.container[dir="rtl"] .classCard:hover {
+  transform: none;
+  border-color: var(--line-hover, var(--line));
+  box-shadow: var(--panel-shadow-rest);
 }
 .container[dir="rtl"] :is(.description,.teacherInfo,.scheduleRow,.scheduleRowPast,.codeLabel,.emptyState,.tabBtn) { color: var(--sub); }
-.container[dir="rtl"] :is(.tabsContainer,.scheduleBox,.scheduleBoxPast) { border-color: var(--line); background: none; }
+.container[dir="rtl"] :is(.tabsContainer,.scheduleBox,.scheduleBoxPast) {
+  border-color: var(--line);
+  background: none;
+}
+.container[dir="rtl"] :is(.scheduleBox,.scheduleBoxPast) {
+  background: color-mix(in srgb, var(--soft) 45%, var(--paper));
+  border: 1px solid var(--line-subtle, var(--line));
+  border-radius: .8rem;
+}
 .container[dir="rtl"] :is(.tabBtn:hover,.tabBtnActive) { color: var(--blue); border-bottom-color: var(--blue); }
 .container[dir="rtl"] :is(.badge,.tabCount,.codeBox,.codeDigits,.liveGatePillLocked,.assignmentsBadgeAlert) {
-  background: var(--soft); color: var(--blue); border-color: transparent;
+  background: var(--soft);
+  color: var(--blue);
+  border: 1px solid var(--line-soft-box, transparent);
 }
-.container[dir="rtl"] :is(.liveGatePillActive,.assignmentsBadgeSuccess) { background: var(--paper); color: var(--green); border-color: var(--green); }
+.container[dir="rtl"] :is(.liveGatePillActive,.assignmentsBadgeSuccess) {
+  background: color-mix(in srgb, var(--green) 10%, var(--paper));
+  color: var(--green);
+  border: 1px solid color-mix(in srgb, var(--green) 36%, var(--line));
+}
 .container[dir="rtl"] :is(.liveGatePill,.codeBox) { white-space: normal; font-size: .9rem; }
 .container[dir="rtl"] :is(.scheduleRow,.scheduleRowPast) span, .container[dir="rtl"] .copyCodeBtn {
   display: inline-flex; gap: .45rem; align-items: center;
 }
 .container[dir="rtl"] :is(.scheduleRow,.scheduleRowPast) strong { color: var(--color-text); }
 .container[dir="rtl"] :is(.joinOnlineBtn,.copyCodeBtn,.marketplaceBtn,.assignmentsActions a) {
-  min-height: 44px; border-radius: .75rem; font-size: .94rem; box-shadow: none; transform: none;
+  min-height: 44px;
+  border-radius: .82rem;
+  font-size: .94rem;
+  transition:
+    transform var(--panel-t, 180ms) var(--panel-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    background var(--panel-t, 180ms) ease,
+    border-color var(--panel-t, 180ms) ease,
+    color var(--panel-t, 180ms) ease,
+    box-shadow var(--panel-t, 180ms) ease;
 }
-.container[dir="rtl"] :is(.joinOnlineBtn,.copyCodeBtn) { color: var(--blue); background: var(--paper); border: 1px solid var(--line); }
-.container[dir="rtl"] :is(.joinOnlineBtn,.copyCodeBtn):hover { border-color: var(--blue); }
-.container[dir="rtl"] :is(.joinOnlineBtn[data-open],.assignmentsPrimaryBtn) { background: var(--panel-action); color: white; }
-.container[dir="rtl"] :is(.joinOnlineBtn[data-open],.assignmentsPrimaryBtn):hover { background: var(--panel-hover); }
+.container[dir="rtl"] :is(.joinOnlineBtn,.copyCodeBtn) {
+  color: var(--blue);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  box-shadow: var(--panel-shadow-btn-secondary);
+}
+.container[dir="rtl"] :is(.joinOnlineBtn,.copyCodeBtn):hover {
+  transform: translateY(-1px);
+  background: var(--soft);
+  border-color: var(--line-hover, var(--blue));
+  box-shadow: var(--panel-shadow-btn-secondary-hover);
+}
+.container[dir="rtl"] :is(.joinOnlineBtn,.copyCodeBtn):active {
+  transform: translateY(0) scale(0.985);
+  box-shadow: none;
+}
+.container[dir="rtl"] :is(.joinOnlineBtn[data-open],.assignmentsPrimaryBtn) {
+  background: var(--panel-action-grad, var(--panel-action));
+  border: 1px solid var(--panel-action-border, transparent);
+  color: #ffffff;
+  box-shadow: var(--panel-shadow-btn-primary);
+}
+.container[dir="rtl"] :is(.joinOnlineBtn[data-open],.assignmentsPrimaryBtn):hover {
+  background: var(--panel-action-grad-hover, var(--panel-hover));
+  transform: translateY(-1px);
+  color: #ffffff;
+  box-shadow: var(--panel-shadow-btn-primary-hover);
+}
+.container[dir="rtl"] :is(.joinOnlineBtn[data-open],.assignmentsPrimaryBtn):active {
+  transform: translateY(0) scale(0.985);
+  box-shadow: var(--panel-shadow-btn-primary-active);
+}
 .container[dir="rtl"] :is(.scheduleRow,.codeBox) { flex-wrap: wrap; gap: .4rem; }
 .container[dir="rtl"] .classCard { overflow-wrap: anywhere; }
 .container[dir="rtl"] .classesGrid:has(> :only-child) { grid-template-columns: minmax(0,1fr); }
@@ -579,5 +658,30 @@
   .assignmentsSecondaryBtn {
     width: 100%;
     justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marketplaceBtn,
+  .tabBtn,
+  .classCard,
+  .joinOnlineBtn,
+  .copyCodeBtn,
+  .assignmentsPrimaryBtn,
+  .assignmentsSecondaryBtn {
+    transition: none;
+  }
+  .marketplaceBtn:hover,
+  .marketplaceBtn:active,
+  .classCard:hover,
+  .joinOnlineBtn:hover,
+  .joinOnlineBtn:active,
+  .copyCodeBtn:hover,
+  .copyCodeBtn:active,
+  .assignmentsPrimaryBtn:hover,
+  .assignmentsPrimaryBtn:active,
+  .assignmentsSecondaryBtn:hover,
+  .assignmentsSecondaryBtn:active {
+    transform: none;
   }
 }

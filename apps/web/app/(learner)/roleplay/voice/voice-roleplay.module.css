@@ -625,7 +625,112 @@
 }
 
 .textFallbackInput:focus {
-  outline: 2px solid var(--color-action);
-  border-color: var(--color-action);
+  outline: 2px solid var(--blue, var(--color-action));
+  outline-offset: 2px;
+  border-color: var(--blue, var(--color-action));
+  box-shadow: var(--panel-focus-ring);
+}
+
+/* Unified Student Panel Surface, Border, Button & Motion Polish */
+.heroCard,
+.arenaCard,
+.reportCard,
+.scenarioCard,
+.metricCard,
+.mistakeCard,
+.textFallbackCard {
+  background: var(--paper, var(--color-surface));
+  border-color: var(--line, var(--color-border));
+  border-radius: var(--panel-radius, var(--radius-card));
+  box-shadow: var(--panel-shadow-rest);
+}
+
+.scenarioCard {
+  transition:
+    transform var(--panel-t, 180ms) var(--panel-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    box-shadow var(--panel-t, 180ms) ease,
+    border-color var(--panel-t, 180ms) ease;
+}
+
+.scenarioCard:hover {
+  transform: translateY(-2px);
+  border-color: var(--line-hover, var(--blue, var(--color-action)));
+  box-shadow: var(--panel-shadow-hover);
+}
+
+.scenarioCard:active {
+  transform: translateY(0) scale(0.99);
+}
+
+.buttonPrimary {
+  background: var(--panel-action-grad, var(--color-action));
+  border: 1px solid var(--panel-action-border, transparent);
+  border-radius: 0.82rem;
+  box-shadow: var(--panel-shadow-btn-primary);
+}
+
+.buttonPrimary:hover:not(:disabled) {
+  background: var(--panel-action-grad-hover, var(--color-action-hover));
+  transform: translateY(-1px);
+  box-shadow: var(--panel-shadow-btn-primary-hover);
+}
+
+.buttonPrimary:active:not(:disabled) {
+  transform: translateY(0) scale(0.985);
+  box-shadow: var(--panel-shadow-btn-primary-active);
+}
+
+.buttonSecondary,
+.filterPill,
+.ttsPlayButton,
+.backLink {
+  border: 1px solid var(--line, var(--color-border));
+  background: var(--paper, var(--color-surface));
+  color: var(--blue, var(--color-text));
+  box-shadow: var(--panel-shadow-btn-secondary);
+}
+
+.buttonSecondary:hover:not(:disabled),
+.filterPill:hover:not(.filterPillActive),
+.ttsPlayButton:hover,
+.backLink:hover {
+  transform: translateY(-1px);
+  border-color: var(--line-hover, var(--blue, var(--color-action)));
+  background: var(--soft, var(--color-info-bg));
+  color: var(--blue, var(--color-action));
+  box-shadow: var(--panel-shadow-btn-secondary-hover);
+}
+
+.buttonSecondary:active:not(:disabled),
+.filterPill:active,
+.ttsPlayButton:active,
+.backLink:active {
+  transform: translateY(0) scale(0.985);
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backLink,
+  .ttsPlayButton,
+  .filterPill,
+  .scenarioCard,
+  .buttonPrimary,
+  .buttonSecondary {
+    transition: none;
+  }
+  .backLink:hover,
+  .backLink:active,
+  .ttsPlayButton:hover,
+  .ttsPlayButton:active,
+  .filterPill:hover,
+  .filterPill:active,
+  .scenarioCard:hover,
+  .scenarioCard:active,
+  .buttonPrimary:hover,
+  .buttonPrimary:active,
+  .buttonSecondary:hover,
+  .buttonSecondary:active {
+    transform: none;
+  }
 }
 

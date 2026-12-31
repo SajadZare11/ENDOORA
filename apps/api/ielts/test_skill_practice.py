@@ -180,9 +180,9 @@ class SkillPracticeTests(TestCase):
         texts = ["We travelled by train to a quiet village near the mountains on a winter afternoon. " * n
                  for n in (1, 3, 2)]
         data = {"skill":"speaking", "texts":texts, "prompts":["Travel"]*3, "durations":[1,1,1]}
-        def proof(i, audio):
+        def proof(i, audio, accent="en-GB"):
             return receipt(self.owner, i+1, texts[i], dict(duration=30, score=81, phones=110,
-                                                         pauses=3, audio=audio))
+                                                         pauses=3, audio=audio, accent=accent))
         def grade():
             return self.client.post("/api/ielts/skill-feedback/", data, format="json").data
         analysis = dict(sufficient=True, bands=dict(lr=7, gra=6, fc=6.5, pr=2), issues=[])
@@ -190,6 +190,11 @@ class SkillPracticeTests(TestCase):
             self.assertNotIn("pr", grade()["criteria"])
             data["evidence"] = [proof(i,"same") for i in range(3)]
             self.assertIsNone(grade()["band"])
+            data["evidence"] = [proof(i,str(i),"en-US" if i==1 else "en-GB") for i in range(3)]
+            mixed = grade()
+            self.assertIsNone(mixed["band"])
+            self.assertNotIn("pr", mixed["criteria"])
+            self.assertIn("مرجع تلفظ", mixed["advice"][0])
             data["evidence"] = [proof(i,str(i)) for i in range(3)]
             result = grade()
             self.assertEqual(result["criteria"]["pr"], 7.5)

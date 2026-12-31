@@ -128,7 +128,8 @@ export default function LeitnerPage() {
   if (isFa && mode === "overview") return <>
     {leitnerLimitHit && <PaywallConversionCard variant="plus_leitner" />}
     <PersianWords sync={sync} level={activeLevel} stats={allStats} select={handleSelectLevel}
-      lesson={handleStartNewLesson} review={handleStartDueReview} study={handleStudySpecificWord} />
+      lesson={handleStartNewLesson} review={handleStartDueReview} study={handleStudySpecificWord}
+      criticalReview={handleStartCriticalReview} />
   </>;
 
   return (

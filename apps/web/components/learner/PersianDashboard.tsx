@@ -1,9 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { useState } from "react";
 import { useSchool } from "./PersianSchool";
 import { useCourseTask } from "./useCourseTask";
+import { useTwin } from "../twin/useTwin";
+import { getLearnerTwin } from "@/lib/ai/learner-twin-store";
 import { trackPrimaryAction, type LearnerHome, type PrimaryActionId } from "@/lib/learner-dashboard";
 import { type LinkedTeacher } from "@/lib/teacher-classes";
 import { deadline, needsSubmission, nextAssignment, nextClass, persianDateTime } from "@/lib/student-plan";
@@ -17,7 +20,11 @@ import { useStudy } from "./PersianStudy";
 import { PersianWelcome } from "./PersianWelcome";
 import { PersianWeek } from "./PersianWeek";
 import { StudyTip, useSuggestion } from "./PersianSuggestion";
+import { useSkillsClub } from "./useSkillsClub";
+import type { SkillKey } from "@/data/skills/games/types";
 import styles from "./persian-panel.module.css";
+
+const TwinRadarChart = dynamic(() => import("../twin/TwinRadarChart"));
 
 type Task = {
   icon: PanelIconName;
@@ -75,11 +82,32 @@ export function PersianDashboard({ data }: { data: LearnerHome }) {
   const [room, setRoom] = useState<LinkedTeacher | null>(null);
   const course = useCourseTask(data.active_course);
   const suggestion = useSuggestion();
+  const snapshot = useTwin();
+  const forecast = snapshot && (
+    snapshot.modalityMastery.reading.evidenceCount > 0 &&
+    snapshot.modalityMastery.writing.evidenceCount > 0 &&
+    snapshot.modalityMastery.speaking.evidenceCount > 0 &&
+    snapshot.modalityMastery.listening.evidenceCount > 0
+  ) ? getLearnerTwin()?.getIELTSForecast() : null;
   const meeting = nextClass(classes ?? [], now);
   const homework = nextAssignment(assignments ?? [], now);
   const [skipPlacement, setSkipPlacement] = useState(() => scopedLocalStorage.getItem(welcomeKey, data.user_id) === "self");
   const { progress, study } = useStudy();
   const path = pathSummary(progress);
+  const weakestModality = (() => {
+    if (!snapshot) return null;
+    const entries: [SkillKey, number, number][] = [
+      ["reading", snapshot.modalityMastery.reading.mean, snapshot.modalityMastery.reading.evidenceCount],
+      ["writing", snapshot.modalityMastery.writing.mean, snapshot.modalityMastery.writing.evidenceCount],
+      ["speaking", snapshot.modalityMastery.speaking.mean, snapshot.modalityMastery.speaking.evidenceCount],
+      ["listening", snapshot.modalityMastery.listening.mean, snapshot.modalityMastery.listening.evidenceCount],
+    ];
+    const measured = entries.filter(([, mean, count]) => count > 0 && Number.isFinite(mean));
+    if (!measured.length) return null;
+    measured.sort((a, b) => a[1] - b[1]);
+    return measured[0][0];
+  })();
+  const skillsClub = useSkillsClub(path.tier, weakestModality);
   const completed = study.days[dayKey(now)] ?? [];
   const session = study.practice;
   const paused = session && session.answers.length < session.queue.length;
@@ -155,6 +183,23 @@ export function PersianDashboard({ data }: { data: LearnerHome }) {
       : <button key={task.icon} type="button" className={className} onClick={onClick}>{content}</button>;
   }
 
+  const radarSlot = (
+    <div className={styles.heroRadarCol}>
+      {snapshot ? (
+        <TwinRadarChart
+          snapshot={snapshot}
+          forecastBand={forecast?.overall.band}
+          forecastCefr={forecast?.predictedCEFR}
+          isFa
+          variant="compact"
+          detailsHref="/progress"
+        />
+      ) : (
+        <div className={styles.radarSkeleton} aria-hidden="true" />
+      )}
+    </div>
+  );
+
   const failed = [classes === null && "کلاس‌ها", assignments === null && "تکالیف"].filter(Boolean).join(" و ");
   return (
     <div className={styles.dashboard}>
@@ -162,16 +207,21 @@ export function PersianDashboard({ data }: { data: LearnerHome }) {
         <h1>سلام <bdi>{data.greeting_name}</bdi>، برنامه امروزت</h1>
         {data.streak_days > 0 && <Link href="/progress">{data.streak_days.toLocaleString("fa-IR")} روز تمرین پیاپی</Link>}
       </div>
-      {welcome ? <PersianWelcome userId={data.user_id} /> : (
-      <section className={styles.focus} data-slot="learner-today-card" aria-label="پیشنهاد امروز">
-        <div>
-          <strong>{primary.label}</strong>
-          <h2><bdi>{primary.title}</bdi></h2>
-          <p>{primary.detail}</p>
-        </div>
-        {action(primary, true)}
-      </section>
-      )}
+      <div className={styles.heroGrid}>
+        {welcome ? (
+          <PersianWelcome userId={data.user_id} compact />
+        ) : (
+          <section className={`${styles.focus} ${styles.focusSplit}`} data-slot="learner-today-card" aria-label="پیشنهاد امروز">
+            <div>
+              <strong>{primary.label}</strong>
+              <h2><bdi>{primary.title}</bdi></h2>
+              <p>{primary.detail}</p>
+            </div>
+            {action(primary, true)}
+          </section>
+        )}
+        {radarSlot}
+      </div>
       {data.today_mission?.status === "completed" &&
         <p className={styles.done}><PanelIcon name="check" />تمرین امروز را انجام دادی.</p>}
       {failed ? (
@@ -182,6 +232,77 @@ export function PersianDashboard({ data }: { data: LearnerHome }) {
       ) : (classes === undefined || assignments === undefined) &&
         <p role="status" className={styles.notice}>در حال بررسی کلاس‌ها و تکالیف…</p>}
       {!welcome && <PersianWeek now={now} due={data.srs_due_count} assignments={(assignments ?? []).filter(needsSubmission)} suggestion={suggestion} course={course} />}
+      {!welcome && (
+        <section className={styles.skillsDashSection} aria-label="باشگاه ۶ مهارت">
+          <div className={styles.skillsDashHead}>
+            <div>
+              <h2 className={styles.skillsDashTitle}>
+                باشگاه مهارت‌ها · سطح <bdi>{path.tier}</bdi>
+              </h2>
+              <p className={styles.skillsDashSub}>
+                در کنار مسیر یادگیری، با بازی‌ها و استودیوهای تخصصی ۶ مهارت را تثبیت کن.
+              </p>
+            </div>
+            <Link href={`/learn?tab=skills&cefr=${path.tier}`} className={styles.skillsDashAllLink}>
+              <span>همه مهارت‌ها</span>
+              <PanelIcon name="next" />
+            </Link>
+          </div>
+
+          <div className={styles.skillsDashFeatured}>
+            <div className={styles.skillsDashFeaturedInfo}>
+              <span className={styles.skillsDashBadge}>
+                <span aria-hidden="true">{skillsClub.recommended.meta.icon}</span>
+                <span>
+                  {weakestModality === skillsClub.recommended.meta.key
+                    ? "تقویت اولویت رادار تو"
+                    : "چالش مهارتی امروز"}
+                </span>
+              </span>
+              <h3>
+                {skillsClub.recommended.meta.titleFa} · {skillsClub.recommended.meta.gameTitleFa}
+              </h3>
+              <p>
+                {skillsClub.recommended.completedStages > 0
+                  ? `تا الان ${digits(skillsClub.recommended.completedStages)} از ${digits(skillsClub.recommended.totalStages)} مرحله و ${digits(skillsClub.recommended.starsEarned)} ستاره گرفته‌ای.`
+                  : skillsClub.recommended.meta.shortDescFa}
+              </p>
+            </div>
+            <div className={styles.skillsDashFeaturedActions}>
+              <Link href={skillsClub.recommended.gameHref} className={styles.skillsDashPrimaryBtn}>
+                <span>شروع بازی ({path.tier})</span>
+                <PanelIcon name="arrow" />
+              </Link>
+              <Link href={skillsClub.recommended.studioHref} className={styles.skillsDashSecondaryBtn}>
+                <span>درس‌نامه و استودیو</span>
+              </Link>
+            </div>
+          </div>
+
+          <div className={styles.skillsDashGrid}>
+            {skillsClub.skills.map((item) => (
+              <Link
+                key={item.meta.key}
+                href={item.gameHref}
+                className={styles.skillsDashTile}
+              >
+                <div className={styles.skillsDashTileTop}>
+                  <span className={styles.skillsDashTileIcon} aria-hidden="true">{item.meta.icon}</span>
+                  <strong>{item.meta.titleFa}</strong>
+                  <span className={styles.skillsDashTileMeta}>
+                    {item.starsEarned > 0
+                      ? `${digits(item.starsEarned)} ⭐`
+                      : `مرحله ${digits(item.unlockedLevel)}`}
+                  </span>
+                </div>
+                <div className={styles.skillsDashBar} aria-hidden="true">
+                  <span style={{ width: `${Math.max(4, item.percent)}%` }} />
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
       {!welcome && other.length > 0 && (
         <section>
           <h2 className={styles.title}>بقیه برنامه‌ات</h2>
@@ -189,17 +310,14 @@ export function PersianDashboard({ data }: { data: LearnerHome }) {
         </section>
       )}
       {!welcome && !paused && suggestion?.href !== "/mistakes" && !completed.includes("practice") && <StudyTip tip={suggestion} />}
-      {!welcome && <div className={styles.shortcuts}>
-        <Link href="/assignments"><PanelIcon name="work" />همه تکالیف</Link>
-        <Link href="/path"><PanelIcon name="learn" />مسیر یادگیری</Link>
-        <Link href="/progress"><PanelIcon name="progress" />گزارش پیشرفت</Link>
-        {skipPlacement && data.dashboard_state === "first_time" && !path.passed && (
+      {!welcome && skipPlacement && data.dashboard_state === "first_time" && !path.passed && (
+        <div className={styles.shortcuts}>
           <button type="button" onClick={() => {
             scopedLocalStorage.removeItem(welcomeKey, data.user_id);
             setSkipPlacement(false);
           }}>راهنمای شروع</button>
-        )}
-      </div>}
+        </div>
+      )}
       {room && (
         <JoinClassroomModal isOpen onClose={() => setRoom(null)} locale="fa"
           classId={room.class_id} classTitle={room.class_title} teacherName={room.teacher_name}

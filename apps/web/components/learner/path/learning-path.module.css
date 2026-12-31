@@ -283,7 +283,7 @@
   overflow: hidden;
 }
 
-:global(.dark) .tierCardBtn {
+:global(:is(.dark, [data-theme="dark"])) .tierCardBtn {
   background: rgba(15, 23, 42, 0.82);
   border-color: rgba(51, 65, 85, 0.85);
   border-bottom-color: rgba(30, 41, 59, 1);
@@ -348,7 +348,7 @@
   text-overflow: ellipsis;
 }
 
-:global(.dark) .tierLabelMain {
+:global(:is(.dark, [data-theme="dark"])) .tierLabelMain {
   color: #f1f5f9;
 }
 
@@ -365,7 +365,7 @@
   text-overflow: ellipsis;
 }
 
-:global(.dark) .tierDescSub {
+:global(:is(.dark, [data-theme="dark"])) .tierDescSub {
   color: #94a3b8;
 }
 
@@ -390,7 +390,7 @@
   color: #2563eb;
 }
 
-:global(.dark) .tierPercentBadge {
+:global(:is(.dark, [data-theme="dark"])) .tierPercentBadge {
   background: rgba(59, 130, 246, 0.15);
   color: #60a5fa;
 }
@@ -410,7 +410,7 @@
   margin-block-start: 0.45rem;
 }
 
-:global(.dark) .tierMiniProgressTrack {
+:global(:is(.dark, [data-theme="dark"])) .tierMiniProgressTrack {
   background: rgba(51, 65, 85, 0.6);
 }
 
@@ -530,7 +530,7 @@
   margin-block-end: 0;
 }
 
-:global(.dark) .unitCardHeader {
+:global(:is(.dark, [data-theme="dark"])) .unitCardHeader {
   background: rgba(15, 23, 42, 0.85);
   border-color: rgba(51, 65, 85, 0.85);
   border-bottom-color: rgba(30, 41, 59, 1);
@@ -549,7 +549,7 @@
   border-color: #cbd5e1;
 }
 
-:global(.dark) .unitCardHeaderClickable:hover {
+:global(:is(.dark, [data-theme="dark"])) .unitCardHeaderClickable:hover {
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4);
   border-color: #475569;
 }
@@ -575,7 +575,7 @@
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-:global(.dark) .unitTogglePill {
+:global(:is(.dark, [data-theme="dark"])) .unitTogglePill {
   background: rgba(59, 130, 246, 0.12);
   border-color: rgba(59, 130, 246, 0.25);
   color: #60a5fa;
@@ -592,7 +592,7 @@
   color: #475569;
 }
 
-:global(.dark) .unitTogglePillActive {
+:global(:is(.dark, [data-theme="dark"])) .unitTogglePillActive {
   background: rgba(255, 255, 255, 0.08);
   border-color: rgba(255, 255, 255, 0.15);
   color: #cbd5e1;
@@ -643,7 +643,7 @@
   box-shadow: 0 4px 12px rgba(37, 99, 235, 0.12);
 }
 
-:global(.dark) .unitBadgeIcon {
+:global(:is(.dark, [data-theme="dark"])) .unitBadgeIcon {
   background: rgba(30, 64, 175, 0.25);
   border-color: rgba(96, 165, 250, 0.35);
 }
@@ -656,7 +656,7 @@
   letter-spacing: -0.01em;
 }
 
-:global(.dark) .unitTitleText {
+:global(:is(.dark, [data-theme="dark"])) .unitTitleText {
   color: #f8fafc;
 }
 
@@ -668,7 +668,7 @@
   max-width: 480px;
 }
 
-:global(.dark) .unitDescText {
+:global(:is(.dark, [data-theme="dark"])) .unitDescText {
   color: #94a3b8;
 }
 
@@ -681,7 +681,7 @@
   margin-top: 0.5rem;
 }
 
-:global(.dark) .unitProgressBarTrack {
+:global(:is(.dark, [data-theme="dark"])) .unitProgressBarTrack {
   background: rgba(51, 65, 85, 0.8);
 }
 
@@ -722,7 +722,7 @@
   border-bottom-width: 1px;
 }
 
-:global(.dark) .testOutBtn {
+:global(:is(.dark, [data-theme="dark"])) .testOutBtn {
   background: linear-gradient(180deg, rgba(245, 158, 11, 0.25) 0%, rgba(217, 119, 6, 0.35) 100%);
   border-color: #f59e0b;
   border-bottom-color: #78350f;
@@ -789,7 +789,7 @@
   opacity: 0.65;
 }
 
-:global(.dark) .svgRoadPathLocked {
+:global(:is(.dark, [data-theme="dark"])) .svgRoadPathLocked {
   stroke: #334155;
 }
 
@@ -904,7 +904,7 @@
   box-shadow: 0 6px 14px rgba(0, 0, 0, 0.08);
 }
 
-:global(.dark) .nodeLocked {
+:global(:is(.dark, [data-theme="dark"])) .nodeLocked {
   background: linear-gradient(180deg, #334155 0%, #1e293b 100%);
   border-color: #475569;
   border-bottom-color: #0f172a;
@@ -953,7 +953,7 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
 }
 
-:global(.dark) .nodeLabelTooltip {
+:global(:is(.dark, [data-theme="dark"])) .nodeLabelTooltip {
   background: rgba(15, 23, 42, 0.85);
   border-color: rgba(51, 65, 85, 0.85);
   color: #f1f5f9;
@@ -974,7 +974,7 @@
   box-shadow: 0 6px 18px rgba(245, 158, 11, 0.08);
 }
 
-:global(.dark) .sideQuestCard {
+:global(:is(.dark, [data-theme="dark"])) .sideQuestCard {
   background: rgba(15, 23, 42, 0.85);
   border-color: #b45309;
 }
@@ -1080,7 +1080,7 @@
   flex-direction: column;
 }
 
-:global(.dark) .interactiveModalCard {
+:global(:is(.dark, [data-theme="dark"])) .interactiveModalCard {
   background: #0f172a;
   border-color: #1e293b;
   color: #f8fafc;
@@ -1097,7 +1097,7 @@
   border-top-right-radius: 24px;
 }
 
-:global(.dark) .runnerHeader {
+:global(:is(.dark, [data-theme="dark"])) .runnerHeader {
   background: rgba(15, 23, 42, 0.9);
   border-bottom-color: rgba(51, 65, 85, 0.8);
 }
@@ -1122,7 +1122,7 @@
   transition: all 0.2s ease;
 }
 
-:global(.dark) .stepPill {
+:global(:is(.dark, [data-theme="dark"])) .stepPill {
   background: rgba(51, 65, 85, 0.5);
   color: #64748b;
 }
@@ -1133,7 +1133,7 @@
   border: 1px solid #bfdbfe;
 }
 
-:global(.dark) .stepPillActive {
+:global(:is(.dark, [data-theme="dark"])) .stepPillActive {
   background: rgba(37, 99, 235, 0.25);
   color: #93c5fd;
   border-color: #3b82f6;
@@ -1144,7 +1144,7 @@
   color: #059669;
 }
 
-:global(.dark) .stepPillDone {
+:global(:is(.dark, [data-theme="dark"])) .stepPillDone {
   background: rgba(16, 185, 129, 0.25);
   color: #34d399;
 }
@@ -1155,7 +1155,7 @@
   background: rgba(203, 213, 225, 0.8);
 }
 
-:global(.dark) .stepperDivider {
+:global(:is(.dark, [data-theme="dark"])) .stepperDivider {
   background: #334155;
 }
 
@@ -1203,7 +1203,7 @@
   flex-shrink: 0;
 }
 
-:global(.dark) .runnerNodeIcon {
+:global(:is(.dark, [data-theme="dark"])) .runnerNodeIcon {
   background: rgba(30, 64, 175, 0.25);
   border-color: #3b82f6;
 }
@@ -1216,7 +1216,7 @@
   margin-block-end: 0.2rem;
 }
 
-:global(.dark) .runnerUnitTag {
+:global(:is(.dark, [data-theme="dark"])) .runnerUnitTag {
   color: #94a3b8;
 }
 
@@ -1228,7 +1228,7 @@
   line-height: 1.35;
 }
 
-:global(.dark) .runnerTitle {
+:global(:is(.dark, [data-theme="dark"])) .runnerTitle {
   color: #f8fafc;
 }
 
@@ -1239,7 +1239,7 @@
   margin-top: 0.2rem;
 }
 
-:global(.dark) .runnerSubEn {
+:global(:is(.dark, [data-theme="dark"])) .runnerSubEn {
   color: #94a3b8;
 }
 
@@ -1252,7 +1252,7 @@
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
 }
 
-:global(.dark) .conceptExplainBox {
+:global(:is(.dark, [data-theme="dark"])) .conceptExplainBox {
   background: rgba(30, 41, 59, 0.6);
   border-color: rgba(51, 65, 85, 0.8);
 }
@@ -1267,7 +1267,7 @@
   color: #1e40af;
 }
 
-:global(.dark) .conceptExplainHeader {
+:global(:is(.dark, [data-theme="dark"])) .conceptExplainHeader {
   color: #93c5fd;
 }
 
@@ -1282,7 +1282,7 @@
   color: #334155;
 }
 
-:global(.dark) .conceptExplainText {
+:global(:is(.dark, [data-theme="dark"])) .conceptExplainText {
   color: #cbd5e1;
 }
 
@@ -1295,7 +1295,7 @@
   box-shadow: 0 4px 14px rgba(37, 99, 235, 0.08);
 }
 
-:global(.dark) .exampleAudioBox {
+:global(:is(.dark, [data-theme="dark"])) .exampleAudioBox {
   background: linear-gradient(135deg, rgba(30, 64, 175, 0.2) 0%, rgba(16, 185, 129, 0.15) 100%);
   border-color: rgba(96, 165, 250, 0.3);
 }
@@ -1315,7 +1315,7 @@
   color: #1e40af;
 }
 
-:global(.dark) .exampleTag {
+:global(:is(.dark, [data-theme="dark"])) .exampleTag {
   color: #93c5fd;
 }
 
@@ -1362,7 +1362,7 @@
   transition: all 0.15s ease;
 }
 
-:global(.dark) .audioPlayBtnSmall {
+:global(:is(.dark, [data-theme="dark"])) .audioPlayBtnSmall {
   background: rgba(37, 99, 235, 0.3);
   border-color: #3b82f6;
   color: #bfdbfe;
@@ -1376,7 +1376,7 @@
   line-height: 1.5;
 }
 
-:global(.dark) .exampleSentenceEn {
+:global(:is(.dark, [data-theme="dark"])) .exampleSentenceEn {
   color: #f8fafc;
 }
 
@@ -1386,7 +1386,7 @@
   line-height: 1.6;
 }
 
-:global(.dark) .exampleSentenceFa {
+:global(:is(.dark, [data-theme="dark"])) .exampleSentenceFa {
   color: #cbd5e1;
 }
 
@@ -1415,7 +1415,7 @@
   margin: 0;
 }
 
-:global(.dark) .quizPromptFa {
+:global(:is(.dark, [data-theme="dark"])) .quizPromptFa {
   color: #f8fafc;
 }
 
@@ -1426,7 +1426,7 @@
   padding: 1.25rem 1.5rem;
 }
 
-:global(.dark) .questionCard {
+:global(:is(.dark, [data-theme="dark"])) .questionCard {
   background: rgba(30, 41, 59, 0.6);
   border-color: rgba(51, 65, 85, 0.8);
 }
@@ -1451,7 +1451,7 @@
   line-height: 1.55;
 }
 
-:global(.dark) .questionTextEn {
+:global(:is(.dark, [data-theme="dark"])) .questionTextEn {
   color: #93c5fd;
 }
 
@@ -1478,7 +1478,7 @@
   width: 100%;
 }
 
-:global(.dark) .optionCard {
+:global(:is(.dark, [data-theme="dark"])) .optionCard {
   background: #1e293b;
   border-color: #334155;
   border-bottom-color: #0f172a;
@@ -1505,7 +1505,7 @@
   color: #065f46 !important;
 }
 
-:global(.dark) .optionCardCorrect {
+:global(:is(.dark, [data-theme="dark"])) .optionCardCorrect {
   color: #6ee7b7 !important;
 }
 
@@ -1516,7 +1516,7 @@
   color: #991b1b !important;
 }
 
-:global(.dark) .optionCardWrong {
+:global(:is(.dark, [data-theme="dark"])) .optionCardWrong {
   color: #fca5a5 !important;
 }
 
@@ -1534,7 +1534,7 @@
   flex-shrink: 0;
 }
 
-:global(.dark) .optionLetter {
+:global(:is(.dark, [data-theme="dark"])) .optionLetter {
   background: #334155;
   color: #cbd5e1;
 }
@@ -1546,7 +1546,7 @@
   flex: 1;
 }
 
-:global(.dark) .optionText {
+:global(:is(.dark, [data-theme="dark"])) .optionText {
   color: #f8fafc;
 }
 
@@ -1587,7 +1587,7 @@
   color: #065f46;
 }
 
-:global(.dark) .feedbackCardSuccess .feedbackTitle {
+:global(:is(.dark, [data-theme="dark"])) .feedbackCardSuccess .feedbackTitle {
   color: #34d399;
 }
 
@@ -1595,7 +1595,7 @@
   color: #92400e;
 }
 
-:global(.dark) .feedbackCardFailure .feedbackTitle {
+:global(:is(.dark, [data-theme="dark"])) .feedbackCardFailure .feedbackTitle {
   color: #fbbf24;
 }
 
@@ -1606,7 +1606,7 @@
   color: #334155;
 }
 
-:global(.dark) .feedbackExplanation {
+:global(:is(.dark, [data-theme="dark"])) .feedbackExplanation {
   color: #cbd5e1;
 }
 
@@ -1687,7 +1687,7 @@
   margin: 0 0 0.5rem 0;
 }
 
-:global(.dark) .victoryTitle {
+:global(:is(.dark, [data-theme="dark"])) .victoryTitle {
   color: #f8fafc;
 }
 
@@ -1699,7 +1699,7 @@
   max-width: 440px;
 }
 
-:global(.dark) .victorySub {
+:global(:is(.dark, [data-theme="dark"])) .victorySub {
   color: #94a3b8;
 }
 
@@ -1757,7 +1757,7 @@
   text-align: right;
 }
 
-:global(.dark) .rewardDeckItem {
+:global(:is(.dark, [data-theme="dark"])) .rewardDeckItem {
   background: rgba(30, 41, 59, 0.6);
   border-color: rgba(51, 65, 85, 0.8);
 }
@@ -1772,7 +1772,7 @@
   color: #1e40af;
 }
 
-:global(.dark) .rewardValue {
+:global(:is(.dark, [data-theme="dark"])) .rewardValue {
   color: #93c5fd;
 }
 
@@ -1781,7 +1781,7 @@
   color: #64748b;
 }
 
-:global(.dark) .rewardLabel {
+:global(:is(.dark, [data-theme="dark"])) .rewardLabel {
   color: #94a3b8;
 }
 
@@ -1835,7 +1835,7 @@
   border: 1px solid rgba(226, 232, 240, 0.9);
 }
 
-:global(.dark) .modalContent {
+:global(:is(.dark, [data-theme="dark"])) .modalContent {
   background: #0f172a;
   border-color: #1e293b;
 }
@@ -1849,7 +1849,7 @@
   padding-bottom: 1rem;
 }
 
-:global(.dark) .modalHeader {
+:global(:is(.dark, [data-theme="dark"])) .modalHeader {
   border-color: #1e293b;
 }
 
@@ -1863,7 +1863,7 @@
   gap: 0.6rem;
 }
 
-:global(.dark) .modalTitle {
+:global(:is(.dark, [data-theme="dark"])) .modalTitle {
   color: #f8fafc;
 }
 
@@ -1888,7 +1888,7 @@
   margin-block-end: 1.4rem;
 }
 
-:global(.dark) .quizCard {
+:global(:is(.dark, [data-theme="dark"])) .quizCard {
   background: #1e293b;
   border-color: #334155;
 }
@@ -1900,7 +1900,7 @@
   margin-block-end: 0.6rem;
 }
 
-:global(.dark) .quizQuestionFa {
+:global(:is(.dark, [data-theme="dark"])) .quizQuestionFa {
   color: #f1f5f9;
 }
 
@@ -1914,7 +1914,7 @@
   line-height: 1.55;
 }
 
-:global(.dark) .quizQuestionEn {
+:global(:is(.dark, [data-theme="dark"])) .quizQuestionEn {
   color: #60a5fa;
 }
 
@@ -1973,7 +1973,7 @@
   text-align: left;
 }
 
-:global(.dark) .optionLabel {
+:global(:is(.dark, [data-theme="dark"])) .optionLabel {
   background: #0f172a;
   border-color: #334155;
   border-bottom-color: #1e293b;
@@ -2018,4 +2018,66 @@
   justify-content: flex-end;
   gap: 0.75rem;
   margin-block-start: 1.75rem;
+}
+
+/* Unified Student Panel Surface, Border & Motion Polish */
+.tierCardBtn,
+.unitCardHeader,
+.sideQuestCard,
+.optionLabel {
+  border-color: var(--line, #c4d3e8);
+  box-shadow: var(--panel-shadow-rest, 0 1px 2px rgba(15, 23, 42, 0.045), 0 4px 12px -8px rgba(15, 23, 42, 0.08));
+}
+
+:global(:is(.dark, [data-theme="dark"])) .tierCardBtn,
+:global(:is(.dark, [data-theme="dark"])) .unitCardHeader,
+:global(:is(.dark, [data-theme="dark"])) .sideQuestCard,
+:global(:is(.dark, [data-theme="dark"])) .optionLabel {
+  background: var(--paper, #111c34);
+  border-color: var(--line, #394f72);
+  box-shadow: var(--panel-shadow-rest);
+}
+
+.tierCardBtn:hover,
+.unitCardHeaderClickable:hover,
+.optionLabel:hover {
+  border-color: var(--line-hover, var(--blue, #164fc2));
+  box-shadow: var(--panel-shadow-hover);
+}
+
+.tierCardBtn:active,
+.optionLabel:active,
+.toolPillBtn:active,
+.videoHubLink:active {
+  transform: translateY(0) scale(0.985);
+}
+
+.pathContainer :where(button, a, summary, input, select, textarea):focus-visible {
+  outline: 2px solid var(--blue, #164fc2);
+  outline-offset: 2px;
+  box-shadow: var(--panel-focus-ring, 0 0 0 3px color-mix(in srgb, var(--blue, #164fc2) 22%, transparent));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pathContainer *,
+  .pathContainer *::before,
+  .pathContainer *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition: none !important;
+  }
+  .nextStepBtn:hover,
+  .nextStepBtn:active,
+  .tierCardBtn:hover,
+  .tierCardBtn:active,
+  .toolPillBtn:hover,
+  .toolPillBtn:active,
+  .videoHubLink:hover,
+  .videoHubLink:active,
+  .optionLabel:hover,
+  .optionLabel:active,
+  .playAudioBtn:hover,
+  .playAudioBtn:active {
+    transform: none !important;
+  }
 }

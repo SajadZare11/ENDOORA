@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useSyncExternalStore } from "react";
+import dynamic from "next/dynamic";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import {
   CURRICULUM_UNITS, completePathNode, getNodeStatus,
   passBossGate, type CEFRTier, type PathUnit, type PathNode,
@@ -13,8 +14,21 @@ import {
   subscribeFriendlyGrammarProgress,
 } from "@/lib/friendly-grammar-storage";
 import { getActiveUserId, scopedLocalStorage } from "@/lib/client-storage";
+import type { CefrLevel } from "@/data/skills/games/types";
 import { BossGateModal, InteractiveLessonModal } from "./path";
 import { PanelIcon } from "./PersianPanel";
+import { PersianSkillsClub } from "./PersianSkillsClub";
+import {
+  SKILLS_CLUB_MAP,
+  skillGameHref,
+  unitCompanionSkills,
+  useSkillsClub,
+} from "./useSkillsClub";
+import { deferSetup } from "@/lib/defer-setup";
+
+const VisualSkillTree = dynamic(
+  () => import("./path/VisualSkillTree").then((mod) => mod.VisualSkillTree),
+);
 import { useLearnerHome } from "./LearnerShell";
 import { useCourseTask } from "./useCourseTask";
 import { useStudy, SaveStatus, PathCredit } from "./PersianStudy";
@@ -88,15 +102,50 @@ export function PersianPath() {
     getWatchedVideoCount,
     getVideoCountServerSnapshot,
   );
-  const placementDone = data.path_steps.some((step) => step.id === "placement" && step.state === "complete");
-  const pathPercent = total > 0 ? Math.round((passed / total) * 100) : 0;
   const [selected, select] = useState<CEFRTier | null>(null);
   const [expanded, expand] = useState<string | null>(null);
+  const [viewMode, setViewMode] = useState<"list" | "tree">("list");
+  const [activeTab, setActiveTab] = useState<"path" | "skills">("path");
+  const [clubTierOverride, setClubTierOverride] = useState<CefrLevel | null>(null);
   const [activity, open] = useState<Activity | null>(null);
+  const clubPreview = useSkillsClub(tier);
   const current = selected ?? tier;
   const units = CURRICULUM_UNITS.filter((unit) => unit.tier === current);
   const active = expanded ?? (current === tier ? next?.unit.id : units[0]?.id);
   const close = () => open(null);
+
+  useEffect(() => deferSetup(() => {
+    const syncFromUrl = () => {
+      const params = new URLSearchParams(window.location.search);
+      const tab = params.get("tab");
+      const cefrParam = params.get("cefr")?.toUpperCase();
+      setActiveTab(tab === "skills" ? "skills" : "path");
+      if (cefrParam && ["A1", "A2", "B1", "B2", "C1", "C2"].includes(cefrParam)) {
+        setClubTierOverride(cefrParam as CefrLevel);
+      }
+    };
+    syncFromUrl();
+    window.addEventListener("popstate", syncFromUrl);
+    return () => window.removeEventListener("popstate", syncFromUrl);
+  }), []);
+
+  function switchTab(nextTab: "path" | "skills", targetCefr?: CefrLevel) {
+    setActiveTab(nextTab);
+    if (targetCefr) {
+      setClubTierOverride(targetCefr);
+    }
+    if (typeof window !== "undefined") {
+      const url = new URL(window.location.href);
+      if (nextTab === "skills") {
+        url.searchParams.set("tab", "skills");
+        if (targetCefr) url.searchParams.set("cefr", targetCefr);
+      } else {
+        url.searchParams.delete("tab");
+        url.searchParams.delete("cefr");
+      }
+      window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+    }
+  }
 
   function advance(updated: typeof progress, lessonId: string) {
     change({ path: updated, completed: "lesson", lessonId });
@@ -107,71 +156,215 @@ export function PersianPath() {
   return (
     <div className={s.page}>
       <div className={s.heading}>
-        <div><h1>مسیر یادگیری من</h1><SaveStatus /></div>
-        <Link href="/path?view=plan&locale=fa">برنامه و کتاب پیشنهادی</Link>
+        <div><h1>{activeTab === "skills" ? "باشگاه مهارت‌ها" : "مسیر یادگیری من"}</h1><SaveStatus /></div>
+        <Link href="/path">برنامه و کتاب پیشنهادی</Link>
       </div>
-      {course && <section className={s.hero}>
-        <div><strong>{course.label}</strong><h2>{course.title}</h2><p>{course.detail}</p></div>
-        <Link className={s.primary} href={course.href}>{course.button}<PanelIcon name="arrow" /></Link>
-      </section>}
-      {course && <h2>مسیر خودآموز · جدا از پیشرفت دوره</h2>}
-      <section className={course ? s.box : s.hero} aria-label="درس بعدی">
-        <div>
-          <strong>{next ? `سطح ${tier} · بخش ${digits(next.unit.unitNumber)} · ${digits(next.node.estimatedMinutes)} دقیقه` : "پایان مسیر"}</strong>
-          <h2>{next ? next.node.titleFa : "همه بخش‌ها را گذرانده‌ای"}</h2>
-          <p>{next ? next.node.summaryFa : "برای تمرین بیشتر، یکی از درس‌های قبلی را انتخاب کن."}</p>
-        </div>
-        {next ? <button className={s.primary} onClick={() => open(next)}>
-          {next.node.type === "boss" ? "شروع آزمون بخش" : passed ? "ادامه یادگیری" : "شروع اولین درس"}
-          <PanelIcon name="arrow" />
-        </button> : <Link className={s.primary} href="/review">مرور آموخته‌ها</Link>}
-      </section>
-      <div className={s.heading}>
-        <h2>درس‌ها</h2>
-        <span className={s.hint}>{digits(passed)} از {digits(total)} مرحله</span>
+
+      {/* Prominent Dual Switcher: Learning Path | Skills Club */}
+      <div className={s.learnTabSwitcher} role="tablist" aria-label="بخش‌های صفحه یادگیری">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === "path"}
+          className={s.learnTabBtn}
+          onClick={() => switchTab("path")}
+        >
+          <PanelIcon name="learn" />
+          <span>مسیر درس‌ها</span>
+          <span className={s.learnTabCount}>{digits(passed)}/{digits(total)}</span>
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === "skills"}
+          className={s.learnTabBtn}
+          onClick={() => switchTab("skills")}
+        >
+          <PanelIcon name="tools" />
+          <span>باشگاه مهارت‌ها</span>
+          <span className={s.learnTabCount}>
+            {clubPreview.totalStars > 0
+              ? `${digits(clubPreview.totalStars)} ⭐`
+              : `۶ مهارت · ${tier}`}
+          </span>
+        </button>
       </div>
-      <PathCredit />
-      <div className={s.tiers} role="group" aria-label="انتخاب سطح">
-        {(Object.keys(tiers) as CEFRTier[]).map((id) =>
-          <button key={id} aria-pressed={id === current} onClick={() => { select(id); expand(null); }}>
-            <bdi>{id}</bdi><span>{tiers[id]}</span>
-          </button>)}
-      </div>
-      {current !== tier && <p className={s.hint}>در حال دیدن درس‌های سطح {current} هستی. <button className={s.link} onClick={() => { select(null); expand(null); }}>بازگشت به سطح من</button></p>}
-      {units.map((unit) => {
-        const unlocked = progress.unlockedUnitIds.includes(unit.id);
-        const count = unit.nodes.filter((node) => progress.completedNodeIds.includes(node.id)).length;
-        const done = count === unit.nodes.length;
-        const visible = active === unit.id;
-        return (
-          <section className={s.box} key={unit.id}>
-            <button className={s.unit} aria-expanded={visible} aria-controls={unit.id}
-              onClick={() => expand(visible ? "" : unit.id)}>
-              <strong>{unit.titleFa.replace("یونیت", "بخش")}</strong>
-              <span>{done ? "گذرانده شده" : unlocked ? `${digits(count)} از ${digits(unit.nodes.length)}` : "قفل است"}</span>
-              <PanelIcon name={visible ? "down" : "next"} />
-            </button>
-            <div id={unit.id} hidden={!visible}>
-              <p className={s.hint}>{unlocked ? unit.descriptionFa : "برای باز کردن این بخش، آزمون بخش قبلی را بگذران."}</p>
-              {unit.nodes.map((node) => {
-                const state = getNodeStatus(node.id, unit.id, progress);
-                return (
-                  <button key={node.id} className={s.lesson} disabled={state === "locked"} data-state={state}
-                    onClick={() => open({ unit, node })}>
-                    <span className={s.number}>{state === "completed" ? <PanelIcon name="check" /> : digits(node.order)}</span>
-                    <span>{node.titleFa}<small>{credited.has(node.id) ? "با تعیین سطح · " : ""}{digits(node.estimatedMinutes)} دقیقه</small></span>
-                    <strong>{state === "completed" ? "مرور" : state === "available" ? "شروع" : "قفل"}</strong>
-                  </button>
-                );
-              })}
-              {unlocked && <div className={s.links}>
-                {unit.sideQuest && <Link href={unit.sideQuest.deepLinkHref}>تمرین بیشتر · {unit.sideQuest.titleFa}</Link>}
-                {!done && <button className={s.link} onClick={() => open({ unit, testOut: true })}>این درس‌ها را بلدم، آزمون بدهم</button>}
-              </div>}
+
+      {activeTab === "skills" ? (
+        <PersianSkillsClub
+          defaultTier={tier}
+          forcedTier={clubTierOverride}
+          onTierChange={(nextLevel) => setClubTierOverride(nextLevel)}
+        />
+      ) : (
+        <>
+      {course ? (
+        <div className={s.learnSplitGrid}>
+          <section className={`${s.learnSplitCard} ${s.learnSplitCourse}`} aria-label={course.label}>
+            <div className={s.learnSplitBody}>
+              <div className={s.learnSplitMeta}>
+                <strong className={s.learnSplitTag}>{course.label}</strong>
+              </div>
+              <h2>{course.title}</h2>
+              <p>{course.detail}</p>
+            </div>
+            <div className={s.learnSplitFoot}>
+              <Link className={s.primary} href={course.href}>
+                {course.button}
+                <PanelIcon name="arrow" />
+              </Link>
             </div>
           </section>
-        );
-      })}
+
+          <section className={`${s.learnSplitCard} ${s.learnSplitSelf}`} aria-label="مسیر خودآموز">
+            <div className={s.learnSplitBody}>
+              <div className={s.learnSplitMeta}>
+                <span className={s.learnSplitBadge}>مسیر خودآموز · جدا از پیشرفت دوره</span>
+                <strong className={s.learnSplitSubMeta}>
+                  {next ? `سطح ${tier} · بخش ${digits(next.unit.unitNumber)} · ${digits(next.node.estimatedMinutes)} دقیقه` : "پایان مسیر"}
+                </strong>
+              </div>
+              <h2>{next ? next.node.titleFa : "همه بخش‌ها را گذرانده‌ای"}</h2>
+              <p>{next ? next.node.summaryFa : "برای تمرین بیشتر، یکی از درس‌های قبلی را انتخاب کن."}</p>
+            </div>
+            <div className={s.learnSplitFoot}>
+              {next ? (
+                <button type="button" className={s.primary} onClick={() => open(next)}>
+                  {next.node.type === "boss" ? "شروع آزمون بخش" : passed ? "ادامه یادگیری" : "شروع اولین درس"}
+                  <PanelIcon name="arrow" />
+                </button>
+              ) : (
+                <Link className={s.primary} href="/review">مرور آموخته‌ها</Link>
+              )}
+            </div>
+          </section>
+        </div>
+      ) : (
+        <section className={s.hero} aria-label="درس بعدی">
+          <div>
+            <strong>{next ? `سطح ${tier} · بخش ${digits(next.unit.unitNumber)} · ${digits(next.node.estimatedMinutes)} دقیقه` : "پایان مسیر"}</strong>
+            <h2>{next ? next.node.titleFa : "همه بخش‌ها را گذرانده‌ای"}</h2>
+            <p>{next ? next.node.summaryFa : "برای تمرین بیشتر، یکی از درس‌های قبلی را انتخاب کن."}</p>
+          </div>
+          {next ? <button type="button" className={s.primary} onClick={() => open(next)}>
+            {next.node.type === "boss" ? "شروع آزمون بخش" : passed ? "ادامه یادگیری" : "شروع اولین درس"}
+            <PanelIcon name="arrow" />
+          </button> : <Link className={s.primary} href="/review">مرور آموخته‌ها</Link>}
+        </section>
+      )}
+      <div className={s.heading}>
+        <div className={s.lessonsHeadingMeta}>
+          <h2>درس‌ها</h2>
+          <span className={s.hint}>{digits(passed)} از {digits(total)} مرحله</span>
+        </div>
+        <div className={s.viewToggle} role="group" aria-label="نحوه نمایش مسیر درس‌ها">
+          <button
+            type="button"
+            aria-pressed={viewMode === "list"}
+            onClick={() => setViewMode("list")}
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
+            </svg>
+            نمای فهرست
+          </button>
+          <button
+            type="button"
+            aria-pressed={viewMode === "tree"}
+            onClick={() => setViewMode("tree")}
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <circle cx="12" cy="5" r="2.5" />
+              <circle cx="6" cy="18" r="2.5" />
+              <circle cx="18" cy="18" r="2.5" />
+              <path d="M12 7.5v4m0 0-4.5 4.2M12 11.5l4.5 4.2" />
+            </svg>
+            نمای درختی
+          </button>
+        </div>
+      </div>
+      <PathCredit />
+      {viewMode === "tree" ? (
+        <div className={s.treeWrap}>
+          <VisualSkillTree onProgressChange={(updated, lessonId) => advance(updated, lessonId)} />
+        </div>
+      ) : (
+        <>
+          <div className={s.tiers} role="group" aria-label="انتخاب سطح">
+            {(Object.keys(tiers) as CEFRTier[]).map((id) =>
+              <button key={id} aria-pressed={id === current} onClick={() => { select(id); expand(null); }}>
+                <bdi>{id}</bdi><span>{tiers[id]}</span>
+              </button>)}
+          </div>
+          {current !== tier && <p className={s.hint}>در حال دیدن درس‌های سطح {current} هستی. <button className={s.link} onClick={() => { select(null); expand(null); }}>بازگشت به سطح من</button></p>}
+          {units.map((unit) => {
+            const unlocked = progress.unlockedUnitIds.includes(unit.id);
+            const count = unit.nodes.filter((node) => progress.completedNodeIds.includes(node.id)).length;
+            const done = count === unit.nodes.length;
+            const visible = active === unit.id;
+            return (
+              <section className={s.box} key={unit.id}>
+                <button className={s.unit} aria-expanded={visible} aria-controls={unit.id}
+                  onClick={() => expand(visible ? "" : unit.id)}>
+                  <strong>{unit.titleFa.replace("یونیت", "بخش")}</strong>
+                  <span>{done ? "گذرانده شده" : unlocked ? `${digits(count)} از ${digits(unit.nodes.length)}` : "قفل است"}</span>
+                  <PanelIcon name={visible ? "down" : "next"} />
+                </button>
+                <div id={unit.id} hidden={!visible}>
+                  <p className={s.hint}>{unlocked ? unit.descriptionFa : "برای باز کردن این بخش، آزمون بخش قبلی را بگذران."}</p>
+                  {unit.nodes.map((node) => {
+                    const state = getNodeStatus(node.id, unit.id, progress);
+                    return (
+                      <button key={node.id} className={s.lesson} disabled={state === "locked"} data-state={state}
+                        onClick={() => open({ unit, node })}>
+                        <span className={s.number}>{state === "completed" ? <PanelIcon name="check" /> : digits(node.order)}</span>
+                        <span>{node.titleFa}<small>{credited.has(node.id) ? "با تعیین سطح · " : ""}{digits(node.estimatedMinutes)} دقیقه</small></span>
+                        <strong>{state === "completed" ? "مرور" : state === "available" ? "شروع" : "قفل"}</strong>
+                      </button>
+                    );
+                  })}
+                  {unlocked && (
+                    <div className={s.unitCompanion}>
+                      <div className={s.unitCompanionHead}>
+                        <strong>تثبیت مهارت‌های سطح <bdi>{unit.tier}</bdi></strong>
+                        <button
+                          type="button"
+                          className={s.link}
+                          onClick={() => switchTab("skills", unit.tier)}
+                        >
+                          همه ۶ مهارت ←
+                        </button>
+                      </div>
+                      <div className={s.unitCompanionChips}>
+                        {unitCompanionSkills(unit.unitNumber).map((skillKey) => {
+                          const meta = SKILLS_CLUB_MAP[skillKey];
+                          return (
+                            <Link
+                              key={skillKey}
+                              href={skillGameHref(skillKey, unit.tier)}
+                              className={s.unitCompanionChip}
+                            >
+                              <span aria-hidden="true">{meta.icon}</span>
+                              <span>بازی {meta.titleFa}</span>
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+                  {unlocked && !done && (
+                    <div className={s.links}>
+                      <button className={s.link} onClick={() => open({ unit, testOut: true })}>
+                        این درس‌ها را بلدم، آزمون بدهم
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </section>
+            );
+          })}
+        </>
+      )}
       <section className={s.exploreSection} aria-labelledby="explore-learning-heading">
         <div className={s.exploreDivider} aria-hidden="true">
           <span className={s.exploreDividerMark}>
@@ -192,7 +385,7 @@ export function PersianPath() {
               </svg>
             </span>
           </h2>
-          <p className={s.hint}>در کنار مسیر خودآموز، با این بخش‌ها مهارت‌هایت را عمیق‌تر کن و پیشرفتت را بسنج.</p>
+          <p className={s.hint}>در کنار مسیر خودآموز، با گرامر خودمونی، درس‌های ویدیویی و دوره‌ها مهارت‌هایت را عمیق‌تر کن.</p>
         </div>
 
         <div className={s.exploreRows}>
@@ -267,67 +460,10 @@ export function PersianPath() {
               </span>
             </Link>
           </div>
-
-          <div className={s.exploreGridSecondary}>
-            <Link href="/placement" className={s.exploreCard} data-tone="placement">
-              <div className={s.exploreCardTop}>
-                <span className={s.exploreIcon} aria-hidden="true">
-                  <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                    <circle cx="12" cy="12" r="9" />
-                    <circle cx="12" cy="12" r="4.5" />
-                    <circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none" />
-                  </svg>
-                </span>
-                <span className={s.exploreBadge}>
-                  {placementDone ? <>سطح فعلی · <bdi dir="ltr">{tier}</bdi></> : "پیشنهادی · حدود ۵ دقیقه"}
-                </span>
-              </div>
-              <div className={s.exploreBody}>
-                <h3>تعیین سطح</h3>
-                <p>
-                  {placementDone
-                    ? "سطح فعلی‌ات ثبت شده است؛ هر وقت حس کردی پیشرفت کرده‌ای می‌توانی دوباره سطح خودت را بسنجی."
-                    : "با پاسخ به چند سؤال کوتاه، سطح دقیق زبانت را پیدا کن تا مسیر یادگیری دقیق‌تر چیده شود."}
-                </p>
-              </div>
-              <span className={s.exploreCta}>
-                <span>{placementDone ? "آزمون مجدد تعیین سطح" : "شروع تعیین سطح"}</span>
-                <PanelIcon name="arrow" />
-              </span>
-            </Link>
-
-            <Link href="/progress" className={s.exploreCard} data-tone="progress">
-              <div className={s.exploreCardTop}>
-                <span className={s.exploreIcon} aria-hidden="true">
-                  <PanelIcon name="progress" />
-                </span>
-                <span className={s.exploreBadge}>
-                  {data.streak_days > 0
-                    ? `${digits(data.streak_days)} روز پیاپی`
-                    : `${digits(pathPercent)}٪ مسیر خودآموز`}
-                </span>
-              </div>
-              <div className={s.exploreBody}>
-                <h3>گزارش پیشرفت</h3>
-                <p>روند یادگیری، مهارت‌های قوی‌تر و بخش‌هایی که نیاز به تمرین بیشتر دارند را یکجا ببین.</p>
-                <div className={s.exploreMeter} aria-label={`پیشرفت مسیر خودآموز: ${digits(passed)} از ${digits(total)} مرحله`}>
-                  <div className={s.exploreMeterHead}>
-                    <span>پیشرفت مسیر خودآموز</span>
-                    <strong>{digits(passed)} از {digits(total)} مرحله</strong>
-                  </div>
-                  <div className={s.exploreMeterTrack} aria-hidden="true">
-                    <span className={s.exploreMeterFill} style={{ width: `${pathPercent}%` }} />
-                  </div>
-                </div>
-              </div>
-              <span className={s.exploreCta}>
-                <span>مشاهده گزارش پیشرفت</span>
-                <PanelIcon name="arrow" />
-              </span>
-            </Link>
-          </div>
         </div>
       </section>
+        </>
+      )}
       {activity && ("testOut" in activity || activity.node.type === "boss" ? (
         <BossGateModal persianPanel unit={activity.unit} isTestOut={"testOut" in activity} onClose={close}
           onPass={(score) => {

@@ -1,15 +1,20 @@
 "use client";
 
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { useState } from "react";
 import { getLevelDeck, resolveLeitnerWord, getNextAvailableLesson } from "@/lib/cefr-leitner-storage";
 import { digits } from "@/lib/student-learning";
 import type { CEFRLevel, CEFRLevelStats, CEFRWord } from "@/data/cefr/types";
 import { useLearnerHome } from "./LearnerShell";
 import { PanelIcon } from "./PersianPanel";
-import { CefrVocabTable } from "./leitner";
+import { CefrVocabTable, LeitnerShelf } from "./leitner";
 import s from "./persian-learning.module.css";
 import p from "./persian-study.module.css";
+
+const NeuroPulseLeitnerRadar = dynamic(
+  () => import("./leitner/NeuroPulseLeitnerRadar").then((mod) => mod.NeuroPulseLeitnerRadar),
+);
 
 type Props = {
   sync: { status: string; retry: () => void };
@@ -19,11 +24,13 @@ type Props = {
   lesson: () => void;
   review: () => void;
   study: (word: CEFRWord) => void;
+  criticalReview?: (level: CEFRLevel) => void;
 };
 
-export function PersianWords({ sync, level, stats, select, lesson, review, study }: Props) {
+export function PersianWords({ sync, level, stats, select, lesson, review, study, criticalReview }: Props) {
   const { data } = useLearnerHome();
   const [tab, choose] = useState("learned");
+  const [showRadar, setShowRadar] = useState(true);
   const [query, search] = useState("");
   const [limit, show] = useState(8);
   const current = stats[level];
@@ -57,10 +64,37 @@ export function PersianWords({ sync, level, stats, select, lesson, review, study
     <div role="status" className={s.hint}>{sync.status === "saved" ? "زمان مرور کارت‌های درسی در حساب ذخیره شد" :
       sync.status === "saving" ? "در حال همگام‌سازی کارت‌ها…" :
       <>همگام‌سازی کارت‌ها انجام نشد. <button className={s.link} onClick={sync.retry}>تلاش دوباره</button></>}</div>
-    <section className={s.box}>
-      <div className={s.heading}><h2>پیشرفت واژگان</h2><span>{digits(current.learnedCount)} از {digits(current.totalWords)} واژه</span></div>
-      <progress value={current.learnedCount} max={current.totalWords || 1} aria-label="واژه‌های خوانده‌شده" />
-      <p className={s.hint}>{digits(current.masteredCount)} واژه مسلط · {digits(cards.filter(card => card.lapseCount).length)} واژه دشوار</p>
+    <section aria-label={`قفسه ۵ خانه‌ای لایتنر سطح ${level}`}>
+      <LeitnerShelf
+        level={level}
+        stats={current}
+        onStartNewLesson={lesson}
+        onStartDueReview={review}
+      />
+    </section>
+    <section className={s.radarSection} aria-label="رادار عصبی حافظه و فراموشی">
+      <div className={s.heading}>
+        <div>
+          <h2>رادار حافظه و پیش‌بینی فراموشی</h2>
+          <p className={s.hint}>پایداری واژگان در همه سطوح CEFR و هشدار مرور به‌موقع</p>
+        </div>
+        <button
+          type="button"
+          className={s.ghostPill}
+          aria-expanded={showRadar}
+          onClick={() => setShowRadar((prev) => !prev)}
+        >
+          <span>{showRadar ? "جمع کردن رادار" : "نمایش رادار حافظه"}</span>
+          <PanelIcon name={showRadar ? "down" : "next"} />
+        </button>
+      </div>
+      {showRadar && (
+        <NeuroPulseLeitnerRadar
+          activeLevel={level}
+          onSelectLevel={(lvl) => { select(lvl); show(8); search(""); }}
+          onStartCriticalReview={criticalReview}
+        />
+      )}
     </section>
     <div className={s.filters} role="group" aria-label="فهرست واژه‌ها">
       {[["learned","خوانده‌شده"],["hard","دشوار"],["all","همه واژه‌ها"]].map(([id,label]) =>

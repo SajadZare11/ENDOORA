@@ -21,6 +21,7 @@ import {
 } from "../../lib/learner-dashboard";
 import { PublicHeader } from "../marketing/PublicHeader";
 import { PersianPanel } from "./PersianPanel";
+import { StudentHeaderControls } from "./StudentHeaderControls";
 import { StudentSurface } from "./StudentSurface";
 import { PersianStudy } from "./PersianStudy";
 import { setActiveUserId } from "../../lib/client-storage";
@@ -150,12 +151,10 @@ function Gate({
   kind,
   locale,
   retry,
-  onLocaleChange,
 }: {
   kind: "loading" | "login" | "denied" | "offline" | "error";
   locale: Locale;
   retry: () => void;
-  onLocaleChange: () => void;
 }) {
   const copy = gateCopy[locale];
   const content = copy[kind];
@@ -170,9 +169,6 @@ function Gate({
       <section className="learner-gate__card" aria-live="polite">
         <div className="learner-gate__header">
           <EndooraWordmark />
-          <button type="button" onClick={onLocaleChange} lang={locale === "fa" ? "en" : "fa"}>
-            {locale === "fa" ? "English" : "فارسی"}
-          </button>
         </div>
         <span className="learner-gate__symbol" aria-hidden="true">E</span>
         <h1>{content[0]}</h1>
@@ -268,11 +264,13 @@ const STANDALONE_PREFIXES = [
   "/courses",
   "/ielts",
   "/high-school",
+  "/skills",
   "/en/placement",
   "/en/lessons",
   "/en/courses",
   "/en/ielts",
   "/en/high-school",
+  "/en/skills",
 ];
 
 function isLearnerRouteActive(currentPath: string, targetHref: string) {
@@ -429,7 +427,8 @@ export function LearnerShell({ children }: { children: ReactNode }) {
     (prefix) => currentPath === prefix || currentPath.startsWith(`${prefix}/`)
   );
   const catalog = ["/placement", "/courses", "/ielts"].includes(pathname) ||
-    /^\/(books|high-school)(\/|$)/.test(pathname);
+    /^\/(books|high-school|skills)(\/|$)/.test(pathname);
+  const isSkillsGameRoute = /^\/skills\/[^/]+\/game(\/|$)/.test(pathname);
   const isAccountRoute = currentPath.startsWith("/account");
   const [data, setData] = useState<LearnerHome | null>(() => (isAccountRoute ? DEFAULT_DEMO_LEARNER : null));
   const [locale, setLocale] = useState<Locale>("fa");
@@ -593,7 +592,6 @@ export function LearnerShell({ children }: { children: ReactNode }) {
           kind={gateKind}
           locale={locale}
           retry={() => setReloadKey((current) => current + 1)}
-          onLocaleChange={() => setLocale((current) => (current === "fa" ? "en" : "fa"))}
         />
       </div>
     );
@@ -625,10 +623,10 @@ export function LearnerShell({ children }: { children: ReactNode }) {
           data={value.data}
           pathname={pathname}
           avatar={activeAvatar.symbol}
-          onEnglish={() => void handleLocaleChange("en")}
           onLogout={() => void handleLogout()}
           loggingOut={loggingOut}
           error={localeError}
+          immersive={isSkillsGameRoute}
         >
           <StudentSurface.Provider value={catalog}>{children}</StudentSurface.Provider>
         </PersianPanel>
@@ -662,6 +660,19 @@ export function LearnerShell({ children }: { children: ReactNode }) {
           locale={locale}
           currentPath={pathname}
           onLocaleChange={(nextLocale) => void handleLocaleChange(nextLocale)}
+          hideAuthActions
+          extraActions={
+            <StudentHeaderControls
+              userId={value.data.user_id}
+              greetingName={value.data.greeting_name}
+              pathname={pathname}
+              locale={locale}
+              avatar={activeAvatar.symbol}
+              isVerifiedTeacher={Boolean(value.data.is_verified_teacher)}
+              onLogout={() => void handleLogout()}
+              loggingOut={loggingOut}
+            />
+          }
         />
 
         {/* Desktop Modern Glassmorphic Right Sidebar (سایدبار سمت راست با مشخصات دانش‌آموز) */}

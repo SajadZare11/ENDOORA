@@ -30,9 +30,13 @@ services:
       ENDOORA_USE_REDIS: "true"
       ENDOORA_REDIS_URL: redis://cache:6379/9
       ENDOORA_EVAL_DISABLE_NEURAL: "1"
+      ENDOORA_DJANGO_SECRET_KEY: ${IELTS_AUDIT_PASSWORD}
+      IELTS_HTTP_CLIENTS: ${IELTS_HTTP_CLIENTS:-0}
+      IELTS_HTTP_WARM: ${IELTS_HTTP_WARM:-0}
       PYTHONPATH: /opt/endoora/apps/api:/opt/ielts/api:/opt/ielts/models
     volumes:
       - ${IELTS_AUDIT_FIXTURES:?local temporary folder required}:/audit:ro
+      - ../apps/api/ielts:/opt/endoora/apps/api/ielts:ro
     depends_on:
       pg:
         condition: service_healthy

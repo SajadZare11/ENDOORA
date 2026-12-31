@@ -744,18 +744,6 @@ function AccountContent() {
 
             <form onSubmit={handleSaveProfile}>
               <div style={{ display: "grid", gap: "1rem", maxWidth: "38rem" }}>
-                <div className={styles.formField}>
-                  <label className={styles.formLabel}>زبان رابط کاربری</label>
-                  <select
-                    className={styles.formInput}
-                    value={locale}
-                    onChange={(e) => setLocale(e.target.value as EndooraLocale)}
-                  >
-                    <option value="fa">فارسی (FA)</option>
-                    <option value="en">English (EN)</option>
-                  </select>
-                </div>
-
                 {summary.account.role === "teacher" ? (
                   <>
                     <div className={styles.formField}>

@@ -190,3 +190,77 @@ class LiveClassesAndCurriculumTests(TestCase):
             status_res.data["latest_session_log"]["homework_description"],
             "Complete workbook exercises 1 to 4 on page 11.",
         )
+
+    def test_learner_profile_goal_and_age_band_drive_curriculum(self):
+        """LearnerProfile.goal and age_band must drive textbook selection and connected modules."""
+        from profiles.models import LearnerProfile
+
+        profile = LearnerProfile.objects.create(
+            user=self.learner,
+            goal=LearnerProfile.Goal.IELTS,
+            age_band=LearnerProfile.AgeBand.AGE_18_24,
+        )
+        rec_ielts = recommend_curriculum_for_user(self.learner)
+        self.assertEqual(rec_ielts["slug"], "cambridge-ielts-series")
+        self.assertEqual(rec_ielts["learning_goal"], "ielts")
+        self.assertTrue(any(r["href"] == "/ielts" for r in rec_ielts["recommended_resources"]))
+
+        profile.goal = LearnerProfile.Goal.GENERAL_ENGLISH
+        profile.age_band = LearnerProfile.AgeBand.UNDER_13
+        profile.save()
+        rec_young = recommend_curriculum_for_user(self.learner)
+        self.assertEqual(rec_young["slug"], "family-and-friends-starter")
+
+    def test_dynamic_unit_progression_from_teacher_session_logs(self):
+        """current_unit and milestone statuses must reflect actual teacher session logs."""
+        cohort = LiveClassCohort.objects.create(
+            teacher=self.teacher,
+            title="AEF Starter Cohort",
+            class_format=ClassFormat.GROUP,
+            max_capacity=4,
+        )
+        cohort.students.add(self.learner)
+
+        TeacherSessionLog.objects.create(
+            cohort=cohort,
+            teacher=self.teacher,
+            session_number=4,
+            units_covered="یونیت ۵ و ۶",
+            session_date=timezone.now().date(),
+        )
+
+        rec = recommend_curriculum_for_user(self.learner)
+        self.assertEqual(rec["current_unit"], 6)
+        self.assertEqual(rec["future_milestones"][0]["status"], "completed")
+        self.assertEqual(rec["future_milestones"][1]["status"], "in_progress")
+        self.assertEqual(rec["future_milestones"][2]["status"], "planned")
+
+    def test_cancel_pending_enrollment_request_and_notes_persistence(self):
+        """Learner can view notes in status and cancel a pending class request via DELETE."""
+        self.client.force_authenticate(user=self.learner)
+        self.client.post(
+            "/api/classes/request/",
+            {
+                "preferred_format": "solo",
+                "max_classmates": 1,
+                "available_slots": [{"day": "sat", "time_window": "evening"}],
+                "notes": "Focus on IELTS speaking.",
+            },
+            format="json",
+        )
+
+        status_res = self.client.get("/api/classes/my-status/")
+        self.assertEqual(status_res.status_code, 200)
+        self.assertTrue(status_res.data["has_active_request"])
+        self.assertEqual(status_res.data["request"]["notes"], "Focus on IELTS speaking.")
+
+        cancel_res = self.client.delete("/api/classes/request/")
+        self.assertEqual(cancel_res.status_code, 200)
+        self.assertTrue(cancel_res.data["success"])
+
+        status_after = self.client.get("/api/classes/my-status/")
+        self.assertFalse(status_after.data["has_active_request"])
+
+        # Cancelling again returns 404
+        cancel_again = self.client.delete("/api/classes/request/")
+        self.assertEqual(cancel_again.status_code, 404)

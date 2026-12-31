@@ -295,7 +295,7 @@ function RouteBadge({ route, status, locale }: { route: string; status: RouteSta
 }
 
 export default function InformationArchitecturePage() {
-  const [locale, setLocale] = useState<Locale>("fa");
+  const locale: Locale = "fa";
   const [activeFlowId, setActiveFlowId] = useState(flows[0].id);
   const [activeStep, setActiveStep] = useState(0);
   const copy = t[locale];
@@ -340,10 +340,6 @@ export default function InformationArchitecturePage() {
       <header className={styles.header}>
         <div className={styles.brand}><EndooraWordmark compact /><span className={styles.motto} dir="ltr">A new door to your English</span></div>
         <div className={styles.headerTools}>
-          <div className={styles.languageSwitcher} aria-label={copy.language}>
-            <button type="button" className={locale === "fa" ? styles.languageActive : undefined} aria-pressed={locale === "fa"} onClick={() => setLocale("fa")}>فارسی</button>
-            <button type="button" className={locale === "en" ? styles.languageActive : undefined} aria-pressed={locale === "en"} onClick={() => setLocale("en")}>English</button>
-          </div>
           <nav className={styles.utilityNav} aria-label={locale === "fa" ? "صفحات توسعه" : "Developer pages"}>
             <Link href="/design-system">{locale === "fa" ? "توکن‌ها" : "Tokens"}</Link>
             <Link href="/design-system/components">{locale === "fa" ? "کامپوننت‌ها" : "Components"}</Link>

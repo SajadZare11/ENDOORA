@@ -74,8 +74,18 @@ export function stageSources(study: Study) {
 }
 
 type FeedEntry = { id: string; title_fa: string; title_en?: string; created_at: string; time_ago_fa?: string };
+type SkillFeedEntry = { id: string; skill: string; cefr: string; stage: number; created_at: string };
 
-export function recentActivities(study: Study, account: FeedEntry[]) {
+const SKILL_FEED_LABELS: Record<string, string> = {
+  grammar: "گرامر",
+  vocabulary: "واژگان",
+  listening: "شنیداری",
+  reading: "خواندن",
+  writing: "نگارش",
+  speaking: "گفتاری",
+};
+
+export function recentActivities(study: Study, account: FeedEntry[], skillEvents: SkillFeedEntry[] = []) {
   const events = [...account];
   const knownDays = new Set<string>();
   for (const unit of CURRICULUM_UNITS) {
@@ -86,6 +96,17 @@ export function recentActivities(study: Study, account: FeedEntry[]) {
       knownDays.add(dayKey(when));
       events.push({ id: "stage-" + node.id, title_fa: "تکمیل مرحله · " + node.titleFa, created_at: when.toISOString() });
     }
+  }
+  for (const item of skillEvents) {
+    const when = new Date(item.created_at);
+    if (!Number.isFinite(when.getTime())) continue;
+    const label = SKILL_FEED_LABELS[item.skill] ?? item.skill;
+    const stageFa = item.stage.toLocaleString("fa-IR");
+    events.push({
+      id: item.id,
+      title_fa: `بازی مهارت ${label} · سطح ${item.cefr} · مرحله ${stageFa}`,
+      created_at: when.toISOString(),
+    });
   }
   // Older checkpoints kept the activity day but no stage or time.
   for (const [day, tasks] of Object.entries(study.days)) {

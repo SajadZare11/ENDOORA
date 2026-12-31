@@ -280,3 +280,11 @@ class LearnerTwinLiveBKTFusionTests(TestCase):
         # Speaking recommendation dynamically surfaces the active /w/ vs /v/ Mistake Genome weakness
         speaking_focus = next(f for f in data["focus_areas"] if f["skill"] == "speaking")
         self.assertIn("/w/", speaking_focus["recommendation_fa"])
+
+        # Grammar and Reading focus areas link to Friendly Grammar and Interactive Library
+        grammar_focus = next(f for f in data["focus_areas"] if f["skill"] == "grammar")
+        reading_focus = next(f for f in data["focus_areas"] if f["skill"] == "reading")
+        self.assertEqual(grammar_focus["action_href"], "/learn/grammar")
+        self.assertEqual(reading_focus["action_href"], "/books")
+        self.assertIn("learning_goal", data)
+        self.assertTrue(len(data["curriculum_recommendation"].get("recommended_resources", [])) >= 2)

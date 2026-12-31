@@ -1,13 +1,13 @@
 .page {
   min-height: 100vh;
-  background: var(--color-canvas);
+  background: transparent;
   color: var(--color-text);
-  padding-block: var(--space-8);
-  padding-inline: var(--space-4);
+  padding-block: var(--space-4);
+  padding-inline: 0;
 }
 
 .container {
-  max-width: min(var(--content-width), 54rem);
+  max-width: min(var(--panel-width, 62rem), 54rem);
   margin-inline: auto;
 }
 
@@ -24,41 +24,63 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  color: var(--color-text-muted);
+  min-height: 40px;
+  padding: 0.35rem 0.85rem;
+  border-radius: 0.78rem;
+  border: 1px solid var(--line, var(--color-border));
+  background: var(--paper, var(--color-surface));
+  color: var(--blue, var(--color-link));
   text-decoration: none;
   font-size: var(--font-size-meta);
-  font-weight: 500;
-  transition: color 0.2s ease;
+  font-weight: 700;
+  box-shadow: var(--panel-shadow-btn-secondary);
+  transition:
+    transform var(--panel-t, 180ms) var(--panel-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    background-color var(--panel-t, 180ms) ease,
+    border-color var(--panel-t, 180ms) ease,
+    box-shadow var(--panel-t, 180ms) ease;
 }
 
 .backLink:hover {
-  color: var(--color-primary);
+  transform: translateY(-1px);
+  background: var(--soft, var(--color-info-bg));
+  border-color: var(--line-hover, var(--blue, var(--color-action)));
+  box-shadow: var(--panel-shadow-btn-secondary-hover);
+}
+
+.backLink:active {
+  transform: translateY(0) scale(0.985);
 }
 
 .localeSwitcher {
   display: inline-flex;
   gap: var(--space-1);
-  background: var(--color-surface);
+  background: var(--paper, var(--color-surface));
   padding: var(--space-1);
-  border-radius: var(--radius-control);
-  border: 1px solid var(--color-border);
+  border-radius: 0.85rem;
+  border: 1px solid var(--line, var(--color-border));
+  box-shadow: var(--panel-shadow-btn-secondary);
 }
 
 .localeButton {
   padding: var(--space-1) var(--space-3);
-  border: none;
-  border-radius: var(--radius-control);
+  border: 1px solid transparent;
+  border-radius: 0.65rem;
   font-size: var(--font-size-meta);
   cursor: pointer;
   background: transparent;
-  color: var(--color-text-muted);
-  transition: all 0.2s ease;
+  color: var(--sub, var(--color-muted));
+  transition:
+    background-color var(--panel-t, 180ms) ease,
+    border-color var(--panel-t, 180ms) ease,
+    color var(--panel-t, 180ms) ease;
 }
 
 .localeButtonActive {
-  background: var(--color-surface-hover);
-  color: var(--color-text);
-  font-weight: 700;
+  background: var(--soft, var(--color-info-bg));
+  border-color: var(--line-soft-box, transparent);
+  color: var(--blue, var(--color-action));
+  font-weight: 750;
 }
 
 .enIsolate {
@@ -69,11 +91,11 @@
 
 /* Overview Card */
 .overviewCard {
-  background: var(--color-surface);
-  border-radius: var(--radius-card);
-  padding: var(--space-8);
-  border: 1px solid var(--color-border);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+  background: var(--paper, var(--color-surface));
+  border-radius: var(--panel-radius, var(--radius-card));
+  padding: clamp(1.35rem, 3vw, 2rem);
+  border: 1px solid var(--line, var(--color-border));
+  box-shadow: var(--panel-shadow-rest, 0 1px 2px rgba(15, 23, 42, 0.045));
   margin-block-end: var(--space-6);
 }
 
@@ -189,10 +211,10 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  background: var(--color-background);
+  background: color-mix(in srgb, var(--soft, var(--color-info-bg)) 38%, var(--paper, var(--color-surface)));
   padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-control);
-  border: 1px solid var(--color-border);
+  border-radius: 0.85rem;
+  border: 1px solid var(--line, var(--color-border));
 }
 
 .stepNumber {
@@ -247,26 +269,38 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  background: var(--color-primary);
-  color: var(--color-primary-contrast);
+  background: var(--panel-action-grad, var(--color-action));
+  color: #ffffff;
   padding: var(--space-3) var(--space-6);
-  border-radius: var(--radius-control);
+  border-radius: 0.82rem;
   font-size: var(--font-size-body);
-  font-weight: 700;
-  border: none;
+  font-weight: 750;
+  border: 1px solid var(--panel-action-border, transparent);
+  box-shadow: var(--panel-shadow-btn-primary);
   cursor: pointer;
   text-decoration: none;
-  transition: all 0.2s ease;
+  transition:
+    transform var(--panel-t, 180ms) var(--panel-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    background var(--panel-t, 180ms) ease,
+    box-shadow var(--panel-t, 180ms) ease;
 }
 
 .primaryBtn:hover:not(:disabled) {
-  background: var(--color-primary-hover);
+  background: var(--panel-action-grad-hover, var(--color-action-hover));
   transform: translateY(-1px);
+  box-shadow: var(--panel-shadow-btn-primary-hover);
+}
+
+.primaryBtn:active:not(:disabled) {
+  transform: translateY(0) scale(0.985);
+  box-shadow: var(--panel-shadow-btn-primary-active);
 }
 
 .primaryBtn:disabled {
-  opacity: 0.6;
+  opacity: 0.55;
   cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
 }
 
 .secondaryBtn {
@@ -274,20 +308,33 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  background: var(--color-surface);
-  color: var(--color-text);
+  background: var(--paper, var(--color-surface));
+  color: var(--blue, var(--color-text));
   padding: var(--space-3) var(--space-5);
-  border-radius: var(--radius-control);
+  border-radius: 0.82rem;
   font-size: var(--font-size-body);
-  font-weight: 600;
-  border: 1px solid var(--color-border);
+  font-weight: 700;
+  border: 1px solid var(--line, var(--color-border));
+  box-shadow: var(--panel-shadow-btn-secondary);
   cursor: pointer;
   text-decoration: none;
-  transition: all 0.2s ease;
+  transition:
+    transform var(--panel-t, 180ms) var(--panel-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    background-color var(--panel-t, 180ms) ease,
+    border-color var(--panel-t, 180ms) ease,
+    box-shadow var(--panel-t, 180ms) ease;
 }
 
-.secondaryBtn:hover {
-  background: var(--color-surface-hover);
+.secondaryBtn:hover:not(:disabled) {
+  background: var(--soft, var(--color-info-bg));
+  border-color: var(--line-hover, var(--blue, var(--color-action)));
+  transform: translateY(-1px);
+  box-shadow: var(--panel-shadow-btn-secondary-hover);
+}
+
+.secondaryBtn:active:not(:disabled) {
+  transform: translateY(0) scale(0.985);
+  box-shadow: none;
 }
 
 /* Active Task Screen */
@@ -298,10 +345,11 @@
 }
 
 .progressBarContainer {
-  background: var(--color-surface);
-  border-radius: var(--radius-card);
+  background: var(--paper, var(--color-surface));
+  border-radius: var(--panel-radius, var(--radius-card));
   padding: var(--space-4) var(--space-5);
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--line, var(--color-border));
+  box-shadow: var(--panel-shadow-rest);
 }
 
 .progressHeader {
@@ -331,11 +379,11 @@
 }
 
 .taskCard {
-  background: var(--color-surface);
-  border-radius: var(--radius-card);
+  background: var(--paper, var(--color-surface));
+  border-radius: var(--panel-radius, var(--radius-card));
   padding: var(--space-6);
-  border: 1px solid var(--color-border);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+  border: 1px solid var(--line, var(--color-border));
+  box-shadow: var(--panel-shadow-rest);
 }
 
 .taskHeader {
@@ -399,26 +447,36 @@
   display: flex;
   align-items: center;
   gap: var(--space-4);
-  background: var(--color-background);
+  background: var(--paper, var(--color-surface));
   padding: var(--space-4) var(--space-5);
-  border-radius: var(--radius-control);
-  border: 2px solid var(--color-border);
+  border-radius: 0.85rem;
+  border: 1px solid var(--line, var(--color-border));
+  box-shadow: var(--panel-shadow-btn-secondary);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition:
+    transform var(--panel-t, 180ms) var(--panel-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    border-color var(--panel-t, 180ms) ease,
+    background-color var(--panel-t, 180ms) ease,
+    box-shadow var(--panel-t, 180ms) ease;
   user-select: none;
 }
 
 .optionCard:hover:not(.optionCardDisabled) {
-  border-color: var(--color-primary);
-  background: var(--color-surface-hover);
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-subtle);
+  border-color: var(--line-hover, var(--blue, var(--color-action)));
+  background: color-mix(in srgb, var(--soft, var(--color-info-bg)) 58%, var(--paper, var(--color-surface)));
+  transform: translateY(-1px);
+  box-shadow: var(--panel-shadow-row-hover);
+}
+
+.optionCard:active:not(.optionCardDisabled) {
+  transform: translateY(0) scale(0.992);
+  box-shadow: none;
 }
 
 .optionCardSelected {
-  border-color: var(--color-primary);
-  background: var(--color-surface-hover);
-  box-shadow: 0 0 0 1px var(--color-primary);
+  border-color: var(--blue, var(--color-action));
+  background: var(--soft, var(--color-info-bg));
+  box-shadow: 0 0 0 1px var(--blue, var(--color-action)), var(--panel-shadow-btn-secondary);
 }
 
 .optionCardDisabled {
@@ -497,12 +555,12 @@
 
 /* Mission Complete Screen */
 .completeCard {
-  background: var(--color-surface);
-  border-radius: var(--radius-card);
+  background: var(--paper, var(--color-surface));
+  border-radius: var(--panel-radius, var(--radius-card));
   padding: var(--space-8);
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--line, var(--color-border));
   text-align: center;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+  box-shadow: var(--panel-shadow-rest);
 }
 
 .completeIcon {
@@ -659,9 +717,33 @@
   font-size: var(--font-size-meta);
   line-height: 1.6;
   color: var(--color-text);
-  background: var(--color-surface);
-  border-radius: var(--radius-card);
+  background: var(--paper, var(--color-surface));
+  border-radius: var(--panel-radius, var(--radius-card));
   padding: var(--space-3);
-  border: 1px dashed rgba(37, 99, 235, 0.3);
+  border: 1px dashed var(--line-hover, rgba(37, 99, 235, 0.35));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backLink,
+  .localeButton,
+  .primaryBtn,
+  .secondaryBtn,
+  .progressFill,
+  .optionCard,
+  .feedbackBox,
+  .loadingSpinner {
+    transition: none;
+    animation: none;
+  }
+  .backLink:hover,
+  .backLink:active,
+  .primaryBtn:hover,
+  .primaryBtn:active,
+  .secondaryBtn:hover,
+  .secondaryBtn:active,
+  .optionCard:hover,
+  .optionCard:active {
+    transform: none;
+  }
 }
 

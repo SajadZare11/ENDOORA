@@ -274,6 +274,34 @@ export function formatStopwatchTime(seconds: number): string {
 // One durable entry per successful round. Separate keys avoid lost updates between tabs.
 export const ROUND_PREFIX = "endoora_skills_outbox_";
 export const ROUND_EVENT = "endoora:skill-round";
+export const SKILLS_ACTIVITY_KEY = "endoora_skills_recent_activity_v1";
+export const SKILLS_ACTIVITY_EVENT = "endoora:skills-activity";
+export interface SkillRecentActivity {
+  id: string;
+  skill: SkillKey;
+  cefr: CefrLevel;
+  stage: number;
+  accuracy: number;
+  score: number;
+  created_at: string;
+}
+export function loadRecentSkillActivities(owner?: string | null): SkillRecentActivity[] {
+  if (typeof window === "undefined") return [];
+  const targetOwner = owner ?? getActiveUserId();
+  if (!targetOwner) return [];
+  try {
+    const raw = scopedLocalStorage.getItem(SKILLS_ACTIVITY_KEY, targetOwner);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(
+      (item): item is SkillRecentActivity =>
+        Boolean(item && typeof item.id === "string" && typeof item.skill === "string" && typeof item.created_at === "string"),
+    );
+  } catch {
+    return [];
+  }
+}
 export type Attempt = { id?: string; ticket?: string; steps: number[][] };
 // The end of a quick round can race the response to its start request.
 export const pendingTickets = new Map<string, Promise<string | undefined>>();
@@ -290,6 +318,23 @@ export function queueSkillRound(result: {
   const owner = getActiveUserId();
   const serialized = JSON.stringify({ ...round, ...attempt, id });
   scopedLocalStorage.setItem(key, serialized, owner);
+  try {
+    const existing = loadRecentSkillActivities(owner);
+    const entry: SkillRecentActivity = {
+      id: "skill-" + id,
+      skill: result.skill,
+      cefr: result.cefr,
+      stage: result.stage,
+      accuracy: result.accuracy,
+      score: result.score,
+      created_at: new Date().toISOString(),
+    };
+    const next = [entry, ...existing.filter((item) => item.id !== entry.id)].slice(0, 20);
+    scopedLocalStorage.setItem(SKILLS_ACTIVITY_KEY, JSON.stringify(next), owner);
+    window.dispatchEvent(new Event(SKILLS_ACTIVITY_EVENT));
+  } catch {
+    // Activity feed log is optional and must never block saving the round.
+  }
   // Another tab may hold the sync lock while the signed receipt arrives.
   if (!attempt?.ticket) void pendingTickets.get(id)?.then(ticket => {
     if (ticket && scopedLocalStorage.getItem(key, owner) === serialized) {

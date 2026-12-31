@@ -1,5 +1,6 @@
 """Shared exam eligibility, scoring and deadline rules for requests and scheduled work."""
 from datetime import timedelta
+from threading import Lock
 
 from django.db import transaction
 from django.utils import timezone
@@ -9,6 +10,57 @@ from .scoring import calculate_ielts_band
 from .services import REQUIRED_QUALITY_CHECKLIST_KEYS, grade_question_set, has_answer, normalize_ielts_answer
 
 SKILLS = ("listening", "reading", "writing", "speaking")
+_catalog_build = Lock()
+
+
+def _catalog_version():
+    """PostgreSQL row versions also change on bulk edits that skip model hooks."""
+    from django.db import connection
+    from .models import IELTSSection, IELTSPassageTask, IELTSQuestionGroup, IELTSQuestion
+
+    if connection.vendor != "postgresql" or connection.in_atomic_block:
+        return None
+    # Read all five version sets in one snapshot. Only fixed model metadata is
+    # used as SQL identifiers. Neither answer text nor learner rows enter the key.
+    queries = []
+    for model in (IELTSTest, IELTSSection, IELTSPassageTask, IELTSQuestionGroup, IELTSQuestion):
+        table = connection.ops.quote_name(model._meta.db_table)
+        pk = connection.ops.quote_name(model._meta.pk.column)
+        queries.append(f"(SELECT md5(string_agg({pk}::text || ':' || xmin::text, ',' ORDER BY {pk})) FROM {table})")
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT " + ", ".join(queries))
+        return ".".join(value or "empty" for value in cursor.fetchone())
+
+
+def mock_catalog():
+    """Reuse only the public listing. Starting and grading always revalidate the paper."""
+    from django.core.cache import cache
+
+    version = _catalog_version()
+    if version:
+        key = "ielts:mock-catalog:v1:" + version
+        hit = cache.get(key)
+        if hit is not None:
+            return hit
+    else:
+        return _build_catalog()
+    # Only one thread per worker should materialize the question tree on a
+    # cold miss. Recheck the version if another thread has been building it.
+    with _catalog_build:
+        version = _catalog_version()
+        key = "ielts:mock-catalog:v1:" + version
+        hit = cache.get(key)
+        if hit is not None:
+            return hit
+        tests = _build_catalog()
+        if version == _catalog_version():
+            cache.set(key, tests, timeout=120)
+        return tests
+
+
+def _build_catalog():
+    return [{"id": t.pk, "title": t.title_en, "minutes": sum(s.duration_minutes for s in t.sections.all())}
+            for t in available_tests() if eligible(t)]
 
 
 def available_tests():

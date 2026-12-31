@@ -14,7 +14,7 @@
   direction: rtl;
 }
 
-:global(.dark) .shelfContainer {
+:global(:is(.dark, [data-theme="dark"])) .shelfContainer {
   background: #0f172a;
   border-color: #1e293b;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
@@ -49,7 +49,7 @@
   margin: 0;
 }
 
-:global(.dark) .shelfTitle {
+:global(:is(.dark, [data-theme="dark"])) .shelfTitle {
   color: #f8fafc;
 }
 
@@ -59,7 +59,7 @@
   margin: 0.25rem 0 0 0;
 }
 
-:global(.dark) .shelfSubtitle {
+:global(:is(.dark, [data-theme="dark"])) .shelfSubtitle {
   color: #94a3b8;
 }
 
@@ -212,7 +212,7 @@
   transition: transform 0.2s ease, border-color 0.2s ease;
 }
 
-:global(.dark) .boxCard {
+:global(:is(.dark, [data-theme="dark"])) .boxCard {
   background: #1e293b;
   border-color: #334155;
 }
@@ -250,7 +250,7 @@
   font-weight: 600;
 }
 
-:global(.dark) .boxIntervalText {
+:global(:is(.dark, [data-theme="dark"])) .boxIntervalText {
   color: #94a3b8;
 }
 
@@ -264,7 +264,7 @@
   gap: 0.35rem;
 }
 
-:global(.dark) .boxCardCount {
+:global(:is(.dark, [data-theme="dark"])) .boxCardCount {
   color: #f8fafc;
 }
 
@@ -281,7 +281,7 @@
   margin-block-end: 0.5rem;
 }
 
-:global(.dark) .boxTitleFa {
+:global(:is(.dark, [data-theme="dark"])) .boxTitleFa {
   color: #e2e8f0;
 }
 
@@ -354,7 +354,7 @@
   overflow: hidden;
 }
 
-:global(.dark) .arenaMeterTrack {
+:global(:is(.dark, [data-theme="dark"])) .arenaMeterTrack {
   background: #334155;
 }
 
@@ -408,7 +408,7 @@
   border: 2px solid #e2e8f0;
 }
 
-:global(.dark) .cardFront {
+:global(:is(.dark, [data-theme="dark"])) .cardFront {
   background: #0f172a;
   border-color: #334155;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
@@ -421,7 +421,7 @@
   transform: rotateY(180deg);
 }
 
-:global(.dark) .cardBack {
+:global(:is(.dark, [data-theme="dark"])) .cardBack {
   background: #091e1c;
   border-color: #059669;
   box-shadow: 0 10px 30px rgba(16, 185, 129, 0.15);
@@ -449,7 +449,7 @@
   font-weight: 700;
 }
 
-:global(.dark) .badgeCategory {
+:global(:is(.dark, [data-theme="dark"])) .badgeCategory {
   background: rgba(59, 130, 246, 0.15);
   color: #60a5fa;
 }
@@ -498,7 +498,7 @@
   margin-block-start: 1rem;
 }
 
-:global(.dark) .challengePrompt {
+:global(:is(.dark, [data-theme="dark"])) .challengePrompt {
   color: #cbd5e1;
 }
 
@@ -571,7 +571,7 @@
   font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
-:global(.dark) .correctSentence {
+:global(:is(.dark, [data-theme="dark"])) .correctSentence {
   color: #34d399;
 }
 
@@ -583,7 +583,7 @@
   border-right: 4px solid #f59e0b;
 }
 
-:global(.dark) .rootCauseCard {
+:global(:is(.dark, [data-theme="dark"])) .rootCauseCard {
   background: #1e293b;
 }
 
@@ -604,7 +604,7 @@
   margin: 0;
 }
 
-:global(.dark) .rootCauseText {
+:global(:is(.dark, [data-theme="dark"])) .rootCauseText {
   color: #cbd5e1;
 }
 
@@ -703,7 +703,7 @@
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
 }
 
-:global(.dark) .kbdKey {
+:global(:is(.dark, [data-theme="dark"])) .kbdKey {
   background: #1e293b;
   border-color: #475569;
   color: #f1f5f9;
@@ -719,7 +719,7 @@
   box-shadow: 0 12px 36px rgba(16, 185, 129, 0.15);
 }
 
-:global(.dark) .celebrationCard {
+:global(:is(.dark, [data-theme="dark"])) .celebrationCard {
   background: #0f172a;
   border-color: #059669;
 }
@@ -736,7 +736,7 @@
   margin-block-end: 0.5rem;
 }
 
-:global(.dark) .celebrationTitle {
+:global(:is(.dark, [data-theme="dark"])) .celebrationTitle {
   color: #f8fafc;
 }
 
@@ -748,7 +748,7 @@
   line-height: 1.6;
 }
 
-:global(.dark) .celebrationSub {
+:global(:is(.dark, [data-theme="dark"])) .celebrationSub {
   color: #94a3b8;
 }
 
@@ -767,7 +767,7 @@
   padding: 1rem;
 }
 
-:global(.dark) .statBadgeItem {
+:global(:is(.dark, [data-theme="dark"])) .statBadgeItem {
   background: #1e293b;
   border-color: #334155;
 }
@@ -816,7 +816,7 @@
   border: 1px solid var(--color-border, #e2e8f0);
 }
 
-:global(.dark) .modalContent {
+:global(:is(.dark, [data-theme="dark"])) .modalContent {
   background: #0f172a;
   border-color: #1e293b;
 }
@@ -828,7 +828,7 @@
   margin-block-end: 0.5rem;
 }
 
-:global(.dark) .modalTitle {
+:global(:is(.dark, [data-theme="dark"])) .modalTitle {
   color: #f8fafc;
 }
 
@@ -844,7 +844,7 @@
   margin-block-end: 0.35rem;
 }
 
-:global(.dark) .formLabel {
+:global(:is(.dark, [data-theme="dark"])) .formLabel {
   color: #e2e8f0;
 }
 
@@ -861,9 +861,9 @@
   box-sizing: border-box;
 }
 
-:global(.dark) .formInput,
-:global(.dark) .formTextarea,
-:global(.dark) .formSelect {
+:global(:is(.dark, [data-theme="dark"])) .formInput,
+:global(:is(.dark, [data-theme="dark"])) .formTextarea,
+:global(:is(.dark, [data-theme="dark"])) .formSelect {
   background: #1e293b;
   border-color: #475569;
   color: #f8fafc;
@@ -900,7 +900,7 @@
   direction: rtl;
 }
 
-:global(.dark) .levelSelectorContainer {
+:global(:is(.dark, [data-theme="dark"])) .levelSelectorContainer {
   background: #0f172a;
   border-color: #1e293b;
 }
@@ -921,7 +921,7 @@
   margin: 0;
 }
 
-:global(.dark) .levelSelectorTitle {
+:global(:is(.dark, [data-theme="dark"])) .levelSelectorTitle {
   color: #f8fafc;
 }
 
@@ -931,7 +931,7 @@
   margin: 0.25rem 0 0 0;
 }
 
-:global(.dark) .levelSelectorSubtitle {
+:global(:is(.dark, [data-theme="dark"])) .levelSelectorSubtitle {
   color: #94a3b8;
 }
 
@@ -958,7 +958,7 @@
   overflow: hidden;
 }
 
-:global(.dark) .levelCard {
+:global(:is(.dark, [data-theme="dark"])) .levelCard {
   background: #1e293b;
   border-color: #334155;
 }
@@ -973,7 +973,7 @@
   border-width: 2px;
 }
 
-:global(.dark) .levelCardActive {
+:global(:is(.dark, [data-theme="dark"])) .levelCardActive {
   background: #0f172a !important;
 }
 
@@ -1031,7 +1031,7 @@
   margin: 0;
 }
 
-:global(.dark) .levelTitleFa {
+:global(:is(.dark, [data-theme="dark"])) .levelTitleFa {
   color: #f8fafc;
 }
 
@@ -1041,7 +1041,7 @@
   font-weight: 600;
 }
 
-:global(.dark) .levelTitleEn {
+:global(:is(.dark, [data-theme="dark"])) .levelTitleEn {
   color: #94a3b8;
 }
 
@@ -1056,7 +1056,7 @@
   overflow: hidden;
 }
 
-:global(.dark) .levelDesc {
+:global(:is(.dark, [data-theme="dark"])) .levelDesc {
   color: #94a3b8;
 }
 
@@ -1075,7 +1075,7 @@
   color: var(--color-text-muted, #64748b);
 }
 
-:global(.dark) .levelProgressStats {
+:global(:is(.dark, [data-theme="dark"])) .levelProgressStats {
   color: #94a3b8;
 }
 
@@ -1084,7 +1084,7 @@
   color: var(--color-text-primary, #0f172a);
 }
 
-:global(.dark) .levelPercentage {
+:global(:is(.dark, [data-theme="dark"])) .levelPercentage {
   color: #f8fafc;
 }
 
@@ -1095,7 +1095,7 @@
   overflow: hidden;
 }
 
-:global(.dark) .levelProgressBar {
+:global(:is(.dark, [data-theme="dark"])) .levelProgressBar {
   background: #334155;
 }
 
@@ -1175,7 +1175,7 @@
   border-block-start: 1px dashed var(--color-border, #e2e8f0);
 }
 
-:global(.dark) .shelfFooterSummary {
+:global(:is(.dark, [data-theme="dark"])) .shelfFooterSummary {
   border-block-start-color: #334155;
 }
 
@@ -1190,7 +1190,7 @@
   color: var(--color-text-muted, #64748b);
 }
 
-:global(.dark) .summaryLabel {
+:global(:is(.dark, [data-theme="dark"])) .summaryLabel {
   color: #94a3b8;
 }
 
@@ -1200,7 +1200,7 @@
   color: var(--color-text-primary, #0f172a);
 }
 
-:global(.dark) .summaryValue {
+:global(:is(.dark, [data-theme="dark"])) .summaryValue {
   color: #f8fafc;
 }
 
@@ -1267,7 +1267,7 @@
   color: var(--color-text-muted, #64748b);
 }
 
-:global(.dark) .arenaStepCounter {
+:global(:is(.dark, [data-theme="dark"])) .arenaStepCounter {
   color: #94a3b8;
 }
 
@@ -1280,7 +1280,7 @@
   border: 1px solid var(--color-border, #cbd5e1);
 }
 
-:global(.dark) .accentSelector {
+:global(:is(.dark, [data-theme="dark"])) .accentSelector {
   background: #1e293b;
   border-color: #334155;
 }
@@ -1303,7 +1303,7 @@
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
 }
 
-:global(.dark) .accentBtnActive {
+:global(:is(.dark, [data-theme="dark"])) .accentBtnActive {
   background: #0f172a;
   color: #60a5fa;
 }
@@ -1316,7 +1316,7 @@
   margin-block-end: 1.5rem;
 }
 
-:global(.dark) .arenaProgressBar {
+:global(:is(.dark, [data-theme="dark"])) .arenaProgressBar {
   background: #334155;
 }
 
@@ -1339,8 +1339,8 @@
   gap: 1.5rem;
 }
 
-:global(.dark) .inductiveCard,
-:global(.dark) .recallCard {
+:global(:is(.dark, [data-theme="dark"])) .inductiveCard,
+:global(:is(.dark, [data-theme="dark"])) .recallCard {
   background: #0f172a;
   border-color: #1e293b;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
@@ -1356,7 +1356,7 @@
   border-block-end: 1px solid var(--color-border, #f1f5f9);
 }
 
-:global(.dark) .inductiveHeaderSection {
+:global(:is(.dark, [data-theme="dark"])) .inductiveHeaderSection {
   border-block-end-color: #1e293b;
 }
 
@@ -1370,7 +1370,7 @@
   font-weight: 800;
 }
 
-:global(.dark) .partOfSpeechBadge {
+:global(:is(.dark, [data-theme="dark"])) .partOfSpeechBadge {
   background: rgba(96, 165, 250, 0.15);
   color: #93c5fd;
   border-color: rgba(96, 165, 250, 0.3);
@@ -1382,7 +1382,7 @@
   color: var(--color-text-muted, #64748b);
 }
 
-:global(.dark) .stepBadge {
+:global(:is(.dark, [data-theme="dark"])) .stepBadge {
   color: #94a3b8;
 }
 
@@ -1397,7 +1397,7 @@
   gap: 1rem;
 }
 
-:global(.dark) .inductiveContextBox {
+:global(:is(.dark, [data-theme="dark"])) .inductiveContextBox {
   background: linear-gradient(135deg, #1e293b, #0f172a);
   border-color: #334155;
 }
@@ -1409,7 +1409,7 @@
   margin: 0;
 }
 
-:global(.dark) .inductiveContextTitle {
+:global(:is(.dark, [data-theme="dark"])) .inductiveContextTitle {
   color: #f8fafc;
 }
 
@@ -1424,7 +1424,7 @@
   font-family: var(--font-en, system-ui, -apple-system, sans-serif);
 }
 
-:global(.dark) .inductiveContextSentence {
+:global(:is(.dark, [data-theme="dark"])) .inductiveContextSentence {
   color: #60a5fa;
 }
 
@@ -1441,7 +1441,7 @@
   border-right: 4px solid #f59e0b;
 }
 
-:global(.dark) .inductiveSituationHint {
+:global(:is(.dark, [data-theme="dark"])) .inductiveSituationHint {
   background: rgba(30, 41, 59, 0.7);
   color: #cbd5e1;
 }
@@ -1473,7 +1473,7 @@
   direction: ltr;
 }
 
-:global(.dark) .synonymPill {
+:global(:is(.dark, [data-theme="dark"])) .synonymPill {
   background: rgba(16, 185, 129, 0.2);
   color: #34d399;
 }
@@ -1492,7 +1492,7 @@
   direction: ltr;
 }
 
-:global(.dark) .antonymPill {
+:global(:is(.dark, [data-theme="dark"])) .antonymPill {
   background: rgba(239, 68, 68, 0.2);
   color: #f87171;
 }
@@ -1531,7 +1531,7 @@
   margin: 0;
 }
 
-:global(.dark) .revealHint {
+:global(:is(.dark, [data-theme="dark"])) .revealHint {
   color: #94a3b8;
 }
 
@@ -1566,7 +1566,7 @@
   border: 1px solid var(--color-border, #e2e8f0);
 }
 
-:global(.dark) .revealedWordHero {
+:global(:is(.dark, [data-theme="dark"])) .revealedWordHero {
   background: linear-gradient(135deg, #1e293b, #0f172a);
   border-color: #334155;
 }
@@ -1586,7 +1586,7 @@
   letter-spacing: -0.02em;
 }
 
-:global(.dark) .targetWordTitle {
+:global(:is(.dark, [data-theme="dark"])) .targetWordTitle {
   color: #f8fafc;
 }
 
@@ -1597,7 +1597,7 @@
   font-weight: 600;
 }
 
-:global(.dark) .targetWordPhonetic {
+:global(:is(.dark, [data-theme="dark"])) .targetWordPhonetic {
   color: #60a5fa;
 }
 
@@ -1643,7 +1643,7 @@
   transition: all 0.2s ease;
 }
 
-:global(.dark) .audioSlowButton {
+:global(:is(.dark, [data-theme="dark"])) .audioSlowButton {
   background: rgba(148, 163, 184, 0.1);
   color: #f8fafc;
   border-color: #475569;
@@ -1664,7 +1664,7 @@
   padding: 1.25rem;
 }
 
-:global(.dark) .meaningsCard {
+:global(:is(.dark, [data-theme="dark"])) .meaningsCard {
   background: #1e293b;
   border-color: #334155;
 }
@@ -1681,7 +1681,7 @@
   color: var(--color-text-muted, #64748b);
 }
 
-:global(.dark) .meaningFaLabel {
+:global(:is(.dark, [data-theme="dark"])) .meaningFaLabel {
   color: #94a3b8;
 }
 
@@ -1691,7 +1691,7 @@
   color: #0f172a;
 }
 
-:global(.dark) .meaningFaText {
+:global(:is(.dark, [data-theme="dark"])) .meaningFaText {
   color: #f8fafc;
 }
 
@@ -1716,7 +1716,7 @@
   line-height: 1.5;
 }
 
-:global(.dark) .definitionEnText {
+:global(:is(.dark, [data-theme="dark"])) .definitionEnText {
   color: #cbd5e1;
 }
 
@@ -1731,7 +1731,7 @@
   gap: 0.75rem;
 }
 
-:global(.dark) .practicalExampleCard {
+:global(:is(.dark, [data-theme="dark"])) .practicalExampleCard {
   background: rgba(16, 185, 129, 0.1);
   border-color: rgba(16, 185, 129, 0.3);
 }
@@ -1749,7 +1749,7 @@
   margin: 0;
 }
 
-:global(.dark) .practicalExampleHeader h4 {
+:global(:is(.dark, [data-theme="dark"])) .practicalExampleHeader h4 {
   color: #34d399;
 }
 
@@ -1766,7 +1766,7 @@
   transition: all 0.2s ease;
 }
 
-:global(.dark) .exampleAudioButton {
+:global(:is(.dark, [data-theme="dark"])) .exampleAudioButton {
   background: #0f172a;
   color: #34d399;
   border-color: rgba(16, 185, 129, 0.4);
@@ -1787,7 +1787,7 @@
   margin: 0;
 }
 
-:global(.dark) .practicalSentenceEn {
+:global(:is(.dark, [data-theme="dark"])) .practicalSentenceEn {
   color: #f8fafc;
 }
 
@@ -1798,7 +1798,7 @@
   margin: 0;
 }
 
-:global(.dark) .practicalSentenceFa {
+:global(:is(.dark, [data-theme="dark"])) .practicalSentenceFa {
   color: #cbd5e1;
 }
 
@@ -1815,7 +1815,7 @@
   text-align: center;
 }
 
-:global(.dark) .leitnerRegisterBox {
+:global(:is(.dark, [data-theme="dark"])) .leitnerRegisterBox {
   background: #1e293b;
   border-color: #475569;
 }
@@ -1827,7 +1827,7 @@
   margin: 0;
 }
 
-:global(.dark) .registerTitle {
+:global(:is(.dark, [data-theme="dark"])) .registerTitle {
   color: #f8fafc;
 }
 
@@ -1872,7 +1872,7 @@
   transition: all 0.2s ease;
 }
 
-:global(.dark) .registerRepeatButton {
+:global(:is(.dark, [data-theme="dark"])) .registerRepeatButton {
   background: rgba(245, 158, 11, 0.2);
   color: #fbbf24;
   border-color: rgba(245, 158, 11, 0.4);
@@ -1905,7 +1905,7 @@
   margin: 0;
 }
 
-:global(.dark) .recallChallengeTitle {
+:global(:is(.dark, [data-theme="dark"])) .recallChallengeTitle {
   color: #f8fafc;
 }
 
@@ -1945,7 +1945,7 @@
   text-align: center;
 }
 
-:global(.dark) .leitnerDecisionContainer {
+:global(:is(.dark, [data-theme="dark"])) .leitnerDecisionContainer {
   background: #1e293b;
   border-color: #334155;
 }
@@ -1957,7 +1957,7 @@
   margin: 0;
 }
 
-:global(.dark) .decisionTitle {
+:global(:is(.dark, [data-theme="dark"])) .decisionTitle {
   color: #f8fafc;
 }
 
@@ -2027,7 +2027,7 @@
   gap: 1.25rem;
 }
 
-:global(.dark) .arenaCardFinished {
+:global(:is(.dark, [data-theme="dark"])) .arenaCardFinished {
   background: #0f172a;
   border-color: #1e293b;
 }
@@ -2044,7 +2044,7 @@
   margin: 0;
 }
 
-:global(.dark) .finishedTitle {
+:global(:is(.dark, [data-theme="dark"])) .finishedTitle {
   color: #f8fafc;
 }
 
@@ -2056,7 +2056,7 @@
   margin: 0;
 }
 
-:global(.dark) .finishedSubtitle {
+:global(:is(.dark, [data-theme="dark"])) .finishedSubtitle {
   color: #94a3b8;
 }
 
@@ -2074,7 +2074,7 @@
   margin-block-end: 0.75rem;
 }
 
-:global(.dark) .finishedListHeader {
+:global(:is(.dark, [data-theme="dark"])) .finishedListHeader {
   color: #f8fafc;
 }
 
@@ -2095,7 +2095,7 @@
   gap: 0.75rem;
 }
 
-:global(.dark) .finishedWordItem {
+:global(:is(.dark, [data-theme="dark"])) .finishedWordItem {
   background: #1e293b;
   border-color: #334155;
 }
@@ -2113,7 +2113,7 @@
   color: #0f172a;
 }
 
-:global(.dark) .finishedWordEn {
+:global(:is(.dark, [data-theme="dark"])) .finishedWordEn {
   color: #f8fafc;
 }
 
@@ -2129,7 +2129,7 @@
   text-align: right;
 }
 
-:global(.dark) .finishedWordFa {
+:global(:is(.dark, [data-theme="dark"])) .finishedWordFa {
   color: #cbd5e1;
 }
 
@@ -2225,7 +2225,7 @@
   box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
 }
 
-:global(.dark) .tableContainer {
+:global(:is(.dark, [data-theme="dark"])) .tableContainer {
   background: #0f172a;
   border-color: #1e293b;
 }
@@ -2246,7 +2246,7 @@
   margin: 0;
 }
 
-:global(.dark) .tableMainTitle {
+:global(:is(.dark, [data-theme="dark"])) .tableMainTitle {
   color: #f8fafc;
 }
 
@@ -2268,7 +2268,7 @@
   box-sizing: border-box;
 }
 
-:global(.dark) .tableSearchInput {
+:global(:is(.dark, [data-theme="dark"])) .tableSearchInput {
   background: #1e293b;
   border-color: #334155;
   color: #f8fafc;
@@ -2291,7 +2291,7 @@
   border-block-end: 1px solid var(--color-border, #f1f5f9);
 }
 
-:global(.dark) .filtersBar {
+:global(:is(.dark, [data-theme="dark"])) .filtersBar {
   border-block-end-color: #1e293b;
 }
 
@@ -2321,7 +2321,7 @@
   transition: all 0.15s ease;
 }
 
-:global(.dark) .filterChip {
+:global(:is(.dark, [data-theme="dark"])) .filterChip {
   background: #1e293b;
   border-color: #334155;
   color: #94a3b8;
@@ -2332,7 +2332,7 @@
   color: #0f172a;
 }
 
-:global(.dark) .filterChip:hover {
+:global(:is(.dark, [data-theme="dark"])) .filterChip:hover {
   background: #334155;
   color: #f8fafc;
 }
@@ -2357,7 +2357,7 @@
   color: var(--color-text-primary, #0f172a);
 }
 
-:global(.dark) .posSelect {
+:global(:is(.dark, [data-theme="dark"])) .posSelect {
   background: #1e293b;
   border-color: #334155;
   color: #f8fafc;
@@ -2383,7 +2383,7 @@
   transition: all 0.2s ease;
 }
 
-:global(.dark) .vocabRowCard {
+:global(:is(.dark, [data-theme="dark"])) .vocabRowCard {
   background: #1e293b;
   border-color: #334155;
 }
@@ -2429,7 +2429,7 @@
   font-family: var(--font-en, system-ui, -apple-system, sans-serif);
 }
 
-:global(.dark) .vocabWordBold {
+:global(:is(.dark, [data-theme="dark"])) .vocabWordBold {
   color: #f8fafc;
 }
 
@@ -2440,7 +2440,7 @@
   direction: ltr;
 }
 
-:global(.dark) .vocabIpa {
+:global(:is(.dark, [data-theme="dark"])) .vocabIpa {
   color: #60a5fa;
 }
 
@@ -2460,7 +2460,7 @@
   margin: 0;
 }
 
-:global(.dark) .vocabMeaningFa {
+:global(:is(.dark, [data-theme="dark"])) .vocabMeaningFa {
   color: #f1f5f9;
 }
 
@@ -2472,7 +2472,7 @@
   text-align: left;
 }
 
-:global(.dark) .vocabContextSnippet {
+:global(:is(.dark, [data-theme="dark"])) .vocabContextSnippet {
   color: #94a3b8;
 }
 
@@ -2537,7 +2537,7 @@
   border-block-start: 1px solid var(--color-border, #f1f5f9);
 }
 
-:global(.dark) .paginationBar {
+:global(:is(.dark, [data-theme="dark"])) .paginationBar {
   border-block-start-color: #1e293b;
 }
 
@@ -2553,7 +2553,7 @@
   transition: all 0.2s ease;
 }
 
-:global(.dark) .paginationBtn {
+:global(:is(.dark, [data-theme="dark"])) .paginationBtn {
   background: #1e293b;
   border-color: #334155;
   color: #f8fafc;
@@ -2563,7 +2563,7 @@
   background: #f1f5f9;
 }
 
-:global(.dark) .paginationBtn:hover:not(:disabled) {
+:global(:is(.dark, [data-theme="dark"])) .paginationBtn:hover:not(:disabled) {
   background: #334155;
 }
 
@@ -2574,5 +2574,142 @@
 
 .paginationInfo {
   font-size: 0.85rem;
-  color: var(--color-text-muted, #64748b);
+  color: var(--sub, var(--color-text-muted, #64748b));
+}
+
+/* Unified Student Panel Surface, Border, Button & Motion Polish */
+.shelfContainer,
+.levelSelectorContainer,
+.celebrationCard,
+.modalContent {
+  background: var(--paper, var(--color-surface, #ffffff));
+  border: 1px solid var(--line, var(--color-border, #c4d3e8));
+  border-radius: var(--panel-radius, 1.1rem);
+  box-shadow: var(--panel-shadow-rest, 0 1px 2px rgba(15, 23, 42, 0.045), 0 4px 12px -8px rgba(15, 23, 42, 0.08));
+}
+
+.boxCard,
+.levelCard,
+.cardFace,
+.rootCauseCard {
+  border-color: var(--line, var(--color-border, #c4d3e8));
+  box-shadow: var(--panel-shadow-rest);
+}
+
+:global(:is(.dark, [data-theme="dark"])) .shelfContainer,
+:global(:is(.dark, [data-theme="dark"])) .levelSelectorContainer,
+:global(:is(.dark, [data-theme="dark"])) .boxCard,
+:global(:is(.dark, [data-theme="dark"])) .levelCard,
+:global(:is(.dark, [data-theme="dark"])) .cardFront,
+:global(:is(.dark, [data-theme="dark"])) .cardBack,
+:global(:is(.dark, [data-theme="dark"])) .modalContent {
+  background: var(--paper, #111c34);
+  border-color: var(--line, #394f72);
+  box-shadow: var(--panel-shadow-rest);
+}
+
+.boxCard:hover,
+.levelCard:hover {
+  transform: translateY(-2px);
+  border-color: var(--line-hover, var(--blue, #164fc2));
+  box-shadow: var(--panel-shadow-hover);
+}
+
+.boxCard:active,
+.levelCard:active {
+  transform: translateY(0) scale(0.99);
+}
+
+.startStudyButton {
+  background: var(--panel-action-grad, linear-gradient(180deg, #215ee0 0%, #1649bd 100%));
+  border: 1px solid var(--panel-action-border, transparent);
+  box-shadow: var(--panel-shadow-btn-primary);
+}
+
+.startStudyButton:hover:not(:disabled) {
+  background: var(--panel-action-grad-hover, linear-gradient(180deg, #1b54d1 0%, #113da6 100%));
+  transform: translateY(-1px);
+  box-shadow: var(--panel-shadow-btn-primary-hover);
+}
+
+.startStudyButton:active:not(:disabled) {
+  transform: translateY(0) scale(0.985);
+  box-shadow: var(--panel-shadow-btn-primary-active);
+}
+
+.addMistakeButton,
+.teachWordButton,
+.paginationBtn,
+.audioSpeakerBtn,
+.arenaBackLink {
+  border-color: var(--line, #c4d3e8);
+  box-shadow: var(--panel-shadow-btn-secondary);
+  transition:
+    transform var(--panel-t, 180ms) var(--panel-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    background-color var(--panel-t, 180ms) ease,
+    border-color var(--panel-t, 180ms) ease,
+    color var(--panel-t, 180ms) ease,
+    box-shadow var(--panel-t, 180ms) ease;
+}
+
+.addMistakeButton:hover,
+.teachWordButton:hover,
+.paginationBtn:hover:not(:disabled),
+.audioSpeakerBtn:hover,
+.arenaBackLink:hover {
+  transform: translateY(-1px);
+  border-color: var(--line-hover, var(--blue, #164fc2));
+  box-shadow: var(--panel-shadow-btn-secondary-hover);
+}
+
+.addMistakeButton:active,
+.teachWordButton:active,
+.paginationBtn:active:not(:disabled),
+.audioSpeakerBtn:active,
+.arenaBackLink:active {
+  transform: translateY(0) scale(0.985);
+  box-shadow: none;
+}
+
+.shelfContainer :where(button, a, input, select, textarea):focus-visible,
+.arenaContainer :where(button, a, input, select, textarea):focus-visible,
+.levelSelectorContainer :where(button, a, input, select, textarea):focus-visible {
+  outline: 2px solid var(--blue, #164fc2);
+  outline-offset: 2px;
+  box-shadow: var(--panel-focus-ring, 0 0 0 3px color-mix(in srgb, var(--blue, #164fc2) 22%, transparent));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .boxCard,
+  .levelCard,
+  .startStudyButton,
+  .addMistakeButton,
+  .teachWordButton,
+  .paginationBtn,
+  .audioSpeakerBtn,
+  .arenaBackLink,
+  .cardInner,
+  .progressBarFill,
+  .arenaMeterFill {
+    transition: none !important;
+    animation: none !important;
+  }
+  .boxCard:hover,
+  .boxCard:active,
+  .levelCard:hover,
+  .levelCard:active,
+  .startStudyButton:hover,
+  .startStudyButton:active,
+  .addMistakeButton:hover,
+  .addMistakeButton:active,
+  .teachWordButton:hover,
+  .teachWordButton:active,
+  .paginationBtn:hover,
+  .paginationBtn:active,
+  .audioSpeakerBtn:hover,
+  .audioSpeakerBtn:active,
+  .arenaBackLink:hover,
+  .arenaBackLink:active {
+    transform: none !important;
+  }
 }

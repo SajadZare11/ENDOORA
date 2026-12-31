@@ -50,3 +50,5 @@ class LearningPathSerializer(serializers.Serializer):
     curriculum_recommendation = serializers.DictField(required=False, default=dict)
     class_status = serializers.DictField(required=False, default=dict)
     telemetry_profile = serializers.DictField(required=False, default=dict)
+    learning_goal = serializers.CharField(required=False, allow_blank=True, default="general_english")
+    preferred_daily_minutes = serializers.IntegerField(required=False, allow_null=True, default=None)

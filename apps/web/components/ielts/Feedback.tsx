@@ -29,6 +29,34 @@ type Acoustic = { token:string; score:number; duration:number; phones:number; ma
   pauses:number; coverage:number[][]; weak:{word:string;ipa:string;at:number;sounds:string[]}[] };
 type CheckedClip = {url:string; text:string; accent:string; result:Acoustic};
 
+function SoundEvidence({score,accent}:{score:number; accent:string}) {
+  const [range,count,within] = score<70 ? ["زیر ۷۰",56,22] :
+    score<80 ? ["از ۷۰ تا کمتر از ۸۰",65,33] : ["۸۰ یا بیشتر",62,50];
+  return <details>
+    <summary>امتیاز آوایی را چطور بخوانم؟</summary>
+    {accent==="en-US" ? <p>در بررسی خواندن جمله با مرجع آمریکایی، ابزار به {count} نمونه امتیاز {range} داد.
+      در {within} مورد، اختلاف با ارزیابی انسانی حداکثر ۱۰ امتیاز بود.</p> :
+      <p>بررسی جداگانه با مرجع آمریکایی انجام شده است. برای مرجع بریتانیایی هنوز مقایسهٔ مستقلی نداریم.</p>}
+    <p>این مقایسه مربوط به خواندن جمله است. برای مرور گفتار آزاد، به واژه‌های مشخص‌شده گوش بده و آن‌ها را در جمله‌ای تازه تکرار کن.</p>
+  </details>;
+}
+
+function repeatedSounds(clips:(CheckedClip|undefined)[]) {
+  const evidence = new Map<string,{words:Set<string>; parts:Set<number>}>();
+  clips.forEach((clip,index)=>{
+    for (const word of clip?.result.weak??[]) {
+      for (const sound of word.sounds) {
+        const found = evidence.get(sound)??{words:new Set<string>(),parts:new Set<number>()};
+        found.words.add(word.word.toLowerCase());
+        found.parts.add(index+1);
+        evidence.set(sound,found);
+      }
+    }
+  });
+  return [...evidence].filter(([,row])=>row.words.size>=2 && row.parts.size>=2)
+    .sort((a,b)=>b[1].parts.size-a[1].parts.size || b[1].words.size-a[1].words.size).slice(0,3);
+}
+
 const speakingLabels:Record<string,string> = {
   fc:"روانی و انسجام",lr:"دامنهٔ واژگان",gra:"دستور زبان",pr:"تلفظ تخمینی از نمونهٔ ضبط"
 };
@@ -73,6 +101,7 @@ function AudioPanel({urls,texts,accent,changeAccent,clips,save,disabled}:{
   const [analysing,setAnalysing] = useState<number>();
   const [problem,setProblem] = useState("");
   const [consent,setConsent] = useState(false);
+  const recurring = repeatedSounds(clips);
   async function check(i:number) {
     const url = urls[i], text = texts[i];
     setAnalysing(i);
@@ -116,7 +145,8 @@ function AudioPanel({urls,texts,accent,changeAccent,clips,save,disabled}:{
           {!url ? "ابتدا صدا را ضبط کنید." : !texts[i].trim() ? "متن ضبط را وارد کنید." : null}
           {part && <div>
             <p>تطابق با متن {part.matched}٪ · {part.phones} واج · {part.pauses} مکث احتمالی · امتیاز آوایی {part.score} از ۱۰۰</p>
-            <small>در بررسی نمونه‌های خواندن جمله، مدل به تلفظ‌های ضعیف‌تر گاهی امتیاز بالایی داد. برای تشخیص مشکل، ضبط را با واژه‌های مشخص‌شده بازشنوی کنید.</small>
+            <small>مدل در بعضی نمونه‌ها به تلفظ ضعیف امتیاز بالایی داده است. برای تشخیص مشکل، ضبط را با واژه‌های مشخص‌شده بازشنوی کنید.</small>
+            <SoundEvidence score={part.score} accent={accent}/>
             {part.prosody && <div>
               <p>میانگین {part.prosody.words_per_run} واژه بین مکث‌ها · {part.prosody.long_gaps} فاصلهٔ دست‌کم ۱٫۲ ثانیه‌ای</p>
               {part.prosody.pitch_span != null && <p>دامنهٔ معمول زیر و بمی صدا {part.prosody.pitch_span} نیم‌پرده</p>}
@@ -133,6 +163,13 @@ function AudioPanel({urls,texts,accent,changeAccent,clips,save,disabled}:{
           </div>}
         </div>;
       })}
+      {recurring.length>0 && <section aria-label="تمرین آواهای تکراری" role="region">
+        <strong>تمرین آواهای تکراری</strong>
+        {recurring.map(([sound,row])=><p key={sound}>
+          <bdi>/{sound}/</bdi> · بخش‌های {[...row.parts].join(" و ")} · <bdi>{[...row.words].slice(0,4).join(", ")}</bdi>
+        </p>)}
+        <p>این آواها در چند واژه و چند ضبط برای بازشنوی مشخص شده‌اند. واژه‌های بالا را در بخش مربوط پخش کن، سپس آن‌ها را در یک جملهٔ تازه ضبط کن. تفاوت لهجه یا نویز هم می‌تواند باعث این علامت‌ها شود.</p>
+      </section>}
       <small>پس از تحلیل، «بررسی پاسخ فعلی» را بزنید. نتیجهٔ صوت دو ساعت اعتبار دارد. تغییر متن، صدا یا مرجع تلفظ نیاز به تحلیل دوباره دارد.</small>
       {problem && <p role="alert">{problem}</p>}
     </details>
@@ -203,7 +240,7 @@ export function Feedback({urls=[],editTranscript=false,...original}:Request & {u
       {report.band != null && <details>
         <summary>این برآورد چقدر دقیق است؟</summary>
         {writing ? <p>در بررسی جداگانهٔ چهار پاسخ آکادمیک، نمرهٔ سه پاسخ با نظر ممتحن یکسان بود. برای یک پاسخ کوتاه، ابزار ۵ و ممتحن ۴ داد. این مقایسه برای تک‌تک تسک‌ها انجام شد و دقت نمرهٔ کل یا نامهٔ جنرال را مشخص نمی‌کند.</p>
-          : <p>در ۶۱ نمونهٔ جدید از خواندن جمله، میانگین اختلاف مطلق امتیاز آوایی با ارزیابی انسانی حدود ۱۰ از ۱۰۰ بود. در ۹ نمونه‌ای که ارزیابان به آن‌ها کمتر از ۶۰ دادند، ابزار به‌طور میانگین ۲۲ امتیاز بالاتر داد. این اعداد مربوط به خواندن جمله هستند. دقت باند مصاحبهٔ کامل هنوز مشخص نیست.</p>}
+          : <p>در ۱۸۳ ضبط از ۶۱ گوینده، میانگین اختلاف مطلق امتیاز آوایی با نظر ارزیابان حدود ۱۱ از ۱۰۰ بود. در ۲۴ ضبط از ۱۲ گوینده که کمتر از ۶۰ گرفته بودند، ابزار به‌طور میانگین ۲۳ امتیاز بالاتر داد. این بررسی مربوط به خواندن جمله با مرجع آمریکایی است. دقت باند مصاحبهٔ کامل هنوز مشخص نیست.</p>}
       </details>}
       {report.criteria && <div className={styles.grid}>{Object.entries(report.criteria).map(([key,score])=>
         <div key={key}>{speakingLabels[key]} <b>{score}</b><progress max={9} value={score}/></div>)}</div>}

@@ -10,7 +10,7 @@ import { digits } from "@/lib/student-learning";
 import { nextAssignment, nextClass, needsSubmission, persianDateTime, deadline } from "@/lib/student-plan";
 import learning from "./persian-learning.module.css";
 import ui from "./school.module.css";
-import s from "./persian-panel.module.css";
+import controls from "./student-header-controls.module.css";
 
 function useSchedule(owner:string) {
   const [now, setNow] = useState(() => new Date());
@@ -114,7 +114,7 @@ export function SchoolBell() {
       </svg>
       {!!unread.length && <b>{unread.length > 9 ? "۹+" : digits(unread.length)}</b>}
     </summary>
-    <div className={s.menu + " " + ui.notices}>
+    <div className={controls.noticesMenu + " " + ui.notices}>
       <div className={ui.noticesHead}>
         <strong>اعلان‌های من</strong>
         {!!unread.length && <span className={ui.unreadCount}>{digits(unread.length)} جدید</span>}

@@ -7,46 +7,23 @@ import { useRegistrationMode } from "../../lib/use-registration-mode";
 import { endooraApi } from "../../lib/endoora-api";
 import { accountPath, type PublicLocale } from "../../lib/public-site";
 
-type SessionAccount = {
+export type SessionAccount = {
+  id?: string | number;
+  email?: string;
   role: string;
+  preferred_locale?: string;
 };
 
-type SessionState =
+export type SessionState =
   | { kind: "checking" }
   | { kind: "anonymous" }
   | { account: SessionAccount; kind: "authenticated" };
 
-function panelPath(role: string): string {
-  if (role === "administrator") return "/admin";
-  if (role === "learner") return "/dashboard";
-  if (role === "teacher") return "/teacher";
-  return "/account";
-}
-
-export type AccountActionsProps = {
-  locale: PublicLocale;
-  primaryClassName?: string;
-  secondaryClassName?: string;
-  mobile?: boolean;
-};
-
-export function AccountActions({
-  locale,
-  primaryClassName,
-  secondaryClassName,
-}: AccountActionsProps) {
+export function useAccountSession(enabled = true) {
   const [session, setSession] = useState<SessionState>({ kind: "checking" });
-  const isFa = locale === "fa";
-  const registration = useRegistrationMode();
-  const labels = {
-    invite: isFa ? "ثبت‌نام با دعوت‌نامه" : "Join with invitation",
-    closed: isFa ? "ثبت‌نام متوقف است" : "Registration paused",
-    public: isFa ? "ثبت‌نام رایگان" : "Sign Up",
-    loading: isFa ? "ثبت‌نام" : "Registration",
-    error: isFa ? "وضعیت ثبت‌نام" : "Registration status",
-  };
 
   useEffect(() => {
+    if (!enabled) return;
     let active = true;
 
     void endooraApi<SessionAccount>("/auth/me/")
@@ -60,7 +37,43 @@ export function AccountActions({
     return () => {
       active = false;
     };
-  }, []);
+  }, [enabled]);
+
+  return [session, setSession] as const;
+}
+
+function panelPath(role: string): string {
+  if (role === "administrator") return "/admin";
+  if (role === "learner") return "/dashboard";
+  if (role === "teacher") return "/teacher";
+  return "/account";
+}
+
+export type AccountActionsProps = {
+  locale: PublicLocale;
+  primaryClassName?: string;
+  secondaryClassName?: string;
+  mobile?: boolean;
+  session?: SessionState;
+};
+
+export function AccountActions({
+  locale,
+  primaryClassName,
+  secondaryClassName,
+  session: controlledSession,
+}: AccountActionsProps) {
+  const [fetchedSession] = useAccountSession(controlledSession === undefined);
+  const session = controlledSession ?? fetchedSession;
+  const isFa = locale === "fa";
+  const registration = useRegistrationMode();
+  const labels = {
+    invite: isFa ? "ثبت‌نام با دعوت‌نامه" : "Join with invitation",
+    closed: isFa ? "ثبت‌نام متوقف است" : "Registration paused",
+    public: isFa ? "ثبت‌نام رایگان" : "Sign Up",
+    loading: isFa ? "ثبت‌نام" : "Registration",
+    error: isFa ? "وضعیت ثبت‌نام" : "Registration status",
+  };
 
   if (session.kind === "checking") {
     return (

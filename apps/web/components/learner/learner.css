@@ -11,17 +11,18 @@
   --color-royal-border: #bfdbfe;
 
   /* Primary Action & Brand Overrides */
-  --color-action: #1e40af;
-  --color-action-hover: #1d4ed8;
+  --color-border: #c4d3e8;
+  --color-action: #1851cd;
+  --color-action-hover: #1241ad;
   --color-action-active: #172554;
-  --color-primary: #1e40af;
-  --color-primary-hover: #1d4ed8;
-  --color-endoora-blue: #1e40af;
-  --color-link: #1d4ed8;
-  --color-focus: #1d4ed8;
-  --color-info-bg: #eff6ff;
-  --color-info-text: #1e40af;
-  --color-info-border: #bfdbfe;
+  --color-primary: #1851cd;
+  --color-primary-hover: #1241ad;
+  --color-endoora-blue: #1851cd;
+  --color-link: #164fc2;
+  --color-focus: #164fc2;
+  --color-info-bg: #eaf2ff;
+  --color-info-text: #164fc2;
+  --color-info-border: #b5ccf0;
 
   /* Accent Prestige Gold */
   --color-prestige-gold: #f59e0b;
@@ -31,38 +32,50 @@
   --color-achievement-amber: #f59e0b;
 
   /* Buttons & Shadows */
-  --btn-royal-gradient: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
-  --btn-royal-shadow: 0 4px 14px rgba(30, 64, 175, 0.25);
+  --btn-royal-gradient: linear-gradient(180deg, #215ee0 0%, #1649bd 100%);
+  --btn-royal-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 1px 2px rgba(15, 23, 42, 0.1),
+    0 6px 16px -8px rgba(24, 81, 205, 0.52);
 
   background:
     radial-gradient(circle at 68% 4%, color-mix(in srgb, var(--color-info-bg) 68%, transparent), transparent 30rem),
-    color-mix(in srgb, var(--color-surface) 74%, var(--color-canvas));
+    #f4f7fc;
   color: var(--color-text);
 }
 
 [data-theme="dark"] .learner-shell,
 .dark .learner-shell {
-  --color-canvas: #0b1329;
-  --color-background: #0b1329;
-  --color-surface: #0f172a;
-  --color-border: #1e293b;
+  --color-canvas: #080f22;
+  --color-background: #080f22;
+  --color-surface: #111c34;
+  --color-border: #394f72;
   --color-text: #f8fafc;
-  --color-muted: #94a3b8;
+  --color-muted: #b8c7de;
 
-  --color-action: #3b82f6;
-  --color-action-hover: #60a5fa;
-  --color-action-active: #2563eb;
+  --color-action: #2563eb;
+  --color-action-hover: #3b82f6;
+  --color-action-active: #1d4ed8;
   --color-primary: #3b82f6;
   --color-primary-hover: #60a5fa;
   --color-endoora-blue: #3b82f6;
-  --color-link: #60a5fa;
-  --color-focus: #60a5fa;
-  --color-info-bg: rgba(30, 64, 175, 0.25);
+  --color-link: #93c5fd;
+  --color-focus: #93c5fd;
+  --color-info-bg: #172c4d;
   --color-info-text: #93c5fd;
-  --color-info-border: rgba(96, 165, 250, 0.35);
+  --color-info-border: rgba(96, 165, 250, 0.36);
 
-  --btn-royal-gradient: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
-  --btn-royal-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+  --btn-royal-gradient: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+  --btn-royal-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 2px 6px rgba(0, 0, 0, 0.4),
+    0 8px 20px -8px rgba(37, 99, 235, 0.55);
+}
+
+.learner-shell :where(a, button, summary, input, textarea, select):focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-focus) 22%, transparent);
 }
 
 .learner-skip-link {
@@ -1532,18 +1545,45 @@
   transform: scaleX(-1);
 }
 
+.learner-button--primary {
+  background: var(--btn-royal-gradient);
+  color: #ffffff;
+  border: 1px solid color-mix(in srgb, #0e2e80 28%, transparent);
+  box-shadow: var(--btn-royal-shadow);
+}
+
+.learner-button--primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  color: #ffffff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 2px 4px rgba(15, 23, 42, 0.12),
+    0 10px 22px -8px rgba(24, 81, 205, 0.62);
+}
+
+.learner-button--primary:active:not(:disabled) {
+  transform: translateY(0) scale(0.985);
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.18), 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+
 .learner-button--secondary {
   border-color: var(--color-border);
   background: var(--color-surface);
   color: var(--color-text);
-  box-shadow: var(--shadow-subtle);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 1px 2px rgba(15, 23, 42, 0.05);
 }
 
-.learner-button--secondary:hover {
-  transform: translateY(-2px);
-  border-color: var(--color-action);
+.learner-button--secondary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--color-action) 46%, var(--color-border));
+  background: color-mix(in srgb, var(--color-info-bg) 65%, var(--color-surface));
   color: var(--color-action);
-  box-shadow: var(--shadow-card-hover);
+  box-shadow: 0 5px 14px -8px rgba(22, 79, 194, 0.26), 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+
+.learner-button--secondary:active:not(:disabled) {
+  transform: translateY(0) scale(0.985);
+  box-shadow: none;
 }
 
 .learner-why {
@@ -2948,11 +2988,10 @@
   justify-items: start;
   gap: var(--space-4);
   padding: clamp(var(--space-6), 6vw, var(--space-12));
-  border: 1px solid var(--glass-border);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-card);
-  background: var(--glass-background);
-  box-shadow: var(--shadow-raised);
-  backdrop-filter: blur(var(--glass-blur));
+  background: var(--color-surface);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 14px 36px -14px rgba(15, 23, 42, 0.14);
 }
 
 .learner-gate__header {
@@ -4835,44 +4874,59 @@ body:has(.learner-shell) .theme-toggle-global { inset-block-end: var(--space-4);
   gap: 0.6rem;
   min-height: 3.1rem;
   padding: 0.7rem 1.65rem;
-  border-radius: var(--radius-control, 0.75rem);
+  border-radius: var(--radius-control, 0.82rem);
   font-size: 0.98rem;
-  font-weight: 850;
+  font-weight: 800;
   cursor: pointer;
   text-decoration: none;
-  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    background 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    color 180ms ease;
   white-space: nowrap;
 }
 
 .learner-cta-btn--primary {
-  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  background: var(--btn-royal-gradient);
   color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  box-shadow:
-    0 6px 20px -2px rgba(37, 99, 235, 0.45),
-    0 0 12px rgba(37, 99, 235, 0.25);
+  border: 1px solid color-mix(in srgb, #0e2e80 28%, transparent);
+  box-shadow: var(--btn-royal-shadow);
 }
 
 .learner-cta-btn--primary:hover {
-  transform: translateY(-2px);
+  transform: translateY(-1px);
   box-shadow:
-    0 10px 28px 0 rgba(37, 99, 235, 0.55),
-    0 0 18px rgba(37, 99, 235, 0.4);
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 2px 4px rgba(15, 23, 42, 0.12),
+    0 10px 22px -8px rgba(24, 81, 205, 0.62);
   color: #ffffff;
 }
 
+.learner-cta-btn--primary:active {
+  transform: translateY(0) scale(0.985);
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.18), 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+
 .learner-cta-btn--secondary {
-  background: color-mix(in srgb, var(--color-surface) 88%, transparent);
+  background: var(--color-surface);
   color: var(--color-text);
   border: 1px solid var(--color-border);
-  backdrop-filter: blur(8px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 1px 2px rgba(15, 23, 42, 0.05);
 }
 
 .learner-cta-btn--secondary:hover {
-  transform: translateY(-2px);
-  border-color: #2563eb;
-  color: #2563eb;
-  background: var(--color-surface);
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--color-action) 46%, var(--color-border));
+  color: var(--color-action);
+  background: color-mix(in srgb, var(--color-info-bg) 65%, var(--color-surface));
+  box-shadow: 0 5px 14px -8px rgba(22, 79, 194, 0.26), 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+
+.learner-cta-btn--secondary:active {
+  transform: translateY(0) scale(0.985);
+  box-shadow: none;
 }
 
 /* Glassmorphic Stats Strip */
@@ -5502,27 +5556,35 @@ body:has(.learner-shell) .theme-toggle-global { inset-block-end: var(--space-4);
   border-radius: var(--radius-card, 1.25rem);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  box-shadow: 0 4px 16px -2px rgba(0, 0, 0, 0.03);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.045), 0 4px 12px -8px rgba(15, 23, 42, 0.08);
   text-decoration: none;
   overflow: hidden;
-  transition: all 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms ease,
+    box-shadow 180ms ease;
 }
 
 .learner-hub-card:hover {
-  transform: translateY(-4px);
-  border-color: color-mix(in srgb, var(--hub-accent, #2563eb) 45%, var(--color-border));
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--hub-accent, #2563eb) 52%, var(--color-border));
   box-shadow:
-    0 14px 30px -6px color-mix(in srgb, var(--hub-accent, #2563eb) 20%, transparent),
-    0 0 0 1px color-mix(in srgb, var(--hub-accent, #2563eb) 20%, transparent);
+    0 12px 26px -14px color-mix(in srgb, var(--hub-accent, #2563eb) 38%, rgba(15, 23, 42, 0.22)),
+    0 3px 10px -4px rgba(15, 23, 42, 0.08);
+}
+
+.learner-hub-card:active {
+  transform: translateY(0) scale(0.99);
 }
 
 [data-theme="dark"] .learner-hub-card {
-  background: rgba(15, 23, 42, 0.6);
-  border-color: rgba(255, 255, 255, 0.08);
+  background: var(--color-surface);
+  border-color: var(--color-border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.055), 0 6px 18px -10px rgba(0, 0, 0, 0.52);
 }
 
 [data-theme="dark"] .learner-hub-card:hover {
-  box-shadow: 0 16px 36px -6px rgba(0, 0, 0, 0.6);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 14px 30px -14px rgba(0, 0, 0, 0.72);
 }
 
 .learner-hub-card__top {
@@ -5777,5 +5839,33 @@ body:has(.learner-shell) .theme-toggle-global { inset-block-end: var(--space-4);
 
   .learner-stepper-roadmap {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .learner-cta-btn,
+  .learner-hub-card,
+  .learner-hub-card__icon-box,
+  .learner-hub-card__arrow,
+  .learner-stat-card,
+  .learner-skill-metric-card,
+  .learner-timeline__item,
+  .learner-glass-link {
+    transition: none;
+  }
+  .learner-cta-btn:hover,
+  .learner-cta-btn:active,
+  .learner-hub-card:hover,
+  .learner-hub-card:active,
+  .learner-hub-card:hover .learner-hub-card__icon-box,
+  .learner-hub-card:hover .learner-hub-card__arrow,
+  .learner-stat-card:hover,
+  .learner-skill-metric-card:hover,
+  .learner-timeline__item:hover,
+  .learner-glass-link:hover {
+    transform: none;
+  }
+  .learner-empty-activity__icon {
+    animation: none;
   }
 }

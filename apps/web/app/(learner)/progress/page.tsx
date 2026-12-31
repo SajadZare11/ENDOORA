@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@endoora/ui";
 import { useEffect, useState } from "react";
 import { useLearnerHome } from "../../../components/learner/LearnerShell";
@@ -9,6 +10,8 @@ import { Tamrin20ProgressWidget } from "@/components/highschool/tamrin20";
 import { getLearnerTwin } from "@/lib/ai/learner-twin-store";
 import { useSkillMetrics } from "@/components/learner/useSkillMetrics";
 import styles from "./progress.module.css";
+
+const TwinRadarChart = dynamic(() => import("../../../components/twin/TwinRadarChart"));
 
 
 interface XPTransactionItem {
@@ -100,8 +103,22 @@ export default function ProgressPage() {
   )) ? getLearnerTwin()?.getIELTSForecast() : null;
 
   if (isFa) {
-    return <PersianProgress skills={dynamicSkills} transactions={gamification.recent_transactions}
-      xp={gamification.total_xp} streak={gamification.current_streak} forecast={forecast} />;
+    return <PersianProgress
+      skills={dynamicSkills}
+      transactions={gamification.recent_transactions}
+      xp={gamification.total_xp}
+      streak={gamification.current_streak}
+      gamification={gamification}
+      forecast={forecast}
+      radar={snapshot && (
+        <TwinRadarChart
+          snapshot={snapshot}
+          forecastBand={forecast?.overall.band}
+          forecastCefr={forecast?.predictedCEFR}
+          isFa
+        />
+      )}
+    />;
   }
 
   return (

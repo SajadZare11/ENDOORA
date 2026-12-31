@@ -26,7 +26,8 @@ function subscribeToAttempts(refresh: () => void) {
 }
 
 function attemptsSnapshot() {
-  return JSON.stringify(listAttemptsFromStorage());
+  return JSON.stringify(listAttemptsFromStorage().filter(a=>a.status==="submitted")
+    .sort((a,b)=>Date.parse(b.finished_at??b.started_at)-Date.parse(a.finished_at??a.started_at)));
 }
 
 export function IELTSCatalog() {

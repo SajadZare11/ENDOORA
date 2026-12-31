@@ -165,7 +165,8 @@ def _speaking_feedback(user, data):
     if sum(p["word_count"] for p in parts) < 35:
         report["advice"].append("برای تحلیل زبان به گفتار بیشتری نیاز است.")
         return report
-    independent = (all(audio) and len({a["audio"] for a in audio}) == 3
+    mixed_references = len({a.get("accent") for a in audio if a}) > 1
+    independent = (all(audio) and not mixed_references and len({a["audio"] for a in audio}) == 3
                    and len({a["text"] for a in audio}) == 3)
     analysis = evaluate_speaking_hybrid(
         "\n".join(texts), topic_title=" ".join(data["prompts"]),
@@ -179,7 +180,8 @@ def _speaking_feedback(user, data):
     report["annotations"] = [issue.to_ielts_annotation() for issue in analysis["issues"]]
     report["advice"] = [tip for tip in analysis.get("advice_fa", []) if "تلفظ" not in tip]
     if not independent:
-        report["advice"].insert(0, "برای نمرهٔ کامل، سه ضبط مجزا را با متن همان بخش تحلیل کنید.")
+        report["advice"].insert(0, "هر سه بخش را با یک مرجع تلفظ تحلیل کنید." if mixed_references else
+                                "برای نمرهٔ کامل، سه ضبط مجزا را با متن همان بخش تحلیل کنید.")
         return report
     report["criteria"]["fc"] = analysis["bands"]["fc"]
     for i, part in enumerate(parts, 1):

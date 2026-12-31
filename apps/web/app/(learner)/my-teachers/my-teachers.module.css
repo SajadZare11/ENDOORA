@@ -2,16 +2,18 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
+  max-inline-size: var(--panel-width, 62rem);
+  margin-inline: auto;
   padding-block-end: var(--space-12);
   inline-size: 100%;
 }
 
 .headerCard {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-card);
+  background: var(--paper, var(--color-surface));
+  border: 1px solid var(--line, var(--color-border));
+  border-radius: var(--panel-radius, var(--radius-card));
   padding: var(--space-6);
-  box-shadow: var(--shadow-subtle);
+  box-shadow: var(--panel-shadow-rest, var(--shadow-subtle));
   position: relative;
   overflow: hidden;
 }
@@ -26,14 +28,15 @@
 }
 
 .title {
-  font-size: var(--font-size-page-title);
+  font-size: var(--panel-title, var(--font-size-page-title));
   font-weight: 800;
+  letter-spacing: normal;
   color: var(--color-text);
   margin: 0 0 var(--space-2) 0;
 }
 
 .description {
-  color: var(--color-muted);
+  color: var(--sub, var(--color-muted));
   font-size: var(--font-size-body);
   line-height: var(--line-height-body-persian);
   margin: 0 0 var(--space-4) 0;
@@ -41,10 +44,11 @@
 }
 
 .acceptCard {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-card);
+  background: var(--paper, var(--color-surface));
+  border: 1px solid var(--line, var(--color-border));
+  border-radius: var(--panel-radius, var(--radius-card));
   padding: var(--space-5);
+  box-shadow: var(--panel-shadow-rest, var(--shadow-subtle));
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
@@ -57,15 +61,21 @@
 }
 
 .input {
-  background: var(--color-surface-subtle);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-control);
+  background: var(--paper, var(--color-surface));
+  border: 1px solid var(--line, var(--color-border));
+  border-radius: .78rem;
   padding-inline: var(--space-3);
   padding-block: var(--space-2);
   font-size: var(--font-size-body);
   color: var(--color-text);
   flex: 1;
   min-inline-size: 16rem;
+  box-shadow: var(--panel-shadow-btn-secondary);
+  transition: border-color var(--panel-t, 180ms) ease, box-shadow var(--panel-t, 180ms) ease;
+}
+
+.input:hover {
+  border-color: var(--line-hover, var(--blue, var(--color-action)));
 }
 
 .button {
@@ -73,20 +83,31 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  background: var(--color-endoora-blue);
-  color: var(--color-surface);
-  border: none;
-  border-radius: var(--radius-control);
-  padding-inline: var(--space-4);
+  background: var(--panel-action-grad, var(--color-endoora-blue));
+  color: #ffffff;
+  border: 1px solid var(--panel-action-border, transparent);
+  border-radius: .82rem;
+  padding-inline: var(--space-5);
   padding-block: var(--space-2);
-  font-weight: 600;
+  font-weight: 750;
   font-size: var(--font-size-body);
   cursor: pointer;
-  transition: filter var(--transition-fast, 150ms ease);
+  box-shadow: var(--panel-shadow-btn-primary);
+  transition:
+    transform var(--panel-t, 180ms) var(--panel-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    background var(--panel-t, 180ms) ease,
+    box-shadow var(--panel-t, 180ms) ease;
 }
 
-.button:hover {
-  filter: brightness(1.1);
+.button:hover:not(:disabled) {
+  background: var(--panel-action-grad-hover, var(--panel-hover, var(--color-action-hover)));
+  transform: translateY(-1px);
+  box-shadow: var(--panel-shadow-btn-primary-hover);
+}
+
+.button:active:not(:disabled) {
+  transform: translateY(0) scale(0.985);
+  box-shadow: var(--panel-shadow-btn-primary-active);
 }
 
 .teachersGrid {
@@ -96,13 +117,19 @@
 }
 
 .teacherCard {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-card);
+  background: var(--paper, var(--color-surface));
+  border: 1px solid var(--line, var(--color-border));
+  border-radius: var(--panel-radius, var(--radius-card));
   padding: var(--space-5);
+  box-shadow: var(--panel-shadow-rest, var(--shadow-subtle));
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
+  transition: border-color var(--panel-t, 180ms) ease;
+}
+
+.teacherCard:hover {
+  border-color: var(--line-hover, var(--line, var(--color-border)));
 }
 
 .badge {
@@ -110,21 +137,21 @@
   align-items: center;
   padding-inline: var(--space-2);
   padding-block: var(--space-1);
-  border-radius: var(--radius-badge);
+  border-radius: var(--radius-pill, 999px);
   font-size: var(--font-size-meta);
-  font-weight: 600;
-  background: var(--color-info-bg);
-  color: var(--color-info-text);
-  border: 1px solid var(--color-info-border);
+  font-weight: 700;
+  background: var(--soft, var(--color-info-bg));
+  color: var(--blue, var(--color-info-text));
+  border: 1px solid var(--line-soft-box, var(--color-info-border));
   inline-size: fit-content;
 }
 
 .notice {
   padding: var(--space-4);
-  border: 1px solid var(--color-info-border);
-  border-radius: var(--radius-control);
-  background: var(--color-info-bg);
-  color: var(--color-info-text);
+  border: 1px solid var(--line-soft-box, var(--color-info-border));
+  border-radius: .85rem;
+  background: var(--soft, var(--color-info-bg));
+  color: var(--blue, var(--color-info-text));
   font-size: var(--font-size-meta);
   line-height: 1.6;
 }
@@ -132,6 +159,21 @@
 .emptyState {
   text-align: center;
   padding: var(--space-8);
-  color: var(--color-muted);
+  border: 1px dashed var(--line, var(--color-border));
+  border-radius: var(--panel-radius, var(--radius-card));
+  background: var(--paper, var(--color-surface));
+  color: var(--sub, var(--color-muted));
   font-size: var(--font-size-body);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .input,
+  .button,
+  .teacherCard {
+    transition: none;
+  }
+  .button:hover:not(:disabled),
+  .button:active:not(:disabled) {
+    transform: none;
+  }
 }

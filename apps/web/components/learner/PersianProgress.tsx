@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useStudy, SaveStatus, PathCredit } from "./PersianStudy";
 import { recentActivities } from "@/lib/student-study";
 import { digits, pathSummary } from "@/lib/student-learning";
@@ -13,14 +13,27 @@ import s from "./persian-learning.module.css";
 import ui from "./school.module.css";
 import { recentStudy } from "@/lib/student-school";
 import { useCourseTask } from "./useCourseTask";
+import { useSkillsClub } from "./useSkillsClub";
 
 export const skillLabels = {
-  grammar: ["دستور زبان", "/practice-ai"],
-  vocabulary: ["واژگان", "/review"],
-  reading: ["درک مطلب", "/practice?skill=reading"],
-  listening: ["شنیداری", "/listening"],
-  speaking: ["مکالمه", "/pronunciation"],
-  writing: ["نوشتن", "/writing"],
+  grammar: ["دستور زبان", "/skills/grammar"],
+  vocabulary: ["واژگان", "/skills/vocabulary"],
+  reading: ["درک مطلب", "/skills/reading"],
+  listening: ["شنیداری", "/skills/listening"],
+  speaking: ["مکالمه", "/skills/speaking"],
+  writing: ["نوشتن", "/skills/writing"],
+};
+
+type GamificationView = {
+  current_level: number;
+  level_title_fa: string;
+  current_threshold: number;
+  next_threshold: number;
+  xp_to_next_level: number;
+  progress_percent: number;
+  longest_streak: number;
+  freeze_credits_remaining: number;
+  is_streak_active_today: boolean;
 };
 
 type Props = {
@@ -28,10 +41,12 @@ type Props = {
   transactions: { id: number | string; amount: number; reason: string; created_at: string }[];
   xp: number;
   streak: number;
+  gamification?: GamificationView;
   forecast?: { overall: { band: number }; predictedCEFR: string } | null;
+  radar?: ReactNode;
 };
 
-export function PersianProgress({ skills, transactions, xp, streak, forecast }: Props) {
+export function PersianProgress({ skills, transactions, xp, streak, gamification, forecast, radar }: Props) {
   const { data } = useLearnerHome();
   const { progress, study, assessments = [] } = useStudy();
   const course = useCourseTask(data.active_course);
@@ -40,8 +55,9 @@ export function PersianProgress({ skills, transactions, xp, streak, forecast }: 
     .sort((a,b) => b.percent - a.percent);
   const weakest = measured.at(-1);
   const path = pathSummary(progress);
+  const skillsClub = useSkillsClub(path.tier);
   const placed = data.path_steps.some((step) => step.id === "placement" && step.state === "complete");
-  const activities = recentActivities(study, data.recent_activities ?? []);
+  const activities = recentActivities(study, data.recent_activities ?? [], skillsClub.recentActivities);
   const anyMeasured = skills.some((skill) => skill.evidenceCount > 0 && Number.isFinite(skill.percent));
   const [all, showAll] = useState(false);
   return (
@@ -50,26 +66,116 @@ export function PersianProgress({ skills, transactions, xp, streak, forecast }: 
         <h1>پیشرفت من</h1>
         <Link href={placed ? "/placement/report" : "/placement"}>{placed ? "نتیجه تعیین سطح" : "شروع تعیین سطح"}</Link>
       </div>
-      {course && <section className={s.suggestion}>
-        <div><h2>ادامهٔ دوره · {course.title}</h2><p>{course.detail}</p></div>
-        <Link href={course.href}>{course.button}<PanelIcon name="next"/></Link>
-      </section>}
-      <section className={s.hero}>
-        <div>
-          <strong>{course ? "مسیر خودآموز" : "مسیر یادگیری من"}</strong>
-          <SaveStatus />
-          <h2>{digits(path.passed)} از {digits(path.total)} مرحله</h2>
-          <progress value={path.passed} max={path.total} aria-label="مراحل گذرانده شده" />
-          <PathCredit />
-          <p>{path.next ? `درس بعدی · ${path.next.node.titleFa}` : "همه بخش‌ها را گذرانده‌ای."}</p>
+      {course ? (
+        <div className={s.learnSplitGrid}>
+          <section className={`${s.learnSplitCard} ${s.learnSplitSelf}`} aria-label="ادامهٔ دوره">
+            <div className={s.learnSplitBody}>
+              <div className={s.learnSplitMeta}>
+                <span className={s.learnSplitBadge}>ادامهٔ دوره</span>
+              </div>
+              <h2>{course.title}</h2>
+              <p>{course.detail}</p>
+            </div>
+            <div className={s.learnSplitFoot}>
+              <Link className={s.learnSplitSecondary} href={course.href}>
+                {course.button}
+                <PanelIcon name="next" />
+              </Link>
+            </div>
+          </section>
+
+          <section className={`${s.learnSplitCard} ${s.learnSplitCourse}`} aria-label="مسیر خودآموز">
+            <div className={s.learnSplitBody}>
+              <div className={s.learnSplitMeta}>
+                <strong className={s.learnSplitTag}>مسیر خودآموز</strong>
+                <SaveStatus />
+              </div>
+              <h2>{digits(path.passed)} از {digits(path.total)} مرحله</h2>
+              <progress value={path.passed} max={path.total} aria-label="مراحل گذرانده شده" />
+              <PathCredit />
+              <p>{path.next ? `درس بعدی · ${path.next.node.titleFa}` : "همه بخش‌ها را گذرانده‌ای."}</p>
+            </div>
+            <div className={s.learnSplitFoot}>
+              <Link className={s.primary} href="/learn">
+                {path.passed ? "ادامه مسیر" : "شروع یادگیری"}
+                <PanelIcon name="arrow" />
+              </Link>
+            </div>
+          </section>
         </div>
-        <Link className={s.primary} href="/learn">{path.passed ? "ادامه مسیر" : "شروع یادگیری"}<PanelIcon name="arrow" /></Link>
+      ) : (
+        <section className={s.hero}>
+          <div>
+            <strong>مسیر یادگیری من</strong>
+            <SaveStatus />
+            <h2>{digits(path.passed)} از {digits(path.total)} مرحله</h2>
+            <progress value={path.passed} max={path.total} aria-label="مراحل گذرانده شده" />
+            <PathCredit />
+            <p>{path.next ? `درس بعدی · ${path.next.node.titleFa}` : "همه بخش‌ها را گذرانده‌ای."}</p>
+          </div>
+          <Link className={s.primary} href="/learn">{path.passed ? "ادامه مسیر" : "شروع یادگیری"}<PanelIcon name="arrow" /></Link>
+        </section>
+      )}
+      <section className={s.gamifyGrid} aria-label="سطح، امتیاز و پیوستگی تمرین">
+        <div className={s.gamifyCard} data-card="level">
+          <div className={s.gamifyCardTop}>
+            <span className={s.gamifyPill}>
+              <span aria-hidden="true">🎖️</span>
+              سطح {digits(gamification?.current_level ?? 1)}
+            </span>
+            <strong className={s.gamifyXp}>{digits(xp)} <bdi dir="ltr">XP</bdi></strong>
+          </div>
+          <div className={s.gamifyBody}>
+            <h2>{gamification?.level_title_fa || "کاوشگر نوآموز"}</h2>
+            <p className={s.hint}>
+              {digits(gamification?.xp_to_next_level ?? 100)} امتیاز تا سطح بعدی ({digits(gamification?.next_threshold ?? 100)} <bdi dir="ltr">XP</bdi>)
+            </p>
+            <div className={s.gamifyMeter}>
+              <div className={s.gamifyMeterTrack} role="progressbar" aria-label="پیشرفت تا سطح بعدی"
+                aria-valuenow={gamification?.progress_percent ?? 0} aria-valuemin={0} aria-valuemax={100}>
+                <span className={s.gamifyMeterFill} style={{ width: `${Math.max(0, Math.min(100, gamification?.progress_percent ?? 0))}%` }} />
+              </div>
+              <div className={s.gamifyMeterMeta}>
+                <span>{digits(gamification?.current_threshold ?? 0)} <bdi dir="ltr">XP</bdi></span>
+                <strong>{digits(gamification?.progress_percent ?? 0)}٪</strong>
+                <span>{digits(gamification?.next_threshold ?? 100)} <bdi dir="ltr">XP</bdi></span>
+              </div>
+            </div>
+          </div>
+          <Link href="/badges" className={s.gamifyFootLink}>
+            <span><span aria-hidden="true">🏆</span> تالار نشان‌ها و دستاوردها</span>
+            <PanelIcon name="next" />
+          </Link>
+        </div>
+
+        <div className={s.gamifyCard} data-card="streak">
+          <div className={s.gamifyCardTop}>
+            <span className={s.gamifyLabel}>تمرین پیاپی</span>
+            <span className={s.gamifyShield} title="سپر انجماد برای جلوگیری از قطع شدن استریک">
+              <span aria-hidden="true">🛡️</span>
+              {digits(gamification?.freeze_credits_remaining ?? 1)} سپر فرصت
+            </span>
+          </div>
+          <div className={s.gamifyBody}>
+            <div className={s.gamifyStreakRow}>
+              <span className={s.gamifyFlame} aria-hidden="true">🔥</span>
+              <strong className={s.gamifyStreakCount}>{digits(streak)}</strong>
+              <span className={s.hint}>روز متوالی</span>
+            </div>
+            <div className={s.gamifyMetaRow}>
+              <span>بهترین رکورد: <strong>{digits(gamification?.longest_streak ?? streak)} روز</strong></span>
+              <span aria-hidden="true">·</span>
+              <span className={gamification?.is_streak_active_today ? s.gamifyActiveToday : s.hint}>
+                {gamification?.is_streak_active_today ? "✓ امروز ثبت شده" : "امروز هنوز ثبت نشده"}
+              </span>
+            </div>
+          </div>
+          <Link href="/review" className={s.gamifyFootLink}>
+            <span>مرور واژه‌های امروز · <strong>{digits(data.srs_due_count)}</strong> واژه</span>
+            <PanelIcon name="next" />
+          </Link>
+        </div>
       </section>
-      <div className={s.metrics}>
-        <span><b>{digits(streak)}</b>روز تمرین پیاپی</span>
-        <span><b>{digits(xp)}</b>امتیاز حساب</span>
-        <Link href="/review"><b>{digits(data.srs_due_count)}</b>واژه برای مرور</Link>
-      </div>
       <section className={s.box}>
         <div className={s.heading}><h2>هفت روز گذشته</h2><strong>{digits(current)} روز فعال</strong></div>
         <p className={s.hint}>تعداد فعالیت‌های متفاوت هر روز · در هفت روز قبل از آن، {digits(previous)} روز تمرین کردی.</p>
@@ -82,7 +188,7 @@ export function PersianProgress({ skills, transactions, xp, streak, forecast }: 
         </div>
         {weakest && measured[0].percent !== weakest.percent && <div className={s.links}>
           <strong>قوی‌ترین مهارت · {skillLabels[measured[0].id][0]}</strong>
-          <Link href={skillLabels[weakest.id][1]}>تقویت {skillLabels[weakest.id][0]} ←</Link>
+          <Link href={skillsClub.bySkill[weakest.id]?.gameHref ?? skillLabels[weakest.id][1]}>تقویت {skillLabels[weakest.id][0]} ←</Link>
         </div>}
       </section>
       {assessments.length > 1 && <section className={s.box}>
@@ -93,26 +199,64 @@ export function PersianProgress({ skills, transactions, xp, streak, forecast }: 
         </div>)}
       </section>}
       <PersianSuggestion />
+      {radar}
       <div className={s.heading}>
         <h2>مهارت‌های من</h2>
-        <Link href="/twin">وضعیت یادگیری من</Link>
+        <div className={s.headingActions}>
+          <Link href={`/learn?tab=skills&cefr=${path.tier}`}>باشگاه مهارت‌ها</Link>
+          <Link href="/twin">وضعیت یادگیری من</Link>
+        </div>
       </div>
       <p className={s.hint}>{anyMeasured
-        ? "درصدها برآوردی از تمرین‌های ثبت‌شده هستند. برای تمرین، یک مهارت را انتخاب کن."
-        : "هنوز تمرین کافی برای برآورد مهارت‌ها ثبت نشده است. برای شروع، یک مهارت را انتخاب کن."}</p>
-      <section className={s.skills} aria-label="مهارت‌های من">
+        ? `درصدها برآوردی از تمرین‌های ثبت‌شده هستند و پیشرفت آرکید سطح ${path.tier} کنار هر مهارت نمایش داده می‌شود.`
+        : `برای شروع ارزیابی و تثبیت هر مهارت در سطح ${path.tier}، بازی مهارتی یا درس‌نامه آن را باز کن.`}</p>
+      <section className={s.progressSkillsGrid} aria-label="مهارت‌های من">
         {skills.map((skill) => {
-          const [name, href] = skillLabels[skill.id];
+          const [name] = skillLabels[skill.id];
+          const clubItem = skillsClub.bySkill[skill.id];
           const measured = skill.evidenceCount > 0 && Number.isFinite(skill.percent);
           const score = Math.max(0, Math.min(100, skill.percent));
           return (
-            <Link href={href} key={skill.id}>
-              <span><strong>{name}</strong><PanelIcon name="next" /></span>
-              {measured ? <>
-                <span>{digits(score)}٪ <bdi>{skill.cefr}</bdi></span>
+            <article className={s.progressSkillCard} key={skill.id} data-skill-tone={skill.id}>
+              <div className={s.progressSkillHead}>
+                <span className={s.progressSkillName}>
+                  <span aria-hidden="true">{clubItem.meta.icon}</span>
+                  <strong>{name}</strong>
+                </span>
+                {measured ? (
+                  <span className={s.progressSkillCefr}>
+                    {digits(score)}٪ · <bdi>{skill.cefr}</bdi>
+                  </span>
+                ) : (
+                  <small className={s.hint}>سطح <bdi>{path.tier}</bdi></small>
+                )}
+              </div>
+
+              {measured ? (
                 <progress value={score} max={100} aria-label={name} />
-              </> : anyMeasured && <small>نیاز به تمرین بیشتر</small>}
-            </Link>
+              ) : (
+                <progress value={clubItem.percent} max={100} aria-label={name} />
+              )}
+
+              <div className={s.progressSkillArcadeRow}>
+                <span>
+                  آرکید <bdi>{path.tier}</bdi>:{" "}
+                  {skill.id === "reading"
+                    ? `${digits(clubItem.completedStages)}/${digits(clubItem.totalStages)} داستان`
+                    : `مرحله ${digits(clubItem.unlockedLevel)}/${digits(clubItem.totalStages)}`}
+                </span>
+                <strong>{digits(clubItem.starsEarned)} ⭐</strong>
+              </div>
+
+              <div className={s.progressSkillLinks}>
+                <Link href={clubItem.gameHref} className={s.progressSkillPlayLink}>
+                  بازی مهارتی
+                </Link>
+                <Link href={clubItem.studioHref} className={s.progressSkillStudioLink}>
+                  درس‌نامه
+                </Link>
+              </div>
+            </article>
           );
         })}
       </section>

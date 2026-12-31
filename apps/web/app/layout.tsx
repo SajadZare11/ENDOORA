@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 import "./globals.css";
 import "@endoora/ui/tokens.css";
 import "@endoora/ui/components.css";
@@ -60,19 +61,13 @@ export default function RootLayout({children}:{children:React.ReactNode}) {
       className={`${vazirmatn.variable} ${inter.variable}`}
       suppressHydrationWarning
     >
-      <head>
-        <script
-          id="endoora-theme-bootstrap"
-          dangerouslySetInnerHTML={{ __html: themeBootstrap }}
-          suppressHydrationWarning
-        />
-        <script
-          id="endoora-locale-bootstrap"
-          dangerouslySetInnerHTML={{ __html: localeBootstrap }}
-          suppressHydrationWarning
-        />
-      </head>
       <body>
+        <Script id="endoora-theme-bootstrap" strategy="beforeInteractive">
+          {themeBootstrap}
+        </Script>
+        <Script id="endoora-locale-bootstrap" strategy="beforeInteractive">
+          {localeBootstrap}
+        </Script>
         <LocaleProvider>
           <ImpersonationBanner />
           <NetworkBandwidthBanner />

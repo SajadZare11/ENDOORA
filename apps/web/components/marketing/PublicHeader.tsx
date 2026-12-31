@@ -8,7 +8,11 @@ import {
   type PublicLocale,
 } from "../../lib/public-site";
 import styles from "./public-shell.module.css";
-import { AccountActions } from "./AccountEntryLink";
+import { AccountActions, useAccountSession } from "./AccountEntryLink";
+import {
+  StudentHeaderControls,
+  getCachedStudentGreetingName,
+} from "../learner/StudentHeaderControls";
 
 export const PUBLIC_NAV = [
   { path: "/skills/school", fa: "زبان دبیرستان", en: "High School English" },
@@ -103,6 +107,24 @@ export function PublicHeader({
 }: PublicHeaderProps) {
   const isFa = locale === "fa";
   const sectionTheme = getHeaderSectionTheme(currentPath);
+  const [session, setSession] = useAccountSession(!hideAuthActions);
+  const authenticatedLearner =
+    !hideAuthActions &&
+    session.kind === "authenticated" &&
+    session.account.role === "learner"
+      ? session.account
+      : null;
+  const hasCompactControls = Boolean(extraActions || authenticatedLearner);
+  const showDefaultAuthActions = !hideAuthActions && !authenticatedLearner;
+
+  const learnerUserId = authenticatedLearner?.id
+    ? String(authenticatedLearner.id)
+    : "";
+  const learnerGreetingName = authenticatedLearner
+    ? getCachedStudentGreetingName(learnerUserId) ||
+      authenticatedLearner.email?.split("@")[0] ||
+      (isFa ? "زبان‌آموز" : "Student")
+    : "";
 
   return (
     <header
@@ -110,6 +132,7 @@ export function PublicHeader({
       className={styles.header}
       data-section-theme={sectionTheme}
       data-panel-mode={fullWidth ? "true" : undefined}
+      data-compact-controls={hasCompactControls ? "true" : undefined}
     >
       <div className={styles.headerInner}>
         <Link
@@ -150,10 +173,20 @@ export function PublicHeader({
 
         <div className={styles.actions}>
           {extraActions}
-          {!hideAuthActions ? (
+          {authenticatedLearner ? (
+            <StudentHeaderControls
+              userId={learnerUserId}
+              greetingName={learnerGreetingName}
+              pathname={currentPath}
+              locale={locale}
+              onLoggedOut={() => setSession({ kind: "anonymous" })}
+            />
+          ) : null}
+          {showDefaultAuthActions ? (
             <div className={styles.desktopAuthGroup}>
               <AccountActions
                 locale={locale}
+                session={session}
                 primaryClassName={styles.primaryCta}
                 secondaryClassName={styles.secondaryCta}
               />
@@ -180,10 +213,11 @@ export function PublicHeader({
                   </Link>
                 ))}
               </div>
-              {!hideAuthActions ? (
+              {showDefaultAuthActions ? (
                 <div className={styles.mobileAuthSection}>
                   <AccountActions
                     locale={locale}
+                    session={session}
                     primaryClassName={styles.mobilePrimaryCta}
                     secondaryClassName={styles.mobileSecondaryCta}
                     mobile

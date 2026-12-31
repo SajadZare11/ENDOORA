@@ -43,6 +43,7 @@ def receipt(user, part, text, result):
     return signing.dumps({
         "user": str(user.pk), "part": part, "text": fingerprint(text),
         "prosody": result.get("prosody"),
+        "accent": result.get("accent"),
         **{k: result[k] for k in ("duration", "phones", "score", "pauses", "audio")},
     }, salt=SALT)
 
@@ -164,6 +165,7 @@ def analyse(upload, text, accent):
     if phones < 20:
         raise ValueError("نمونه برای تحلیل واج‌ها کافی نیست.")
     return {"duration": round(len(samples)/SAMPLE_RATE, 2), "score": pronunciation_accuracy(total/phones),
+            "accent": accent,
             "phones": phones, "pauses": pauses, "matched": similarity, "coverage": coverage,
             "prosody": describe(samples, timed),
             "weak": sorted(weak, key=lambda x: x["score"])[:5],

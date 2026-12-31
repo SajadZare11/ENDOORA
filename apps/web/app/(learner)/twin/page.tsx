@@ -56,20 +56,86 @@ export default function LearnerTwinPage() {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
-  if (isFa) return <PersianProfile advanced={snapshot && <>
-    <details><summary>نمودار مهارت‌ها</summary><TwinRadarChart snapshot={snapshot} isFa /></details>
-    <details><summary>روند احتمالی پیشرفت</summary><TwinFuture snapshot={snapshot} isFa /></details>
-    <details><summary>ارتباط مهارت‌ها</summary><TwinConstellation snapshot={snapshot} isFa /></details>
-  </>}>
-    <details><summary>شبیه‌ساز آزمون</summary><TwinMock isFa /></details>
-    <details><summary>روش محاسبه</summary><TwinPipeline isFa /></details>
-    <Link href="/account/data-controls">تنظیمات داده‌ها</Link>
-    <button onClick={exportModel} disabled={!snapshot}>دریافت نسخه داده‌ها</button>
-    <button onClick={() => setConfirmReset(!confirmReset)}>بازنشانی مدل یادگیری</button>
-    {confirmReset && <div><p>سوابق مدل یادگیری در این مرورگر پاک شود؟</p>
-      <button onClick={() => { resetLearnerTwin(); setConfirmReset(false); }}>بله، پاک شود</button>
-      <button onClick={() => setConfirmReset(false)}>انصراف</button></div>}
-  </PersianProfile>;
+  if (isFa) return (
+    <PersianProfile
+      radar={snapshot && (
+        <TwinRadarChart
+          snapshot={snapshot}
+          forecastBand={forecast?.overall.band}
+          forecastCefr={forecast?.predictedCEFR}
+          isFa
+        />
+      )}
+      forecastCard={snapshot && (
+        <section className={styles.card}>
+          <div className={styles.sectionHead}>
+            <div>
+              <span className={styles.eyebrow}>کارنامه هوشمند پیش‌بینی</span>
+              <h2 className={styles.sectionTitle}>پیش‌بینی نمره مهارت‌های چهارگانه</h2>
+              <p className={styles.sectionDesc}>
+                بر مبنای عملکرد واقعی تو در تمرین‌ها، لایتنر و آزمون‌ها محاسبه می‌شود.
+              </p>
+            </div>
+            <div className={styles.overallScoreBadge}>
+              <span className={styles.overallScoreLabel}>نمره تخمینی کل</span>
+              <strong className={styles.overallScoreValue}>
+                {forecast?.overall.band
+                  ? `Band ${forecast.overall.band.toFixed(1)} · ${forecast.predictedCEFR}`
+                  : "در حال کالیبره‌شدن"}
+              </strong>
+            </div>
+          </div>
+          <div className={styles.bandGrid}>
+            {IELTS_SKILLS.map((skill) => {
+              const b = forecast?.[skill];
+              const meta = SKILL_META[skill];
+              const count = snapshot.modalityMastery[skill].evidenceCount;
+              return (
+                <div key={skill} className={`${styles.bandCard} ${styles[meta.colorClass]}`}>
+                  <div className={styles.bandCardTop}>
+                    <span className={styles.bandSkillIcon}>{meta.icon}</span>
+                    <span className={styles.bandSkillName}>{meta.fa}</span>
+                  </div>
+                  <strong className={styles.bandScore}>
+                    {count && b ? b.band.toFixed(1) : "—"}
+                  </strong>
+                  <div className={styles.bandCardFooter}>
+                    <span className={styles.bandIntervalText}>
+                      {count && b
+                        ? `محدوده نمره: ${b.ci95[0].toFixed(1)} تا ${b.ci95[1].toFixed(1)}`
+                        : "در انتظار اولین تمرین"}
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+      future={snapshot && <TwinFuture snapshot={snapshot} isFa />}
+      constellation={snapshot && <TwinConstellation snapshot={snapshot} isFa />}
+      simulator={
+        <>
+          <TwinMock isFa />
+          <TwinPipeline isFa />
+        </>
+      }
+      controls={
+        <div className={styles.evidenceActionRow}>
+          <Link href="/account/data-controls">تنظیمات داده‌ها</Link>
+          <button type="button" onClick={exportModel} disabled={!snapshot}>دریافت نسخه داده‌ها</button>
+          <button type="button" onClick={() => setConfirmReset(!confirmReset)}>بازنشانی مدل یادگیری</button>
+          {confirmReset && (
+            <div>
+              <p>سوابق مدل یادگیری در این مرورگر پاک شود؟</p>
+              <button type="button" onClick={() => { resetLearnerTwin(); setConfirmReset(false); }}>بله، پاک شود</button>
+              <button type="button" onClick={() => setConfirmReset(false)}>انصراف</button>
+            </div>
+          )}
+        </div>
+      }
+    />
+  );
 
   const tabs = isFa
     ? [

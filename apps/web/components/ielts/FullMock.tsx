@@ -3,7 +3,10 @@
 import Link from "next/link";
 import { ListeningSheet } from "./ListeningSheet";
 import { Feedback } from "./Feedback";
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { MockProgress, ScoreOverview } from "./MockProgress";
+import type { HistoryRow, Scores } from "@/lib/ielts-progress";
+import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react";
+import { getActiveUserId } from "@/lib/client-storage";
 import { useRouter, useSearchParams } from "next/navigation";
 import { endooraApi, EndooraApiError } from "@/lib/endoora-api";
 import { usePracticeDraftSave } from "@/lib/use-practice-draft-save";
@@ -21,18 +24,16 @@ type Section = {
   skill: string; instructions: string; audio: string;
   tasks: { id: string; part: number; audio?: string; pages?: string[]; title: string; text: string; image: string; questions: Question[] }[];
 };
-type PartScore = { correct: number; total: number; blank: number; part: number };
-type Objective = { correct: number; total: number; band: number; blank?: number; parts?: PartScore[] };
 type Base = { id: string; title: string; recorded: number[] };
 type Active = Base & { current: Section; revision: number; now: string; deadline: string; answers: Answers };
 type Report = Base & {
   general?: boolean;
-  scores: { listening: Objective; reading: Objective; writing?: number; speaking?: number; overall?: number; rubric?: Record<string, Record<string, number>> };
+  scores: Scores;
   feedback: string; answers: Record<string, Answers>; sections: Section[];
 };
 type Catalog = {
   tests: { id: string; title: string; minutes: number }[];
-  history: { id: string; title: string; started: string; finished: string | null; reviewed: boolean }[];
+  history: HistoryRow[];
 };
 const base = "/ielts/mocks/";
 
@@ -349,21 +350,27 @@ function Exam({ attempt, onNext, reload }: {
 function Results({ report }: { report: Report }) {
   const { scores } = report;
   const heading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => { heading.current?.focus(); }, []);
+  useEffect(() => {
+    const section = document.getElementById(window.location.hash.slice(1));
+    if (section instanceof HTMLDetailsElement && section.id.startsWith("review-")) {
+      section.open = true;
+      section.querySelector("summary")?.focus();
+      section.scrollIntoView({block:"center"});
+    } else heading.current?.focus();
+  }, []);
   return <>
     <h1 ref={heading} tabIndex={-1}>کارنامه تمرینی</h1>
     <p lang="en" dir="ltr">{report.title}</p>
+    <ScoreOverview scores={scores} />
     {(["listening", "reading"] as const).map(skill => {
       const score = scores[skill];
       return <section key={skill}>
-        <h2 lang="en" dir="ltr">{skill} · {score.correct}/{score.total} · Estimated band {score.band}</h2>
+        <h2>{skill==="listening"?"جزئیات شنیداری":"جزئیات خواندن"}</h2>
         {score.blank !== undefined && <p>{score.correct} درست، {score.total - score.correct - score.blank} نادرست و {score.blank} بی‌پاسخ</p>}
         {score.parts?.map(row => <p key={row.part}>بخش {row.part} · {row.correct} درست از {row.total} سؤال و {row.blank} بی‌پاسخ</p>)}
       </section>;
     })}
-    {scores.overall === undefined ? <p role="status">نمرهٔ کل پس از ارزیابی نگارش و گفتار توسط ارزیاب نمایش داده می‌شود.</p> : <>
-      <p lang="en" dir="ltr">Writing {scores.writing} · Speaking {scores.speaking} · Estimated overall band {scores.overall}</p>
-      <p>نمرهٔ کل میانگین چهار مهارت است که به نزدیک‌ترین نیم‌باند گرد می‌شود.</p>
+    {scores.overall !== undefined && <>
       {scores.rubric && <details>
         <summary>جزئیات ارزیابی نگارش و گفتار</summary>
         <p>در نمرهٔ نگارش، وزن تسک دوم دو برابر تسک اول است. هر چهار معیار در هر تسک و در گفتار وزن برابر دارند.</p>
@@ -374,8 +381,9 @@ function Results({ report }: { report: Report }) {
       </details>}
       <p dir="auto">{report.feedback}</p>
     </>}
-    {report.sections.map(section => <details key={section.skill}>
+    {report.sections.map(section => <details key={section.skill} id={"review-"+section.skill}>
       <summary lang="en">{section.skill}</summary>
+      {section.skill==="listening" && section.audio && <audio controls preload="none" src={section.audio} aria-label="مرور فایل شنیداری"/>}
       {(section.skill === "writing" || section.skill === "speaking") &&
         section.tasks.length === (section.skill === "writing" ? 2 : 3) && <>
         <p>بازخورد زیر تمرینی است و نمرهٔ ارزیاب را تغییر نمی‌دهد.</p>
@@ -390,6 +398,7 @@ function Results({ report }: { report: Report }) {
         const answers = report.answers[section.skill] ?? {};
         return <div key={task.id} lang="en" dir="ltr">
           <h3>{task.title}</h3>
+          {section.skill==="listening" && task.audio && <audio controls preload="none" src={task.audio} aria-label={"مرور فایل شنیداری بخش "+task.part}/>}
             {task.pages?.length ? <ListeningSheet reading={section.skill==="reading"}
               task={section.skill==="writing" || section.skill==="speaking"} pages={task.pages} title={task.title} /> : null}
           {task.questions.map(q => <p key={q.id}>{q.number}. {q.prompt} · {String(answers[q.id] ?? "—")}</p>)}
@@ -404,9 +413,19 @@ function Results({ report }: { report: Report }) {
   </>;
 }
 
+function watchAccount(refresh:()=>void) {
+  window.addEventListener("storage", refresh);
+  window.addEventListener("endoora:auth-user-changed", refresh);
+  return () => {
+    window.removeEventListener("storage", refresh);
+    window.removeEventListener("endoora:auth-user-changed", refresh);
+  };
+}
+
 export function FullMock() {
   const id = useSearchParams().get("attempt");
-  return <MockPage key={id} id={id} />;
+  const owner = useSyncExternalStore(watchAccount, getActiveUserId, () => null);
+  return <MockPage key={JSON.stringify([owner,id])} id={id} />;
 }
 
 function MockPage({ id }: { id: string | null }) {
@@ -497,6 +516,16 @@ function MockPage({ id }: { id: string | null }) {
         {!data ? <p role="status">در حال دریافت…</p>
           : "tests" in data ? <>
             <h1>آزمون کامل آیلتس</h1>
+            {data.history.some(h=>h.finished) && <MockProgress history={data.history}/>}
+            {data.history.length>0 && <details open>
+              <summary>آزمون‌ها و کارنامه‌های من ({data.history.length})</summary>
+              {data.history.map(attempt => <p key={attempt.id}>
+                <Link href={"/ielts/mock?attempt=" + attempt.id}>
+                  <bdi>{attempt.title}</bdi> · {new Date(attempt.started).toLocaleString("fa-IR")} ·
+                  {attempt.finished ? attempt.reviewed ? " کارنامه" : " در انتظار بررسی" : " ادامه"}
+                </Link>
+              </p>)}
+            </details>}
             <p>شنیداری، خواندن، نگارش و گفتار به‌ترتیب اجرا می‌شوند. زمان در صورت بستن صفحه ادامه دارد. نگارش و گفتار را ارزیاب بررسی می‌کند.</p>
             {!data.tests.length && <p>پس از تأیید محتوای هر چهار بخش، آزمون اینجا نمایش داده می‌شود.</p>}
             {data.tests.map(test => <div key={test.id}>
@@ -507,13 +536,6 @@ function MockPage({ id }: { id: string | null }) {
               برای شروع آزمون جدید به اشتراک IELTS Pro یا اعتبار ماک نیاز دارید.{" "}
               <Link href="/pricing?tab=ielts">مشاهدهٔ طرح‌های آیلتس</Link>
             </p>}
-            <h2>آزمون‌های من</h2>
-            {data.history.map(attempt => <p key={attempt.id}>
-              <Link href={"/ielts/mock?attempt=" + attempt.id}>
-                <bdi>{attempt.title}</bdi> · {new Date(attempt.started).toLocaleString("fa-IR")} ·
-                {attempt.finished ? attempt.reviewed ? " کارنامه" : " در انتظار بررسی" : " ادامه"}
-              </Link>
-            </p>)}
             <Link href="/ielts">تمرین‌های آیلتس</Link>
           </> : "current" in data ? <Exam key={data.id+data.current.skill} attempt={data} onNext={setData} reload={reload} />
             : <Results report={data} />}

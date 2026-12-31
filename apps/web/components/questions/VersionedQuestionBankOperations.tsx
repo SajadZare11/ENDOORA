@@ -94,7 +94,7 @@ export function VersionedQuestionBankOperations({
 }: {
   initialObjectiveSlug?: string;
 }) {
-  const [locale, setLocale] = useState<"fa" | "en">("fa");
+  const locale: "fa" | "en" = "fa";
   const [mode, setMode] = useState<Mode>("governance");
   const isFa = locale === "fa";
 
@@ -476,14 +476,6 @@ export function VersionedQuestionBankOperations({
         </div>
 
         <div className={styles.headerControls}>
-          <Button
-            type="button"
-            className={styles.btnSecondary}
-            onClick={() => setLocale(isFa ? "en" : "fa")}
-            aria-label={isFa ? "تغییر زبان به انگلیسی" : "Switch language to Persian"}
-          >
-            {isFa ? "English" : "فارسی"}
-          </Button>
           <Button
             type="button"
             className={styles.btnSecondary}

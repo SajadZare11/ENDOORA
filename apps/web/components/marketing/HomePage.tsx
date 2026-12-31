@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { DEFAULT_SITE_CONTENT, type SiteContentData } from "../../lib/site-cms-content";
 
 import {
@@ -28,14 +28,12 @@ const DEFAULT_HERO_COPY = {
       "سطح واقعی مهارت‌هات رو بشناس، منابع مناسب خودت رو پیدا کن و با همراهی مدرس‌های ایندورا، قدم‌به‌قدم پیشرفت کن.",
     primaryCtaLabel: "شروع تعیین سطح رایگان",
     primaryCtaHref: "/placement",
-    secondaryCtaLabel: "مشاهدهٔ نمونه کارنامه",
   },
   en: {
     subtitle:
       "Check your level in each skill, find resources that fit and take the next step with an Endoora teacher.",
     primaryCtaLabel: "Start free placement",
     primaryCtaHref: "/placement",
-    secondaryCtaLabel: "View sample report",
   },
 } as const;
 
@@ -81,7 +79,6 @@ export function HomePage({ locale }: { locale: PublicLocale }) {
     };
   }, []);
 
-  const report = useRef<HTMLDialogElement>(null);
   const trustItem0Ref = useScrollReveal<HTMLAnchorElement>({
     delay: 0,
     mobileDelay: 0,
@@ -111,7 +108,6 @@ export function HomePage({ locale }: { locale: PublicLocale }) {
   });
   const subtitle = isFa ? cmsHero?.subtitleFa : cmsHero?.subtitleEn;
   const originalSubtitle = isFa ? DEFAULT_SITE_CONTENT.hero.subtitleFa : DEFAULT_SITE_CONTENT.hero.subtitleEn;
-  const openReport = () => report.current?.showModal();
   const secondaryLabel = isFa ? cmsHero?.secondaryCtaLabelFa : cmsHero?.secondaryCtaLabelEn;
   const defaultLabel = isFa ? DEFAULT_SITE_CONTENT.hero.secondaryCtaLabelFa : DEFAULT_SITE_CONTENT.hero.secondaryCtaLabelEn;
   const customLink = cmsHero?.secondaryCtaHref && (
@@ -183,17 +179,10 @@ export function HomePage({ locale }: { locale: PublicLocale }) {
                   : cmsHero?.primaryCtaLabelEn || DEFAULT_HERO_COPY.en.primaryCtaLabel}
                 <span aria-hidden="true">{isFa ? "←" : "→"}</span>
               </Link>
-              {customLink && cmsHero ? (
+              {customLink && cmsHero && (
                 <Link className={hero.secondary} href={cmsHero.secondaryCtaHref}>
                   {secondaryLabel || defaultLabel}
                 </Link>
-              ) : (
-                <button className={hero.secondary} type="button" onClick={openReport} aria-haspopup="dialog">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-                    <path d="M6 3h8l5 5v13H5V3h1Zm8 0v6m-6 4h8m-8 4h6" />
-                  </svg>
-                  {DEFAULT_HERO_COPY[locale].secondaryCtaLabel}
-                </button>
               )}
             </div>
           </div>
@@ -269,34 +258,6 @@ export function HomePage({ locale }: { locale: PublicLocale }) {
             </span>
           </Link>
         </div>
-        <dialog ref={report} className={hero.report} aria-labelledby="example-title">
-          <form method="dialog">
-            <h2 id="example-title">{isFa ? "نمونهٔ کارنامه" : "Sample report"}</h2>
-            <button type="submit" aria-label={isFa ? "بستن" : "Close"}>
-              ×
-            </button>
-          </form>
-          <p>
-            {isFa
-              ? "این مثال فرضی است. برای این زبان‌آموز، تمرین مکالمه و نگارش در اولویت است."
-              : "This fictional learner would benefit most from speaking and writing practice."}
-          </p>
-          <dl>
-            {[
-              { fa: "واژگان", en: "Vocabulary", level: "B2" },
-              { fa: "گرامر", en: "Grammar", level: "B1" },
-              { fa: "خواندن", en: "Reading", level: "B2" },
-              { fa: "شنیدن", en: "Listening", level: "B1" },
-              { fa: "مکالمه", en: "Speaking", level: "A2" },
-              { fa: "نگارش", en: "Writing", level: "A2" },
-            ].map((skill) => (
-              <div key={skill.en}>
-                <dt>{isFa ? skill.fa : skill.en}</dt>
-                <dd dir="ltr">{skill.level}</dd>
-              </div>
-            ))}
-          </dl>
-        </dialog>
       </section>
 
       <section id="how"

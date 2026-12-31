@@ -39,7 +39,8 @@ export type TaxonomyMeta = {
 };
 
 export function TaxonomyExplorer({ initialLocale = "fa" }: { initialLocale?: "fa" | "en" }) {
-  const [locale, setLocale] = useState<"fa" | "en">(initialLocale);
+  const locale: "fa" | "en" = initialLocale;
+  const [reloadKey, setReloadKey] = useState(0);
   const [nodes, setNodes] = useState<TaxonomyNodeItem[]>([]);
   const [meta, setMeta] = useState<TaxonomyMeta | null>(null);
   const [loading, setLoading] = useState(true);
@@ -95,7 +96,7 @@ export function TaxonomyExplorer({ initialLocale = "fa" }: { initialLocale?: "fa
     return () => {
       active = false;
     };
-  }, [locale, selectedKind, selectedCefr, searchQuery, includeDeprecated]);
+  }, [locale, selectedKind, selectedCefr, searchQuery, includeDeprecated, reloadKey]);
 
   function handleCopyId(id: string) {
     navigator.clipboard.writeText(id).then(() => {
@@ -284,15 +285,6 @@ export function TaxonomyExplorer({ initialLocale = "fa" }: { initialLocale?: "fa
               />
               <span>{isFa ? "نمایش موارد منسوخ" : "Include deprecated"}</span>
             </label>
-
-            <Button
-              type="button"
-              className={styles.pillBtn}
-              onClick={() => setLocale(isFa ? "en" : "fa")}
-              aria-label={isFa ? "تغییر زبان به انگلیسی" : "Switch language to Persian"}
-            >
-              {isFa ? "English" : "فارسی"}
-            </Button>
           </div>
         </div>
       </div>
@@ -307,7 +299,7 @@ export function TaxonomyExplorer({ initialLocale = "fa" }: { initialLocale?: "fa
           <Button
             type="button"
             className={styles.retryBtn}
-            onClick={() => setLocale((prev) => (prev === "fa" ? "fa" : "en"))}
+            onClick={() => setReloadKey((k) => k + 1)}
           >
             {isFa ? "تلاش مجدد" : "Retry"}
           </Button>

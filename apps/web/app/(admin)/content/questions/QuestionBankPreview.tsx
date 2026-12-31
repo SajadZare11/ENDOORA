@@ -56,7 +56,7 @@ function t(locale: Locale, fa: string, en: string) {
 }
 
 export function QuestionBankPreview() {
-  const [locale, setLocale] = useState<Locale>("fa");
+  const locale: Locale = "fa";
   const [data, setData] = useState<ListResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -205,14 +205,6 @@ export function QuestionBankPreview() {
               "This preview shows only learner-safe fields available before submission.",
             )}
           </p>
-        </div>
-        <div className={styles.language} aria-label={t(locale, "زبان رابط", "Interface language")}>
-          <Button type="button" variant={locale === "fa" ? "primary" : "secondary"} size="sm" aria-pressed={locale === "fa"} onClick={() => setLocale("fa")}>
-            فارسی
-          </Button>
-          <Button type="button" variant={locale === "en" ? "primary" : "secondary"} size="sm" aria-pressed={locale === "en"} onClick={() => setLocale("en")}>
-            English
-          </Button>
         </div>
       </header>
 

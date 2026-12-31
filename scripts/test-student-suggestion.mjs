@@ -38,14 +38,14 @@ test("only assessed priorities get a recommendation", () => {
   assert.equal(studentSuggestion({ ...path, placement_completed: false }), null);
   assert.equal(studentSuggestion({ ...path, section_scores: [] }), null);
   assert.equal(studentSuggestion({ ...path, focus_areas: [{ ...focus("reading"), priority: "maintenance" }] }), null);
-  assert.equal(studentSuggestion(path).href, "/practice?skill=reading");
+  assert.equal(studentSuggestion(path).href, "/skills/reading");
 });
 
 test("live practice evidence supports the model's first priority", () => {
   const suggestion = studentSuggestion({
     ...path, telemetry_profile: { skills: { grammar: { evidence_events: 2 } } },
   });
-  assert.equal(suggestion.href, "/practice?skill=grammar");
+  assert.equal(suggestion.href, "/skills/grammar");
   assert.match(suggestion.reason, /تمرین‌هایت/);
 });
 
@@ -57,14 +57,14 @@ test("a repeated mistake links to corrections, excluding resolved or unrelated m
   assert.equal(advice({}).href, "/mistakes");
   assert.ok(advice({}).reason.includes(issue.title_fa));
   for (const change of [{ status: "disputed" }, { status: "mastered" }, { skill: "writing" }, { evidence_count: 1 }]) {
-    assert.equal(advice(change).href, "/practice?skill=reading");
+    assert.equal(advice(change).href, "/skills/reading");
   }
 });
 
 test("only known skills with a valid score can choose a local destination", () => {
   const destinations = {
-    grammar: "/practice?skill=grammar", vocabulary: "/practice?skill=vocabulary",
-    reading: "/practice?skill=reading", listening: "/listening", speaking: "/voice", writing: "/writing",
+    grammar: "/skills/grammar", vocabulary: "/skills/vocabulary",
+    reading: "/skills/reading", listening: "/skills/listening", speaking: "/skills/speaking", writing: "/skills/writing",
   };
   for (const [skill, href] of Object.entries(destinations)) {
     assert.equal(studentSuggestion({

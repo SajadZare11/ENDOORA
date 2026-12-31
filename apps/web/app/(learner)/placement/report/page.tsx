@@ -5,7 +5,6 @@ import Link from "next/link";
 import { scopedLocalStorage } from "@/lib/client-storage";
 import { endooraApi, EndooraApiError } from "@/lib/endoora-api";
 import { useEffect, useState } from "react";
-import { Button } from "@endoora/ui";
 import { PublicShell } from "@/components/marketing/PublicShell";
 import { CEFR_DESCRIPTIONS, CefrLevel, endooraIndexToCefr } from "@/lib/adaptive-engine";
 import LearnerTwinPreview from "@/components/placement/LearnerTwinPreview";
@@ -122,7 +121,7 @@ const copy = {
 const ALL_CEFR_TIERS: CefrLevel[] = ["A1", "A2", "B1", "B2", "C1", "C2"];
 
 export default function PlacementReportPage() {
-  const { locale, setLocale } = useJourneyLocale();
+  const { locale } = useJourneyLocale();
   const [summary, setSummary] = useState<SessionSummaryData | null>(null);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
@@ -212,37 +211,6 @@ export default function PlacementReportPage() {
     <PublicShell locale={locale} currentPath="/placement/report">
       <main className={styles.page} dir={locale === "fa" ? "rtl" : "ltr"}>
         <div className={styles.container}>
-          {/* Language switch */}
-          <div style={{ display: "flex", justifyContent: "flex-end", marginBlockEnd: "var(--space-4)" }}>
-            <div
-              style={{
-                display: "inline-flex",
-                gap: "var(--space-1)",
-                background: "var(--color-surface)",
-                padding: "var(--space-1)",
-                borderRadius: "var(--radius-control)",
-                border: "1px solid var(--color-border)",
-              }}
-            >
-              <Button
-                type="button"
-                size="sm"
-                variant={locale === "fa" ? "primary" : "tertiary"}
-                onClick={() => setLocale("fa")}
-              >
-                فارسی
-              </Button>
-              <Button
-                type="button"
-                size="sm"
-                variant={locale === "en" ? "primary" : "tertiary"}
-                onClick={() => setLocale("en")}
-              >
-                English
-              </Button>
-            </div>
-          </div>
-
           {/* Hero Section */}
           <section className={styles.hero}>
             <div className={styles.heroTag}>

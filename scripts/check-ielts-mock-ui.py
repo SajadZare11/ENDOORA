@@ -104,6 +104,31 @@ with sync_playwright() as pw:
     page.get_by_text("بررسی پاسخ فعلی", exact=True).click()
     page.locator("summary",has_text="این برآورد چقدر دقیق است").click()
     expect(page.get_by_text("دقت باند مصاحبهٔ کامل هنوز مشخص نیست")).to_be_visible()
+    checked = []
+    def acoustic(route):
+        checked.append(1)
+        word = "water" if len(checked)==1 else "winter"
+        return route.fulfill(json=dict(token=str(len(checked)), score=76, phones=90, matched=92,
+            duration=25, pauses=2, coverage=[[2,11]], weak=[dict(word=word,ipa="/w/",at=3,sounds=["w"])]))
+    page.route("**/api/ielts/skill-pronunciation/**", acoustic)
+    page.locator("summary",has_text="ارزیابی تلفظ با ضبط سه بخش").click()
+    consent = page.get_by_label("برای تحلیل موقت")
+    expect(page.get_by_role("button",name="تحلیل تلفظ بخش 1")).to_be_disabled()
+    consent.check()
+    page.get_by_role("button",name="تحلیل تلفظ بخش 1").click()
+    expect(page.get_by_text("تطابق با متن 92")).to_be_visible()
+    page.locator("summary",has_text="امتیاز آوایی را چطور بخوانم").click()
+    expect(page.get_by_text("برای مرجع بریتانیایی هنوز")).to_be_visible()
+    practice = page.get_by_role("region",name="تمرین آواهای تکراری")
+    expect(practice).to_have_count(0)
+    page.get_by_role("button",name="تحلیل تلفظ بخش 2").click()
+    expect(practice).to_contain_text("water, winter")
+    page.get_by_label("تلفظ مرجع").select_option("en-US")
+    expect(practice).to_have_count(0)
+    assert len(checked)==2
+    page.get_by_role("button",name="تحلیل تلفظ بخش 1").click()
+    page.locator("summary",has_text="امتیاز آوایی را چطور بخوانم").click()
+    expect(page.get_by_text("در 33 مورد")).to_be_visible()
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+2")
     assert not errors, errors
     print("Speaking feedback and pronunciation limitations passed")

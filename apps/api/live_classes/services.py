@@ -1,6 +1,7 @@
 import json
 import logging
 import os
+import re
 import time
 from datetime import date
 from decimal import Decimal
@@ -9,6 +10,7 @@ from typing import Any
 import jwt
 from django.conf import settings
 from django.contrib.auth import get_user_model
+from django.core.exceptions import ObjectDoesNotExist
 from django.db import transaction
 from django.utils import timezone
 from assessment.services import evaluate_placement_answers, map_score_to_cefr_estimate
@@ -64,6 +66,136 @@ def ensure_curriculum_catalog() -> None:
     CurriculumBookMapping.objects.bulk_create(mappings)
 
 
+_PERSIAN_ARABIC_DIGITS = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
+
+_AGE_BAND_MIDPOINT: dict[str, int] = {
+    "under_13": 10,
+    "13_15": 14,
+    "16_17": 16,
+    "18_24": 21,
+    "25_34": 29,
+    "35_44": 39,
+    "45_plus": 48,
+}
+
+
+def _get_learner_profile(user: Any) -> Any:
+    if not user or not getattr(user, "is_authenticated", False):
+        return None
+    for attr in ("learner_profile", "profile"):
+        try:
+            profile = getattr(user, attr, None)
+            if profile is not None:
+                return profile
+        except ObjectDoesNotExist:
+            continue
+    return None
+
+
+def _infer_age_from_profile(profile: Any) -> int:
+    if profile is None:
+        return 22
+    birth_date = getattr(profile, "birth_date", None)
+    if birth_date:
+        today = date.today()
+        return today.year - birth_date.year - ((today.month, today.day) < (birth_date.month, birth_date.day))
+    age_band = str(getattr(profile, "age_band", "") or "").strip().lower()
+    return _AGE_BAND_MIDPOINT.get(age_band, 22)
+
+
+def _infer_current_unit(user: Any, total_units: int, default_unit: int) -> int:
+    """Derives the learner's current textbook unit from active cohort session logs when available."""
+    if not user or not getattr(user, "is_authenticated", False):
+        return max(1, min(total_units, int(default_unit or 1)))
+
+    cohort = (
+        LiveClassCohort.objects.filter(students=user, status=CohortStatus.ACTIVE)
+        .order_by("-created_at")
+        .first()
+    )
+    if not cohort:
+        return max(1, min(total_units, int(default_unit or 1)))
+
+    logs = list(cohort.session_logs.order_by("-session_date", "-session_number")[:10])
+    if not logs:
+        return max(1, min(total_units, int(default_unit or 1)))
+
+    highest_unit = 0
+    for log in logs:
+        normalized = str(log.units_covered or "").translate(_PERSIAN_ARABIC_DIGITS)
+        numbers = [int(n) for n in re.findall(r"\d+", normalized) if 1 <= int(n) <= total_units]
+        if numbers:
+            highest_unit = max(highest_unit, max(numbers))
+
+    if highest_unit > 0:
+        return max(1, min(total_units, highest_unit))
+
+    # Fallback when teacher logged sessions without numeric unit labels
+    return max(1, min(total_units, max(int(default_unit or 1), len(logs))))
+
+
+def _build_recommended_resources(slug: str, track: str, target_goal: str) -> list[dict[str, str]]:
+    """Connects the assigned textbook roadmap directly to live modules inside Endoora."""
+    resources: list[dict[str, str]] = [
+        {
+            "kind": "lessons",
+            "href": "/learn",
+            "label_fa": "مسیر درس‌های تعاملی",
+            "label_en": "Interactive Self-Study Lessons",
+            "desc_fa": "واحد به واحد با تمرین‌های کوتاه و آزمون هر بخش جلو برو",
+            "desc_en": "Work step by step through interactive units and boss checks",
+        },
+        {
+            "kind": "grammar",
+            "href": "/learn/grammar",
+            "label_fa": "گرامر خودمونی (۱۱۵ نکته)",
+            "label_en": "Friendly Grammar Studio (115 Topics)",
+            "desc_fa": "ساختارهای گرامری کتاب را با مثال و تمرین ریز تثبیت کن",
+            "desc_en": "Master the textbook grammar milestones with bite-sized drills",
+        },
+    ]
+
+    if slug.startswith("aef-") or track == "adult_general":
+        resources.append({
+            "kind": "video",
+            "href": "/learn/video",
+            "label_fa": "ویدیوهای مکالمه و AEF",
+            "label_en": "Video Lessons & AEF Dialogues",
+            "desc_fa": "مکالمه‌های واقعی با زیرنویس دوزبانه هم‌مسیر با کتاب",
+            "desc_en": "Real-life video dialogues with bilingual subtitles aligned to your level",
+        })
+
+    if target_goal in ("ielts", "ielts_academic", "ielts_general") or track == "exam_prep_ielts":
+        resources.append({
+            "kind": "ielts",
+            "href": "/ielts",
+            "label_fa": "آزمایشگاه آمادگی آیلتس",
+            "label_en": "IELTS Preparation Hub",
+            "desc_fa": "آزمون‌های شنیداری، درک مطلب و تحلیل نمره آیلتس",
+            "desc_en": "Practice IELTS Listening, Reading, Writing, and band simulations",
+        })
+    elif target_goal == "school":
+        resources.append({
+            "kind": "school",
+            "href": "/high-school",
+            "label_fa": "تمرین تا ۲۰ (امتحانات مدرسه)",
+            "label_en": "High School Exam Prep",
+            "desc_fa": "تمرین‌های منطبق با کتاب درسی و امتحانات نهایی",
+            "desc_en": "Targeted school curriculum and final-exam practice",
+        })
+    else:
+        resources.append({
+            "kind": "books",
+            "href": "/books",
+            "label_fa": "کتابخانه و کتابخوان تعاملی",
+            "label_en": "Interactive Books & Reader",
+            "desc_fa": "مطالعه متن‌های هم‌سطح با ترجمه فوری و ذخیره لغت",
+            "desc_en": "Read level-matched stories with instant lookup and vocab saving",
+        })
+
+    return resources
+
+
 def recommend_curriculum_for_user(user: Any) -> dict[str, Any]:
     """
     Evaluates learner's placement evidence, age, and goals to select
@@ -108,25 +240,22 @@ def recommend_curriculum_for_user(user: Any) -> dict[str, Any]:
         cefr = user.learner_twin.summary.get("estimated_cefr_level")
         score_percentage = float(user.learner_twin.summary.get("overall_percentage", score_percentage))
 
-    # 2. Extract profile attributes (age, goal) if available
-    profile = getattr(user, "profile", None)
-    birth_date = getattr(profile, "birth_date", None)
-    target_goal = getattr(profile, "goal", "general")
-    if hasattr(profile, "learning_goal"):
-        target_goal = profile.learning_goal or target_goal
-
-    age = 22  # default young adult
-    if birth_date:
-        today = date.today()
-        age = today.year - birth_date.year - ((today.month, today.day) < (birth_date.month, birth_date.day))
+    # 2. Extract profile attributes (age_band / birth_date, goal) if available
+    profile = _get_learner_profile(user)
+    target_goal = (getattr(profile, "goal", "") or "general_english").strip().lower()
+    if hasattr(profile, "learning_goal") and getattr(profile, "learning_goal", None):
+        target_goal = str(profile.learning_goal).strip().lower()
+    age = _infer_age_from_profile(profile)
+    age_band = str(getattr(profile, "age_band", "") or "").strip().lower()
 
     # 3. Decision Matrix
     target_slug = "aef-starter"
+    cefr_clean = cefr.upper().strip()
 
     # A. Kids / Young Learners Track
-    if age <= 7:
+    if age <= 7 or (age_band == "under_13" and cefr_clean == "A1"):
         target_slug = "family-and-friends-starter"
-    elif 8 <= age <= 12:
+    elif 8 <= age <= 12 or age_band == "under_13":
         target_slug = "oxford-discover-superminds"
     # B. Exam Preparation Track (Iran high demand)
     elif target_goal in ["ielts", "ielts_academic", "ielts_general"]:
@@ -135,7 +264,6 @@ def recommend_curriculum_for_user(user: Any) -> dict[str, Any]:
         target_slug = "barrons-toefl-ibt"
     # C. Adult General Track (CEFR based)
     else:
-        cefr_clean = cefr.upper().strip()
         if cefr_clean == "A1":
             target_slug = "aef-starter"
         elif cefr_clean == "A2":
@@ -145,7 +273,7 @@ def recommend_curriculum_for_user(user: Any) -> dict[str, Any]:
         elif cefr_clean == "B2":
             target_slug = "aef-4"
         elif cefr_clean in ["C1", "C2"]:
-            if target_goal in ["exam", "cae"]:
+            if target_goal in ["exam", "cae", "academic"]:
                 target_slug = "cambridge-cae"
             else:
                 target_slug = "aef-5"
@@ -157,57 +285,82 @@ def recommend_curriculum_for_user(user: Any) -> dict[str, Any]:
         mapping = CurriculumBookMapping.objects.first()
 
     syllabus = mapping.syllabus_json if mapping else {}
-    total_units = syllabus.get("total_units", 12)
-    current_unit = syllabus.get("current_recommended_unit", 1)
+    total_units = max(1, int(syllabus.get("total_units", 12)))
+    estimated_weeks = int(syllabus.get("estimated_weeks", 10))
+    current_unit = _infer_current_unit(user, total_units, int(syllabus.get("current_recommended_unit", 1)))
 
-    # Build roadmap progression stages
+    # Build roadmap progression stages with dynamic status
+    p1_end = max(2, total_units // 3)
+    p2_start = min(total_units, p1_end + 1)
+    p2_end = max(p2_start, (2 * total_units) // 3)
+    p3_start = min(total_units, p2_end + 1)
+
+    def _phase_status(start_u: int, end_u: int) -> str:
+        if current_unit > end_u:
+            return "completed"
+        if current_unit >= start_u:
+            return "in_progress"
+        return "planned"
+
+    grammar_list = syllabus.get("grammar_milestones", [])
+    vocab_list = syllabus.get("vocabulary_themes", [])
+
     future_milestones = [
         {
             "phase": "مرحله مقدماتی (پایه‌گذاری مفاهیم)",
             "phase_en": "Foundational Phase (Core Concepts)",
-            "units": f"واحد ۱ تا {max(2, total_units // 3)}",
-            "grammar_focus": syllabus.get("grammar_milestones", ["مقدماتی"])[:2],
-            "vocabulary_focus": syllabus.get("vocabulary_themes", ["واژگان پایه"])[:2],
-            "status": "in_progress",
+            "units": f"واحد ۱ تا {p1_end}",
+            "units_en": f"Units 1–{p1_end}",
+            "grammar_focus": grammar_list[:2] or ["ساختارهای پایه"],
+            "vocabulary_focus": vocab_list[:2] or ["واژگان پایه"],
+            "status": _phase_status(1, p1_end),
         },
         {
             "phase": "مرحله توسعه و تسلط میانی",
             "phase_en": "Expansion & Fluency Phase",
-            "units": f"واحد {(total_units // 3) + 1} تا {(2 * total_units) // 3}",
-            "grammar_focus": syllabus.get("grammar_milestones", ["توسعه ساختار"]) [2:4],
-            "vocabulary_focus": syllabus.get("vocabulary_themes", ["واژگان کاربردی"]) [2:4],
-            "status": "planned",
+            "units": f"واحد {p2_start} تا {p2_end}",
+            "units_en": f"Units {p2_start}–{p2_end}",
+            "grammar_focus": grammar_list[2:4] or ["توسعه ساختارهای میانی"],
+            "vocabulary_focus": vocab_list[2:4] or ["واژگان کاربردی"],
+            "status": _phase_status(p2_start, p2_end),
         },
         {
             "phase": "مرحله پیشرفته و تسلط بر مکالمه",
             "phase_en": "Consolidation & Active Speaking Output",
-            "units": f"واحد {((2 * total_units) // 3) + 1} تا {total_units}",
-            "grammar_focus": syllabus.get("grammar_milestones", ["تثبیت"]) [4:],
-            "vocabulary_focus": syllabus.get("vocabulary_themes", ["تثبیت"]) [4:],
-            "status": "planned",
+            "units": f"واحد {p3_start} تا {total_units}",
+            "units_en": f"Units {p3_start}–{total_units}",
+            "grammar_focus": grammar_list[4:] or ["تثبیت و کاربرد پیشرفته"],
+            "vocabulary_focus": vocab_list[4:] or ["واژگان تخصصی و مکالمه"],
+            "status": _phase_status(p3_start, total_units),
         },
     ]
 
+    slug_out = mapping.slug if mapping else target_slug
+    track_out = mapping.track if mapping else "adult_general"
+
     return {
         "book_id": str(mapping.id) if mapping else None,
-        "slug": mapping.slug if mapping else target_slug,
+        "slug": slug_out,
         "book_title": mapping.book_title if mapping else "American English File Starter",
         "publisher": mapping.publisher if mapping else "Oxford University Press",
         "edition": mapping.edition if mapping else "3rd Edition",
         "cover_image_url": mapping.cover_image_url if mapping else "",
         "description_fa": mapping.description_fa if mapping else "",
         "description_en": mapping.description_en if mapping else "",
-        "track": mapping.track if mapping else "adult_general",
+        "track": track_out,
         "track_display_fa": mapping.get_track_display() if mapping else "عمومی بزرگسالان",
+        "learning_goal": target_goal,
         "target_cefr": cefr,
         "overall_percentage": score_percentage,
         "current_unit": current_unit,
         "total_units": total_units,
-        "grammar_milestones": syllabus.get("grammar_milestones", []),
-        "vocabulary_themes": syllabus.get("vocabulary_themes", []),
+        "estimated_weeks": estimated_weeks,
+        "grammar_milestones": grammar_list,
+        "vocabulary_themes": vocab_list,
         "speaking_goals": syllabus.get("speaking_goals", []),
         "sample_units": syllabus.get("sample_units", []),
         "future_milestones": future_milestones,
+        "recommended_resources": _build_recommended_resources(slug_out, track_out, target_goal),
     }
 
 
@@ -282,6 +435,7 @@ def get_learner_class_status(user: Any) -> dict[str, Any]:
             "status": latest_request.status,
             "status_display": latest_request.get_status_display(),
             "target_book_title": latest_request.target_book.book_title if latest_request.target_book else None,
+            "notes": latest_request.student_notes,
             "created_at": latest_request.created_at.isoformat(),
         }
 
@@ -292,6 +446,14 @@ def get_learner_class_status(user: Any) -> dict[str, Any]:
         "cohort": cohort_data,
         "latest_session_log": latest_log_data,
     }
+
+
+def cancel_enrollment_request(user: Any) -> int:
+    """Cancels any active pending class enrollment request for the learner."""
+    return ClassEnrollmentRequest.objects.filter(
+        student=user,
+        status=EnrollmentRequestStatus.PENDING,
+    ).update(status=EnrollmentRequestStatus.CANCELLED)
 
 
 def submit_enrollment_request(

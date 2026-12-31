@@ -20,10 +20,10 @@ const choices = [
     href: "/learn", action: "رفتن به درس‌ها" },
 ] as const;
 
-export function PersianWelcome({ userId }: { userId: string }) {
+export function PersianWelcome({ userId, compact = false }: { userId: string; compact?: boolean }) {
   const [choice, choose] = useState<typeof choices[number]>(choices[0]);
   return (
-    <section className={s.page} aria-label="راهنمای شروع">
+    <section className={compact ? `${s.page} ${s.welcomeCompact}` : s.page} aria-label="راهنمای شروع">
       <h2>از کجا شروع کنیم؟</h2>
       <div className={s.choices} role="group" aria-label="انتخاب نقطه شروع">
         {choices.map((option) => (

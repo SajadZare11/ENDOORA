@@ -1,5 +1,7 @@
 # IELTS independent scoring review and development checks
 
+See the [later readiness, scoring and HTTP review](ielts-progress-review.md) for the four-skill dashboard and the supplementary benchmarks.
+
 **Decision** Keep the current learner scores. The Writing adjustment increased mean absolute error on fresh responses. The pronunciation adjustment increased systematic over-scoring. The Persian feedback panel explains what was measured.
 
 ## Independent checks

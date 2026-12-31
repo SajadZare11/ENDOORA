@@ -18,9 +18,9 @@ SKILL_METADATA: dict[str, dict[str, str]] = {
     "grammar": {
         "label_fa": "دستور زبان",
         "label_en": "Grammar",
-        "action_href": "/practice-ai",
-        "recommendation_fa": "تقویت الگوهای گرامری و ساختار جملات پیچیده",
-        "recommendation_en": "Reinforce core grammar patterns and sentence structures",
+        "action_href": "/learn/grammar",
+        "recommendation_fa": "تقویت الگوهای گرامری و ساختار جملات در گرامر خودمونی",
+        "recommendation_en": "Reinforce core grammar patterns and sentence structures in Friendly Grammar",
     },
     "vocabulary": {
         "label_fa": "واژگان",
@@ -32,9 +32,9 @@ SKILL_METADATA: dict[str, dict[str, str]] = {
     "reading": {
         "label_fa": "درک مطلب",
         "label_en": "Reading",
-        "action_href": "/practice-ai",
-        "recommendation_fa": "مطالعه متن‌های ساختاریافته و تمرین استنتاج مفاهیم",
-        "recommendation_en": "Read level-appropriate texts and extract key inferences",
+        "action_href": "/books",
+        "recommendation_fa": "مطالعه متن‌ها و کتاب‌های هم‌سطح در کتابخوان تعاملی",
+        "recommendation_en": "Read level-appropriate texts in the interactive reader and extract key inferences",
     },
     "listening": {
         "label_fa": "شنیداری",
@@ -60,14 +60,32 @@ SKILL_METADATA: dict[str, dict[str, str]] = {
 }
 
 
+def _extract_profile_meta(user: Any) -> dict[str, Any]:
+    if not user or not getattr(user, "is_authenticated", False):
+        return {"learning_goal": "general_english", "preferred_daily_minutes": None}
+    try:
+        profile = getattr(user, "learner_profile", None)
+    except Exception:
+        profile = None
+    goal = (getattr(profile, "goal", "") or "general_english") if profile else "general_english"
+    daily_minutes = getattr(profile, "preferred_daily_minutes", None) if profile else None
+    return {
+        "learning_goal": goal,
+        "preferred_daily_minutes": daily_minutes,
+    }
+
+
 def build_unplaced_learning_path(user: Any) -> dict[str, Any]:
     """Generates an honest onboarding learning path when no placement evidence exists yet."""
     curriculum = recommend_curriculum_for_user(user)
     class_status = get_learner_class_status(user)
+    profile_meta = _extract_profile_meta(user)
     return {
         "placement_completed": False,
         "estimated_cefr_level": None,
         "overall_percentage": None,
+        "learning_goal": profile_meta["learning_goal"],
+        "preferred_daily_minutes": profile_meta["preferred_daily_minutes"],
         "generated_from": [
             "onboarding",
             "learner_twin",
@@ -279,6 +297,14 @@ def build_placed_learning_path(user: Any, session: PlacementSession) -> dict[str
         next_best_step = "review_vocabulary"
         next_best_step_fa = "مرور فعال واژگان با فلش‌کارت‌های فاصله‌دار"
         next_best_step_en = "Review target vocabulary via spaced flashcards"
+    elif primary_growth and primary_growth["skill"] == "grammar":
+        next_best_step = "practice_grammar"
+        next_best_step_fa = "تقویت ساختارهای کلیدی در گرامر خودمونی"
+        next_best_step_en = "Strengthen core grammar structures in Friendly Grammar"
+    elif primary_growth and primary_growth["skill"] == "reading":
+        next_best_step = "practice_reading"
+        next_best_step_fa = "تمرین درک مطلب در کتابخانه و کتابخوان تعاملی"
+        next_best_step_en = "Build reading comprehension in the interactive library"
     else:
         next_best_step = "start_today_mission"
         next_best_step_fa = "شروع مأموریت تمرینی امروز"
@@ -290,6 +316,7 @@ def build_placed_learning_path(user: Any, session: PlacementSession) -> dict[str
 
     curriculum = recommend_curriculum_for_user(user)
     class_status = get_learner_class_status(user)
+    profile_meta = _extract_profile_meta(user)
 
     timeline = [
         {
@@ -394,6 +421,8 @@ def build_placed_learning_path(user: Any, session: PlacementSession) -> dict[str
         "placement_completed": True,
         "estimated_cefr_level": estimated_cefr,
         "overall_percentage": overall_percentage,
+        "learning_goal": profile_meta["learning_goal"],
+        "preferred_daily_minutes": profile_meta["preferred_daily_minutes"],
         "generated_from": generated_from,
         "next_best_step": next_best_step,
         "next_best_step_fa": next_best_step_fa,

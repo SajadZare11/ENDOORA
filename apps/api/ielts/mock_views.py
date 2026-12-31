@@ -2,6 +2,7 @@ from datetime import timedelta
 from decimal import Decimal, ROUND_HALF_UP
 
 from django.db import transaction
+from django.db.models import Count
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -15,7 +16,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .mock_service import (
-    SKILLS, advance, available_tests, eligible, expire, questions, settle_overdue_mocks, tasks,
+    SKILLS, advance, available_tests, eligible, expire, mock_catalog, questions, settle_overdue_mocks, tasks,
 )
 from .models import FullMock, IELTSSpeakingSubmission, SpeakingRecording
 
@@ -40,15 +41,41 @@ def section_data(section):
             "audio": section.audio_media_url if section.section_type == "listening" and not (passages and all(p["audio"] for p in passages)) else ""}
 
 
+def reported_scores(mock):
+    scores = {skill: mock.scores[skill] for skill in SKILLS[:2]}
+    if mock.writing_band is not None and mock.speaking_band is not None:
+        total = sum(Decimal(str(scores[k]["band"])) for k in SKILLS[:2]) + mock.writing_band + mock.speaking_band
+        scores.update(writing=float(mock.writing_band), speaking=float(mock.speaking_band),
+                      overall=float((total / 2).quantize(Decimal("1"), rounding=ROUND_HALF_UP) / 2))
+        if "rubric" in mock.scores:
+            scores["rubric"] = mock.scores["rubric"]
+    return scores
+
+
+def history_row(mock):
+    row = {"id": mock.pk, "test": mock.test_id, "title": mock.test.title_en,
+           "general": mock.test.test_type == "general_training",
+           "started": mock.started_at, "finished": mock.finished_at,
+           "reviewed": False, "complete": False}
+    if not mock.finished_at or not all(mock.scores.get(k) for k in SKILLS[:2]):
+        return row
+    scores = reported_scores(mock)
+    # Expose only aggregate scores. A review can include zeroes for missing work.
+    row["scores"] = scores
+    row["reviewed"] = "overall" in scores
+    row["complete"] = (
+        mock.recording_count == 3
+        and sum(bool(text.strip()) for text in mock.answers.get("writing", {}).values()) == 2
+        and all(scores[k].get("blank", 40) < 40 for k in SKILLS[:2])
+    )
+    return row
+
+
 def receipt(mock, sections):
     data = {"id": mock.pk, "title": mock.test.title_en, "revision": mock.revision,
             "recorded": list(mock.recordings.values_list("part", flat=True))}
     if mock.finished_at:
-        scores = dict(mock.scores)
-        if mock.writing_band is not None and mock.speaking_band is not None:
-            total = sum(Decimal(str(scores[k]["band"])) for k in SKILLS[:2]) + mock.writing_band + mock.speaking_band
-            scores.update(writing=float(mock.writing_band), speaking=float(mock.speaking_band),
-                          overall=float((total / 2).quantize(Decimal("1"), rounding=ROUND_HALF_UP) / 2))
+        scores = reported_scores(mock)
         return Response({**data, "scores": scores, "feedback": mock.feedback, "finished": mock.finished_at,
                          "general": mock.test.test_type == "general_training",
                          "answers": mock.answers, "sections": [section_data(s) for s in sections]})
@@ -63,15 +90,12 @@ class MockCatalog(APIView):
 
     def get(self, request):
         settle_overdue_mocks(learner=request.user)
-        tests = [{"id": t.pk, "title": t.title_en, "minutes": sum(s.duration_minutes for s in t.sections.all())}
-                 for t in available_tests() if eligible(t)]
-        history = FullMock.objects.filter(learner=request.user).order_by("-started_at").values(
-            "id", "test__title_en", "started_at", "finished_at", "speaking_band", "writing_band")
-        return Response({"tests": tests, "history": [
-            {"id": h["id"], "title": h["test__title_en"], "started": h["started_at"],
-             "finished": h["finished_at"], "reviewed": h["speaking_band"] is not None
-             and h["writing_band"] is not None} for h in history
-        ]})
+        tests = mock_catalog()
+        history = (FullMock.objects.filter(learner=request.user).select_related("test")
+                   .only("id", "test__title_en", "test__test_type", "started_at", "finished_at",
+                         "speaking_band", "writing_band", "scores", "answers")
+                   .annotate(recording_count=Count("recordings")).order_by("-started_at"))
+        return Response({"tests": tests, "history": [history_row(mock) for mock in history]})
 
     @transaction.atomic
     def post(self, request):
@@ -143,6 +167,7 @@ class MockAttempt(APIView):
                 # Retain private results without redistributing withdrawn exam material.
                 return receipt(mock, [])
             raise NotFound()
+        mock.test = test
         sections = list(test.sections.all())
         expire(mock, sections)
         if edit:

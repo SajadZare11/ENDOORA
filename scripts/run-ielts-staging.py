@@ -19,7 +19,11 @@ def main():
     parser.add_argument("--image", default="endoora-ielts-local:cpu")
     parser.add_argument("--transcripts", type=Path, default=ROOT/".cache/ielts-private/full")
     parser.add_argument("--check-inputs", action="store_true")
+    parser.add_argument("--http-clients", type=int, choices=range(1,33), help="Exercise the isolated Gunicorn server")
+    parser.add_argument("--warm", action="store_true", help="Measure an authenticated catalog wave separately before the workload")
     args = parser.parse_args()
+    if args.warm and not args.http_clients:
+        parser.error("--warm requires --http-clients")
     with tempfile.TemporaryDirectory(prefix="endoora-ielts-") as directory:
         folder = Path(directory)
         export = folder/"sets.json"
@@ -42,7 +46,8 @@ def main():
             return
         shutil.copyfile(ROOT/"scripts/check-ielts-staging.py", folder/"check-ielts-staging.py")
         env = dict(os.environ, IELTS_AUDIT_IMAGE=args.image, IELTS_AUDIT_PASSWORD=secrets.token_urlsafe(),
-                   IELTS_AUDIT_FIXTURES=str(folder))
+                   IELTS_AUDIT_FIXTURES=str(folder), IELTS_HTTP_CLIENTS=str(args.http_clients or 0),
+                   IELTS_HTTP_WARM="1" if args.warm else "0")
         project = "endoora-ielts-check-" + secrets.token_hex(6)
 
         def compose(*command):

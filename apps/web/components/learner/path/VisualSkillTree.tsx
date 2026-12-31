@@ -34,7 +34,9 @@ const TIERS: {
   { id: "C1", code: "C1", labelFa: "سطح C1", subFa: "پیشرفته", descFa: "تسلط آکادمیک و نمره ۷.۵+" },
 ];
 
-export const VisualSkillTree: React.FC = () => {
+export const VisualSkillTree: React.FC<{
+  onProgressChange?: (updated: LearnerPathProgress, lessonId: string) => void;
+}> = ({ onProgressChange }) => {
   const [progress, setProgress] = useState<LearnerPathProgress>({
     completedNodeIds: [],
     unlockedUnitIds: ["unit-1"],
@@ -139,9 +141,11 @@ export const VisualSkillTree: React.FC = () => {
 
   const handleInteractiveComplete = (starsCount: number, xpReward: number) => {
     if (!interactiveModal) return;
-    completePathNode(interactiveModal.node.id, starsCount, xpReward);
+    const lessonId = interactiveModal.node.id;
+    const updated = completePathNode(lessonId, starsCount, xpReward);
     setInteractiveModal(null);
     refreshProgress();
+    onProgressChange?.(updated, lessonId);
   };
 
   const handleTestOutClick = (unit: PathUnit) => {
@@ -150,8 +154,10 @@ export const VisualSkillTree: React.FC = () => {
 
   const handleBossPass = (scorePercent: number) => {
     if (!activeBossModalUnit) return;
-    passBossGate(activeBossModalUnit.unit.id, scorePercent);
+    const unitId = activeBossModalUnit.unit.id;
+    const updated = passBossGate(unitId, scorePercent);
     refreshProgress();
+    onProgressChange?.(updated, unitId);
   };
 
   const filteredUnits = CURRICULUM_UNITS.filter((u) => u.tier === activeTier);

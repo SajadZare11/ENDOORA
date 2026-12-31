@@ -981,8 +981,32 @@
 }
 
 /* ----------------------------------------------------
- * Student Panel Mode (full-width, refined spacing & mobile icon uniformity)
+ * Compact Student Controls Mode (shared across panel & public pages)
+ * Preserves exact global header container width & alignment on desktop
+ * and keeps the 3 icon controls + hamburger menu crisp on mobile.
  * ---------------------------------------------------- */
+.header[data-compact-controls="true"] .actions {
+  gap: 0.45rem;
+  flex-shrink: 0;
+}
+
+.header[data-compact-controls="true"] .mobileMenu[open] summary {
+  border-color: color-mix(in srgb, var(--color-action) 45%, var(--color-border));
+  background: color-mix(in srgb, var(--color-action) 10%, var(--color-surface));
+  color: var(--color-action-hover);
+}
+
+:global([data-theme="dark"]) .header[data-compact-controls="true"] .mobileMenu summary {
+  background: rgba(255, 255, 255, 0.045);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+:global([data-theme="dark"]) .header[data-compact-controls="true"] .mobileMenu[open] summary {
+  background: rgba(56, 189, 248, 0.14);
+  border-color: rgba(56, 189, 248, 0.42);
+  color: #38bdf8;
+}
+
 .header[data-panel-mode="true"] .headerInner {
   width: 100%;
   max-width: 100%;
@@ -995,94 +1019,39 @@
   justify-self: center;
 }
 
-.header[data-panel-mode="true"] .actions {
-  gap: 0.45rem;
-  flex-shrink: 0;
-}
-
-.header[data-panel-mode="true"] .mobileMenu[open] summary {
-  border-color: color-mix(in srgb, var(--color-action) 45%, var(--color-border));
-  background: color-mix(in srgb, var(--color-action) 10%, var(--color-surface));
-  color: var(--color-action-hover);
-}
-
-:global([data-theme="dark"]) .header[data-panel-mode="true"] .mobileMenu summary {
-  background: rgba(255, 255, 255, 0.045);
-  border-color: rgba(255, 255, 255, 0.12);
-}
-
-:global([data-theme="dark"]) .header[data-panel-mode="true"] .mobileMenu[open] summary {
-  background: rgba(56, 189, 248, 0.14);
-  border-color: rgba(56, 189, 248, 0.42);
-  color: #38bdf8;
-}
-
-@media (max-width: 96rem) and (min-width: 84.01rem) {
-  .header[data-panel-mode="true"] .headerInner {
-    gap: clamp(0.65rem, 1vw, 1rem);
-  }
-
-  .header[data-panel-mode="true"] .navLink,
-  .header[data-panel-mode="true"] .navActiveLink {
-    padding-inline: 0.72rem;
-  }
-}
-
-@media (max-width: 84rem) and (min-width: 72.01rem) {
-  .header[data-panel-mode="true"] .headerInner {
-    padding-inline-start: 1rem;
-    gap: 0.65rem;
-  }
-
-  .header[data-panel-mode="true"] .navLink,
-  .header[data-panel-mode="true"] .navActiveLink {
-    padding-inline: 0.66rem;
-    font-size: 0.83rem;
-  }
-
-  .header[data-panel-mode="true"] .motto {
-    font-size: 0.64rem;
-  }
-}
-
 @media (max-width: 72rem) {
-  .header[data-panel-mode="true"] .headerInner {
+  .header[data-compact-controls="true"] .headerInner {
     grid-template-columns: minmax(0, 1fr) auto;
   }
 }
 
 @media (max-width: 48rem) {
-  .header[data-panel-mode="true"] .headerInner {
-    padding-inline: 0.75rem;
-    gap: 0.5rem;
-  }
-
-  .header[data-panel-mode="true"] .brand {
+  .header[data-compact-controls="true"] .brand {
     gap: 0.55rem;
     min-width: 0;
   }
 
-  .header[data-panel-mode="true"] .brandLogo {
+  .header[data-compact-controls="true"] .brandLogo {
     inline-size: 1.95rem;
   }
 
-  .header[data-panel-mode="true"] .brandName {
+  .header[data-compact-controls="true"] .brandName {
     font-size: 1.22rem;
   }
 
-  .header[data-panel-mode="true"] .motto {
+  .header[data-compact-controls="true"] .motto {
     display: none;
   }
 
-  .header[data-panel-mode="true"] .actions {
+  .header[data-compact-controls="true"] .actions {
     gap: 0.38rem;
   }
 
-  .header[data-panel-mode="true"] .mobileMenu {
+  .header[data-compact-controls="true"] .mobileMenu {
     position: static;
   }
 
-  .header[data-panel-mode="true"] .mobileMenu summary {
+  .header[data-compact-controls="true"] .mobileMenu summary {
     inline-size: 38px;
     block-size: 38px;
     min-block-size: 38px;
@@ -1090,40 +1059,40 @@
     border-radius: 9999px;
   }
 
-  .header[data-panel-mode="true"] .mobileMenu summary > span:last-child {
+  .header[data-compact-controls="true"] .mobileMenu summary > span:last-child {
     display: none;
   }
 
-  .header[data-panel-mode="true"] .mobileMenu nav {
+  .header[data-compact-controls="true"] .mobileMenu nav {
     inset-block-start: calc(100% + 0.45rem);
-    inset-inline-end: 0.75rem;
+    inset-inline-end: 0;
     width: min(21rem, calc(100vw - 1.5rem));
   }
 }
 
 @media (max-width: 22.5rem) {
-  .header[data-panel-mode="true"] .headerInner {
-    padding-inline: 0.55rem;
+  .header[data-compact-controls="true"] .headerInner {
+    width: calc(100% - 1.1rem);
     gap: 0.35rem;
   }
 
-  .header[data-panel-mode="true"] .brand {
+  .header[data-compact-controls="true"] .brand {
     gap: 0.4rem;
   }
 
-  .header[data-panel-mode="true"] .brandLogo {
+  .header[data-compact-controls="true"] .brandLogo {
     inline-size: 1.7rem;
   }
 
-  .header[data-panel-mode="true"] .brandName {
+  .header[data-compact-controls="true"] .brandName {
     font-size: 1.08rem;
   }
 
-  .header[data-panel-mode="true"] .actions {
+  .header[data-compact-controls="true"] .actions {
     gap: 0.28rem;
   }
 
-  .header[data-panel-mode="true"] .mobileMenu summary {
+  .header[data-compact-controls="true"] .mobileMenu summary {
     inline-size: 36px;
     block-size: 36px;
     min-block-size: 36px;

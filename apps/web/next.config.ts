@@ -123,7 +123,11 @@ const nextConfig: NextConfig = {
   webpack: (config, { dev }) => {
     if (dev) {
       config.parallelism = Math.min(config.parallelism ?? 8, 8);
-      if (config.cache?.type === "filesystem") {
+      if (process.env.ENDOORA_IELTS_REHEARSAL === "1") {
+        // Avoid allocating a second copy of the large catalog while Webpack
+        // serializes a disk cache alongside the offline speech and essay models.
+        config.cache = { type: "memory", maxGenerations: 1 };
+      } else if (config.cache?.type === "filesystem") {
         config.cache = { ...config.cache, maxMemoryGenerations: 1, allowCollectingMemory: true };
       }
     }

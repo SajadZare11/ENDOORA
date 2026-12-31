@@ -5,6 +5,7 @@ import { endooraApi } from "@/lib/endoora-api";
 import { getActiveUserId, scopedLocalStorage } from "@/lib/client-storage";
 import { getInitialProgress, saveLearnerPathProgress, type LearnerPathProgress } from "@/lib/learning-path-storage";
 import { dayKey, mergePath, pathStages, restorePath, stageSources, type Study, type Activity, type Session } from "@/lib/student-study";
+import { ROUND_EVENT } from "@/lib/skills/game-storage";
 import { digits } from "@/lib/student-learning";
 import s from "./persian-study.module.css";
 
@@ -102,6 +103,17 @@ export function PersianStudy({ owner, children }: { owner: string; children: Rea
     commit({ study, progress, assessments: current.current.assessments });
     void retry();
   }, [owner, commit, retry]);
+
+  useEffect(() => {
+    const onSkillRound = (event: Event) => {
+      if (!(event as CustomEvent).detail) return;
+      change({ completed: "practice" });
+    };
+    window.addEventListener(ROUND_EVENT, onSkillRound);
+    return () => {
+      window.removeEventListener(ROUND_EVENT, onSkillRound);
+    };
+  }, [change]);
 
   return <StudyContext.Provider value={{ ...state, status, ready, change, retry }}>{children}</StudyContext.Provider>;
 }

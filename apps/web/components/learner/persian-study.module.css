@@ -8,12 +8,37 @@
   cursor: pointer;
   min-height: 44px;
 }
+.sync button {
+  padding: .25rem .65rem;
+  border-radius: .6rem;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  font-weight: 650;
+  box-shadow: var(--panel-shadow-btn-secondary);
+  transition:
+    transform var(--panel-t, 180ms) var(--panel-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    background-color var(--panel-t, 180ms) ease,
+    border-color var(--panel-t, 180ms) ease,
+    box-shadow var(--panel-t, 180ms) ease;
+}
+.sync button:hover {
+  transform: translateY(-1px);
+  background: var(--soft);
+  border-color: var(--line-hover, var(--blue));
+  box-shadow: var(--panel-shadow-btn-secondary-hover);
+}
+.sync button:active {
+  transform: translateY(0) scale(0.985);
+}
 .week {
   background: var(--paper);
   border: 1px solid var(--line);
   border-radius: var(--panel-radius);
   margin-top: 1rem;
   overflow-wrap: anywhere;
+  box-shadow: var(--panel-shadow-rest);
+  overflow: hidden;
+  transition: border-color var(--panel-t, 180ms) ease;
 }
 .week summary, .row, .action, .calendar button {
   display: flex;
@@ -25,29 +50,77 @@
 .week summary {
   list-style: none;
   cursor: pointer;
-  padding: .7rem 1rem;
+  padding: .75rem 1.1rem;
   color: var(--blue);
   min-height: 58px;
+  transition:
+    background-color var(--panel-t, 180ms) ease,
+    color var(--panel-t, 180ms) ease;
+}
+.week summary:hover {
+  background: color-mix(in srgb, var(--soft) 58%, var(--paper));
 }
 .week summary::-webkit-details-marker { display: none; }
 .week summary strong { flex: 1; }
 .week summary span, .calendar small { color: var(--sub); font-size: .9rem; }
+.week summary svg:last-child {
+  transition: transform var(--panel-t, 180ms) var(--panel-ease, cubic-bezier(0.22, 1, 0.36, 1));
+}
 .week[open] summary svg:last-child { transform: rotate(180deg); }
-.body { padding: 0 1.1rem 1rem; }
-.body > small { color: var(--sub); display: block; margin-top: .45rem; }
-.row { flex-wrap: wrap; border-top: 1px solid var(--line); }
-.row > span:last-child { color: var(--blue); }
-.row:hover > span:first-child { text-decoration: underline; }
+.body {
+  padding: .35rem .65rem .75rem;
+  border-top: 1px solid var(--line-subtle, var(--line));
+}
+.body > small { color: var(--sub); display: block; margin-top: .5rem; padding-inline: .45rem; }
+.row {
+  position: relative;
+  flex-wrap: wrap;
+  padding: .65rem .75rem;
+  margin-top: .2rem;
+  border: 1px solid transparent;
+  border-radius: .75rem;
+  transition:
+    transform var(--panel-t, 180ms) var(--panel-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    background-color var(--panel-t, 180ms) ease,
+    border-color var(--panel-t, 180ms) ease,
+    box-shadow var(--panel-t, 180ms) ease;
+}
+.row + .row::before {
+  content: "";
+  position: absolute;
+  inset-block-start: -.12rem;
+  inset-inline: .65rem;
+  block-size: 1px;
+  background: var(--line-subtle, var(--line));
+  pointer-events: none;
+  transition: opacity var(--panel-t, 180ms) ease;
+}
+.row:hover {
+  transform: translateY(-1px);
+  background: color-mix(in srgb, var(--soft) 55%, var(--paper));
+  border-color: var(--line-hover, var(--blue));
+  box-shadow: var(--panel-shadow-row-hover);
+}
+.row:hover::before,
+.row:hover + .row::before {
+  opacity: 0;
+}
+.row:active {
+  transform: translateY(0) scale(0.992);
+  box-shadow: none;
+}
+.row > span:last-child { color: var(--blue); font-weight: 650; }
+.row:hover > span:first-child { color: var(--blue); text-decoration: none; }
 .pair, .selectors, .tabs, .levels, .days {
   display: grid;
   grid-template-columns: repeat(2,minmax(0,1fr));
   gap: .8rem;
 }
-.days { grid-template-columns: repeat(7,minmax(0,1fr)); gap: .35rem; margin-block: 1rem; }
+.days { grid-template-columns: repeat(7,minmax(0,1fr)); gap: .4rem; margin-block: 1rem; }
 .levels { grid-auto-flow: column; grid-auto-columns: minmax(0,1fr); grid-template-columns: none; margin-block: .85rem; gap: .45rem; }
 .tabs { grid-template-columns: repeat(4,minmax(0,1fr)); }
 .days button, .levels button, .tabs button, .search, .selectors select {
-  border-radius: .75rem;
+  border-radius: .78rem;
   border: 1px solid var(--line);
   background: var(--paper);
   color: var(--sub);
@@ -55,41 +128,145 @@
   font-weight: 600;
   cursor: pointer;
   min-height: 46px;
-  padding: .45rem;
+  padding: .45rem .55rem;
   text-align: center;
   min-width: 0;
+  box-shadow: var(--panel-shadow-btn-secondary);
+  transition:
+    transform var(--panel-t, 180ms) var(--panel-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    background-color var(--panel-t, 180ms) ease,
+    border-color var(--panel-t, 180ms) ease,
+    color var(--panel-t, 180ms) ease,
+    box-shadow var(--panel-t, 180ms) ease;
 }
 .days button { display: grid; justify-items: center; align-content: center; padding-inline: 0; }
-.days button[aria-current] { border-color: var(--blue); }
-.days button[aria-pressed=true] { background: var(--panel-action); color: white; }
-.levels button[aria-pressed=true], .tabs button[aria-pressed=true], .levels button:hover, .tabs button:hover {
-  background: var(--soft); color: var(--blue); border-color: var(--blue);
+.days button:hover:not([aria-pressed=true]) {
+  transform: translateY(-1px);
+  background: color-mix(in srgb, var(--soft) 68%, var(--paper));
+  border-color: var(--line-hover, var(--blue));
+  color: var(--blue);
+  box-shadow: var(--panel-shadow-btn-secondary-hover);
+}
+.days button[aria-current] {
+  border-color: var(--blue);
+  color: var(--blue);
+}
+.days button[aria-pressed=true] {
+  background: var(--panel-action-grad, var(--panel-action));
+  border-color: var(--panel-action-border, var(--panel-action));
+  color: #ffffff;
+  font-weight: 750;
+  box-shadow: var(--panel-shadow-btn-primary);
+}
+.days button[aria-pressed=true]:hover {
+  background: var(--panel-action-grad-hover, var(--panel-hover));
+  transform: translateY(-1px);
+  box-shadow: var(--panel-shadow-btn-primary-hover);
+}
+.levels button[aria-pressed=true],
+.tabs button[aria-pressed=true] {
+  background: var(--soft);
+  color: var(--blue);
+  border-color: var(--blue);
+  font-weight: 750;
+  box-shadow: var(--panel-shadow-btn-secondary);
+}
+.levels button:hover:not([aria-pressed=true]),
+.tabs button:hover:not([aria-pressed=true]) {
+  transform: translateY(-1px);
+  background: color-mix(in srgb, var(--soft) 68%, var(--paper));
+  color: var(--blue);
+  border-color: var(--line-hover, var(--blue));
+  box-shadow: var(--panel-shadow-btn-secondary-hover);
+}
+.days button:active,
+.levels button:active,
+.tabs button:active {
+  transform: translateY(0) scale(0.985);
+}
+.search:hover,
+.selectors select:hover {
+  border-color: var(--line-hover, var(--blue));
 }
 .action { justify-content: flex-start; }
 .calendar {
   display: grid;
   grid-template-columns: 7rem minmax(0,1fr);
-  border-top: 1px solid var(--line);
+  border: 1px solid transparent;
+  border-top-color: var(--line-subtle, var(--line));
   align-items: center;
-  padding: .7rem;
+  padding: .65rem .75rem;
   gap: 1rem;
+  border-radius: .75rem;
+  transition:
+    background-color var(--panel-t, 180ms) ease,
+    border-color var(--panel-t, 180ms) ease;
 }
-.calendar[aria-current] { background: var(--soft); border-radius: .7rem; }
+.calendar[aria-current] {
+  background: var(--soft);
+  border-color: var(--line-soft-box, var(--line));
+  border-radius: .8rem;
+}
 .calendar small { display: block; font-weight: normal; }
-.calendar button { width: 100%; flex-wrap: wrap; text-align: start; }
+.calendar button {
+  width: 100%;
+  flex-wrap: wrap;
+  text-align: start;
+  padding: .45rem .7rem;
+  border-radius: .68rem;
+  border: 1px solid transparent;
+  transition:
+    transform var(--panel-t, 180ms) var(--panel-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    background-color var(--panel-t, 180ms) ease,
+    border-color var(--panel-t, 180ms) ease,
+    box-shadow var(--panel-t, 180ms) ease;
+}
+.calendar button:hover {
+  transform: translateY(-1px);
+  background: color-mix(in srgb, var(--soft) 60%, var(--paper));
+  border-color: var(--line-hover, var(--blue));
+  box-shadow: var(--panel-shadow-row-hover);
+}
+.calendar button:active {
+  transform: translateY(0) scale(0.99);
+}
 .calendar button span { color: var(--sub); }
 .selectors { margin-block: .75rem; }
 .selectors label { display: grid; gap: .25rem; }
-.search { width: 100%; text-align: start; margin-bottom: .65rem; cursor: text; }
+.search { width: 100%; text-align: start; margin-bottom: .65rem; padding-inline: .85rem; cursor: text; color: inherit; }
 .extra { overflow-x: auto; display: grid; grid-template-columns: minmax(0,1fr); gap: .55rem; }
 .extra > * { max-width: 100%; overflow-x: auto; }
-.extra > button, .extra > a { text-align: start; min-height: 44px; }
+.extra > button, .extra > a {
+  text-align: start;
+  min-height: 44px;
+  padding: .45rem .8rem;
+  border-radius: .75rem;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  box-shadow: var(--panel-shadow-btn-secondary);
+  transition:
+    transform var(--panel-t, 180ms) var(--panel-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    background-color var(--panel-t, 180ms) ease,
+    border-color var(--panel-t, 180ms) ease,
+    box-shadow var(--panel-t, 180ms) ease;
+}
+.extra > button:hover, .extra > a:hover {
+  transform: translateY(-1px);
+  background: var(--soft);
+  border-color: var(--line-hover, var(--blue));
+  box-shadow: var(--panel-shadow-btn-secondary-hover);
+  text-decoration: none;
+}
+.extra > button:active, .extra > a:active {
+  transform: translateY(0) scale(0.985);
+}
 @media(max-width: 44rem) {
   .pair { grid-template-columns: minmax(0,1fr); }
   .tabs { grid-template-columns: repeat(2,minmax(0,1fr)); gap: .45rem; }
   .week summary { gap: .4rem; padding-inline: .8rem; }
   .week summary span, .week summary strong { font-size: .9rem; }
-  .body { padding-inline: .7rem; }
+  .body { padding-inline: .45rem; }
+  .row { padding: .6rem .55rem; }
   .calendar { grid-template-columns: 5.2rem minmax(0,1fr); font-size: .9rem; gap: .35rem; }
   .calendar button { gap: 0; }
   .levels, .days { gap: .28rem; }
@@ -98,5 +275,42 @@
 @media(max-width: 22rem) {
   .week summary svg:first-child { display: none; }
   .selectors { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sync button,
+  .week,
+  .week summary,
+  .week summary svg:last-child,
+  .row,
+  .row + .row::before,
+  .days button,
+  .levels button,
+  .tabs button,
+  .search,
+  .selectors select,
+  .calendar,
+  .calendar button,
+  .extra > button,
+  .extra > a {
+    transition: none;
+  }
+  .sync button:hover,
+  .sync button:active,
+  .row:hover,
+  .row:active,
+  .days button:hover,
+  .days button:active,
+  .levels button:hover,
+  .levels button:active,
+  .tabs button:hover,
+  .tabs button:active,
+  .calendar button:hover,
+  .calendar button:active,
+  .extra > button:hover,
+  .extra > button:active,
+  .extra > a:hover,
+  .extra > a:active {
+    transform: none;
+  }
 }
 

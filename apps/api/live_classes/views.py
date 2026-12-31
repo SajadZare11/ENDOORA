@@ -54,6 +54,7 @@ from .bbb import (
 )
 from .services import (
     build_whiteboard_pdf,
+    cancel_enrollment_request,
     claim_and_create_cohort,
     create_livekit_token,
     finalize_session_attendance,
@@ -121,6 +122,28 @@ class ClassEnrollmentRequestView(APIView):
                 "message_en": "Your class enrollment request was registered and sent to verified teachers.",
             },
             status=status.HTTP_201_CREATED,
+        )
+
+    def delete(self, request):
+        cancelled = cancel_enrollment_request(request.user)
+        if cancelled == 0:
+            return Response(
+                {
+                    "success": False,
+                    "detail": "درخواست در حال انتظاری برای لغو یافت نشد.",
+                    "message_fa": "درخواست در حال انتظاری برای لغو یافت نشد.",
+                    "message_en": "No pending class enrollment request was found to cancel.",
+                },
+                status=status.HTTP_404_NOT_FOUND,
+            )
+        return Response(
+            {
+                "success": True,
+                "cancelled_count": cancelled,
+                "message_fa": "درخواست کلاس آنلاین شما با موفقیت لغو شد.",
+                "message_en": "Your pending class enrollment request has been cancelled.",
+            },
+            status=status.HTTP_200_OK,
         )
 
 

@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { ALL_IELTS_EXAMS } from "@/data/ielts/candidate";
 import { scopedLocalStorage } from "@/lib/client-storage";
+import { practicePatterns } from "@/lib/ielts-progress";
 import type { ExamAttempt, IeltsQuestion, QuestionGradingResult } from "@endoora/contracts";
 import { ListeningSheet } from "./ListeningSheet";
 import styles from "./study.module.css";
@@ -33,6 +34,7 @@ function reason(row:QuestionGradingResult) {
 const collection=ALL_IELTS_EXAMS.flatMap(exam=>exam.modules.slice(0,2).flatMap(mod=>
   mod.sections.flatMap(section=>section.questions.map(q=>({exam,mod,section,q,type:kind(q)})))));
 const types=[...new Set(collection.map(x=>x.type))];
+const questionTypes=new Map(collection.map(x=>[x.q.id,x.type]));
 
 export function StudyDesk({attempts}:{attempts:ExamAttempt[]}) {
   const [plan,update]=useState(()=>load("ielts-plan-v1",defaults));
@@ -46,13 +48,10 @@ export function StudyDesk({attempts}:{attempts:ExamAttempt[]}) {
   const [busy,setBusy]=useState(false);
   const [failed,fail]=useState(false);
   const [now,setNow]=useState(()=>Date.now());
-  const past=attempts.filter(a=>a.category===plan.category);
-  const latest=new Map<string,QuestionGradingResult>();
-  for(const attempt of past) for(const row of attempt.grading_results ?? []) {
-    if(!latest.has(row.question_id))latest.set(row.question_id,row);
-  }
+  const {past,latest,repeated}=practicePatterns(attempts,plan.category,questionTypes);
   const scores=["reading","listening"].map(s=>({skill:s,band:past.find(a=>a.skill===s && a.grading_results?.some(q=>q.user_answer))?.band_score ?? plan.current}));
-  const weak=scores[0].band<=scores[1].band ? "Reading" : "Listening";
+  const weak=repeated.length ? (repeated[0].skill==="reading"?"Reading":"Listening") :
+    scores[0].band<=scores[1].band ? "Reading" : "Listening";
   const days=plan.date ? Math.max(0, Math.ceil((Date.parse(plan.date+"T23:59:59")-now)/day)) : 0;
   const minutes=Math.floor(plan.minutes*.5);
   const mistakes=collection.filter(x=>x.exam.category===plan.category && (reviews[x.q.id]?.error || latest.get(x.q.id)?.is_correct===false));
@@ -100,6 +99,19 @@ export function StudyDesk({attempts}:{attempts:ExamAttempt[]}) {
         {[15,30,45,60,90,120,180].map(t=><option key={t}>{t}</option>)}</select></label>
     </div>
     <p>{plan.date ? days+" روز تا آزمون · " : ""}هدف {plan.target} · {scores.map(s=>s.skill+" "+s.band).join(" · ")}</p>
+    {repeated.length>0 && <section className={styles.patterns} aria-label="اشتباهات تکراری">
+      <strong>از این تمرین شروع کن</strong>
+      {repeated.slice(0,3).map(group=>{
+        const due=mistakes.filter(x=>x.mod.skill===group.skill && x.type===group.type && (reviews[x.q.id]?.due??0)<=now);
+        return <div key={group.skill+group.type}>
+          <bdi>{group.skill} · {group.type}</bdi>
+          <p>در {group.exams.size} آزمون متفاوت اشتباه داشتی. از {group.total} پاسخ ثبت‌شده، {group.count} مورد نادرست بود.</p>
+          <button type="button" onClick={()=>{
+            setSkill(group.skill);setType(group.type);filter(due.length>0);reset();
+          }}>{due.length ? "مرور "+due.length+" سؤال" : "تمرین بیشتر از همین نوع"}</button>
+        </div>;
+      })}
+    </section>}
     <small>تا اولین کارنامهٔ هر مهارت از باند شروع استفاده می‌شود. تنظیمات و زمان‌بندی مرور در این مرورگر ذخیره می‌شوند.</small>
     <p>امروز {minutes} دقیقه {weak}، {Math.floor(plan.minutes/4)} دقیقه مرور اشتباهات و {plan.minutes-minutes-Math.floor(plan.minutes/4)} دقیقه تمرین {Math.floor(now/day)%2?"Writing":"Speaking"}.</p>
     <details><summary>برنامهٔ هفتگی</summary>

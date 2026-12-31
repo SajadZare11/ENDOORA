@@ -79,7 +79,7 @@ interface StepFeedback {
 }
 
 export default function TodayPage() {
-  const [locale, setLocale] = useState<"fa" | "en">("fa");
+  const locale: "fa" | "en" = "fa";
   const [mission, setMission] = useState<DailyMissionData | null>(null);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -231,30 +231,12 @@ export default function TodayPage() {
     <div className={styles.page} dir={isFa ? "rtl" : "ltr"}>
       <div className={styles.container}>
         {writeError && <p role="alert">{isFa ? "درخواست ثبت نشد. دوباره تلاش کنید." : "Your request was not saved. Please retry."}</p>}
-        {/* Top Navigation & Locale Switcher */}
+        {/* Top Navigation */}
         <header className={styles.topBar}>
           <Link className={styles.backLink} href="/dashboard">
             <span aria-hidden="true">{isFa ? "→" : "←"}</span>
             <span>{isFa ? "بازگشت به خانه یادگیری" : "Back to Learning Home"}</span>
           </Link>
-          <div className={styles.localeSwitcher} role="group" aria-label="Language selector">
-            <Button
-              type="button"
-              size="sm"
-              variant={isFa ? "primary" : "tertiary"}
-              onClick={() => setLocale("fa")}
-            >
-              فارسی
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant={!isFa ? "primary" : "tertiary"}
-              onClick={() => setLocale("en")}
-            >
-              English
-            </Button>
-          </div>
         </header>
 
         {/* Loading State */}

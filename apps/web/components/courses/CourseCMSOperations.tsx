@@ -30,7 +30,7 @@ interface Props {
 }
 
 export function CourseCMSOperations({ initialLocale = "fa" }: Props) {
-  const [locale, setLocale] = useState<"fa" | "en">(initialLocale);
+  const locale: "fa" | "en" = initialLocale;
   const isFa = locale === "fa";
 
   const [courses, setCourses] = useState<CourseEditorItem[]>([]);
@@ -510,23 +510,6 @@ export function CourseCMSOperations({ initialLocale = "fa" }: Props) {
           </div>
 
           <div className={styles.headerActions}>
-            <div className={styles.localeToggle}>
-              <Button
-                type="button"
-                className={`${styles.localeBtn} ${isFa ? styles.localeBtnActive : ""}`}
-                onClick={() => setLocale("fa")}
-              >
-                فارسی
-              </Button>
-              <Button
-                type="button"
-                className={`${styles.localeBtn} ${!isFa ? styles.localeBtnActive : ""}`}
-                onClick={() => setLocale("en")}
-              >
-                English
-              </Button>
-            </div>
-
             <Button type="button" className={styles.secondaryActionBtn} onClick={handleExportJson}>
               📥 {isFa ? "خروجی JSON" : "Export JSON"}
             </Button>

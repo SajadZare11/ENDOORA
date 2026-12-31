@@ -8,3 +8,6 @@
 .card summary { font-weight:700; cursor:pointer; }
 .card small { display:block; color:#475569; }
 .card progress { width:100%; accent-color:#0f766e; }
+.patterns { display:grid; gap:.7rem; padding:1rem; border-radius:.85rem; background:#e5f5f0; color:#12453d; }
+.patterns div { padding-top:.5rem; border-top:1px solid #a3cdc0; }
+.patterns button { margin:0; background:#07665b; border-color:#07665b; }

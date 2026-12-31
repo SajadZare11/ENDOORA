@@ -243,12 +243,10 @@ function TeacherIcon({ name }: { name: TeacherIconName }) {
 function Gate({
   kind,
   locale,
-  onLocaleChange,
   retry,
 }: {
   kind: "loading" | "login" | "denied" | "offline" | "error";
   locale: TeacherLocale;
-  onLocaleChange: () => void;
   retry: () => void;
 }) {
   const content = {
@@ -283,9 +281,6 @@ function Gate({
           <Link href="/" aria-label="Endoora" style={{ display: "inline-flex", textDecoration: "none" }}>
             <EndooraWordmark compact />
           </Link>
-          <Button type="button" className="teacher-language" onClick={onLocaleChange}>
-            {content.switch}
-          </Button>
         </div>
         <div className="teacher-gate__mark" aria-hidden="true">
           <TeacherIcon name="classes" />
@@ -711,7 +706,6 @@ export function TeacherShell({ children }: { children: ReactNode }) {
         <Gate
           kind={gateKind}
           locale={locale}
-          onLocaleChange={() => void changeLocale()}
           retry={() => setReloadKey((value) => value + 1)}
         />
       </div>
@@ -986,7 +980,7 @@ export function TeacherShell({ children }: { children: ReactNode }) {
             ) : null}
           </div>
 
-          {/* Quota Pill & Locale Switch */}
+          {/* Quota Pill */}
           <div className="teacher-header__controls">
             <span
               className="teacher-quota-badge"
@@ -1009,16 +1003,6 @@ export function TeacherShell({ children }: { children: ReactNode }) {
                     : `Daily AI Limit: ${stagePerms.ai_daily_limit}`}
               </span>
             </span>
-
-            <Button
-              className="teacher-language"
-              type="button"
-              onClick={() => void changeLocale()}
-              disabled={savingLocale}
-              aria-busy={savingLocale}
-            >
-              {t.switch}
-            </Button>
           </div>
         </header>
 

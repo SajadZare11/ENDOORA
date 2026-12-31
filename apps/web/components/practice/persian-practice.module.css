@@ -1,21 +1,44 @@
 .session { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .45rem; }
-.session > button { padding: 0; min-height: 44px; color: var(--blue); border: none; background: none; cursor: pointer; }
+.session > button {
+  padding: .35rem .8rem;
+  min-height: 40px;
+  color: var(--blue);
+  border: 1px solid var(--line);
+  border-radius: .75rem;
+  background: var(--paper);
+  font-weight: 650;
+  cursor: pointer;
+  box-shadow: var(--panel-shadow-btn-secondary);
+  transition:
+    transform var(--panel-t, 180ms) var(--panel-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    background-color var(--panel-t, 180ms) ease,
+    border-color var(--panel-t, 180ms) ease,
+    box-shadow var(--panel-t, 180ms) ease;
+}
+.session > button:hover {
+  transform: translateY(-1px);
+  background: var(--soft);
+  border-color: var(--line-hover, var(--blue));
+  box-shadow: var(--panel-shadow-btn-secondary-hover);
+}
+.session > button:active { transform: translateY(0) scale(0.985); }
 .session progress { width: 100%; height: .55rem; accent-color: var(--blue); }
 .feedback {
   display: grid;
   grid-template-columns: minmax(0,1fr);
   gap: .65rem;
   margin-block-start: 1rem;
-  padding: clamp(.85rem,2vw,1.25rem);
+  padding: clamp(.9rem,2vw,1.3rem);
   border: 1px solid var(--line);
   border-inline-start: 4px solid #d97706;
   border-radius: 1rem;
   background: var(--paper);
+  box-shadow: var(--panel-shadow-rest);
   line-height: 1.8;
   scroll-margin-block: 5rem 7rem;
 }
 .feedback[data-correct="true"] { border-inline-start-color: #059669; }
-.feedback:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+.feedback:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; box-shadow: var(--panel-focus-ring); }
 .feedback :is(h3,p) { margin: 0; }
 .feedback h3 { font-size: 1.08rem; }
 .feedback p > bdi {
@@ -26,7 +49,14 @@
   color: var(--blue);
   font-weight: 750;
 }
-.clue { display: grid; gap: .2rem; padding: .65rem .85rem; border-radius: .75rem; background: var(--soft); }
+.clue {
+  display: grid;
+  gap: .2rem;
+  padding: .65rem .85rem;
+  border: 1px solid var(--line-soft-box, var(--line));
+  border-radius: .78rem;
+  background: var(--soft);
+}
 .clue strong { font-size: .88rem; color: var(--blue); }
 .clue bdi { text-align: start; font-size: 1.05rem; font-weight: 650; }
 .passage mark { background: #fef08a; color: #422006; border-radius: .2em; }
@@ -34,16 +64,29 @@
 .feedback button {
   justify-self: end;
   min-height: 46px;
-  padding: .5rem 1.4rem;
-  border: 0;
-  border-radius: .8rem;
-  background: var(--panel-action);
-  color: white;
+  padding: .5rem 1.45rem;
+  border: 1px solid var(--panel-action-border, transparent);
+  border-radius: .82rem;
+  background: var(--panel-action-grad, var(--panel-action));
+  color: #ffffff;
   font: inherit;
-  font-weight: 700;
+  font-weight: 750;
   cursor: pointer;
+  box-shadow: var(--panel-shadow-btn-primary);
+  transition:
+    transform var(--panel-t, 180ms) var(--panel-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    background var(--panel-t, 180ms) ease,
+    box-shadow var(--panel-t, 180ms) ease;
 }
-.feedback button:hover { background: var(--panel-hover); }
+.feedback button:hover {
+  background: var(--panel-action-grad-hover, var(--panel-hover));
+  transform: translateY(-1px);
+  box-shadow: var(--panel-shadow-btn-primary-hover);
+}
+.feedback button:active {
+  transform: translateY(0) scale(0.985);
+  box-shadow: var(--panel-shadow-btn-primary-active);
+}
 .passage { font-size: 1.08rem; line-height: 1.75; margin-block: .85rem; text-align: start; }
 .audio { display: block; width: 100%; margin-block: .9rem; }
 .practice:global(.aph-hub-container) {
@@ -60,13 +103,52 @@
   background: var(--paper);
   border: 1px solid var(--line);
   border-radius: var(--panel-radius);
-  box-shadow: none;
+  box-shadow: var(--panel-shadow-rest);
   padding: 1rem;
 }
-.practice :global(.aph-section-tabs) { flex-wrap: wrap; gap: .3rem; }
-.practice :global(.aph-tab-btn) { min-height: 44px; padding: .5rem .7rem; color: var(--sub); border-radius: .75rem; }
-.practice :global(.aph-tab-btn)[aria-selected=true] { color: var(--blue); background: var(--soft); border-color: var(--blue); box-shadow: none; }
-.practice :global(.aph-level-select) { min-height: 44px; max-width: 100%; color: inherit; background: var(--paper); }
+.practice :global(.aph-section-tabs) { flex-wrap: wrap; gap: .35rem; }
+.practice :global(.aph-tab-btn) {
+  min-height: 44px;
+  padding: .5rem .8rem;
+  color: var(--sub);
+  border: 1px solid var(--line);
+  border-radius: .78rem;
+  background: var(--paper);
+  box-shadow: var(--panel-shadow-btn-secondary);
+  transition:
+    transform var(--panel-t, 180ms) var(--panel-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    background-color var(--panel-t, 180ms) ease,
+    border-color var(--panel-t, 180ms) ease,
+    color var(--panel-t, 180ms) ease,
+    box-shadow var(--panel-t, 180ms) ease;
+}
+.practice :global(.aph-tab-btn):hover:not([aria-selected=true]) {
+  transform: translateY(-1px);
+  border-color: var(--line-hover, var(--blue));
+  color: var(--blue);
+  background: color-mix(in srgb, var(--soft) 65%, var(--paper));
+  box-shadow: var(--panel-shadow-btn-secondary-hover);
+}
+.practice :global(.aph-tab-btn):active {
+  transform: translateY(0) scale(0.985);
+}
+.practice :global(.aph-tab-btn)[aria-selected=true] {
+  color: var(--blue);
+  background: var(--soft);
+  border-color: var(--blue);
+  font-weight: 750;
+  box-shadow: var(--panel-shadow-btn-secondary);
+}
+.practice :global(.aph-level-select) {
+  min-height: 44px;
+  max-width: 100%;
+  color: inherit;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: .75rem;
+  box-shadow: var(--panel-shadow-btn-secondary);
+}
+.practice :global(.aph-level-select):hover { border-color: var(--line-hover, var(--blue)); }
 .practice :global(.aph-hud-bar) {
   color: var(--sub);
   padding: 0;
@@ -78,9 +160,30 @@
   box-shadow: none;
 }
 .practice :is(:global(.aph-question-tags),:global(.aph-level-selector-wrap)) { flex-wrap: wrap; }
-.practice :global(.aph-section-badge), .practice :global(.aph-persian-guide-box) { background: var(--soft); color: var(--blue); }
+.practice :global(.aph-section-badge), .practice :global(.aph-persian-guide-box) {
+  background: var(--soft);
+  color: var(--blue);
+  border: 1px solid var(--line-soft-box, var(--line));
+}
 .practice :is(:global(.aph-option-card),:global(.aph-options-grid),:global(.aph-prompt-text)) { min-width: 0; }
-.practice :global(.aph-option-card) { flex-wrap: wrap; }
+.practice :global(.aph-option-card) {
+  flex-wrap: wrap;
+  border: 1px solid var(--line);
+  box-shadow: var(--panel-shadow-btn-secondary);
+  transition:
+    transform var(--panel-t, 180ms) var(--panel-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    border-color var(--panel-t, 180ms) ease,
+    background-color var(--panel-t, 180ms) ease,
+    box-shadow var(--panel-t, 180ms) ease;
+}
+.practice :global(.aph-option-card):hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: var(--line-hover, var(--blue));
+  box-shadow: var(--panel-shadow-hover);
+}
+.practice :global(.aph-option-card):active:not(:disabled) {
+  transform: translateY(0) scale(0.99);
+}
 .practice :global(.aph-correct-pill) { background: #047857; }
 .practice :global(.aph-trap-pill) { background: #b91c1c; }
 .practice :global(.aph-question-meta-header) { scroll-margin-block-start: 5rem; }
@@ -91,5 +194,23 @@
   .feedback button { width: 100%; }
   .practice :is(:global(.aph-control-bar),:global(.aph-arena-card),:global(.aph-option-card)) { padding: .75rem; }
   .practice :global(.aph-tab-btn) { font-size: .88rem; padding: .4rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .session > button,
+  .feedback button,
+  .practice :global(.aph-tab-btn),
+  .practice :global(.aph-option-card) {
+    transition: none;
+  }
+  .session > button:hover,
+  .session > button:active,
+  .feedback button:hover,
+  .feedback button:active,
+  .practice :global(.aph-tab-btn):hover,
+  .practice :global(.aph-tab-btn):active,
+  .practice :global(.aph-option-card):hover,
+  .practice :global(.aph-option-card):active {
+    transform: none;
+  }
 }
 
