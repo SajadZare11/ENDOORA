@@ -1,13 +1,37 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { LearnerHome } from "@/lib/learner-dashboard";
 import { PublicHeader } from "../marketing/PublicHeader";
 import { StudentHeaderControls } from "./StudentHeaderControls";
 import styles from "./persian-panel.module.css";
 import { SchoolProvider } from "./PersianSchool";
 import { getScopedStorageKey } from "@/lib/client-storage";
+
+const DOCK_CHANGE_EVENT = "endoora:panel-dock-change";
+const FOCUS_ROUTES = new Set(["exam", "writing", "listening", "pronunciation", "roleplay", "voice"]);
+const dockFallbackState = new Map<string, boolean>();
+
+function subscribeToDockState(refresh: () => void) {
+  window.addEventListener(DOCK_CHANGE_EVENT, refresh);
+  window.addEventListener("storage", refresh);
+  return () => {
+    window.removeEventListener(DOCK_CHANGE_EVENT, refresh);
+    window.removeEventListener("storage", refresh);
+  };
+}
+
+function readDockCollapsed(key: string): boolean {
+  try {
+    const raw = window.localStorage.getItem(key);
+    if (raw === "1") return true;
+    if (raw === "0") return false;
+  } catch {
+    // Fall back to in-memory preference when storage is restricted.
+  }
+  return dockFallbackState.get(key) ?? false;
+}
 
 const paths = {
   idea: "M9 17h6m-5 4h4M9 17c0-3-4-4-4-8a7 7 0 1 1 14 0c0 4-4 5-4 8",
@@ -25,6 +49,7 @@ const paths = {
   arrow: "M19 12H5m6-6-6 6 6 6",
   next: "M15 5l-7 7 7 7",
   down: "M6 9l6 6 6-6",
+  dockOpen: "M8 12l4-4 4 4M6 16.5h12",
   check: "m4 12 5 5L20 6",
   tools: "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
 };
@@ -59,9 +84,102 @@ type PanelProps = {
   children: ReactNode;
 };
 
+function getActivePanelRoute(pathname: string) {
+  return pathname.startsWith("/dashboard/classes") ? "classes" : pathname.split("/")[1];
+}
+
+function PanelDock({
+  route,
+  dockCollapsed,
+  onToggle,
+}: {
+  route: string;
+  dockCollapsed: boolean;
+  onToggle: (nextCollapsed: boolean) => void;
+}) {
+  return (
+    <>
+      <nav
+        className={styles.nav}
+        aria-label="پنل دانش‌آموز"
+        data-collapsed={dockCollapsed ? "true" : "false"}
+      >
+        <button
+          type="button"
+          className={styles.dockCollapseBtn}
+          onClick={() => onToggle(true)}
+          aria-label="جمع کردن منوی پنل"
+          title="جمع کردن منو"
+        >
+          <PanelIcon name="down" />
+        </button>
+        <span className={styles.dockDivider} aria-hidden="true" />
+        {sections.map(([icon, label, href, routes]) => (
+          <Link key={href} href={href} aria-current={routes.some((item) => item === route) ? "page" : undefined}>
+            <PanelIcon name={icon} />
+            <span>{label}</span>
+          </Link>
+        ))}
+      </nav>
+      <button
+        type="button"
+        className={styles.dockReopenBtn}
+        data-visible={dockCollapsed ? "true" : "false"}
+        onClick={() => onToggle(false)}
+        aria-label="باز کردن منوی پنل دانش‌آموز"
+        aria-expanded={!dockCollapsed}
+        aria-hidden={!dockCollapsed}
+        tabIndex={dockCollapsed ? 0 : -1}
+        title="باز کردن منوی پنل"
+      >
+        <PanelIcon name="dockOpen" />
+      </button>
+    </>
+  );
+}
+
+export function PersianDockOverlay({ pathname }: { pathname: string }) {
+  const route = getActivePanelRoute(pathname);
+  const [expandedPath, setExpandedPath] = useState<string | null>(null);
+  const dockCollapsed = expandedPath !== pathname;
+
+  return (
+    <div className={styles.dockOverlay} dir="rtl" lang="fa">
+      <PanelDock
+        route={route}
+        dockCollapsed={dockCollapsed}
+        onToggle={(nextCollapsed) => setExpandedPath(nextCollapsed ? null : pathname)}
+      />
+    </div>
+  );
+}
+
 export function PersianPanel({ data, pathname, avatar, onLogout, loggingOut, error, immersive = false, children }: PanelProps) {
-  const route = pathname.startsWith("/dashboard/classes") ? "classes" : pathname.split("/")[1];
+  const route = getActivePanelRoute(pathname);
   const isHighSchoolSkills = pathname === "/skills/school" || pathname.startsWith("/skills/school/");
+  const isFocusRoute = FOCUS_ROUTES.has(route);
+  const dockStorageKey = getScopedStorageKey("panel_dock_collapsed", data.user_id);
+  const savedCollapsed = useSyncExternalStore(
+    subscribeToDockState,
+    () => readDockCollapsed(dockStorageKey),
+    () => false,
+  );
+  const [focusExpandedPath, setFocusExpandedPath] = useState<string | null>(null);
+  const dockCollapsed = isFocusRoute ? focusExpandedPath !== pathname : savedCollapsed;
+
+  function setDockCollapsed(nextCollapsed: boolean) {
+    if (isFocusRoute) {
+      setFocusExpandedPath(nextCollapsed ? null : pathname);
+      return;
+    }
+    dockFallbackState.set(dockStorageKey, nextCollapsed);
+    try {
+      window.localStorage.setItem(dockStorageKey, nextCollapsed ? "1" : "0");
+    } catch {
+      // Ignore storage restriction; fallback cache preserves state.
+    }
+    window.dispatchEvent(new Event(DOCK_CHANGE_EVENT));
+  }
 
   // Lists often finish loading after the browser has tried restoring scroll.
   useEffect(() => {
@@ -105,6 +223,7 @@ export function PersianPanel({ data, pathname, avatar, onLogout, loggingOut, err
       <PublicHeader
         locale="fa"
         currentPath={pathname}
+        sectionThemeOverride="student"
         hideAuthActions
         extraActions={
           <StudentHeaderControls
@@ -134,14 +253,7 @@ export function PersianPanel({ data, pathname, avatar, onLogout, loggingOut, err
           {children}
         </main>
       ) : (
-        <div className={styles.layout}>
-          <nav className={styles.nav} aria-label="پنل دانش‌آموز">
-            {sections.map(([icon, label, href, routes]) => (
-              <Link key={href} href={href} aria-current={routes.some((item) => item === route) ? "page" : undefined}>
-                <PanelIcon name={icon} />{label}
-              </Link>
-            ))}
-          </nav>
+        <div className={styles.layout} data-dock-collapsed={dockCollapsed ? "true" : "false"}>
           <main className={styles.main} id="learner-main">
             {(["books", "high-school"].includes(route) || isHighSchoolSkills) && (
               <Link href="/learn" className={styles.back}>بازگشت به یادگیری</Link>
@@ -152,6 +264,7 @@ export function PersianPanel({ data, pathname, avatar, onLogout, loggingOut, err
             {error && <p role="alert">{error}</p>}
             {children}
           </main>
+          <PanelDock route={route} dockCollapsed={dockCollapsed} onToggle={setDockCollapsed} />
         </div>
       )}
     </div></SchoolProvider>

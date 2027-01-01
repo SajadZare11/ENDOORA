@@ -20,7 +20,7 @@ import {
   type Locale,
 } from "../../lib/learner-dashboard";
 import { PublicHeader } from "../marketing/PublicHeader";
-import { PersianPanel } from "./PersianPanel";
+import { PersianDockOverlay, PersianPanel } from "./PersianPanel";
 import { StudentHeaderControls } from "./StudentHeaderControls";
 import { StudentSurface } from "./StudentSurface";
 import { PersianStudy } from "./PersianStudy";
@@ -257,7 +257,7 @@ function NavItem({
   );
 }
 
-const STANDALONE_PREFIXES = [
+const PUBLIC_DOCK_PREFIXES = [
   "/books",
   "/placement",
   "/lessons",
@@ -265,6 +265,10 @@ const STANDALONE_PREFIXES = [
   "/ielts",
   "/high-school",
   "/skills",
+];
+
+const STANDALONE_PREFIXES = [
+  ...PUBLIC_DOCK_PREFIXES,
   "/en/placement",
   "/en/lessons",
   "/en/courses",
@@ -426,9 +430,10 @@ export function LearnerShell({ children }: { children: ReactNode }) {
   const isStandaloneRoute = STANDALONE_PREFIXES.some(
     (prefix) => currentPath === prefix || currentPath.startsWith(`${prefix}/`)
   );
-  const catalog = ["/placement", "/courses", "/ielts"].includes(pathname) ||
-    /^\/(books|high-school|skills)(\/|$)/.test(pathname);
   const isSkillsGameRoute = /^\/skills\/[^/]+\/game(\/|$)/.test(pathname);
+  const isPublicDockRoute = !isSkillsGameRoute && PUBLIC_DOCK_PREFIXES.some(
+    (prefix) => currentPath === prefix || currentPath.startsWith(`${prefix}/`)
+  );
   const isAccountRoute = currentPath.startsWith("/account");
   const [data, setData] = useState<LearnerHome | null>(() => (isAccountRoute ? DEFAULT_DEMO_LEARNER : null));
   const [locale, setLocale] = useState<Locale>("fa");
@@ -443,19 +448,26 @@ export function LearnerShell({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!isStandaloneRoute) return;
-    const controller=new AbortController();
-    void fetchLearnerHome(controller.signal).then(result=>{
+    const controller = new AbortController();
+    void fetchLearnerHome(controller.signal).then((result) => {
       if (controller.signal.aborted) return;
       setActiveUserId(result.user_id);
       setTwinLearnerScope(result.user_id);
-      if (catalog && result.preferred_locale === "fa" && result.viewer_role === "learner") {
+      if ((isSkillsGameRoute || isPublicDockRoute) && result.preferred_locale === "fa" && result.viewer_role === "learner") {
         setData(result);
         setLocale("fa");
         setStatus("ready");
-      } else if (catalog) setData(null);
-    }).catch(()=>{ if(!controller.signal.aborted) { setTwinLearnerScope(null); if (catalog) setData(null); } });
-    return ()=>controller.abort();
-  }, [isStandaloneRoute, catalog, pathname]);
+      } else {
+        setData(null);
+      }
+    }).catch(() => {
+      if (!controller.signal.aborted) {
+        setTwinLearnerScope(null);
+        setData(null);
+      }
+    });
+    return () => controller.abort();
+  }, [isStandaloneRoute, isSkillsGameRoute, isPublicDockRoute, pathname]);
 
   useEffect(() => {
     if (isStandaloneRoute) return;
@@ -580,8 +592,19 @@ export function LearnerShell({ children }: { children: ReactNode }) {
 
   const value = data ? { data, locale, setLocale: handleLocaleChange } : null;
 
-  if (isStandaloneRoute && !(catalog && status === "ready" && value?.data.viewer_role === "learner" && locale === "fa")) {
-    return <>{children}</>;
+  if (isStandaloneRoute && !(isSkillsGameRoute && status === "ready" && value?.data.viewer_role === "learner" && locale === "fa")) {
+    const showPublicDock =
+      isPublicDockRoute &&
+      status === "ready" &&
+      value?.data.viewer_role === "learner" &&
+      locale === "fa" &&
+      value.data !== DEFAULT_DEMO_LEARNER;
+    return (
+      <>
+        {children}
+        {showPublicDock ? <PersianDockOverlay pathname={pathname} /> : null}
+      </>
+    );
   }
 
   if (status !== "ready" || !value) {
@@ -628,7 +651,7 @@ export function LearnerShell({ children }: { children: ReactNode }) {
           error={localeError}
           immersive={isSkillsGameRoute}
         >
-          <StudentSurface.Provider value={catalog}>{children}</StudentSurface.Provider>
+          <StudentSurface.Provider value={isSkillsGameRoute}>{children}</StudentSurface.Provider>
         </PersianPanel>
         </PersianStudy>
       </LearnerContext.Provider>
@@ -659,6 +682,7 @@ export function LearnerShell({ children }: { children: ReactNode }) {
         <PublicHeader
           locale={locale}
           currentPath={pathname}
+          sectionThemeOverride="student"
           onLocaleChange={(nextLocale) => void handleLocaleChange(nextLocale)}
           hideAuthActions
           extraActions={

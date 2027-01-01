@@ -3,28 +3,28 @@
   --header-height: 76px;
   min-block-size: 100vh;
 
-  /* Academic Oxford & Royal Navy Color Tokens */
+  /* Student Panel Ocean Cyan & Warm Amber Color Tokens */
   --color-oxford-navy: #0f172a;
-  --color-royal-blue: #1e40af;
-  --color-royal-hover: #1d4ed8;
-  --color-royal-light: #eff6ff;
-  --color-royal-border: #bfdbfe;
+  --color-royal-blue: #0891b2;
+  --color-royal-hover: #0e7490;
+  --color-royal-light: #ecfeff;
+  --color-royal-border: #a5f3fc;
 
   /* Primary Action & Brand Overrides */
-  --color-border: #c4d3e8;
-  --color-action: #1851cd;
-  --color-action-hover: #1241ad;
-  --color-action-active: #172554;
-  --color-primary: #1851cd;
-  --color-primary-hover: #1241ad;
-  --color-endoora-blue: #1851cd;
-  --color-link: #164fc2;
-  --color-focus: #164fc2;
-  --color-info-bg: #eaf2ff;
-  --color-info-text: #164fc2;
-  --color-info-border: #b5ccf0;
+  --color-border: #cbd5e1;
+  --color-action: #0891b2;
+  --color-action-hover: #0e7490;
+  --color-action-active: #155e75;
+  --color-primary: #0891b2;
+  --color-primary-hover: #0e7490;
+  --color-endoora-blue: #0891b2;
+  --color-link: #0e7490;
+  --color-focus: #0891b2;
+  --color-info-bg: #ecfeff;
+  --color-info-text: #0e7490;
+  --color-info-border: #a5f3fc;
 
-  /* Accent Prestige Gold */
+  /* Accent Prestige Gold / Warm Amber */
   --color-prestige-gold: #f59e0b;
   --color-prestige-gold-hover: #d97706;
   --color-prestige-gold-light: #fef3c7;
@@ -32,15 +32,13 @@
   --color-achievement-amber: #f59e0b;
 
   /* Buttons & Shadows */
-  --btn-royal-gradient: linear-gradient(180deg, #215ee0 0%, #1649bd 100%);
+  --btn-royal-gradient: linear-gradient(180deg, #06b6d4 0%, #0891b2 100%);
   --btn-royal-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.24),
     0 1px 2px rgba(15, 23, 42, 0.1),
-    0 6px 16px -8px rgba(24, 81, 205, 0.52);
+    0 6px 16px -8px rgba(8, 145, 178, 0.52);
 
-  background:
-    radial-gradient(circle at 68% 4%, color-mix(in srgb, var(--color-info-bg) 68%, transparent), transparent 30rem),
-    #f4f7fc;
+  background: #f4f7fc;
   color: var(--color-text);
 }
 
@@ -49,27 +47,27 @@
   --color-canvas: #080f22;
   --color-background: #080f22;
   --color-surface: #111c34;
-  --color-border: #394f72;
+  --color-border: #334155;
   --color-text: #f8fafc;
   --color-muted: #b8c7de;
 
-  --color-action: #2563eb;
-  --color-action-hover: #3b82f6;
-  --color-action-active: #1d4ed8;
-  --color-primary: #3b82f6;
-  --color-primary-hover: #60a5fa;
-  --color-endoora-blue: #3b82f6;
-  --color-link: #93c5fd;
-  --color-focus: #93c5fd;
-  --color-info-bg: #172c4d;
-  --color-info-text: #93c5fd;
-  --color-info-border: rgba(96, 165, 250, 0.36);
+  --color-action: #0891b2;
+  --color-action-hover: #06b6d4;
+  --color-action-active: #0e7490;
+  --color-primary: #22d3ee;
+  --color-primary-hover: #67e8f9;
+  --color-endoora-blue: #22d3ee;
+  --color-link: #22d3ee;
+  --color-focus: #22d3ee;
+  --color-info-bg: #0e2c3a;
+  --color-info-text: #67e8f9;
+  --color-info-border: rgba(34, 211, 238, 0.34);
 
-  --btn-royal-gradient: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+  --btn-royal-gradient: linear-gradient(180deg, #06b6d4 0%, #0891b2 100%);
   --btn-royal-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.22),
     0 2px 6px rgba(0, 0, 0, 0.4),
-    0 8px 20px -8px rgba(37, 99, 235, 0.55);
+    0 8px 20px -8px rgba(6, 182, 212, 0.55);
 }
 
 .learner-shell :where(a, button, summary, input, textarea, select):focus-visible {
@@ -3165,11 +3163,18 @@ body:has(.learner-shell) .theme-toggle-global { inset-block-end: var(--space-4);
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 0.25rem;
     padding: 0.45rem max(0.5rem, env(safe-area-inset-right)) max(0.45rem, env(safe-area-inset-bottom)) max(0.5rem, env(safe-area-inset-left));
-    border-block-start: 1px solid color-mix(in srgb, var(--color-border) 80%, transparent);
-    background: color-mix(in srgb, var(--color-surface) 92%, transparent);
-    box-shadow: 0 -8px 24px -4px rgba(15, 23, 42, 0.1);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
+    border-block-start: 1px solid rgba(8, 145, 178, 0.28);
+    background: color-mix(in srgb, var(--color-surface) 86%, rgba(207, 250, 254, 0.72));
+    box-shadow: 0 -8px 24px -4px rgba(8, 145, 178, 0.16), inset 0 1px 0 rgba(207, 250, 254, 0.75);
+    backdrop-filter: blur(24px) saturate(190%);
+    -webkit-backdrop-filter: blur(24px) saturate(190%);
+  }
+
+  [data-theme="dark"] .learner-bottom-nav,
+  .dark .learner-bottom-nav {
+    border-block-start-color: rgba(34, 211, 238, 0.26);
+    background: rgba(8, 25, 36, 0.9);
+    box-shadow: 0 -10px 28px -4px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(34, 211, 238, 0.12);
   }
 
   .learner-bottom-nav .learner-nav__item {

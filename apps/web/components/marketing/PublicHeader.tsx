@@ -34,6 +34,7 @@ export type HeaderSectionTheme =
   | "ielts"
   | "pricing"
   | "books"
+  | "student"
   | "home";
 
 export function getHeaderSectionTheme(currentPath: string): HeaderSectionTheme {
@@ -95,6 +96,7 @@ export type PublicHeaderProps = {
   hideAuthActions?: boolean;
   fullWidth?: boolean;
   headerRef?: Ref<HTMLElement>;
+  sectionThemeOverride?: HeaderSectionTheme;
 };
 
 export function PublicHeader({
@@ -104,9 +106,10 @@ export function PublicHeader({
   hideAuthActions = false,
   fullWidth = false,
   headerRef,
+  sectionThemeOverride,
 }: PublicHeaderProps) {
   const isFa = locale === "fa";
-  const sectionTheme = getHeaderSectionTheme(currentPath);
+  const sectionTheme = sectionThemeOverride ?? getHeaderSectionTheme(currentPath);
   const [session, setSession] = useAccountSession(!hideAuthActions);
   const authenticatedLearner =
     !hideAuthActions &&

@@ -622,7 +622,7 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .page .exploreCard {
-  --card-accent: #164fc2;
+  --card-accent: #0891b2;
   --card-bar: var(--card-accent);
   position: relative;
   overflow: hidden;

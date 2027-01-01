@@ -1,10 +1,10 @@
 .headerControls {
   --paper: var(--color-surface, #ffffff);
-  --line: #c4d3e8;
-  --blue: #164fc2;
-  --soft: #eaf2ff;
+  --line: rgba(8, 145, 178, 0.26);
+  --blue: #0891b2;
+  --soft: #ecfeff;
   --sub: #4b5b76;
-  --panel-action: #1851cd;
+  --panel-action: #0891b2;
   --header-height: 71px;
   display: inline-flex;
   align-items: center;
@@ -15,11 +15,11 @@
 
 :global([data-theme="dark"]) .headerControls {
   --paper: #111c34;
-  --line: #394f72;
-  --blue: #93c5fd;
-  --soft: #172c4d;
+  --line: rgba(34, 211, 238, 0.26);
+  --blue: #22d3ee;
+  --soft: #0e2c3a;
   --sub: #b8c7de;
-  --panel-action: #2563eb;
+  --panel-action: #0891b2;
 }
 
 .headerControls a {
@@ -76,10 +76,10 @@
 .headerControls summary:hover,
 .avatarTrigger:hover {
   border-color: var(--line-hover, color-mix(in srgb, var(--blue) 48%, var(--line)));
-  background: color-mix(in srgb, var(--soft) 72%, var(--paper));
+  background: color-mix(in srgb, var(--soft) 78%, var(--paper));
   color: var(--blue);
   transform: translateY(-1px);
-  box-shadow: var(--panel-shadow-btn-secondary-hover, 0 5px 14px -8px rgba(22, 79, 194, 0.25));
+  box-shadow: var(--panel-shadow-btn-secondary-hover, 0 5px 14px -8px rgba(8, 145, 178, 0.28));
 }
 
 .headerControls summary:active,
@@ -106,21 +106,21 @@
 
 :global([data-theme="dark"]) .headerControls summary,
 :global([data-theme="dark"]) .avatarTrigger {
-  background: color-mix(in srgb, var(--paper) 90%, #1d2c4a);
+  background: color-mix(in srgb, var(--paper) 88%, #0e2c3a);
   border-color: var(--line);
 }
 
 :global([data-theme="dark"]) .headerControls summary:hover,
 :global([data-theme="dark"]) .avatarTrigger:hover {
   background: var(--soft);
-  border-color: var(--line-hover, color-mix(in srgb, #60a5fa 58%, var(--line)));
+  border-color: var(--line-hover, color-mix(in srgb, #22d3ee 58%, var(--line)));
   color: var(--blue);
 }
 
 :global([data-theme="dark"]) .headerControls details[open] > summary,
 :global([data-theme="dark"]) .profile[data-open="true"] > .avatarTrigger {
   background: var(--soft);
-  border-color: var(--line-hover, color-mix(in srgb, #60a5fa 58%, var(--line)));
+  border-color: var(--line-hover, color-mix(in srgb, #22d3ee 58%, var(--line)));
   color: var(--blue);
 }
 

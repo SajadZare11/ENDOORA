@@ -1854,10 +1854,10 @@
   border-radius: var(--panel-radius, 1.3rem);
   padding: clamp(1.25rem, 2.8vw, 1.85rem);
   background:
-    radial-gradient(ellipse at 14% 14%, rgba(99, 102, 241, 0.08), transparent 52%),
-    radial-gradient(ellipse at 86% 86%, rgba(6, 182, 212, 0.07), transparent 52%),
+    radial-gradient(ellipse at 14% 14%, rgba(6, 182, 212, 0.08), transparent 52%),
+    radial-gradient(ellipse at 86% 86%, rgba(245, 158, 11, 0.05), transparent 52%),
     var(--paper, var(--color-surface, #ffffff));
-  border: 1px solid color-mix(in srgb, #6366f1 24%, var(--line, var(--color-border, #c4d3e8)));
+  border: 1px solid color-mix(in srgb, #0891b2 22%, var(--line, var(--color-border, #cbd5e1)));
   box-shadow: var(--panel-shadow-rest, 0 1px 2px rgba(15, 23, 42, 0.045), 0 4px 12px -8px rgba(15, 23, 42, 0.08));
   display: flex;
   flex-direction: column;
@@ -1871,8 +1871,8 @@
   align-items: center;
   padding: 0.18rem 0.65rem;
   border-radius: 999px;
-  background: color-mix(in srgb, #6366f1 11%, transparent);
-  color: #4f46e5;
+  background: color-mix(in srgb, #0891b2 12%, transparent);
+  color: #0e7490;
   font-size: 0.76rem;
   font-weight: 800;
   margin-bottom: 0.45rem;
@@ -1892,9 +1892,9 @@
   gap: 1rem;
   padding: 0.85rem 1.35rem;
   border-radius: 1.25rem;
-  background: linear-gradient(135deg, rgba(99, 102, 241, 0.12), rgba(168, 85, 247, 0.15));
-  border: 1px solid rgba(99, 102, 241, 0.35);
-  box-shadow: 0 4px 16px rgba(99, 102, 241, 0.12);
+  background: linear-gradient(135deg, rgba(8, 145, 178, 0.1), rgba(245, 158, 11, 0.12));
+  border: 1px solid rgba(245, 158, 11, 0.34);
+  box-shadow: 0 4px 16px rgba(245, 158, 11, 0.12);
 }
 
 .radarPowerHubRing {
@@ -1906,9 +1906,9 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #4f46e5, #8b5cf6);
+  background: linear-gradient(135deg, #f59e0b, #d97706);
   color: #ffffff;
-  box-shadow: 0 4px 14px rgba(79, 70, 229, 0.4);
+  box-shadow: 0 4px 14px rgba(217, 119, 6, 0.38);
   flex-shrink: 0;
 }
 
@@ -1921,7 +1921,7 @@
 .radarPowerHubMax {
   font-size: 0.65rem;
   font-weight: 700;
-  opacity: 0.85;
+  opacity: 0.88;
 }
 
 .radarPowerHubText {
@@ -1939,7 +1939,7 @@
 .radarPowerHubText span {
   font-size: 0.82rem;
   font-weight: 700;
-  color: #6366f1;
+  color: #0e7490;
 }
 
 .radarMainLayout {
@@ -1969,7 +1969,7 @@
   inline-size: 100%;
   block-size: 100%;
   overflow: visible;
-  filter: drop-shadow(0 6px 16px rgba(99, 102, 241, 0.12));
+  filter: drop-shadow(0 6px 16px rgba(8, 145, 178, 0.14));
 }
 
 .radarGuideCircle {
@@ -1993,7 +1993,7 @@
 
 .radarPolygon {
   fill: url(#radarFillGrad);
-  stroke: #6366f1;
+  stroke: #0891b2;
   stroke-width: 2.75px;
   stroke-linejoin: round;
   transition: all 0.3s ease;
@@ -2010,7 +2010,7 @@
 }
 
 .radarVertexDot {
-  fill: #4f46e5;
+  fill: #0891b2;
   stroke: #ffffff;
   stroke-width: 2.5px;
   transition: fill 0.2s ease, r 0.2s ease;
@@ -2018,13 +2018,13 @@
 }
 
 .radarVertexHalo {
-  fill: rgba(99, 102, 241, 0.25);
+  fill: rgba(245, 158, 11, 0.28);
   opacity: 0;
   transition: opacity 0.25s ease;
 }
 
 .radarVertexActive .radarVertexDot {
-  fill: #06b6d4;
+  fill: #f59e0b;
   stroke: #ffffff;
   stroke-width: 3px;
 }
@@ -2036,7 +2036,7 @@
 .radarVertexBadgeText {
   font-size: 11px;
   font-weight: 800;
-  fill: #4338ca;
+  fill: #0e7490;
   text-anchor: middle;
   pointer-events: none;
   user-select: none;
@@ -2099,9 +2099,9 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #4f46e5, #8b5cf6);
+  background: linear-gradient(135deg, #f59e0b, #d97706);
   color: #ffffff;
-  box-shadow: 0 4px 14px rgba(79, 70, 229, 0.34);
+  box-shadow: 0 4px 14px rgba(217, 119, 6, 0.36);
   flex-shrink: 0;
 }
 
@@ -2114,7 +2114,7 @@
 .radarCompactMax {
   font-size: 0.58rem;
   font-weight: 700;
-  opacity: 0.88;
+  opacity: 0.9;
   line-height: 1.1;
 }
 
@@ -2135,7 +2135,7 @@
 .radarCompactSub {
   font-size: 0.79rem;
   font-weight: 700;
-  color: #4f46e5;
+  color: #0e7490;
   line-height: 1.35;
 }
 
@@ -2146,9 +2146,9 @@
   min-block-size: 36px;
   padding: 0.3rem 0.78rem;
   border-radius: 9999px;
-  background: color-mix(in srgb, #6366f1 10%, var(--paper, #ffffff));
-  border: 1px solid color-mix(in srgb, #6366f1 28%, var(--line, #c4d3e8));
-  color: #4f46e5 !important;
+  background: color-mix(in srgb, #0891b2 10%, var(--paper, #ffffff));
+  border: 1px solid color-mix(in srgb, #0891b2 28%, var(--line, #cbd5e1));
+  color: #0e7490 !important;
   text-decoration: none !important;
   font-size: 0.8rem;
   font-weight: 750;
@@ -2162,10 +2162,10 @@
 }
 
 .radarCompactLink:hover {
-  background: color-mix(in srgb, #6366f1 16%, var(--paper, #ffffff));
-  border-color: color-mix(in srgb, #6366f1 52%, var(--line, #c4d3e8));
+  background: color-mix(in srgb, #0891b2 16%, var(--paper, #ffffff));
+  border-color: color-mix(in srgb, #0891b2 52%, var(--line, #cbd5e1));
   transform: translateY(-1px);
-  box-shadow: var(--panel-shadow-btn-secondary-hover, 0 5px 14px -8px rgba(79, 70, 229, 0.28));
+  box-shadow: var(--panel-shadow-btn-secondary-hover, 0 5px 14px -8px rgba(8, 145, 178, 0.28));
 }
 
 .radarCompactLink:active {
@@ -2222,32 +2222,32 @@
 }
 
 :global([data-theme="dark"]) .radarCompactSub {
-  color: #a5b4fc;
+  color: #67e8f9;
 }
 
 :global([data-theme="dark"]) .radarCompactLink {
-  background: rgba(129, 140, 248, 0.14);
-  border-color: rgba(129, 140, 248, 0.28);
-  color: #c7d2fe !important;
+  background: rgba(34, 211, 238, 0.14);
+  border-color: rgba(34, 211, 238, 0.28);
+  color: #67e8f9 !important;
 }
 
 :global([data-theme="dark"]) .radarCompactLink:hover {
-  background: rgba(129, 140, 248, 0.22);
-  border-color: rgba(129, 140, 248, 0.48);
+  background: rgba(34, 211, 238, 0.22);
+  border-color: rgba(34, 211, 238, 0.48);
 }
 
 .radarCornerBtn:hover {
   transform: translate(-50%, -50%) scale(1.06);
-  border-color: #6366f1;
-  background: rgba(99, 102, 241, 0.1);
-  box-shadow: 0 6px 18px rgba(99, 102, 241, 0.2);
+  border-color: #0891b2;
+  background: rgba(8, 145, 178, 0.1);
+  box-shadow: 0 6px 18px rgba(8, 145, 178, 0.2);
 }
 
 .radarCornerBtnActive {
-  background: linear-gradient(135deg, #4f46e5, #7c3aed) !important;
+  background: linear-gradient(135deg, #06b6d4, #0891b2) !important;
   color: #ffffff !important;
-  border-color: #4f46e5 !important;
-  box-shadow: 0 6px 20px rgba(79, 70, 229, 0.35) !important;
+  border-color: #0891b2 !important;
+  box-shadow: 0 6px 20px rgba(8, 145, 178, 0.34) !important;
   transform: translate(-50%, -50%) scale(1.08) !important;
 }
 
@@ -2265,8 +2265,8 @@
   display: inline-block;
   padding: 0.1rem 0.35rem;
   border-radius: 6px;
-  background: rgba(99, 102, 241, 0.15);
-  color: #4f46e5;
+  background: rgba(8, 145, 178, 0.14);
+  color: #0e7490;
   font-size: 0.72rem;
   font-weight: 900;
 }
@@ -2289,8 +2289,8 @@
   padding: 1.5rem;
   border-radius: 1.25rem;
   background: color-mix(in srgb, var(--color-surface, #ffffff) 95%, #f8fafc);
-  border: 1.5px solid rgba(99, 102, 241, 0.28);
-  box-shadow: 0 8px 24px -6px rgba(99, 102, 241, 0.12);
+  border: 1.5px solid rgba(8, 145, 178, 0.28);
+  box-shadow: 0 8px 24px -6px rgba(8, 145, 178, 0.12);
 }
 
 .radarActiveHeader {
@@ -2307,8 +2307,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, rgba(99, 102, 241, 0.14), rgba(168, 85, 247, 0.16));
-  border: 1px solid rgba(99, 102, 241, 0.3);
+  background: linear-gradient(135deg, rgba(6, 182, 212, 0.14), rgba(8, 145, 178, 0.16));
+  border: 1px solid rgba(8, 145, 178, 0.3);
   flex-shrink: 0;
 }
 
@@ -2318,7 +2318,7 @@
   border-radius: 6px;
   font-size: 0.72rem;
   font-weight: 900;
-  background: #4f46e5;
+  background: #0891b2;
   color: #ffffff;
   margin-block-end: 0.35rem;
 }
@@ -2366,7 +2366,7 @@
 }
 
 .radarBandHighlight {
-  color: #4f46e5 !important;
+  color: #0e7490 !important;
 }
 
 .radarBandHighlight small {
@@ -2382,19 +2382,19 @@
   gap: 0.5rem;
   padding: 0.82rem 1.2rem;
   border-radius: 0.85rem;
-  background: linear-gradient(135deg, #4f46e5, #6366f1);
+  background: linear-gradient(135deg, #06b6d4, #0891b2);
   color: #ffffff !important;
   text-decoration: none !important;
   font-size: 0.9rem;
   font-weight: 800;
-  box-shadow: 0 6px 18px rgba(79, 70, 229, 0.28);
+  box-shadow: 0 6px 18px rgba(8, 145, 178, 0.28);
   transition: all 0.2s ease;
 }
 
 .radarActiveCta:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(79, 70, 229, 0.36);
-  background: linear-gradient(135deg, #4338ca, #4f46e5);
+  box-shadow: 0 8px 24px rgba(8, 145, 178, 0.36);
+  background: linear-gradient(135deg, #0891b2, #0e7490);
   color: #ffffff !important;
   text-decoration: none !important;
 }
@@ -2463,16 +2463,16 @@
 
 :global([data-theme="dark"]) .radarCard {
   background:
-    radial-gradient(ellipse at 14% 14%, rgba(99, 102, 241, 0.16), transparent 52%),
-    radial-gradient(ellipse at 86% 86%, rgba(6, 182, 212, 0.11), transparent 52%),
+    radial-gradient(ellipse at 14% 14%, rgba(6, 182, 212, 0.14), transparent 52%),
+    radial-gradient(ellipse at 86% 86%, rgba(245, 158, 11, 0.08), transparent 52%),
     var(--paper, var(--color-surface, #111c34));
-  border-color: color-mix(in srgb, #818cf8 34%, var(--line, #394f72));
+  border-color: color-mix(in srgb, #22d3ee 32%, var(--line, #334155));
   box-shadow: var(--panel-shadow-rest, inset 0 1px 0 rgba(255, 255, 255, 0.055), 0 8px 20px -12px rgba(0, 0, 0, 0.55));
 }
 
 :global([data-theme="dark"]) .radarCard .eyebrow {
-  background: rgba(129, 140, 248, 0.16);
-  color: #c7d2fe;
+  background: rgba(34, 211, 238, 0.16);
+  color: #67e8f9;
 }
 
 :global([data-theme="dark"]) .radarCard .sectionTitle {
@@ -2484,8 +2484,8 @@
 }
 
 :global([data-theme="dark"]) .radarPowerHubBadge {
-  background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(168, 85, 247, 0.18));
-  border-color: rgba(129, 140, 248, 0.35);
+  background: linear-gradient(135deg, rgba(8, 145, 178, 0.18), rgba(245, 158, 11, 0.16));
+  border-color: rgba(251, 191, 36, 0.34);
 }
 
 :global([data-theme="dark"]) .radarPowerHubText strong {
@@ -2493,11 +2493,11 @@
 }
 
 :global([data-theme="dark"]) .radarPowerHubText span {
-  color: #a5b4fc;
+  color: #67e8f9;
 }
 
 :global([data-theme="dark"]) .radarVertexBadgeText {
-  fill: #e0e7ff;
+  fill: #cffafe;
 }
 
 :global([data-theme="dark"]) .radarCornerBtn {
@@ -2508,13 +2508,13 @@
 }
 
 :global([data-theme="dark"]) .radarCornerBand {
-  background: rgba(129, 140, 248, 0.2);
-  color: #c7d2fe;
+  background: rgba(34, 211, 238, 0.18);
+  color: #67e8f9;
 }
 
 :global([data-theme="dark"]) .radarActiveCard {
   background: color-mix(in srgb, var(--paper, #111c36) 92%, #1e293b);
-  border-color: rgba(129, 140, 248, 0.32);
+  border-color: rgba(34, 211, 238, 0.32);
   box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.5);
 }
 
@@ -2535,7 +2535,7 @@
 }
 
 :global([data-theme="dark"]) .radarBandHighlight {
-  color: #a5b4fc !important;
+  color: #67e8f9 !important;
 }
 
 :global([data-theme="dark"]) .radarSmartRecBox {
