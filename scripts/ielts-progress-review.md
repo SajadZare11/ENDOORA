@@ -8,6 +8,57 @@ The readiness calculation is a local practice heuristic. It separates General Tr
 
 The practice planner separately groups mistakes by question type and skill for submitted single-skill papers in the current browser. A type must recur on at least two distinct papers. Blank answers are excluded from the pattern calculation and remain available in the mistake notebook. The most recent submission replaces earlier submissions even when an older report was restored from the account. Focused review uses the existing spaced review schedule.
 
+## Evidence behind practice estimates
+
+Speaking checks each transcript against its question and the other two responses. It flags exact runs of at least eight words if together they cover at least 12 words and at least half of a response. Matching words count once, even for overlapping runs. This is a conservative coaching rule. A flag asks for a transcript review and makes no finding about intent.
+
+Pronunciation uses a phone-count-weighted mean of the three signed scores, calculated in decimal so exact thresholds stay in the right band. The aligner's bottom bucket returns 4.5 for every input below 38. For that bucket the coach withholds pronunciation and the combined Speaking band. It retains language feedback and the acoustic evidence. This rule cannot correct systematic overestimation of weaker speech. On the stored read-sentence measurements, 0 of 201 development sentences and 1 of 183 test sentences scored below 38. No observation was removed from the reported benchmark.
+
+For a scored attempt, the coach recalculates pronunciation with each of the three recordings omitted in turn. A spread of one band or more triggers a warning. The two-recording comparisons describe sensitivity to recording selection. They do not estimate examiner disagreement. All three recordings still contribute to the displayed estimate.
+
+Writing and Speaking report missing advanced grammar or semantic checks. The UI warns when a pass was unavailable and suppresses comparisons with full-model results. Rehearsals with a virtual microphone and simulated API responses cover these display states. The local model check separately processes technical clips through Django. None of these exercises establishes examiner equivalence.
+
+The latest Windows model run used the repository's Python environment with local weights and offline Hugging Face settings. Run `python scripts/check-ielts-local-models.py <audit-directory>` in that environment with the existing private `full` and `source` folders. Transcript matches were 97%, 100% and 99% for 181, 194 and 300 aligned phones. Combined scoring, copied-question rejection, a mismatched transcript, and the Writing letter and essay passed. The checks require both grammar and semantic analysis. Transformers reported different weights for the shared embedding and output layer and left them untied. Docker Desktop was paused, so this run did not replace the container image.
+
+## Additional acoustic comparison
+
+This comparison uses the same [SpeechOcean762](https://www.openslr.org/101/) release by Zhang and colleagues under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). It remeasures 201 development sentences and holds out ranks 8 through 10 by utterance ID hash for the 61 adult test speakers. These 183 sentences have not appeared in the earlier comparisons. Speakers repeat across studies, with no speaker overlap between training and evaluation. The aligner uses en-US, reference text and the project's quantized ONNX weights. Both methods receive the same Windows inference results. Acoustic values can differ slightly from earlier Linux runs.
+
+The sentence candidate learns a correction to the current estimate from confidence, mean negative log probability, relative edit distance between observed and expected sound sequences, pairs of adjacent weak sounds, very low confidence frequency, competing phone probability and alignment margin. Coefficients are sign-constrained with a fixed ridge penalty. The correction is capped at eight points in either direction. Development predictions exclude one speaker at a time. Adoption requires lower mean absolute error in both groups, no increase in absolute bias, no loss in the count within ten points, better error and absolute bias below a human score of 60, and a paired 95% interval below zero on the reserved sentences.
+
+For word suggestions the [corpus rubric](https://github.com/jimbozhang/speechocean762#word-level) places errors and omissions in the 0–6 range. Scores above that range can include accented pronunciation. The comparison counts a replay suggestion as a hit if the word rating is at most six. It uses only exact word-sequence matches, drops the first and last word as a proxy for the clip-edge guard and keeps up to five candidates per sentence in ascending order of mean sound score. It searches for minimum and mean phone-score thresholds on development sentences only. Among settings retaining at least 85% of baseline hits, it maximizes precision. A rollout requires at least 85% retention and a positive lower bound on the paired change in precision on the reserved set. Both intervals use 5,000 paired speaker resamples. Neither test measures IELTS interview accuracy.
+
+**Decision.** Keep the sentence score. On the reserved set the correction lowered mean absolute error from 10.299 to 10.211 and reduced overestimation for 28 lower-rated recordings from 20.154 to 16.639 points. However, the 95% interval for the mean absolute error change was −0.526 to +0.346. Bias worsened from −0.743 to −1.352 and the count within ten fell from 106 to 102.
+
+For en-US, prioritize replay suggestions when a word has a phone score below 10 and a mean score of at most 85. This selection retained 77 of 89 baseline hits on 943 interior words. We then ran all 183 held-out recordings again through the application's actual 80 ms edge filter and replay selector. That second pass checks the implementation on the same audio.
+
+| Selection with actual timestamps | Suggested | Rated 0–6 | Rated 7–10 | Share rated 0–6 |
+| --- | ---: | ---: | ---: | ---: |
+| Previous | 619 | 105 | 514 | 17.0% |
+| Priority | 364 | 96 | 268 | 26.4% |
+| Additional optional | 264 | 17 | 247 | 6.4% |
+
+Of 1,293 eligible words, 131 were rated 0–6. The 95% paired interval for improvement in precision was 5.8 to 12.9 percentage points. The optional group preserves all prior suggestions displaced from the priority group. The majority of priority suggestions still concern words rated 7 or above. Treat them as listening prompts. This study evaluated single sentences with reference text, without automatic speech recognition or long-recording segmentation. The result does not establish performance for spontaneous speech, Persian speakers or a British reference. The British selector stays unchanged.
+
+Run this comparison directly from stored numeric data with NumPy.
+
+```powershell
+python scripts/check-ielts-acoustic-evidence.py scripts/ielts-acoustic-dev.jsonl --test scripts/ielts-acoustic-test.jsonl --replays scripts/ielts-replays.jsonl
+```
+
+The derived measurements contain integer phone scores, aggregate acoustic features, word lengths, numeric human ratings and replay decisions. Keep the underlying recordings, transcripts and score files outside version control. To regenerate these rows, use the model environment and an audit folder containing the recursive Git tree as `tree.json` from the pinned revision. Prepare the original split first to populate the development manifest. The second preparation downloads just the extra sentences when the original files are cached.
+
+```powershell
+python scripts/measure-ielts-phones.py prepare $folder
+python scripts/measure-ielts-phones.py prepare $folder --acoustic
+foreach ($split in @("dev","test")) {
+    python scripts/measure-ielts-phones.py measure $folder --acoustic --split $split > "$folder/measured-$split.jsonl"
+    python scripts/derive-ielts-acoustics.py $folder "$folder/measured-$split.jsonl" $split > "$folder/derived-$split.jsonl"
+}
+python scripts/measure-ielts-phones.py measure $folder --acoustic --split test --replays > "$folder/replays.jsonl"
+python scripts/check-ielts-acoustic-evidence.py "$folder/derived-dev.jsonl" --test "$folder/derived-test.jsonl" --replays "$folder/replays.jsonl"
+```
+
 ## Reproduction
 
 Run from the repository root with the Next.js rehearsal in a separate terminal. The browser checks use synthetic histories and a virtual microphone.
@@ -45,6 +96,8 @@ In the 16-client run, 16 initial authenticated catalog requests took 17.252 seco
 The isolated `endoora-ielts-local:progress` image was built by overlaying the current IELTS module on the existing phase9 CPU image. Its ID prefix was `4b74584d60c7`. It passed 66 Django tests without a bind mount. The HTTP script uses the working package as a read-only mount to avoid accidentally testing an older checkout. The original CPU and phase9 tags remain unchanged.
 
 ## Independent data
+
+The offline secondary Writing run scored 64 unique responses. Task 1 MAE was 0.844 bands and mean signed error was −0.250. Task 2 MAE was 0.797 and mean signed error was +0.016. Each task had 18 of 32 estimates within half a band. Overall MAE was 0.820 and signed error was −0.117. Fourteen estimates differed by more than one band. Replaying the previous alternative fitted on the original 23 responses raised MAE to 0.859 and reduced agreement within half a band from 36 to 34 responses. The current formula remains in place. The runs used the frozen CPU model with neural grammar correction enabled and networking disabled. Transformers emitted automatic documentation warnings during model startup. They were filtered out of the numeric records.
 
 Reproduce the numeric comparisons on a machine with Python and NumPy using the commands below.
 

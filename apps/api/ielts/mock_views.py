@@ -1,5 +1,6 @@
 from datetime import timedelta
 from decimal import Decimal, ROUND_HALF_UP
+import re
 
 from django.db import transaction
 from django.db.models import Count
@@ -222,9 +223,30 @@ class Recording(APIView):
 
     def get(self, request, **kwargs):
         entry = get_object_or_404(SpeakingRecording, **self.parent(request, **kwargs))
-        response = HttpResponse(bytes(entry.content), content_type=entry.content_type)
+        content = bytes(entry.content)
+        size = len(content)
+        response = HttpResponse(content_type=entry.content_type)
         response["X-Content-Type-Options"] = "nosniff"
         response["Content-Disposition"] = 'inline; filename="response.audio"'
+        response["Accept-Ranges"] = "bytes"
+        # One contiguous range covers audio seeking. Serve the full current file
+        # for unsupported ranges or If-Range when we cannot verify a validator.
+        match = re.fullmatch(r"bytes=([0-9]{0,18})-([0-9]{0,18})",
+                             request.headers.get("Range", "").strip(), flags=re.I)
+        if (request.method == "GET" and "If-Range" not in request.headers
+                and match and any(match.groups())):
+            first, last = match.groups()
+            start = int(first) if first else max(0, size-int(last))
+            end = min(size-1, int(last)) if first and last else size-1
+            if start > end:
+                response.status_code = 416
+                response["Content-Range"] = f"bytes */{size}"
+                return response
+            response.status_code = 206
+            response["Content-Range"] = f"bytes {start}-{end}/{size}"
+            content = content[start:end+1]
+        response["Content-Length"] = str(len(content))
+        response.content = content
         return response
 
     @transaction.atomic

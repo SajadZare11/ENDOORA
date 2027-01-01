@@ -31,3 +31,18 @@
 @media (max-height: 480px) { .page .clock { position: static; } }
 .page dialog { margin: auto; border-radius: .6rem; padding: 1.5rem; max-width: min(90vw, 32rem); }
 .page dialog::backdrop { background: rgb(0 0 0 / 50%); }
+.recovery {
+  margin-block: 1rem; padding: clamp(.8rem,3vw,1.4rem);
+  border: 1px solid #709ca2; border-radius: .9rem; background: var(--color-surface, white);
+}
+.recovery h2 { font-size: 1.13rem; margin: 0; }
+.recovery label { font-weight: 600; cursor: pointer; }
+.recovery label strong { color: #8a3e11; }
+.recovery input { width: 1.1rem; height: 1.1rem; vertical-align: middle; accent-color: #14645c; }
+.compare { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .6rem; margin-bottom: .85rem; }
+.compare > div { border-radius: .55rem; padding: .7rem; color: #214358; background: #edf3f6; font-size: .9rem; }
+.compare > div:last-child { background: #e4f5f1; color: #114b46; }
+.compare p { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 12rem; overflow: auto; font-size: 1rem; margin: .35rem 0 0; }
+.recovery button { border-radius: .55rem; border: 1px solid #14645c; }
+.recovery button:first-of-type { background: #14645c; color: white; }
+@media (max-width: 520px) { .compare { grid-template-columns: minmax(0,1fr); } }

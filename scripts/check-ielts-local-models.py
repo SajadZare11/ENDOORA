@@ -59,16 +59,22 @@ def main(directory):
         print("Recording", part, result["matched"], "% matched,", result["phones"], "phones", flush=True)
 
     # These are reference recordings, not an IELTS performance or a calibration set.
-    speaking = dict(skill="speaking", texts=texts, evidence=tokens, durations=[0]*3,
-                    prompts=[text[:220] for text in texts])
+    speaking = dict(skill="speaking", texts=texts, evidence=tokens, durations=[0]*3, prompts=[
+        "What instructions do candidates receive about listening to recordings and checking answers?",
+        "Describe reporting a theft and the personal details someone might be asked to give.",
+        "Why can ocean waves be difficult to use for generating electricity?",
+    ])
     report = submit("skill-feedback", speaking)
+    assert not report["limited_checks"], report["limited_checks"]
     assert set(report["criteria"]) == {"lr", "gra", "fc", "pr"}
     assert report["band"] == float(round_to_ielts_half_band(sum(report["criteria"].values()) / 4))
     assert all(part["duration_seconds"] > 0 for part in report["parts"])
     assert all(part["prosody"]["pitch_span"] is not None for part in report["parts"])
+    copied = submit("skill-feedback", {**speaking, "prompts": texts})
+    assert copied["band"] is None and copied["withheld"] == "shared_speech"
     submit("skill-pronunciation", dict(audio=SimpleUploadedFile("clip.wav", stream.getvalue()),
                                       transcript=texts[0], part=3), "multipart", expected=422)
-    print("Combined scoring and transcript mismatch checks passed.", flush=True)
+    print("Combined scoring, copied prompt and transcript mismatch checks passed.", flush=True)
 
     writing = dict(skill="writing", general=True, durations=[1200, 2400], prompts=[
         "Write to the library manager about changes to opening hours and suggest a solution.",
@@ -113,6 +119,7 @@ Overall, I would give priority to regular services that connect homes with jobs 
 Targeted road improvements can complement that investment where the existing layout puts
 travellers at risk."""])
     report = submit("skill-feedback", writing)
+    assert not report["limited_checks"], report["limited_checks"]
     assert report["band"] is not None, report["advice"]
     for task in report["parts"]:
         assert task["metadata"]["semantic"]["prompt_relevance"] is not None

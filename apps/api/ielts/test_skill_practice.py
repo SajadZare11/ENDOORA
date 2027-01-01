@@ -7,8 +7,8 @@ from django.test import TestCase
 from rest_framework.test import APIClient
 
 from accounts.models import User
-from .skill_practice import papers, score
-from .acoustic import receipt, segments_for_alignment, verify
+from .skill_practice import _practice_pronunciation, _shared_speech, _speaking_feedback, papers, score
+from .acoustic import receipt, replay_window, replay_words, segments_for_alignment, verify
 from .calibration import language_scores, pronunciation_accuracy, writing_scores
 
 
@@ -111,6 +111,12 @@ class SkillPracticeTests(TestCase):
             def grade(second_text="A different essay"):
                 return _writing_feedback(["My report", second_text], ["chart", "essay"], [0, 0], False)
             self.assertEqual(grade()["band"], 6.5)
+            self.assertEqual(grade()["limited_checks"], ["grammar", "relevance"])
+            first["evaluation_engine"] = {"layers_used":["layer2-neural-gec-flan-t5", "layer2-semantic-minilm"]}
+            second["evaluation_engine"] = {"layers_used":["layer2-languagetool"]}
+            self.assertEqual(grade()["limited_checks"], ["relevance"])
+            second["evaluation_engine"]["layers_used"].append("layer2-semantic-minilm")
+            self.assertEqual(grade()["limited_checks"], [])
             duplicate = grade("MY REPORT.")
             self.assertIsNone(duplicate["band"])
             self.assertTrue(all(p["band"] is None for p in duplicate["parts"]))
@@ -121,6 +127,23 @@ class SkillPracticeTests(TestCase):
                 self.assertIsNone(report["band"])
                 self.assertIsNone(report["parts"][0]["band"])
                 self.assertEqual(report["parts"][1]["band"], 6)
+
+    def test_us_replay_priorities_keep_previous_suggestions_and_timestamps(self):
+        def entry(word,minimum,mean):
+            return dict(word=word, score=mean, start_ms=600, end_ms=800, ipa="w", weak_phonemes=["w"],
+                        phonemes=[dict(score=minimum)])
+        choices = [(entry("one",10,20),0), (entry("two",9,85),10), (entry("three",9,86),20)]
+        primary, other = replay_words(choices,"en-US")
+        self.assertEqual([x["word"] for x in primary],["two"])
+        self.assertEqual(primary[0]["at"],10.6)
+        self.assertEqual([x["word"] for x in other],["one","three"])
+        british, other = replay_words(choices,"en-GB")
+        self.assertEqual([x["word"] for x in british],["one","two","three"])
+        self.assertEqual(other,[])
+        self.assertEqual(len(replay_words([choices[1]]*8,"en-US")[0]),5)
+        self.assertTrue(replay_window(choices[0][0],881))
+        self.assertFalse(replay_window(choices[0][0],880))
+        self.assertFalse(replay_window(dict(start_ms=80,end_ms=100),500))
 
     def test_alignment_requires_agreement_and_samples_across_recording(self):
         words = ["word" + str(i) for i in range(120)]
@@ -175,18 +198,47 @@ class SkillPracticeTests(TestCase):
             self.assertNotIn("audio", response.data)
             self.assertIn("no-store", response["Cache-Control"])
 
+    def test_pronunciation_boundaries_and_phone_weighting(self):
+        def measure(scores, counts=(111,111,111)):
+            return _practice_pronunciation([dict(score=s, phones=n) for s,n in zip(scores,counts)])
+        # The binary float average falls just short of the exact threshold.
+        self.assertEqual(measure([67.1,73.3,99.6]), (7.5, {"min":6.5, "max":8.0}))
+        self.assertEqual(measure([81,81,81]), (7.5, None))
+        self.assertEqual(measure([37.9]*3), (None, None))
+        self.assertEqual(measure([38]*3), (5, None))
+        self.assertEqual(measure([30,30,90], [50,50,200]), (6.5, {"min":None, "max":7.0}))
+
+    def test_shared_spoken_passages(self):
+        line = "We travelled by train to a quiet village near the mountains on a winter afternoon."
+        prompts = ["Describe a journey.", "Describe a person.", "What has changed?"]
+        texts = [line, "Yesterday " + line.upper() + " Then we ate.", ""]
+        self.assertIn("1 و 2", _shared_speech(texts, prompts))
+        texts[1] = "We travelled by train to a quiet village but took a different route back."
+        self.assertIsNone(_shared_speech(texts, prompts))
+        self.assertIn("سؤال", _shared_speech(texts, [line, *prompts[1:]]))
+        with patch("evaluation.engine.evaluate_speaking_hybrid") as engine:
+            result = _speaking_feedback(self.owner, dict(texts=[line, line+" Today.", line],
+                                        prompts=prompts, durations=[30]*3))
+            engine.assert_not_called()
+        self.assertEqual(result["withheld"], "shared_speech")
+        self.assertEqual(result["criteria"], {})
+        self.assertIsNone(result["band"])
+
     def test_three_distinct_recordings_and_equal_speaking_weights(self):
         self.client.force_authenticate(self.owner)
-        texts = ["We travelled by train to a quiet village near the mountains on a winter afternoon. " * n
-                 for n in (1, 3, 2)]
+        texts = ["We travelled by train to a quiet village near the mountains on a winter afternoon.",
+                 "I remember a trip with my sister when we were students. We missed the bus and had to walk "
+                 "all the way to the river. On the way we found a little bakery and bought the best bread "
+                 "either of us had ever tasted.",
+                 "Public transport has changed over the years because many cities have invested in new routes."]
         data = {"skill":"speaking", "texts":texts, "prompts":["Travel"]*3, "durations":[1,1,1]}
-        def proof(i, audio, accent="en-GB"):
-            return receipt(self.owner, i+1, texts[i], dict(duration=30, score=81, phones=110,
+        def proof(i, audio, accent="en-GB", value=81):
+            return receipt(self.owner, i+1, texts[i], dict(duration=30, score=value, phones=110,
                                                          pauses=3, audio=audio, accent=accent))
         def grade():
             return self.client.post("/api/ielts/skill-feedback/", data, format="json").data
         analysis = dict(sufficient=True, bands=dict(lr=7, gra=6, fc=6.5, pr=2), issues=[])
-        with patch("evaluation.engine.evaluate_speaking_hybrid", return_value=analysis):
+        with patch("evaluation.engine.evaluate_speaking_hybrid", return_value=analysis) as engine:
             self.assertNotIn("pr", grade()["criteria"])
             data["evidence"] = [proof(i,"same") for i in range(3)]
             self.assertIsNone(grade()["band"])
@@ -198,10 +250,23 @@ class SkillPracticeTests(TestCase):
             data["evidence"] = [proof(i,str(i)) for i in range(3)]
             result = grade()
             self.assertEqual(result["criteria"]["pr"], 7.5)
+            self.assertEqual(engine.call_args.kwargs["accent"], "en-GB")
+            self.assertEqual(result["limited_checks"], ["grammar", "relevance"])
             self.assertEqual(result["band"], 7)
             self.assertEqual(result["parts"][0]["duration_seconds"], 30)
+            self.assertNotIn("pronunciation_sensitivity", result)
+            data["evidence"] = [proof(i,str(i),value=val) for i,val in enumerate([60,80,100])]
+            self.assertEqual(grade()["pronunciation_sensitivity"], {"min":6.5, "max":8})
+            data["evidence"] = [proof(i,str(i),value=37) for i in range(3)]
+            low = grade()
+            self.assertEqual(low["withheld"], "pronunciation_floor")
+            self.assertEqual(low["criteria"], {"lr":7, "gra":6, "fc":6.5})
+            self.assertIsNone(low["band"])
+            data["evidence"] = [proof(i,str(i)) for i in range(3)]
             data["texts"][1] += " changed"
-            self.assertIsNone(grade()["band"])
+            changed = grade()
+            self.assertIsNone(changed["band"])
+            self.assertIn("بخش 2", changed["advice"][0])
 
     def test_writing_rounds_only_after_weighting(self):
         from .writing_evaluator import evaluate_ielts_writing_submission

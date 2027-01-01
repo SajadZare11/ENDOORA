@@ -10,12 +10,12 @@ import { getActiveUserId } from "@/lib/client-storage";
 import { useRouter, useSearchParams } from "next/navigation";
 import { endooraApi, EndooraApiError } from "@/lib/endoora-api";
 import { usePracticeDraftSave } from "@/lib/use-practice-draft-save";
+import { clearMockDraft, recoverMockDraft, writeMockDraft, type MockAnswers as Answers, type Recovered } from "@/lib/ielts-mock-recovery";
 import { MANDATORY_IELTS_DISCLAIMER_TEXT } from "@/lib/ielts";
 import { PublicShell } from "@/components/marketing/PublicShell";
 import { IeltsAuthGate } from "./IeltsAuthGate";
 import styles from "./reviewed-practice.module.css";
 
-type Answers = Record<string, string | string[]>;
 type Question = {
   id: string; number: number; prompt: string; instructions: string;
   options: (string | { id: string; text: string })[]; multiple: boolean;
@@ -91,7 +91,7 @@ function Recording({ attempt, part, saved, disabled, onSaved, onBusy }: {
     const form = new FormData();
     form.append("audio", blob, "response");
     try {
-      await endooraApi(path, { method: "POST", body: form });
+      await endooraApi(path, { method: "POST", body: form, signal: AbortSignal.timeout(90000) });
       setSource("/backend/api" + path + "?v=" + Date.now());
       onSaved();
       setPending(null);
@@ -157,8 +157,11 @@ function Recording({ attempt, part, saved, disabled, onSaved, onBusy }: {
           {source ? "ضبط جایگزین" : "ضبط پاسخ"} {part}
         </button>}
     {state === "saving" && <span role="status">در حال ذخیره صدا…</span>}
-    {state === "error" && <p role="alert">{pending ? "فایل ذخیره نشد." : "ضبط انجام نشد. دسترسی به میکروفون را بررسی کنید."}</p>}
-    {pending && <button onClick={() => upload(pending)}>تلاش دوباره برای ذخیره صدا</button>}
+    {state === "error" && <p role="alert">{pending ? "ذخیرهٔ ضبط تأیید نشد. این فایل با بازخوانی صفحه از دست می‌رود." : "ضبط انجام نشد. دسترسی به میکروفون را بررسی کنید."}</p>}
+    {pending && state==="error" && <>
+      <button onClick={() => upload(pending)}>تلاش دوباره برای ذخیره صدا</button>
+      <button onClick={() => {setPending(null);setState("ready");onBusy(false);}}>صرف‌نظر از ارسال دوباره</button>
+    </>}
   </div>;
 }
 
@@ -206,12 +209,49 @@ function Countdown({ attempt, expire }: { attempt: Active; expire: () => void })
   </strong>;
 }
 
-function Exam({ attempt, onNext, reload }: {
-  attempt: Active; onNext: (next: Active | Report) => void; reload: () => void;
+function Recovery({edits,attempt,resolve}:{edits:Recovered[];attempt:Active;resolve:(values:Answers)=>void}) {
+  const [selected,setSelected] = useState(()=>new Set(edits.filter(e=>!e.conflict).map(e=>e.id)));
+  const labels = new Map<string,string>();
+  for (const task of attempt.current.tasks) {
+    labels.set(task.id,"بخش "+task.part);
+    for(const q of task.questions) labels.set(q.id,"سؤال "+q.number);
+  }
+  const display=(value?:string|string[]) => (Array.isArray(value)?value.join(", "):value) || "—";
+  return <section className={styles.recovery} aria-label="بازیابی پاسخ‌ها">
+    <h2>پاسخ‌های ذخیره‌نشده در این برگه پیدا شد</h2>
+    <p>فقط پاسخ‌های انتخاب‌شده جایگزین نسخهٔ حساب می‌شوند. زمان آزمون ادامه دارد.</p>
+    {edits.map(edit=><div key={edit.id}>
+      <label><input type="checkbox" checked={selected.has(edit.id)} onChange={event=>{
+        const next=new Set(selected);
+        if(event.target.checked) next.add(edit.id); else next.delete(edit.id);
+        setSelected(next);
+      }}/> {labels.get(edit.id)} {edit.conflict && <strong>· نسخهٔ حساب تغییر کرده است</strong>}</label>
+      <div className={styles.compare}>
+        <div>نسخهٔ حساب<p dir="auto">{display(attempt.answers[edit.id])}</p></div>
+        <div>نسخهٔ این برگه<p dir="auto">{display(edit.value)}</p></div>
+      </div>
+    </div>)}
+    <button disabled={!selected.size} onClick={()=>resolve(Object.fromEntries(edits.filter(e=>selected.has(e.id)).map(e=>[e.id,e.value])))}>
+      بازیابی انتخاب‌ها ({selected.size})
+    </button>
+    <button onClick={()=>resolve({})}>ادامه با نسخهٔ حساب</button>
+  </section>;
+}
+
+function Exam({ attempt, owner, onNext, reload }: {
+  attempt: Active; owner:string|null; onNext: (next: Active | Report) => void; reload: () => void;
 }) {
   const section = attempt.current;
   const [answers, setAnswers] = useState(attempt.answers);
   const [revision, setRevision] = useState(attempt.revision);
+  const [confirmed,setConfirmed] = useState(attempt.answers);
+  const [recovery,setRecovery] = useState(()=>recoverMockDraft(attempt,owner));
+  const [backupFailed,setBackupFailed] = useState(false);
+  useEffect(()=>{
+    if (recovery.length) return;
+    const ok = writeMockDraft({...attempt,revision},owner,confirmed,answers);
+    if (!ok && answers!==confirmed) setBackupFailed(true);
+  },[attempt,revision,owner,answers,confirmed,recovery]);
   const [sending, setSending] = useState(false);
   const [message, setMessage] = useState("");
   const [busyParts, setBusyParts] = useState<number[]>([]);
@@ -250,19 +290,36 @@ function Exam({ attempt, onNext, reload }: {
   }
   const save = usePracticeDraftSave({
     payload: { answers, revision, action: "save" },
-    initialKey: sending || conflict ? null : JSON.stringify(attempt.answers),
+    initialKey: sending || conflict || recovery.length ? null : JSON.stringify(attempt.answers),
     contentKey: JSON.stringify(answers),
     save: async payload => {
       try {
-        return await endooraApi<{revision: number}>(path, { method: "POST", json: payload });
+        const result = await endooraApi<{revision: number}>(path, { method: "POST", json: payload, signal:AbortSignal.timeout(20000) });
+        return {...result,answers:payload.answers};
       } catch (error) {
+        // If the POST succeeded but the acknowledgement was lost, recover its revision.
+        if (error instanceof EndooraApiError && error.status===409) {
+          const latest = await endooraApi<Active|Report>(path,{signal:AbortSignal.timeout(15000)}).catch(()=>null);
+          if (latest && "current" in latest && latest.deadline===attempt.deadline &&
+              latest.current.skill===section.skill && latest.revision===payload.revision+1 &&
+              Object.keys(latest.answers).length===Object.keys(payload.answers).length &&
+              Object.entries(payload.answers).every(([id,v])=>JSON.stringify(v)===JSON.stringify(latest.answers[id]))) {
+            return {revision:latest.revision,answers:payload.answers};
+          }
+        }
         failure(error);
         throw error;
       }
     },
-    onSaved: result => { setRevision(result.revision); setMessage(""); },
+    onSaved: result => { setRevision(result.revision); setConfirmed(result.answers); setMessage(""); },
   });
-  const locked = sending || conflict;
+  const reconnect = useEffectEvent(()=>{ if (save.canSave) void save.retry(); });
+  useEffect(()=>{
+    function retry(){reconnect();}
+    window.addEventListener("online",retry);
+    return ()=>window.removeEventListener("online",retry);
+  },[]);
+  const locked = sending || conflict || recovery.length>0;
   const blocked = locked || busyParts.length > 0 || save.busy;
   async function advance() {
     if (blocked) return;
@@ -270,8 +327,9 @@ function Exam({ attempt, onNext, reload }: {
     setSending(true);
     try {
       const next = await endooraApi<Active | Report>(path, {
-        method: "POST", json: { action: "advance", revision, answers },
+        method: "POST", json: { action: "advance", revision, answers }, signal:AbortSignal.timeout(30000),
       });
+      clearMockDraft(attempt.id);
       onNext(next);
     } catch (error) {
       failure(error);
@@ -285,17 +343,24 @@ function Exam({ attempt, onNext, reload }: {
     <h1 ref={heading} tabIndex={-1} lang="en" dir="ltr">{attempt.title} · {section.skill}</h1>
     <nav className={styles.clock} aria-label="مرور بخش">
     <Countdown attempt={attempt} expire={() => {
+      clearMockDraft(attempt.id);
       if (busyParts.length) {
         setConflict(true);
         setUnsavedAudio(true);
       } else reload();
     }} />
     <span>{section.skill==="speaking" ? "ضبط ذخیره‌شده" : "پاسخ داده‌شده"} {slots.length-blanks.length} از {slots.length}</span>
+    {save.state==="error" && <button className={styles.urgent} onClick={save.retry}>ذخیره نشد · تلاش دوباره</button>}
     <div>{section.tasks.map(task=><button key={task.id} onClick={()=>jump("part-"+task.id)}
       aria-label={"قسمت "+task.part+"، "+blanks.filter(b=>b.part===task.part).length+" خالی"}>{task.part}</button>)}
       <button disabled={!blanks.length} onClick={()=>jump("answer-"+blanks[0].id)}>اولین جای خالی</button>
     </div>
     </nav>
+    {recovery.length>0 && <Recovery attempt={attempt} edits={recovery} resolve={values=>{
+      setAnswers({...attempt.answers,...values});
+      setRecovery([]);
+    }}/>}
+    {backupFailed && <p role="alert">نسخهٔ موقت در این مرورگر در دسترس نیست. پیش از بازخوانی، ذخیرهٔ پاسخ‌ها در حساب را بررسی کنید.</p>}
     <p lang="en" dir="ltr">{section.instructions}</p>
     {section.audio && <audio controls src={section.audio} aria-label="Listening passage"
       onError={() => setMessage("فایل شنیداری در دسترس نیست. بارگذاری مجدد را امتحان کنید.")} />}
@@ -425,10 +490,10 @@ function watchAccount(refresh:()=>void) {
 export function FullMock() {
   const id = useSearchParams().get("attempt");
   const owner = useSyncExternalStore(watchAccount, getActiveUserId, () => null);
-  return <MockPage key={JSON.stringify([owner,id])} id={id} />;
+  return <MockPage key={JSON.stringify([owner,id])} id={id} owner={owner} />;
 }
 
-function MockPage({ id }: { id: string | null }) {
+function MockPage({ id, owner }: { id: string | null; owner:string|null }) {
   const router = useRouter();
   const [data, setData] = useState<Catalog | Active | Report | null>(null);
   const [error, setError] = useState("");
@@ -448,7 +513,11 @@ function MockPage({ id }: { id: string | null }) {
   useEffect(() => {
     const controller = new AbortController();
     endooraApi<Catalog | Active | Report>(id ? base + encodeURIComponent(id) + "/" : base, { signal: controller.signal })
-      .then(value => { if (!controller.signal.aborted) setData(value); })
+      .then(value => {
+        if (controller.signal.aborted) return;
+        if ("scores" in value) clearMockDraft(value.id);
+        setData(value);
+      })
       .catch(err => {
         if (controller.signal.aborted) return;
         if (err instanceof EndooraApiError && (err.status === 401 || err.status === 403)) {
@@ -537,7 +606,7 @@ function MockPage({ id }: { id: string | null }) {
               <Link href="/pricing?tab=ielts">مشاهدهٔ طرح‌های آیلتس</Link>
             </p>}
             <Link href="/ielts">تمرین‌های آیلتس</Link>
-          </> : "current" in data ? <Exam key={data.id+data.current.skill} attempt={data} onNext={setData} reload={reload} />
+          </> : "current" in data ? <Exam key={data.id+data.current.skill} attempt={data} owner={owner} onNext={setData} reload={reload} />
             : <Results report={data} />}
       </main>
     </PublicShell>

@@ -1,6 +1,7 @@
 """Authenticated practice, separate from reviewed full mocks and credentials."""
 import json
 import re
+from decimal import Decimal
 from functools import lru_cache
 from pathlib import Path
 
@@ -103,6 +104,18 @@ class FeedbackInput(serializers.Serializer):
         return attrs
 
 
+def _limited_checks(analyses):
+    """Surface missing model passes even if a rules-only estimate is available."""
+    missing = set()
+    for analysis in analyses:
+        layers = set((analysis.get("evaluation_engine") or {}).get("layers_used", []))
+        if not layers.intersection({"layer2-neural-gec-flan-t5", "layer2-languagetool"}):
+            missing.add("grammar")
+        if "layer2-semantic-minilm" not in layers:
+            missing.add("relevance")
+    return sorted(missing)
+
+
 def _writing_feedback(texts, prompts, seconds, general):
     from .task_guidance import overlap
     from .writing_evaluator import evaluate_ielts_writing_submission
@@ -137,10 +150,52 @@ def _writing_feedback(texts, prompts, seconds, general):
         }})
     return {
         "band": None if reasons else result.get("overall_band"),
+        "limited_checks": _limited_checks(task for task in tasks if task.get("band") is not None),
         "advice": reasons + cautions + result.get("pedagogical_advice", []),
         "annotations": result.get("annotations", []),
         "parts": parts,
     }
+
+
+def _shared_speech(texts, prompts):
+    """Flag sustained verbatim passages, allowing short topic phrases to recur."""
+    from .acoustic import words
+    from .task_guidance import overlap
+
+    responses = [" ".join(words(text)) for text in texts]
+    for i, response in enumerate(responses):
+        # Coaching evidence rule only. Count shared words once across overlapping runs.
+        length = len(response.split())
+        if length < 12:
+            continue
+        if overlap(response, " ".join(words(prompts[i])))[0] >= max(12, length / 2):
+            return f"بخش زیادی از گفتار بخش {i+1} تکرار متن سؤال است. پاسخ را با واژه‌های خودتان گسترش دهید."
+        for j, other in enumerate(responses):
+            if i != j and overlap(response, other)[0] >= max(12, length / 2):
+                return (f"در بخش‌های {min(i,j)+1} و {max(i,j)+1} عبارت‌های طولانی یکسان پیدا شد. "
+                        "متن هر ضبط را بررسی کنید و برای هر سؤال پاسخ مستقلی بدهید.")
+    return None
+
+
+def _practice_pronunciation(audio):
+    """Measure recording sensitivity with the same phone weighting as the full estimate."""
+    from pronunciation.services import _load_phoneme_aligner_module
+    convert = _load_phoneme_aligner_module().Wav2Vec2PhonemeAligner._score_to_ielts_band
+    floor = float(convert(0))
+
+    def estimate(clips):
+        weighted = sum(Decimal(str(a["score"])) * a["phones"] for a in clips)
+        return float(convert(weighted / sum(a["phones"] for a in clips)))
+
+    value = estimate(audio)
+    if value == floor:
+        # This catch-all bucket cannot distinguish any of the lower levels.
+        return None, None
+    pairs = [estimate(audio[:i] + audio[i+1:]) for i in range(3)]
+    low, high = min(pairs), max(pairs)
+    if high - low < 1:
+        return value, None
+    return value, {"min": None if low == floor else low, "max": high}
 
 
 def _speaking_feedback(user, data):
@@ -165,23 +220,38 @@ def _speaking_feedback(user, data):
     if sum(p["word_count"] for p in parts) < 35:
         report["advice"].append("برای تحلیل زبان به گفتار بیشتری نیاز است.")
         return report
-    mixed_references = len({a.get("accent") for a in audio if a}) > 1
+    shared = _shared_speech(texts, data["prompts"])
+    if shared:
+        report["advice"].append(shared)
+        report["withheld"] = "shared_speech"
+        return report
+    references = {a.get("accent") for a in audio if a}
+    mixed_references = len(references) > 1
     independent = (all(audio) and not mixed_references and len({a["audio"] for a in audio}) == 3
                    and len({a["text"] for a in audio}) == 3)
     analysis = evaluate_speaking_hybrid(
         "\n".join(texts), topic_title=" ".join(data["prompts"]),
+        accent="en-GB" if references == {"en-GB"} else "en-US",
         duration_seconds=sum(p["duration_seconds"] for p in parts) if independent else 0,
         use_llm=False)
     if not analysis.get("sufficient"):
         return report
     # Ignore all transcript-only pronunciation estimates, including the hybrid total.
     scores = adjusted_language(analysis, speaking=True, minimum=150)
+    report["limited_checks"] = _limited_checks([analysis])
     report["criteria"] = {key: scores[key] for key in ("lr", "gra")}
     report["annotations"] = [issue.to_ielts_annotation() for issue in analysis["issues"]]
     report["advice"] = [tip for tip in analysis.get("advice_fa", []) if "تلفظ" not in tip]
     if not independent:
-        report["advice"].insert(0, "هر سه بخش را با یک مرجع تلفظ تحلیل کنید." if mixed_references else
-                                "برای نمرهٔ کامل، سه ضبط مجزا را با متن همان بخش تحلیل کنید.")
+        invalid = [str(i+1) for i, token in enumerate(tokens) if token and not audio[i]]
+        if invalid:
+            reason = (f"نتیجهٔ صوتی بخش {' و '.join(invalid)} منقضی شده یا با پاسخ فعلی هماهنگ نیست. "
+                      "تحلیل تلفظ همان بخش را دوباره اجرا کنید.")
+        elif mixed_references:
+            reason = "هر سه بخش را با یک مرجع تلفظ تحلیل کنید."
+        else:
+            reason = "برای نمرهٔ کامل، سه ضبط مجزا را با متن همان بخش تحلیل کنید."
+        report["advice"].insert(0, reason)
         return report
     report["criteria"]["fc"] = analysis["bands"]["fc"]
     for i, part in enumerate(parts, 1):
@@ -195,11 +265,15 @@ def _speaking_feedback(user, data):
             analysis.get("semantic", {}).get("off_topic")):
         report["advice"].insert(0, "برای برآورد کلی، پاسخ‌های مستقل و مرتبط بیشتری در هر سه بخش لازم است.")
         return report
-    from pronunciation.services import _load_phoneme_aligner_module
-    score = sum(a["score"] * a["phones"] for a in audio) / sum(a["phones"] for a in audio)
-    # The local aligner's scale is a practice proxy, not an examiner calibration.
-    aligner = _load_phoneme_aligner_module().Wav2Vec2PhonemeAligner
-    report["criteria"]["pr"] = float(aligner._score_to_ielts_band(score))
+    pronunciation, sensitivity = _practice_pronunciation(audio)
+    if pronunciation is None:
+        report["withheld"] = "pronunciation_floor"
+        report["advice"].insert(0, "در این محدوده ابزار نمی‌تواند باندهای پایین تلفظ را از هم جدا کند. "
+                                    "ضبط‌ها و متن را بازبینی کنید و برای سنجش تلفظ از مدرس بازخورد بگیرید.")
+        return report
+    if sensitivity:
+        report["pronunciation_sensitivity"] = sensitivity
+    report["criteria"]["pr"] = pronunciation
     report["band"] = float(round_to_ielts_half_band(sum(report["criteria"].values()) / 4))
     return report
 

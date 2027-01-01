@@ -131,6 +131,33 @@ def segments_for_alignment(reference, timed):
     return spans, round(match.ratio()*100)
 
 
+def replay_window(entry, duration_ms):
+    # A sound cut off at a clip edge can look like a pronunciation error.
+    return 80 < entry["start_ms"] < entry["end_ms"] < duration_ms - 80
+
+
+def replay_words(entries, accent):
+    """Rank listening suggestions without changing the acoustic score."""
+    candidates = [(word, offset) for word, offset in entries if word["weak_phonemes"]]
+    candidates.sort(key=lambda pair: pair[0]["score"])
+    priority = range(len(candidates))
+    if accent == "en-US":
+        # Selection evaluated with the US reference on held-out read speech.
+        priority = [i for i, (word, _) in enumerate(candidates)
+                    if word["score"] <= 85 and any(p["score"] < 10 for p in word["phonemes"])]
+    chosen = priority[:5]
+
+    def item(index):
+        word, offset = candidates[index]
+        return {"word": word["word"], "ipa": word["ipa"], "score": word["score"],
+                "at": round(offset+word["start_ms"]/1000, 1),
+                "sounds": word["weak_phonemes"][:4]}
+
+    # Keep earlier suggestions discoverable even if the stricter rule hid them.
+    return ([item(i) for i in chosen],
+            [item(i) for i in range(min(5, len(candidates))) if i not in chosen])
+
+
 def analyse(upload, text, accent):
     from pronunciation.services import _get_local_phoneme_aligner
 
@@ -143,7 +170,7 @@ def analyse(upload, text, accent):
     timed = [(word, w.start, w.end) for seg in segments for w in seg.words or [] for word in words(w.word)]
     spans, similarity = segments_for_alignment(words(text), timed)
     phones = total = 0
-    weak, coverage = [], []
+    entries, coverage = [], []
     with TemporaryDirectory() as folder:
         path = Path(folder) / "clip.wav"
         for start, end, tokens in spans:
@@ -155,20 +182,16 @@ def analyse(upload, text, accent):
             phones += scored["phoneme_count"]
             total += sum(phone["score"] for phone in scored["phonemes"])
             coverage.append([round(start, 1), round(start+len(clip)/SAMPLE_RATE, 1)])
-            for entry in scored["words"]:
-                # Words on a clip boundary may have truncated sounds.
-                if (entry["weak_phonemes"] and entry["end_ms"] > entry["start_ms"]
-                        and entry["start_ms"] > 80 and entry["end_ms"] < len(clip)/16 - 80):
-                    weak.append({"word": entry["word"], "ipa": entry["ipa"], "score": entry["score"],
-                                 "at": round(start+entry["start_ms"]/1000, 1),
-                                 "sounds": entry["weak_phonemes"][:4]})
+            entries.extend((entry, start) for entry in scored["words"]
+                           if replay_window(entry, 1000*len(clip)/SAMPLE_RATE))
     if phones < 20:
         raise ValueError("نمونه برای تحلیل واج‌ها کافی نیست.")
+    weak, optional = replay_words(entries, accent)
     return {"duration": round(len(samples)/SAMPLE_RATE, 2), "score": pronunciation_accuracy(total/phones),
             "accent": accent,
             "phones": phones, "pauses": pauses, "matched": similarity, "coverage": coverage,
             "prosody": describe(samples, timed),
-            "weak": sorted(weak, key=lambda x: x["score"])[:5],
+            "weak": weak, "optional_replays": optional,
             "audio": hashlib.sha256(samples.tobytes()).hexdigest()}
 
 

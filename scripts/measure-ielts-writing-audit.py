@@ -8,6 +8,7 @@ import json
 import os
 from pathlib import Path
 import re
+import runpy
 from statistics import mean
 from zipfile import ZipFile
 
@@ -77,10 +78,18 @@ def summarize(path):
         raise ValueError("Incomplete or duplicate rows")
     for task in (1,2,None):
         subset = [r for r in rows if task is None or r["task"]==task]
-        assert len(subset)==(32 if task else 64)
+        if len(subset)!=(32 if task else 64):
+            raise ValueError("Expected 32 responses per task")
         diffs = [r["predicted"]-r["reference"] for r in subset]
         print("Task",task or "both","MAE %.3f bias %+.3f within half %d/%d" %
               (mean(map(abs,diffs)),mean(diffs),sum(abs(x)<=.5 for x in diffs),len(diffs)))
+    if (round(mean(map(abs,diffs)),2),sum(abs(x)<=.5 for x in diffs),sum(abs(x)>1 for x in diffs)) != (.82,36,14):
+        raise ValueError("Recheck the published Writing comparison in Feedback.tsx")
+    comparison = runpy.run_path(str(Path(__file__).with_name("check-ielts-independent.py")))
+    writing = comparison["load"]()[0]
+    model = comparison["fit"]([dict(raw=r["revised"],reference=r["reference"]) for r in writing],"writing")
+    comparison["comparison"]("Secondary comparison",
+        [(r["predicted"],model(r["raw"]),r["reference"]) for r in rows],.5)
 
 
 if __name__=="__main__":

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { endooraFetch } from "@/lib/endoora-api";
 import styles from "./study.module.css";
 
@@ -21,12 +21,15 @@ type Issue = { snippet:string; explanation_fa?:string; explanation_en?:string; s
 type Review = {kind:string; check:string; hints:string[]; excerpt:string};
 type Part = { annotations?:Issue[]; band?:number; ta?:number; tr?:number; cc?:number; lr?:number; gra?:number;
   metadata?:{paragraphs:number;word_count:number;review?:Review}; word_count?:number; duration_seconds?:number; wpm?:number; hesitation_count?:number };
-type Report = {band:number|null; criteria?:Record<string,number>; parts:Part[]; advice:string[]; annotations?:Issue[]};
+type Report = {band:number|null; criteria?:Record<string,number>; parts:Part[]; advice:string[]; annotations?:Issue[];
+  limited_checks?:("grammar"|"relevance")[];
+  withheld?:"shared_speech"|"pronunciation_floor"; pronunciation_sensitivity?:{min:number|null;max:number}};
 type Request = {skill:"writing"|"speaking"; texts:string[]; prompts:string[]; durations:number[]; general?:boolean};
 
+type Replay = {word:string;ipa:string;at:number;sounds:string[]};
 type Acoustic = { token:string; score:number; duration:number; phones:number; matched:number;
   prosody?:{pitch_span:number|null;long_gaps:number;words_per_run:number;emphasis?:{word:string;at:number;db:number}};
-  pauses:number; coverage:number[][]; weak:{word:string;ipa:string;at:number;sounds:string[]}[] };
+  pauses:number; coverage:number[][]; weak:Replay[]; optional_replays?:Replay[] };
 type CheckedClip = {url:string; text:string; accent:string; result:Acoustic};
 
 function SoundEvidence({score,accent}:{score:number; accent:string}) {
@@ -94,6 +97,40 @@ function Examples({kind}:{kind:string}) {
   </details>;
 }
 
+function Replays({part,url,number}:{part:Acoustic;url:string;number:number}) {
+  const player=useRef<HTMLAudioElement>(null);
+  const [failed,setFailed]=useState(false);
+  const more=part.optional_replays ?? [];
+  async function listen(at:number){
+    const audio=player.current;
+    if(!audio) return;
+    setFailed(false);
+    try {
+      audio.currentTime=Math.max(0,at-.35);
+      await audio.play();
+    } catch { setFailed(true); }
+  }
+  function button(w:Replay,index:number){
+    return <button type="button" key={index} dir="ltr" onClick={()=>void listen(w.at)}>
+      {w.word} {w.ipa} · {w.sounds.join(" ")} · {w.at}s
+    </button>;
+  }
+  return <div>
+    {part.weak.length>0 && <>
+      <strong>اول این واژه‌ها را گوش کنید</strong>
+      <p>هر واژه را بزنید و آن را در جمله بشنوید. تفاوت لهجه یا نویز هم می‌تواند باعث انتخاب واژه شود.</p>
+      {part.weak.map(button)}
+    </>}
+    {more.length>0 && <details>
+      <summary>واژه‌های بیشتر برای بازشنوی اختیاری ({more.length})</summary>
+      <p>دربارهٔ این واژه‌ها شواهد کمتری داریم. انتخاب آن‌ها به معنی اشتباه در تلفظ نیست.</p>
+      {more.map(button)}
+    </details>}
+    <audio ref={player} src={url} controls preload="metadata" aria-label={"بازشنوی بخش "+number} />
+    {failed && <p role="alert">پخش ضبط انجام نشد. از پخش‌کنندهٔ همین بخش استفاده کنید.</p>}
+  </div>;
+}
+
 function AudioPanel({urls,texts,accent,changeAccent,clips,save,disabled}:{
   urls:string[];texts:string[];accent:string;changeAccent:(value:string)=>void;
   clips:(CheckedClip|undefined)[];save:(index:number,clip:CheckedClip)=>void;disabled:boolean;
@@ -154,12 +191,7 @@ function AudioPanel({urls,texts,accent,changeAccent,clips,save,disabled}:{
               <small>ریتم و آهنگ جمله را بازشنوی کنید. این اندازه‌ها برای تمرین‌اند و درستی تکیه را تعیین نمی‌کنند.</small>
             </div>}
             <small>قطعه‌های بررسی‌شده به ثانیه <bdi>{part.coverage.map(([a,b])=>a+"–"+b).join("، ")}</bdi></small>
-            {part.weak.length>0 && <p>این واژه‌ها را دوباره گوش کنید. تفاوت لهجه یا نویز می‌تواند علت اختلاف باشد.</p>}
-            {part.weak.map((w,j)=><button type="button" key={j} dir="ltr" onClick={e=>{
-              const player=e.currentTarget.parentElement?.querySelector("audio");
-              if(player){player.currentTime=Math.max(0,w.at-.35);void player.play().catch(()=>setProblem("پخش ضبط انجام نشد."));}
-            }}>{w.word} {w.ipa} · {w.sounds.join(" ")} · {w.at}s</button>)}
-            <audio src={url} controls preload="metadata" aria-label={"بازشنوی بخش "+(i+1)} />
+            <Replays part={part} url={url} number={i+1} />
           </div>}
         </div>;
       })}
@@ -235,11 +267,30 @@ export function Feedback({urls=[],editTranscript=false,...original}:Request & {u
       "برای برآورد تمرینی هر سه ضبط لازم است. امتیاز آوایی با نمونه‌های خواندن جمله مقایسه شده است. تبدیل آن به باند تلفظ آیلتس هنوز با نمرهٔ مستقل ممتحن تأیید نشده است."}</small>
     {error && <p role="alert">{error}</p>}
     {report && <div aria-live="polite">
-      <strong>{report.band == null ? "نمونه برای باند کامل کافی نیست." :
+      <strong>{report.withheld==="pronunciation_floor" ? "باند تلفظ و گفتار در این محدوده قابل برآورد نیست." :
+        report.withheld==="shared_speech" ? "برای ارزیابی گفتار، پاسخ‌های مستقل لازم است." :
+        report.band == null ? "نمونه برای باند کامل کافی نیست." :
         (writing ? "باند تخمینی نگارش " : "باند تخمینی گفتار ")+report.band}</strong>
-      {report.band != null && <details>
+      {!writing && report.pronunciation_sensitivity && <div>
+        <strong>انتخاب ضبط روی برآورد تلفظ اثر زیادی دارد.</strong>
+        <p>هر بار یکی از سه ضبط را کنار گذاشتیم و تلفظ را با دو ضبط دیگر سنجیدیم.{" "}
+          {report.pronunciation_sensitivity.min == null
+            ? "در یکی از این حالت‌ها امتیاز از محدودهٔ قابل برآورد پایین‌تر بود."
+            : <>نتیجه از <bdi>{report.pronunciation_sensitivity.min}</bdi> تا <bdi>{report.pronunciation_sensitivity.max}</bdi> تغییر کرد.</>}
+          {" "}نمرهٔ بالا از هر سه ضبط محاسبه شده است. این مقایسه دامنهٔ نمرهٔ احتمالی ممتحن را نشان نمی‌دهد.</p>
+        <p>در «ارزیابی تلفظ» بخش با کمترین امتیاز آوایی را بازشنوی کنید و کیفیت صدا و متن همان بخش را بررسی کنید.</p>
+      </div>}
+      {!!report.limited_checks?.length && <p>
+        بررسی پیشرفتهٔ {report.limited_checks.map(key=>key==="grammar" ? "دستور زبان" : "ارتباط پاسخ با سؤال").join(" و ")}{" "}
+        برای تمام پاسخ‌ها انجام نشد. اعتبار این برآورد محدود است. برای بررسی کامل، بعداً دوباره تلاش کنید.
+      </p>}
+      {report.band != null && !report.limited_checks?.length && <details>
         <summary>این برآورد چقدر دقیق است؟</summary>
-        {writing ? <p>در بررسی جداگانهٔ چهار پاسخ آکادمیک، نمرهٔ سه پاسخ با نظر ممتحن یکسان بود. برای یک پاسخ کوتاه، ابزار ۵ و ممتحن ۴ داد. این مقایسه برای تک‌تک تسک‌ها انجام شد و دقت نمرهٔ کل یا نامهٔ جنرال را مشخص نمی‌کند.</p>
+        {writing ? <>
+          <p>در بررسی جداگانهٔ چهار پاسخ آکادمیک، نمرهٔ سه پاسخ با نظر ممتحن یکسان بود. برای یک پاسخ کوتاه، ابزار ۵ و ممتحن ۴ داد.</p>
+          <p>در مجموعه‌ای دیگر از ۶۴ پاسخ، میانگین اختلاف مطلق با نمرهٔ ثبت‌شده ۰٫۸۲ باند بود. در ۳۶ مورد اختلاف حداکثر نیم‌باند و در ۱۴ مورد بیشتر از یک باند بود. صلاحیت ارزیابان این مجموعه را نتوانستیم مستقل تأیید کنیم.</p>
+          <small>هر پاسخ جداگانه بررسی شد. دقت نمرهٔ کل یا نامهٔ جنرال هنوز مشخص نیست.</small>
+        </>
           : <p>در ۱۸۳ ضبط از ۶۱ گوینده، میانگین اختلاف مطلق امتیاز آوایی با نظر ارزیابان حدود ۱۱ از ۱۰۰ بود. در ۲۴ ضبط از ۱۲ گوینده که کمتر از ۶۰ گرفته بودند، ابزار به‌طور میانگین ۲۳ امتیاز بالاتر داد. این بررسی مربوط به خواندن جمله با مرجع آمریکایی است. دقت باند مصاحبهٔ کامل هنوز مشخص نیست.</p>}
       </details>}
       {report.criteria && <div className={styles.grid}>{Object.entries(report.criteria).map(([key,score])=>
